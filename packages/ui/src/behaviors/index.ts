@@ -1,5 +1,5 @@
 import { type Disposer, spotlight, tooltips } from '../motion/index.ts';
-import { busyGuard, chip, clearButton, codeInput, combobox, numberField, segmented, slider } from './controls.ts';
+import { busyGuard, chip, clearButton, codeInput, combobox, copy, numberField, segmented, slider } from './controls.ts';
 import { alert, chatLog, composer, keys, stat, table } from './display.ts';
 import { combine } from './dom.ts';
 import { accordion, pagination, tabs, toolbar } from './navigation.ts';
@@ -13,6 +13,7 @@ export {
   clearButton,
   codeInput,
   combobox,
+  copy,
   numberField,
   segmented,
   setButtonState,
@@ -50,6 +51,7 @@ export function enhance(root: ParentNode = document): Disposer {
   each('.cz-chip', chip);
   each('.cz-slider-wrap', slider);
   each<HTMLButtonElement>('.cz-input-clear', clearButton);
+  each<HTMLButtonElement>('.cz-copy', copy);
   each('.cz-number', numberField);
   each('.cz-code', codeInput);
   each('.cz-combobox', combobox);

@@ -118,6 +118,61 @@ export function clearButton(button: HTMLButtonElement): Disposer {
   };
 }
 
+/** How long the tick stays after a copy. */
+const COPIED_MS = 1600;
+
+/**
+ * Copy: a click or Enter puts the button's value on the clipboard (`data-copy`, else the text of its `code`), turns
+ * its mark into a tick and says "Copied" to screen readers for a moment, then fires `cz-copy` with the value.
+ */
+export function copy(button: HTMLButtonElement): Disposer {
+  const live = button.querySelector<HTMLElement>('[aria-live]');
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const settle = (): void => {
+    button.removeAttribute('data-copied');
+    if (live) live.textContent = '';
+  };
+  const controller = new AbortController();
+  button.addEventListener(
+    'click',
+    () => {
+      const value = button.dataset['copy'] ?? button.querySelector('code')?.textContent ?? '';
+      void toClipboard(value).then((done) => {
+        if (!done) return;
+        button.setAttribute('data-copied', '');
+        if (live) live.textContent = 'Copied';
+        clearTimeout(timer);
+        timer = setTimeout(settle, COPIED_MS);
+        emit(button, 'cz-copy', { value });
+      });
+    },
+    { signal: controller.signal },
+  );
+  return () => {
+    controller.abort();
+    clearTimeout(timer);
+    settle();
+  };
+}
+
+/** The clipboard; where a page may not use it (plain http), a hidden selection and the copy command instead. */
+async function toClipboard(value: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.readOnly = true;
+    area.className = 'cz-sr';
+    document.body.append(area);
+    area.select();
+    const done = document.execCommand('copy');
+    area.remove();
+    return done;
+  }
+}
+
 /**
  * Marks a field's control invalid or valid with `aria-invalid`, which is what the field's look follows. Invalid
  * opens the error, adds it to the control's description, tints the control and shakes it once.
