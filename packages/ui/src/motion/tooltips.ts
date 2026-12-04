@@ -11,6 +11,12 @@ export interface TooltipOptions {
   readonly grace?: number;
   /** Within this long after hiding, the next tooltip shows at once. */
   readonly skip?: number;
+  /** Where the tip sits: above its item, or beside it on the inline end (the right, or the left right to left). */
+  readonly side?: 'top' | 'end';
+  /** Ties the tip to its item with `aria-describedby`. Turn it off when the tip only repeats the item's own name. */
+  readonly describe?: boolean;
+  /** The tip's words for an item. By default, its `data-tip`. */
+  readonly text?: (item: HTMLElement) => string;
 }
 
 export interface Tooltips {
@@ -25,13 +31,15 @@ export interface Tooltips {
  * and it stays, so it can be read at any zoom.
  */
 export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Tooltips {
-  const { selector = '[data-tip]', delay = 450, grace = 140, skip = 300 } = options;
+  const { selector = '[data-tip]', delay = 450, grace = 140, skip = 300, side = 'top', describe = true } = options;
+  const words = options.text ?? ((item: HTMLElement): string => item.dataset.tip ?? '');
   trackInput();
 
   const tip = document.createElement('span');
   tip.className = 'cz-tip';
   tip.id = uniqueId('cz-tip');
   tip.setAttribute('role', 'tooltip');
+  if (side === 'end') tip.dataset.side = 'end';
   const label = document.createElement('span');
   label.className = 'cz-tip-label';
   tip.append(label);
@@ -43,9 +51,11 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   let wait = 0;
   let leave = 0;
   let owner: HTMLElement | null = null;
-  const place = { x: 0, width: 0, y: 0 };
+  // x is the point the tip hangs from: its centre above an item, or its near edge beside one.
+  const place = { x: 0, width: 0, y: 0, dir: 1 };
   const paint = (): void => {
-    tip.style.translate = `${place.x - place.width / 2}px ${place.y}px`;
+    const left = side === 'top' ? place.x - place.width / 2 : place.dir > 0 ? place.x : place.x - place.width;
+    tip.style.translate = `${left}px ${place.y}px`;
     tip.style.width = `${place.width}px`;
   };
   const x = new Spring(0, {
@@ -60,30 +70,43 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
       paint();
     },
   });
+  const y = new Spring(0, {
+    onUpdate: (value) => {
+      place.y = value;
+      paint();
+    },
+  });
 
   const show = (item: HTMLElement): void => {
     window.clearTimeout(leave);
     if (owner !== item) {
-      owner?.removeAttribute('aria-describedby');
+      if (describe) owner?.removeAttribute('aria-describedby');
       owner = item;
-      item.setAttribute('aria-describedby', tip.id);
+      if (describe) item.setAttribute('aria-describedby', tip.id);
     }
-    const text = item.dataset.tip ?? '';
+    const text = words(item);
     const changed = label.textContent !== text;
     label.textContent = text;
     const natural = label.offsetWidth;
     const outer = host.getBoundingClientRect();
     const rect = item.getBoundingClientRect();
-    const center = rect.left - outer.left + rect.width / 2;
-    place.y = rect.top - outer.top - tip.offsetHeight - 8;
+    let anchor = rect.left - outer.left + rect.width / 2;
+    let top = rect.top - outer.top - tip.offsetHeight - 8;
+    if (side === 'end') {
+      place.dir = getComputedStyle(item).direction === 'rtl' ? -1 : 1;
+      anchor = place.dir > 0 ? rect.right - outer.left + 8 : rect.left - outer.left - 8;
+      top = rect.top - outer.top + (rect.height - tip.offsetHeight) / 2;
+    }
     if (!visible) {
       visible = true;
-      x.jump(center);
+      x.jump(anchor);
+      y.jump(top);
       width.jump(natural);
       tip.dataset.shown = '';
       return;
     }
-    x.to(center, SPRING.smooth);
+    x.to(anchor, SPRING.smooth);
+    y.to(top, SPRING.smooth);
     width.to(natural, SPRING.smooth);
     if (changed)
       void animate(label, { opacity: [0, 1], translate: ['0 3px', '0 0'] }, { duration: 160, easing: EASE_OUT });
@@ -94,7 +117,7 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
     visible = false;
     hiddenAt = performance.now();
     delete tip.dataset.shown;
-    owner?.removeAttribute('aria-describedby');
+    if (describe) owner?.removeAttribute('aria-describedby');
     owner = null;
   };
   const itemAt = (target: EventTarget | null): HTMLElement | null => {
@@ -156,8 +179,9 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
       window.clearTimeout(wait);
       window.clearTimeout(leave);
       x.stop();
+      y.stop();
       width.stop();
-      owner?.removeAttribute('aria-describedby');
+      if (describe) owner?.removeAttribute('aria-describedby');
       tip.remove();
       host.classList.remove('cz-tip-host');
     },

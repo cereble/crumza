@@ -12,35 +12,9 @@
   stroke-linejoin: round;
 }
 
-.doc-top {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 24px;
-  padding: 10px 24px;
-  background: color-mix(in oklab, var(--cz-page) 88%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-}
-.doc-brand {
-  display: flex;
-  gap: 8px;
-}
-.doc-brand strong {
-  font-weight: var(--cz-w-label);
-}
-.doc-brand span {
-  color: var(--cz-ink-2);
-}
-.doc-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-  margin-left: auto;
+/* The page is a Crumza app shell; these place the docs' own parts in it. */
+.doc-top .doc-mark {
+  display: none;
 }
 .doc-control {
   display: flex;
@@ -48,59 +22,20 @@
   gap: 8px;
   color: var(--cz-ink-2);
 }
-
-.doc-layout {
-  display: grid;
-  grid-template-columns: 196px minmax(0, 1fr);
-  gap: 56px;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 28px 24px 160px;
+.doc-top .cz-topbar-actions {
+  gap: 16px;
 }
-.doc-nav {
-  position: sticky;
-  top: 68px;
-  align-self: start;
-  display: grid;
-  gap: 1px;
-  max-height: calc(100vh - 88px);
-  overflow: auto;
-  scrollbar-width: none;
-}
-.doc-nav > .cz-glide {
-  --_glide: var(--cz-fill-2);
-  --_glide-radius: var(--cz-radius-md);
-}
-.doc-nav-group {
-  padding: 16px 10px 4px;
-  color: var(--cz-ink-2);
-  font-size: var(--cz-small);
-  line-height: var(--cz-leading-small);
-}
-.doc-nav-group:first-of-type {
-  padding-top: 0;
-}
-.doc-nav a {
-  display: flex;
-  align-items: center;
-  height: var(--cz-h-md);
-  padding: 0 10px;
-  border-radius: var(--cz-radius-md);
-  corner-shape: var(--cz-shape);
-  color: var(--cz-ink-2);
-  line-height: var(--cz-leading);
-  text-decoration: none;
-  transition: color var(--cz-hover) var(--cz-ease);
-}
-.doc-nav a:is(:hover, :focus-visible, [aria-current="true"]) {
-  color: var(--cz-ink);
+.cz-tabbar-item > .icon {
+  width: var(--cz-tabbar-icon);
+  height: var(--cz-tabbar-icon);
 }
 
 .doc-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 72px;
-  min-width: 0;
+  gap: 48px;
+  max-width: 880px;
+  padding-block-end: 120px;
 }
 .doc-intro {
   display: grid;
@@ -121,8 +56,8 @@
 .doc-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  scroll-margin-top: 76px;
+  gap: 16px;
+  scroll-margin-top: 16px;
 }
 .doc-section > header {
   display: grid;
@@ -155,7 +90,7 @@
 .doc-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 14px;
+  gap: 12px;
   align-items: start;
 }
 .doc-narrow {
@@ -248,13 +183,18 @@
   gap: 6px;
 }
 
-@media (max-width: 860px) {
-  .doc-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+/* Phones: the mark leads the top bar, and sections follow at an app's rhythm. */
+@media (max-width: 719.98px) {
+  .doc-top .doc-mark {
+    display: inline-grid;
   }
-  .doc-nav {
+  .doc-top .cz-topbar-title,
+  .doc-control-label {
     display: none;
+  }
+  .doc-main {
+    gap: 40px;
+    padding-block-end: 0;
   }
 }
 @media (max-width: 600px) {
@@ -278,4 +218,21 @@
 }
 .doc-chat > .cz-chat {
   height: 300px;
+}
+
+/* The app shell demo sits inset in a frame, its own small window. */
+.doc-frame {
+  padding: 8px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.doc-frame > .cz-app {
+  --cz-app-h: 464px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+}
+/* On a narrow screen the demo's table scrolls sideways instead of breaking its rows. */
+.doc-frame .cz-table :is(th, td) {
+  white-space: nowrap;
 }

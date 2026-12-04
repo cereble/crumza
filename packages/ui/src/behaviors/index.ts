@@ -4,6 +4,7 @@ import { alert, chatLog, composer, keys, stat, table } from './display.ts';
 import { combine } from './dom.ts';
 import { accordion, pagination, tabs, toolbar } from './navigation.ts';
 import { commandPalette, contextMenu, dialog, hoverCard, menu, popover, sheet } from './overlays.ts';
+import { shell } from './shell.ts';
 import { themeToggle } from './theme.ts';
 
 export {
@@ -34,6 +35,7 @@ export {
   type SelectDetail,
   sheet,
 } from './overlays.ts';
+export { type ShellOptions, type Sidenav, shell } from './shell.ts';
 export { type Corners, currentMode, type Mode, setCorners, setMode, themeScript, themeToggle } from './theme.ts';
 
 const byId = (id: string | undefined): HTMLElement | null => (id ? document.getElementById(id) : null);
@@ -59,6 +61,7 @@ export function enhance(root: ParentNode = document): Disposer {
   each('.cz-accordion', accordion);
   each('.cz-toolbar', toolbar);
   each('.cz-pagination', pagination);
+  each('.cz-app', shell);
   each('.cz-popover', popover);
   each('.cz-menu', menu);
   each<HTMLDialogElement>('dialog.cz-dialog', dialog);

@@ -7,7 +7,8 @@ const LABELLED = [
   '.cz-tab',
   '.cz-menu-item',
   '.cz-segmented > label',
-  '.doc-nav a',
+  '.cz-nav-item',
+  '.cz-switcher',
   '.cz-toast-action',
   '.cz-badge',
   '.cz-accordion summary',
@@ -45,7 +46,7 @@ const audit = (page: Page): Promise<Audit> =>
         out.shadows.push(name(el));
       const text = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
       if (!text) continue;
-      if (cs.fontSize === '24px') out.display.push(name(el));
+      if (cs.fontSize === '20px') out.display.push(name(el));
       else if (cs.fontSize !== '14px' && cs.fontSize !== '12px') out.sizes.push(`${name(el)} ${cs.fontSize}`);
       if (cs.fontWeight !== '400' && cs.fontWeight !== '500') out.weights.push(`${name(el)} ${cs.fontWeight}`);
       if (cs.textTransform !== 'none' || (cs.letterSpacing !== 'normal' && cs.letterSpacing !== '0px'))
@@ -54,6 +55,8 @@ const audit = (page: Page): Promise<Audit> =>
     for (const el of document.querySelectorAll<HTMLElement>(labelled)) {
       const height = el.offsetHeight;
       if (!height || getComputedStyle(el).display === 'none') continue;
+      // In a folded side nav an item is a square of its icon alone, and icon-only controls are exempt.
+      if (el.closest('.cz-app[data-cz-sidenav="rail"]:not([data-cz-peek]) > .cz-sidenav')) continue;
       const cs = getComputedStyle(el);
       const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - Number.parseFloat(cs.lineHeight)) / 2);
       if (!(ratio >= 1.5 && ratio <= 2.01)) out.ratios.push(`${name(el)} ${ratio.toFixed(2)}`);
@@ -99,6 +102,26 @@ test('every surface and overlay keeps the house rules', async ({ page }) => {
   );
   const problems = Object.assign({}, ...seen);
   expect(problems).toEqual({});
+});
+
+test('the app shell keeps the house rules folded, peeking and on a phone', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('cz-docs-sidenav', 'rail');
+    localStorage.setItem('cz-demo-sidenav', 'rail');
+  });
+  await openDocs(page);
+  await page.locator('#app-shell').scrollIntoViewIfNeeded();
+  const seen: Record<string, string[]>[] = [clean(await audit(page))];
+  const rail = await page.locator('#shell-demo > .cz-sidenav').boundingBox();
+  if (!rail) throw new Error('no rail');
+  await page.mouse.move(rail.x + 32, rail.y + 150);
+  await expect(page.locator('#shell-demo')).toHaveAttribute('data-cz-peek', '');
+  await pause(450);
+  seen.push(clean(await audit(page)));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await pause(450);
+  seen.push(clean(await audit(page)));
+  expect(Object.assign({}, ...seen)).toEqual({});
 });
 
 test('every Tab stop shows focus without a ring', async ({ page }) => {

@@ -40,7 +40,10 @@
     .cz-popover,
     .cz-dialog,
     .cz-sheet,
-    .cz-command
+    .cz-command,
+    .cz-sidenav,
+    .cz-topbar,
+    .cz-tabbar
   ) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
@@ -55,6 +58,8 @@
   /* Without the plate (no script), the chosen item rings itself. */
   .cz-tab[aria-selected="true"],
   .cz-page[aria-current="page"],
+  .cz-nav-item[aria-current]:not([aria-current="false"]),
+  .cz-tabbar-item[aria-current]:not([aria-current="false"]),
   .cz-segmented > label:has(:checked),
   .cz-option[aria-selected="true"] {
     outline: 2px solid Highlight;

@@ -6,7 +6,7 @@
   color-scheme: light dark;
   interpolate-size: allow-keywords;
 
-  /* Type: compact and light. Two sizes, Inter with optical sizing. */
+  /* Type: compact and light, three sizes in all: text, small and one display. Inter with optical sizing. */
   --cz-font:
     "Inter", "InterVariable", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --cz-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -17,8 +17,8 @@
   --cz-leading: 20px;
   --cz-leading-small: 16px;
   /* The one display size, for a number or a headline that leads a page; never for running text. */
-  --cz-display: 24px;
-  --cz-leading-display: 28px;
+  --cz-display: 20px;
+  --cz-leading-display: 24px;
   --cz-w-display: 400;
   --cz-field-text: var(--cz-text);
   --cz-w-text: 400;
@@ -28,6 +28,30 @@
   --cz-h-sm: 28px;
   --cz-h-md: 32px;
   --cz-h-lg: 40px;
+
+  /*
+   * App shell: the dashboard density. The side nav folds from open to a rail of icons; its head and the top bar
+   * share one height so they line up, and the top bar keeps the main area's side padding, so the collapse button,
+   * the title and the content start on one line. Phones (under 720 px) trade the side nav for a tab bar at the foot.
+   */
+  --cz-sidenav-open: 200px;
+  --cz-sidenav-rail: 64px;
+  --cz-sidenav-pad: 8px;
+  --cz-nav-item: 36px;
+  --cz-nav-icon: 16px;
+  --cz-nav-icon-box: 32px;
+  --cz-nav-gap: 2px;
+  --cz-nav-section-gap: 12px;
+  --cz-nav-action: 24px;
+  --cz-switcher: 40px;
+  --cz-switcher-mark: 24px;
+  --cz-bar: 56px;
+  --cz-main-pad: 16px;
+  --cz-main-pad-wide: 24px;
+  --cz-tabbar: 56px;
+  --cz-tabbar-icon: 20px;
+  /* How tall the app is: the window, or a contained shell's own frame. */
+  --cz-app-h: 100dvh;
 
   /*
    * Motion. Springs are damped oscillators baked into linear(); the duration is the settle time. The four spring
