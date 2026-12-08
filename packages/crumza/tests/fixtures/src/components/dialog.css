@@ -1,0 +1,5 @@
+@layer crumza.components {
+  .cz-dialog {
+    padding: var(--cz-gap);
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/crumza/schema/config.json",
+  "title": "crumza.json",
+  "description": "A project's Crumza settings, written by `npx crumza init`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["framework", "typescript", "dir"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "framework": {
+      "enum": ["react", "html"],
+      "description": "react gets the React components; html gets the behaviours and enhance()."
+    },
+    "typescript": {
+      "type": "boolean",
+      "description": "false installs the JavaScript twin of every file."
+    },
+    "dir": {
+      "type": "string",
+      "description": "The folder Crumza lives in, relative to the project root."
+    },
+    "registries": {
+      "type": "object",
+      "description": "More registries by namespace, such as \"@acme\". `${VAR}` reads the environment or .env.local.",
+      "propertyNames": {
+        "pattern": "^@[a-z0-9][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "description": "A URL with {name}, such as https://example.com/r/{name}.json"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url"],
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

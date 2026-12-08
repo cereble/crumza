@@ -1,0 +1,160 @@
+# Crumza
+
+A component kit that turns a brand into a complete, accessible interface. Set one colour and every colour follows,
+live, in light and dark mode, each kept readable. No borders and no shadows: layers separate by tone, overlays by tint
+or a dimmed page, and everything moves on real springs.
+
+Crumza is not a package you import from. The `crumza` command copies each component into your project as plain source:
+its stylesheet, and its React component or, for plain HTML, its behaviour. From then on the code is yours to read and
+change, by hand or with an AI agent. Nothing it copies needs a runtime library besides React.
+
+> This is an alpha. Names and markup can still change between versions.
+
+## Start
+
+```sh
+npx crumza init
+npx crumza add button tabs dialog
+```
+
+`init` asks nothing it can find out for itself. It reads `package.json` for React and TypeScript, writes `crumza.json`,
+copies the core into `src/crumza` (or `crumza` when there is no `src`), and imports `crumza.css` into your app's
+stylesheet when it finds one. `add` brings what each item needs along with it.
+
+### React
+
+```tsx
+import { Button } from './crumza/components/button';
+import { Tab, Tabs, TabsList, TabsPanel } from './crumza/components/tabs';
+
+export function Settings() {
+  return (
+    <Tabs defaultValue="profile">
+      <TabsList aria-label="Settings">
+        <Tab value="profile">Profile</Tab>
+        <Tab value="billing">Billing</Tab>
+      </TabsList>
+      <TabsPanel value="profile">
+        <Button variant="solid">Save changes</Button>
+      </TabsPanel>
+      <TabsPanel value="billing">Your plan and invoices.</TabsPanel>
+    </Tabs>
+  );
+}
+```
+
+Components keep their state in React and can be controlled (`value` and `onValueChange`, `open` and `onOpenChange`),
+render their own ARIA, and pass every other prop and `ref` on to their element.
+
+### Plain HTML
+
+```sh
+npx crumza init --framework html
+npx crumza add button tabs
+```
+
+```html
+<link rel="stylesheet" href="crumza/crumza.css">
+
+<button class="cz-button" data-variant="solid" type="button">Save changes</button>
+
+<script type="module">
+  import { enhance } from './crumza/enhance.js';
+  enhance();
+</script>
+```
+
+The markup works on its own. `enhance()` adds the motion and the keyboard handling to everything inside the page, and
+returns one function that undoes it all. The CLI rewrites `enhance` whenever you add or remove a component.
+
+## What lands in your project
+
+```
+crumza.json          framework, TypeScript or JavaScript, the folder, and any other registries
+src/crumza/
+  crumza.css         imports everything below; the CLI keeps it in step, so leave it to the CLI
+  theme.css          your brand; written once by init, then yours
+  core/              tokens, the live brand, colour roles, base styles, the shared motion parts
+  lib/               motion, DOM helpers, theme switching, React helpers
+  components/        one stylesheet per component, and its React component or HTML behaviour
+```
+
+Without TypeScript (`--javascript`), every file comes as JavaScript.
+
+## Commands
+
+| Command                   | What it does                                                         |
+| ------------------------- | -------------------------------------------------------------------- |
+| `init`                    | Set up `crumza.json`, the core and your brand                        |
+| `add <items...>`          | Add components, with what they need. `--all` adds every component    |
+| `remove <items...>`       | Take items out again; refused while another item needs one           |
+| `list`                    | What you can add, and what is added                                  |
+| `view <item>`             | What an item holds                                                   |
+| `diff [items...]`         | Your changes against the registry's copy                             |
+| `info`                    | The project as Crumza sees it                                        |
+| `build [registry.json]`   | Build a registry of your own that others can add from                |
+
+`--json` gives `list`, `view` and `info` output for scripts and agents. `--dry-run` shows what would change. A file you
+changed is never replaced without asking; `--overwrite` replaces it.
+
+## Your brand is a few variables
+
+Set them in `theme.css`, on `:root` for the whole page, or on any element to brand just that part of it.
+
+| Variable                                             | What it sets                                                      |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| `--cz-brand-primary`                                 | The brand colour. The greys take its hue.                         |
+| `--cz-brand-secondary`, `--cz-brand-accent`          | More brand colours; without them, the greys and the primary.      |
+| `--cz-brand-danger`, `-warning`, `-success`, `-info` | Status colours.                                                   |
+| `--cz-brand-paper`, `--cz-brand-ink`                 | The brand's own page and text colours.                            |
+| `--cz-brand-<any>-dark`                              | Any of the above for dark mode; without it, a light tone of each. |
+
+The browser computes every scale from these, live: change a variable and the page follows. Every scale has twelve
+steps per mode, with promises: text reads at 4.5:1 on every soft background, strong text at 7:1, outlines at 3:1, and
+labels at 4.5:1 on their fill. `npx crumza add brand` brings the same recipe as a script, for checking a guideline or
+for anything that is not a web page.
+
+## Tailwind
+
+With Tailwind 4, `init` puts one line first in your stylesheet,
+`@layer theme, base, crumza, components, utilities;`, so Tailwind's reset sits under Crumza and your utilities win
+over it. Crumza's own styles live in the `crumza` layer; anything you write outside a layer wins over all of them.
+
+## Other registries
+
+A registry is a folder of JSON files, built with `crumza build`. Add one under a namespace in `crumza.json`:
+
+```json
+{
+  "registries": {
+    "@acme": "https://ui.acme.dev/r/{name}.json",
+    "@private": {
+      "url": "https://ui.example.com/r/{name}.json",
+      "headers": { "Authorization": "Bearer ${EXAMPLE_TOKEN}" }
+    }
+  }
+}
+```
+
+Then `npx crumza add @acme/chart`. `${VAR}` is read from the environment or from `.env.local`. Items can also be added
+straight from a URL or a local `.json` file.
+
+## The rules every component keeps
+
+- No borders, no shadows, no focus rings. Focus shows the way hover does.
+- Two text sizes, 14 and 12 px, and one 20 px display size for numbers that lead a page. Weights 400 and 500.
+- Control heights of 28, 32 and 40 px. Side padding is 1.5 to 2 times the top.
+- Corners are rounded, squircle or sharp: `data-cz-corners` on any element.
+- Light and dark: `data-mode` on any element, or the system setting.
+- Reduced motion keeps fades and drops all travel. Forced colours (Windows High Contrast) draws edges and focus rings.
+  Right-to-left pages mirror.
+
+## Browser support
+
+Chrome and Edge 123, Safari 18 and Firefox 128 or later. Newer features are used where they exist and replaced where
+they do not: squircle corners fall back to round ones, anchor positioning and invoker commands fall back to script,
+and the customisable select falls back to the system list.
+
+## Licence
+
+MIT
