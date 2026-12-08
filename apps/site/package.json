@@ -1,0 +1,14 @@
+{
+  "name": "@crumza/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "serve": "node scripts/serve.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "crumza": "workspace:*"
+  }
+}

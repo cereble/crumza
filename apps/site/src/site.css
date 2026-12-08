@@ -1,0 +1,930 @@
+@import "./crumza/crumza.css";
+
+/*
+ * crumza.com. Every colour, corner and spring here is Crumza's own: the dial at the top changes one variable,
+ * --cz-brand-primary, and the whole site follows. Three type sizes: the display, the reading size and the small one.
+ */
+:root {
+  --cz-display: 40px;
+  --cz-leading-display: 46px;
+  --site-max: 1120px;
+  --site-pad: 24px;
+  --site-band: 128px;
+}
+@media (max-width: 719.98px) {
+  :root {
+    --site-pad: 16px;
+    --site-band: 64px;
+  }
+}
+
+.display {
+  margin: 0;
+  font-family: var(--cz-font-display);
+  font-size: var(--cz-display);
+  font-weight: var(--cz-w-display);
+  line-height: var(--cz-leading-display);
+  text-wrap: balance;
+}
+
+/* The shell: a slim bar with the mark, the page, and a tab bar on phones. */
+.site .site-main {
+  padding: 0;
+}
+.site-bar {
+  gap: 24px;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+  text-decoration: none;
+}
+.site-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: var(--cz-tone-9);
+  transition: rotate var(--cz-lively);
+}
+@media (hover: hover) {
+  .site-brand:hover .site-mark {
+    rotate: calc(-12deg * var(--cz-travel));
+  }
+}
+.site-nav {
+  display: flex;
+  gap: 4px;
+}
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--cz-h-md);
+  padding: 0 12px;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  color: var(--cz-ink-2);
+  text-decoration: none;
+  transition:
+    color var(--cz-hover) var(--cz-ease),
+    background-color var(--cz-hover) var(--cz-ease);
+}
+.site-nav-link:is(:hover, :focus-visible) {
+  background: var(--cz-wash);
+  color: var(--cz-ink);
+  outline: none;
+}
+.site-nav-link[aria-current="page"] {
+  color: var(--cz-ink);
+}
+@media (max-width: 719.98px) {
+  .site-nav {
+    display: none;
+  }
+}
+
+/* Bands: each opens with a title at the display size and one reading line. */
+.band {
+  box-sizing: border-box;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--site-band) var(--site-pad) 0;
+}
+.band-head {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin-bottom: 40px;
+}
+.band-head p {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.band-more {
+  margin: 24px 0 0;
+}
+@media (max-width: 719.98px) {
+  .band-head {
+    margin-bottom: 24px;
+  }
+}
+
+/* Arrival: a part rises into place on a spring as it scrolls in. Without script everything simply shows. */
+.js [data-arrive] {
+  opacity: 0;
+  translate: 0 calc(28px * var(--cz-travel));
+  transition:
+    opacity 600ms var(--cz-ease),
+    translate var(--cz-smooth);
+  transition-delay: calc(var(--arrive, 0) * 70ms);
+}
+.js [data-arrive][data-in] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Hero: the copy and the dial, beside a live interface that assembles itself as the page scrolls. */
+.hero {
+  position: relative;
+  height: 190vh;
+}
+.hero-pin {
+  position: sticky;
+  top: var(--cz-bar);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  max-width: var(--site-max);
+  height: calc(100vh - var(--cz-bar));
+  min-height: 600px;
+  margin: 0 auto;
+  padding: 0 var(--site-pad);
+}
+.hero-copy {
+  display: grid;
+  gap: 20px;
+}
+.hero-lede {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.hero-start {
+  margin: 0;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The dial: six colours on a segmented control, and a thin strip for any hue in between. */
+.dial {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.dial-label {
+  margin: 0;
+  font-weight: var(--cz-w-label);
+}
+.dial-presets {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dial-presets > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dial-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--cz-radius-xs);
+  corner-shape: var(--cz-shape);
+  background: var(--swatch);
+}
+@media (max-width: 599.98px) {
+  .dial-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dial-swatch {
+    width: 18px;
+    height: 18px;
+  }
+}
+.dial-hue {
+  /* Every hue at one lightness and chroma, blended in OKLCH so none turns muddy on the way. */
+  --track: linear-gradient(90deg in oklch longer hue, oklch(0.74 0.12 0), oklch(0.74 0.12 359.9));
+  --thumb: radial-gradient(circle closest-side, var(--cz-tone-9) 0 56%, var(--cz-page) 62%);
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.dial-hue::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--track);
+}
+.dial-hue::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--track);
+}
+/* The handle is round, like every slider's, and holds the brand colour it is choosing. */
+.dial-hue::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--thumb);
+  transition: scale var(--cz-lively);
+}
+.dial-hue::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--thumb);
+  transition: scale var(--cz-lively);
+}
+.dial-hue:is(:active, :focus-visible)::-webkit-slider-thumb {
+  scale: 1.18;
+}
+.dial-hue:is(:active, :focus-visible)::-moz-range-thumb {
+  scale: 1.18;
+}
+.dial-hue:focus-visible {
+  outline: none;
+}
+
+/* The stage: a small product, its layers lifted apart, that settles flat as you scroll. */
+.stage {
+  display: grid;
+  place-items: center;
+  height: min(600px, 100%);
+  perspective: 1800px;
+  perspective-origin: 50% 40%;
+}
+.stage-scene {
+  --rx: 0deg;
+  --rz: 0deg;
+  --ry: 0deg;
+  --lift: 0;
+  --scale: 1;
+  position: relative;
+  width: 520px;
+  height: 392px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(var(--scale));
+}
+.stage-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--d) * var(--lift) * 80px));
+  pointer-events: none;
+}
+.stage-layer > * {
+  pointer-events: auto;
+}
+.stage-layer[data-depth="0"] {
+  --d: 0;
+}
+.stage-layer[data-depth="1"] {
+  --d: 1;
+}
+.stage-layer[data-depth="2"] {
+  --d: 2;
+}
+.stage-layer[data-depth="3"] {
+  --d: 3.1;
+}
+.stage-window {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: color-mix(in oklab, var(--cz-tone-9) 16%, var(--cz-fill-1));
+}
+/* Lifted apart, each layer floats on its own rhythm; flat, the float is gone. */
+.stage-layer > * {
+  animation: site-float calc(4.2s + var(--d) * 0.9s) ease-in-out infinite;
+}
+@keyframes site-float {
+  50% {
+    translate: 0 0 calc(var(--lift) * 18px * var(--cz-travel));
+  }
+}
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+}
+.stage-title {
+  font-weight: var(--cz-w-label);
+}
+.stage-search {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: var(--cz-h-md);
+  padding: 0 10px;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-field);
+  color: var(--cz-placeholder);
+}
+.stage-stat,
+.stage-controls {
+  position: absolute;
+  top: 64px;
+  box-sizing: border-box;
+  width: 240px;
+  height: 172px;
+  padding: 16px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+}
+.stage-stat {
+  left: 16px;
+}
+.stage-controls {
+  right: 16px;
+  display: grid;
+  align-content: space-between;
+}
+.stage-front {
+  position: absolute;
+  inset: auto 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 108px;
+  padding: 0 16px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+}
+.stage-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-ink);
+  color: var(--cz-page);
+}
+.stage-undo {
+  height: var(--cz-h-sm);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  background: color-mix(in oklab, var(--cz-page) 16%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+.stage-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 899.98px) {
+  .hero {
+    height: auto;
+  }
+  .hero-pin {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    padding-block: 24px 0;
+  }
+  .stage {
+    height: 440px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 599.98px) {
+  .stage {
+    height: 340px;
+  }
+  .stage-scene {
+    scale: 0.66;
+  }
+}
+
+/* The band after the hero starts close: the hero's pinned stretch already leaves room. */
+.hero + .band {
+  padding-top: 32px;
+}
+
+/* The scale wall: eight families, twelve steps each, all worked out live from the dial. */
+.scales {
+  display: grid;
+  gap: 8px;
+}
+.scale-row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.scale-name {
+  color: var(--cz-ink-2);
+}
+.scale-steps {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+.scale-step {
+  height: 44px;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  background: var(--step);
+}
+@media (max-width: 719.98px) {
+  .scale-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .scale-steps {
+    gap: 3px;
+  }
+  .scale-step {
+    height: 28px;
+    border-radius: var(--cz-radius-sm);
+  }
+}
+
+/* Promises: the live contrast of four pairings, each at the display size. */
+.promises {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.promise {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.promise-sample {
+  display: grid;
+  place-items: center;
+  height: 112px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  font-size: var(--cz-display);
+  line-height: var(--cz-leading-display);
+}
+.promise-label {
+  font-weight: var(--cz-w-label);
+}
+.promise-value {
+  font-size: var(--cz-display);
+  line-height: var(--cz-leading-display);
+  font-variant-numeric: tabular-nums;
+}
+.promise-number {
+  display: inline-block;
+}
+.promise-floor {
+  color: var(--cz-ink-2);
+}
+@media (max-width: 899.98px) {
+  .promises {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The film: a terminal on the inverted tone, and the files it writes, landing one by one. */
+.film {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.film-term,
+.film-tree {
+  box-sizing: border-box;
+  min-height: 400px;
+  padding: 20px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  font-family: var(--cz-mono);
+}
+.film-term {
+  background: var(--cz-ink);
+  color: var(--cz-page);
+}
+.film-line,
+.film-out {
+  margin: 0;
+  min-height: var(--cz-leading);
+}
+.film-out {
+  margin-top: 12px;
+  color: color-mix(in oklab, var(--cz-page) 68%, transparent);
+}
+.film-prompt {
+  color: var(--cz-tone-7);
+}
+.film-caret {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-inline-start: 2px;
+  vertical-align: -3px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: site-blink 1s steps(1) infinite;
+}
+.film[data-done] .film-caret {
+  opacity: 0;
+  animation: none;
+}
+@keyframes site-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.film-tree {
+  background: var(--cz-fill-1);
+}
+.film-root {
+  margin: 0 0 8px;
+  color: var(--cz-ink-2);
+}
+.film-files {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.film-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding-inline-start: 12px;
+}
+.film-file .cz-icon {
+  color: var(--cz-tone-9);
+}
+.film-dir {
+  color: var(--cz-ink-2);
+}
+.film-foot {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.film-foot p {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+@media (max-width: 899.98px) {
+  .film {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .film-term {
+    min-height: 0;
+  }
+  .film-tree {
+    min-height: 0;
+  }
+}
+
+/* The spring lab: four plates on four springs, and the curve each one draws. */
+.lab {
+  display: grid;
+  gap: 12px;
+}
+.lab-row {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 24px;
+}
+.lab-text {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.lab-track {
+  position: relative;
+  height: 56px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.lab-plate {
+  --x: 0px;
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-tone-9);
+  cursor: grab;
+  touch-action: none;
+  translate: var(--x) 0;
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-lively);
+}
+.lab-plate:is(:hover, :focus-visible) {
+  background: var(--cz-tone-10);
+  outline: none;
+}
+.lab-plate:focus-visible {
+  scale: 1.08;
+}
+.lab-plate[data-held] {
+  cursor: grabbing;
+  scale: 0.92;
+}
+.lab-graph {
+  width: 160px;
+  height: 56px;
+  overflow: visible;
+}
+.lab-rest {
+  fill: none;
+  stroke: var(--cz-fill-4);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.lab-trace {
+  fill: none;
+  stroke: var(--cz-tone-9);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+@media (max-width: 899.98px) {
+  .lab-row {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 8px 16px;
+  }
+  .lab-text {
+    grid-column: 1 / -1;
+  }
+  .lab-graph {
+    width: 112px;
+  }
+}
+
+/* Tones: five planes of one colour, fanned apart as the page scrolls. */
+.tones-band {
+  max-width: none;
+  height: 220vh;
+  padding: 0;
+}
+.tones-pin {
+  position: sticky;
+  top: var(--cz-bar);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  max-width: var(--site-max);
+  height: calc(100vh - var(--cz-bar));
+  margin: 0 auto;
+  padding: 0 var(--site-pad);
+}
+.tones {
+  position: relative;
+  height: 520px;
+  perspective: 1600px;
+  perspective-origin: 50% 30%;
+}
+.tone-plane {
+  --fan: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  width: 340px;
+  height: 230px;
+  margin: -115px 0 0 -170px;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc((var(--i) - 2) * var(--fan) * 1px));
+  transform-style: preserve-3d;
+}
+.tone-plane[data-tone-plane="page"] {
+  background: var(--cz-page);
+}
+.tone-plane[data-tone-plane="raised"] {
+  background: var(--cz-fill-1);
+}
+.tone-plane[data-tone-plane="field"] {
+  background: var(--cz-fill-2);
+}
+.tone-plane[data-tone-plane="pressed"] {
+  background: var(--cz-fill-4);
+}
+.tone-plane[data-tone-plane="overlay"] {
+  background: var(--cz-overlay);
+}
+.tone-label {
+  color: var(--cz-ink);
+}
+.tones-band {
+  background: color-mix(in oklab, var(--cz-tone-9) 7%, var(--cz-fill-2));
+}
+@media (max-width: 899.98px) {
+  .tones-band {
+    height: auto;
+    padding: var(--site-band) 0 var(--site-band);
+  }
+  .tones-pin {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .tones {
+    height: 440px;
+  }
+  .tone-plane {
+    width: 260px;
+    height: 176px;
+    margin: -88px 0 0 -130px;
+  }
+}
+
+/* The wall: real components in a grid of cards. */
+.wall-controls {
+  display: flex;
+  margin-bottom: 16px;
+}
+.wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.wall-tile {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.wall-tile[data-span="2"] {
+  grid-column: span 2;
+}
+.wall-name {
+  margin: 0;
+  color: var(--cz-ink-2);
+  font-weight: var(--cz-w-label);
+}
+.wall-hint {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.wall-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.wall-column {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.wall .cz-tabs-panel p {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+@media (max-width: 1023.98px) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599.98px) {
+  .wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wall-tile[data-span="2"] {
+    grid-column: auto;
+  }
+}
+
+/* The comparison and the steps. */
+.compare-table th[scope="row"] {
+  color: var(--cz-ink-2);
+  font-weight: var(--cz-w-text);
+  text-align: start;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.step p {
+  margin: 0;
+}
+.step-number {
+  color: var(--cz-tone-9);
+  font-size: var(--cz-display);
+  line-height: var(--cz-leading-display);
+}
+@media (max-width: 899.98px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Long-form pages. */
+.prose {
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px var(--site-pad) 0;
+}
+.prose h2 {
+  margin-top: 32px;
+}
+.prose h3 {
+  margin-top: 8px;
+}
+.prose p,
+.prose ul {
+  margin: 0;
+}
+.prose ul {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 20px;
+}
+.prose-lede {
+  color: var(--cz-ink-2);
+}
+.prose code,
+.hero code,
+.film code,
+.steps code {
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+}
+
+/* The foot: compact, one block on phones. */
+.site-foot {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--site-band) var(--site-pad) 40px;
+  color: var(--cz-ink-2);
+}
+.site-foot p {
+  margin: 0;
+  max-width: 640px;
+}
+.site-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.site-foot-small {
+  font-size: var(--cz-small);
+}
