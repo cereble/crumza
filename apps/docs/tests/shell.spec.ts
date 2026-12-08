@@ -320,7 +320,8 @@ test('a tablet starts with the rail, unless the side nav was kept open', async (
   await openShell(page);
   await expect(page.locator('.doc-app')).toHaveAttribute('data-cz-sidenav', 'rail');
   await expect(page.locator(DEMO)).toHaveAttribute('data-cz-sidenav', 'rail');
-  expect(await sidenavWidth(page, '.doc-app')).toBe(64);
+  // The pointer starts over the rail, which can peek before it moves away, so the width is read once it settles.
+  await expect.poll(() => sidenavWidth(page, '.doc-app')).toBe(64);
   await page.evaluate(() => localStorage.setItem('cz-docs-sidenav', 'open'));
   await page.reload({ waitUntil: 'networkidle' });
   await expect(page.locator('.doc-app')).toHaveAttribute('data-cz-sidenav', 'open');
