@@ -112,9 +112,8 @@ test('the app shell keeps the house rules folded, peeking and on a phone', async
   await openDocs(page);
   await page.locator('#app-shell').scrollIntoViewIfNeeded();
   const seen: Record<string, string[]>[] = [clean(await audit(page))];
-  const rail = await page.locator('#shell-demo > .cz-sidenav').boundingBox();
-  if (!rail) throw new Error('no rail');
-  await page.mouse.move(rail.x + 32, rail.y + 150);
+  // hover() scrolls the rail into view and checks it is what lies under the pointer, whatever the fonts make of the page.
+  await page.locator('#shell-demo > .cz-sidenav').hover({ position: { x: 32, y: 150 } });
   await expect(page.locator('#shell-demo')).toHaveAttribute('data-cz-peek', '');
   await pause(450);
   seen.push(clean(await audit(page)));
