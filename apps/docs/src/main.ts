@@ -3,7 +3,6 @@ import {
   currentMode,
   alert as dismissible,
   enhance,
-  nav,
   type SelectDetail,
   setButtonState,
   setCodeState,
@@ -68,23 +67,51 @@ for (const input of $$<HTMLInputElement>('input[name="corners"]')) {
   input.addEventListener('change', () => setCorners(input.value as Corners));
 }
 
-// The side nav: one plate on the section in view.
-const sideNav = $('.doc-nav');
-if (sideNav) {
-  nav(sideNav, 'a');
-  const links = new Map($$<HTMLAnchorElement>('a', sideNav).map((link) => [link.hash.slice(1), link]));
+// The section in view is current in the side nav, and its group in the rail and the tab bar. The top bar names it.
+const docs = $('.doc-app');
+const title = $('#doc-title');
+if (docs) {
+  const links = $$<HTMLAnchorElement>(':scope > .cz-sidenav [data-group], :scope > .cz-tabbar [data-group]', docs);
+  const sections = new Map(
+    links.filter((link) => !link.querySelector('svg')).map((link) => [link.hash.slice(1), link]),
+  );
   const spy = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        for (const link of links.values()) link.removeAttribute('aria-current');
-        links.get(entry.target.id)?.setAttribute('aria-current', 'true');
+        const link = entry.isIntersecting ? sections.get(entry.target.id) : undefined;
+        if (!link) continue;
+        for (const other of links) {
+          const group = other.dataset.group === link.dataset.group && other.querySelector('svg') !== null;
+          if (other === link || group) other.setAttribute('aria-current', 'true');
+          else other.removeAttribute('aria-current');
+        }
+        if (title) title.textContent = link.textContent;
+        // Keep the current section in sight in a long side nav, scrolling only the nav's own list.
+        const list = link.closest<HTMLElement>('.cz-sidenav-body');
+        if (list && link.offsetHeight > 0) {
+          const top = link.offsetTop - 8;
+          const bottom = link.offsetTop + link.offsetHeight + 8;
+          if (top < list.scrollTop) list.scrollTop = top;
+          else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+        }
       }
     },
     { rootMargin: '-30% 0px -60% 0px' },
   );
   for (const section of $$('.doc-section')) spy.observe(section);
 }
+
+// The shell demo: choosing a place makes it current in the side nav and the tab bar alike.
+const demo = $('#shell-demo');
+demo?.addEventListener('click', (event) => {
+  const place = (event.target as Element).closest<HTMLElement>('[data-place]');
+  if (!place) return;
+  event.preventDefault();
+  for (const other of $$('[data-place]', demo)) {
+    if (other.dataset.place === place.dataset.place) other.setAttribute('aria-current', 'page');
+    else other.removeAttribute('aria-current');
+  }
+});
 
 // Button: busy, then done, with the width springing between labels. Presses while busy are ignored by the kit.
 const save = $<HTMLButtonElement>('#save-demo');

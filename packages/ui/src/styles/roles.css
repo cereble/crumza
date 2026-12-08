@@ -48,6 +48,7 @@
 
 /* Surfaces hold their fields a step deeper than themselves, so a field always reads on what it sits on. */
 .cz-card,
+.cz-sidenav,
 [data-cz-surface] {
   --cz-field: var(--cz-fill-3);
   --cz-field-hover: var(--cz-fill-4);

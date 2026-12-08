@@ -11,6 +11,7 @@
 @import url("actions.css") layer(crumza.components);
 @import url("forms.css") layer(crumza.components);
 @import url("navigation.css") layer(crumza.components);
+@import url("shell.css") layer(crumza.components);
 @import url("overlays.css") layer(crumza.components);
 @import url("display.css") layer(crumza.components);
 @import url("chat.css") layer(crumza.components);

@@ -71,6 +71,9 @@ rule.
 | `dir="rtl"`                                                              | Any element              | Mirrors switches, sliders, fields, toasts and arrows.                                |
 | `data-variant`, `data-size`                                              | Buttons, badges, avatars | `solid`, `soft`, `ghost`; `sm`, `lg`.                                                |
 | `data-icon-motion="nudge \| turn \| tilt"`                               | Buttons                  | The icon's move on hover.                                                            |
+| `data-cz-sidenav="open \| rail"`, `data-cz-sidenav-key`                  | `.cz-app`                | The side nav's state (kept by the shell behaviour) and where it is remembered.       |
+| `data-contained`                                                         | `.cz-app`                | The shell fills its own box, `--cz-app-h` tall, instead of the window.               |
+| `data-label-open`, `data-label-rail`                                     | `.cz-sidenav-toggle`     | The collapse button's words in each state.                                           |
 
 Custom properties a page may set: `--cz-value` (0 to 1) on `.cz-progress`, and `--cz-index` to stagger items such as
 the theme toggle's rays or an avatar group.
@@ -91,13 +94,55 @@ A field is a `div` with a `<label for>`, so hints, errors and buttons never beco
 `setInvalid(field, true)` sets `aria-invalid` on the control, adds the error to its description, opens the error and
 shakes the control once. The look follows `aria-invalid`, so a server-rendered invalid field shows its error too.
 
+## App shell
+
+A side nav, a top bar and the main area in one full-height grid; on phones (under 720 px) a tab bar at the foot takes
+the side nav's place. Every word comes from the page.
+
+```html
+<div class="cz-app" data-cz-sidenav-key="acme-sidenav">
+  <div class="cz-sidenav">
+    <div class="cz-sidenav-head">
+      <button class="cz-switcher" type="button" popovertarget="workspaces">
+        <span class="cz-avatar" aria-hidden="true">A</span><span class="cz-nav-label">Acme</span>
+      </button>
+    </div>
+    <nav class="cz-sidenav-body" aria-label="Acme">
+      <a class="cz-nav-item" href="/files" aria-current="page">
+        <svg aria-hidden="true">…</svg><span class="cz-nav-label">Files</span><span class="cz-nav-count">12</span>
+      </a>
+      <div class="cz-nav-section">
+        <span>Teams</span>
+        <button class="cz-nav-action" type="button" aria-label="New team"><svg aria-hidden="true">…</svg></button>
+      </div>
+    </nav>
+  </div>
+  <header class="cz-topbar">
+    <button class="cz-button cz-sidenav-toggle" type="button" data-variant="ghost" data-tone="neutral" data-icon
+      data-label-open="Collapse sidebar" data-label-rail="Open sidebar" aria-label="Collapse sidebar"><svg aria-hidden="true">…</svg></button>
+    <span class="cz-topbar-title">Files</span><div class="cz-topbar-actions">…</div>
+  </header>
+  <main class="cz-main">…</main>
+  <nav class="cz-tabbar" aria-label="Acme"><a class="cz-tabbar-item" href="/files" aria-current="page"><svg aria-hidden="true">…</svg><span>Files</span></a></nav>
+</div>
+```
+
+The side nav is open or a rail of icons, shown as `data-cz-sidenav` on the app. The collapse button switches it, with
+the page's words for each state, and the choice is remembered under the app's `data-cz-sidenav-key` (or `cz-sidenav`).
+The button leads the top bar, its icon on the main area's start line and 16 px before the title; a phone shows none.
+Tablets (720 to 1023 px) start in the rail until someone keeps it open. Resting on the rail for 100 ms, or Tabbing into
+it, peeks it open over the main area, which does not move; in the rail each item names itself in a tooltip. Items
+without an icon are sub-items: they start at the labels and fold away in the rail. With `data-contained` the shell fills
+its own box (`--cz-app-h`) and scrolls inside it. On a page with `viewport-fit=cover`, the tab bar grows by the
+safe-area inset so it clears an iPhone's home indicator.
+
 ## Behaviours
 
 `enhance()` wires all of these; each can also be called on its own.
 
 - Controls: `segmented`, `chip`, `slider`, `clearButton`, `numberField`, `codeInput`, `combobox`, plus
   `setInvalid`, `setCodeState`, `setButtonState` and `busyGuard`.
-- Navigation: `tabs`, `accordion`, `nav`, `pagination`, `toolbar`.
+- Navigation: `tabs`, `accordion`, `nav`, `pagination`, `toolbar`, and `shell` for the app shell.
 - Overlays: `popover`, `menu`, `contextMenu`, `dialog`, `sheet`, `commandPalette`, `hoverCard`.
 - Display: `table`, `alert`, `stat`, `keys`, `composer`, `chatLog`.
 - Theme: `setMode`, `currentMode`, `setCorners`, `themeToggle`, and `themeScript`, an inline script for the document
@@ -114,6 +159,7 @@ Events bubble from the component:
 | `cz:complete` | Code input: `{ value }`.                                                                 |
 | `cz:send`     | Chat composer: `{ text }`.                                                               |
 | `cz:dismiss`  | Alerts, before they fold away.                                                           |
+| `cz:sidenav`  | The app shell, when its side nav folds or opens: `{ state }`.                            |
 
 ## Motion
 

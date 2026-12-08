@@ -127,9 +127,9 @@
 .cz-card {
   position: relative;
   display: grid;
-  gap: 6px;
+  gap: 4px;
   align-content: start;
-  padding: 16px;
+  padding: 12px;
   border-radius: var(--cz-radius-lg);
   corner-shape: var(--cz-shape);
   background: var(--cz-fill-1);
@@ -506,7 +506,7 @@
 .cz-stat {
   display: grid;
   gap: 4px;
-  padding: 16px;
+  padding: 12px;
   border-radius: var(--cz-radius-lg);
   corner-shape: var(--cz-shape);
   background: var(--cz-fill-1);
@@ -573,7 +573,7 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 32px 16px;
+  padding: 24px 16px;
   border-radius: var(--cz-radius-xl);
   corner-shape: var(--cz-shape);
   background: var(--cz-fill-1);
