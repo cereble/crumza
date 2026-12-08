@@ -1,0 +1,148 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Slider: the native range input. The thumb grows under the finger and a value bubble rises above it.
+   * --cz-value (0 to 1) is where the fill ends; the slider behaviour keeps it in step with the input.
+   */
+  .cz-slider-wrap {
+    --cz-value: 0.5;
+    position: relative;
+    display: block;
+  }
+  .cz-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .cz-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(
+      calc(90deg * var(--cz-dir)),
+      var(--cz-tone-9) calc(var(--cz-value) * 100%),
+      var(--cz-fill-3) calc(var(--cz-value) * 100%)
+    );
+  }
+  .cz-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cz-ink);
+    transition: scale var(--cz-lively);
+  }
+  .cz-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--cz-fill-3);
+  }
+  .cz-slider::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--cz-tone-9);
+  }
+  .cz-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cz-ink);
+    transition: scale var(--cz-lively);
+  }
+  .cz-slider:hover::-webkit-slider-thumb {
+    scale: 1.12;
+  }
+  .cz-slider:is(:active, :focus-visible)::-webkit-slider-thumb {
+    scale: 1.3;
+  }
+  .cz-slider:hover::-moz-range-thumb {
+    scale: 1.12;
+  }
+  .cz-slider:is(:active, :focus-visible)::-moz-range-thumb {
+    scale: 1.3;
+  }
+  .cz-slider-bubble {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    inset-inline-start: calc(8px + (100% - 16px) * var(--cz-value));
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 22px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-invert);
+    color: var(--cz-on-invert);
+    font-size: var(--cz-small);
+    font-weight: var(--cz-w-label);
+    line-height: var(--cz-leading-small);
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    translate: calc(-50% * var(--cz-dir)) calc(4px * var(--cz-travel));
+    scale: calc(1 - 0.3 * var(--cz-travel));
+    transform-origin: bottom center;
+    pointer-events: none;
+    transition:
+      opacity var(--cz-exit) var(--cz-ease-in),
+      translate var(--cz-exit) var(--cz-ease-in),
+      scale var(--cz-exit) var(--cz-ease-in);
+  }
+  .cz-slider-wrap[data-active] .cz-slider-bubble {
+    opacity: 1;
+    translate: calc(-50% * var(--cz-dir)) 0;
+    scale: 1;
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      translate var(--cz-lively),
+      scale var(--cz-lively);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-slider-bubble) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .cz-slider-bubble {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    /* The track, its fill and the thumb are drawn in system colours, which the system would otherwise wipe out. */
+    .cz-slider {
+      forced-color-adjust: none;
+    }
+    .cz-slider::-webkit-slider-runnable-track {
+      background: linear-gradient(
+        calc(90deg * var(--cz-dir)),
+        Highlight calc(var(--cz-value) * 100%),
+        GrayText calc(var(--cz-value) * 100%)
+      );
+    }
+    .cz-slider::-moz-range-track {
+      background: GrayText;
+    }
+    .cz-slider::-moz-range-progress {
+      background: Highlight;
+    }
+    .cz-slider::-webkit-slider-thumb {
+      border: 2px solid Canvas;
+      background: CanvasText;
+    }
+    .cz-slider::-moz-range-thumb {
+      border: 2px solid Canvas;
+      background: CanvasText;
+    }
+  }
+}

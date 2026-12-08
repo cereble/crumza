@@ -1,0 +1,64 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Breadcrumbs: quiet links that ink on hover, separated by small chevrons; the current page is ink. */
+  .cz-breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cz-breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--cz-ink-2);
+  }
+  .cz-breadcrumbs li + li::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: var(--cz-ink-3);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  .cz-breadcrumbs li + li:dir(rtl)::before {
+    scale: -1 1;
+  }
+  .cz-breadcrumbs a {
+    margin-inline: -4px;
+    padding: 2px 4px;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink-2);
+    text-decoration: none;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-breadcrumbs a:is(:hover, :focus-visible) {
+    background: var(--cz-wash);
+    color: var(--cz-ink);
+  }
+  /* The wash shows focus, so the link draws no ring. */
+  .cz-breadcrumbs a:focus-visible {
+    outline: none;
+  }
+  .cz-breadcrumbs [aria-current="page"] {
+    color: var(--cz-ink);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    /* The separators are a mask: they take the text colour. */
+    .cz-breadcrumbs li + li::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

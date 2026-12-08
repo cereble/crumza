@@ -1,0 +1,681 @@
+{
+  "$schema": "../crumza/schema/registry.json",
+  "name": "crumza",
+  "homepage": "https://github.com/cereble/crumza",
+  "dir": "src",
+  "items": [
+    {
+      "name": "core",
+      "type": "core",
+      "title": "Core",
+      "description": "Tokens, the live brand, colour roles, the base and the shared motion parts. Every component needs it.",
+      "files": [
+        "core/springs.css",
+        "core/tokens.css",
+        "core/brand.css",
+        "core/roles.css",
+        "core/base.css",
+        "core/motion.css"
+      ]
+    },
+    {
+      "name": "motion",
+      "type": "lib",
+      "title": "Motion",
+      "description": "Real springs, the gliding plate, layout and reveal motion, tooltips and small effects.",
+      "files": [
+        "lib/motion/animate.ts",
+        "lib/motion/dialog.ts",
+        "lib/motion/effects.ts",
+        "lib/motion/env.ts",
+        "lib/motion/glide.ts",
+        "lib/motion/index.ts",
+        "lib/motion/layout.ts",
+        "lib/motion/reveal.ts",
+        "lib/motion/spring.ts",
+        "lib/motion/tooltips.ts"
+      ]
+    },
+    {
+      "name": "dom",
+      "type": "lib",
+      "title": "DOM helpers",
+      "description": "Events, anchoring and the pieces behaviours share; in plain HTML projects, enhance().",
+      "files": [
+        "lib/dom.ts",
+        {
+          "path": "lib/enhance.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "lib",
+      "title": "Theme",
+      "description": "Light and dark mode and corner shapes, remembered, with a script that sets them before first paint.",
+      "files": ["lib/theme.ts"]
+    },
+    {
+      "name": "brand",
+      "type": "lib",
+      "title": "Brand",
+      "description": "The brand recipe in script: every colour a brand gives, checked for contrast, for canvas, email or native.",
+      "files": [
+        "lib/brand/brand.ts",
+        "lib/brand/color.ts",
+        "lib/brand/css.ts",
+        "lib/brand/index.ts",
+        "lib/brand/recipe.ts"
+      ]
+    },
+    {
+      "name": "react",
+      "type": "lib",
+      "title": "React helpers",
+      "description": "Class names, refs and values a parent may control, shared by the React components.",
+      "files": [
+        {
+          "path": "lib/react.ts",
+          "framework": "react"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "component",
+      "title": "Button",
+      "description": "Solid for the one main action, soft for the rest, ghost in toolbars. Busy and done states.",
+      "categories": ["actions"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/button.css",
+        "components/button.tsx",
+        {
+          "path": "components/button.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "type": "component",
+      "title": "Link",
+      "description": "An inline link whose line sweeps in on hover.",
+      "categories": ["actions"],
+      "registryDependencies": ["core"],
+      "files": ["components/link.css", "components/link.tsx"]
+    },
+    {
+      "name": "chip",
+      "type": "component",
+      "title": "Chip",
+      "description": "A small toggle whose fill grows from where it was pressed.",
+      "categories": ["actions"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/chip.css",
+        "components/chip.tsx",
+        {
+          "path": "components/chip.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "component",
+      "title": "Toolbar",
+      "description": "A row of quiet icon buttons sharing one gliding plate and one tooltip.",
+      "categories": ["actions"],
+      "registryDependencies": ["core", "button", "tooltip"],
+      "files": [
+        "components/toolbar.css",
+        "components/toolbar.tsx",
+        {
+          "path": "components/toolbar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "theme-toggle",
+      "type": "component",
+      "title": "Theme toggle",
+      "description": "Switches light and dark, revealing the new theme from the button.",
+      "categories": ["actions"],
+      "registryDependencies": ["core", "button"],
+      "files": [
+        "components/theme-toggle.css",
+        "components/theme-toggle.tsx",
+        {
+          "path": "components/theme-toggle.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "type": "component",
+      "title": "Copy",
+      "description": "A value inside a sentence that copies on a click and turns its mark into a tick.",
+      "categories": ["actions"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/copy.css",
+        "components/copy.tsx",
+        {
+          "path": "components/copy.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "component",
+      "title": "Field",
+      "description": "A label, a control, a hint and an error, spaced as one.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/field.css",
+        "components/field.tsx",
+        {
+          "path": "components/field.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "component",
+      "title": "Input",
+      "description": "Text input and textarea: filled, deeper on hover, lighter on focus, tinted when invalid.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/input.css",
+        "components/input.tsx",
+        {
+          "path": "components/input.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "component",
+      "title": "Select",
+      "description": "The native select, styled, with a list that grows out of the field where the browser allows.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": ["components/select.css", "components/select.tsx"]
+    },
+    {
+      "name": "checkbox",
+      "type": "component",
+      "title": "Checkbox and radio",
+      "description": "Native checkboxes and radios with a drawn tick, dash and dot.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": ["components/checkbox.css", "components/checkbox.tsx"]
+    },
+    {
+      "name": "switch",
+      "type": "component",
+      "title": "Switch",
+      "description": "An on and off switch whose thumb stretches while pressed.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": ["components/switch.css", "components/switch.tsx"]
+    },
+    {
+      "name": "slider",
+      "type": "component",
+      "title": "Slider",
+      "description": "A native range with a filled track and a value bubble.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/slider.css",
+        "components/slider.tsx",
+        {
+          "path": "components/slider.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "segmented",
+      "type": "component",
+      "title": "Segmented control",
+      "description": "A few choices in a track; one plate glides to the chosen one.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/segmented.css",
+        "components/segmented.tsx",
+        {
+          "path": "components/segmented.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "component",
+      "title": "Combobox",
+      "description": "A text field that filters a list of options as you type.",
+      "categories": ["forms"],
+      "registryDependencies": ["core", "popover", "input"],
+      "files": [
+        "components/combobox.css",
+        "components/combobox.tsx",
+        {
+          "path": "components/combobox.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "component",
+      "title": "Number field",
+      "description": "A number with step buttons; the digits roll and it shakes at its limits.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/number-field.css",
+        "components/number-field.tsx",
+        {
+          "path": "components/number-field.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "code-input",
+      "type": "component",
+      "title": "Code input",
+      "description": "One-time code cells that fill as you type and confirm the code.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/code-input.css",
+        "components/code-input.tsx",
+        {
+          "path": "components/code-input.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "component",
+      "title": "Tabs",
+      "description": "A tab list with a gliding plate; the panel slides in from the side it came from.",
+      "categories": ["navigation"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/tabs.css",
+        "components/tabs.tsx",
+        {
+          "path": "components/tabs.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "component",
+      "title": "Accordion",
+      "description": "Native details that open and close on a spring, one at a time if you like.",
+      "categories": ["navigation"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/accordion.css",
+        "components/accordion.tsx",
+        {
+          "path": "components/accordion.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "component",
+      "title": "Pagination",
+      "description": "Pages with one plate on the current page and arrows that step.",
+      "categories": ["navigation"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/pagination.css",
+        "components/pagination.tsx",
+        {
+          "path": "components/pagination.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumbs",
+      "type": "component",
+      "title": "Breadcrumbs",
+      "description": "Quiet links separated by small chevrons; the current page is ink.",
+      "categories": ["navigation"],
+      "registryDependencies": ["core"],
+      "files": ["components/breadcrumbs.css", "components/breadcrumbs.tsx"]
+    },
+    {
+      "name": "app-shell",
+      "type": "component",
+      "title": "App shell",
+      "description": "A side nav that folds to a rail and peeks open, a top bar, and a tab bar on phones.",
+      "categories": ["layout"],
+      "registryDependencies": ["core", "button"],
+      "files": [
+        "components/app-shell.css",
+        "components/app-shell.tsx",
+        {
+          "path": "components/app-shell.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "component",
+      "title": "Popover",
+      "description": "A native popover that grows out of its trigger and settles its contents in turn.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/popover.css",
+        "components/popover.tsx",
+        {
+          "path": "components/popover.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "component",
+      "title": "Menu",
+      "description": "A popover of rows with one plate under the pointer and the arrow keys.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core", "popover"],
+      "files": [
+        "components/menu.css",
+        "components/menu.tsx",
+        {
+          "path": "components/menu.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "component",
+      "title": "Context menu",
+      "description": "A menu that opens where the pointer is, growing from that point.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core", "menu"],
+      "files": [
+        "components/context-menu.css",
+        "components/context-menu.tsx",
+        {
+          "path": "components/context-menu.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "component",
+      "title": "Dialog",
+      "description": "A modal dialog that grows out of its trigger and shrinks back into it.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/dialog.css",
+        "components/dialog.tsx",
+        {
+          "path": "components/dialog.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "component",
+      "title": "Sheet",
+      "description": "A dialog that slides in from the bottom or the side and can be dragged away.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core", "dialog"],
+      "files": [
+        "components/sheet.css",
+        "components/sheet.tsx",
+        {
+          "path": "components/sheet.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "component",
+      "title": "Command palette",
+      "description": "A dialog that opens with a shortcut, filters as you type and runs the choice.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core", "menu", "kbd"],
+      "files": [
+        "components/command.css",
+        "components/command.tsx",
+        {
+          "path": "components/command.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "component",
+      "title": "Hover card",
+      "description": "A richer preview that grows out of a link after a short wait.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core", "popover"],
+      "files": [
+        "components/hover-card.css",
+        "components/hover-card.tsx",
+        {
+          "path": "components/hover-card.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "component",
+      "title": "Tooltip",
+      "description": "One tooltip that moves between the items of a group (`data-tips`), naming each.",
+      "categories": ["overlays"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/tooltip.tsx",
+        {
+          "path": "components/tooltip.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "component",
+      "title": "Toast",
+      "description": "Toasts that stack, fan out under the pointer or the keyboard, and leave on their own.",
+      "categories": ["feedback"],
+      "registryDependencies": ["core"],
+      "files": ["components/toast.css", "components/toaster.ts", "components/toast.tsx"]
+    },
+    {
+      "name": "alert",
+      "type": "component",
+      "title": "Alert",
+      "description": "A tinted panel whose icon pops in; a dismissed alert folds away.",
+      "categories": ["feedback"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/alert.css",
+        "components/alert.tsx",
+        {
+          "path": "components/alert.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "component",
+      "title": "Progress",
+      "description": "A bar that fills on a spring, or slides when the end is unknown.",
+      "categories": ["feedback"],
+      "registryDependencies": ["core"],
+      "files": ["components/progress.css", "components/progress.tsx"]
+    },
+    {
+      "name": "spinner",
+      "type": "component",
+      "title": "Spinner",
+      "description": "An arc that turns and breathes, after a short wait so quick loads never flash.",
+      "categories": ["feedback"],
+      "registryDependencies": ["core"],
+      "files": ["components/spinner.css", "components/spinner.tsx"]
+    },
+    {
+      "name": "skeleton",
+      "type": "component",
+      "title": "Skeleton",
+      "description": "Tinted blocks with a slow light passing over.",
+      "categories": ["feedback"],
+      "registryDependencies": ["core"],
+      "files": ["components/skeleton.css", "components/skeleton.tsx"]
+    },
+    {
+      "name": "badge",
+      "type": "component",
+      "title": "Badge",
+      "description": "A micro label, soft by default, solid when it must stand out.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": ["components/badge.css", "components/badge.tsx"]
+    },
+    {
+      "name": "count",
+      "type": "component",
+      "title": "Count",
+      "description": "A round count that pops and rolls its number when it changes.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": ["components/count.css", "components/count.tsx"]
+    },
+    {
+      "name": "avatar",
+      "type": "component",
+      "title": "Avatar",
+      "description": "A rounded square with an image or initials, a presence dot and groups.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": ["components/avatar.css", "components/avatar.tsx"]
+    },
+    {
+      "name": "card",
+      "type": "component",
+      "title": "Card",
+      "description": "A tonal surface; cards that act follow the pointer with a soft light.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/card.css",
+        "components/card.tsx",
+        {
+          "path": "components/card.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "component",
+      "title": "Kbd",
+      "description": "A key, in mono, that presses down when that key is pressed for real.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/kbd.css",
+        "components/kbd.tsx",
+        {
+          "path": "components/kbd.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "component",
+      "title": "Table",
+      "description": "A table without row rules; a wash glides over the row in hand.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/table.css",
+        "components/table.tsx",
+        {
+          "path": "components/table.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "component",
+      "title": "Stat",
+      "description": "A number that counts up into view, with its change and a sparkline.",
+      "categories": ["display"],
+      "registryDependencies": ["core", "badge"],
+      "files": [
+        "components/stat.css",
+        "components/stat.tsx",
+        {
+          "path": "components/stat.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "component",
+      "title": "Empty state",
+      "description": "Says what is missing and what to do, its parts rising in turn.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": ["components/empty.css", "components/empty.tsx"]
+    },
+    {
+      "name": "chat",
+      "type": "component",
+      "title": "Chat",
+      "description": "Messages, a typing indicator and a composer that grows with its text.",
+      "categories": ["display"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/chat.css",
+        "components/chat.tsx",
+        {
+          "path": "components/chat.ts",
+          "framework": "html"
+        }
+      ]
+    }
+  ]
+}

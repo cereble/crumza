@@ -1,0 +1,79 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Tabs: navigation at the text size. One plate rests on the chosen tab, follows the pointer, stretches as it
+   * travels and comes back when the pointer leaves. The panel slides in from the side the choice moved to.
+   */
+  .cz-tabs-list {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .cz-tabs-list > .cz-glide {
+    --_glide: var(--cz-fill-2);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-tab {
+    position: relative;
+    height: var(--cz-h-md);
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-text);
+    font-weight: var(--cz-w-label);
+    line-height: var(--cz-leading);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-tab[aria-selected="true"] {
+    background: var(--cz-fill-2);
+    color: var(--cz-ink);
+  }
+  .cz-tabs-list[data-glide] > .cz-tab {
+    background: transparent;
+  }
+  @media (hover: hover) {
+    .cz-tab:hover {
+      color: var(--cz-ink);
+    }
+  }
+  .cz-tab:focus-visible {
+    color: var(--cz-ink);
+  }
+  /* Without the plate (no script), the chosen tab shows focus a step deeper. */
+  .cz-tabs-list:not([data-glide]) > .cz-tab[aria-selected="true"]:focus-visible {
+    background: var(--cz-fill-3);
+  }
+  .cz-tab:active {
+    scale: var(--cz-press);
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-tabs-panel {
+    padding-block-start: 12px;
+  }
+  .cz-tabs-panel[hidden] {
+    display: none;
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    /* Without the plate (no script), the chosen tab rings itself. */
+    .cz-tab[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

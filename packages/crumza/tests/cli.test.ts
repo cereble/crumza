@@ -1,0 +1,268 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { buildRegistry } from '../src/build.ts';
+import { main } from '../src/cli.ts';
+import type { Output } from '../src/ui.ts';
+
+const fixtures = new URL('./fixtures/', import.meta.url).pathname;
+const scratch = mkdtempSync(join(tmpdir(), 'crumza-test-'));
+const registryDir = join(scratch, 'registry');
+after(() => rmSync(scratch, { recursive: true, force: true }));
+
+const json = (path: string): Record<string, unknown> => JSON.parse(readFileSync(path, 'utf8'));
+const read = (...parts: string[]): string => readFileSync(join(...parts), 'utf8');
+
+/** Runs the CLI against the fixture registry and returns its exit code and everything it printed. */
+async function crumza(...args: string[]): Promise<{ code: number; text: string }> {
+  const lines: string[] = [];
+  const io: Output = { log: (line = '') => lines.push(line), warn: (line) => lines.push(line) };
+  process.env.CRUMZA_REGISTRY_DIR = registryDir;
+  const code = await main(args, io);
+  return { code, text: lines.join('\n') };
+}
+
+function project(name: string, files: Record<string, string>): string {
+  const dir = join(scratch, name);
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(join(dir, path, '..'), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  }
+  return dir;
+}
+
+before(async () => {
+  await buildRegistry({ manifest: join(fixtures, 'registry.json'), out: registryDir });
+});
+
+describe('build', () => {
+  test('TypeScript imports lose their extensions; the JavaScript twins get .js and .jsx', () => {
+    const dialog = json(join(registryDir, 'items/dialog.json')) as {
+      files: { path: string; content: string; js?: string }[];
+    };
+    const tsx = dialog.files.find((file) => file.path === 'components/dialog.tsx');
+    assert.match(tsx?.content ?? '', /from '\.\/button'/);
+    assert.match(tsx?.content ?? '', /from '\.\.\/lib\/util'/);
+    assert.match(tsx?.js ?? '', /from '\.\/button\.jsx'/);
+    assert.match(tsx?.js ?? '', /from '\.\.\/lib\/util\.js'/);
+    assert.doesNotMatch(tsx?.js ?? '', /ReactNode|: string/);
+    assert.match(tsx?.js ?? '', /<Button>\{close\}<\/Button>/);
+  });
+
+  test('an item needs the items its files import, found from the imports', () => {
+    assert.deepEqual(json(join(registryDir, 'items/dialog.json')).registryDependencies, ['button', 'hint', 'util']);
+    assert.deepEqual(json(join(registryDir, 'items/button.json')).registryDependencies, ['core', 'util']);
+  });
+
+  test('the catalog says which frameworks each item serves', () => {
+    const items = (json(join(registryDir, 'index.json')).items as { name: string; frameworks: string[] }[]).map(
+      ({ name, frameworks }) => [name, frameworks],
+    );
+    assert.deepEqual(Object.fromEntries(items), {
+      core: ['react', 'html'],
+      util: ['react', 'html'],
+      button: ['react', 'html'],
+      dialog: ['react', 'html'],
+      hint: ['html'],
+    });
+  });
+
+  const broken = async (files: Record<string, string>, manifest: object): Promise<string> => {
+    const dir = project(`broken-${Object.keys(files).join('-').replace(/\W/g, '')}`, {
+      ...files,
+      'registry.json': JSON.stringify({ name: 'crumza', ...manifest }),
+    });
+    try {
+      await buildRegistry({ manifest: join(dir, 'registry.json'), out: join(dir, 'out') });
+      return '';
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+  };
+
+  test('refuses an import that no item provides', async () => {
+    const message = await broken(
+      { 'lib/a.ts': "import { b } from './b.ts';\nexport const a = b;\n" },
+      { items: [{ name: 'a', type: 'lib', files: ['lib/a.ts'] }] },
+    );
+    assert.match(message, /lib\/a\.ts imports \.\/b\.ts, which no item has/);
+  });
+
+  test('refuses an npm import the item does not list', async () => {
+    const message = await broken(
+      { 'lib/c.ts': "import { x } from 'left-pad';\nexport const c = x;\n" },
+      { items: [{ name: 'c', type: 'lib', files: ['lib/c.ts'] }] },
+    );
+    assert.match(message, /imports left-pad: list it in c's "dependencies"/);
+  });
+
+  test('refuses a shared file that imports a React-only one', async () => {
+    const message = await broken(
+      { 'lib/d.ts': "import { E } from './e.tsx';\nexport const d = E;\n", 'lib/e.tsx': 'export const E = 1;\n' },
+      { items: [{ name: 'd', type: 'lib', files: ['lib/d.ts', 'lib/e.tsx'] }] },
+    );
+    assert.match(message, /only react projects get/);
+  });
+});
+
+describe('a React project in TypeScript', () => {
+  let dir = '';
+  before(() => {
+    dir = project('react-app', {
+      'package.json': JSON.stringify({ dependencies: { react: '^19.2.0', 'react-dom': '^19.2.0' } }),
+      'tsconfig.json': '{}',
+      'src/index.css': '@import "tailwindcss";\n\nbody {\n  margin: 0;\n}\n',
+      'pnpm-lock.yaml': '',
+    });
+  });
+
+  test('init writes the config, the core, the theme and the index, and imports it in the root stylesheet', async () => {
+    const { code } = await crumza('init', '--yes', '--brand', '#245c46', '--cwd', dir);
+    assert.equal(code, 0);
+    assert.deepEqual(json(join(dir, 'crumza.json')), {
+      $schema: 'https://unpkg.com/crumza/schema/config.json',
+      framework: 'react',
+      typescript: true,
+      dir: 'src/crumza',
+    });
+    assert.match(read(dir, 'src/crumza/theme.css'), /--cz-brand-primary: #245c46;/);
+    assert.ok(existsSync(join(dir, 'src/crumza/core/tokens.css')));
+    assert.ok(!existsSync(join(dir, 'src/crumza/lib/enhance.ts')), 'the HTML-only file stays out of a React project');
+    assert.equal(
+      read(dir, 'src/index.css'),
+      '@layer theme, base, crumza, components, utilities;\n@import "tailwindcss";\n@import "./crumza/crumza.css";\n\nbody {\n  margin: 0;\n}\n',
+    );
+  });
+
+  test('add brings what an item needs, keeps the index in step, and leaves HTML behaviours out', async () => {
+    const { code, text } = await crumza('add', 'dialog', '--cwd', dir);
+    assert.equal(code, 0, text);
+    for (const file of ['components/dialog.tsx', 'components/button.tsx', 'components/button.css', 'lib/util.ts']) {
+      assert.ok(existsSync(join(dir, 'src/crumza', file)), file);
+    }
+    assert.ok(!existsSync(join(dir, 'src/crumza/components/button.ts')));
+    // A dependency with nothing for React (hint) is passed over; asked for by name, it is refused.
+    assert.ok(!existsSync(join(dir, 'src/crumza/components/hint.ts')));
+    assert.match((await crumza('add', 'hint', '--cwd', dir)).text, /hint has nothing for react projects/);
+    assert.match(read(dir, 'src/crumza/components/dialog.tsx'), /from '\.\/button'/);
+    const imports = read(dir, 'src/crumza/crumza.css').match(/(?<=@import ")[^"]+/g);
+    assert.deepEqual(imports, [
+      './core/tokens.css',
+      './theme.css',
+      './components/button.css',
+      './components/dialog.css',
+    ]);
+  });
+
+  test('adding again changes nothing, and a file changed by hand is kept unless asked', async () => {
+    assert.match((await crumza('add', 'button', '--cwd', dir)).text, /Already added: button/);
+    const file = join(dir, 'src/crumza/components/button.tsx');
+    writeFileSync(file, `${read(file)}// mine\n`);
+    const kept = await crumza('add', 'button', '--yes', '--cwd', dir);
+    assert.match(kept.text, /Kept your changes in components\/button\.tsx/);
+    assert.match(read(file), /\/\/ mine/);
+    assert.match((await crumza('diff', '--cwd', dir)).text, /\+\/\/ mine/);
+    await crumza('add', 'button', '--overwrite', '--cwd', dir);
+    assert.doesNotMatch(read(file), /\/\/ mine/);
+  });
+
+  test('remove refuses while another item needs it, and takes the files and their index lines', async () => {
+    const refused = await crumza('remove', 'button', '--cwd', dir);
+    assert.equal(refused.code, 1);
+    assert.match(refused.text, /dialog needs button/);
+    assert.equal((await crumza('remove', 'dialog', '--cwd', dir)).code, 0);
+    assert.ok(!existsSync(join(dir, 'src/crumza/components/dialog.tsx')));
+    assert.doesNotMatch(read(dir, 'src/crumza/crumza.css'), /dialog/);
+  });
+
+  test('info reports the project for scripts and agents', async () => {
+    const report = JSON.parse((await crumza('info', '--json', '--cwd', dir)).text);
+    assert.equal(report.config.framework, 'react');
+    assert.equal(report.detected.packageManager, 'pnpm');
+    assert.deepEqual(
+      report.items.map((item: { name: string }) => item.name),
+      ['core', 'util', 'button'],
+    );
+  });
+});
+
+describe('a plain HTML project in JavaScript', () => {
+  test('gets the JavaScript twins, the behaviours and an enhance() that wires them', async () => {
+    const dir = project('html-site', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--framework', 'html', '--javascript', '--cwd', dir)).code, 0);
+    assert.equal((await crumza('add', 'button', '--cwd', dir)).code, 0);
+    // The behaviour's import of lib/enhance is for a type only, so its JavaScript twin drops it.
+    assert.match(read(dir, 'crumza/components/button.js'), /from '\.\.\/lib\/util\.js'/);
+    assert.ok(!existsSync(join(dir, 'crumza/components/button.tsx')));
+    assert.match(read(dir, 'crumza/enhance.js'), /import \{ behavior as button \} from '\.\/components\/button\.js';/);
+    assert.match(read(dir, 'crumza/enhance.js'), /enhanceWith\(\[button\], root\)/);
+  });
+});
+
+describe('a registry that needs a key', () => {
+  let url = '';
+  const server = createServer((request, response) => {
+    if (request.headers.authorization !== 'Bearer open-sesame') {
+      response.writeHead(401).end();
+      return;
+    }
+    const item = {
+      name: 'widget',
+      type: 'component',
+      registryDependencies: ['button'],
+      files: [{ path: 'components/widget.css', content: '.cz-widget {}\n' }],
+    };
+    response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(item));
+  });
+  before(async () => {
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    url = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}/r/{name}.json`;
+  });
+  after(() => server.close());
+
+  const keyed = (name: string, key: string | undefined): string => {
+    const dir = project(name, { 'package.json': '{}' });
+    writeFileSync(
+      join(dir, 'crumza.json'),
+      JSON.stringify({
+        framework: 'html',
+        typescript: false,
+        dir: 'crumza',
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: the CLI fills ${ACME_KEY} from the environment.
+        registries: { '@acme': { url, headers: { authorization: 'Bearer ${ACME_KEY}' } } },
+      }),
+    );
+    if (key) writeFileSync(join(dir, '.env.local'), `ACME_KEY=${key}\n`);
+    return dir;
+  };
+
+  test('reads the key from .env.local and brings Crumza items the remote one needs', async () => {
+    const dir = keyed('keyed-ok', 'open-sesame');
+    const { code, text } = await crumza('add', '@acme/widget', '--cwd', dir);
+    assert.equal(code, 0, text);
+    assert.ok(existsSync(join(dir, 'crumza/components/widget.css')));
+    assert.ok(existsSync(join(dir, 'crumza/components/button.css')));
+  });
+
+  test('says which variable is missing, and when the key is refused', async () => {
+    assert.match(
+      (await crumza('add', '@acme/widget', '--cwd', keyed('keyed-none', undefined))).text,
+      /@acme needs ACME_KEY/,
+    );
+    assert.match(
+      (await crumza('add', '@acme/widget', '--cwd', keyed('keyed-bad', 'wrong'))).text,
+      /refused the one sent/,
+    );
+  });
+
+  test('Crumza Pro is reserved and says so', async () => {
+    assert.match(
+      (await crumza('add', '@crumza-pro/pricing', '--cwd', keyed('pro', undefined))).text,
+      /Crumza Pro is not open yet/,
+    );
+  });
+});

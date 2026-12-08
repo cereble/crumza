@@ -1,5 +1,11 @@
-import { type BrandInput, brandStyle, COLOR_NAMES, defineBrand, type Mode } from '@crumza/ui/brand';
 import { expect, type Page, test } from '@playwright/test';
+import {
+  type BrandInput,
+  brandStyle,
+  COLOR_NAMES,
+  defineBrand,
+  type Mode,
+} from '../../../packages/ui/src/lib/brand/index.ts';
 import { openDocs } from './page.ts';
 
 const BRANDS: Record<string, BrandInput> = {
@@ -8,6 +14,8 @@ const BRANDS: Record<string, BrandInput> = {
   orange: { primary: '#fe4f05', danger: '#e11d48' },
   yellow: { primary: '#facc15', secondary: '#7c3aed' },
   blue: { primary: '#2a78d6', accent: '#e11d48', paper: '#f8f7f4', ink: '#35423b', dark: { primary: '#2b4cac' } },
+  // Its fill sits just at the dark-label threshold, where rounded and exact luminance weights disagree.
+  coral: { primary: '#ff7b50' },
 };
 
 /** Every colour the stylesheet resolves for the page's brand, as #rrggbb, read through a canvas. */

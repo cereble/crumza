@@ -1,0 +1,14 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Hover card: a richer preview that grows out of a link after a short wait, and stays while the pointer is on it. */
+  .cz-hovercard {
+    display: none;
+    width: 272px;
+    gap: 10px;
+    padding: 14px;
+  }
+  .cz-hovercard:popover-open {
+    display: grid;
+  }
+}

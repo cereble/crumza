@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/crumza/schema/config.json",
+  "framework": "react",
+  "typescript": true,
+  "dir": "src/crumza"
+}

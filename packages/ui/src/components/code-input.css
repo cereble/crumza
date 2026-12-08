@@ -1,0 +1,102 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Code input: one real input under a row of cells, so paste and one-time-code autofill work. Each new character
+   * pops into its cell; the active cell lightens and shows a caret; a wrong code shakes, a right one turns green.
+   */
+  .cz-code {
+    position: relative;
+    display: inline-flex;
+    gap: 6px;
+  }
+  .cz-code > input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 16px;
+    opacity: 0;
+    cursor: text;
+  }
+  .cz-code-cell {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: var(--cz-h-lg);
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font-family: var(--cz-mono);
+    font-weight: var(--cz-w-label);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-code-cell > span {
+    animation: cz-pop-in var(--cz-pop) both;
+  }
+  .cz-code[data-focus] .cz-code-cell[data-active] {
+    background: var(--cz-field-focus);
+    scale: calc(1 + 0.04 * var(--cz-travel));
+  }
+  .cz-code[data-focus] .cz-code-cell[data-active]:empty::after {
+    content: "";
+    width: 1.5px;
+    height: 16px;
+    background: var(--cz-tone-9);
+    animation: cz-caret 1.1s steps(1) infinite;
+  }
+  .cz-code[data-state="error"] .cz-code-cell {
+    background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+    color: var(--cz-danger-11);
+  }
+  .cz-code[data-state="done"] .cz-code-cell {
+    background: light-dark(var(--cz-success-4), var(--cz-success-3));
+    color: var(--cz-success-11);
+  }
+  .cz-code[data-state="done"] .cz-code-cell:nth-child(n) {
+    animation: cz-bump var(--cz-lively) both;
+    animation-delay: calc(var(--cz-index, 0) * 45ms);
+  }
+
+  @keyframes cz-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cz-bump {
+    40% {
+      scale: calc(1 + 0.08 * var(--cz-travel));
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-code-cell) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    /* Focus is a ring here, on the cell that stands in for the field. */
+    .cz-code[data-focus] .cz-code-cell[data-active] {
+      /* biome-ignore lint/complexity/noImportantStyles: focus must show in forced colours, whatever a control sets */
+      outline: 2px solid Highlight !important;
+      /* biome-ignore lint/complexity/noImportantStyles: as above */
+      outline-offset: 2px !important;
+    }
+    /* The caret in the empty cell is a fill: it takes the text colour. */
+    .cz-code[data-focus] .cz-code-cell[data-active]:empty::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

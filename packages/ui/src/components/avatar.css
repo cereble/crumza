@@ -1,0 +1,103 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Avatar: a rounded square sized by height, never a circle. Initials sit on a soft tone. */
+  .cz-avatar {
+    --_s: 32px;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--_s);
+    height: var(--_s);
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
+    font-size: var(--cz-small);
+    font-weight: var(--cz-w-label);
+    line-height: 1;
+    user-select: none;
+    transition:
+      translate var(--cz-lively),
+      scale var(--cz-lively);
+  }
+  .cz-avatar > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .cz-avatar[data-size="xs"] {
+    --_s: 20px;
+    border-radius: var(--cz-radius-sm);
+  }
+  .cz-avatar[data-size="sm"] {
+    --_s: 24px;
+    border-radius: var(--cz-radius-sm);
+  }
+  .cz-avatar[data-size="lg"] {
+    --_s: 40px;
+    border-radius: var(--cz-radius-lg);
+    font-size: var(--cz-text);
+  }
+  /* Presence: a dot that breathes while someone is online. */
+  .cz-avatar[data-presence]::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: -2px;
+    bottom: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cz-success-9);
+    animation: cz-breathe-dot 2.4s var(--cz-ease) infinite;
+  }
+  /* A group sits close; hovering it spreads the faces apart (each by its --cz-index) and lifts the one under the pointer. */
+  .cz-avatar-group {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .cz-avatar-group > .cz-avatar {
+    translate: 0 0;
+  }
+  @media (hover: hover) {
+    .cz-avatar-group:hover > .cz-avatar {
+      translate: calc(var(--cz-index, 0) * 3px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+    .cz-avatar-group > .cz-avatar:hover {
+      translate: calc(var(--cz-index, 0) * 3px * var(--cz-dir) * var(--cz-travel)) calc(-3px * var(--cz-travel));
+      scale: calc(1 + 0.08 * var(--cz-travel));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cz-avatar[data-presence]::after {
+      animation: none;
+    }
+  }
+  :where([data-motion="reduce"]) .cz-avatar[data-presence]::after {
+    animation: none;
+  }
+
+  @keyframes cz-breathe-dot {
+    50% {
+      scale: 0.8;
+      opacity: 0.7;
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-avatar) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    /* The presence dot is a fill: it takes the text colour. */
+    .cz-avatar[data-presence]::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

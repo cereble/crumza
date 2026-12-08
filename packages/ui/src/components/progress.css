@@ -1,0 +1,79 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Progress: a thin round track. The fill (--cz-value, 0 to 1) moves on a spring and turns to success when it is
+   * done; it follows data-tone.
+   */
+  .cz-progress {
+    position: relative;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--cz-fill-3);
+  }
+  .cz-progress > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    width: 100%;
+    border-radius: 2px;
+    background: var(--cz-tone-9);
+    translate: calc((var(--cz-value, 0) - 1) * 100% * var(--cz-dir)) 0;
+    transition:
+      translate var(--cz-smooth),
+      background-color var(--cz-smooth);
+  }
+  .cz-progress[data-done] > i {
+    background: var(--cz-success-9);
+  }
+  .cz-progress[data-indeterminate] > i {
+    width: 45%;
+    translate: 0 0;
+    animation: cz-indeterminate 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  /* Reduced motion: an unknown wait fades in and out across the whole track, so it never reads as a part done. */
+  @media (prefers-reduced-motion: reduce) {
+    .cz-progress[data-indeterminate] > i {
+      width: 100%;
+      animation: cz-indeterminate-calm 1.6s ease-in-out infinite alternate;
+    }
+  }
+  :where([data-motion="reduce"]) .cz-progress[data-indeterminate] > i {
+    width: 100%;
+    animation: cz-indeterminate-calm 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes cz-indeterminate-calm {
+    from {
+      opacity: 0.25;
+    }
+    to {
+      opacity: 0.75;
+    }
+  }
+
+  @keyframes cz-indeterminate {
+    from {
+      translate: calc(-110% * var(--cz-dir)) 0;
+    }
+    to {
+      translate: calc(230% * var(--cz-dir)) 0;
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-progress) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .cz-progress > i {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

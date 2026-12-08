@@ -1,0 +1,58 @@
+{
+  "name": "crumza",
+  "dir": "src",
+  "items": [
+    {
+      "name": "core",
+      "type": "core",
+      "title": "Core",
+      "files": [
+        "core/tokens.css",
+        {
+          "path": "lib/enhance.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "util",
+      "type": "lib",
+      "title": "Util",
+      "files": ["lib/util.ts"]
+    },
+    {
+      "name": "button",
+      "type": "component",
+      "title": "Button",
+      "description": "Starts an action.",
+      "registryDependencies": ["core"],
+      "files": [
+        "components/button.css",
+        "components/button.tsx",
+        {
+          "path": "components/button.ts",
+          "framework": "html"
+        }
+      ],
+      "docs": "Pass the label as children."
+    },
+    {
+      "name": "dialog",
+      "type": "component",
+      "title": "Dialog",
+      "files": ["components/dialog.css", "components/dialog.tsx"],
+      "registryDependencies": ["hint"]
+    },
+    {
+      "name": "hint",
+      "type": "component",
+      "title": "Hint",
+      "files": [
+        {
+          "path": "components/hint.ts",
+          "framework": "html"
+        }
+      ]
+    }
+  ]
+}

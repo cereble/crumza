@@ -1,0 +1,42 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Kbd: a key, in mono. It presses down when that key is pressed for real. */
+  .cz-kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-2);
+    color: var(--cz-ink-2);
+    font-family: var(--cz-mono);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    transition:
+      translate var(--cz-lively),
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-kbd[data-pressed] {
+    translate: 0 calc(1.5px * var(--cz-travel));
+    background: var(--cz-fill-4);
+    color: var(--cz-ink);
+    transition:
+      translate 60ms var(--cz-ease),
+      background-color 60ms var(--cz-ease),
+      color 60ms var(--cz-ease);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-kbd) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

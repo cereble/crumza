@@ -12,8 +12,8 @@
       "!**/node_modules",
       "!**/test-results",
       "!**/playwright-report",
-      "!packages/ui/src/styles/brand.css",
-      "!packages/ui/src/styles/springs.css",
+      "!packages/ui/src/core/brand.css",
+      "!packages/ui/src/core/springs.css",
       "!apps/brand-lab"
     ]
   },

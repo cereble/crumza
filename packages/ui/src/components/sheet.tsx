@@ -1,0 +1,198 @@
+import { type ComponentProps, useEffect, useRef, useState } from 'react';
+import { rtl } from '../lib/dom.ts';
+import { calm } from '../lib/motion/env.ts';
+import { SPRING, Spring } from '../lib/motion/spring.ts';
+import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { useModal } from './dialog.tsx';
+
+const interactive = 'a, button, input, select, textarea, label, [contenteditable], [tabindex]:not([tabindex="-1"])';
+
+/** How far the sheet travels to leave: its height, or its width when it comes from the side. */
+const sizeOf = (root: HTMLElement, horizontal: boolean): number => (horizontal ? root.offsetWidth : root.offsetHeight);
+
+export interface SheetProps extends Omit<ComponentProps<'dialog'>, 'open'> {
+  /** The edge it slides in from: the bottom, or the inline end (the left on a right-to-left page). Default: bottom. */
+  readonly side?: 'bottom' | 'end';
+  /** Whether it is open, when the parent keeps the state. */
+  readonly open?: boolean;
+  /** Whether it starts open, when it keeps its own state. Default: false. */
+  readonly defaultOpen?: boolean;
+  /** Called when it opens or closes. */
+  readonly onOpenChange?: (open: boolean) => void;
+  /** A drag, Escape and a click outside close it. Default: true. */
+  readonly dismissable?: boolean;
+}
+
+/**
+ * A panel from the edge of the screen. It slides in on a spring. Drag it back to dismiss: it follows the finger,
+ * resists past its resting place, the page brightens as it goes, and a quick flick is enough.
+ */
+export function Sheet({
+  side = 'bottom',
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  dismissable = true,
+  className,
+  children,
+  ref,
+  ...props
+}: SheetProps) {
+  const own = useRef<HTMLDialogElement>(null);
+  const merged = useMergedRef(own, ref);
+  const [shown, setShown] = useControllable(open, defaultOpen, onOpenChange);
+  const [dragging, setDragging] = useState(false);
+  const horizontal = side === 'end';
+  const draggable = useLatest(dismissable);
+  // The spring holds how far the sheet is along its way out and writes it to the page; size is how long that way
+  // is. The spring lives as long as the component and is left to settle when it goes, so the rehearsal unmount of
+  // strict mode never freezes a sheet halfway in.
+  const size = useRef(0);
+  const [drag] = useState(
+    () =>
+      new Spring(0, {
+        onUpdate: (value) => {
+          const root = own.current;
+          if (!root) return;
+          root.style.setProperty('--cz-drag', `${value}px`);
+          root.style.setProperty(
+            '--cz-drag-progress',
+            String(size.current > 0 ? Math.min(1, Math.max(0, value / size.current)) : 0),
+          );
+        },
+      }),
+  );
+  const closing = useRef(false);
+
+  // Slides out past its edge, keeping the speed of a flick, then closes.
+  const slideOut = async (root: HTMLDialogElement, value: string | undefined): Promise<void> => {
+    if (closing.current) return;
+    closing.current = true;
+    size.current = sizeOf(root, horizontal);
+    if (!calm(root)) await drag.to(size.current + 8, SPRING.snappy).settled();
+    root.close(value);
+    drag.jump(0);
+    closing.current = false;
+  };
+  const modal = useModal(own, {
+    open: shown,
+    setOpen: setShown,
+    dismissable,
+    show: (root) => {
+      root.showModal();
+      size.current = sizeOf(root, horizontal);
+      if (calm(root)) {
+        drag.jump(0);
+        return;
+      }
+      drag.jump(size.current);
+      drag.to(0, SPRING.smooth);
+    },
+    hide: (root, value) => void slideOut(root, value),
+  });
+
+  // Dragging: positive distance points toward dismissal (down, or toward the inline end).
+  useEffect(() => {
+    const root = own.current;
+    if (!root) return;
+    let pointer = -1;
+    let origin = 0;
+    let last = 0;
+    let lastTime = 0;
+    let fromHandle = false;
+    let decided = false;
+    let velocity = 0;
+    const along = (event: PointerEvent): number => {
+      const position = horizontal ? event.clientX : event.clientY;
+      return horizontal && rtl(root) ? -position : position;
+    };
+    const controller = new AbortController();
+    const { signal } = controller;
+    root.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!draggable.current) return;
+        const target = event.target as Element;
+        const handle = target.closest('.cz-sheet-grabber');
+        if (!handle && (target.closest(interactive) || (!horizontal && root.scrollTop > 0))) return;
+        pointer = event.pointerId;
+        fromHandle = handle !== null;
+        decided = false;
+        size.current = sizeOf(root, horizontal);
+        origin = along(event) - drag.value;
+        last = along(event);
+        lastTime = performance.now();
+        velocity = 0;
+        drag.stop();
+        root.setPointerCapture(pointer);
+        setDragging(true);
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerId !== pointer) return;
+        const now = performance.now();
+        const position = along(event);
+        // A finger that first moves up a bottom sheet whose content can scroll means to scroll it, not to drag.
+        if (!decided) {
+          decided = true;
+          const scrolls = root.scrollHeight > root.clientHeight;
+          if (event.pointerType === 'touch' && !horizontal && !fromHandle && scrolls && position < last) {
+            root.releasePointerCapture(pointer);
+            pointer = -1;
+            setDragging(false);
+            drag.to(0, SPRING.smooth);
+            return;
+          }
+        }
+        velocity = ((position - last) / Math.max(1, now - lastTime)) * 1000;
+        last = position;
+        lastTime = now;
+        const distance = position - origin;
+        drag.jump(distance < 0 ? distance * 0.2 : distance);
+      },
+      { signal },
+    );
+    const release = (event: PointerEvent): void => {
+      if (event.pointerId !== pointer) return;
+      pointer = -1;
+      setDragging(false);
+      drag.velocity = velocity;
+      if (drag.value > size.current * 0.35 || velocity > 700) {
+        modal.close('drag');
+        // A parent that keeps it open gets it back at rest.
+        requestAnimationFrame(() => {
+          if (!closing.current && root.open) drag.to(0, SPRING.smooth);
+        });
+      } else {
+        drag.to(0, SPRING.smooth);
+      }
+    };
+    root.addEventListener('pointerup', release, { signal });
+    root.addEventListener('pointercancel', release, { signal });
+    // On a touch screen the browser would take a drag for a scroll and cancel it; while the sheet is in hand it may not.
+    root.addEventListener(
+      'touchmove',
+      (event) => {
+        if (pointer !== -1) event.preventDefault();
+      },
+      { passive: false, signal },
+    );
+    return () => controller.abort();
+  }, [horizontal, drag, draggable, modal]);
+
+  return (
+    <dialog
+      {...props}
+      ref={merged}
+      className={cx('cz-sheet', className)}
+      data-side={horizontal ? 'end' : undefined}
+      data-dragging={dragging ? '' : undefined}
+    >
+      {horizontal || !dismissable ? null : <span className="cz-sheet-grabber" aria-hidden="true" />}
+      <div className="cz-sheet-body">{children}</div>
+    </dialog>
+  );
+}

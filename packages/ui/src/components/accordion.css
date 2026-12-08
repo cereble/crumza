@@ -1,0 +1,85 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Accordion: tonal items. One wash glides over the headers; an item opens on a spring, closes quicker, and
+   * its chevron turns with it.
+   */
+  .cz-accordion {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 4px;
+  }
+  .cz-accordion > .cz-glide {
+    --_glide: var(--cz-wash);
+    --_glide-radius: var(--cz-radius-lg);
+  }
+  .cz-accordion > details {
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-1);
+    transition: background-color var(--cz-smooth);
+  }
+  .cz-accordion > details[open] {
+    background: var(--cz-fill-2);
+  }
+  .cz-accordion summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: var(--cz-h-lg);
+    padding: 0 16px;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    list-style: none;
+    cursor: pointer;
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-accordion summary::-webkit-details-marker {
+    display: none;
+  }
+  .cz-accordion summary::after {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background: var(--cz-ink-2);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: rotate var(--cz-lively);
+  }
+  .cz-accordion details[open] > summary::after,
+  .cz-accordion details[data-opening] > summary::after {
+    rotate: 180deg;
+  }
+  .cz-accordion details[data-closing] > summary::after {
+    rotate: 0deg;
+  }
+  .cz-accordion summary:focus-visible {
+    background: var(--cz-wash-2);
+  }
+  .cz-accordion-panel {
+    overflow: hidden;
+  }
+  .cz-accordion-body {
+    padding: 0 16px 14px;
+    color: var(--cz-ink-2);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-accordion > details) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    /* The chevron is a mask filled with colour, which the system would paint over: it takes the text colour. */
+    .cz-accordion summary::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

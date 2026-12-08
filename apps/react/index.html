@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-cz-corners="squircle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumza for React: checks</title>
+<link rel="stylesheet" href="dist/app.css">
+<script>
+  // The tests pick the mode with ?mode=dark; the page is light otherwise.
+  document.documentElement.dataset.mode = new URLSearchParams(location.search).get('mode') || 'light';
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="dist/app.js"></script>
+</body>
+</html>

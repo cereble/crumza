@@ -1,0 +1,5 @@
+@layer crumza.components {
+  .cz-button {
+    color: var(--cz-ink);
+  }
+}

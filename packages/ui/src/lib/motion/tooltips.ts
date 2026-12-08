@@ -1,0 +1,198 @@
+import { animate, EASE_OUT } from './animate.ts';
+import { trackInput, uniqueId } from './env.ts';
+import { SPRING, Spring } from './spring.ts';
+
+export interface TooltipOptions {
+  /** Items that carry a tooltip; their text comes from `data-tip`. */
+  readonly selector?: string;
+  /** Wait before the first tooltip shows, in milliseconds. */
+  readonly delay?: number;
+  /** Grace period before hiding after the pointer leaves. */
+  readonly grace?: number;
+  /** Within this long after hiding, the next tooltip shows at once. */
+  readonly skip?: number;
+  /** Where the tip sits: above its item, or beside it on the inline end (the right, or the left right to left). */
+  readonly side?: 'top' | 'end';
+  /** Ties the tip to its item with `aria-describedby`. Turn it off when the tip only repeats the item's own name. */
+  readonly describe?: boolean;
+  /** The tip's words for an item. By default, its `data-tip`. */
+  readonly text?: (item: HTMLElement) => string;
+}
+
+export interface Tooltips {
+  show(item: HTMLElement): void;
+  hide(): void;
+  destroy(): void;
+}
+
+/** Adds or takes the tip's id in an item's own aria-describedby, keeping any description the item already had. */
+function describedBy(item: HTMLElement, id: string, on: boolean): void {
+  const ids = (item.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((token) => token && token !== id);
+  if (on) ids.push(id);
+  if (ids.length > 0) item.setAttribute('aria-describedby', ids.join(' '));
+  else item.removeAttribute('aria-describedby');
+}
+
+/**
+ * One tooltip for a group of items that glides from item to item and resizes to each label. It waits on the first
+ * hover, then follows at once; keyboard focus shows it at once; Escape hides it. The pointer can move onto the tip
+ * and it stays, so it can be read at any zoom.
+ */
+export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Tooltips {
+  const { selector = '[data-tip]', delay = 450, grace = 140, skip = 300, side = 'top', describe = true } = options;
+  const words = options.text ?? ((item: HTMLElement): string => item.dataset.tip ?? '');
+  trackInput();
+
+  const tip = document.createElement('span');
+  tip.className = 'cz-tip';
+  tip.id = uniqueId('cz-tip');
+  tip.setAttribute('role', 'tooltip');
+  if (side === 'end') tip.dataset.side = 'end';
+  const label = document.createElement('span');
+  label.className = 'cz-tip-label';
+  tip.append(label);
+  host.append(tip);
+  // An attribute rather than a class, so a framework that owns the class list cannot wipe it on render.
+  host.setAttribute('data-cz-tip-host', '');
+
+  let visible = false;
+  let hiddenAt = Number.NEGATIVE_INFINITY;
+  let wait = 0;
+  let leave = 0;
+  let owner: HTMLElement | null = null;
+  // x is the point the tip hangs from: its centre above an item, or its near edge beside one.
+  const place = { x: 0, width: 0, y: 0, dir: 1 };
+  const paint = (): void => {
+    const left = side === 'top' ? place.x - place.width / 2 : place.dir > 0 ? place.x : place.x - place.width;
+    tip.style.translate = `${left}px ${place.y}px`;
+    tip.style.width = `${place.width}px`;
+  };
+  const x = new Spring(0, {
+    onUpdate: (value) => {
+      place.x = value;
+      paint();
+    },
+  });
+  const width = new Spring(0, {
+    onUpdate: (value) => {
+      place.width = value;
+      paint();
+    },
+  });
+  const y = new Spring(0, {
+    onUpdate: (value) => {
+      place.y = value;
+      paint();
+    },
+  });
+
+  const show = (item: HTMLElement): void => {
+    window.clearTimeout(leave);
+    if (owner !== item) {
+      if (describe && owner) describedBy(owner, tip.id, false);
+      owner = item;
+      if (describe) describedBy(item, tip.id, true);
+    }
+    const text = words(item);
+    const changed = label.textContent !== text;
+    label.textContent = text;
+    const natural = label.offsetWidth;
+    const outer = host.getBoundingClientRect();
+    const rect = item.getBoundingClientRect();
+    let anchor = rect.left - outer.left + rect.width / 2;
+    let top = rect.top - outer.top - tip.offsetHeight - 8;
+    if (side === 'end') {
+      place.dir = getComputedStyle(item).direction === 'rtl' ? -1 : 1;
+      anchor = place.dir > 0 ? rect.right - outer.left + 8 : rect.left - outer.left - 8;
+      top = rect.top - outer.top + (rect.height - tip.offsetHeight) / 2;
+    }
+    if (!visible) {
+      visible = true;
+      x.jump(anchor);
+      y.jump(top);
+      width.jump(natural);
+      tip.dataset.shown = '';
+      return;
+    }
+    x.to(anchor, SPRING.smooth);
+    y.to(top, SPRING.smooth);
+    width.to(natural, SPRING.smooth);
+    if (changed)
+      void animate(label, { opacity: [0, 1], translate: ['0 3px', '0 0'] }, { duration: 160, easing: EASE_OUT });
+  };
+  const hide = (): void => {
+    window.clearTimeout(wait);
+    if (!visible) return;
+    visible = false;
+    hiddenAt = performance.now();
+    delete tip.dataset.shown;
+    if (describe && owner) describedBy(owner, tip.id, false);
+    owner = null;
+  };
+  const itemAt = (target: EventTarget | null): HTMLElement | null => {
+    const item = target instanceof Element ? target.closest(selector) : null;
+    return item instanceof HTMLElement && host.contains(item) ? item : null;
+  };
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  host.addEventListener(
+    'pointerover',
+    (event) => {
+      const item = itemAt(event.target);
+      if (!item || item === owner) return;
+      window.clearTimeout(wait);
+      window.clearTimeout(leave);
+      if (visible || performance.now() - hiddenAt < skip) show(item);
+      else wait = window.setTimeout(() => show(item), delay);
+    },
+    { signal },
+  );
+  host.addEventListener(
+    'pointerout',
+    (event) => {
+      const item = itemAt(event.target);
+      if (!item || (event.relatedTarget instanceof Node && item.contains(event.relatedTarget))) return;
+      window.clearTimeout(wait);
+      leave = window.setTimeout(hide, grace);
+    },
+    { signal },
+  );
+  // A click focuses its button too; only focus that shows (keys, a screen reader) brings the tip.
+  host.addEventListener(
+    'focusin',
+    (event) => {
+      const item = itemAt(event.target);
+      if (item?.matches(':focus-visible')) show(item);
+    },
+    { signal },
+  );
+  tip.addEventListener('pointerenter', () => window.clearTimeout(leave), { signal });
+  tip.addEventListener(
+    'pointerleave',
+    () => {
+      window.clearTimeout(leave);
+      leave = window.setTimeout(hide, grace);
+    },
+    { signal },
+  );
+  host.addEventListener('focusout', hide, { signal });
+  host.addEventListener('pointerdown', hide, { signal });
+  window.addEventListener('keydown', (event) => event.key === 'Escape' && hide(), { signal });
+
+  return {
+    show,
+    hide,
+    destroy: () => {
+      controller.abort();
+      window.clearTimeout(wait);
+      window.clearTimeout(leave);
+      x.stop();
+      y.stop();
+      width.stop();
+      if (describe && owner) describedBy(owner, tip.id, false);
+      tip.remove();
+      host.removeAttribute('data-cz-tip-host');
+    },
+  };
+}

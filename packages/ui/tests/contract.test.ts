@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { brandSheet, brandStyle } from '../src/brand/index.ts';
+import { brandSheet, brandStyle } from '../src/lib/brand/index.ts';
 
-const read = (dir: string, ext: string): string =>
-  readdirSync(new URL(dir, import.meta.url))
-    .filter((file) => file.endsWith(ext) && file !== 'brand.css')
-    .map((file) => readFileSync(new URL(`${dir}${file}`, import.meta.url), 'utf8'))
+// Every file of a kind under src, as one text. The generated brand sheet is left out; brandSheet() stands in for it.
+const read = (ext: string): string =>
+  readdirSync(new URL('../src/', import.meta.url), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith(ext) && !file.endsWith('brand.css'))
+    .map((file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))
     .join('\n');
 
-const css = read('../src/styles/', '.css');
-const scripts = `${read('../src/motion/', '.ts')}\n${read('../src/behaviors/', '.ts')}`;
+const css = read('.css');
+const scripts = read('.ts');
 const brand = Object.keys(brandStyle({ primary: '#66736c', fonts: { sans: 'A', display: 'B', mono: 'C' } }));
 
 const all = (text: string, pattern: RegExp): Set<string> => new Set([...text.matchAll(pattern)].map((m) => m[1] ?? ''));

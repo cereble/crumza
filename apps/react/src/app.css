@@ -1,0 +1,21 @@
+@import "./crumza/crumza.css";
+
+/* The check page: each demo in its own section, nothing more. */
+body {
+  padding: 32px;
+}
+main {
+  display: grid;
+  gap: 40px;
+  max-width: 960px;
+}
+section {
+  display: grid;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

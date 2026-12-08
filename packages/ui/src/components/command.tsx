@@ -1,0 +1,283 @@
+import {
+  type ChangeEvent,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { composing } from '../lib/dom.ts';
+import { animate } from '../lib/motion/animate.ts';
+import { closeTo, openFrom } from '../lib/motion/dialog.ts';
+import { type Glide, glide } from '../lib/motion/glide.ts';
+import { SPRING, springEasing } from '../lib/motion/spring.ts';
+import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { useModal } from './dialog.tsx';
+
+export interface CommandItem {
+  /** What the choice stands for. Default: the label. */
+  readonly value?: string;
+  /** The text shown, and searched. */
+  readonly label: string;
+  /** More words that find it, such as "billing payments". */
+  readonly keywords?: string;
+  /** An icon or avatar before the label; mark it aria-hidden. */
+  readonly icon?: ReactNode;
+  /** A key hint at the end of the row, such as "G I". */
+  readonly hint?: ReactNode;
+}
+
+export interface CommandGroup {
+  /** The heading over the group's items. */
+  readonly heading: string;
+  readonly items: readonly CommandItem[];
+}
+
+export interface CommandProps extends Omit<ComponentProps<'dialog'>, 'open' | 'onSelect' | 'children'> {
+  /** Groups of items with text and keywords, in the order they show. */
+  readonly items: readonly CommandGroup[];
+  /** The key that opens it with ⌘ or Ctrl, matched by its letter and by its place on the keyboard. Default: k. */
+  readonly shortcut?: string;
+  /** Called with the chosen item. */
+  readonly onSelect?: (item: CommandItem) => void;
+  /** Whether it is open, when the parent keeps the state. */
+  readonly open?: boolean;
+  /** Whether it starts open, when it keeps its own state. Default: false. */
+  readonly defaultOpen?: boolean;
+  /** Called when it opens or closes. */
+  readonly onOpenChange?: (open: boolean) => void;
+}
+
+/**
+ * A command palette. ⌘K or Ctrl+K opens it from anywhere; it grows out of what opened it. Typing filters the items by
+ * their text and keywords, the box resizes on a spring, and one plate follows the pointer and the arrow keys. Enter
+ * or a click chooses.
+ */
+export function Command({
+  items,
+  shortcut = 'k',
+  onSelect,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+  onClose,
+  ref,
+  ...props
+}: CommandProps) {
+  const own = useRef<HTMLDialogElement>(null);
+  const merged = useMergedRef(own, ref);
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const plate = useRef<Glide | null>(null);
+  const [shown, setShown] = useControllable(open, defaultOpen, onOpenChange);
+  const [query, setQuery] = useState('');
+  // The item the arrow keys or the pointer reached since the last search; until then the first match is active.
+  const [picked, setPicked] = useState<string | null>(null);
+  const base = useId();
+
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const groups = items.map((group, g) => ({
+    group,
+    heading: `${base}-heading-${g}`,
+    entries: group.items.map((item, i) => {
+      const text = `${item.label} ${item.keywords ?? ''}`.toLowerCase();
+      return { item, id: `${base}-item-${g}-${i}`, hidden: !words.every((word) => text.includes(word)) };
+    }),
+  }));
+  const matches = groups.flatMap(({ entries }) => entries.filter((entry) => !entry.hidden));
+  const active = matches.find((entry) => entry.id === picked) ?? matches[0] ?? null;
+
+  const modal = useModal(own, {
+    open: shown,
+    setOpen: setShown,
+    dismissable: true,
+    show: (dialog, from) => {
+      void openFrom(dialog, from);
+      input.current?.focus();
+    },
+    hide: (dialog, value, to) => void closeTo(dialog, to, value),
+  });
+  const choose = (item: CommandItem): void => {
+    onSelect?.(item);
+    modal.close(item.value ?? item.label);
+  };
+
+  // The shortcut, from anywhere on the page. The key's place counts as well as its letter, so it works on every
+  // keyboard layout; a palette that took the press first marks it, so two palettes never open together.
+  const key = useLatest(shortcut);
+  useEffect(() => {
+    const press = (event: globalThis.KeyboardEvent): void => {
+      if (!(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
+      const letter = key.current;
+      if (event.code !== `Key${letter.toUpperCase()}` && event.key.toLowerCase() !== letter) return;
+      event.preventDefault();
+      if (own.current?.open) modal.close();
+      else modal.show(null);
+    };
+    document.addEventListener('keydown', press);
+    return () => document.removeEventListener('keydown', press);
+  }, [key, modal]);
+
+  // One plate for the pointer and the arrow keys.
+  useLayoutEffect(() => {
+    const host = list.current;
+    if (!host) return;
+    const glider = glide(host, { items: '.cz-command-item:not([hidden])' });
+    plate.current = glider;
+    return () => {
+      glider.destroy();
+      plate.current = null;
+    };
+  }, []);
+  // The plate goes to the active item while the palette shows; an arrow key also scrolls the item into view. A new
+  // search measures again, since the item may have moved.
+  const scroll = useRef(false);
+  const activeId = active?.id;
+  useLayoutEffect(() => {
+    if (!shown) return;
+    const item = activeId === undefined ? null : document.getElementById(activeId);
+    if (item) {
+      plate.current?.moveTo(item);
+      if (scroll.current) item.scrollIntoView({ block: 'nearest' });
+    } else {
+      plate.current?.hide();
+    }
+    scroll.current = false;
+  }, [shown, activeId, query]);
+
+  // A search starts the list at the top and springs the box to its new height.
+  const height = useRef<number | null>(null);
+  const search = (event: ChangeEvent<HTMLInputElement>): void => {
+    height.current = own.current?.offsetHeight ?? null;
+    setQuery(event.target.value);
+    setPicked(null);
+  };
+  useLayoutEffect(() => {
+    const root = own.current;
+    if (list.current) list.current.scrollTop = 0;
+    const before = height.current;
+    height.current = null;
+    if (!root?.open || before === null) return;
+    const after = root.offsetHeight;
+    if (Math.abs(after - before) > 1) {
+      void animate(root, { height: [`${before}px`, `${after}px`] }, springEasing(SPRING.snappy));
+    }
+  }, [query]);
+
+  const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
+    // Enter while an input method composes text commits the text; it does not choose.
+    if (composing(event.nativeEvent)) return;
+    const index = active ? matches.indexOf(active) : -1;
+    const next =
+      event.key === 'ArrowDown'
+        ? matches[(index + 1) % matches.length]
+        : event.key === 'ArrowUp'
+          ? matches[index < 0 ? matches.length - 1 : (index - 1 + matches.length) % matches.length]
+          : undefined;
+    if (next) {
+      event.preventDefault();
+      scroll.current = next !== active;
+      setPicked(next.id);
+    } else if (event.key === 'Enter' && active) {
+      event.preventDefault();
+      choose(active.item);
+    }
+  };
+
+  // Each opening starts afresh: no search, the list at the top with its first item active, the plate put away.
+  const closed = (event: SyntheticEvent<HTMLDialogElement>): void => {
+    onClose?.(event);
+    setQuery('');
+    setPicked(null);
+    if (list.current) list.current.scrollTop = 0;
+    plate.current?.hide();
+  };
+
+  return (
+    <dialog
+      {...props}
+      ref={merged}
+      className={cx('cz-command', className)}
+      aria-label={props['aria-label'] ?? (props['aria-labelledby'] === undefined ? 'Command palette' : undefined)}
+      onClose={closed}
+    >
+      <div className="cz-command-search">
+        <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="M20 20l-4.2-4.2" />
+        </svg>
+        <input
+          ref={input}
+          type="text"
+          placeholder="Search pages, people and actions"
+          aria-label="Search"
+          autoComplete="off"
+          role="combobox"
+          aria-controls={`${base}-list`}
+          aria-expanded
+          aria-activedescendant={activeId}
+          value={query}
+          onChange={search}
+          onKeyDown={keys}
+        />
+        <kbd className="cz-kbd">Esc</kbd>
+      </div>
+      <div ref={list} className="cz-command-list" id={`${base}-list`} role="listbox" aria-label="Results">
+        {groups.map(({ group, heading, entries }) => (
+          // biome-ignore lint/a11y/useSemanticElements: a group of options inside a listbox, which a fieldset cannot be
+          <div
+            key={heading}
+            className="cz-command-group"
+            role="group"
+            aria-labelledby={heading}
+            hidden={entries.every((entry) => entry.hidden)}
+          >
+            <div className="cz-command-heading" id={heading}>
+              {group.heading}
+            </div>
+            {entries.map(({ item, id, hidden }) => (
+              // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/useFocusableInteractive: focus stays in the search box, which moves through the options and chooses with the keys
+              <div
+                key={id}
+                id={id}
+                className="cz-command-item"
+                role="option"
+                data-value={item.value}
+                data-keywords={item.keywords}
+                hidden={hidden}
+                onPointerMove={() => {
+                  if (id !== activeId) setPicked(id);
+                }}
+                onClick={() => choose(item)}
+              >
+                {item.icon}
+                {item.label}
+                {item.hint === undefined ? null : <span className="cz-menu-hint">{item.hint}</span>}
+              </div>
+            ))}
+          </div>
+        ))}
+        <div className="cz-command-empty" hidden={matches.length > 0}>
+          Nothing matches. Try another word.
+        </div>
+      </div>
+      <div className="cz-command-foot">
+        <span>
+          <kbd className="cz-kbd">↑</kbd>
+          <kbd className="cz-kbd">↓</kbd>to move
+        </span>
+        <span>
+          <kbd className="cz-kbd">↵</kbd>to open
+        </span>
+        <span>
+          <kbd className="cz-kbd">Esc</kbd>to close
+        </span>
+      </div>
+    </dialog>
+  );
+}

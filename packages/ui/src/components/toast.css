@@ -1,0 +1,129 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Toasts: inverted, at the bottom of the inline end. New ones rise from below, older ones tuck behind with a sliver
+   * showing, the stack fans out on hover or focus, and a toast swipes away toward the inline end. The --_cz-* values
+   * belong to the toaster behaviour.
+   */
+  .cz-toaster {
+    position: fixed;
+    inset-inline-end: 16px;
+    bottom: 16px;
+    z-index: 60;
+    width: min(360px, calc(100vw - 32px));
+    height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: height var(--cz-smooth);
+  }
+  .cz-toast {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    height: var(--_cz-h, auto);
+    padding-block: 0;
+    padding-inline: 14px 8px;
+    overflow: hidden;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-invert);
+    color: var(--cz-on-invert);
+    translate: var(--_cz-dx, 0px) var(--_cz-y, 0px);
+    scale: var(--_cz-s, 1);
+    opacity: var(--_cz-o, 1);
+    transform-origin: 50% 0;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+    transition:
+      translate var(--cz-smooth),
+      scale var(--cz-smooth),
+      opacity 200ms var(--cz-ease),
+      height var(--cz-smooth);
+  }
+  @starting-style {
+    .cz-toast {
+      opacity: 0;
+      translate: 0 calc((100% + 24px) * var(--cz-travel));
+    }
+  }
+  .cz-toast > * {
+    transition: opacity 200ms var(--cz-ease);
+  }
+  .cz-toast[data-behind] > * {
+    opacity: 0;
+  }
+  .cz-toast[data-dragging] {
+    cursor: grabbing;
+    transition:
+      scale var(--cz-smooth),
+      opacity 200ms var(--cz-ease),
+      height var(--cz-smooth);
+  }
+  .cz-toast[data-leaving] {
+    opacity: 0;
+    translate: var(--_cz-dx, 0px) calc(var(--_cz-y, 0px) + 14px * var(--cz-travel));
+    scale: calc(var(--_cz-s, 1) * (1 - 0.04 * var(--cz-travel)));
+    pointer-events: none;
+    transition:
+      translate 220ms var(--cz-ease-in),
+      scale 220ms var(--cz-ease-in),
+      opacity 180ms var(--cz-ease-in);
+  }
+  .cz-toast[data-leaving="swipe"] {
+    translate: var(--_cz-dx, 0px) var(--_cz-y, 0px);
+    transition:
+      translate 260ms var(--cz-ease),
+      opacity 200ms var(--cz-ease);
+  }
+  .cz-toast-text {
+    flex: 1;
+    padding: 12px 0;
+  }
+  .cz-toast-action {
+    flex: none;
+    height: var(--cz-h-sm);
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: color-mix(in oklab, var(--cz-on-invert) 14%, transparent);
+    color: var(--cz-on-invert);
+    font-size: var(--cz-small);
+    font-weight: var(--cz-w-label);
+    line-height: var(--cz-leading-small);
+    cursor: pointer;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-toast-action:is(:hover, :focus-visible) {
+    background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
+  }
+  .cz-toast-action:active {
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-toast-action) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    :where(.cz-toast) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

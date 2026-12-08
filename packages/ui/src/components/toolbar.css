@@ -1,0 +1,16 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Toolbar: a row of quiet icon buttons that shares one gliding plate and one tooltip. */
+  .cz-toolbar {
+    display: inline-flex;
+    gap: 2px;
+  }
+  /* While the plate is there, it shows hover; without script, each button keeps its own. */
+  .cz-toolbar[data-cz-glide-host] > .cz-button {
+    --_hover: transparent;
+  }
+  .cz-toolbar > .cz-glide {
+    --_glide: var(--cz-wash-2);
+  }
+}

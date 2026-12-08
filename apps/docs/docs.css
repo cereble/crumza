@@ -1,17 +1,6 @@
-@import "@crumza/ui/crumza.css";
+@import "./src/crumza/crumza.css";
 
 /* The documentation page. It uses only the kit's roles, sizes, corners and motion. */
-.icon {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* The page is a Crumza app shell; these place the docs' own parts in it. */
 .doc-top .doc-mark {
   display: none;
@@ -25,7 +14,7 @@
 .doc-top .cz-topbar-actions {
   gap: 16px;
 }
-.cz-tabbar-item > .icon {
+.cz-tabbar-item > .cz-icon {
   width: var(--cz-tabbar-icon);
   height: var(--cz-tabbar-icon);
 }
