@@ -1,0 +1,196 @@
+import {
+  type ComponentProps,
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { origin, placeBelow } from '../lib/dom.ts';
+import { cx, useLatest, useMergedRef } from '../lib/react.ts';
+import { Popover, PopoverContent, usePopover } from './popover.tsx';
+
+interface HoverCardState {
+  readonly trigger: RefObject<HTMLAnchorElement | null>;
+  /** Shows the card now. */
+  readonly show: () => void;
+  /** Shows the card after the wait, unless the pointer leaves first. */
+  readonly enter: () => void;
+  /** Hides the card after the grace period, unless the pointer comes back. */
+  readonly leave: () => void;
+  /** Keeps the card: the pointer came back in time. */
+  readonly stay: () => void;
+}
+
+const HoverCardContext = createContext<HoverCardState | null>(null);
+
+function useHoverCard(part: string): HoverCardState {
+  const state = use(HoverCardContext);
+  if (!state) throw new Error(`<${part}> goes inside <HoverCard>.`);
+  return state;
+}
+
+export interface HoverCardProps {
+  /** How long the pointer rests on the link before the card shows, in milliseconds. Default: 500. */
+  readonly delay?: number;
+  /** How long the card stays once the pointer or focus leaves, in milliseconds, to cross over to it. Default: 250. */
+  readonly grace?: number;
+  /** A HoverCardTrigger and a HoverCardContent. */
+  readonly children?: ReactNode;
+}
+
+/**
+ * A richer preview of a person or a link. After a short wait on the link, or at once when keyboard focus lands on it,
+ * the card grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape. This
+ * part holds the state and draws nothing; HoverCardTrigger and HoverCardContent go inside.
+ */
+export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps): ReactElement {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLAnchorElement>(null);
+  const wait = useRef(0);
+  const away = useRef(0);
+  const timing = useLatest({ delay, grace });
+
+  const state = useMemo<HoverCardState>(() => {
+    const show = (): void => {
+      window.clearTimeout(away.current);
+      setOpen(true);
+    };
+    const hide = (): void => {
+      window.clearTimeout(wait.current);
+      setOpen(false);
+    };
+    return {
+      trigger,
+      show,
+      enter: () => {
+        window.clearTimeout(away.current);
+        wait.current = window.setTimeout(show, timing.current.delay);
+      },
+      leave: () => {
+        window.clearTimeout(wait.current);
+        window.clearTimeout(away.current);
+        away.current = window.setTimeout(hide, timing.current.grace);
+      },
+      stay: () => window.clearTimeout(away.current),
+    };
+  }, [timing]);
+
+  // Escape hides the card, or calls off one about to show. The timers end with it.
+  useEffect(() => {
+    const dismiss = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      window.clearTimeout(wait.current);
+      setOpen(false);
+    };
+    document.addEventListener('keydown', dismiss);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      window.clearTimeout(wait.current);
+      window.clearTimeout(away.current);
+    };
+  }, []);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <HoverCardContext value={state}>{children}</HoverCardContext>
+    </Popover>
+  );
+}
+
+export type HoverCardTriggerProps = ComponentProps<'a'>;
+
+/** The link the card grows out of. It says whether the card is open with aria-expanded. */
+export function HoverCardTrigger({
+  href,
+  className,
+  style,
+  ref,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ...props
+}: HoverCardTriggerProps): ReactElement {
+  const card = useHoverCard('HoverCardTrigger');
+  const popover = usePopover();
+  const merged = useMergedRef(card.trigger, ref);
+  return (
+    <a
+      {...props}
+      ref={merged}
+      href={href}
+      className={cx('cz-link', className)}
+      aria-expanded={popover.open}
+      style={{ ...style, anchorName: popover.anchor }}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        card.enter();
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        card.leave();
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        if (event.currentTarget.matches(':focus-visible')) card.show();
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        card.leave();
+      }}
+    />
+  );
+}
+
+export type HoverCardContentProps = Omit<ComponentProps<'div'>, 'id' | 'popover'>;
+
+/** The card: a manual popover under its link, kept open while the pointer is on it. */
+export function HoverCardContent({
+  className,
+  ref,
+  onBeforeToggle,
+  onPointerEnter,
+  onPointerLeave,
+  ...props
+}: HoverCardContentProps): ReactElement {
+  const card = useHoverCard('HoverCardContent');
+  const { open } = usePopover();
+  const own = useRef<HTMLDivElement>(null);
+  const merged = useMergedRef(own, ref);
+
+  // Where CSS anchor positioning is missing, script places the card under its link as soon as it shows.
+  useLayoutEffect(() => {
+    const trigger = card.trigger.current;
+    if (open && trigger && own.current) placeBelow(trigger, own.current, 6);
+  }, [open, card.trigger]);
+
+  return (
+    <PopoverContent
+      {...props}
+      popover="manual"
+      ref={merged}
+      className={cx('cz-hovercard', className)}
+      onBeforeToggle={(event) => {
+        onBeforeToggle?.(event);
+        const trigger = card.trigger.current;
+        if (event.newState === 'open' && trigger) {
+          event.currentTarget.style.setProperty('--cz-origin', origin(trigger, 220));
+        }
+      }}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        card.stay();
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        card.leave();
+      }}
+    />
+  );
+}

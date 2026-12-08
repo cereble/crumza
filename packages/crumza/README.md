@@ -83,16 +83,16 @@ Without TypeScript (`--javascript`), every file comes as JavaScript.
 
 ## Commands
 
-| Command                   | What it does                                                         |
-| ------------------------- | -------------------------------------------------------------------- |
-| `init`                    | Set up `crumza.json`, the core and your brand                        |
-| `add <items...>`          | Add components, with what they need. `--all` adds every component    |
-| `remove <items...>`       | Take items out again; refused while another item needs one           |
-| `list`                    | What you can add, and what is added                                  |
-| `view <item>`             | What an item holds                                                   |
-| `diff [items...]`         | Your changes against the registry's copy                             |
-| `info`                    | The project as Crumza sees it                                        |
-| `build [registry.json]`   | Build a registry of your own that others can add from                |
+| Command                 | What it does                                                      |
+| ----------------------- | ----------------------------------------------------------------- |
+| `init`                  | Set up `crumza.json`, the core and your brand                     |
+| `add <items...>`        | Add components, with what they need. `--all` adds every component |
+| `remove <items...>`     | Take items out again; refused while another item needs one        |
+| `list`                  | What you can add, and what is added                               |
+| `view <item>`           | What an item holds                                                |
+| `diff [items...]`       | Your changes against the registry's copy                          |
+| `info`                  | The project as Crumza sees it                                     |
+| `build [registry.json]` | Build a registry of your own that others can add from             |
 
 `--json` gives `list`, `view` and `info` output for scripts and agents. `--dry-run` shows what would change. A file you
 changed is never replaced without asking; `--overwrite` replaces it.

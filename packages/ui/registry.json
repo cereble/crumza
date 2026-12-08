@@ -70,6 +70,18 @@
       ]
     },
     {
+      "name": "react",
+      "type": "lib",
+      "title": "React helpers",
+      "description": "Class names, refs and values a parent may control, shared by the React components.",
+      "files": [
+        {
+          "path": "lib/react.ts",
+          "framework": "react"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "component",
       "title": "Button",
@@ -78,6 +90,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/button.css",
+        "components/button.tsx",
         {
           "path": "components/button.ts",
           "framework": "html"
@@ -91,7 +104,7 @@
       "description": "An inline link whose line sweeps in on hover.",
       "categories": ["actions"],
       "registryDependencies": ["core"],
-      "files": ["components/link.css"]
+      "files": ["components/link.css", "components/link.tsx"]
     },
     {
       "name": "chip",
@@ -102,6 +115,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/chip.css",
+        "components/chip.tsx",
         {
           "path": "components/chip.ts",
           "framework": "html"
@@ -117,6 +131,7 @@
       "registryDependencies": ["core", "button", "tooltip"],
       "files": [
         "components/toolbar.css",
+        "components/toolbar.tsx",
         {
           "path": "components/toolbar.ts",
           "framework": "html"
@@ -132,6 +147,7 @@
       "registryDependencies": ["core", "button"],
       "files": [
         "components/theme-toggle.css",
+        "components/theme-toggle.tsx",
         {
           "path": "components/theme-toggle.ts",
           "framework": "html"
@@ -147,6 +163,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/copy.css",
+        "components/copy.tsx",
         {
           "path": "components/copy.ts",
           "framework": "html"
@@ -162,6 +179,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/field.css",
+        "components/field.tsx",
         {
           "path": "components/field.ts",
           "framework": "html"
@@ -177,6 +195,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/input.css",
+        "components/input.tsx",
         {
           "path": "components/input.ts",
           "framework": "html"
@@ -190,7 +209,7 @@
       "description": "The native select, styled, with a list that grows out of the field where the browser allows.",
       "categories": ["forms"],
       "registryDependencies": ["core"],
-      "files": ["components/select.css"]
+      "files": ["components/select.css", "components/select.tsx"]
     },
     {
       "name": "checkbox",
@@ -199,7 +218,7 @@
       "description": "Native checkboxes and radios with a drawn tick, dash and dot.",
       "categories": ["forms"],
       "registryDependencies": ["core"],
-      "files": ["components/checkbox.css"]
+      "files": ["components/checkbox.css", "components/checkbox.tsx"]
     },
     {
       "name": "switch",
@@ -208,7 +227,7 @@
       "description": "An on and off switch whose thumb stretches while pressed.",
       "categories": ["forms"],
       "registryDependencies": ["core"],
-      "files": ["components/switch.css"]
+      "files": ["components/switch.css", "components/switch.tsx"]
     },
     {
       "name": "slider",
@@ -219,6 +238,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/slider.css",
+        "components/slider.tsx",
         {
           "path": "components/slider.ts",
           "framework": "html"
@@ -234,6 +254,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/segmented.css",
+        "components/segmented.tsx",
         {
           "path": "components/segmented.ts",
           "framework": "html"
@@ -249,6 +270,7 @@
       "registryDependencies": ["core", "popover", "input"],
       "files": [
         "components/combobox.css",
+        "components/combobox.tsx",
         {
           "path": "components/combobox.ts",
           "framework": "html"
@@ -264,6 +286,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/number-field.css",
+        "components/number-field.tsx",
         {
           "path": "components/number-field.ts",
           "framework": "html"
@@ -279,6 +302,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/code-input.css",
+        "components/code-input.tsx",
         {
           "path": "components/code-input.ts",
           "framework": "html"
@@ -294,6 +318,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/tabs.css",
+        "components/tabs.tsx",
         {
           "path": "components/tabs.ts",
           "framework": "html"
@@ -309,6 +334,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/accordion.css",
+        "components/accordion.tsx",
         {
           "path": "components/accordion.ts",
           "framework": "html"
@@ -324,6 +350,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/pagination.css",
+        "components/pagination.tsx",
         {
           "path": "components/pagination.ts",
           "framework": "html"
@@ -337,7 +364,7 @@
       "description": "Quiet links separated by small chevrons; the current page is ink.",
       "categories": ["navigation"],
       "registryDependencies": ["core"],
-      "files": ["components/breadcrumbs.css"]
+      "files": ["components/breadcrumbs.css", "components/breadcrumbs.tsx"]
     },
     {
       "name": "app-shell",
@@ -348,6 +375,7 @@
       "registryDependencies": ["core", "button"],
       "files": [
         "components/app-shell.css",
+        "components/app-shell.tsx",
         {
           "path": "components/app-shell.ts",
           "framework": "html"
@@ -363,6 +391,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/popover.css",
+        "components/popover.tsx",
         {
           "path": "components/popover.ts",
           "framework": "html"
@@ -378,6 +407,7 @@
       "registryDependencies": ["core", "popover"],
       "files": [
         "components/menu.css",
+        "components/menu.tsx",
         {
           "path": "components/menu.ts",
           "framework": "html"
@@ -393,6 +423,7 @@
       "registryDependencies": ["core", "menu"],
       "files": [
         "components/context-menu.css",
+        "components/context-menu.tsx",
         {
           "path": "components/context-menu.ts",
           "framework": "html"
@@ -408,6 +439,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/dialog.css",
+        "components/dialog.tsx",
         {
           "path": "components/dialog.ts",
           "framework": "html"
@@ -423,6 +455,7 @@
       "registryDependencies": ["core", "dialog"],
       "files": [
         "components/sheet.css",
+        "components/sheet.tsx",
         {
           "path": "components/sheet.ts",
           "framework": "html"
@@ -438,6 +471,7 @@
       "registryDependencies": ["core", "menu", "kbd"],
       "files": [
         "components/command.css",
+        "components/command.tsx",
         {
           "path": "components/command.ts",
           "framework": "html"
@@ -453,6 +487,7 @@
       "registryDependencies": ["core", "popover"],
       "files": [
         "components/hover-card.css",
+        "components/hover-card.tsx",
         {
           "path": "components/hover-card.ts",
           "framework": "html"
@@ -467,6 +502,7 @@
       "categories": ["overlays"],
       "registryDependencies": ["core"],
       "files": [
+        "components/tooltip.tsx",
         {
           "path": "components/tooltip.ts",
           "framework": "html"
@@ -480,7 +516,7 @@
       "description": "Toasts that stack, fan out under the pointer or the keyboard, and leave on their own.",
       "categories": ["feedback"],
       "registryDependencies": ["core"],
-      "files": ["components/toast.css", "components/toaster.ts"]
+      "files": ["components/toast.css", "components/toaster.ts", "components/toast.tsx"]
     },
     {
       "name": "alert",
@@ -491,6 +527,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/alert.css",
+        "components/alert.tsx",
         {
           "path": "components/alert.ts",
           "framework": "html"
@@ -504,7 +541,7 @@
       "description": "A bar that fills on a spring, or slides when the end is unknown.",
       "categories": ["feedback"],
       "registryDependencies": ["core"],
-      "files": ["components/progress.css"]
+      "files": ["components/progress.css", "components/progress.tsx"]
     },
     {
       "name": "spinner",
@@ -513,7 +550,7 @@
       "description": "An arc that turns and breathes, after a short wait so quick loads never flash.",
       "categories": ["feedback"],
       "registryDependencies": ["core"],
-      "files": ["components/spinner.css"]
+      "files": ["components/spinner.css", "components/spinner.tsx"]
     },
     {
       "name": "skeleton",
@@ -522,7 +559,7 @@
       "description": "Tinted blocks with a slow light passing over.",
       "categories": ["feedback"],
       "registryDependencies": ["core"],
-      "files": ["components/skeleton.css"]
+      "files": ["components/skeleton.css", "components/skeleton.tsx"]
     },
     {
       "name": "badge",
@@ -531,7 +568,7 @@
       "description": "A micro label, soft by default, solid when it must stand out.",
       "categories": ["display"],
       "registryDependencies": ["core"],
-      "files": ["components/badge.css"]
+      "files": ["components/badge.css", "components/badge.tsx"]
     },
     {
       "name": "count",
@@ -540,7 +577,7 @@
       "description": "A round count that pops and rolls its number when it changes.",
       "categories": ["display"],
       "registryDependencies": ["core"],
-      "files": ["components/count.css"]
+      "files": ["components/count.css", "components/count.tsx"]
     },
     {
       "name": "avatar",
@@ -549,7 +586,7 @@
       "description": "A rounded square with an image or initials, a presence dot and groups.",
       "categories": ["display"],
       "registryDependencies": ["core"],
-      "files": ["components/avatar.css"]
+      "files": ["components/avatar.css", "components/avatar.tsx"]
     },
     {
       "name": "card",
@@ -560,6 +597,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/card.css",
+        "components/card.tsx",
         {
           "path": "components/card.ts",
           "framework": "html"
@@ -575,6 +613,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/kbd.css",
+        "components/kbd.tsx",
         {
           "path": "components/kbd.ts",
           "framework": "html"
@@ -590,6 +629,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/table.css",
+        "components/table.tsx",
         {
           "path": "components/table.ts",
           "framework": "html"
@@ -605,6 +645,7 @@
       "registryDependencies": ["core", "badge"],
       "files": [
         "components/stat.css",
+        "components/stat.tsx",
         {
           "path": "components/stat.ts",
           "framework": "html"
@@ -618,7 +659,7 @@
       "description": "Says what is missing and what to do, its parts rising in turn.",
       "categories": ["display"],
       "registryDependencies": ["core"],
-      "files": ["components/empty.css"]
+      "files": ["components/empty.css", "components/empty.tsx"]
     },
     {
       "name": "chat",
@@ -629,6 +670,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/chat.css",
+        "components/chat.tsx",
         {
           "path": "components/chat.ts",
           "framework": "html"
