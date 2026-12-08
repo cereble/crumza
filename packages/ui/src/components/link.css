@@ -1,0 +1,38 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Link: an inline line that sweeps in from the inline start on hover and leaves toward the end. */
+  .cz-link {
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-tone-11);
+    text-decoration: none;
+    background-image:
+      linear-gradient(currentColor, currentColor),
+      linear-gradient(
+        color-mix(in oklab, currentColor 32%, transparent),
+        color-mix(in oklab, currentColor 32%, transparent)
+      );
+    background-position:
+      calc(50% + 50% * var(--cz-dir)) 100%,
+      0 100%;
+    background-size:
+      0% 1px,
+      100% 1px;
+    background-repeat: no-repeat;
+    transition:
+      background-size var(--cz-smooth),
+      background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-link:is(:hover, :focus-visible) {
+    background-position:
+      calc(50% - 50% * var(--cz-dir)) 100%,
+      0 100%;
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+  .cz-link:focus-visible {
+    background-color: var(--cz-wash-2);
+  }
+}

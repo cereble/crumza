@@ -79,8 +79,9 @@ export function shake(element: Element): Promise<void> {
  * A soft light that follows the pointer over elements matching `selector`, through --cz-mx and --cz-my.
  * One listener for the whole page, throttled to animation frames.
  */
-export function spotlight(selector: string, root: Document | HTMLElement = document): Disposer {
+export function spotlight(selector: string, root?: Document | HTMLElement): Disposer {
   if (!inBrowser) return () => {};
+  const target = root ?? document;
   let pending: { element: HTMLElement; x: number; y: number } | null = null;
   let frame = 0;
   const flush = (): void => {
@@ -93,7 +94,7 @@ export function spotlight(selector: string, root: Document | HTMLElement = docum
     element.style.setProperty('--cz-my', `${y - rect.top}px`);
   };
   const controller = new AbortController();
-  root.addEventListener(
+  target.addEventListener(
     'pointermove',
     (event) => {
       const { target, clientX, clientY } = event as PointerEvent;

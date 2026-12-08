@@ -1,0 +1,58 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Spinner: an arc that turns and breathes, round by nature. It waits a moment so quick loads never flash. */
+  .cz-spinner {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--cz-ink-2);
+    animation:
+      cz-spin 1s linear infinite,
+      cz-fade-in 0.2s 0.2s both;
+  }
+  .cz-spinner[data-size="lg"] {
+    width: 24px;
+    height: 24px;
+  }
+  .cz-spinner circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 40 57;
+    transform-origin: center;
+    animation: cz-arc 1.4s var(--cz-ease) infinite;
+  }
+
+  /* Reduced motion slows the turn and the arc; the short fade-in stays as it is. */
+  @media (prefers-reduced-motion: reduce) {
+    .cz-spinner {
+      animation-duration: 2.4s, 0.2s;
+    }
+    .cz-spinner circle {
+      animation-duration: 2.4s;
+    }
+  }
+  :where([data-motion="reduce"]) .cz-spinner {
+    animation-duration: 2.4s, 0.2s;
+  }
+  :where([data-motion="reduce"]) .cz-spinner circle {
+    animation-duration: 2.4s;
+  }
+
+  @keyframes cz-arc {
+    0% {
+      stroke-dasharray: 2 57;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 40 57;
+      stroke-dashoffset: -8;
+    }
+    100% {
+      stroke-dasharray: 40 57;
+      stroke-dashoffset: -55;
+    }
+  }
+}

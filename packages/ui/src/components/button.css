@@ -1,0 +1,199 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Button. Solid for the one main action, soft for the rest, ghost in toolbars. Sides are 1.5-2x the top.
+   * Pressing sinks it fast; letting go springs it back with a touch of overshoot.
+   */
+  .cz-button {
+    --_h: var(--cz-h-md);
+    --_px: 10px;
+    --_lh: var(--cz-leading);
+    --_fs: var(--cz-text);
+    --_r: var(--cz-radius-md);
+    --_icon: 16px;
+    --_bg: var(--cz-tone-9);
+    --_fg: var(--cz-on-tone);
+    --_hover: var(--cz-tone-10);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--_h);
+    padding: 0 var(--_px);
+    border: 0;
+    border-radius: var(--_r);
+    corner-shape: var(--cz-shape);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-size: var(--_fs);
+    font-weight: var(--cz-w-label);
+    line-height: var(--_lh);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-button svg {
+    flex: none;
+    width: var(--_icon);
+    height: var(--_icon);
+    transition:
+      translate var(--cz-snappy),
+      rotate var(--cz-lively),
+      scale var(--cz-lively);
+  }
+  .cz-button[data-size="sm"] {
+    --_h: var(--cz-h-sm);
+    --_lh: var(--cz-leading-small);
+    --_fs: var(--cz-small);
+    --_r: var(--cz-radius-sm);
+    --_icon: 14px;
+    gap: 4px;
+  }
+  .cz-button[data-size="lg"] {
+    --_h: var(--cz-h-lg);
+    --_px: 16px;
+    --_r: var(--cz-radius-lg);
+    --_icon: 18px;
+    gap: 8px;
+  }
+  .cz-button[data-variant="soft"] {
+    --_bg: var(--cz-tone-soft);
+    --_fg: var(--cz-tone-11);
+    --_hover: var(--cz-tone-soft-hover);
+  }
+  .cz-button[data-variant="ghost"] {
+    --_bg: transparent;
+    --_fg: var(--cz-tone-11);
+    --_hover: var(--cz-wash);
+  }
+  .cz-button[data-icon] {
+    width: var(--_h);
+    padding: 0;
+  }
+  /* A nudged icon points where the button goes, which is the other way on a right-to-left page. */
+  .cz-button[data-icon-motion="nudge"] svg:last-child:dir(rtl) {
+    scale: -1 1;
+  }
+  /* data-icon-motion gives the icon a small move on hover: nudge toward where it goes, turn, or tilt. */
+  @media (hover: hover) {
+    .cz-button:hover {
+      background: var(--_hover);
+    }
+    .cz-button[data-icon-motion="nudge"]:hover svg:last-child {
+      translate: calc(3px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+    .cz-button[data-icon-motion="turn"]:hover svg {
+      rotate: calc(90deg * var(--cz-travel));
+    }
+    .cz-button[data-icon-motion="tilt"]:hover svg {
+      rotate: calc(-14deg * var(--cz-travel));
+      scale: calc(1 + 0.08 * var(--cz-travel));
+    }
+  }
+  .cz-button:focus-visible {
+    background: var(--_hover);
+    scale: var(--cz-lift);
+  }
+  .cz-button:active {
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-button:disabled,
+  .cz-button[aria-disabled="true"]:not([data-state="busy"]) {
+    background: var(--_bg);
+    opacity: 0.45;
+    scale: 1;
+    cursor: not-allowed;
+  }
+
+  /* Busy and done. The label slides away for a spinner, then a check draws itself in. Set them with setButtonState. */
+  .cz-button-label {
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      translate var(--cz-snappy),
+      filter var(--cz-hover) var(--cz-ease);
+  }
+  .cz-button[data-state="busy"] {
+    pointer-events: none;
+  }
+  .cz-button[data-state="busy"] .cz-button-label {
+    opacity: 0;
+    translate: 0 calc(-6px * var(--cz-travel));
+    filter: blur(2px);
+  }
+  /* The spinner is the ::before; a touch screen's larger hit area keeps the ::after. */
+  .cz-button[data-state="busy"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: var(--_icon);
+    height: var(--_icon);
+    margin: auto;
+    border-radius: 50%;
+    background: conic-gradient(from 90deg, transparent 0 20%, var(--_fg));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+    animation:
+      cz-spin 0.7s linear infinite,
+      cz-fade-in var(--cz-hover) var(--cz-ease) both;
+  }
+  .cz-button-done {
+    display: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+  }
+  .cz-button[data-state="done"] .cz-button-done {
+    display: block;
+    animation: cz-draw 320ms var(--cz-ease) 40ms forwards;
+  }
+
+  /* A button that opens a menu or popover turns its chevron while it is open. */
+  .cz-button .cz-chevron {
+    transition: rotate var(--cz-lively);
+  }
+  .cz-button[data-open] .cz-chevron {
+    rotate: 180deg;
+  }
+
+  @keyframes cz-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-button) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    /* Gradients are dropped here, so the busy spinner draws its arc in the button's text colour itself. */
+    .cz-button[data-state="busy"]::before {
+      forced-color-adjust: none;
+      background: conic-gradient(from 90deg, transparent 0 20%, ButtonText);
+    }
+    .cz-button:disabled,
+    .cz-button[aria-disabled="true"] {
+      color: GrayText;
+      outline-color: GrayText;
+    }
+  }
+}

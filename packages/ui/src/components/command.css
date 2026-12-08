@@ -1,0 +1,127 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Command palette: search everything. It grows out of what opened it, the list resizes on a spring as you type,
+   * and one plate follows the pointer and the arrow keys.
+   */
+  .cz-command {
+    box-sizing: border-box;
+    width: min(560px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(460px, calc(100dvh - 96px));
+    margin: 12vh auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--cz-radius-xl);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-overlay);
+    color: var(--cz-ink);
+  }
+  .cz-command[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .cz-command::backdrop {
+    background: var(--cz-scrim);
+  }
+  .cz-command-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+  }
+  .cz-command-search > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--cz-ink-2);
+  }
+  .cz-command-search > input {
+    flex: 1;
+    min-width: 0;
+    height: var(--cz-h-md);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cz-ink);
+    font-size: var(--cz-field-text);
+    caret-color: var(--cz-tone-9);
+  }
+  .cz-command-search > input:focus {
+    outline: none;
+  }
+  .cz-command-search > input::placeholder {
+    color: var(--cz-ink-2);
+  }
+  .cz-command-list {
+    position: relative;
+    isolation: isolate;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 4px 4px;
+    scroll-padding: 4px;
+  }
+  .cz-command-list > .cz-glide {
+    --_glide: var(--cz-wash-2);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-command-group[hidden],
+  .cz-command-item[hidden],
+  .cz-command-empty[hidden] {
+    display: none;
+  }
+  .cz-command-heading {
+    padding: 8px 14px 4px;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+  }
+  .cz-command-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .cz-command-item svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--cz-ink-2);
+  }
+  .cz-command-empty {
+    padding: 28px 16px;
+    color: var(--cz-ink-2);
+    text-align: center;
+  }
+  .cz-command-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 8px 14px;
+    background: color-mix(in oklab, var(--cz-ink) 3%, transparent);
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+  }
+  .cz-command-foot span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-command) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

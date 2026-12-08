@@ -1,0 +1,55 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Field: a label, the control, then a hint, or an error that slides open under it. The field is a div with a
+   * <label for> on its label, so hints, errors and buttons never become part of the control's name. The error shows
+   * while the control has aria-invalid="true"; a closed error is hidden from screen readers too.
+   */
+  .cz-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .cz-field-label {
+    color: var(--cz-ink);
+    font-weight: var(--cz-w-label);
+  }
+  .cz-field-hint {
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+  }
+  .cz-field-reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -6px;
+    transition:
+      grid-template-rows var(--cz-smooth),
+      margin var(--cz-smooth);
+  }
+  .cz-field-reveal > * {
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(-4px * var(--cz-travel));
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      translate var(--cz-smooth),
+      visibility var(--cz-smooth);
+  }
+  .cz-field:has([aria-invalid="true"]) .cz-field-reveal {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+  }
+  .cz-field:has([aria-invalid="true"]) .cz-field-reveal > * {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+  }
+  .cz-field-error {
+    color: var(--cz-danger-11);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+  }
+}

@@ -43,7 +43,8 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   plate.className = className ? `cz-glide ${className}` : 'cz-glide';
   plate.setAttribute('aria-hidden', 'true');
   host.prepend(plate);
-  host.classList.add('cz-glide-host');
+  // An attribute rather than a class, so a framework that owns the class list cannot wipe it on render.
+  host.setAttribute('data-cz-glide-host', '');
   if (selected) host.dataset.glide = '';
 
   const box: Box = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -195,7 +196,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       observer.disconnect();
       for (const key of EDGES) springs[key].stop();
       plate.remove();
-      host.classList.remove('cz-glide-host');
+      host.removeAttribute('data-cz-glide-host');
       delete host.dataset.glide;
     },
   };

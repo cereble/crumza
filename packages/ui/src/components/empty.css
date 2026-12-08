@@ -1,0 +1,72 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Empty state: says what is missing and what to do. Its parts rise in one after another when it appears. */
+  .cz-empty {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 24px 16px;
+    border-radius: var(--cz-radius-xl);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-1);
+    text-align: center;
+  }
+  .cz-empty > * {
+    animation: cz-rise 520ms var(--cz-ease) both;
+  }
+  .cz-empty > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .cz-empty > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .cz-empty > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .cz-empty-icon {
+    display: grid;
+    place-items: center;
+    width: var(--cz-h-lg);
+    height: var(--cz-h-lg);
+    margin-bottom: 8px;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-2);
+    color: var(--cz-ink-2);
+  }
+  .cz-empty-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .cz-empty-title {
+    font-weight: var(--cz-w-label);
+  }
+  .cz-empty-text {
+    max-width: 36ch;
+    color: var(--cz-ink-2);
+  }
+  .cz-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  @keyframes cz-rise {
+    from {
+      opacity: 0;
+      translate: 0 calc(8px * var(--cz-travel));
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-empty) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

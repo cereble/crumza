@@ -1,0 +1,95 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Pagination: one plate rests on the current page and follows the pointer; the arrows nudge toward where they go. */
+  .cz-pagination {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+  .cz-pagination > .cz-glide {
+    --_glide: var(--cz-fill-2);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-page {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--cz-h-md);
+    height: var(--cz-h-md);
+    padding: 0 9px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--cz-leading);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-page[aria-current="page"] {
+    background: var(--cz-fill-2);
+    color: var(--cz-ink);
+  }
+  .cz-pagination[data-glide] > .cz-page {
+    background: transparent;
+  }
+  .cz-page:is(:hover, :focus-visible) {
+    color: var(--cz-ink);
+  }
+  /* Without the plate (no script), the current page shows focus a step deeper. */
+  .cz-pagination:not([data-glide]) > .cz-page[aria-current="page"]:focus-visible {
+    background: var(--cz-fill-3);
+  }
+  .cz-page:active {
+    scale: var(--cz-press);
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-page:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .cz-page svg {
+    width: 16px;
+    height: 16px;
+    transition: translate var(--cz-snappy);
+  }
+  .cz-page[data-step="prev"]:is(:hover, :focus-visible):not(:disabled) svg {
+    translate: calc(-2px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  .cz-page[data-step="next"]:is(:hover, :focus-visible):not(:disabled) svg {
+    translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  /* On a right-to-left page the arrows point the other way. */
+  .cz-page[data-step]:dir(rtl) svg {
+    scale: -1 1;
+  }
+  .cz-page-gap {
+    min-width: 20px;
+    color: var(--cz-ink-2);
+    text-align: center;
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    /* Without the plate (no script), the current page rings itself. */
+    .cz-page[aria-current="page"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    .cz-page:disabled {
+      color: GrayText;
+      outline-color: GrayText;
+    }
+  }
+}

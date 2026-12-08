@@ -15,5 +15,4 @@ export {
   springEasing,
   springStep,
 } from './spring.ts';
-export { type Toast, type Toaster, type ToasterOptions, type ToastOptions, toaster } from './toaster.ts';
 export { type TooltipOptions, type Tooltips, tooltips } from './tooltips.ts';

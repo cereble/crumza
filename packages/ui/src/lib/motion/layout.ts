@@ -27,7 +27,8 @@ export async function expand(element: HTMLElement): Promise<void> {
     animate(element, [{ ...NOTHING }, { ...full }], springEasing(SPRING.smooth)),
     animate(element, { opacity: [0, 1], translate: ['0 -4px', '0 0'] }, { duration: 260, easing: EASE_OUT }),
   ]);
-  element.style.removeProperty('overflow');
+  // A collapse that cut this short keeps the overflow hidden it needs.
+  if (element.getAnimations().length === 0) element.style.removeProperty('overflow');
 }
 
 /**
@@ -37,6 +38,8 @@ export async function expand(element: HTMLElement): Promise<void> {
 export async function collapse(element: HTMLElement): Promise<void> {
   if (calm(element)) return;
   const full = extent(element);
+  // An opening still under way stops where it is, and the close starts from the size it had reached.
+  cancelAnimations(element);
   element.style.overflow = 'hidden';
   await Promise.all([
     animate(element, [{ ...full }, { ...NOTHING }], { duration: 220, easing: EASE_IN_OUT, fill: 'forwards' }),

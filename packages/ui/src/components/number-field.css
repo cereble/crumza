@@ -1,0 +1,110 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Number field: a value between two steppers. Holding a stepper repeats faster and faster; the value rolls to
+   * the next number; at a limit the field shakes and the stepper rests.
+   */
+  .cz-number {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--cz-h-md);
+    padding: 2px;
+    box-sizing: border-box;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-number:focus-within {
+    background: var(--cz-field-focus);
+  }
+  .cz-number > input {
+    width: 7ch;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cz-ink);
+    font-size: var(--cz-field-text);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: var(--cz-tone-9);
+    appearance: textfield;
+  }
+  .cz-number > input::-webkit-inner-spin-button,
+  .cz-number > input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .cz-number > input:focus {
+    outline: none;
+  }
+  .cz-number[data-rolling] > input {
+    color: transparent;
+  }
+  .cz-number-roll {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 32px;
+    display: grid;
+    place-items: center;
+    color: var(--cz-ink);
+    font-size: var(--cz-field-text);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .cz-number-step {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--cz-h-sm);
+    height: var(--cz-h-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    cursor: pointer;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      opacity var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-number-step svg {
+    width: 14px;
+    height: 14px;
+  }
+  .cz-number-step:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
+  }
+  .cz-number-step:active:not(:disabled) {
+    scale: calc(1 - 0.12 * var(--cz-travel));
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-number-step:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-number) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    .cz-number-step:disabled {
+      color: GrayText;
+      outline-color: GrayText;
+    }
+  }
+}

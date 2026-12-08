@@ -1,4 +1,4 @@
-import type { Disposer } from '../motion/env.ts';
+import type { Disposer } from './motion/env.ts';
 
 export const noop: Disposer = () => {};
 
@@ -24,6 +24,12 @@ export function labelOf(item: Element): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * True while a key press belongs to an input method (Japanese, Chinese, Korean and others) composing text: its Enter
+ * commits the text and must not also pick an item or send. Safari reports such an Enter with keyCode 229 only.
+ */
+export const composing = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229;
+
 /** True on a right-to-left page or subtree. */
 export const rtl = (element: Element): boolean => getComputedStyle(element).direction === 'rtl';
 
@@ -34,8 +40,12 @@ export function combine(disposers: Disposer[]): Disposer {
   };
 }
 
-/** True where CSS anchor positioning works; elsewhere overlays are placed by script. */
-export const anchors = (): boolean => typeof CSS !== 'undefined' && CSS.supports('anchor-name: --a');
+/**
+ * True where CSS anchor positioning works as the styles write it; elsewhere overlays are placed by script. Chrome 125 to
+ * 128 know anchor-name but not position-area, so both are asked.
+ */
+export const anchors = (): boolean =>
+  typeof CSS !== 'undefined' && CSS.supports('anchor-name: --a') && CSS.supports('position-area: top');
 
 let anchorIds = 0;
 
@@ -114,4 +124,57 @@ export function outside(element: Element, event: MouseEvent): boolean {
   return (
     event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
   );
+}
+
+/**
+ * Runs `dismiss` on a click on a modal dialog's backdrop: one that began and ended there. A drag that starts inside,
+ * such as selecting text in a field, and is let go over the backdrop does not count.
+ */
+export function onBackdrop(dialog: HTMLDialogElement, dismiss: () => void, signal: AbortSignal): void {
+  let pressed = false;
+  dialog.addEventListener(
+    'pointerdown',
+    (event) => {
+      pressed = event.target === dialog && outside(dialog, event);
+    },
+    { signal },
+  );
+  dialog.addEventListener(
+    'click',
+    (event) => {
+      if (pressed && event.target === dialog && outside(dialog, event)) dismiss();
+      pressed = false;
+    },
+    { signal },
+  );
+}
+
+/** What `cz:select` carries: the chosen element, its `data-value` (or label) and its visible label. */
+export interface SelectDetail {
+  readonly item: HTMLElement;
+  readonly value: string;
+  readonly label: string;
+}
+
+export const selectDetail = (item: HTMLElement): SelectDetail => {
+  const label = labelOf(item);
+  return { item, value: item.dataset.value ?? label, label };
+};
+
+/** Copies text. Where a page may not use the clipboard (plain http), a hidden selection and the copy command instead. */
+export async function toClipboard(value: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.readOnly = true;
+    area.className = 'cz-sr';
+    document.body.append(area);
+    area.select();
+    const done = document.execCommand('copy');
+    area.remove();
+    return done;
+  }
 }

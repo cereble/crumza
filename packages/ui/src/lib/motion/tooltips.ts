@@ -25,6 +25,14 @@ export interface Tooltips {
   destroy(): void;
 }
 
+/** Adds or takes the tip's id in an item's own aria-describedby, keeping any description the item already had. */
+function describedBy(item: HTMLElement, id: string, on: boolean): void {
+  const ids = (item.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((token) => token && token !== id);
+  if (on) ids.push(id);
+  if (ids.length > 0) item.setAttribute('aria-describedby', ids.join(' '));
+  else item.removeAttribute('aria-describedby');
+}
+
 /**
  * One tooltip for a group of items that glides from item to item and resizes to each label. It waits on the first
  * hover, then follows at once; keyboard focus shows it at once; Escape hides it. The pointer can move onto the tip
@@ -44,7 +52,8 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   label.className = 'cz-tip-label';
   tip.append(label);
   host.append(tip);
-  host.classList.add('cz-tip-host');
+  // An attribute rather than a class, so a framework that owns the class list cannot wipe it on render.
+  host.setAttribute('data-cz-tip-host', '');
 
   let visible = false;
   let hiddenAt = Number.NEGATIVE_INFINITY;
@@ -80,9 +89,9 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   const show = (item: HTMLElement): void => {
     window.clearTimeout(leave);
     if (owner !== item) {
-      if (describe) owner?.removeAttribute('aria-describedby');
+      if (describe && owner) describedBy(owner, tip.id, false);
       owner = item;
-      if (describe) item.setAttribute('aria-describedby', tip.id);
+      if (describe) describedBy(item, tip.id, true);
     }
     const text = words(item);
     const changed = label.textContent !== text;
@@ -117,7 +126,7 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
     visible = false;
     hiddenAt = performance.now();
     delete tip.dataset.shown;
-    if (describe) owner?.removeAttribute('aria-describedby');
+    if (describe && owner) describedBy(owner, tip.id, false);
     owner = null;
   };
   const itemAt = (target: EventTarget | null): HTMLElement | null => {
@@ -181,9 +190,9 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
       x.stop();
       y.stop();
       width.stop();
-      if (describe) owner?.removeAttribute('aria-describedby');
+      if (describe && owner) describedBy(owner, tip.id, false);
       tip.remove();
-      host.classList.remove('cz-tip-host');
+      host.removeAttribute('data-cz-tip-host');
     },
   };
 }

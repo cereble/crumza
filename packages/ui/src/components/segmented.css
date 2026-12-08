@@ -1,0 +1,82 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Segmented control: a track; one plate glides to the choice and squeezes while pressed. */
+  .cz-segmented {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    height: var(--cz-h-md);
+    padding: 2px;
+    box-sizing: border-box;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+  }
+  .cz-segmented > .cz-glide {
+    --_glide: var(--cz-plate);
+    --_glide-radius: var(--cz-radius-sm);
+  }
+  .cz-segmented > label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: var(--cz-h-sm);
+    padding: 0 10px;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    font-weight: var(--cz-w-label);
+    line-height: var(--cz-leading-small);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-segmented > label > input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cz-segmented > label:has(:checked) {
+    background: var(--cz-plate);
+    color: var(--cz-ink);
+  }
+  .cz-segmented[data-glide] > label:has(:checked) {
+    background: transparent;
+  }
+  @media (hover: hover) {
+    .cz-segmented > label:hover {
+      color: var(--cz-ink);
+    }
+  }
+  .cz-segmented > label:has(:focus-visible),
+  .cz-segmented[data-glide] > label:has(:focus-visible) {
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-segmented) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    /* Without the plate (no script), the chosen item rings itself. */
+    .cz-segmented > label:has(:checked) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    .cz-segmented > label:has(:focus-visible) {
+      /* biome-ignore lint/complexity/noImportantStyles: focus must show in forced colours, whatever a control sets */
+      outline: 2px solid Highlight !important;
+      /* biome-ignore lint/complexity/noImportantStyles: as above */
+      outline-offset: 2px !important;
+    }
+  }
+}

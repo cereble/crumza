@@ -10,6 +10,7 @@ import {
   oklchToLinear,
   parseColor,
 } from './color.ts';
+import { brandFormulas } from './css.ts';
 import {
   COLOR_NAMES,
   type ColorName,
@@ -241,10 +242,14 @@ export function brandStyle(input: BrandInput): BrandStyle {
   return style;
 }
 
-/** The brand as one CSS rule for `selector`. */
+/**
+ * The brand as CSS for `selector`. Anywhere but the root it also restates the scale formulas there, so the elements
+ * it matches take their own colours instead of the ones they inherit.
+ */
 export function brandCss(input: BrandInput, selector = ':root'): string {
   const body = Object.entries(brandStyle(input))
     .map(([name, value]) => `  ${name}: ${value};`)
     .join('\n');
-  return `${selector} {\n${body}\n}\n`;
+  const rule = `${selector} {\n${body}\n}\n`;
+  return selector === ':root' ? rule : `${rule}${brandFormulas(selector)}`;
 }

@@ -1,0 +1,80 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Sheet: slides in from the bottom, or from the inline end with data-side="end". Drag it back to dismiss: it
+   * follows the finger, resists past its resting place, and the page brightens as it goes.
+   */
+  .cz-sheet {
+    box-sizing: border-box;
+    position: fixed;
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: min(560px, 100%);
+    max-width: 100%;
+    max-height: calc(100dvh - 40px);
+    margin: 0 auto;
+    padding: 8px 20px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-start-start-radius: var(--cz-radius-xl);
+    border-start-end-radius: var(--cz-radius-xl);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-dialog);
+    color: var(--cz-ink);
+    translate: 0 var(--cz-drag, 0px);
+  }
+  .cz-sheet::backdrop {
+    background: var(--cz-scrim);
+    opacity: calc(1 - var(--cz-drag-progress, 0));
+  }
+  .cz-sheet[data-side="end"] {
+    inset-block: 0;
+    inset-inline: auto 0;
+    width: min(400px, 100%);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 20px;
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--cz-radius-xl);
+    translate: var(--cz-drag, 0px) 0;
+  }
+  .cz-sheet[data-side="end"]:dir(rtl) {
+    translate: calc(var(--cz-drag, 0px) * -1) 0;
+  }
+  .cz-sheet-grabber {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 14px;
+    border-radius: 2px;
+    background: var(--cz-fill-4);
+    cursor: grab;
+    touch-action: none;
+  }
+  .cz-sheet[data-dragging] .cz-sheet-grabber {
+    cursor: grabbing;
+  }
+  /* A side sheet leaves sideways moves to its drag and keeps vertical scrolling for the browser. */
+  .cz-sheet[data-side="end"] {
+    touch-action: pan-y;
+  }
+  .cz-sheet-body {
+    display: grid;
+    gap: 8px;
+  }
+  .cz-sheet-body p {
+    color: var(--cz-ink-2);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-sheet) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

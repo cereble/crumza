@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { type BrandColor, type BrandInput, brandStyle, defineBrand } from '../src/brand/brand.ts';
-import { contrast, parseColor } from '../src/brand/color.ts';
-import { COLOR_NAMES, type Mode } from '../src/brand/recipe.ts';
+import { type BrandColor, type BrandInput, brandStyle, defineBrand } from '../src/lib/brand/brand.ts';
+import { contrast, parseColor } from '../src/lib/brand/color.ts';
+import { COLOR_NAMES, type Mode } from '../src/lib/brand/recipe.ts';
 
 const seeds = [
   '#245c46', // crumza green

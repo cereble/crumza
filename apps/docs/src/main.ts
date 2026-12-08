@@ -1,16 +1,18 @@
-import {
-  type Corners,
-  currentMode,
-  alert as dismissible,
-  enhance,
-  type SelectDetail,
-  setButtonState,
-  setCodeState,
-  setCorners,
-  setInvalid,
-  setMode,
-} from '@crumza/ui/behaviors';
-import { expand, resize, roll, toaster } from '@crumza/ui/motion';
+import { alert as dismissible } from './crumza/components/alert';
+import { setButtonState } from './crumza/components/button';
+import { setCodeState } from './crumza/components/code-input';
+import { setInvalid } from './crumza/components/field';
+import { toaster } from './crumza/components/toaster';
+import { enhance } from './crumza/enhance';
+import type { SelectDetail } from './crumza/lib/dom';
+import { roll } from './crumza/lib/motion/effects';
+import { expand, resize } from './crumza/lib/motion/layout';
+import { type Corners, currentMode, setCorners, setMode } from './crumza/lib/theme';
+
+// The corners control starts on the page's corners before the kit is wired, so its plate lands on the right one.
+for (const input of document.querySelectorAll<HTMLInputElement>('input[name="corners"]')) {
+  input.checked = input.value === document.documentElement.dataset.czCorners;
+}
 
 // Everything in the kit is wired by one call; the rest of this file is the docs' own demos.
 enhance();
@@ -63,7 +65,6 @@ dangerInput?.addEventListener('input', () => setBrand('danger', dangerInput.valu
 
 // Corners, from the bar.
 for (const input of $$<HTMLInputElement>('input[name="corners"]')) {
-  input.checked = input.value === document.documentElement.dataset.czCorners;
   input.addEventListener('change', () => setCorners(input.value as Corners));
 }
 

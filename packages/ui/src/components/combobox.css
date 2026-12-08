@@ -1,0 +1,117 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Combobox: a field that filters its list as you type. The list grows out of the field, one plate marks the
+   * active option, and the matched part of each option is inked while the rest stays quiet.
+   */
+  .cz-combobox {
+    position: relative;
+    display: block;
+  }
+  .cz-combobox > .cz-input {
+    padding-inline-end: 34px;
+  }
+  .cz-combobox-toggle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 4px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-block: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    cursor: pointer;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      rotate var(--cz-lively);
+  }
+  .cz-combobox-toggle svg {
+    width: 14px;
+    height: 14px;
+  }
+  .cz-combobox-toggle:is(:hover, :focus-visible) {
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
+  }
+  .cz-combobox[data-open] .cz-combobox-toggle {
+    rotate: 180deg;
+  }
+  /* The list also is a popover, so it names both classes to win over the popover's own padding and width. */
+  .cz-popover.cz-listbox {
+    display: none;
+    min-width: anchor-size(width);
+    max-height: 264px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    isolation: isolate;
+  }
+  .cz-popover.cz-listbox:popover-open {
+    display: grid;
+    align-content: start;
+  }
+  .cz-listbox > .cz-glide {
+    --_glide: var(--cz-wash-2);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--cz-h-md);
+    padding: 0 10px;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .cz-option[hidden] {
+    display: none;
+  }
+  .cz-option mark {
+    background: none;
+    color: var(--cz-ink);
+    font-weight: var(--cz-w-label);
+  }
+  .cz-option[aria-selected="true"] {
+    color: var(--cz-ink);
+  }
+  .cz-option-check {
+    width: 14px;
+    height: 14px;
+    margin-inline-start: auto;
+    color: var(--cz-tone-11);
+    opacity: 0;
+    scale: calc(1 - 0.5 * var(--cz-travel));
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-option[aria-selected="true"] .cz-option-check {
+    opacity: 1;
+    scale: 1;
+  }
+  .cz-option-empty {
+    padding: 6px 10px;
+    color: var(--cz-ink-2);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    /* Without the plate (no script), the chosen option rings itself. */
+    .cz-option[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

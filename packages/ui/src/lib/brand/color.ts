@@ -97,8 +97,12 @@ export function mixOklab(a: Linear, b: Linear, weight: number): Linear {
 
 export const parseColor = (input: string): Oklch => linearToOklch(hexToLinear(input));
 
-/** WCAG 2 relative luminance of linear-light sRGB. */
-export const luma = ([r, g, b]: Linear): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+/**
+ * Relative luminance of linear-light sRGB: WCAG 2's, with the exact weights CSS uses for the y of xyz-d65 rather than
+ * WCAG's rounded ones, so the script and the stylesheet put every colour on the same side of a label threshold.
+ */
+export const luma = ([r, g, b]: Linear): number =>
+  0.21263900587151027 * r + 0.715168678767756 * g + 0.07219231536073371 * b;
 
 export const luminance = (hex: string): number => luma(hexToLinear(hex));
 

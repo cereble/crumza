@@ -8,6 +8,6 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@crumza/ui": "workspace:*"
+    "crumza": "workspace:*"
   }
 }

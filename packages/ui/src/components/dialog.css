@@ -1,0 +1,43 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Dialog: the motion lives in openFrom and closeTo, which grow it out of its trigger and back. */
+  .cz-dialog {
+    box-sizing: border-box;
+    width: min(400px, calc(100vw - 32px));
+    max-height: calc(100dvh - 64px);
+    padding: 20px;
+    border: 0;
+    border-radius: var(--cz-radius-xl);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-dialog);
+    color: var(--cz-ink);
+  }
+  .cz-dialog::backdrop {
+    background: var(--cz-scrim);
+  }
+
+  .cz-dialog-body {
+    display: grid;
+    gap: 6px;
+  }
+  .cz-dialog-body p {
+    color: var(--cz-ink-2);
+  }
+  .cz-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-dialog) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

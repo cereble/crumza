@@ -1,0 +1,99 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Card: a tonal surface; the tone is the edge. Cards that act follow the pointer with a soft light. */
+  .cz-card {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 12px;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-1);
+    color: var(--cz-ink);
+    text-decoration: none;
+  }
+  .cz-card-title {
+    font-weight: var(--cz-w-label);
+  }
+  .cz-card-text {
+    color: var(--cz-ink-2);
+  }
+  .cz-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  :is(a, button).cz-card {
+    overflow: hidden;
+    border: 0;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    isolation: isolate;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      translate var(--cz-smooth),
+      scale var(--cz-lively);
+  }
+  :is(a, button).cz-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      240px circle at var(--cz-mx, 50%) var(--cz-my, 50%),
+      color-mix(in oklab, var(--cz-ink) 7%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 300ms var(--cz-ease);
+  }
+  /* A card's arrow points where the card goes, which is the other way on a right-to-left page. */
+  :is(a, button).cz-card svg:dir(rtl) {
+    scale: -1 1;
+  }
+  :is(a, button).cz-card svg {
+    width: 16px;
+    height: 16px;
+    color: var(--cz-ink-2);
+    transition:
+      translate var(--cz-snappy),
+      color var(--cz-hover) var(--cz-ease);
+  }
+  @media (hover: hover) {
+    :is(a, button).cz-card:hover {
+      background: var(--cz-fill-2);
+      translate: 0 calc(-2px * var(--cz-travel));
+    }
+    :is(a, button).cz-card:hover::before {
+      opacity: 1;
+    }
+    :is(a, button).cz-card:hover svg {
+      translate: calc(3px * var(--cz-dir) * var(--cz-travel)) 0;
+      color: var(--cz-ink);
+    }
+  }
+  :is(a, button).cz-card:focus-visible {
+    background: var(--cz-fill-2);
+    translate: 0 calc(-2px * var(--cz-travel));
+  }
+  :is(a, button).cz-card:active {
+    scale: calc(1 - 0.015 * var(--cz-travel));
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      translate var(--cz-smooth),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-card) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

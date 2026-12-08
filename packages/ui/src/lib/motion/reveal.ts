@@ -4,6 +4,8 @@ export interface RevealOptions {
   /** Where the circle starts, in viewport pixels. */
   readonly x?: number;
   readonly y?: number;
+  /** Switch at once, with no circle. */
+  readonly instant?: boolean;
 }
 
 // Each switch takes a number; only the latest one clears the flags, so a quick second switch keeps its reveal.
@@ -33,7 +35,7 @@ export async function reveal(change: () => void, options: RevealOptions = {}): P
       }),
     );
   };
-  if (calm() || typeof document.startViewTransition !== 'function') {
+  if (options.instant || calm() || typeof document.startViewTransition !== 'function') {
     flip();
     return settle();
   }

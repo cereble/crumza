@@ -1,0 +1,85 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Stat: a number that leads a dashboard. It counts up when it first comes into view, its change sits beside it,
+   * and its sparkline draws itself in.
+   */
+  .cz-stat {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-1);
+  }
+  .cz-stat-label {
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+  }
+  .cz-stat-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cz-stat-value {
+    color: var(--cz-ink);
+    font-family: var(--cz-font-display);
+    font-size: var(--cz-display);
+    font-weight: var(--cz-w-display);
+    line-height: var(--cz-leading-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .cz-stat-delta svg {
+    width: 12px;
+    height: 12px;
+    transition: rotate var(--cz-lively);
+  }
+  /* The arrow says which way the number went; the tone says whether that is good. */
+  .cz-stat-delta[data-trend="down"] svg {
+    rotate: 180deg;
+  }
+  .cz-spark {
+    display: block;
+    width: 100%;
+    height: 36px;
+    margin-top: 6px;
+    overflow: visible;
+  }
+  .cz-spark .cz-spark-line {
+    fill: none;
+    stroke: var(--cz-tone-9);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    /*
+     * The line draws itself in behind a clip that opens from its start. A dash would not do: a stroke that keeps its
+     * width as the chart stretches measures its dashes on screen, so the dash never matched the line's length.
+     */
+    clip-path: inset(-50% 100% -50% -2%);
+    transition: clip-path 1.2s var(--cz-ease);
+  }
+  .cz-spark .cz-spark-area {
+    fill: color-mix(in oklab, var(--cz-tone-9) 12%, transparent);
+    opacity: 0;
+    transition: opacity 600ms var(--cz-ease) 500ms;
+  }
+  .cz-stat[data-shown] .cz-spark-line {
+    clip-path: inset(-50% -2% -50% -2%);
+  }
+  .cz-stat[data-shown] .cz-spark-area {
+    opacity: 1;
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-stat) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

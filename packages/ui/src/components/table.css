@@ -1,0 +1,85 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Table: no rules between rows. Alternate rows carry a faint tone; a wash glides over the row in hand. */
+  .cz-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .cz-table-scroll > .cz-glide {
+    --_glide: var(--cz-wash);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .cz-table th {
+    height: 28px;
+    padding: 0 12px;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    font-weight: var(--cz-w-text);
+    line-height: var(--cz-leading-small);
+    text-align: start;
+  }
+  .cz-table td {
+    height: 36px;
+    padding: 0 12px;
+  }
+  /* Alternate rows carry a faint tone, unless the table says data-striped="false". */
+  .cz-table:not([data-striped="false"]) tbody tr:nth-child(odd) td {
+    background: var(--cz-fill-1);
+  }
+  .cz-table td:first-child {
+    border-start-start-radius: var(--cz-radius-md);
+    border-end-start-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+  }
+  .cz-table td:last-child {
+    border-start-end-radius: var(--cz-radius-md);
+    border-end-end-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+  }
+  .cz-table :is(th, td)[data-num] {
+    text-align: end;
+  }
+  .cz-table-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 -4px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-table-sort svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0.5;
+    transition:
+      rotate var(--cz-lively),
+      opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-table-sort:is(:hover, :focus-visible) {
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
+  }
+  [aria-sort] > .cz-table-sort svg {
+    opacity: 1;
+  }
+  [aria-sort="descending"] > .cz-table-sort svg {
+    rotate: 180deg;
+  }
+}

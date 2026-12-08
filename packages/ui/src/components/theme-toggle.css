@@ -1,0 +1,141 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Theme toggle: a sun that becomes a moon. Its rays fold in one after another, the core grows while a shadow slides
+   * across it, and two stars pop out. Going back, the shadow slides off and the rays burst out again. It reads the
+   * page's data-mode, or the system's mode when none is set, so it is right from the first paint. The rays and stars
+   * are staggered by --cz-index.
+   */
+  @property --cz-cut-x {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 160%;
+  }
+  @property --cz-cut-y {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: -60%;
+  }
+  .cz-theme-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    transition: rotate var(--cz-lively);
+  }
+  .cz-theme-toggle svg.cz-theme-rays,
+  .cz-theme-toggle svg.cz-theme-stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .cz-theme-toggle .cz-theme-rays {
+    transition: rotate var(--cz-smooth);
+  }
+  .cz-theme-rays line {
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition:
+      scale var(--cz-lively) calc(150ms + var(--cz-index, 0) * 22ms),
+      opacity 160ms var(--cz-ease) calc(150ms + var(--cz-index, 0) * 22ms);
+  }
+  .cz-theme-core {
+    --cz-cut-x: 160%;
+    --cz-cut-y: -60%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: currentColor;
+    scale: 0.62;
+    -webkit-mask: radial-gradient(circle 5.5px at var(--cz-cut-x) var(--cz-cut-y), transparent 86%, #000 100%);
+    mask: radial-gradient(circle 5.5px at var(--cz-cut-x) var(--cz-cut-y), transparent 86%, #000 100%);
+    transition:
+      scale var(--cz-lively) 40ms,
+      rotate var(--cz-lively) 40ms,
+      --cz-cut-x 260ms var(--cz-ease),
+      --cz-cut-y 260ms var(--cz-ease);
+  }
+  .cz-theme-stars path {
+    fill: currentColor;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    scale: 0;
+    transition:
+      scale 120ms var(--cz-ease-in),
+      opacity 100ms var(--cz-ease-in);
+  }
+  :root[data-mode="dark"] .cz-theme-rays {
+    rotate: calc(-90deg * var(--cz-travel));
+  }
+  :root[data-mode="dark"] .cz-theme-rays line {
+    opacity: 0;
+    scale: 0.2;
+    transition:
+      scale 200ms var(--cz-ease-in) calc(var(--cz-index, 0) * 14ms),
+      opacity 150ms var(--cz-ease-in) calc(var(--cz-index, 0) * 14ms);
+  }
+  :root[data-mode="dark"] .cz-theme-core {
+    --cz-cut-x: 78%;
+    --cz-cut-y: 24%;
+    scale: 1;
+    rotate: calc(-18deg * var(--cz-travel));
+    transition:
+      scale var(--cz-lively) 90ms,
+      rotate var(--cz-lively) 90ms,
+      --cz-cut-x var(--cz-smooth) 130ms,
+      --cz-cut-y var(--cz-smooth) 130ms;
+  }
+  :root[data-mode="dark"] .cz-theme-stars path {
+    opacity: 1;
+    scale: 1;
+    transition:
+      scale var(--cz-pop) calc(280ms + var(--cz-index, 0) * 110ms),
+      opacity 140ms var(--cz-ease) calc(280ms + var(--cz-index, 0) * 110ms);
+  }
+  /* With no mode set, the toggle follows the system's. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-mode]) .cz-theme-rays {
+      rotate: calc(-90deg * var(--cz-travel));
+    }
+    :root:not([data-mode]) .cz-theme-rays line {
+      opacity: 0;
+      scale: 0.2;
+    }
+    :root:not([data-mode]) .cz-theme-core {
+      --cz-cut-x: 78%;
+      --cz-cut-y: 24%;
+      scale: 1;
+      rotate: calc(-18deg * var(--cz-travel));
+    }
+    :root:not([data-mode]) .cz-theme-stars path {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @media (hover: hover) {
+    .cz-theme-toggle:hover .cz-theme-icon {
+      rotate: calc(22deg * var(--cz-travel));
+    }
+    :root[data-mode="dark"] .cz-theme-toggle:hover .cz-theme-icon {
+      rotate: calc(-12deg * var(--cz-travel));
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    /* The sun's core is a filled, masked circle: it takes the button's text colour. */
+    .cz-theme-core {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
+}

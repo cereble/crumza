@@ -1,0 +1,76 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Alert: a tinted panel. Its icon pops when it arrives; a dismissed alert folds away. */
+  .cz-alert {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    gap: 2px 10px;
+    align-items: start;
+    padding-block: 10px;
+    padding-inline: 12px 10px;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-tone-soft);
+    color: var(--cz-ink);
+  }
+  .cz-alert > svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--cz-tone-11);
+    animation: cz-pop-in var(--cz-pop) both;
+  }
+  .cz-alert-title {
+    color: var(--cz-tone-11);
+    font-weight: var(--cz-w-label);
+  }
+  .cz-alert-text {
+    grid-column: 2;
+    color: var(--cz-ink);
+  }
+  .cz-alert-close {
+    grid-column: 3;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-tone-11);
+    cursor: pointer;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      rotate var(--cz-lively);
+  }
+  .cz-alert-close svg {
+    width: 12px;
+    height: 12px;
+  }
+  .cz-alert-close:is(:hover, :focus-visible) {
+    background: color-mix(in oklab, var(--cz-tone-11) 14%, transparent);
+    rotate: calc(90deg * var(--cz-travel));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cz-alert > svg {
+      animation: none;
+    }
+  }
+  :where([data-motion="reduce"]) .cz-alert > svg {
+    animation: none;
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-alert) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

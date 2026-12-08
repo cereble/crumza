@@ -5,6 +5,8 @@ export interface ToasterOptions {
   readonly duration?: number;
   /** Space between toasts when the stack fans out. */
   readonly gap?: number;
+  /** What screen readers call the list, unless it has its own label. Default: "Notifications". */
+  readonly label?: string;
 }
 
 export interface ToastOptions {
@@ -32,6 +34,8 @@ interface Entry {
   remaining: number;
   started: number;
   timer: number;
+  /** True while its time is not running, so pausing twice (hover, then a hidden tab) takes it off only once. */
+  paused: boolean;
 }
 
 /** The modal dialog on top, if any: everything outside it is inert, so toasts must live inside it. */
@@ -51,7 +55,9 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
   let focused = false;
   const open = (): boolean => hovered || focused;
   if (!list.hasAttribute('aria-live')) list.setAttribute('aria-live', 'polite');
-  if (!list.hasAttribute('aria-label')) list.setAttribute('aria-label', 'Notifications');
+  if (!list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) {
+    list.setAttribute('aria-label', options.label ?? 'Notifications');
+  }
 
   const layout = (): void => {
     // Read every height first, then write, so the stack costs one layout.
@@ -83,11 +89,14 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
   const start = (entry: Entry): void => {
     window.clearTimeout(entry.timer);
     if (open() || document.hidden) return;
+    entry.paused = false;
     entry.started = performance.now();
     entry.timer = window.setTimeout(() => dismiss(entry), entry.remaining);
   };
   const pause = (entry: Entry): void => {
     window.clearTimeout(entry.timer);
+    if (entry.paused) return;
+    entry.paused = true;
     entry.remaining = Math.max(800, entry.remaining - (performance.now() - entry.started));
   };
   const dismiss = (entry: Entry, swiped = false): void => {
@@ -95,6 +104,7 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     if (index < 0) return;
     entries.splice(index, 1);
     window.clearTimeout(entry.timer);
+    if (entry.element.contains(document.activeElement)) handOff();
     entry.element.dataset.leaving = swiped ? 'swipe' : '';
     window.setTimeout(() => entry.element.remove(), 320);
     layout();
@@ -110,12 +120,25 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     layout();
   };
 
+  // A toast that leaves with focus in it hands focus on: to the next toast's action, or back where focus came from.
+  // Firefox and WebKit fire no focusout for an element that is removed, so the stack is told here as well.
+  const handOff = (): void => {
+    const next = entries.map((other) => other.element.querySelector<HTMLElement>('button, a[href]')).find(Boolean);
+    if (next) next.focus();
+    else if (cameFrom?.isConnected) cameFrom.focus();
+    else (document.activeElement as HTMLElement | null)?.blur();
+    focused = list.contains(document.activeElement);
+    fan();
+  };
+
   // While a modal dialog is open, the stack lives inside it and goes home when the dialog closes.
   const home = { parent: list.parentNode, next: list.nextSibling };
   let host: HTMLDialogElement | null = null;
   const goHome = (): void => {
     host = null;
-    if (home.parent && list.parentNode !== home.parent) home.parent.insertBefore(list, home.next);
+    if (!home.parent || list.parentNode === home.parent) return;
+    // The node it sat before may have gone in the meantime; then it goes at the end.
+    home.parent.insertBefore(list, home.next?.parentNode === home.parent ? home.next : null);
   };
   const follow = (): void => {
     const modal = topModal() ?? null;
@@ -194,7 +217,13 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     text.className = 'cz-toast-text';
     text.textContent = message;
     element.append(text);
-    const entry: Entry = { element, remaining: toastOptions.duration ?? duration, started: 0, timer: 0 };
+    const entry: Entry = {
+      element,
+      remaining: toastOptions.duration ?? duration,
+      started: 0,
+      timer: 0,
+      paused: true,
+    };
     if (toastOptions.action) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -236,9 +265,13 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     { signal },
   );
   // A keyboard user who reaches a toast gets all the time they need, as a pointer user does on hover.
+  // Where focus came from, so it can go back there when the last focused toast leaves.
+  let cameFrom: HTMLElement | null = null;
   list.addEventListener(
     'focusin',
-    () => {
+    (event) => {
+      const from = event.relatedTarget;
+      if (!focused) cameFrom = from instanceof HTMLElement && !list.contains(from) ? from : null;
       focused = true;
       fan();
     },

@@ -1,0 +1,51 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Skeleton: tinted blocks with a slow light passing over. */
+  .cz-skeleton {
+    display: block;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background:
+      linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in oklab, var(--cz-page) 55%, transparent) 50%,
+        transparent 70%
+      )
+      0 0 / 300% 100% no-repeat,
+      var(--cz-fill-2);
+    animation: cz-shimmer 1.8s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cz-skeleton {
+      animation: none;
+    }
+  }
+  :where([data-motion="reduce"]) .cz-skeleton {
+    animation: none;
+  }
+
+  @keyframes cz-shimmer {
+    from {
+      background-position:
+        100% 0,
+        0 0;
+    }
+    to {
+      background-position:
+        0% 0,
+        0 0;
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     choices take the system highlight, and focus is a ring. */
+  @media (forced-colors: active) {
+    :where(.cz-skeleton) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

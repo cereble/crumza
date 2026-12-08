@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { SPRING, Spring, springEasing, springStep } from '../src/motion/index.ts';
+import { SPRING, Spring, springEasing, springStep } from '../src/lib/motion/index.ts';
 
 const simulate = (config: (typeof SPRING)[keyof typeof SPRING]) => {
   let x = 0;

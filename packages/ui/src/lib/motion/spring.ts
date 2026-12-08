@@ -58,7 +58,18 @@ let then = 0;
 function tick(now: number): void {
   const dt = Math.min(0.064, Math.max(0.001, (now - then) / 1000));
   then = now;
-  for (const spring of running) spring.advance(dt);
+  for (const spring of running) {
+    try {
+      spring.advance(dt);
+    } catch (error) {
+      // One listener failing must not stop every other spring on the page: this one stops where it is, anything
+      // waiting on it is released, and the error still reaches the console.
+      spring.stop();
+      queueMicrotask(() => {
+        throw error;
+      });
+    }
+  }
   frame = running.size > 0 ? requestAnimationFrame(tick) : 0;
 }
 
