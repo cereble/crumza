@@ -1,11 +1,11 @@
 {
   "name": "crumza",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "Add Crumza components to your project as source you own. Set one brand colour and every colour follows, live; borderless, shadowless, on real springs. React or plain HTML, no runtime dependencies.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "crumza": "./dist/cli.js"
+    "crumza": "dist/cli.js"
   },
   "files": [
     "dist",

@@ -13,9 +13,15 @@ change, by hand or with an AI agent. Nothing it copies needs a runtime library b
 ## Start
 
 ```sh
+npm i crumza
+```
+
+```sh
 npx crumza init
 npx crumza add button tabs dialog
 ```
+
+Installing it keeps everyone on the team on the same version; `npx crumza` also runs it straight from npm.
 
 `init` asks nothing it can find out for itself. It reads `package.json` for React and TypeScript, writes `crumza.json`,
 copies the core into `src/crumza` (or `crumza` when there is no `src`), and imports `crumza.css` into your app's
@@ -101,6 +107,9 @@ changed is never replaced without asking; `--overwrite` replaces it.
 
 Set them in `theme.css`, on `:root` for the whole page, or on any element to brand just that part of it.
 
+For plain black and white, black fills on a white page and white fills on a near-black page in dark mode, with a
+clear red for danger, start with `npx crumza init --brand plain`.
+
 | Variable                                             | What it sets                                                      |
 | ---------------------------------------------------- | ----------------------------------------------------------------- |
 | `--cz-brand-primary`                                 | The brand colour. The greys take its hue.                         |
@@ -116,9 +125,19 @@ for anything that is not a web page.
 
 ## Tailwind
 
-With Tailwind 4, `init` puts one line first in your stylesheet,
-`@layer theme, base, crumza, components, utilities;`, so Tailwind's reset sits under Crumza and your utilities win
-over it. Crumza's own styles live in the `crumza` layer; anything you write outside a layer wins over all of them.
+Tailwind is optional. Crumza is plain CSS in cascade layers and needs nothing else.
+
+- In a project that already uses Tailwind 4, `init` puts one line first in your stylesheet,
+  `@layer theme, base, crumza, components, utilities;`, so Tailwind's reset sits under Crumza and your utilities win
+  over every component.
+- `npx crumza init --tailwind` also writes `tailwind.css`, which gives your brand to Tailwind: `bg-primary` and
+  `text-on-primary` for a filled part,
+  `bg-page`, `bg-fill-1` to `bg-fill-4` and `text-ink` to `text-ink-3` for surfaces and text, any scale by step
+  (`bg-primary-3`, `text-danger-11`), `rounded-xs` to `rounded-xl`, `font-sans` and `font-mono`. Each utility reads the
+  live variable, so dark mode and a brand set on one element carry through.
+
+Without the bridge, Crumza runs on its own CSS and nothing else changes: every component is a plain stylesheet in the
+`crumza` layer.
 
 ## Other registries
 

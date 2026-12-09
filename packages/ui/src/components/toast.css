@@ -90,7 +90,8 @@
   .cz-toast-action {
     flex: none;
     height: var(--cz-h-sm);
-    padding: 0 10px;
+    /* Sides twice the space above and below the label. */
+    padding: 0 calc(var(--cz-h-sm) - var(--cz-leading-small));
     border: 0;
     border-radius: var(--cz-radius-sm);
     corner-shape: var(--cz-shape);

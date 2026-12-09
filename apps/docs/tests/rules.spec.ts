@@ -46,8 +46,11 @@ const audit = (page: Page): Promise<Audit> =>
         out.shadows.push(name(el));
       const text = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
       if (!text) continue;
-      if (cs.fontSize === '20px') out.display.push(name(el));
-      else if (cs.fontSize !== '14px' && cs.fontSize !== '12px') out.sizes.push(`${name(el)} ${cs.fontSize}`);
+      // Three sizes at the element's own density: its text, its small and the one display size.
+      const textSize = cs.getPropertyValue('--cz-text').trim();
+      const smallSize = cs.getPropertyValue('--cz-small').trim();
+      if (cs.fontSize === cs.getPropertyValue('--cz-display').trim()) out.display.push(name(el));
+      else if (cs.fontSize !== textSize && cs.fontSize !== smallSize) out.sizes.push(`${name(el)} ${cs.fontSize}`);
       if (cs.fontWeight !== '400' && cs.fontWeight !== '500') out.weights.push(`${name(el)} ${cs.fontWeight}`);
       if (cs.textTransform !== 'none' || (cs.letterSpacing !== 'normal' && cs.letterSpacing !== '0px'))
         out.caps.push(name(el));
@@ -59,7 +62,8 @@ const audit = (page: Page): Promise<Audit> =>
       if (el.closest('.cz-app[data-cz-sidenav="rail"]:not([data-cz-peek]) > .cz-sidenav')) continue;
       const cs = getComputedStyle(el);
       const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - Number.parseFloat(cs.lineHeight)) / 2);
-      if (!(ratio >= 1.5 && ratio <= 2.01)) out.ratios.push(`${name(el)} ${ratio.toFixed(2)}`);
+      // Crumza's rule (IP, 2026-12-08): the sides are twice the space above and below the label.
+      if (Math.abs(ratio - 2) > 0.05) out.ratios.push(`${name(el)} ${ratio.toFixed(2)}`);
     }
     return out;
   }, LABELLED);

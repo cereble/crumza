@@ -1,27 +1,50 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Menu: a popover of rows. One plate glides under the pointer and the keyboard. */
+  /*
+   * Menu: a popover of rows, the way desktop apps draw them. One plate glides under the pointer and the keyboard.
+   * Rows can carry an icon, a check or a radio mark, a key hint and a submenu. When any row has an icon or a mark,
+   * every row keeps that column, so the labels start on one line.
+   */
   .cz-menu {
+    /* Sides of a row: twice the space above and below its label. */
+    --_side: calc(var(--cz-h-md) - var(--cz-leading));
+    --_gutter: 0;
     display: none;
     min-width: 208px;
     padding: 4px;
+    /* Desktop menus never scroll; clipping also keeps rows that slide in as it opens from showing a scrollbar. */
+    overflow: clip;
     isolation: isolate;
   }
   .cz-menu:popover-open {
     display: grid;
+    align-content: start;
+  }
+  .cz-menu:has(
+    > .cz-menu-item > svg:first-child,
+    > :is([role="group"], .cz-menu-sub) > .cz-menu-item > svg:first-child,
+    > :is([role="menuitemcheckbox"], [role="menuitemradio"]),
+    > [role="group"] > :is([role="menuitemcheckbox"], [role="menuitemradio"])
+  ) {
+    --_gutter: 1;
   }
   .cz-menu > .cz-glide {
     --_glide: var(--cz-wash-2);
     --_glide-radius: var(--cz-radius-md);
   }
+  .cz-menu > [role="group"],
+  .cz-menu-sub {
+    display: grid;
+  }
+
   .cz-menu-item {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
     height: var(--cz-h-md);
-    padding: 0 10px;
+    padding: 0 var(--_side);
     border: 0;
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
@@ -30,10 +53,11 @@
     font-size: var(--cz-text);
     line-height: var(--cz-leading);
     text-align: start;
-    cursor: pointer;
+    white-space: nowrap;
+    cursor: default;
     transition: scale var(--cz-lively);
   }
-  .cz-menu-item svg {
+  .cz-menu-item > svg {
     flex: none;
     width: 16px;
     height: 16px;
@@ -42,29 +66,145 @@
       color var(--cz-hover) var(--cz-ease),
       translate var(--cz-snappy);
   }
-  .cz-menu-item:is(:hover, :focus-visible) svg {
+  .cz-menu-item:is(:hover, :focus-visible, [aria-expanded="true"]) > svg {
     color: var(--cz-ink);
+  }
+  .cz-menu-item:is(:hover, :focus-visible) > svg:first-child {
     translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  /* The column for icons and marks: a row without either keeps the space, so every label starts on one line. */
+  .cz-menu-item:not(:has(> svg:first-child)):not([role="menuitemcheckbox"], [role="menuitemradio"])::before {
+    content: "";
+    flex: none;
+    width: calc(16px * var(--_gutter));
+    margin-inline-end: calc(-8px * (1 - var(--_gutter)));
   }
   /* Without the plate (no script), a row shows hover and focus with its own wash. */
   .cz-menu:not([data-cz-glide-host]) .cz-menu-item:is(:hover, :focus-visible) {
     background: var(--cz-wash);
   }
-  .cz-menu-item:active {
+  /* A row whose submenu is open keeps a wash of its own while the pointer is in the submenu. */
+  .cz-menu-item[aria-expanded="true"] {
+    background: var(--cz-wash);
+  }
+  .cz-menu-item:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+  }
+  .cz-menu-item:active:not(:disabled, [aria-disabled="true"], [aria-haspopup]) {
     scale: calc(1 - 0.02 * var(--cz-travel));
     transition: scale var(--cz-press-in) var(--cz-ease);
   }
   /* A toned row, such as a danger one, takes its tone's text colour. */
   .cz-menu-item[data-tone],
-  .cz-menu-item[data-tone] svg {
+  .cz-menu-item[data-tone] > svg {
     color: var(--cz-tone-11);
   }
+
+  /* A check draws itself in from the start; clearing it wipes it back out. */
+  .cz-menu-item:is([role="menuitemcheckbox"], [role="menuitemradio"])::before {
+    content: "";
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+  }
+  .cz-menu-item[role="menuitemcheckbox"]::before {
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 16px 16px no-repeat;
+    clip-path: inset(0 calc(50% + 50% * var(--cz-dir)) 0 calc(50% - 50% * var(--cz-dir)));
+    transition: clip-path var(--cz-smooth);
+  }
+  .cz-menu-item[role="menuitemcheckbox"][aria-checked="true"]::before {
+    clip-path: inset(0);
+  }
+  /* A radio's dot pops in. */
+  .cz-menu-item[role="menuitemradio"]::before {
+    mask: radial-gradient(circle, black 3px, transparent 3.5px);
+    scale: 0;
+    transition: scale var(--cz-pop);
+  }
+  .cz-menu-item[role="menuitemradio"][aria-checked="true"]::before {
+    scale: 1;
+  }
+
+  /* A row that opens a submenu ends in a chevron. */
+  .cz-menu-item[aria-haspopup]::after {
+    content: "";
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-inline: auto calc(-4px);
+    background: var(--cz-ink-2);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5l4.5 4.5-4.5 4.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 16px 16px no-repeat;
+    scale: var(--cz-dir) 1;
+    transition:
+      translate var(--cz-snappy),
+      background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-menu-item[aria-haspopup]:is(:hover, :focus-visible, [aria-expanded="true"])::after {
+    background: var(--cz-ink);
+    translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+
   .cz-menu-hint {
     margin-inline-start: auto;
+    padding-inline-start: 24px;
     color: var(--cz-ink-2);
     font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    font-variant-numeric: tabular-nums;
+  }
+  /* A heading over a group of rows, on the labels' line. */
+  .cz-menu-label {
+    padding: 6px var(--_side) 2px;
+    padding-inline-start: calc(var(--_side) + 24px * var(--_gutter));
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    user-select: none;
+  }
+  /* A hairline between groups of rows, and a plain gap where a line is too much. */
+  .cz-menu-sep {
+    box-sizing: border-box;
+    border: 0;
+    height: 1px;
+    margin: 4px var(--_side);
+    background: var(--cz-wash-2);
   }
   .cz-menu-gap {
     height: 4px;
+  }
+
+  /*
+   * Submenus open beside their row, its first row level with the row that opened it, and slide out of that side
+   * while their rows settle in turn.
+   */
+  .cz-menu-sub > .cz-menu {
+    position-area: inline-end span-block-end;
+    position-try-fallbacks: flip-inline;
+    margin: -4px 0 0 4px;
+    translate: calc(-6px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  .cz-menu-sub > .cz-menu:popover-open {
+    translate: 0 0;
+  }
+  @starting-style {
+    .cz-menu-sub > .cz-menu:popover-open {
+      translate: calc(-8px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): marks and chevrons take the text colour, the row under focus the highlight. */
+  @media (forced-colors: active) {
+    .cz-menu-item::before,
+    .cz-menu-item::after {
+      background: CanvasText;
+    }
+    .cz-menu-sep {
+      background: CanvasText;
+    }
   }
 }

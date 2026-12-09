@@ -1,0 +1,71 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Activity bar: the rail of views at a window's edge (files, search, changes). The chosen view's plate glides
+   * between icons, a count pops when it changes, and one tooltip travels from icon to icon. Choosing the open view
+   * again folds its panel away.
+   */
+  .cz-activitybar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: calc(var(--cz-h-lg) + 12px);
+    padding-block: 6px;
+    isolation: isolate;
+    background: var(--cz-fill-1);
+  }
+  .cz-activitybar > .cz-glide {
+    --_glide: var(--cz-fill-3);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-activitybar-end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
+  }
+  .cz-activity {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--cz-h-lg);
+    height: var(--cz-h-lg);
+    padding: 0;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    cursor: default;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+    --app-region: no-drag;
+    -webkit-app-region: no-drag;
+  }
+  .cz-activity > svg {
+    width: 20px;
+    height: 20px;
+    transition: scale var(--cz-lively);
+  }
+  .cz-activity:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    color: var(--cz-ink);
+  }
+  .cz-activitybar:not([data-cz-glide-host]) .cz-activity[aria-pressed="true"] {
+    background: var(--cz-fill-3);
+  }
+  .cz-activity:active > svg {
+    scale: calc(1 - 0.1 * var(--cz-travel));
+    transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-activity > .cz-count {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 0;
+    scale: 0.85;
+  }
+}

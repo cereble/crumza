@@ -3,22 +3,36 @@ import { SPRING, springEasing } from '../crumza/lib/motion/spring';
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+export interface CliFilm {
+  /** Types the command and lands the files, from an empty terminal. */
+  play(): Promise<void>;
+  /** Stops wherever it is and shows the finished frame. */
+  finish(): void;
+}
+
 /**
- * The film: the command types itself, then each file the CLI writes flies from the terminal into the tree on an arc
- * and lands with a small overshoot, and the summary prints. It plays when it comes into view, and again on request.
- * The page's own markup is the finished frame, so without script, or under reduced motion, it simply shows that.
+ * The terminal on the board: the command types itself, then each file the CLI writes flies from the terminal into the
+ * tree on an arc and lands with a small overshoot, and the summary prints. The markup is the finished frame, so
+ * without script, or under reduced motion, it simply shows that. `scale` is how large the board is drawn, since the
+ * files travel in the board's own units.
  */
-export function film(): void {
-  const root = document.querySelector<HTMLElement>('[data-film]');
-  if (!root) return;
+export function cliFilm(root: HTMLElement, scale: () => number): CliFilm | null {
   const typed = root.querySelector<HTMLElement>('[data-typed]');
   const out = root.querySelector<HTMLElement>('[data-out]');
   const files = [...root.querySelectorAll<HTMLElement>('.film-file')];
-  const replay = root.querySelector<HTMLButtonElement>('[data-film-replay]');
-  if (!typed || !out) return;
+  if (!typed || !out) return null;
   const command = typed.dataset.typed ?? '';
   const land = springEasing(SPRING.lively).easing;
   let run = 0;
+
+  const finish = (): void => {
+    run++;
+    for (const file of files) for (const animation of file.getAnimations()) animation.cancel();
+    for (const file of files) file.style.opacity = '';
+    typed.textContent = command;
+    out.style.opacity = '';
+    root.setAttribute('data-done', '');
+  };
 
   const play = async (): Promise<void> => {
     if (calm()) return;
@@ -28,7 +42,7 @@ export function film(): void {
     typed.textContent = '';
     out.style.opacity = '0';
     for (const file of files) file.style.opacity = '0';
-    await wait(500);
+    await wait(450);
     for (const [i, letter] of [...command].entries()) {
       if (mine !== run) return;
       typed.textContent += letter;
@@ -38,10 +52,11 @@ export function film(): void {
     await wait(320);
     if (mine !== run) return;
     const from = typed.getBoundingClientRect();
+    const k = scale() || 1;
     files.forEach((file, i) => {
       const to = file.getBoundingClientRect();
-      const dx = from.left + from.width * 0.6 - to.left;
-      const dy = from.top - to.top;
+      const dx = (from.left + from.width * 0.6 - to.left) / k;
+      const dy = (from.top - to.top) / k;
       file.style.opacity = '';
       file.animate(
         [
@@ -60,13 +75,5 @@ export function film(): void {
   };
 
   root.setAttribute('data-done', '');
-  new IntersectionObserver(
-    (entries, observer) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      void play();
-    },
-    { threshold: 0.45 },
-  ).observe(root);
-  replay?.addEventListener('click', () => void play());
+  return { play, finish };
 }

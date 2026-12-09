@@ -83,6 +83,8 @@ export function contextMenu(region: HTMLElement, menuElement: HTMLElement): Disp
     'keydown',
     (event) => {
       if (event.key !== 'Escape' || !isOpen()) return;
+      // With a submenu open, Escape closes that one alone, as the browser already does for it.
+      if (menuElement.querySelector('.cz-menu:popover-open')) return;
       event.preventDefault();
       close();
     },

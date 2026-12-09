@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { composing } from '../lib/dom.ts';
+import { composing, reveal } from '../lib/dom.ts';
 import { animate } from '../lib/motion/animate.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
@@ -143,7 +143,7 @@ export function Command({
     const item = activeId === undefined ? null : document.getElementById(activeId);
     if (item) {
       plate.current?.moveTo(item);
-      if (scroll.current) item.scrollIntoView({ block: 'nearest' });
+      if (scroll.current) reveal(item);
     } else {
       plate.current?.hide();
     }

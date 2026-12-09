@@ -54,20 +54,22 @@ export function tabs(list: HTMLElement): Disposer {
   list.addEventListener(
     'keydown',
     (event) => {
-      const index = all.indexOf(document.activeElement as HTMLElement);
+      // The keys pass over disabled tabs, as React's tabs do.
+      const usable = all.filter((tab) => !tab.matches(':disabled') && tab.getAttribute('aria-disabled') !== 'true');
+      const index = usable.indexOf(document.activeElement as HTMLElement);
       if (index < 0) return;
       const rtl = getComputedStyle(list).direction === 'rtl';
       const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
       const back = rtl ? 'ArrowRight' : 'ArrowLeft';
       const next =
         event.key === forward
-          ? all[(index + 1) % all.length]
+          ? usable[(index + 1) % usable.length]
           : event.key === back
-            ? all[(index - 1 + all.length) % all.length]
+            ? usable[(index - 1 + usable.length) % usable.length]
             : event.key === 'Home'
-              ? all[0]
+              ? usable[0]
               : event.key === 'End'
-                ? all.at(-1)
+                ? usable.at(-1)
                 : undefined;
       if (!next) return;
       event.preventDefault();

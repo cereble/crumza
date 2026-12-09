@@ -1,0 +1,137 @@
+import type { ComponentDoc } from '../types.ts';
+
+export const tabs: ComponentDoc = {
+  slug: 'tabs',
+  name: 'Tabs',
+  group: 'Navigation',
+  summary:
+    'Moves between sections of one page. One plate rests on the chosen tab and follows the pointer, and the panel slides in from the side you moved to.',
+  examples: [
+    {
+      layout: 'stack',
+      html: `
+<div>
+  <div class="cz-tabs-list" role="tablist" aria-label="Project">
+    <button type="button" class="cz-tab" role="tab" id="tabs-overview" aria-controls="tabs-overview-panel" aria-selected="true">Overview</button>
+    <button type="button" class="cz-tab" role="tab" id="tabs-activity" aria-controls="tabs-activity-panel" aria-selected="false" tabindex="-1">Activity</button>
+    <button type="button" class="cz-tab" role="tab" id="tabs-members" aria-controls="tabs-members-panel" aria-selected="false" tabindex="-1">Members</button>
+    <button type="button" class="cz-tab" role="tab" id="tabs-settings" aria-controls="tabs-settings-panel" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <div class="cz-tabs-panel" role="tabpanel" id="tabs-overview-panel" aria-labelledby="tabs-overview">Twelve open tasks, three due this week.</div>
+  <div class="cz-tabs-panel" role="tabpanel" id="tabs-activity-panel" aria-labelledby="tabs-activity" hidden>Asha Rao moved two tasks to done an hour ago.</div>
+  <div class="cz-tabs-panel" role="tabpanel" id="tabs-members-panel" aria-labelledby="tabs-members" hidden>Five members, two of them guests.</div>
+  <div class="cz-tabs-panel" role="tabpanel" id="tabs-settings-panel" aria-labelledby="tabs-settings" hidden>Name, visibility and archive.</div>
+</div>`,
+      react: `
+import { Tab, Tabs, TabsList, TabsPanel } from './crumza/components/tabs';
+
+export function Example() {
+  return (
+    <Tabs defaultValue="overview">
+      <TabsList aria-label="Project">
+        <Tab value="overview">Overview</Tab>
+        <Tab value="activity">Activity</Tab>
+        <Tab value="members">Members</Tab>
+        <Tab value="settings">Settings</Tab>
+      </TabsList>
+      <TabsPanel value="overview">Twelve open tasks, three due this week.</TabsPanel>
+      <TabsPanel value="activity">Asha Rao moved two tasks to done an hour ago.</TabsPanel>
+      <TabsPanel value="members">Five members, two of them guests.</TabsPanel>
+      <TabsPanel value="settings">Name, visibility and archive.</TabsPanel>
+    </Tabs>
+  );
+}`,
+    },
+    {
+      title: 'Kept by the parent',
+      description:
+        'Pass <code>value</code> and <code>onValueChange</code> to keep the chosen tab in your own state. In plain HTML, <code>cz:change</code> fires on the list with the chosen tab.',
+      layout: 'stack',
+      html: `
+<div>
+  <div class="cz-tabs-list" role="tablist" aria-label="Invoices">
+    <button type="button" class="cz-tab" role="tab" id="tabs-open" aria-controls="tabs-open-panel" aria-selected="true">Open</button>
+    <button type="button" class="cz-tab" role="tab" id="tabs-paid" aria-controls="tabs-paid-panel" aria-selected="false" tabindex="-1">Paid</button>
+    <button type="button" class="cz-tab" role="tab" id="tabs-drafts" aria-controls="tabs-drafts-panel" aria-selected="false" tabindex="-1">Drafts</button>
+  </div>
+  <div class="cz-tabs-panel" role="tabpanel" id="tabs-open-panel" aria-labelledby="tabs-open">Three invoices are waiting, the oldest from 2 November.</div>
+  <div class="cz-tabs-panel" role="tabpanel" id="tabs-paid-panel" aria-labelledby="tabs-paid" hidden>Forty invoices paid this year.</div>
+  <div class="cz-tabs-panel" role="tabpanel" id="tabs-drafts-panel" aria-labelledby="tabs-drafts" hidden>Two drafts, both from Mira Kale.</div>
+</div>`,
+      react: `
+import { useState } from 'react';
+import { Tab, Tabs, TabsList, TabsPanel } from './crumza/components/tabs';
+
+export function Example() {
+  const [tab, setTab] = useState('open');
+  return (
+    <Tabs value={tab} onValueChange={setTab}>
+      <TabsList aria-label="Invoices">
+        <Tab value="open">Open</Tab>
+        <Tab value="paid">Paid</Tab>
+        <Tab value="drafts">Drafts</Tab>
+      </TabsList>
+      <TabsPanel value="open">Three invoices are waiting, the oldest from 2 November.</TabsPanel>
+      <TabsPanel value="paid">Forty invoices paid this year.</TabsPanel>
+      <TabsPanel value="drafts">Two drafts, both from Mira Kale.</TabsPanel>
+    </Tabs>
+  );
+}`,
+    },
+  ],
+  props: [
+    { name: 'value', html: '', values: "a tab's value", description: 'The chosen tab, when the parent keeps it.' },
+    {
+      name: 'defaultValue',
+      html: 'aria-selected="true"',
+      values: "a tab's value",
+      description:
+        'The tab chosen at first, when the tabs keep their own choice. In plain HTML, the chosen tab carries it.',
+    },
+    {
+      name: 'onValueChange',
+      html: '',
+      values: '(value) => void',
+      description: 'Called with the value of the tab just chosen.',
+    },
+    {
+      name: 'activation',
+      html: '',
+      values: 'automatic, manual',
+      fallback: 'automatic',
+      description:
+        'Automatic chooses a tab as the arrow keys reach it; manual waits for Enter or Space. Plain HTML tabs are automatic.',
+    },
+    {
+      name: 'value (Tab, TabsPanel)',
+      html: 'aria-controls',
+      values: 'text',
+      description: "A tab and its panel share a value. In plain HTML the tab names its panel's id in aria-controls.",
+    },
+  ],
+  html: [
+    'Each tab is a <code>&lt;button&gt;</code> with <code>role="tab"</code> and <code>aria-controls</code> naming its panel. The chosen tab has <code>aria-selected="true"</code>; the others have <code>aria-selected="false"</code> and <code>tabindex="-1"</code>, and their panels are <code>hidden</code>.',
+    '<code>enhance()</code> wires every <code>.cz-tabs-list</code>. <code>tabs(list)</code> wires one and returns a function that undoes it.',
+    'Choosing a tab fires <code>cz:change</code> on the list, with <code>{ tab }</code>: the chosen tab.',
+  ],
+  keyboard: [
+    [
+      'Arrow Left or Arrow Right',
+      'Moves to the previous or next tab, wrapping round, and chooses it. On a right-to-left page the keys swap.',
+    ],
+    ['Home or End', 'Moves to the first or last tab and chooses it.'],
+    [
+      'Enter or Space',
+      'Chooses the focused tab. With manual activation, the other keys only move focus and wait for this.',
+    ],
+    ['Tab', 'Leaves the list: only the chosen tab is a Tab stop.'],
+  ],
+  accessibility: [
+    'The list has <code>role="tablist"</code>, each tab <code>role="tab"</code> with <code>aria-selected</code> and <code>aria-controls</code>, and each panel <code>role="tabpanel"</code>, labelled by its tab. In React the ids are made for you.',
+    'Give the list an <code>aria-label</code> that names what the tabs switch between.',
+  ],
+  notes: [
+    '<code>Tabs</code> holds the choice. <code>TabsList</code> holds the <code>Tab</code> buttons, and each <code>TabsPanel</code> matches a <code>Tab</code> by its value.',
+    'The panel slides in from the side the choice moved to, mirrored on a right-to-left page. A change from the keyboard, or under reduced motion, shows at once.',
+  ],
+};

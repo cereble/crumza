@@ -13,6 +13,6 @@ export const ONE_LINER =
 
 /** The definition, for the first hundred words of the home page and the about page. */
 export const DEFINITION =
-  'Crumza is a component kit for React and plain HTML. Set one brand colour and every colour follows, live, in light and dark mode, each kept readable. The crumza CLI copies each component into your project as source you own, the way shadcn/ui does, with no runtime dependencies beyond React.';
+  'Crumza is a component kit for every screen: web apps, websites, phone apps and desktop apps, in React and plain HTML, every part moving on real springs. Use it in plain black and white, or set one brand colour and every colour follows, live, in light and dark mode. The crumza CLI copies each component into your project as source you own, the way shadcn/ui does.';
 
 export const url = (path: string): string => new URL(path, SITE).href;

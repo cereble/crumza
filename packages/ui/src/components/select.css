@@ -26,6 +26,9 @@
     pointer-events: none;
     transition: rotate var(--cz-lively);
   }
+  .cz-select:has(> select:disabled)::after {
+    opacity: 0.5;
+  }
   @supports (appearance: base-select) {
     .cz-select:has(> select:open)::after {
       rotate: 180deg;
@@ -33,6 +36,10 @@
     .cz-select > select,
     .cz-select > select::picker(select) {
       appearance: base-select;
+    }
+    /* A customizable select lays its value out as a flex row; Chrome starts it at the top, so centre it. */
+    .cz-select > select {
+      align-items: center;
     }
     .cz-select > select::picker-icon {
       display: none;

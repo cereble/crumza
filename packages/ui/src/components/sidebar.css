@@ -1,0 +1,202 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Sidebar: a desktop app's side panel, usually a pane of a split view so it resizes and folds away. A head with
+   * the panel's name and actions, sections that fold on a spring, and rows with an icon, a name and a count. One
+   * plate glides under the pointer; the current row keeps a fill. When the panel opens, or a section does, its rows
+   * arrive one after another. Everything inside starts on one inset line, the rows' text included.
+   */
+  .cz-sidebar {
+    --_inset: calc(var(--cz-h-md) - var(--cz-leading));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    isolation: isolate;
+    background: var(--cz-fill-1);
+    scrollbar-width: thin;
+  }
+  .cz-sidebar > .cz-glide {
+    --_glide: var(--cz-wash);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--cz-h-lg);
+    padding-inline: var(--_inset) 0;
+    color: var(--cz-ink);
+    font-weight: var(--cz-w-label);
+  }
+  .cz-sidebar-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cz-sidebar-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline-start: auto;
+  }
+  .cz-sidebar-actions .cz-button {
+    --_fg: var(--cz-ink-2);
+  }
+  .cz-sidebar-actions .cz-button:is(:hover, :focus-visible) {
+    --_fg: var(--cz-ink);
+  }
+  /* A section's heading: a micro-label with a chevron, its actions showing while you are over it. */
+  .cz-sidebar-section {
+    display: block;
+  }
+  .cz-sidebar-section + .cz-sidebar-section {
+    margin-top: 4px;
+  }
+  .cz-sidebar-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--cz-h-sm);
+    /* The chevron sits in the rows' icon column, so the heading's words start on their label line. */
+    padding-inline: var(--_inset) 2px;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    list-style: none;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cz-sidebar-heading::-webkit-details-marker {
+    display: none;
+  }
+  .cz-sidebar-heading::before {
+    content: "";
+    flex: none;
+    width: 16px;
+    height: 12px;
+    background: currentColor;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 3l3 3-3 3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    scale: var(--cz-dir) 1;
+    transition: rotate var(--cz-lively);
+  }
+  .cz-sidebar-section[open]:not([data-closing]) > .cz-sidebar-heading::before {
+    rotate: calc(90deg * var(--cz-dir));
+  }
+  .cz-sidebar-heading:is(:hover, :focus-visible) {
+    color: var(--cz-ink);
+  }
+  .cz-sidebar-heading .cz-sidebar-actions {
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-sidebar-section:is(:hover, :focus-within) > .cz-sidebar-heading .cz-sidebar-actions {
+    opacity: 1;
+  }
+  .cz-sidebar-heading .cz-button[data-icon] {
+    --_h: calc(var(--cz-h-sm) - 4px);
+    --_icon: 14px;
+  }
+  .cz-sidebar-body {
+    display: grid;
+    gap: 1px;
+    padding-block: 2px 4px;
+  }
+
+  .cz-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--cz-h-md);
+    /* Sides twice the space above and below the name. */
+    padding: 0 var(--_inset);
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: default;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-sidebar-item > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .cz-sidebar-item > span:not(.cz-sidebar-count, .cz-count, .cz-avatar, .cz-badge) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cz-sidebar-item:is(:hover, :focus-visible) {
+    color: var(--cz-ink);
+  }
+  .cz-sidebar:not([data-cz-glide-host]) .cz-sidebar-item:is(:hover, :focus-visible) {
+    background: var(--cz-wash);
+  }
+  .cz-sidebar-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+    background: var(--cz-fill-3);
+    color: var(--cz-ink);
+  }
+  .cz-sidebar-item:active {
+    scale: calc(1 - 0.015 * var(--cz-travel));
+    transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-sidebar-count {
+    margin-inline-start: auto;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .cz-sidebar-foot {
+    display: grid;
+    gap: 1px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  /* Rows arrive one after another as the panel opens, counted from its top, or as a section opens, from its own. */
+  .cz-pane[data-opening] :is(.cz-sidebar-item, .cz-sidebar-heading, .cz-sidebar-head, .cz-tree-row) {
+    animation: cz-sidebar-in 320ms var(--cz-ease) both;
+    animation-delay: calc(min(var(--cz-row, 0), 14) * 18ms);
+  }
+  .cz-sidebar-section[data-opening] > .cz-sidebar-body :is(.cz-sidebar-item, .cz-tree-row) {
+    animation: cz-sidebar-in 320ms var(--cz-ease) both;
+    animation-delay: calc(min(var(--cz-row-local, 0), 14) * 18ms);
+  }
+  @keyframes cz-sidebar-in {
+    from {
+      opacity: 0;
+      translate: calc(-8px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cz-sidebar-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

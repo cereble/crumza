@@ -1,4 +1,15 @@
-import { closest, combine, composing, emit, labelOf, noop, onBackdrop, onCommand, selectDetail } from '../lib/dom.ts';
+import {
+  closest,
+  combine,
+  composing,
+  emit,
+  labelOf,
+  noop,
+  onBackdrop,
+  onCommand,
+  reveal,
+  selectDetail,
+} from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { animate } from '../lib/motion/animate.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
@@ -42,7 +53,7 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     }
     input.setAttribute('aria-activedescendant', item.id);
     plate.moveTo(item);
-    if (scroll) item.scrollIntoView({ block: 'nearest' });
+    if (scroll) reveal(item);
   };
   const filter = (): void => {
     const before = root.offsetHeight;

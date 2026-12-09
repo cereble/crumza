@@ -1,0 +1,14 @@
+@import "./src/crumza/crumza.css";
+@import "../site/src/apps/apps.css";
+
+/* The desktop playground: one window of a code editor, made of Crumza's desktop parts and nothing else. Only the
+   page's own layout and the sample content are styled here. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  background: var(--cz-page);
+}

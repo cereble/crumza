@@ -126,9 +126,9 @@
       "name": "toolbar",
       "type": "component",
       "title": "Toolbar",
-      "description": "A row of quiet icon buttons sharing one gliding plate and one tooltip.",
+      "description": "A row of quiet controls with one Tab stop: toggles, one-choice groups, split buttons and an overflow menu.",
       "categories": ["actions"],
-      "registryDependencies": ["core", "button", "tooltip"],
+      "registryDependencies": ["core", "button", "tooltip", "menu", "popover"],
       "files": [
         "components/toolbar.css",
         "components/toolbar.tsx",
@@ -208,7 +208,7 @@
       "title": "Select",
       "description": "The native select, styled, with a list that grows out of the field where the browser allows.",
       "categories": ["forms"],
-      "registryDependencies": ["core"],
+      "registryDependencies": ["core", "input"],
       "files": ["components/select.css", "components/select.tsx"]
     },
     {
@@ -402,7 +402,7 @@
       "name": "menu",
       "type": "component",
       "title": "Menu",
-      "description": "A popover of rows with one plate under the pointer and the arrow keys.",
+      "description": "Desktop menus: submenus, check and radio rows, key hints, labels and separators, typing to jump.",
       "categories": ["overlays"],
       "registryDependencies": ["core", "popover"],
       "files": [
@@ -418,7 +418,7 @@
       "name": "context-menu",
       "type": "component",
       "title": "Context menu",
-      "description": "A menu that opens where the pointer is, growing from that point.",
+      "description": "A menu that blooms from the pointer, with submenus, and folds back into it.",
       "categories": ["overlays"],
       "registryDependencies": ["core", "menu"],
       "files": [
@@ -426,6 +426,246 @@
         "components/context-menu.tsx",
         {
           "path": "components/context-menu.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "menubar",
+      "type": "component",
+      "title": "Menu bar",
+      "description": "File, Edit, View: one menu surface that morphs from menu to menu along the bar.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "menu", "popover"],
+      "files": [
+        "components/menubar.css",
+        {
+          "path": "components/menubar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "titlebar",
+      "type": "component",
+      "title": "Title bar",
+      "description": "The bar of a frameless window: drag region, the platform's window buttons, title and state.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/titlebar.css",
+        {
+          "path": "components/titlebar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "split",
+      "type": "component",
+      "title": "Split view",
+      "description": "Resizable panes that stretch past their limits, spring back and snap shut.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/split.css",
+        {
+          "path": "components/split.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "component",
+      "title": "Sidebar",
+      "description": "A desktop side panel: folding sections and rows that arrive in turn as it opens.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "button"],
+      "files": [
+        "components/sidebar.css",
+        {
+          "path": "components/sidebar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "activity-bar",
+      "type": "component",
+      "title": "Activity bar",
+      "description": "The rail of views at a window's edge, its plate gliding and its panel folding away.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "split", "tooltip", "count"],
+      "files": [
+        "components/activity-bar.css",
+        {
+          "path": "components/activity-bar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "component",
+      "title": "Tree",
+      "description": "Files, outlines and layers: keys, multi-select, rename in place, drag to move.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "badge"],
+      "files": [
+        "components/tree.css",
+        {
+          "path": "components/tree.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "doc-tabs",
+      "type": "component",
+      "title": "Document tabs",
+      "description": "Open documents above an editor: close, reorder by dragging, an edited mark.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/doc-tabs.css",
+        {
+          "path": "components/doc-tabs.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "statusbar",
+      "type": "component",
+      "title": "Status bar",
+      "description": "The strip at a window's foot, its values rolling as they change.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/statusbar.css",
+        {
+          "path": "components/statusbar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "scrub",
+      "type": "component",
+      "title": "Scrub field",
+      "description": "A number you drag sideways to change, or type as a sum; it leans at its limits.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/scrub.css",
+        {
+          "path": "components/scrub.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "component",
+      "title": "Colour picker",
+      "description": "Area, hue and opacity, hex and percent, swatches and an eyedropper, all on springs.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "popover"],
+      "files": [
+        "components/color-picker.css",
+        {
+          "path": "components/color-picker.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "inspector",
+      "type": "component",
+      "title": "Inspector",
+      "description": "The property panel of a design tool: folding sections of labelled rows.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/inspector.css",
+        {
+          "path": "components/inspector.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "canvas",
+      "type": "component",
+      "title": "Canvas",
+      "description": "Pan and zoom with momentum, a gliding selection, snapping guides, handles and a marquee.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/canvas.css",
+        {
+          "path": "components/canvas.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "ribbon",
+      "type": "component",
+      "title": "Ribbon",
+      "description": "Tabbed command groups that slide in from the side you move to, and fold to their tabs.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "button"],
+      "files": [
+        "components/ribbon.css",
+        {
+          "path": "components/ribbon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "spreadsheet",
+      "type": "component",
+      "title": "Spreadsheet",
+      "description": "Cells with formulas, a gliding active cell, ranges, keys, editing and a formula bar.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "scrub"],
+      "files": [
+        "components/spreadsheet.css",
+        {
+          "path": "components/spreadsheet.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "sortable",
+      "type": "component",
+      "title": "Sortable",
+      "description": "A list you reorder by dragging, the others parting around where it lands.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/sortable.css",
+        {
+          "path": "components/sortable.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "findbar",
+      "type": "component",
+      "title": "Find bar",
+      "description": "Find and replace in place: matches light up, a plate glides to the current one.",
+      "categories": ["desktop"],
+      "registryDependencies": ["core", "button"],
+      "files": [
+        "components/findbar.css",
+        {
+          "path": "components/findbar.ts",
           "framework": "html"
         }
       ]
@@ -484,7 +724,7 @@
       "title": "Hover card",
       "description": "A richer preview that grows out of a link after a short wait.",
       "categories": ["overlays"],
-      "registryDependencies": ["core", "popover"],
+      "registryDependencies": ["core", "popover", "link"],
       "files": [
         "components/hover-card.css",
         "components/hover-card.tsx",
@@ -585,7 +825,7 @@
       "title": "Avatar",
       "description": "A rounded square with an image or initials, a presence dot and groups.",
       "categories": ["display"],
-      "registryDependencies": ["core"],
+      "registryDependencies": ["core", "tooltip"],
       "files": ["components/avatar.css", "components/avatar.tsx"]
     },
     {

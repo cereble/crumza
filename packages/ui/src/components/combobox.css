@@ -67,7 +67,8 @@
     align-items: center;
     gap: 8px;
     min-height: var(--cz-h-md);
-    padding: 0 10px;
+    /* Sides twice the space above and below the label. */
+    padding: 0 calc(var(--cz-h-md) - var(--cz-leading));
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
     color: var(--cz-ink-2);

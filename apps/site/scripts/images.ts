@@ -18,20 +18,17 @@ const card = (width: number, height: number): string => `<!doctype html>
     padding: 72px; background: var(--cz-page); color: var(--cz-ink); font-family: var(--cz-font); }
   .brand { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 500; }
   .brand svg { width: 56px; height: 56px; fill: var(--cz-tone-9); }
-  h1 { margin: 0; font-size: 96px; line-height: 104px; font-weight: 400; }
-  p { margin: 20px 0 0; max-width: 960px; color: var(--cz-ink-2); font-size: 32px; line-height: 44px; }
-  .scale { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; }
-  .scale span { height: 56px; border-radius: 14px; }
+  h1 { margin: 0; font-size: 72px; line-height: 80px; font-weight: 400; }
+  p { margin: 28px 0 0; max-width: 980px; color: var(--cz-ink-2); font-size: 30px; line-height: 42px; }
 </style></head><body>
 <div class="brand">${MARK}<span>Crumza</span></div>
-<div><h1>One colour.<br>A whole interface.</h1><p>${ONE_LINER}</p></div>
-<div class="scale">${Array.from({ length: 12 }, (_, i) => `<span style="background: var(--cz-primary-${i + 1})"></span>`).join('')}</div>
+<div><h1>Black and white by default.<br>Your brand in one line.</h1><p>${ONE_LINER}</p></div>
 </body></html>`;
 
 const icon = (size: number, inset: number): string => `<!doctype html>
 <html lang="en" data-mode="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/site.css">
 <style>body { margin: 0; width: ${size}px; height: ${size}px; display: grid; place-items: center; background: var(--cz-page); }
-svg { width: ${size - inset * 2}px; height: ${size - inset * 2}px; fill: var(--cz-tone-9); }</style></head>
+svg.site-mark { width: ${size - inset * 2}px; height: ${size - inset * 2}px; fill: var(--cz-tone-9); }</style></head>
 <body>${MARK}</body></html>`;
 
 const browser = await chromium.launch({ args: ['--mute-audio'] });

@@ -18,7 +18,7 @@
     font-variant-numeric: tabular-nums;
   }
   .cz-table th {
-    height: 28px;
+    height: var(--cz-h-sm);
     padding: 0 12px;
     color: var(--cz-ink-2);
     font-size: var(--cz-small);
@@ -27,7 +27,7 @@
     text-align: start;
   }
   .cz-table td {
-    height: 36px;
+    height: calc(var(--cz-h-md) + 4px);
     padding: 0 12px;
   }
   /* Alternate rows carry a faint tone, unless the table says data-striped="false". */

@@ -22,7 +22,8 @@
     display: grid;
     place-items: center;
     height: var(--cz-h-sm);
-    padding: 0 10px;
+    /* Sides twice the space above and below the label. */
+    padding: 0 calc(var(--cz-h-sm) - var(--cz-leading-small));
     border-radius: var(--cz-radius-sm);
     corner-shape: var(--cz-shape);
     color: var(--cz-ink-2);

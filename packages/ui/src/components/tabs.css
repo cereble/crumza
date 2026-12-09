@@ -19,7 +19,8 @@
   .cz-tab {
     position: relative;
     height: var(--cz-h-md);
-    padding: 0 10px;
+    /* Sides twice the space above and below the label. */
+    padding: 0 calc(var(--cz-h-md) - var(--cz-leading));
     border: 0;
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);

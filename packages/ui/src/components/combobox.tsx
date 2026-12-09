@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { anchor, composing, placeBelow } from '../lib/dom.ts';
+import { anchor, composing, placeBelow, reveal } from '../lib/dom.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
 
@@ -152,7 +152,8 @@ export function Combobox({
     const next = shown[index < 0 ? (by > 0 ? 0 : shown.length - 1) : (index + by + shown.length) % shown.length];
     if (!next) return;
     setActive(next.value);
-    list.current?.querySelector(`#${CSS.escape(idOf(next.value))}`)?.scrollIntoView({ block: 'nearest' });
+    const option = list.current?.querySelector(`#${CSS.escape(idOf(next.value))}`);
+    if (option) reveal(option);
   };
   const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
     onKeyDown?.(event);

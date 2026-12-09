@@ -19,7 +19,8 @@
     place-items: center;
     min-width: var(--cz-h-md);
     height: var(--cz-h-md);
-    padding: 0 9px;
+    /* Sides twice the space above and below the label; a single digit still sits in a square. */
+    padding: 0 calc(var(--cz-h-md) - var(--cz-leading));
     box-sizing: border-box;
     border: 0;
     border-radius: var(--cz-radius-md);

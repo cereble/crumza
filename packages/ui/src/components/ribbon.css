@@ -1,0 +1,175 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Ribbon: the tabbed command bar of a document, spreadsheet or slide editor. Tabs name the panels; a panel holds
+   * groups of commands, each with a micro-label at its foot. Large buttons stack their icon over the name; small
+   * ones sit two or three to a column. Moving to another tab slides its panel in from that side while the plate
+   * glides under the tabs; folding the ribbon leaves the tabs alone, and a tab then opens its panel over the page.
+   */
+  .cz-ribbon {
+    position: relative;
+    display: grid;
+    background: var(--cz-fill-1);
+  }
+  .cz-ribbon-tabs {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px 0;
+    isolation: isolate;
+  }
+  .cz-ribbon-tabs > .cz-glide {
+    --_glide: var(--cz-fill-3);
+    --_glide-radius: var(--cz-radius-sm);
+  }
+  .cz-ribbon-tab {
+    height: var(--cz-h-sm);
+    /* Sides twice the space above and below the name. */
+    padding: 0 calc(var(--cz-h-sm) - var(--cz-leading));
+    border: 0;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    cursor: default;
+    transition: color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-ribbon-tab:is(:hover, :focus-visible, [aria-selected="true"]) {
+    color: var(--cz-ink);
+  }
+  .cz-ribbon-tabs:not([data-cz-glide-host]) > .cz-ribbon-tab[aria-selected="true"] {
+    background: var(--cz-fill-3);
+  }
+  .cz-ribbon-tabs > .cz-ribbon-end {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline-start: auto;
+  }
+
+  .cz-ribbon-panels {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    transition: grid-template-rows var(--cz-smooth);
+    grid-template-rows: 1fr;
+  }
+  .cz-ribbon[data-folded] > .cz-ribbon-panels {
+    grid-template-rows: 0fr;
+  }
+  /* Folded, a chosen tab opens its panel over the page on the overlay tone. */
+  .cz-ribbon[data-folded][data-peek] > .cz-ribbon-panels {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    z-index: 20;
+    grid-template-rows: 1fr;
+    background: var(--cz-overlay);
+  }
+  .cz-ribbon-panel {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    padding: 6px 8px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cz-ribbon-panel[hidden] {
+    display: none;
+  }
+  .cz-ribbon-panel[data-entering] {
+    animation: cz-ribbon-in 320ms var(--cz-ease) both;
+  }
+  @keyframes cz-ribbon-in {
+    from {
+      opacity: 0;
+      translate: calc(16px * var(--cz-from, 1) * var(--cz-travel)) 0;
+    }
+  }
+  .cz-ribbon-group {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 2px;
+    padding-inline: 4px;
+  }
+  .cz-ribbon-group + .cz-ribbon-group {
+    padding-inline-start: 9px;
+    background: linear-gradient(var(--cz-wash-2), var(--cz-wash-2)) left 0 top 4px / 1px calc(100% - 8px) no-repeat;
+  }
+  .cz-ribbon-group:dir(rtl) + .cz-ribbon-group {
+    background-position: right 0 top 4px;
+  }
+  .cz-ribbon-items {
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .cz-ribbon-stack {
+    display: grid;
+    gap: 2px;
+  }
+  .cz-ribbon-label {
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    text-align: center;
+    white-space: nowrap;
+  }
+  /* A large command: its icon over its name. */
+  .cz-ribbon-large {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-width: calc(var(--cz-h-lg) + 8px);
+    height: calc(var(--cz-h-sm) * 2 + 2px);
+    padding: 2px 6px;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    cursor: default;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-ribbon-large > svg {
+    width: 22px;
+    height: 22px;
+    color: var(--cz-ink-2);
+    transition:
+      translate var(--cz-snappy),
+      color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-ribbon-large:is(:hover, :focus-visible) {
+    background: var(--cz-wash);
+  }
+  .cz-ribbon-large:is(:hover, :focus-visible) > svg {
+    color: var(--cz-ink);
+    translate: 0 calc(-1px * var(--cz-travel));
+  }
+  .cz-ribbon-large:active {
+    scale: var(--cz-press);
+    transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-ribbon-large[aria-pressed="true"] {
+    background: var(--cz-fill-3);
+  }
+  .cz-ribbon .cz-button[data-variant="ghost"] {
+    --_fg: var(--cz-ink);
+  }
+
+  @media (forced-colors: active) {
+    .cz-ribbon-tab[aria-selected="true"] {
+      outline: 1px solid Highlight;
+    }
+  }
+}

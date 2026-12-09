@@ -1,12 +1,16 @@
 @import "./crumza/crumza.css";
+@import "./docs/docs.css";
+@import "./blocks/blocks.css";
+@import "./apps/apps.css";
 
 /*
- * crumza.com. Every colour, corner and spring here is Crumza's own: the dial at the top changes one variable,
- * --cz-brand-primary, and the whole site follows. Three type sizes: the display, the reading size and the small one.
+ * crumza.com, in Crumza's plain look: black and white, with the brand one variable away. Three type sizes: the
+ * display, the reading size and the small one. No shadows, no borders, no ornaments; motion runs on Crumza's springs.
  */
 :root {
-  --cz-display: 40px;
-  --cz-leading-display: 46px;
+  /* The site's own headline size. Crumza's display size stays 20 px, so components show as they do in a project. */
+  --site-display: 40px;
+  --site-leading-display: 46px;
   --site-max: 1120px;
   --site-pad: 24px;
   --site-band: 128px;
@@ -21,9 +25,9 @@
 .display {
   margin: 0;
   font-family: var(--cz-font-display);
-  font-size: var(--cz-display);
+  font-size: var(--site-display);
   font-weight: var(--cz-w-display);
-  line-height: var(--cz-leading-display);
+  line-height: var(--site-leading-display);
   text-wrap: balance;
 }
 
@@ -79,6 +83,42 @@
 .site-nav-link[aria-current="page"] {
   color: var(--cz-ink);
 }
+/* The look switch in the bar: a swatch of the page's own tone, and a menu of looks. */
+.site-look-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--cz-radius-xs);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-tone-9);
+}
+.site-look-menu .site-look-swatch,
+.site-swatch .site-look-swatch,
+[data-look-button] .site-look-swatch {
+  background: var(--swatch, var(--cz-tone-9));
+}
+/* Wide screens show the looks in the bar: swatches, then the corners, a plate gliding to each choice. */
+.site-picks .site-look-swatch {
+  width: 14px;
+  height: 14px;
+  transition: scale var(--cz-lively);
+}
+.site-picks .cz-button:hover .site-look-swatch {
+  scale: 1.15;
+}
+.site-picks .cz-button[aria-pressed="true"] .site-look-swatch {
+  scale: 1.05;
+}
+[data-look-button] {
+  display: none;
+}
+@media (max-width: 1099.98px) {
+  .site-picks {
+    display: none;
+  }
+  [data-look-button] {
+    display: inline-flex;
+  }
+}
 @media (max-width: 719.98px) {
   .site-nav {
     display: none;
@@ -125,720 +165,234 @@
   translate: 0 0;
 }
 
-/* Hero: the copy and the dial, beside a live interface that assembles itself as the page scrolls. */
-.hero {
-  position: relative;
-  height: 190vh;
+/*
+ * The tour: a stage pinned under the bar with the board on it, and the steps scrolling over it. The first step is the
+ * hero; each of the others is a card the camera works beside. Without script the board simply sits under the hero.
+ */
+:root {
+  --stage-h: calc(100svh - var(--cz-bar));
 }
-.hero-pin {
+@media (max-width: 719.98px) {
+  :root {
+    --stage-h: calc(100svh - var(--cz-bar) - var(--cz-tabbar));
+  }
+}
+.tour {
+  display: grid;
+  background: var(--cz-fill-1);
+}
+.tour-steps,
+.tour-stage {
+  grid-area: 1 / 1;
+}
+.tour-stage {
   position: sticky;
   top: var(--cz-bar);
+  align-self: start;
+  height: var(--stage-h);
+  overflow: hidden;
+  background: var(--cz-fill-1);
+  contain: strict;
+  /* The wall opens tilted in depth; the camera's perspective sits a little right of centre, behind the words. */
+  perspective: 2600px;
+  perspective-origin: 64% 34%;
+}
+.tour-steps {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.tour-step {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
   align-items: center;
-  gap: 40px;
-  max-width: var(--site-max);
-  height: calc(100vh - var(--cz-bar));
-  min-height: 600px;
-  margin: 0 auto;
-  padding: 0 var(--site-pad);
+  min-height: var(--stage-h);
+  padding: 32px 48px;
+}
+.tour-end {
+  min-height: calc(var(--stage-h) * 0.6);
+}
+.tour-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  width: 380px;
+  padding: 28px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+  pointer-events: auto;
+}
+.tour-card p {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.tour-card .tour-code {
+  color: var(--cz-ink);
+}
+.tour-code code {
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+}
+@media (max-width: 959.98px) {
+  .tour-step {
+    align-items: end;
+    padding: 16px;
+  }
+  .tour-card {
+    width: 100%;
+    max-width: 560px;
+    padding: 20px;
+  }
+}
+
+/* The hero: the promise at the top of the stage, over the wall, which fades out under the words instead of stopping. */
+.tour-hero {
+  background: linear-gradient(
+    to right,
+    var(--cz-fill-1) calc(var(--hero-mask, 0px) - 120px),
+    color-mix(in oklab, var(--cz-fill-1) 85%, transparent) calc(var(--hero-mask, 0px) - 40px),
+    transparent calc(var(--hero-mask, 0px) + 120px)
+  );
 }
 .hero-copy {
   display: grid;
+  justify-items: start;
   gap: 20px;
+  width: 420px;
+  pointer-events: auto;
+}
+.hero-copy h1 > span {
+  display: block;
+  text-wrap: balance;
 }
 .hero-lede {
   margin: 0;
   color: var(--cz-ink-2);
-}
-.hero-start {
-  margin: 0;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-
-/* The dial: six colours on a segmented control, and a thin strip for any hue in between. */
-.dial {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-fill-1);
-}
-.dial-label {
+.hero-start {
   margin: 0;
-  font-weight: var(--cz-w-label);
-}
-.dial-presets {
-  justify-self: start;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.dial-presets > label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.dial-swatch {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: var(--cz-radius-xs);
-  corner-shape: var(--cz-shape);
-  background: var(--swatch);
-}
-@media (max-width: 599.98px) {
-  .dial-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .dial-swatch {
-    width: 18px;
-    height: 18px;
-  }
-}
-.dial-hue {
-  /* Every hue at one lightness and chroma, blended in OKLCH so none turns muddy on the way. */
-  --track: linear-gradient(90deg in oklch longer hue, oklch(0.74 0.12 0), oklch(0.74 0.12 359.9));
-  --thumb: radial-gradient(circle closest-side, var(--cz-tone-9) 0 56%, var(--cz-page) 62%);
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 28px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  touch-action: pan-y;
-}
-.dial-hue::-webkit-slider-runnable-track {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--track);
-}
-.dial-hue::-moz-range-track {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--track);
-}
-/* The handle is round, like every slider's, and holds the brand colour it is choosing. */
-.dial-hue::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 26px;
-  height: 26px;
-  margin-top: -8px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--thumb);
-  transition: scale var(--cz-lively);
-}
-.dial-hue::-moz-range-thumb {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--thumb);
-  transition: scale var(--cz-lively);
-}
-.dial-hue:is(:active, :focus-visible)::-webkit-slider-thumb {
-  scale: 1.18;
-}
-.dial-hue:is(:active, :focus-visible)::-moz-range-thumb {
-  scale: 1.18;
-}
-.dial-hue:focus-visible {
-  outline: none;
-}
-
-/* The stage: a small product, its layers lifted apart, that settles flat as you scroll. */
-.stage {
-  display: grid;
-  place-items: center;
-  height: min(600px, 100%);
-  perspective: 1800px;
-  perspective-origin: 50% 40%;
-}
-.stage-scene {
-  --rx: 0deg;
-  --rz: 0deg;
-  --ry: 0deg;
-  --lift: 0;
-  --scale: 1;
-  position: relative;
-  width: 520px;
-  height: 392px;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(var(--scale));
-}
-.stage-layer {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--d) * var(--lift) * 80px));
-  pointer-events: none;
-}
-.stage-layer > * {
-  pointer-events: auto;
-}
-.stage-layer[data-depth="0"] {
-  --d: 0;
-}
-.stage-layer[data-depth="1"] {
-  --d: 1;
-}
-.stage-layer[data-depth="2"] {
-  --d: 2;
-}
-.stage-layer[data-depth="3"] {
-  --d: 3.1;
-}
-.stage-window {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  background: color-mix(in oklab, var(--cz-tone-9) 16%, var(--cz-fill-1));
-}
-/* Lifted apart, each layer floats on its own rhythm; flat, the float is gone. */
-.stage-layer > * {
-  animation: site-float calc(4.2s + var(--d) * 0.9s) ease-in-out infinite;
-}
-@keyframes site-float {
-  50% {
-    translate: 0 0 calc(var(--lift) * 18px * var(--cz-travel));
-  }
-}
-.stage-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 56px;
-  padding: 0 16px;
-}
-.stage-title {
-  font-weight: var(--cz-w-label);
-}
-.stage-search {
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  height: var(--cz-h-md);
-  padding: 0 10px;
-  border-radius: var(--cz-radius-md);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-field);
-  color: var(--cz-placeholder);
-}
-.stage-stat,
-.stage-controls {
-  position: absolute;
-  top: 64px;
-  box-sizing: border-box;
-  width: 240px;
-  height: 172px;
-  padding: 16px;
-  border-radius: var(--cz-radius-lg);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-page);
-}
-.stage-stat {
-  left: 16px;
-}
-.stage-controls {
-  right: 16px;
-  display: grid;
-  align-content: space-between;
-}
-.stage-front {
-  position: absolute;
-  inset: auto 16px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 108px;
-  padding: 0 16px;
-  border-radius: var(--cz-radius-lg);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-page);
-}
-.stage-toast {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  height: 40px;
-  padding: 0 6px 0 14px;
-  border-radius: var(--cz-radius-lg);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-ink);
-  color: var(--cz-page);
-}
-.stage-undo {
-  height: var(--cz-h-sm);
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--cz-radius-md);
-  corner-shape: var(--cz-shape);
-  background: color-mix(in oklab, var(--cz-page) 16%, transparent);
-  color: inherit;
-  cursor: pointer;
-}
-.stage-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-@media (max-width: 899.98px) {
-  .hero {
-    height: auto;
-  }
-  .hero-pin {
-    position: static;
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    min-height: 0;
-    padding-block: 24px 0;
-  }
-  .stage {
-    height: 440px;
-    overflow: hidden;
-  }
-}
-@media (max-width: 599.98px) {
-  .stage {
-    height: 340px;
-  }
-  .stage-scene {
-    scale: 0.66;
-  }
-}
-
-/* The band after the hero starts close: the hero's pinned stretch already leaves room. */
-.hero + .band {
-  padding-top: 32px;
-}
-
-/* The scale wall: eight families, twelve steps each, all worked out live from the dial. */
-.scales {
-  display: grid;
-  gap: 8px;
-}
-.scale-row {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-}
-.scale-name {
   color: var(--cz-ink-2);
 }
-.scale-steps {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 6px;
+.hero-copy code {
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
 }
-.scale-step {
-  height: 44px;
-  border-radius: var(--cz-radius-md);
-  corner-shape: var(--cz-shape);
-  background: var(--step);
+@media (max-width: 959.98px) {
+  .tour-hero {
+    align-items: start;
+    padding-top: 32px;
+    background: linear-gradient(
+      var(--cz-fill-1) calc(var(--hero-mask, 0px) - 60px),
+      transparent calc(var(--hero-mask, 0px) + 80px)
+    );
+  }
+  .hero-copy {
+    justify-items: center;
+    width: auto;
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero-actions {
+    justify-content: center;
+  }
 }
 @media (max-width: 719.98px) {
-  .scale-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+  .tour-hero {
+    padding-top: 20px;
   }
-  .scale-steps {
-    gap: 3px;
-  }
-  .scale-step {
-    height: 28px;
-    border-radius: var(--cz-radius-sm);
-  }
-}
-
-/* Promises: the live contrast of four pairings, each at the display size. */
-.promises {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.promise {
-  display: grid;
-  gap: 8px;
-  padding: 16px;
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-fill-1);
-}
-.promise-sample {
-  display: grid;
-  place-items: center;
-  height: 112px;
-  border-radius: var(--cz-radius-lg);
-  corner-shape: var(--cz-shape);
-  font-size: var(--cz-display);
-  line-height: var(--cz-leading-display);
-}
-.promise-label {
-  font-weight: var(--cz-w-label);
-}
-.promise-value {
-  font-size: var(--cz-display);
-  line-height: var(--cz-leading-display);
-  font-variant-numeric: tabular-nums;
-}
-.promise-number {
-  display: inline-block;
-}
-.promise-floor {
-  color: var(--cz-ink-2);
-}
-@media (max-width: 899.98px) {
-  .promises {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* The film: a terminal on the inverted tone, and the files it writes, landing one by one. */
-.film {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 12px;
-}
-.film-term,
-.film-tree {
-  box-sizing: border-box;
-  min-height: 400px;
-  padding: 20px;
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  font-family: var(--cz-mono);
-}
-.film-term {
-  background: var(--cz-ink);
-  color: var(--cz-page);
-}
-.film-line,
-.film-out {
-  margin: 0;
-  min-height: var(--cz-leading);
-}
-.film-out {
-  margin-top: 12px;
-  color: color-mix(in oklab, var(--cz-page) 68%, transparent);
-}
-.film-prompt {
-  color: var(--cz-tone-7);
-}
-.film-caret {
-  display: inline-block;
-  width: 8px;
-  height: 16px;
-  margin-inline-start: 2px;
-  vertical-align: -3px;
-  border-radius: 2px;
-  background: currentColor;
-  animation: site-blink 1s steps(1) infinite;
-}
-.film[data-done] .film-caret {
-  opacity: 0;
-  animation: none;
-}
-@keyframes site-blink {
-  50% {
-    opacity: 0;
-  }
-}
-.film-tree {
-  background: var(--cz-fill-1);
-}
-.film-root {
-  margin: 0 0 8px;
-  color: var(--cz-ink-2);
-}
-.film-files {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.film-file {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 24px;
-  padding-inline-start: 12px;
-}
-.film-file .cz-icon {
-  color: var(--cz-tone-9);
-}
-.film-dir {
-  color: var(--cz-ink-2);
-}
-.film-foot {
-  display: flex;
-  grid-column: 1 / -1;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.film-foot p {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-@media (max-width: 899.98px) {
-  .film {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .film-term {
-    min-height: 0;
-  }
-  .film-tree {
-    min-height: 0;
-  }
-}
-
-/* The spring lab: four plates on four springs, and the curve each one draws. */
-.lab {
-  display: grid;
-  gap: 12px;
-}
-.lab-row {
-  display: grid;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr) 160px;
-  align-items: center;
-  gap: 24px;
-}
-.lab-text {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-.lab-track {
-  position: relative;
-  height: 56px;
-  border-radius: var(--cz-radius-lg);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-fill-1);
-}
-.lab-plate {
-  --x: 0px;
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--cz-radius-md);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-tone-9);
-  cursor: grab;
-  touch-action: none;
-  translate: var(--x) 0;
-  transition:
-    background-color var(--cz-hover) var(--cz-ease),
-    scale var(--cz-lively);
-}
-.lab-plate:is(:hover, :focus-visible) {
-  background: var(--cz-tone-10);
-  outline: none;
-}
-.lab-plate:focus-visible {
-  scale: 1.08;
-}
-.lab-plate[data-held] {
-  cursor: grabbing;
-  scale: 0.92;
-}
-.lab-graph {
-  width: 160px;
-  height: 56px;
-  overflow: visible;
-}
-.lab-rest {
-  fill: none;
-  stroke: var(--cz-fill-4);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-.lab-trace {
-  fill: none;
-  stroke: var(--cz-tone-9);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-@media (max-width: 899.98px) {
-  .lab-row {
-    grid-template-columns: minmax(0, 1fr) 112px;
-    gap: 8px 16px;
-  }
-  .lab-text {
-    grid-column: 1 / -1;
-  }
-  .lab-graph {
-    width: 112px;
-  }
-}
-
-/* Tones: five planes of one colour, fanned apart as the page scrolls. */
-.tones-band {
-  max-width: none;
-  height: 220vh;
-  padding: 0;
-}
-.tones-pin {
-  position: sticky;
-  top: var(--cz-bar);
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-  align-items: center;
-  gap: 40px;
-  max-width: var(--site-max);
-  height: calc(100vh - var(--cz-bar));
-  margin: 0 auto;
-  padding: 0 var(--site-pad);
-}
-.tones {
-  position: relative;
-  height: 520px;
-  perspective: 1600px;
-  perspective-origin: 50% 30%;
-}
-.tone-plane {
-  --fan: 0;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  align-items: flex-end;
-  width: 340px;
-  height: 230px;
-  margin: -115px 0 0 -170px;
-  padding: 16px;
-  box-sizing: border-box;
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc((var(--i) - 2) * var(--fan) * 1px));
-  transform-style: preserve-3d;
-}
-.tone-plane[data-tone-plane="page"] {
-  background: var(--cz-page);
-}
-.tone-plane[data-tone-plane="raised"] {
-  background: var(--cz-fill-1);
-}
-.tone-plane[data-tone-plane="field"] {
-  background: var(--cz-fill-2);
-}
-.tone-plane[data-tone-plane="pressed"] {
-  background: var(--cz-fill-4);
-}
-.tone-plane[data-tone-plane="overlay"] {
-  background: var(--cz-overlay);
-}
-.tone-label {
-  color: var(--cz-ink);
-}
-.tones-band {
-  background: color-mix(in oklab, var(--cz-tone-9) 7%, var(--cz-fill-2));
-}
-@media (max-width: 899.98px) {
-  .tones-band {
-    height: auto;
-    padding: var(--site-band) 0 var(--site-band);
-  }
-  .tones-pin {
-    position: static;
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-  }
-  .tones {
-    height: 440px;
-  }
-  .tone-plane {
-    width: 260px;
-    height: 176px;
-    margin: -88px 0 0 -130px;
-  }
-}
-
-/* The wall: real components in a grid of cards. */
-.wall-controls {
-  display: flex;
-  margin-bottom: 16px;
-}
-.wall {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.wall-tile {
-  display: grid;
-  align-content: start;
-  gap: 16px;
-}
-.wall-tile[data-span="2"] {
-  grid-column: span 2;
-}
-.wall-name {
-  margin: 0;
-  color: var(--cz-ink-2);
-  font-weight: var(--cz-w-label);
-}
-.wall-hint {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-.wall-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.wall-column {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-}
-.wall .cz-tabs-panel p {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-@media (max-width: 1023.98px) {
-  .wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 599.98px) {
-  .wall {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .wall-tile[data-span="2"] {
-    grid-column: auto;
+  .hero-copy {
+    gap: 14px;
   }
 }
 
 /* The comparison and the steps. */
-.compare-table th[scope="row"] {
-  color: var(--cz-ink-2);
+.compare {
+  margin: -8px 0;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  table-layout: fixed;
+}
+.compare-topic {
+  width: 22%;
+}
+.compare-table :is(th, td) {
+  padding: 16px 20px;
   font-weight: var(--cz-w-text);
   text-align: start;
+  vertical-align: top;
+}
+.compare-table thead th {
+  padding-block: 0 4px;
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+}
+/* Each row is one band on the tint, rounded at its two ends. */
+.compare-table tbody :is(th, td) {
+  background: var(--cz-fill-1);
+}
+.compare-table tbody th {
+  corner-shape: var(--cz-shape);
+  border-start-start-radius: var(--cz-radius-xl);
+  border-end-start-radius: var(--cz-radius-xl);
+  color: var(--cz-ink-2);
+  white-space: nowrap;
+}
+.compare-table tbody td:last-child {
+  corner-shape: var(--cz-shape);
+  border-start-end-radius: var(--cz-radius-xl);
+  border-end-end-radius: var(--cz-radius-xl);
+}
+/* Phones: a card a row, the topic over the two answers, each with its kit's name. */
+@media (max-width: 719.98px) {
+  .compare {
+    margin: 0;
+  }
+  .compare-table,
+  .compare-table tbody,
+  .compare-table tr {
+    display: block;
+  }
+  .compare-table thead,
+  .compare-table colgroup {
+    display: none;
+  }
+  .compare-table tr {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 14px 16px;
+    border-radius: var(--cz-radius-xl);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-1);
+  }
+  .compare-table tbody :is(th, td) {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .compare-table tbody th {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--cz-ink);
+    font-weight: var(--cz-w-label);
+  }
+  .compare-table td::before {
+    content: attr(data-label);
+    color: var(--cz-ink-2);
+  }
 }
 .steps {
   display: grid;
@@ -862,8 +416,8 @@
 }
 .step-number {
   color: var(--cz-tone-9);
-  font-size: var(--cz-display);
-  line-height: var(--cz-leading-display);
+  font-size: var(--site-display);
+  line-height: var(--site-leading-display);
 }
 @media (max-width: 899.98px) {
   .steps {
@@ -899,8 +453,6 @@
   color: var(--cz-ink-2);
 }
 .prose code,
-.hero code,
-.film code,
 .steps code {
   font-family: var(--cz-mono);
   font-size: var(--cz-text);

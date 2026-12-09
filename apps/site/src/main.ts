@@ -1,22 +1,35 @@
+import { wireDashboard } from './apps/dashboard';
+import { wireDesign } from './apps/design';
+import { wireDocs } from './apps/docs';
+import { wireEditor } from './apps/editor';
+import { wireSheets } from './apps/sheets';
+import { wireSlides } from './apps/slides';
 import { enhance } from './crumza/enhance';
+import { docs, docsBefore } from './docs/client';
 import { arrive } from './motion/arrive';
-import { brand } from './motion/brand';
-import { film } from './motion/film';
-import { lab } from './motion/lab';
-import { promises } from './motion/promises';
-import { scales } from './motion/scales';
-import { stage } from './motion/stage';
-import { tones } from './motion/tones';
-import { wall } from './motion/wall';
+import { look } from './motion/look';
+import { reel } from './motion/reel';
+import { tour } from './motion/tour';
 
-// The corners control starts on the page's corners before the kit is wired, so its plate lands on the right one.
-wall();
+docsBefore();
+// The bar's looks show the saved choice before the toolbar places its plates.
+look();
 enhance();
-brand();
-stage();
-scales();
-promises();
-film();
-lab();
-tones();
+// The board's windows play as their apps do; they cannot be focused or clicked, only watched.
+const window_ = (id: string): HTMLElement | null => document.getElementById(id);
+const apps: readonly (readonly [string, (root: HTMLElement) => void])[] = [
+  ['b-editor', (root) => wireEditor(root)],
+  ['b-design', wireDesign],
+  ['b-docs', wireDocs],
+  ['b-sheets', wireSheets],
+  ['b-slides', (root) => wireSlides(root, { morph: false })],
+  ['b-harbor', wireDashboard],
+];
+for (const [id, wire] of apps) {
+  const root = window_(id);
+  if (root) wire(root);
+}
+tour();
+reel();
 arrive();
+docs();

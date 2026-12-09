@@ -11,6 +11,7 @@ apps/brand-lab/
 *.tgz
 *.log
 .DS_Store
+.wrangler/
 
 # Built: the CLI's registry, and the docs' own install of Crumza.
 packages/crumza/registry/

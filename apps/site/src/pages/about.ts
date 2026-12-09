@@ -24,7 +24,7 @@ export const about = `
   <h3>Is Crumza free?</h3>
   <p>Yes. It is open source under the MIT licence. A Pro registry with more components and blocks is planned; the free kit stays complete and free.</p>
   <h3>Does it need Tailwind?</h3>
-  <p>No. Crumza is plain CSS in cascade layers. With Tailwind 4, <code>crumza init</code> orders the layers so Tailwind's utilities still win.</p>
+  <p>No. Every component is plain CSS in cascade layers. In a Tailwind 4 project, <code>crumza init</code> orders the layers so your utilities still win, and <code>--tailwind</code> also gives your brand to Tailwind's theme.</p>
   <h3>Which frameworks does it support?</h3>
   <p>React, and plain HTML, where one call, <code>enhance()</code>, adds the motion and keyboard handling to the markup.</p>
   <h3>How do I change a component?</h3>

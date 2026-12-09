@@ -1,24 +1,27 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.tokens {
-  :root {
+  :root,
+  [data-cz-density] {
     /*
      * App shell: the dashboard density. The side nav folds from open to a rail of icons; its head and the top bar
      * share one height so they line up, and the top bar keeps the main area's side padding, so the collapse button,
      * the title and the content start on one line. Phones (under 720 px) trade the side nav for a tab bar at the foot.
      */
     --cz-sidenav-open: 200px;
-    --cz-sidenav-rail: 64px;
+    /* Wide enough that an open item's sides are twice its top while its icon stays on the rail's centre line. */
+    --cz-sidenav-rail: calc(2 * (var(--cz-nav-item) - var(--cz-leading) + var(--cz-sidenav-pad)) + var(--cz-nav-icon));
     --cz-sidenav-pad: 8px;
-    --cz-nav-item: 36px;
+    --cz-nav-item: calc(var(--cz-h-md) + 4px);
     --cz-nav-icon: 16px;
-    --cz-nav-icon-box: 32px;
+    --cz-nav-icon-box: var(--cz-h-md);
     --cz-nav-gap: 2px;
     --cz-nav-section-gap: 12px;
-    --cz-nav-action: 24px;
-    --cz-switcher: 40px;
-    --cz-switcher-mark: 24px;
-    --cz-bar: 56px;
+    --cz-nav-action: calc(var(--cz-h-sm) - 4px);
+    /* The nav item's height, so its sides are twice the space above and below its name. */
+    --cz-switcher: calc(var(--cz-h-md) + 4px);
+    --cz-switcher-mark: calc(var(--cz-h-sm) - 4px);
+    --cz-bar: calc(var(--cz-h-lg) + 16px);
     --cz-main-pad: 16px;
     --cz-main-pad-wide: 24px;
     --cz-tabbar: 56px;
@@ -447,6 +450,8 @@
   .cz-topbar > .cz-sidenav-toggle {
     flex: none;
     margin-inline-start: calc((var(--_icon) - var(--_h)) / 2);
+    /* The bar's 8 px gap plus the space after the icon makes 16 px at any button size. */
+    margin-inline-end: calc(8px - (var(--_h) - var(--_icon)) / 2);
   }
   .cz-app:not(:has(> .cz-sidenav)) > .cz-topbar > .cz-sidenav-toggle {
     display: none;

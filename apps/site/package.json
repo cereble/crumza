@@ -5,8 +5,9 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "serve": "node scripts/serve.ts",
-    "typecheck": "tsc -p tsconfig.json",
-    "e2e": "playwright test"
+    "typecheck": "tsc -p tsconfig.json && node scripts/check-snippets.ts",
+    "e2e": "playwright test",
+    "deploy": "npx wrangler deploy"
   },
   "dependencies": {
     "crumza": "workspace:*"

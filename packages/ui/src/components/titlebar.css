@@ -1,0 +1,253 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.tokens {
+  :root,
+  [data-cz-density] {
+    /* The title bar of a frameless window: a control's height and room above and below it. */
+    --cz-titlebar: calc(var(--cz-h-lg) + 8px);
+  }
+}
+
+@layer crumza.components {
+  /*
+   * Title bar for a frameless desktop window (Bunmaska or Electron with frame: false). The bar drags the window and
+   * everything you can use inside it does not. Window buttons come in the platform's own order and place: on macOS
+   * three lights at the start that show their marks together on hover, on Windows three caption buttons at the end,
+   * on Linux three rounded buttons at the end. When the window loses focus the chrome greys out, as macOS does.
+   */
+  .cz-titlebar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--cz-titlebar);
+    padding-inline: 8px;
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    user-select: none;
+    -webkit-user-select: none;
+    --app-region: drag;
+    -webkit-app-region: drag;
+    transition: color var(--cz-smooth);
+  }
+  .cz-titlebar :is(button, a, input, select, textarea, [role="button"], [role="menuitem"], [role="tab"], [tabindex]) {
+    --app-region: no-drag;
+    -webkit-app-region: no-drag;
+  }
+  .cz-titlebar-start,
+  .cz-titlebar-end {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .cz-titlebar-end {
+    margin-inline-start: auto;
+  }
+  /* The title sits in the middle of the window on macOS and Linux, after the start on Windows. */
+  .cz-titlebar-title {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    padding-inline: 160px;
+    overflow: hidden;
+    font-weight: var(--cz-w-label);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .cz-titlebar[data-platform="windows"] .cz-titlebar-title {
+    position: static;
+    justify-content: flex-start;
+    padding-inline: 4px;
+  }
+  /* "Edited" and the like, after the title: it slides in as the state arrives. */
+  .cz-titlebar-state {
+    color: var(--cz-ink-2);
+    font-weight: var(--cz-w-text);
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      translate var(--cz-smooth);
+  }
+  @starting-style {
+    .cz-titlebar-state {
+      opacity: 0;
+      translate: calc(-6px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+  }
+
+  .cz-window-controls {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+  }
+  .cz-window-button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cz-ink);
+    cursor: default;
+  }
+  .cz-window-button::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    mask: var(--_glyph) center / contain no-repeat;
+  }
+  .cz-window-button[data-action="close"] {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1l-8 8' stroke='black' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  .cz-window-button[data-action="minimize"] {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 5h8' stroke='black' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  .cz-window-button[data-action="maximize"] {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='1' y='1' width='8' height='8' rx='1.5' fill='none' stroke='black' stroke-width='1.1'/%3E%3C/svg%3E");
+  }
+
+  /* macOS: close, minimize, zoom at the start, as twelve-pixel lights. */
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) {
+    padding-inline-start: 14px;
+  }
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-controls {
+    gap: 8px;
+    margin-inline-end: 12px;
+  }
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--_light);
+    color: rgb(0 0 0 / 0.55);
+    transition:
+      background-color var(--cz-smooth),
+      scale var(--cz-lively);
+  }
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button::before {
+    width: 8px;
+    height: 8px;
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      scale var(--cz-pop);
+  }
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button[data-action="maximize"] {
+    --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2h4.5L2 6.5zM8 8H3.5L8 3.5z' fill='black'/%3E%3C/svg%3E");
+  }
+  /* The three marks show together, the way the platform's do, popping in one after another. */
+  .cz-window-controls:is(:hover, :focus-within) .cz-window-button::before {
+    opacity: 1;
+    scale: 1;
+  }
+  .cz-window-controls .cz-window-button:nth-child(2)::before {
+    transition-delay: 25ms;
+  }
+  .cz-window-controls .cz-window-button:nth-child(3)::before {
+    transition-delay: 50ms;
+  }
+  .cz-window-button[data-action="close"] {
+    --_light: #ff5f57;
+    order: 1;
+  }
+  .cz-window-button[data-action="minimize"] {
+    --_light: #febc2e;
+    order: 2;
+  }
+  .cz-window-button[data-action="maximize"] {
+    --_light: #28c840;
+    order: 3;
+  }
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button:active {
+    scale: 0.88;
+    transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-titlebar[data-inactive]:not([data-platform="windows"], [data-platform="linux"])
+    .cz-window-controls:not(:hover)
+    .cz-window-button {
+    background: var(--cz-fill-3);
+  }
+
+  /* Windows: minimize, maximize, close at the end, as caption buttons the bar's full height. */
+  .cz-titlebar:is([data-platform="windows"], [data-platform="linux"]) {
+    padding-inline-end: 0;
+  }
+  .cz-titlebar:is([data-platform="windows"], [data-platform="linux"]) .cz-window-controls {
+    order: 99;
+  }
+  .cz-titlebar:is([data-platform="windows"], [data-platform="linux"]) .cz-window-button[data-action="close"] {
+    order: 3;
+  }
+  .cz-titlebar:is([data-platform="windows"], [data-platform="linux"]) .cz-window-button[data-action="minimize"] {
+    order: 1;
+  }
+  .cz-titlebar:is([data-platform="windows"], [data-platform="linux"]) .cz-window-button[data-action="maximize"] {
+    order: 2;
+  }
+  .cz-titlebar[data-platform="windows"] .cz-window-button {
+    width: 46px;
+    height: 100%;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-titlebar[data-platform="windows"] .cz-window-button:hover {
+    background: var(--cz-wash);
+  }
+  .cz-titlebar[data-platform="windows"] .cz-window-button[data-action="close"]:hover {
+    background: #c42b1c;
+    color: #ffffff;
+  }
+  .cz-titlebar[data-platform="windows"] .cz-window-button:active {
+    background: var(--cz-wash-2);
+  }
+  .cz-titlebar[data-platform="windows"] .cz-window-button[data-action="close"]:active {
+    background: #b22a1b;
+  }
+  /* Linux: rounded buttons with a gap, as GNOME places them. */
+  .cz-titlebar[data-platform="linux"] .cz-window-controls {
+    gap: 6px;
+    padding-inline: 4px 10px;
+  }
+  .cz-titlebar[data-platform="linux"] .cz-window-button {
+    width: var(--cz-h-sm);
+    height: var(--cz-h-sm);
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-2);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-titlebar[data-platform="linux"] .cz-window-button:hover {
+    background: var(--cz-fill-3);
+  }
+  .cz-titlebar[data-platform="linux"] .cz-window-button:active {
+    scale: var(--cz-press);
+    transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-titlebar[data-inactive] {
+    color: var(--cz-ink-2);
+  }
+  .cz-titlebar[data-inactive] :is(.cz-titlebar-start, .cz-titlebar-end) {
+    opacity: 0.6;
+    transition: opacity var(--cz-smooth);
+  }
+
+  @media (forced-colors: active) {
+    .cz-window-button {
+      outline: 1px solid ButtonText;
+    }
+  }
+}

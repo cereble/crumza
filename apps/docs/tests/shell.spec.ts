@@ -42,14 +42,14 @@ test('the collapse button folds the side nav to a rail and back, and the choice 
   await expect(toggle).toHaveAccessibleName('Collapse sidebar');
   await toggle.click();
   await expect(app).toHaveAttribute('data-cz-sidenav', 'rail');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(64);
+  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
   // The page gave the words for each state; the library has none of its own.
   await expect(toggle).toHaveAccessibleName('Open sidebar');
 
   await page.reload({ waitUntil: 'networkidle' });
   await centreDemo(page);
   await expect(app).toHaveAttribute('data-cz-sidenav', 'rail');
-  expect(await sidenavWidth(page)).toBe(64);
+  expect(await sidenavWidth(page)).toBe(60);
   // The docs' own shell keeps its own choice.
   await expect(page.locator('.doc-app')).toHaveAttribute('data-cz-sidenav', 'open');
 
@@ -128,7 +128,7 @@ test('peeking the rail on hover lays it over the main area, which does not move'
   // Leaving folds it again.
   await page.mouse.move(before.right - 20, before.bottom - 20);
   await expect(page.locator(DEMO)).not.toHaveAttribute('data-cz-peek');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(64);
+  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
 });
 
 test('Tab into the rail peeks it at once, and focus looks exactly like hover', async ({ page, browserName }) => {
@@ -222,7 +222,7 @@ test('rail items name themselves in a tooltip on their end side', async ({ page 
   await page.locator(library).focus();
   await page.keyboard.press('Escape');
   await expect(page.locator(DEMO)).not.toHaveAttribute('data-cz-peek');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(64);
+  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
   // Labels are hidden in the rail; they stay in the accessibility tree.
   const label = page.locator(`${DEMO} .cz-nav-item[data-place="general"] .cz-nav-label`);
   await expect.poll(() => label.evaluate((el) => getComputedStyle(el).opacity), settles).toBe('0');
@@ -260,7 +260,7 @@ test('under reduced motion the side nav changes size at once', async ({ browser 
       .filter((property) => /width|height|padding|margin|grid|translate|scale/.test(property));
     return { width: sidenav.getBoundingClientRect().width, moving };
   }, DEMO);
-  expect(sizes).toEqual({ width: 64, moving: [] });
+  expect(sizes).toEqual({ width: 60, moving: [] });
   await context.close();
 });
 
@@ -321,7 +321,7 @@ test('a tablet starts with the rail, unless the side nav was kept open', async (
   await expect(page.locator('.doc-app')).toHaveAttribute('data-cz-sidenav', 'rail');
   await expect(page.locator(DEMO)).toHaveAttribute('data-cz-sidenav', 'rail');
   // The pointer starts over the rail, which can peek before it moves away, so the width is read once it settles.
-  await expect.poll(() => sidenavWidth(page, '.doc-app')).toBe(64);
+  await expect.poll(() => sidenavWidth(page, '.doc-app')).toBe(60);
   await page.evaluate(() => localStorage.setItem('cz-docs-sidenav', 'open'));
   await page.reload({ waitUntil: 'networkidle' });
   await expect(page.locator('.doc-app')).toHaveAttribute('data-cz-sidenav', 'open');
@@ -367,7 +367,7 @@ test('no shell part draws a border, a shadow or a ring, in any state', async ({ 
   seen.push(...(await decorations(page)));
   // Folded, peeking, and with a tooltip.
   await page.locator(`${DEMO} .cz-sidenav-toggle`).click();
-  await expect.poll(() => sidenavWidth(page), settles).toBe(64);
+  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
   seen.push(...(await decorations(page)));
   await page.mouse.move(5, 400);
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="general"]`);

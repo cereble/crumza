@@ -1,16 +1,98 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Toolbar: a row of quiet icon buttons that shares one gliding plate and one tooltip. */
+  /*
+   * Toolbar: a row of quiet controls with one Tab stop. One plate glides under the pointer, one tooltip travels
+   * between the buttons that carry data-tip, toggles keep a fill while pressed, and a group that allows one choice
+   * slides its own plate to the choice. Separators are short hairlines. With data-overflow, what no longer fits moves
+   * into a More menu at the end, and comes back as the row grows.
+   */
   .cz-toolbar {
+    position: relative;
     display: inline-flex;
+    align-items: center;
     gap: 2px;
+    min-width: 0;
+    isolation: isolate;
+  }
+  .cz-toolbar[data-overflow] {
+    display: flex;
+    overflow: hidden;
+  }
+  .cz-toolbar > .cz-glide,
+  .cz-toolbar-group > .cz-glide {
+    --_glide: var(--cz-wash);
+  }
+  .cz-toolbar :is(.cz-button[data-variant="ghost"], .cz-toolbar-more) {
+    --_fg: var(--cz-ink-2);
+    --_hover: var(--cz-wash);
   }
   /* While the plate is there, it shows hover; without script, each button keeps its own. */
-  .cz-toolbar[data-cz-glide-host] > .cz-button {
+  .cz-toolbar[data-cz-glide-host] > .cz-button,
+  .cz-toolbar-group[data-cz-glide-host] > .cz-button {
     --_hover: transparent;
   }
-  .cz-toolbar > .cz-glide {
-    --_glide: var(--cz-wash-2);
+  .cz-toolbar .cz-button[data-variant="ghost"]:is(:hover, :focus-visible) {
+    --_fg: var(--cz-ink);
+  }
+  /* A pressed toggle keeps a fill, and its icon pops as it turns on. */
+  .cz-toolbar .cz-button[aria-pressed="true"] {
+    --_bg: var(--cz-fill-3);
+    --_fg: var(--cz-ink);
+  }
+  /* In a one-choice group the group's plate is the fill, so it slides from the old choice to the new. */
+  .cz-toolbar-group {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    isolation: isolate;
+  }
+  .cz-toolbar-group[data-single][data-cz-glide-host] > .cz-glide {
+    --_glide: var(--cz-fill-3);
+  }
+  .cz-toolbar-group[data-single][data-cz-glide-host] > .cz-button[aria-pressed="true"] {
+    --_bg: transparent;
+  }
+  .cz-toolbar-sep {
+    box-sizing: border-box;
+    border: 0;
+    flex: none;
+    width: 1px;
+    height: 16px;
+    margin: 0 6px;
+    background: var(--cz-wash-2);
+  }
+  /* A gap that pushes what follows to the far end. */
+  .cz-toolbar-spacer {
+    flex: 1;
+  }
+  .cz-toolbar [data-overflowed] {
+    display: none;
+  }
+
+  /* Split button: the action and a narrower chevron that opens its menu, joined. */
+  .cz-split-button {
+    display: inline-flex;
+    gap: 1px;
+  }
+  .cz-split-button > .cz-button:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .cz-split-button > .cz-button:last-child {
+    width: calc(var(--_h) * 0.75);
+    padding: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  @media (forced-colors: active) {
+    .cz-toolbar-sep {
+      background: CanvasText;
+    }
+    .cz-toolbar .cz-button[aria-pressed="true"] {
+      outline: 1px solid Highlight;
+    }
   }
 }

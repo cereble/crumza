@@ -14,7 +14,7 @@ export interface ThemeToggleProps extends ComponentProps<'button'> {
   readonly pressed?: boolean;
   /** Called with the new state when the toggle is pressed. */
   readonly onPressedChange?: (pressed: boolean) => void;
-  /** The new theme spreads from the toggle as a soft circle; off, it spreads from the top of the page. Default: true. */
+  /** The new theme spreads from the toggle as a soft circle; off, it lands at once. Default: true. */
   readonly reveal?: boolean;
 }
 

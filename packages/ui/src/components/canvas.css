@@ -1,0 +1,191 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Canvas: the boundless surface of a design tool or a website maker. It pans with a trackpad, the wheel, a held
+   * space bar or the middle button, and a throw keeps coasting; it zooms about the pointer. Selecting glides one
+   * selection box from object to object; dragging moves the selection and snaps to the edges and centres of the
+   * others, red guides flashing in as it does; handles resize; a drag on empty space draws a marquee. The dot grid
+   * pans and scales with the view, so the surface feels like one sheet.
+   */
+  .cz-canvas {
+    --cz-canvas-zoom: 1;
+    --cz-canvas-x: 0px;
+    --cz-canvas-y: 0px;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(circle, var(--cz-wash-2) 0.75px, transparent 1.25px) var(--cz-canvas-x) var(--cz-canvas-y) /
+      calc(16px * var(--cz-canvas-zoom)) calc(16px * var(--cz-canvas-zoom)),
+      var(--cz-fill-1);
+    cursor: default;
+    outline: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cz-canvas:is([data-space], [data-tool="hand"]) {
+    cursor: grab;
+  }
+  .cz-canvas[data-panning] {
+    cursor: grabbing;
+  }
+  .cz-canvas-world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .cz-canvas-world [data-cz-select] {
+    position: absolute;
+  }
+  .cz-canvas-world [data-locked] {
+    pointer-events: none;
+  }
+  .cz-canvas-world [data-hidden] {
+    visibility: hidden;
+  }
+  /* A frame's name sits over its top edge at one size, whatever the zoom. */
+  .cz-canvas-name {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    margin-bottom: calc(4px / var(--cz-canvas-zoom));
+    color: var(--cz-ink-2);
+    font-size: calc(var(--cz-small) / var(--cz-canvas-zoom));
+    line-height: 1.2;
+    white-space: nowrap;
+    transform-origin: 0 100%;
+  }
+
+  /* The selection: drawn edges and handles, never a border, outline or shadow. */
+  .cz-selection {
+    --_c: var(--cz-tone-9);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    background:
+      linear-gradient(var(--_c), var(--_c)) top / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) bottom / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) left / 1px 100% no-repeat,
+      linear-gradient(var(--_c), var(--_c)) right / 1px 100% no-repeat;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-selection[data-shown] {
+    opacity: 1;
+  }
+  .cz-handle {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    background:
+      linear-gradient(#ffffff, #ffffff) center / 7px 7px no-repeat,
+      var(--_c);
+    pointer-events: auto;
+    transition: scale var(--cz-lively);
+  }
+  .cz-handle:hover {
+    scale: 1.3;
+  }
+  .cz-handle[data-h="nw"] {
+    top: 0;
+    left: 0;
+    cursor: nwse-resize;
+  }
+  .cz-handle[data-h="n"] {
+    top: 0;
+    left: 50%;
+    cursor: ns-resize;
+  }
+  .cz-handle[data-h="ne"] {
+    top: 0;
+    left: 100%;
+    cursor: nesw-resize;
+  }
+  .cz-handle[data-h="e"] {
+    top: 50%;
+    left: 100%;
+    cursor: ew-resize;
+  }
+  .cz-handle[data-h="se"] {
+    top: 100%;
+    left: 100%;
+    cursor: nwse-resize;
+  }
+  .cz-handle[data-h="s"] {
+    top: 100%;
+    left: 50%;
+    cursor: ns-resize;
+  }
+  .cz-handle[data-h="sw"] {
+    top: 100%;
+    left: 0;
+    cursor: nesw-resize;
+  }
+  .cz-handle[data-h="w"] {
+    top: 50%;
+    left: 0;
+    cursor: ew-resize;
+  }
+  /* Size under the selection, in the brand's colour. */
+  .cz-selection-size {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    height: 18px;
+    margin-top: 8px;
+    padding: 0 6px;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: var(--_c);
+    color: var(--cz-on-tone);
+    font-size: var(--cz-small);
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+  .cz-marquee {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    background:
+      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) top / 100% 1px no-repeat,
+      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) bottom / 100% 1px no-repeat,
+      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) left / 1px 100% no-repeat,
+      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) right / 1px 100% no-repeat,
+      color-mix(in oklab, var(--cz-tone-9) 10%, transparent);
+    pointer-events: none;
+  }
+  .cz-guide {
+    position: absolute;
+    z-index: 3;
+    background: var(--cz-danger-9);
+    pointer-events: none;
+    animation: cz-guide-in 160ms var(--cz-ease) both;
+  }
+  @keyframes cz-guide-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Zoom: minus, the percentage (a button that opens presets), plus. */
+  .cz-zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .cz-zoom-value {
+    min-width: 56px;
+    font-variant-numeric: tabular-nums;
+  }
+}

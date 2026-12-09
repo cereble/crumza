@@ -1,6 +1,14 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.base {
+  /*
+   * The hidden attribute always hides, whatever display a component's class gives the element (a button is
+   * inline-flex, which would otherwise win over the browser's own rule). Important in the base layer beats every
+   * normal rule in later layers. hidden="until-found" stays findable.
+   */
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
+  }
   html {
     background: var(--cz-page);
     color: var(--cz-ink);

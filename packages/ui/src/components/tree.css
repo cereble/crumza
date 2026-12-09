@@ -1,0 +1,286 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.tokens {
+  :root,
+  [data-cz-density] {
+    /* How far each level of a tree steps in. */
+    --cz-tree-indent: 12px;
+  }
+}
+
+@layer crumza.components {
+  /*
+   * Tree: files, outlines and layers. Rows are one control height short of a button (24 px at desktop density). A
+   * chevron springs round as a folder opens, the folder's rows arrive one after another, and one plate glides under
+   * the pointer and the keyboard. Selected rows take the brand's soft tone while the tree has focus, and a grey one
+   * when it does not, the way desktop apps show which pane the keys go to. Indent guides show while you are over
+   * the tree. Dragging rows carries a ghost that lags and leans with the pointer, and a line glides to where they
+   * will land.
+   */
+  .cz-tree,
+  .cz-tree [role="group"] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cz-tree {
+    position: relative;
+    isolation: isolate;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cz-tree > .cz-glide {
+    --_glide: var(--cz-wash);
+    --_glide-radius: var(--cz-radius-sm);
+  }
+  .cz-tree-item {
+    outline: none;
+  }
+  .cz-tree-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--cz-h-sm);
+    padding-inline: calc(4px + var(--cz-depth, 0) * var(--cz-tree-indent)) 8px;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    white-space: nowrap;
+    cursor: default;
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  /* The chevron, on folders; leaves keep its space so their icons line up. */
+  .cz-tree-row::before {
+    content: "";
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .cz-tree-item[aria-expanded] > .cz-tree-row::before {
+    background: var(--cz-ink-2);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 16px 16px no-repeat;
+    scale: var(--cz-dir) 1;
+    transition:
+      rotate var(--cz-lively),
+      background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-tree-item[aria-expanded="true"] > .cz-tree-row::before {
+    rotate: calc(90deg * var(--cz-dir));
+  }
+  .cz-tree-item[aria-expanded] > .cz-tree-row:hover::before {
+    background: var(--cz-ink);
+  }
+  .cz-tree-row > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--cz-ink-2);
+  }
+  .cz-tree-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* A short note at the end of a row: a count, or a letter for a changed file. */
+  .cz-tree-meta {
+    flex: none;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .cz-tree-meta[data-tone] {
+    color: var(--cz-tone-11);
+  }
+
+  /*
+   * Layers: a row's actions (show, lock) sit at its end and appear while you are over the row; an action that is on,
+   * such as a hidden layer's eye, stays. Their icons swap with a pop, and a hidden layer's row fades back.
+   */
+  .cz-tree-actions {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    margin-inline-end: -4px;
+  }
+  .cz-tree-action {
+    display: grid;
+    place-items: center;
+    width: calc(var(--cz-h-sm) - 4px);
+    height: calc(var(--cz-h-sm) - 4px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    opacity: 0;
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-tree-action > svg {
+    grid-area: 1 / 1;
+    width: 14px;
+    height: 14px;
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      scale var(--cz-pop);
+  }
+  .cz-tree-action > svg + svg,
+  .cz-tree-action[aria-pressed="true"] > svg:first-child {
+    opacity: 0;
+    scale: 0.5;
+  }
+  .cz-tree-action[aria-pressed="true"] > svg + svg {
+    opacity: 1;
+    scale: 1;
+  }
+  .cz-tree-row:is(:hover, :focus-within) .cz-tree-action,
+  .cz-tree-item:focus-visible > .cz-tree-row .cz-tree-action,
+  .cz-tree-action[aria-pressed="true"] {
+    opacity: 1;
+  }
+  .cz-tree-action:hover {
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
+  }
+  .cz-tree-item[data-hidden] > .cz-tree-row :is(.cz-tree-label, svg:not(.cz-tree-action svg)) {
+    opacity: 0.45;
+    transition: opacity var(--cz-smooth);
+  }
+
+  /* Without the plate (no script), rows show hover and focus with their own wash. */
+  .cz-tree:not([data-cz-glide-host]) .cz-tree-row:hover,
+  .cz-tree-item:focus-visible > .cz-tree-row {
+    background: var(--cz-wash);
+  }
+  .cz-tree-item[aria-selected="true"] > .cz-tree-row {
+    background: var(--cz-fill-2);
+  }
+  .cz-tree:focus-within .cz-tree-item[aria-selected="true"] > .cz-tree-row {
+    background: var(--cz-tone-soft);
+  }
+
+  /* Indent guides: a hairline down each open folder, at its chevron, while the pointer is over the tree. */
+  .cz-tree [role="group"] {
+    position: relative;
+  }
+  .cz-tree [role="group"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(11.5px + var(--cz-depth, 0) * var(--cz-tree-indent));
+    z-index: 1;
+    width: 1px;
+    background: var(--cz-wash-2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--cz-smooth);
+  }
+  .cz-tree:is(:hover, :focus-within) [role="group"]::before {
+    opacity: 1;
+  }
+  .cz-tree [role="group"][hidden] {
+    display: none;
+  }
+  /* An opening folder's rows arrive one after another. */
+  .cz-tree [role="group"][data-entering] > .cz-tree-item > .cz-tree-row {
+    animation: cz-tree-in 280ms var(--cz-ease) both;
+    animation-delay: calc(min(var(--cz-index, 0), 12) * 16ms);
+  }
+  @keyframes cz-tree-in {
+    from {
+      opacity: 0;
+      translate: calc(-6px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+  }
+
+  /* Renaming in place: a field over the label, the same size as the text it replaces. */
+  .cz-tree-rename {
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--cz-h-sm) - 4px);
+    margin-inline: -4px 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-page);
+    color: var(--cz-ink);
+    font: inherit;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* Dragging. */
+  .cz-tree[data-dragging] .cz-tree-item[data-dragged] > .cz-tree-row {
+    opacity: 0.45;
+  }
+  .cz-tree-item[data-drop-into] > .cz-tree-row {
+    background: var(--cz-tone-soft);
+  }
+  .cz-tree-drop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--cz-tone-9);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-tree-drop[data-shown] {
+    opacity: 1;
+  }
+  .cz-tree-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--cz-h-sm);
+    padding: 0 10px;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-overlay);
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    white-space: nowrap;
+    pointer-events: none;
+    transform-origin: 12px 50%;
+  }
+  .cz-tree-ghost > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--cz-ink-2);
+  }
+  .cz-tree-ghost > .cz-badge {
+    margin-inline-start: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .cz-tree-item[aria-selected="true"] > .cz-tree-row {
+      background: Highlight;
+      color: HighlightText;
+    }
+    .cz-tree-item[aria-expanded] > .cz-tree-row::before,
+    .cz-tree-drop {
+      background: CanvasText;
+    }
+  }
+}

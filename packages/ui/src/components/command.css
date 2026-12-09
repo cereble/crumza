@@ -72,7 +72,8 @@
     display: none;
   }
   .cz-command-heading {
-    padding: 8px 14px 4px;
+    /* On the rows' text line. */
+    padding: 8px calc(var(--cz-h-md) + 4px - var(--cz-leading)) 4px;
     color: var(--cz-ink-2);
     font-size: var(--cz-small);
     line-height: var(--cz-leading-small);
@@ -81,8 +82,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 36px;
-    padding: 0 14px;
+    min-height: calc(var(--cz-h-md) + 4px);
+    /* Sides twice the space above and below the label: the row less the line. */
+    padding: 0 calc(var(--cz-h-md) + 4px - var(--cz-leading));
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
     color: var(--cz-ink);

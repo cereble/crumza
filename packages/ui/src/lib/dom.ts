@@ -75,6 +75,56 @@ export function placeBelow(target: Element, floating: HTMLElement, gap = 4): voi
   });
 }
 
+/**
+ * Places a floating element beside its anchor by script, for browsers without anchor positioning: after the anchor's
+ * inline end, or before its start where there is no room, its top `lift` pixels above the anchor's.
+ */
+export function placeBeside(target: Element, floating: HTMLElement, lift = 4): void {
+  if (anchors()) return;
+  const rect = target.getBoundingClientRect();
+  const width = floating.offsetWidth;
+  const height = floating.offsetHeight;
+  const after = rtl(target) ? rect.left - width : rect.right;
+  const before = rtl(target) ? rect.right : rect.left - width;
+  const fits = (left: number): boolean => left >= 8 && left + width <= innerWidth - 8;
+  const left = fits(after) ? after : before;
+  Object.assign(floating.style, {
+    position: 'fixed',
+    margin: '0',
+    top: `${Math.max(8, Math.min(rect.top - lift, innerHeight - height - 8))}px`,
+    left: `${Math.max(8, Math.min(left, innerWidth - width - 8))}px`,
+  });
+}
+
+/** The nearest ancestor that scrolls on its own (overflow auto or scroll), or null. */
+export function scroller(element: Element): HTMLElement | null {
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(node);
+    if (/(auto|scroll)/.test(overflowX + overflowY)) return node;
+  }
+  return null;
+}
+
+/**
+ * Scrolls `element` into view inside one container only (its nearest scroller by default), unlike scrollIntoView,
+ * which also scrolls every ancestor up to the page. `margin` keeps room for sticky headers: top, then start.
+ */
+export function reveal(
+  element: Element,
+  container: HTMLElement | null = scroller(element),
+  margin: { top?: number; start?: number } = {},
+): void {
+  if (!container) return;
+  const box = element.getBoundingClientRect();
+  const view = container.getBoundingClientRect();
+  const top = margin.top ?? 0;
+  const start = margin.start ?? 0;
+  if (box.top < view.top + top) container.scrollTop -= view.top + top - box.top;
+  else if (box.bottom > view.bottom) container.scrollTop += box.bottom - view.bottom;
+  if (box.left < view.left + start) container.scrollLeft -= view.left + start - box.left;
+  else if (box.right > view.right) container.scrollLeft += box.right - view.right;
+}
+
 /** The corner a floating element grows from: the anchor's side, top or bottom by where there is room. */
 export function origin(target: Element, room: number): string {
   const rect = target.getBoundingClientRect();
