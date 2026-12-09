@@ -1,4 +1,4 @@
-import { anchor, closest, combine, composing, emit, labelOf, noop, placeBelow } from '../lib/dom.ts';
+import { anchor, closest, combine, composing, emit, labelOf, noop, placeBelow, reveal } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
@@ -32,7 +32,7 @@ export function combobox(root: HTMLElement): Disposer {
     }
     input.setAttribute('aria-activedescendant', option.id);
     plate.moveTo(option);
-    if (scroll) option.scrollIntoView({ block: 'nearest' });
+    if (scroll) reveal(option);
   };
   const isOpen = (): boolean => list.matches(':popover-open');
   const open = (): void => {

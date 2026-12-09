@@ -1,0 +1,56 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Menu bar: File, Edit, View, as in a desktop app's window. Its menus behave as one surface: moving along the bar
+   * with a menu open morphs that surface from one menu to the next (place, width and height on one spring) while
+   * the new rows settle in, and the plate under the names glides along with it.
+   */
+  .cz-menubar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+  }
+  .cz-menubar > .cz-glide {
+    --_glide: var(--cz-wash-2);
+    --_glide-radius: var(--cz-radius-sm);
+  }
+  .cz-menubar-item {
+    height: var(--cz-h-sm);
+    /* Sides twice the space above and below the name. */
+    padding: 0 calc(var(--cz-h-sm) - var(--cz-leading));
+    border: 0;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    white-space: nowrap;
+    cursor: default;
+    --app-region: no-drag;
+    -webkit-app-region: no-drag;
+  }
+  /* Without the plate (no script), the names show hover and focus with their own wash. */
+  .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: var(--cz-wash);
+  }
+
+  /* While it morphs from the menu before it, a menu's surface is already whole: only its rows arrive. */
+  .cz-popover.cz-menu[data-morph] {
+    overflow: clip;
+  }
+  @starting-style {
+    .cz-popover.cz-menu[data-morph]:popover-open {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+      filter: blur(0);
+    }
+  }
+  /* The menu it morphs from leaves at once, so the two never show together. */
+  .cz-popover.cz-menu[data-instant]:not(:popover-open) {
+    transition-duration: 0s;
+  }
+}

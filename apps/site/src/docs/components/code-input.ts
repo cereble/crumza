@@ -1,0 +1,127 @@
+import type { ComponentDoc } from '../types.ts';
+
+/** The cells the code shows in, one per character. */
+const cells = (count: number): string =>
+  Array.from({ length: count }, () => '<span class="cz-code-cell" aria-hidden="true"></span>').join('\n  ');
+
+export const codeInput: ComponentDoc = {
+  slug: 'code-input',
+  name: 'Code input',
+  group: 'Forms',
+  summary:
+    'Takes a one-time code. Paste and autofill work and each character pops into its cell; a wrong code shakes and clears, the right one turns green.',
+  examples: [
+    {
+      html: `
+<div class="cz-code">
+  <input inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code">
+  ${cells(6)}
+</div>`,
+      react: `
+import { CodeInput } from './crumza/components/code-input';
+
+export function Example() {
+  return <CodeInput aria-label="Verification code" />;
+}`,
+    },
+    {
+      title: 'Checking the code',
+      description:
+        'A full code calls <code>onComplete</code>, and <code>state</code> shows the verdict: done turns it green, error shakes it and clears it for another try. In plain HTML, follow <code>cz:complete</code> and call <code>setCodeState(root, state)</code>.',
+      html: `
+<div class="cz-code" data-state="done">
+  <input inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code" value="246810">
+  ${cells(6)}
+</div>`,
+      react: `
+import { useState } from 'react';
+import { CodeInput, type CodeState } from './crumza/components/code-input';
+
+export function Example() {
+  const [state, setState] = useState<CodeState | null>(null);
+  const check = async (code: string): Promise<void> => {
+    setState(null);
+    const response = await fetch('/api/verify', { method: 'POST', body: code });
+    setState(response.ok ? 'done' : 'error');
+  };
+  return <CodeInput aria-label="Verification code" state={state} onComplete={check} />;
+}`,
+    },
+    {
+      title: 'Letters and digits',
+      description:
+        '<code>length</code> sets the number of cells. With an <code>inputMode</code> other than numeric, the code takes letters as well, leaving out spaces.',
+      html: `
+<div class="cz-code">
+  <input inputmode="text" autocomplete="off" aria-label="Join code">
+  ${cells(4)}
+</div>`,
+      react: `
+import { CodeInput } from './crumza/components/code-input';
+
+export function Example() {
+  return <CodeInput aria-label="Join code" length={4} inputMode="text" autoComplete="off" />;
+}`,
+    },
+  ],
+  props: [
+    {
+      name: 'length',
+      html: '.cz-code-cell',
+      values: 'number',
+      fallback: '6',
+      description: 'How many characters the code has, one cell each. In plain HTML, one cell per character.',
+    },
+    {
+      name: 'onComplete',
+      html: '',
+      values: '(code: string) => void',
+      description:
+        'Called with the full code when it is typed or pasted, once for each code. In plain HTML, follow <code>cz:complete</code>.',
+    },
+    {
+      name: 'state',
+      html: 'data-state',
+      values: 'done, error, null',
+      fallback: 'null',
+      description:
+        'The verdict on the full code: done turns it green; error shakes it, then clears it for another try. Set it back to null while a new code is checked.',
+    },
+    {
+      name: 'defaultValue',
+      html: 'value',
+      values: 'string',
+      description: 'The code at first. A full one is not reported.',
+    },
+    {
+      name: 'inputMode',
+      html: 'inputmode',
+      values: 'An input mode, such as numeric or text',
+      fallback: 'numeric',
+      description: 'Numeric takes digits only; any other mode takes every character but spaces.',
+    },
+    {
+      name: 'autoComplete',
+      html: 'autocomplete',
+      values: 'string',
+      fallback: 'one-time-code',
+    },
+  ],
+  html: [
+    'One real <code>&lt;input&gt;</code> lies over the cells, so typing, paste and one-time-code autofill work. Put one <code>.cz-code-cell</code> after it for each character; with <code>inputmode="numeric"</code> it takes digits only.',
+    'A full code, typed or pasted, fires <code>cz:complete</code> on the <code>.cz-code</code>, bubbling, with the code as <code>detail.value</code>. A code that is already full when it is wired is not reported.',
+    "<code>setCodeState(root, state)</code> shows the verdict: <code>'done'</code> turns the cells green; <code>'error'</code> shakes them, and half a second after the shake empties the code for another try; <code>null</code> takes the verdict away.",
+    '<code>codeInput(root)</code> wires one code input, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
+  ],
+  keyboard: [['Backspace', 'Removes the last character.']],
+  accessibility: [
+    'One real input holds the whole code, so it is read and typed as one field; the cells are hidden from assistive technology.',
+    'Name it with <code>aria-label</code>, such as Verification code.',
+    'The verdict shows in colour and motion only, so say it in words as well, such as in text beside the cells.',
+  ],
+  notes: [
+    'Pasting 123 456 fills all six cells: in numeric mode everything but digits is taken out, in any other mode the spaces.',
+    'Every other prop goes to the input.',
+    'With less motion, a wrong code does not shake; it still clears.',
+  ],
+};

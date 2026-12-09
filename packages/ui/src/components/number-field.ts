@@ -25,10 +25,12 @@ export function numberField(root: HTMLElement): Disposer {
   const read = (): number => number(input.value, 0);
   const clamp = (value: number): number => Math.min(max, Math.max(min, value));
   const format = (value: number): string => value.toFixed(places);
+  // A disabled or read-only field keeps both steps off; otherwise each step is off at its own limit.
+  const locked = (): boolean => input.disabled || input.readOnly;
   const sync = (): void => {
     const value = read();
-    if (down) down.disabled = value <= min;
-    if (up) up.disabled = value >= max;
+    if (down) down.disabled = locked() || value <= min;
+    if (up) up.disabled = locked() || value >= max;
   };
 
   let shown: HTMLElement | null = null;
@@ -58,6 +60,7 @@ export function numberField(root: HTMLElement): Disposer {
     shown = null;
   }
   const nudge = (direction: 1 | -1, times = 1): boolean => {
+    if (locked()) return false;
     const current = read();
     const next = clamp(Number((current + direction * step * times).toFixed(places)));
     if (next === current) {
@@ -126,9 +129,13 @@ export function numberField(root: HTMLElement): Disposer {
     },
     { signal },
   );
+  // Turning the field off or on later reaches the steps too.
+  const switched = new MutationObserver(sync);
+  switched.observe(input, { attributeFilter: ['disabled', 'readonly'] });
   sync();
   return () => {
     controller.abort();
+    switched.disconnect();
     stop();
     window.clearTimeout(settle);
     land();

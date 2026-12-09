@@ -137,6 +137,35 @@ describe('a React project in TypeScript', () => {
     );
   });
 
+  test('Tailwind stays optional: a Tailwind project gets the layer order and no bridge unless it asks', () => {
+    assert.ok(!existsSync(join(dir, 'src/crumza/tailwind.css')));
+    assert.doesNotMatch(read(dir, 'src/crumza/crumza.css'), /tailwind\.css/);
+  });
+
+  test("with --tailwind the brand goes into Tailwind's theme, read live from the Crumza variables", async () => {
+    const dir = project('react-tailwind', {
+      'package.json': JSON.stringify({
+        dependencies: { react: '^19.2.0' },
+        devDependencies: { tailwindcss: '^4.1.0' },
+      }),
+      'src/index.css': '@import "tailwindcss";\n',
+    });
+    assert.equal((await crumza('init', '--yes', '--tailwind', '--cwd', dir)).code, 0);
+    const bridge = read(dir, 'src/crumza/tailwind.css');
+    assert.match(bridge, /@theme inline \{/);
+    for (const line of [
+      '--color-primary: var(--cz-primary-9);',
+      '--color-on-primary: var(--cz-on-primary);',
+      '--color-ink-2: var(--cz-ink-2);',
+      '--color-danger-12: var(--cz-danger-12);',
+      '--radius-lg: var(--cz-radius-lg);',
+      '--font-sans: var(--cz-font);',
+    ]) {
+      assert.ok(bridge.includes(`  ${line}`), line);
+    }
+    assert.match(read(dir, 'src/crumza/crumza.css'), /@import "\.\/tailwind\.css";/);
+  });
+
   test('add brings what an item needs, keeps the index in step, and leaves HTML behaviours out', async () => {
     const { code, text } = await crumza('add', 'dialog', '--cwd', dir);
     assert.equal(code, 0, text);
@@ -189,10 +218,52 @@ describe('a React project in TypeScript', () => {
   });
 });
 
+describe('the plain look', () => {
+  test('init --brand plain writes black and white for both modes', async () => {
+    const dir = project('plain-site', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--framework', 'html', '--brand', 'plain', '--cwd', dir)).code, 0);
+    const theme = read(dir, 'crumza/theme.css');
+    for (const line of [
+      '--cz-brand-primary: #171717;',
+      '--cz-brand-paper: #ffffff;',
+      '--cz-brand-ink: #0a0a0a;',
+      '--cz-brand-primary-dark: #fafafa;',
+      '--cz-brand-paper-dark: #0a0a0a;',
+      '--cz-brand-ink-dark: #fafafa;',
+      '--cz-brand-danger: #dc2626;',
+    ]) {
+      assert.ok(theme.includes(`  ${line}`), line);
+    }
+    assert.match((await crumza('init', '--yes', '--brand', 'lavender', '--force', '--cwd', dir)).text, /--brand/);
+  });
+});
+
+describe('Tailwind', () => {
+  test('--no-tailwind is still understood, and the layer order stays', async () => {
+    const dir = project('tailwind-off', {
+      'package.json': JSON.stringify({
+        dependencies: { react: '^19.2.0' },
+        devDependencies: { tailwindcss: '^4.1.0' },
+      }),
+      'src/index.css': '@import "tailwindcss";\n',
+    });
+    assert.equal((await crumza('init', '--yes', '--no-tailwind', '--cwd', dir)).code, 0);
+    assert.ok(!existsSync(join(dir, 'src/crumza/tailwind.css')));
+    assert.match(read(dir, 'src/index.css'), /^@layer theme, base, crumza, components, utilities;/);
+  });
+
+  test('--tailwind brings the bridge to a project init cannot tell uses Tailwind', async () => {
+    const dir = project('tailwind-on', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--framework', 'html', '--tailwind', '--cwd', dir)).code, 0);
+    assert.match(read(dir, 'crumza/tailwind.css'), /@theme inline/);
+  });
+});
+
 describe('a plain HTML project in JavaScript', () => {
   test('gets the JavaScript twins, the behaviours and an enhance() that wires them', async () => {
     const dir = project('html-site', { 'index.html': '<!doctype html>' });
     assert.equal((await crumza('init', '--yes', '--framework', 'html', '--javascript', '--cwd', dir)).code, 0);
+    assert.ok(!existsSync(join(dir, 'crumza/tailwind.css')), 'no Tailwind, no bridge');
     assert.equal((await crumza('add', 'button', '--cwd', dir)).code, 0);
     // The behaviour's import of lib/enhance is for a type only, so its JavaScript twin drops it.
     assert.match(read(dir, 'crumza/components/button.js'), /from '\.\.\/lib\/util\.js'/);

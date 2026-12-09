@@ -7,12 +7,12 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "pnpm --filter @crumza/ui build && pnpm --filter crumza build && pnpm --filter @crumza/docs build && pnpm --filter @crumza/react-check build",
+    "build": "pnpm --filter @crumza/ui build && pnpm --filter crumza build && pnpm --filter @crumza/docs build && pnpm --filter @crumza/react-check build && pnpm --filter @crumza/site build",
     "check": "biome check .",
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "e2e": "pnpm --filter @crumza/docs e2e && pnpm --filter @crumza/react-check e2e",
+    "e2e": "pnpm --filter @crumza/docs e2e && pnpm --filter @crumza/react-check e2e && pnpm --filter @crumza/site e2e",
     "validate": "pnpm check && pnpm build && pnpm typecheck && pnpm test && pnpm e2e"
   },
   "devDependencies": {

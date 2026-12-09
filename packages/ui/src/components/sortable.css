@@ -1,0 +1,40 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Sortable: a list you reorder by dragging, such as the slides of a deck or the steps of a flow. The held item
+   * lifts and follows the pointer, the others part around the gap it will drop into, and on release everything
+   * settles into its new place. One plate glides to the chosen item. With the keys, Alt and an arrow moves the
+   * focused item.
+   */
+  .cz-sortable {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--cz-sortable-gap, 8px);
+    isolation: isolate;
+  }
+  .cz-sortable[data-orientation="horizontal"] {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+  .cz-sortable > .cz-glide {
+    --_glide: var(--cz-tone-soft);
+    --_glide-radius: var(--cz-radius-lg);
+  }
+  .cz-sortable > :not(.cz-glide) {
+    position: relative;
+    outline: none;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: scale var(--cz-lively);
+  }
+  .cz-sortable > [data-lifted] {
+    z-index: 2;
+    scale: calc(1 + 0.03 * var(--cz-travel));
+  }
+  .cz-sortable[data-dragging] {
+    cursor: grabbing;
+  }
+}

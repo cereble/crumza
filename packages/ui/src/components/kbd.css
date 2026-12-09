@@ -5,8 +5,8 @@
   .cz-kbd {
     display: inline-grid;
     place-items: center;
-    min-width: 20px;
-    height: 20px;
+    min-width: calc(var(--cz-leading-small) + 4px);
+    height: calc(var(--cz-leading-small) + 4px);
     padding: 0 5px;
     box-sizing: border-box;
     border-radius: var(--cz-radius-xs);

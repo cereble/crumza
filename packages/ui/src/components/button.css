@@ -7,7 +7,6 @@
    */
   .cz-button {
     --_h: var(--cz-h-md);
-    --_px: 10px;
     --_lh: var(--cz-leading);
     --_fs: var(--cz-text);
     --_r: var(--cz-radius-md);
@@ -21,7 +20,8 @@
     justify-content: center;
     gap: 6px;
     height: var(--_h);
-    padding: 0 var(--_px);
+    /* The sides are twice the space above and below the label, at every size: the height less the line. */
+    padding: 0 calc(var(--_h) - var(--_lh));
     border: 0;
     border-radius: var(--_r);
     corner-shape: var(--cz-shape);
@@ -58,7 +58,6 @@
   }
   .cz-button[data-size="lg"] {
     --_h: var(--cz-h-lg);
-    --_px: 16px;
     --_r: var(--cz-radius-lg);
     --_icon: 18px;
     gap: 8px;

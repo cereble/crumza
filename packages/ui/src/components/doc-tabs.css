@@ -1,0 +1,187 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.tokens {
+  :root,
+  [data-cz-density] {
+    --cz-doctabs: calc(var(--cz-h-lg) + 4px);
+  }
+}
+
+@layer crumza.components {
+  /*
+   * Document tabs: the open files or documents above an editor. The strip has its own tone and the chosen tab takes
+   * the page's, so it joins the document under it; that paper glides from tab to tab. A tab's close mark shows on
+   * the chosen tab and on hover; an edited tab shows a dot there instead, which turns into the close mark when you
+   * reach for it. New tabs grow in from nothing, closed ones fold away while their neighbours slide in, and tabs drag
+   * along the strip, the others parting to make room.
+   */
+  .cz-doctabs {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    height: var(--cz-doctabs);
+    padding-inline: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    isolation: isolate;
+    background: var(--cz-fill-1);
+  }
+  .cz-doctabs::-webkit-scrollbar {
+    display: none;
+  }
+  .cz-doctabs > .cz-glide {
+    --_glide: var(--cz-page);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-doctabs > .cz-glide,
+  .cz-doctabs:not([data-cz-glide-host]) > .cz-doctab[aria-selected="true"] {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .cz-doctab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 240px;
+    margin-top: 4px;
+    padding-inline: 12px 6px;
+    border-start-start-radius: var(--cz-radius-md);
+    border-start-end-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink-2);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease);
+    --app-region: no-drag;
+    -webkit-app-region: no-drag;
+  }
+  .cz-doctab:is(:hover, :focus-visible) {
+    color: var(--cz-ink);
+  }
+  .cz-doctab:not([aria-selected="true"]):is(:hover, :focus-visible) {
+    background: var(--cz-wash);
+  }
+  .cz-doctab[aria-selected="true"] {
+    color: var(--cz-ink);
+  }
+  .cz-doctabs:not([data-cz-glide-host]) > .cz-doctab[aria-selected="true"] {
+    background: var(--cz-page);
+  }
+  .cz-doctab > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--cz-ink-2);
+  }
+  .cz-doctab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The close mark, and the edited dot that stands in for it until you reach for it. */
+  .cz-doctab-close {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink-2);
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-doctab-close::before,
+  .cz-doctab-close::after {
+    content: "";
+    grid-area: 1 / 1;
+    transition:
+      scale var(--cz-pop),
+      opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-doctab-close::before {
+    width: 12px;
+    height: 12px;
+    background: currentColor;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    opacity: 0;
+    scale: 0.5;
+  }
+  .cz-doctab-close::after {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    scale: 0;
+  }
+  .cz-doctab:is([aria-selected="true"], :hover, :focus-visible) .cz-doctab-close::before {
+    opacity: 1;
+    scale: 1;
+  }
+  .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::before {
+    opacity: 0;
+    scale: 0.5;
+  }
+  .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::after {
+    opacity: 1;
+    scale: 1;
+  }
+  .cz-doctab-close:hover {
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
+  }
+  .cz-doctabs-add {
+    flex: none;
+    align-self: center;
+    margin-inline-start: 2px;
+  }
+
+  /* At the foot of a window, as a spreadsheet's sheets sit: the chosen tab hangs from the page above it. */
+  .cz-doctabs[data-place="bottom"] {
+    align-items: stretch;
+  }
+  .cz-doctabs[data-place="bottom"] > .cz-doctab {
+    margin-top: 0;
+    margin-bottom: 4px;
+    border-radius: 0 0 var(--cz-radius-md) var(--cz-radius-md);
+  }
+  .cz-doctabs[data-place="bottom"] > .cz-glide {
+    border-radius: 0 0 var(--cz-radius-md) var(--cz-radius-md);
+  }
+
+  /* Dragging: the held tab rides above the others, which slide aside as it passes them. */
+  .cz-doctab[data-dragging] {
+    z-index: 2;
+    color: var(--cz-ink);
+    background: var(--cz-page);
+  }
+  .cz-doctabs[data-dragging] {
+    cursor: grabbing;
+  }
+
+  @media (forced-colors: active) {
+    .cz-doctab[aria-selected="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    .cz-doctab-close::before,
+    .cz-doctab-close::after {
+      background: CanvasText;
+    }
+  }
+}

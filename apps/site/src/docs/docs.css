@@ -1,0 +1,526 @@
+/*
+ * The docs, in the site's plain look. Two sizes: the page title at the display size, and everything a person reads at
+ * 14 px, the navigation, the contents and the code included; section titles stand out by weight and space alone. The
+ * small size is left to keycaps. No lines and no shadows: the preview sits on the page inside a tinted frame, code on
+ * the tint.
+ */
+.docs {
+  --docs-side: 248px;
+  --docs-toc: 208px;
+  display: grid;
+  grid-template-columns: var(--docs-side) minmax(0, 1fr) var(--docs-toc);
+  gap: 56px;
+  box-sizing: border-box;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* The side column: search, then the pages group by group, scrolling on its own under the bar. */
+.docs-side {
+  position: sticky;
+  top: var(--cz-bar);
+  align-self: start;
+  box-sizing: border-box;
+  height: calc(100svh - var(--cz-bar));
+  padding: 24px 4px 48px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.docs-search-button {
+  justify-content: flex-start;
+  width: 100%;
+  color: var(--cz-ink-2);
+}
+.docs-search-keys {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.docs-nav {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+.docs-nav-group {
+  display: grid;
+  gap: 1px;
+}
+.docs-nav-heading {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+}
+.docs-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  color: var(--cz-ink-2);
+  text-decoration: none;
+  transition:
+    color var(--cz-hover) var(--cz-ease),
+    background-color var(--cz-hover) var(--cz-ease);
+}
+.docs-nav-link:is(:hover, :focus-visible) {
+  background: var(--cz-wash);
+  color: var(--cz-ink);
+  outline: none;
+}
+.docs-nav-link[aria-current="page"] {
+  background: var(--cz-wash-2);
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+}
+
+/*
+ * The article: trail, title, lede, the lead example, then sections. Its prose rules stop at the edge of a live
+ * preview, so components there look exactly as they do in a project.
+ */
+.docs-article {
+  min-width: 0;
+  max-width: 780px;
+  padding: 40px 0 96px;
+}
+.docs-mobile-bar {
+  display: none;
+}
+.docs-title {
+  margin: 0;
+}
+.docs-lede {
+  max-width: 640px;
+  margin: 12px 0 0;
+  color: var(--cz-ink-2);
+}
+.docs-lead {
+  margin-top: 32px;
+}
+.docs-section {
+  margin-top: 56px;
+}
+.docs-h2 {
+  margin: 0 0 16px;
+  font-size: var(--cz-text);
+  font-weight: var(--cz-w-label);
+  line-height: var(--cz-leading);
+}
+.docs-h3 {
+  margin: 40px 0 8px;
+  font-size: var(--cz-text);
+  font-weight: var(--cz-w-label);
+  line-height: var(--cz-leading);
+}
+.docs-h2,
+.docs-h3 {
+  scroll-margin-top: calc(var(--cz-bar) + 24px);
+}
+.docs-article p:not(:is(.docs-preview, .docs-brand-stage, .docs-inline-demo) *) {
+  max-width: 680px;
+  margin: 0 0 12px;
+}
+.docs-section > :last-child,
+.docs-example > p:last-of-type {
+  margin-bottom: 0;
+}
+.docs-example > p {
+  color: var(--cz-ink-2);
+}
+.docs-article :is(p, li, td) > a:not(.cz-button, :is(.docs-preview, .docs-brand-stage, .docs-inline-demo) *) {
+  color: var(--cz-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--cz-ink-3);
+  text-underline-offset: 3px;
+}
+.docs-article :not(pre) > code:not(:is(.docs-preview, .docs-brand-stage, .docs-inline-demo) *) {
+  box-decoration-break: clone;
+  padding: 1px 5px;
+  border-radius: var(--cz-radius-xs);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-wash);
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+}
+.docs-list {
+  display: grid;
+  gap: 8px;
+  max-width: 680px;
+  margin: 0 0 12px;
+  padding-inline-start: 20px;
+}
+.docs-note {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.docs-note > :last-child {
+  margin-bottom: 0;
+}
+
+/* An example: the preview on the page, inside a tinted frame that also holds its code. */
+.docs-example + .docs-example {
+  margin-top: 8px;
+}
+.docs-frame {
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: calc(var(--cz-radius-xl) + 4px);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.docs-preview {
+  display: grid;
+  min-height: 180px;
+  padding: 48px 24px;
+  box-sizing: border-box;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+  overflow-x: auto;
+}
+.docs-preview-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 12px;
+}
+.docs-preview[data-layout="column"] .docs-preview-inner {
+  flex-direction: column;
+}
+.docs-preview[data-layout="stack"] .docs-preview-inner {
+  display: grid;
+  justify-content: stretch;
+  gap: 16px;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.docs-preview[data-layout="block"] .docs-preview-inner {
+  display: block;
+  width: 100%;
+}
+
+/* Code: on the tint, with a copy button; examples add the React and HTML choice. */
+.docs-code {
+  position: relative;
+  margin: 16px 0;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.docs-frame .docs-code {
+  margin: 0;
+  background: none;
+}
+.docs-code-label + .docs-copy + .docs-pre {
+  padding-top: 8px;
+}
+.docs-code-label {
+  margin: 0;
+  padding: 14px 20px 0;
+  color: var(--cz-ink-2);
+}
+.docs-code > .docs-copy {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+}
+.docs-code-bar .cz-segmented > label {
+  font-size: var(--cz-text);
+}
+.docs-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 0 12px;
+}
+.docs-pre {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  color: var(--cz-ink);
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+  tab-size: 2;
+  scrollbar-width: thin;
+}
+.docs-code:not(.docs-frameworks) > .docs-pre {
+  padding-inline-end: 56px;
+}
+.docs-pre code {
+  font: inherit;
+}
+/* Code stays at the text weight; tokens differ by tone alone, so a block never reads as a bigger size. */
+.t-s,
+.t-a {
+  color: var(--cz-ink-2);
+}
+.t-c {
+  color: var(--cz-ink-3);
+}
+:root:not([data-code-for="html"]) .docs-code-panel[data-framework="html"],
+:root[data-code-for="html"] .docs-code-panel[data-framework="react"] {
+  display: none;
+}
+.docs-code-panel[data-pm] {
+  display: none;
+}
+:root:not([data-pm]) .docs-code-panel[data-pm="npm"],
+:root[data-pm="npm"] .docs-code-panel[data-pm="npm"],
+:root[data-pm="pnpm"] .docs-code-panel[data-pm="pnpm"],
+:root[data-pm="yarn"] .docs-code-panel[data-pm="yarn"],
+:root[data-pm="bun"] .docs-code-panel[data-pm="bun"] {
+  display: block;
+}
+.docs-copy .docs-copy-done {
+  opacity: 0;
+}
+.docs-copy[data-copied] .docs-copy-idle {
+  opacity: 0;
+}
+.docs-copy[data-copied] .docs-copy-done {
+  opacity: 1;
+}
+.docs-copy-glyph g,
+.docs-copy-glyph path {
+  transition: opacity 160ms var(--cz-ease);
+}
+
+/* Tables: the props and the keys. */
+.docs-table {
+  margin: 16px 0;
+}
+.docs-table .cz-table {
+  width: 100%;
+}
+.docs-table th {
+  font-size: var(--cz-text);
+}
+.docs-prop {
+  white-space: nowrap;
+}
+.docs-section > .docs-example:first-of-type > .docs-h3:first-child {
+  margin-top: 24px;
+}
+.docs-cell-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--cz-ink-2);
+}
+.docs-keys {
+  white-space: nowrap;
+}
+.docs-or {
+  color: var(--cz-ink-2);
+}
+
+/* The components index: a card a component. */
+.docs-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.docs-card {
+  text-decoration: none;
+}
+
+/* Previous and next. */
+.docs-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 72px;
+}
+.docs-pager-link {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+  text-decoration: none;
+  transition: background-color var(--cz-hover) var(--cz-ease);
+}
+.docs-pager-link[data-next] {
+  justify-items: end;
+  text-align: end;
+}
+.docs-pager-link:is(:hover, :focus-visible) {
+  background: var(--cz-fill-2);
+  outline: none;
+}
+.docs-pager-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cz-ink-2);
+  font-weight: var(--cz-w-text);
+}
+
+/* On this page: the sections, the one in view in ink. */
+.docs-toc {
+  position: sticky;
+  top: calc(var(--cz-bar) + 40px);
+  align-self: start;
+  display: grid;
+  gap: 2px;
+  padding-top: 40px;
+}
+.docs-toc-heading {
+  margin: 0 0 6px;
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+}
+.docs-toc-link {
+  padding: 4px 0;
+  color: var(--cz-ink-2);
+  text-decoration: none;
+  transition: color var(--cz-hover) var(--cz-ease);
+}
+.docs-toc-link:is(:hover, :focus-visible),
+.docs-toc-link[aria-current="true"] {
+  color: var(--cz-ink);
+  outline: none;
+}
+
+/* The search palette lists pages, not people: a little wider. */
+.docs-command {
+  width: min(560px, calc(100vw - 32px));
+}
+
+/* Narrower screens: no contents column, then no side column; a menu and search sit above the trail. */
+@media (max-width: 1279.98px) {
+  .docs {
+    grid-template-columns: var(--docs-side) minmax(0, 1fr);
+    gap: 48px;
+  }
+  .docs-toc {
+    display: none;
+  }
+}
+@media (max-width: 959.98px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 16px;
+  }
+  .docs-side {
+    display: none;
+  }
+  .docs-article {
+    padding-top: 16px;
+  }
+  .docs-mobile-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .docs-search-small {
+    flex: 1;
+    width: auto;
+  }
+  .docs-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599.98px) {
+  .docs-cards,
+  .docs-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docs-preview {
+    padding: 32px 16px;
+  }
+  .docs-search-keys {
+    display: none;
+  }
+}
+.docs-menu .docs-nav {
+  margin-top: 0;
+}
+
+/* Theming's live demo: a small interface branded on its own, the looks above it and its CSS below, in one frame. */
+.docs-brand {
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: calc(var(--cz-radius-xl) + 4px);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.docs-brand-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 8px 12px;
+}
+.docs-brand-pick[aria-checked="true"] {
+  background: var(--cz-wash-2);
+  color: var(--cz-ink);
+}
+.docs-brand-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--cz-radius-xs);
+  corner-shape: var(--cz-shape);
+  background: var(--swatch);
+}
+.docs-brand-stage {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+  color: var(--cz-ink);
+}
+.docs-brand-card {
+  display: grid;
+  gap: 18px;
+  width: min(400px, 100%);
+  padding: 20px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.docs-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.docs-brand-who {
+  display: grid;
+  flex: 1;
+}
+.docs-brand-muted {
+  color: var(--cz-ink-2);
+}
+.docs-brand-actions {
+  justify-content: flex-end;
+}
+.docs-brand .docs-code {
+  margin: 0;
+  background: none;
+}
+
+/* A single component shown inline in a guide. */
+.docs-inline-demo {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+  padding: 32px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}

@@ -1,0 +1,542 @@
+import { closest, composing, emit, reveal, rtl } from '../lib/dom.ts';
+import type { Behavior } from '../lib/enhance.ts';
+import { byKeyboard, calm, type Disposer } from '../lib/motion/env.ts';
+import { glide } from '../lib/motion/glide.ts';
+import { collapse, expand } from '../lib/motion/layout.ts';
+import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
+
+/** What `cz:select` carries from a tree: every selected item, and the one with focus. */
+export interface TreeSelectDetail {
+  readonly items: readonly HTMLElement[];
+  readonly item: HTMLElement;
+}
+/** What `cz:rename` carries; cancel it to keep the old name. */
+export interface TreeRenameDetail {
+  readonly item: HTMLElement;
+  readonly from: string;
+  readonly to: string;
+}
+/** What `cz:move` carries; cancel it to move the items yourself, or not at all. */
+export interface TreeMoveDetail {
+  readonly items: readonly HTMLElement[];
+  readonly target: HTMLElement;
+  readonly position: 'before' | 'after' | 'inside';
+}
+
+const ITEM = '[role="treeitem"]';
+const groupOf = (item: Element): HTMLElement | null => item.querySelector<HTMLElement>(':scope > [role="group"]');
+const rowOf = (item: Element): HTMLElement | null => item.querySelector<HTMLElement>(':scope > .cz-tree-row');
+const labelElement = (item: Element): HTMLElement | null =>
+  item.querySelector<HTMLElement>(':scope > .cz-tree-row > .cz-tree-label');
+const nameOf = (item: Element): string => (labelElement(item) ?? rowOf(item))?.textContent?.trim() ?? '';
+const isFolder = (item: Element): boolean => item.hasAttribute('aria-expanded');
+const isOpen = (item: Element): boolean => item.getAttribute('aria-expanded') === 'true';
+const parentItem = (item: Element): HTMLElement | null => item.parentElement?.closest<HTMLElement>(ITEM) ?? null;
+
+/**
+ * A tree (`[role=tree]` of `[role=treeitem]` items, folders carrying `aria-expanded` and a `[role=group]` of
+ * children). The WAI-ARIA tree keys: Up and Down, Right opens or steps in, Left closes or steps out, Home, End,
+ * `*` opens every sibling, typing a name's first letters; Enter opens a leaf (`cz:open`) or toggles a folder.
+ * Selection follows focus; Shift extends it and Cmd or Ctrl adds to it (with `aria-multiselectable`), and each
+ * change fires `cz:select`. F2 renames in place (`cz:rename`). Rows drag onto, before or after others
+ * (`cz:move`, cancelable). Clicking a folder's row toggles it, or only its chevron with `data-toggle="chevron"`.
+ * Buttons in a row's `.cz-tree-actions` (`.cz-tree-action` with `data-action`, such as hidden or locked) toggle
+ * `aria-pressed`, mark the item with `data-<action>` and fire `cz:change` on it.
+ */
+export function tree(root: HTMLElement): Disposer {
+  const multi = root.getAttribute('aria-multiselectable') === 'true';
+  const plate = glide(root, { items: '.cz-tree-row' });
+  const controller = new AbortController();
+  const { signal } = controller;
+  let anchorItem: HTMLElement | null = null;
+
+  /** Every item a reader can see: not inside a closed folder. */
+  const visible = (): HTMLElement[] =>
+    [...root.querySelectorAll<HTMLElement>(ITEM)].filter(
+      (item) => !item.parentElement?.closest('[role="group"][hidden]'),
+    );
+  const selected = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(`${ITEM}[aria-selected="true"]`)];
+
+  /** Depths for indents, guides and levels; run again after items move. */
+  const layout = (): void => {
+    const walk = (list: Element, depth: number): void => {
+      let index = 0;
+      for (const item of list.querySelectorAll<HTMLElement>(`:scope > ${ITEM}`)) {
+        item.style.setProperty('--cz-depth', String(depth));
+        item.style.setProperty('--cz-index', String(index++));
+        item.setAttribute('aria-level', String(depth + 1));
+        if (multi && !item.hasAttribute('aria-selected')) item.setAttribute('aria-selected', 'false');
+        const group = groupOf(item);
+        if (group) {
+          group.style.setProperty('--cz-depth', String(depth));
+          if (!isOpen(item)) group.hidden = true;
+          walk(group, depth + 1);
+        }
+      }
+    };
+    walk(root, 0);
+  };
+  layout();
+
+  const focusItem = (item: HTMLElement | undefined, { scroll = true } = {}): void => {
+    if (!item) return;
+    for (const other of root.querySelectorAll<HTMLElement>(ITEM)) other.tabIndex = other === item ? 0 : -1;
+    item.focus({ preventScroll: !scroll });
+    const row = item.querySelector(':scope > .cz-tree-row');
+    if (scroll && row) reveal(row);
+  };
+  const initial = selected()[0] ?? visible()[0];
+  for (const item of root.querySelectorAll<HTMLElement>(ITEM)) item.tabIndex = item === initial ? 0 : -1;
+
+  const announce = (item: HTMLElement): void => {
+    const detail: TreeSelectDetail = { items: selected(), item };
+    emit(item, 'cz:select', detail);
+  };
+  const choose = (item: HTMLElement, mode: 'only' | 'add' | 'range'): void => {
+    if (mode === 'only' || !multi) {
+      for (const other of selected()) if (other !== item) other.setAttribute('aria-selected', 'false');
+      item.setAttribute('aria-selected', 'true');
+      anchorItem = item;
+    } else if (mode === 'add') {
+      item.setAttribute('aria-selected', String(item.getAttribute('aria-selected') !== 'true'));
+      anchorItem = item;
+    } else {
+      const list = visible();
+      const a = list.indexOf(anchorItem ?? item);
+      const b = list.indexOf(item);
+      const [low, high] = a < b ? [a, b] : [b, a];
+      list.forEach((other, i) => {
+        other.setAttribute('aria-selected', String(i >= low && i <= high));
+      });
+    }
+    announce(item);
+  };
+
+  const open = (item: HTMLElement, state = !isOpen(item)): void => {
+    const group = groupOf(item);
+    if (!group || isOpen(item) === state) return;
+    item.setAttribute('aria-expanded', String(state));
+    if (state) {
+      group.hidden = false;
+      if (!calm(root) && !byKeyboard()) {
+        group.dataset.entering = '';
+        const count = group.querySelectorAll(`:scope > ${ITEM}`).length;
+        window.setTimeout(() => delete group.dataset.entering, 280 + Math.min(count, 12) * 16);
+        void expand(group);
+      }
+    } else if (calm(root) || byKeyboard()) group.hidden = true;
+    else {
+      void collapse(group).then(() => {
+        if (!isOpen(item)) {
+          group.hidden = true;
+          for (const animation of group.getAnimations()) animation.cancel();
+          group.style.removeProperty('overflow');
+        }
+      });
+    }
+  };
+
+  // Pointer: a click selects; on a folder it also toggles, or only on the chevron with data-toggle="chevron".
+  let dragged = false;
+  root.addEventListener(
+    'click',
+    (event) => {
+      if (dragged) {
+        dragged = false;
+        return;
+      }
+      // A row's own actions (show, lock) toggle themselves and leave the selection alone.
+      const action = closest(event.target, '.cz-tree-action');
+      if (action && root.contains(action)) {
+        const item = action.closest<HTMLElement>(ITEM);
+        const on = action.getAttribute('aria-pressed') !== 'true';
+        action.setAttribute('aria-pressed', String(on));
+        if (item && action.dataset.action) item.toggleAttribute(`data-${action.dataset.action}`, on);
+        if (item) emit(item, 'cz:change', { item, action: action.dataset.action ?? '', on });
+        return;
+      }
+      const row = closest(event.target, '.cz-tree-row');
+      const item = row?.parentElement;
+      if (!row || !item?.matches(ITEM) || closest(event.target, '.cz-tree-rename')) return;
+      const meta = event.metaKey || event.ctrlKey;
+      choose(item, event.shiftKey ? 'range' : meta ? 'add' : 'only');
+      focusItem(item, { scroll: false });
+      if (!isFolder(item) || event.shiftKey || meta) return;
+      const box = row.getBoundingClientRect();
+      const indent = Number.parseFloat(getComputedStyle(row).paddingInlineStart);
+      const chevron = rtl(root) ? box.right - event.clientX < indent + 16 : event.clientX - box.left < indent + 16;
+      if (root.dataset.toggle !== 'chevron' || chevron) open(item);
+    },
+    { signal },
+  );
+  root.addEventListener(
+    'dblclick',
+    (event) => {
+      const item = closest(event.target, '.cz-tree-row')?.parentElement;
+      if (item?.matches(ITEM) && !isFolder(item)) emit(item, 'cz:open', { item });
+    },
+    { signal },
+  );
+  // Focus moves the plate too; keys land it at once.
+  root.addEventListener(
+    'focusin',
+    (event) => {
+      const item = closest(event.target, ITEM);
+      if (item && item === event.target) plate.moveTo(rowOf(item), { instant: byKeyboard() });
+    },
+    { signal },
+  );
+
+  let typed = '';
+  let typedAt = 0;
+  root.addEventListener(
+    'keydown',
+    (event) => {
+      const item = event.target instanceof HTMLElement && event.target.matches(ITEM) ? event.target : null;
+      if (!item || composing(event)) return;
+      const list = visible();
+      const index = list.indexOf(item);
+      const forward = rtl(root) ? 'ArrowLeft' : 'ArrowRight';
+      const back = rtl(root) ? 'ArrowRight' : 'ArrowLeft';
+      const meta = event.metaKey || event.ctrlKey;
+      let next: HTMLElement | undefined;
+      switch (event.key) {
+        case 'ArrowDown':
+          next = list[index + 1];
+          break;
+        case 'ArrowUp':
+          next = list[index - 1];
+          break;
+        case 'Home':
+          next = list[0];
+          break;
+        case 'End':
+          next = list.at(-1);
+          break;
+        case forward:
+          if (isFolder(item) && !isOpen(item)) open(item, true);
+          else if (isOpen(item)) next = groupOf(item)?.querySelector<HTMLElement>(`:scope > ${ITEM}`) ?? undefined;
+          event.preventDefault();
+          break;
+        case back:
+          if (isOpen(item)) open(item, false);
+          else next = parentItem(item) ?? undefined;
+          event.preventDefault();
+          break;
+        case 'Enter':
+          event.preventDefault();
+          if (isFolder(item)) open(item);
+          else emit(item, 'cz:open', { item });
+          return;
+        case ' ':
+          event.preventDefault();
+          choose(item, multi && meta ? 'add' : 'only');
+          return;
+        case 'F2':
+          event.preventDefault();
+          rename(item);
+          return;
+        case '*':
+          for (const sibling of item.parentElement?.querySelectorAll<HTMLElement>(`:scope > ${ITEM}`) ?? []) {
+            if (isFolder(sibling)) open(sibling, true);
+          }
+          event.preventDefault();
+          return;
+        default:
+          if (meta && event.key.toLowerCase() === 'a' && multi) {
+            event.preventDefault();
+            for (const other of list) other.setAttribute('aria-selected', 'true');
+            announce(item);
+            return;
+          }
+          if (event.key.length === 1 && !meta && !event.altKey) {
+            typed = event.timeStamp - typedAt > 600 ? event.key : typed + event.key;
+            typedAt = event.timeStamp;
+            const word = typed.toLowerCase();
+            const from = typed.length === 1 ? index + 1 : index;
+            next = [...list.slice(from), ...list.slice(0, from)].find((other) =>
+              nameOf(other).toLowerCase().startsWith(word),
+            );
+          }
+      }
+      if (!next) return;
+      event.preventDefault();
+      focusItem(next);
+      if (event.shiftKey && multi) choose(next, 'range');
+      else if (!meta) choose(next, 'only');
+    },
+    { signal },
+  );
+
+  /** Renames an item in place: a field over its label, Enter keeps it, Escape leaves it as it was. */
+  const rename = (item: HTMLElement): void => {
+    const label = labelElement(item);
+    if (!label || item.querySelector('.cz-tree-rename')) return;
+    const from = label.textContent?.trim() ?? '';
+    const input = document.createElement('input');
+    input.className = 'cz-tree-rename';
+    input.value = from;
+    input.setAttribute('aria-label', `Rename ${from}`);
+    label.hidden = true;
+    label.after(input);
+    input.focus();
+    const dot = from.lastIndexOf('.');
+    input.setSelectionRange(0, isFolder(item) || dot <= 0 ? from.length : dot);
+    let done = false;
+    const finish = (keep: boolean): void => {
+      if (done) return;
+      done = true;
+      const to = input.value.trim();
+      input.remove();
+      label.hidden = false;
+      if (keep && to && to !== from) {
+        const detail: TreeRenameDetail = { item, from, to };
+        const accepted = item.dispatchEvent(new CustomEvent('cz:rename', { bubbles: true, cancelable: true, detail }));
+        if (accepted) label.textContent = to;
+      }
+      focusItem(item, { scroll: false });
+    };
+    input.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (composing(event)) return;
+      if (event.key === 'Enter') finish(true);
+      else if (event.key === 'Escape') finish(false);
+    });
+    input.addEventListener('blur', () => finish(true));
+    input.addEventListener('click', (event) => event.stopPropagation());
+  };
+  root.addEventListener(
+    'cz:rename-request',
+    (event) => {
+      const item = closest(event.target, ITEM);
+      if (item) rename(item);
+    },
+    { signal },
+  );
+
+  // Drag to move.
+  root.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.button !== 0 || root.hasAttribute('data-no-drag')) return;
+      const row = closest(event.target, '.cz-tree-row');
+      const item = row?.parentElement;
+      if (!row || !item?.matches(ITEM) || closest(event.target, '.cz-tree-rename, .cz-tree-action')) return;
+      const start = { x: event.clientX, y: event.clientY };
+      const pending = (moved: PointerEvent): void => {
+        if (Math.hypot(moved.clientX - start.x, moved.clientY - start.y) < 5) return;
+        stopPending();
+        drag(item, moved);
+      };
+      const stopPending = (): void => {
+        window.removeEventListener('pointermove', pending);
+        window.removeEventListener('pointerup', stopPending);
+      };
+      window.addEventListener('pointermove', pending, { signal });
+      window.addEventListener('pointerup', stopPending, { signal });
+    },
+    { signal },
+  );
+
+  const drag = (item: HTMLElement, from: PointerEvent): void => {
+    const moving = item.getAttribute('aria-selected') === 'true' ? selected() : [item];
+    // A folder carries its children with it, so only the topmost of the moving items count.
+    const items = moving.filter((one) => !moving.some((other) => other !== one && other.contains(one)));
+    dragged = true;
+    root.dataset.dragging = '';
+    for (const one of items) one.dataset.dragged = '';
+
+    const ghost = document.createElement('div');
+    ghost.className = 'cz-tree-ghost';
+    const icon = rowOf(item)?.querySelector(':scope > svg')?.cloneNode(true);
+    if (icon) ghost.append(icon);
+    ghost.append(nameOf(item));
+    if (items.length > 1) {
+      const count = document.createElement('span');
+      count.className = 'cz-badge';
+      count.textContent = String(items.length);
+      ghost.append(count);
+    }
+    document.body.append(ghost);
+    const line = document.createElement('div');
+    line.className = 'cz-tree-drop';
+    root.append(line);
+
+    // The ghost trails the pointer on a spring and leans with its speed.
+    let px = from.clientX;
+    let py = from.clientY;
+    let lastX = px;
+    let lean = 0;
+    const paint = (): void => {
+      ghost.style.translate = `${gx.value + 14}px ${gy.value - 10}px`;
+      ghost.style.rotate = `${tilt.value}deg`;
+    };
+    const gx = new Spring(px, { config: SPRING.smooth, onUpdate: paint });
+    const gy = new Spring(py, { config: SPRING.smooth, onUpdate: paint });
+    const tilt = new Spring(0, { config: SPRING.lively, precision: 0.05, onUpdate: paint });
+    paint();
+    if (!calm(root)) {
+      const { duration, easing } = springEasing(SPRING.pop);
+      ghost.animate(
+        [
+          { scale: 0.6, opacity: 0 },
+          { scale: 1, opacity: 1 },
+        ],
+        { duration, easing },
+      );
+    }
+    const lineTop = new Spring(0, { config: SPRING.snappy, onUpdate: (v) => (line.style.top = `${v}px`) });
+    const lineLeft = new Spring(0, {
+      config: SPRING.snappy,
+      onUpdate: (v) => {
+        line.style.left = `${v}px`;
+        line.style.width = `${Math.max(0, root.clientWidth - v - 4)}px`;
+      },
+    });
+
+    let target: HTMLElement | null = null;
+    let position: TreeMoveDetail['position'] = 'before';
+    let hover = 0;
+    let hoverItem: HTMLElement | null = null;
+    const clearInto = (): void => {
+      for (const into of root.querySelectorAll<HTMLElement>('[data-drop-into]')) delete into.dataset.dropInto;
+    };
+    const aim = (x: number, y: number): void => {
+      const under = document.elementFromPoint(x, y);
+      const row = under?.closest<HTMLElement>('.cz-tree-row');
+      const over = row?.parentElement?.matches(ITEM) && root.contains(row) ? row.parentElement : null;
+      clearInto();
+      if (!over || !row || items.some((one) => one === over || one.contains(over))) {
+        target = null;
+        delete line.dataset.shown;
+        return;
+      }
+      const box = row.getBoundingClientRect();
+      const ratio = (y - box.top) / box.height;
+      position = isFolder(over)
+        ? ratio < 0.25
+          ? 'before'
+          : ratio > 0.75 && !isOpen(over)
+            ? 'after'
+            : 'inside'
+        : ratio < 0.5
+          ? 'before'
+          : 'after';
+      target = over;
+      if (hoverItem !== over) {
+        window.clearTimeout(hover);
+        hoverItem = over;
+        if (isFolder(over) && !isOpen(over)) hover = window.setTimeout(() => open(over, true), 650);
+      }
+      if (position === 'inside') {
+        over.dataset.dropInto = '';
+        delete line.dataset.shown;
+        return;
+      }
+      const host = root.getBoundingClientRect();
+      const top = (position === 'before' ? box.top : box.bottom) - host.top + root.scrollTop - 1;
+      const depth = Number(over.style.getPropertyValue('--cz-depth')) || 0;
+      const indent = Number.parseFloat(getComputedStyle(root).getPropertyValue('--cz-tree-indent')) || 12;
+      const left = 24 + depth * indent;
+      if (!line.dataset.shown) {
+        lineTop.jump(top);
+        lineLeft.jump(left);
+      } else {
+        lineTop.to(top);
+        lineLeft.to(left);
+      }
+      line.dataset.shown = '';
+    };
+    let settleTilt = 0;
+    const move = (event: PointerEvent): void => {
+      px = event.clientX;
+      py = event.clientY;
+      lean = Math.max(-8, Math.min(8, (px - lastX) * 0.6));
+      lastX = px;
+      gx.to(px);
+      gy.to(py);
+      tilt.to(lean);
+      window.clearTimeout(settleTilt);
+      settleTilt = window.setTimeout(() => tilt.to(0), 80);
+      aim(px, py);
+    };
+    const end = (drop: boolean): void => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('keydown', key, true);
+      window.clearTimeout(hover);
+      window.clearTimeout(settleTilt);
+      clearInto();
+      delete root.dataset.dragging;
+      for (const one of items) delete one.dataset.dragged;
+      line.remove();
+      for (const spring of [lineTop, lineLeft]) spring.stop();
+      const landed = drop && target !== null;
+      if (landed && target) place(items, target, position);
+      // The ghost flies home to the first row if nothing moved, and fades where it is if something did.
+      const home = rowOf(items[0] as HTMLElement)?.getBoundingClientRect();
+      if (!landed && home && !calm(root)) {
+        gx.to(home.left - 14 + 8);
+        gy.to(home.top + 10 + home.height / 2 - 10);
+      }
+      tilt.to(0);
+      const fade = ghost.animate([{ opacity: 1 }, { opacity: 0, scale: landed ? 0.8 : 1 }], {
+        duration: landed ? 160 : 260,
+        delay: landed ? 0 : 120,
+        easing: 'ease-in',
+        fill: 'forwards',
+      });
+      void fade.finished.finally(() => {
+        for (const spring of [gx, gy, tilt]) spring.stop();
+        ghost.remove();
+      });
+      // The click that ends a drag must not also select.
+      window.setTimeout(() => (dragged = false), 0);
+    };
+    const up = (): void => end(true);
+    const key = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      end(false);
+    };
+    window.addEventListener('pointermove', move, { signal });
+    window.addEventListener('pointerup', up, { signal });
+    window.addEventListener('keydown', key, { capture: true, signal });
+    aim(px, py);
+  };
+
+  /** Moves items before, after or into a target, every row sliding from where it was. */
+  const place = (items: HTMLElement[], target: HTMLElement, position: TreeMoveDetail['position']): void => {
+    const detail: TreeMoveDetail = { items, target, position };
+    const accepted = target.dispatchEvent(new CustomEvent('cz:move', { bubbles: true, cancelable: true, detail }));
+    if (!accepted) return;
+    const rows = visible()
+      .map((one) => rowOf(one))
+      .filter((row): row is HTMLElement => row !== null);
+    const before = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
+    if (position === 'inside') {
+      const group = groupOf(target);
+      if (!group) return;
+      group.append(...items);
+      open(target, true);
+    } else if (position === 'before') target.before(...items);
+    else target.after(...items);
+    layout();
+    if (calm(root)) return;
+    const spring = springEasing(SPRING.smooth);
+    for (const row of rows) {
+      const dy = (before.get(row) ?? 0) - row.getBoundingClientRect().top;
+      if (Math.abs(dy) > 0.5) row.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], spring);
+    }
+    focusItem(items[0], { scroll: false });
+  };
+
+  return () => {
+    controller.abort();
+    plate.destroy();
+  };
+}
+
+/** Wires this component for `enhance()`. */
+export const behavior: Behavior = { selector: '.cz-tree', attach: tree };

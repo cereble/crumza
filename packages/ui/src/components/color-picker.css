@@ -1,0 +1,236 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Colour picker: an area for saturation and brightness, bars for hue and opacity, the value as hex and percent,
+   * and swatches. Thumbs follow the pointer on a stiff spring, so they have a little weight. Choosing a swatch glides
+   * every thumb to it at once and the colour washes through the area, the bars and the swatch together. A colour
+   * field is a swatch and its hex that opens the picker in a popover.
+   */
+  .cz-color {
+    --cz-color-h: 240;
+    --cz-color-s: 0.5;
+    --cz-color-v: 0.8;
+    --cz-color-a: 1;
+    --cz-color: #6666cc;
+    --_check: repeating-conic-gradient(var(--cz-fill-3) 0 25%, var(--cz-page) 0 50%) 0 0 / 8px 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 232px;
+  }
+  .cz-color-area {
+    position: relative;
+    height: 156px;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background:
+      linear-gradient(to top, #000000, transparent), linear-gradient(to right, #ffffff, hsl(var(--cz-color-h) 100% 50%));
+    cursor: crosshair;
+    touch-action: none;
+    outline: none;
+  }
+  .cz-color-bar {
+    position: relative;
+    height: 12px;
+    border-radius: 6px;
+    cursor: ew-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .cz-color-bar[data-channel="hue"] {
+    background: linear-gradient(to right in hsl longer hue, hsl(0 100% 50%), hsl(360 100% 50%));
+  }
+  .cz-color-bar[data-channel="alpha"] {
+    background: linear-gradient(to right, transparent, rgb(from var(--cz-color) r g b)), var(--_check);
+  }
+  /* Thumbs are round by nature; a pale rim is drawn into each, with no border or shadow. */
+  .cz-color-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      var(--_fill, var(--cz-color)) 0 5px,
+      #ffffff 5.5px 7px,
+      rgb(0 0 0 / 0.25) 7.5px 8px,
+      transparent 8px
+    );
+    pointer-events: none;
+    translate: var(--_x, 0) var(--_y, 0);
+    transition: scale var(--cz-lively);
+  }
+  .cz-color-bar > .cz-color-thumb {
+    top: 50%;
+  }
+  .cz-color-bar[data-channel="hue"] > .cz-color-thumb {
+    --_fill: hsl(var(--cz-color-h) 100% 50%);
+  }
+  :is(.cz-color-area, .cz-color-bar):is(:focus-visible, [data-dragging]) > .cz-color-thumb {
+    scale: 1.2;
+  }
+  .cz-color-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cz-color-swatch {
+    position: relative;
+    flex: none;
+    width: var(--cz-h-md);
+    height: var(--cz-h-md);
+    overflow: hidden;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--_check);
+  }
+  .cz-color-swatch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--cz-color);
+    opacity: var(--cz-color-a);
+  }
+  .cz-color-hex,
+  .cz-color-percent {
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--cz-h-md);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font: inherit;
+    font-size: var(--cz-field-text);
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+    outline: none;
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-color-hex {
+    flex: 1;
+    width: 0;
+  }
+  .cz-color-percent {
+    width: 56px;
+    text-align: end;
+  }
+  :is(.cz-color-hex, .cz-color-percent):focus {
+    background: var(--cz-field-focus);
+  }
+  :is(.cz-color-hex, .cz-color-percent)[aria-invalid="true"] {
+    background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+  .cz-color [data-eyedropper][hidden] {
+    display: none;
+  }
+  .cz-color-swatches {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, 24px);
+    justify-content: space-between;
+    gap: 4px;
+    isolation: isolate;
+  }
+  .cz-color-swatches > .cz-glide {
+    --_glide: var(--cz-fill-3);
+    --_glide-radius: var(--cz-radius-sm);
+  }
+  .cz-color-chip {
+    width: 24px;
+    height: 24px;
+    padding: 3px;
+    border: 0;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    cursor: default;
+  }
+  .cz-color-chip::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: var(--c);
+    transition: scale var(--cz-lively);
+  }
+  .cz-color-chip:hover::before {
+    scale: 1.08;
+  }
+  .cz-color-chip:active::before {
+    scale: 0.9;
+    transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+
+  /* A colour field: the swatch and its hex, a button that opens a picker. */
+  .cz-color-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: var(--cz-h-md);
+    padding: 0 10px 0 4px;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font: inherit;
+    font-size: var(--cz-field-text);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-color-field:hover {
+    background: var(--cz-field-hover);
+  }
+  .cz-color-field:is(:focus-visible, [data-open]) {
+    background: var(--cz-field-focus);
+    outline: none;
+  }
+  .cz-color-field > .cz-color-dot {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background:
+      linear-gradient(var(--c, #000), var(--c, #000)),
+      repeating-conic-gradient(var(--cz-fill-3) 0 25%, var(--cz-page) 0 50%) 0 0 / 8px 8px;
+    transition: background var(--cz-smooth);
+  }
+  .cz-color-field > .cz-color-text {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+    text-transform: uppercase;
+  }
+  .cz-color-field > .cz-color-opacity {
+    color: var(--cz-ink-2);
+  }
+  /* A picker opens beside its field, toward the middle of the window, the way design tools open it from a panel. */
+  .cz-popover:has(> .cz-color) {
+    width: auto;
+    max-width: none;
+    margin: 0 8px;
+    position-area: inline-start span-block-end;
+    position-try-fallbacks: flip-inline, flip-block;
+    transform-origin: var(--cz-origin, top right);
+  }
+
+  @media (forced-colors: active) {
+    .cz-color-area,
+    .cz-color-bar,
+    .cz-color-swatch {
+      forced-color-adjust: none;
+    }
+  }
+}

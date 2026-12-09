@@ -1,0 +1,194 @@
+import { icon } from '../blocks/kit.ts';
+import { titlebar, toggle, tool } from './chrome.ts';
+
+/**
+ * A spreadsheet: a toolbar, the formula bar, a grid of invoices with live sums, sheet tabs at the foot and a status
+ * bar that adds up whatever is selected.
+ */
+
+const CLIENTS: readonly (readonly [string, string, string, string, number, number])[] = [
+  ['Northwind Studio', 'INV-1042', '2026-11-02', '2026-12-02', 4200, 4200],
+  ['Lumen Coffee', 'INV-1043', '2026-11-05', '2026-12-05', 860, 0],
+  ['Atlas Movers', 'INV-1044', '2026-11-09', '2026-12-09', 2310, 1000],
+  ['Pine & Co', 'INV-1045', '2026-11-12', '2026-12-12', 1480, 1480],
+  ['Kite Labs', 'INV-1046', '2026-11-15', '2026-12-15', 6400, 0],
+  ['Harbor Dental', 'INV-1047', '2026-11-18', '2026-12-18', 940, 940],
+  ['Orchard School', 'INV-1048', '2026-11-20', '2026-12-20', 3150, 1500],
+  ['Rivet Bikes', 'INV-1049', '2026-11-23', '2026-12-23', 1275, 0],
+  ['Marlow Books', 'INV-1050', '2026-11-26', '2026-12-26', 590, 590],
+  ['Sable Films', 'INV-1051', '2026-11-30', '2026-12-30', 7800, 2000],
+];
+const HEADS = ['Client', 'Invoice', 'Issued', 'Due', 'Amount', 'Paid', 'Balance', 'Status'];
+const WIDTHS = [44, 168, 96, 104, 104, 112, 112, 112, 96];
+const EMPTY_ROWS = 14;
+
+const row = (n: number, cells: readonly string[]): string => `<tr><th scope="row">${n}</th>${cells.join('')}</tr>`;
+const cell = (raw: string | number, format?: string): string =>
+  `<td data-raw="${raw}"${format ? ` data-format="${format}"` : ''}></td>`;
+
+const body = (): string => {
+  const rows: string[] = [
+    row(
+      1,
+      HEADS.map((head) => cell(head)),
+    ),
+  ];
+  CLIENTS.forEach(([client, number, issued, due, amount, paid], i) => {
+    const r = i + 2;
+    rows.push(
+      row(r, [
+        cell(client),
+        cell(number),
+        cell(issued),
+        cell(due),
+        cell(amount, 'money'),
+        cell(paid, 'money'),
+        cell(`=E${r}-F${r}`, 'money'),
+        cell(paid >= amount ? 'Paid' : paid > 0 ? 'Part paid' : 'Open'),
+      ]),
+    );
+  });
+  const last = CLIENTS.length + 1;
+  const total = last + 1;
+  rows.push(
+    row(total, [
+      cell('Total'),
+      cell(''),
+      cell(''),
+      cell(''),
+      cell(`=SUM(E2:E${last})`, 'money'),
+      cell(`=SUM(F2:F${last})`, 'money'),
+      cell(`=SUM(G2:G${last})`, 'money'),
+      cell(`=F${total}/E${total}`, 'percent'),
+    ]),
+  );
+  for (let r = total + 1; r <= total + EMPTY_ROWS; r++)
+    rows.push(
+      row(
+        r,
+        HEADS.map(() => cell('')),
+      ),
+    );
+  return rows.join('\n          ');
+};
+
+/** The spreadsheet's window. */
+export const sheetsApp = (id = 'sheets'): string => `
+<div class="app app-sheets" data-app="sheets" id="${id}">
+  ${titlebar({
+    start: `<button type="button" class="cz-button" data-variant="ghost" data-size="sm">${icon('i-grid')}<span>Harbor books</span></button>`,
+    title: 'Invoices 2026',
+    state: 'Saved',
+    end: `<button type="button" class="cz-button" data-size="sm">Share</button>`,
+  })}
+  <div class="sx-tools">
+    <div class="cz-toolbar" role="toolbar" aria-label="Sheet" data-tips data-overflow>
+      ${tool('i-undo', 'Undo ⌘Z')}${tool('i-redo', 'Redo ⇧⌘Z')}
+      <hr class="cz-toolbar-sep" aria-orientation="vertical">
+      ${tool('i-money', 'Money')}${tool('i-percent', 'Percent')}
+      <hr class="cz-toolbar-sep" aria-orientation="vertical">
+      ${toggle('i-bold', 'Bold ⌘B')}${toggle('i-italic', 'Italic ⌘I')}
+      <hr class="cz-toolbar-sep" aria-orientation="vertical">
+      <!-- biome-ignore lint/a11y/useSemanticElements: a group inside a toolbar, as WAI-ARIA writes it -->
+      <div class="cz-toolbar-group" role="group" aria-label="Align" data-single>
+        ${toggle('i-align-left', 'Align left', true)}${toggle('i-align-center', 'Centre')}${toggle('i-align-right', 'Align right')}
+      </div>
+      <hr class="cz-toolbar-sep" aria-orientation="vertical">
+      <div class="cz-split-button">
+        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" data-sum>${icon('i-sigma')}<span>Sum</span></button>
+        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" popovertarget="${id}-functions" aria-label="More functions">${icon('i-chevron', 'cz-chevron')}</button>
+      </div>
+      ${tool('i-filter', 'Filter')}${tool('i-chart', 'Chart')}${tool('i-wrap', 'Wrap text')}${tool('i-table', 'Format as table')}
+    </div>
+  </div>
+  <div class="cz-formula" id="${id}-formula">
+    <span class="cz-formula-ref">A1</span>
+    <span class="cz-formula-fx" aria-hidden="true">fx</span>
+    <input class="cz-formula-input" aria-label="Cell contents">
+  </div>
+  <div class="cz-spreadsheet sx-grid" data-formula="${id}-formula" aria-label="Invoices" data-loop="sheet">
+    <table>
+      <colgroup>${WIDTHS.map((w) => `<col style="width: ${w}px">`).join('')}</colgroup>
+      <thead><tr><th></th>${HEADS.map((_, i) => `<th scope="col"><span>${String.fromCharCode(65 + i)}</span></th>`).join('')}</tr></thead>
+      <tbody>
+          ${body()}
+      </tbody>
+    </table>
+  </div>
+  <div class="sx-foot">
+    <div class="cz-doctabs sx-sheets" role="tablist" aria-label="Sheets" data-place="bottom">
+      <div class="cz-doctab" role="tab" tabindex="0" aria-selected="true">${icon('i-grid')}<span class="cz-doctab-label">Invoices</span></div>
+      <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false">${icon('i-grid')}<span class="cz-doctab-label">Clients</span></div>
+      <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false">${icon('i-chart')}<span class="cz-doctab-label">Summary</span></div>
+    </div>
+    <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New sheet" data-new-sheet>${icon('i-plus')}</button>
+  </div>
+  <footer class="cz-statusbar">
+    <div class="cz-statusbar-start"><span class="cz-status-item">Ready</span></div>
+    <div class="cz-statusbar-end">
+      <span class="cz-status-item" data-roll id="${id}-sum">Sum $0.00</span>
+      <span class="cz-status-item" data-roll id="${id}-average">Average $0.00</span>
+      <span class="cz-status-item" data-roll id="${id}-count">Count 0</span>
+    </div>
+  </footer>
+</div>
+
+<div class="cz-popover cz-menu" id="${id}-functions" popover role="menu" aria-label="Functions">
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="SUM">${icon('i-sigma')}Sum</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="AVERAGE">${icon('i-chart')}Average</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="COUNT">${icon('i-hash')}Count</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="MAX">${icon('i-arrow-up')}Largest</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="MIN">${icon('i-minus')}Smallest</button>
+</div>`;
+
+/**
+ * Plays the spreadsheet: the status bar adds up the selection, Sum writes a total under a column, and a new sheet
+ * tab grows in.
+ */
+export function wireSheets(root: HTMLElement): void {
+  const id = root.id;
+  const grid = root.querySelector<HTMLElement>('.cz-spreadsheet');
+  const money = (value: number): string => value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  let range = 'A1';
+  grid?.addEventListener('cz:select', (event) => {
+    range = (event as CustomEvent<{ range: string }>).detail.range;
+    // The selection's numbers, read from the cells the range covers.
+    const [from, to] = range.split(':');
+    const parse = (ref = ''): { r: number; c: number } => ({
+      c: (ref.match(/[A-Z]+/)?.[0] ?? 'A').charCodeAt(0) - 65,
+      r: Number(ref.match(/\d+/)?.[0] ?? 1) - 1,
+    });
+    const a = parse(from);
+    const b = parse(to ?? from);
+    const values: number[] = [];
+    const rows = [...grid.querySelectorAll('tbody tr')];
+    for (let r = Math.min(a.r, b.r); r <= Math.max(a.r, b.r); r++) {
+      const cells = rows[r]?.querySelectorAll<HTMLElement>('td');
+      for (let c = Math.min(a.c, b.c); c <= Math.max(a.c, b.c); c++) {
+        const td = cells?.[c];
+        const value = Number((td?.dataset.value ?? '').replace(/[$,%]/g, ''));
+        if (td?.dataset.type === 'number' && Number.isFinite(value)) values.push(value);
+      }
+    }
+    const total = values.reduce((x, y) => x + y, 0);
+    const set = (key: string, text: string): void => {
+      const element = document.getElementById(`${id}-${key}`);
+      if (element) element.textContent = text;
+    };
+    set('sum', `Sum ${money(total)}`);
+    set('average', `Average ${money(values.length ? total / values.length : 0)}`);
+    set('count', `Count ${values.length}`);
+  });
+  // A new sheet tab grows into the strip.
+  let made = 0;
+  root.querySelector('[data-new-sheet]')?.addEventListener('click', () => {
+    const strip = root.querySelector('.sx-sheets');
+    if (!strip) return;
+    made += 1;
+    const tab = document.createElement('div');
+    tab.className = 'cz-doctab';
+    tab.innerHTML = `<svg class="cz-icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="cz-doctab-label">Sheet ${made + 3}</span>`;
+    strip.append(tab);
+    tab.dispatchEvent(new CustomEvent('cz:activate', { bubbles: true }));
+  });
+}

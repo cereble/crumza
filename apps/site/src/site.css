@@ -1,0 +1,482 @@
+@import "./crumza/crumza.css";
+@import "./docs/docs.css";
+@import "./blocks/blocks.css";
+@import "./apps/apps.css";
+
+/*
+ * crumza.com, in Crumza's plain look: black and white, with the brand one variable away. Three type sizes: the
+ * display, the reading size and the small one. No shadows, no borders, no ornaments; motion runs on Crumza's springs.
+ */
+:root {
+  /* The site's own headline size. Crumza's display size stays 20 px, so components show as they do in a project. */
+  --site-display: 40px;
+  --site-leading-display: 46px;
+  --site-max: 1120px;
+  --site-pad: 24px;
+  --site-band: 128px;
+}
+@media (max-width: 719.98px) {
+  :root {
+    --site-pad: 16px;
+    --site-band: 64px;
+  }
+}
+
+.display {
+  margin: 0;
+  font-family: var(--cz-font-display);
+  font-size: var(--site-display);
+  font-weight: var(--cz-w-display);
+  line-height: var(--site-leading-display);
+  text-wrap: balance;
+}
+
+/* The shell: a slim bar with the mark, the page, and a tab bar on phones. */
+.site .site-main {
+  padding: 0;
+}
+.site-bar {
+  gap: 24px;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+  text-decoration: none;
+}
+.site-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: var(--cz-tone-9);
+  transition: rotate var(--cz-lively);
+}
+@media (hover: hover) {
+  .site-brand:hover .site-mark {
+    rotate: calc(-12deg * var(--cz-travel));
+  }
+}
+.site-nav {
+  display: flex;
+  gap: 4px;
+}
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--cz-h-md);
+  padding: 0 12px;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  color: var(--cz-ink-2);
+  text-decoration: none;
+  transition:
+    color var(--cz-hover) var(--cz-ease),
+    background-color var(--cz-hover) var(--cz-ease);
+}
+.site-nav-link:is(:hover, :focus-visible) {
+  background: var(--cz-wash);
+  color: var(--cz-ink);
+  outline: none;
+}
+.site-nav-link[aria-current="page"] {
+  color: var(--cz-ink);
+}
+/* The look switch in the bar: a swatch of the page's own tone, and a menu of looks. */
+.site-look-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--cz-radius-xs);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-tone-9);
+}
+.site-look-menu .site-look-swatch,
+.site-swatch .site-look-swatch,
+[data-look-button] .site-look-swatch {
+  background: var(--swatch, var(--cz-tone-9));
+}
+/* Wide screens show the looks in the bar: swatches, then the corners, a plate gliding to each choice. */
+.site-picks .site-look-swatch {
+  width: 14px;
+  height: 14px;
+  transition: scale var(--cz-lively);
+}
+.site-picks .cz-button:hover .site-look-swatch {
+  scale: 1.15;
+}
+.site-picks .cz-button[aria-pressed="true"] .site-look-swatch {
+  scale: 1.05;
+}
+[data-look-button] {
+  display: none;
+}
+@media (max-width: 1099.98px) {
+  .site-picks {
+    display: none;
+  }
+  [data-look-button] {
+    display: inline-flex;
+  }
+}
+@media (max-width: 719.98px) {
+  .site-nav {
+    display: none;
+  }
+}
+
+/* Bands: each opens with a title at the display size and one reading line. */
+.band {
+  box-sizing: border-box;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--site-band) var(--site-pad) 0;
+}
+.band-head {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin-bottom: 40px;
+}
+.band-head p {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.band-more {
+  margin: 24px 0 0;
+}
+@media (max-width: 719.98px) {
+  .band-head {
+    margin-bottom: 24px;
+  }
+}
+
+/* Arrival: a part rises into place on a spring as it scrolls in. Without script everything simply shows. */
+.js [data-arrive] {
+  opacity: 0;
+  translate: 0 calc(28px * var(--cz-travel));
+  transition:
+    opacity 600ms var(--cz-ease),
+    translate var(--cz-smooth);
+  transition-delay: calc(var(--arrive, 0) * 70ms);
+}
+.js [data-arrive][data-in] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/*
+ * The tour: a stage pinned under the bar with the board on it, and the steps scrolling over it. The first step is the
+ * hero; each of the others is a card the camera works beside. Without script the board simply sits under the hero.
+ */
+:root {
+  --stage-h: calc(100svh - var(--cz-bar));
+}
+@media (max-width: 719.98px) {
+  :root {
+    --stage-h: calc(100svh - var(--cz-bar) - var(--cz-tabbar));
+  }
+}
+.tour {
+  display: grid;
+  background: var(--cz-fill-1);
+}
+.tour-steps,
+.tour-stage {
+  grid-area: 1 / 1;
+}
+.tour-stage {
+  position: sticky;
+  top: var(--cz-bar);
+  align-self: start;
+  height: var(--stage-h);
+  overflow: hidden;
+  background: var(--cz-fill-1);
+  contain: strict;
+  /* The wall opens tilted in depth; the camera's perspective sits a little right of centre, behind the words. */
+  perspective: 2600px;
+  perspective-origin: 64% 34%;
+}
+.tour-steps {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.tour-step {
+  box-sizing: border-box;
+  display: grid;
+  align-items: center;
+  min-height: var(--stage-h);
+  padding: 32px 48px;
+}
+.tour-end {
+  min-height: calc(var(--stage-h) * 0.6);
+}
+.tour-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  width: 380px;
+  padding: 28px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+  pointer-events: auto;
+}
+.tour-card p {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.tour-card .tour-code {
+  color: var(--cz-ink);
+}
+.tour-code code {
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+}
+@media (max-width: 959.98px) {
+  .tour-step {
+    align-items: end;
+    padding: 16px;
+  }
+  .tour-card {
+    width: 100%;
+    max-width: 560px;
+    padding: 20px;
+  }
+}
+
+/* The hero: the promise at the top of the stage, over the wall, which fades out under the words instead of stopping. */
+.tour-hero {
+  background: linear-gradient(
+    to right,
+    var(--cz-fill-1) calc(var(--hero-mask, 0px) - 120px),
+    color-mix(in oklab, var(--cz-fill-1) 85%, transparent) calc(var(--hero-mask, 0px) - 40px),
+    transparent calc(var(--hero-mask, 0px) + 120px)
+  );
+}
+.hero-copy {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  width: 420px;
+  pointer-events: auto;
+}
+.hero-copy h1 > span {
+  display: block;
+  text-wrap: balance;
+}
+.hero-lede {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hero-start {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.hero-copy code {
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+}
+@media (max-width: 959.98px) {
+  .tour-hero {
+    align-items: start;
+    padding-top: 32px;
+    background: linear-gradient(
+      var(--cz-fill-1) calc(var(--hero-mask, 0px) - 60px),
+      transparent calc(var(--hero-mask, 0px) + 80px)
+    );
+  }
+  .hero-copy {
+    justify-items: center;
+    width: auto;
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero-actions {
+    justify-content: center;
+  }
+}
+@media (max-width: 719.98px) {
+  .tour-hero {
+    padding-top: 20px;
+  }
+  .hero-copy {
+    gap: 14px;
+  }
+}
+
+/* The comparison and the steps. */
+.compare {
+  margin: -8px 0;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  table-layout: fixed;
+}
+.compare-topic {
+  width: 22%;
+}
+.compare-table :is(th, td) {
+  padding: 16px 20px;
+  font-weight: var(--cz-w-text);
+  text-align: start;
+  vertical-align: top;
+}
+.compare-table thead th {
+  padding-block: 0 4px;
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+}
+/* Each row is one band on the tint, rounded at its two ends. */
+.compare-table tbody :is(th, td) {
+  background: var(--cz-fill-1);
+}
+.compare-table tbody th {
+  corner-shape: var(--cz-shape);
+  border-start-start-radius: var(--cz-radius-xl);
+  border-end-start-radius: var(--cz-radius-xl);
+  color: var(--cz-ink-2);
+  white-space: nowrap;
+}
+.compare-table tbody td:last-child {
+  corner-shape: var(--cz-shape);
+  border-start-end-radius: var(--cz-radius-xl);
+  border-end-end-radius: var(--cz-radius-xl);
+}
+/* Phones: a card a row, the topic over the two answers, each with its kit's name. */
+@media (max-width: 719.98px) {
+  .compare {
+    margin: 0;
+  }
+  .compare-table,
+  .compare-table tbody,
+  .compare-table tr {
+    display: block;
+  }
+  .compare-table thead,
+  .compare-table colgroup {
+    display: none;
+  }
+  .compare-table tr {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 14px 16px;
+    border-radius: var(--cz-radius-xl);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-fill-1);
+  }
+  .compare-table tbody :is(th, td) {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .compare-table tbody th {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--cz-ink);
+    font-weight: var(--cz-w-label);
+  }
+  .compare-table td::before {
+    content: attr(data-label);
+    color: var(--cz-ink-2);
+  }
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.step p {
+  margin: 0;
+}
+.step-number {
+  color: var(--cz-tone-9);
+  font-size: var(--site-display);
+  line-height: var(--site-leading-display);
+}
+@media (max-width: 899.98px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Long-form pages. */
+.prose {
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px var(--site-pad) 0;
+}
+.prose h2 {
+  margin-top: 32px;
+}
+.prose h3 {
+  margin-top: 8px;
+}
+.prose p,
+.prose ul {
+  margin: 0;
+}
+.prose ul {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 20px;
+}
+.prose-lede {
+  color: var(--cz-ink-2);
+}
+.prose code,
+.steps code {
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+}
+
+/* The foot: compact, one block on phones. */
+.site-foot {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--site-band) var(--site-pad) 40px;
+  color: var(--cz-ink-2);
+}
+.site-foot p {
+  margin: 0;
+  max-width: 640px;
+}
+.site-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.site-foot-small {
+  font-size: var(--cz-small);
+}

@@ -1,0 +1,71 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Status bar: the thin strip at the foot of a window. Small type, items that are buttons when they do something,
+   * one plate gliding under the pointer, and values that roll when they change (data-roll).
+   */
+  .cz-statusbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--cz-h-sm);
+    padding-inline: 4px;
+    isolation: isolate;
+    background: var(--cz-fill-1);
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cz-statusbar > .cz-glide {
+    --_glide: var(--cz-wash);
+    --_glide-radius: var(--cz-radius-xs);
+  }
+  .cz-statusbar-end {
+    margin-inline-start: auto;
+  }
+  .cz-statusbar-start,
+  .cz-statusbar-end {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .cz-status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: calc(var(--cz-h-sm) - 4px);
+    /* Sides twice the space above and below the label. */
+    padding: 0 calc(var(--cz-h-sm) - 4px - var(--cz-leading-small));
+    border: 0;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    transition: color var(--cz-hover) var(--cz-ease);
+  }
+  button.cz-status-item {
+    cursor: default;
+  }
+  button.cz-status-item:is(:hover, :focus-visible) {
+    color: var(--cz-ink);
+  }
+  .cz-statusbar:not([data-cz-glide-host]) button.cz-status-item:is(:hover, :focus-visible) {
+    background: var(--cz-wash);
+  }
+  .cz-status-item > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+  .cz-status-item[data-tone] {
+    color: var(--cz-tone-11);
+  }
+}

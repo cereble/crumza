@@ -17,6 +17,7 @@ import { Popover, PopoverContent, usePopover } from './popover.tsx';
 
 interface HoverCardState {
   readonly trigger: RefObject<HTMLAnchorElement | null>;
+  readonly content: RefObject<HTMLDivElement | null>;
   /** Shows the card now. */
   readonly show: () => void;
   /** Shows the card after the wait, unless the pointer leaves first. */
@@ -25,6 +26,8 @@ interface HoverCardState {
   readonly leave: () => void;
   /** Keeps the card: the pointer came back in time. */
   readonly stay: () => void;
+  /** Focus left the link or the card: hides it after the grace period, unless focus went to the other. */
+  readonly blur: (to: EventTarget | null) => void;
 }
 
 const HoverCardContext = createContext<HoverCardState | null>(null);
@@ -52,6 +55,7 @@ export interface HoverCardProps {
 export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps): ReactElement {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLAnchorElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const wait = useRef(0);
   const away = useRef(0);
   const timing = useLatest({ delay, grace });
@@ -65,19 +69,26 @@ export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps
       window.clearTimeout(wait.current);
       setOpen(false);
     };
+    const leave = (): void => {
+      window.clearTimeout(wait.current);
+      window.clearTimeout(away.current);
+      away.current = window.setTimeout(hide, timing.current.grace);
+    };
     return {
       trigger,
+      content,
       show,
       enter: () => {
         window.clearTimeout(away.current);
         wait.current = window.setTimeout(show, timing.current.delay);
       },
-      leave: () => {
-        window.clearTimeout(wait.current);
-        window.clearTimeout(away.current);
-        away.current = window.setTimeout(hide, timing.current.grace);
-      },
+      leave,
       stay: () => window.clearTimeout(away.current),
+      // Focus may move from the link into the card and back, and the card stays while it does.
+      blur: (to) => {
+        if (to instanceof Node && (content.current?.contains(to) || to === trigger.current)) return;
+        leave();
+      },
     };
   }, [timing]);
 
@@ -142,7 +153,7 @@ export function HoverCardTrigger({
       }}
       onBlur={(event) => {
         onBlur?.(event);
-        card.leave();
+        card.blur(event.relatedTarget);
       }}
     />
   );
@@ -157,12 +168,14 @@ export function HoverCardContent({
   onBeforeToggle,
   onPointerEnter,
   onPointerLeave,
+  onFocus,
+  onBlur,
   ...props
 }: HoverCardContentProps): ReactElement {
   const card = useHoverCard('HoverCardContent');
   const { open } = usePopover();
   const own = useRef<HTMLDivElement>(null);
-  const merged = useMergedRef(own, ref);
+  const merged = useMergedRef(own, card.content, ref);
 
   // Where CSS anchor positioning is missing, script places the card under its link as soon as it shows.
   useLayoutEffect(() => {
@@ -190,6 +203,14 @@ export function HoverCardContent({
       onPointerLeave={(event) => {
         onPointerLeave?.(event);
         card.leave();
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        card.stay();
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        card.blur(event.relatedTarget);
       }}
     />
   );

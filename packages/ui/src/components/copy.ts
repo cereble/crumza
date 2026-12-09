@@ -28,7 +28,7 @@ export function copy(button: HTMLButtonElement): Disposer {
         if (live) live.textContent = button.dataset.copiedLabel ?? 'Copied';
         clearTimeout(timer);
         timer = setTimeout(settle, COPIED_MS);
-        emit(button, 'cz-copy', { value });
+        emit(button, 'cz:copy', { value });
       });
     },
     { signal: controller.signal },

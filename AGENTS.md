@@ -2,8 +2,12 @@
 
 - Layout: `packages/crumza` (the `crumza` CLI, published to npm, zero runtime dependencies), `packages/ui` (every
   item, laid out as it lands in a project: `core/`, `lib/`, `components/`, listed in `registry.json`), `apps/docs`
-  (component documentation, a plain HTML project) and `apps/react` (a React project). Both apps take Crumza through
-  the CLI on every build. pnpm workspace, TypeScript run directly by Node 22.18 or later.
+  (every component on one plain HTML page, the bed for the browser tests), `apps/react` (a React project) and
+  `apps/site` (crumza.com: the home page and the docs, whose pages are data in `src/docs/`). All three take Crumza
+  through the CLI on every build. pnpm workspace, TypeScript run directly by Node 22.18 or later.
+- Docs pages: a component page is a `ComponentDoc` in `apps/site/src/docs/components/<slug>.ts`; each example's HTML
+  is its live preview and its HTML code, and its React module is compiled against the real components by
+  `apps/site/scripts/check-snippets.ts` (part of the site's typecheck).
 - A component is `components/<name>.css` for every framework, `<name>.tsx` for React and `<name>.ts` for plain HTML
   (its behaviour, wired by `enhance()` through `export const behavior`). The React component renders the same
   elements, classes, `data-*` attributes and ARIA as the HTML markup in the docs, keeps its state in React
@@ -20,8 +24,16 @@
 - Base look (IP, 2026-11-13): Mochi, with no borders and no shadows. Layers separate by tone, overlays by tint,
   inversion or a dimmed page; focus shows the way hover does, never as a ring. Corners are rounded, squircle or sharp.
   Glass may return later as an optional style.
-- Type: 14 and 12 px, one 20 px display size for leading numbers only. Weights 400 and 500. Sentence case, no
-  capitals, no letter spacing. Controls 28, 32 and 40 px; side padding 1.5 to 2 times the top.
+- Crumza is made for desktop apps first (IP, 2026-12-08). Density is desktop by default: 13 and 11 px type, controls
+  24, 28 and 32 px, corners a step smaller; `data-cz-density="comfortable"` (any element; touch screens by default) is
+  the web's 14 and 12 px with 28, 32 and 40 px controls. One 20 px display size for leading numbers only. Weights 400
+  and 500. Sentence case, no capitals, no letter spacing. Write sizes from the height and type tokens so they follow
+  density. Every labelled control's sides are exactly twice the space above and below its label (IP, 2026-12-08),
+  written as the height less the line height; the rules test fails at anything else.
+- Desktop parts share one motion language: one surface travels (menus morph along a menu bar, a context menu blooms
+  from the pointer), one plate glides, layout never jumps (FLIP), dragged things have mass, numbers roll.
+  The sample apps live in `apps/site/src/apps/` (markup and a wire function each), shared by the home page board and
+  the playgrounds that `apps/docs` builds into `dist/` (desktop, design, docs-app, sheets, slides, harbor).
 - No decoration nobody asked for (IP, 2026-11-22: "we never add that unless asked", humans read it as AI slop): no
   dots, pulsing or glowing live dots, status dots, bullet marks or other ornaments beside text or numbers unless the
   person asks for one. A state is a word. The presence dot in `avatar.css` is for an avatar's online state, when a

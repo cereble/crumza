@@ -19,7 +19,7 @@ import {
   resolveTree,
 } from './registry.ts';
 import { type Config, type Framework, type Item, SchemaError } from './schema.ts';
-import { themeCss } from './theme.ts';
+import { tailwindCss, themeCss } from './theme.ts';
 import { bold, CliError, confirm, dim, green, type Output, console_ as out, red, yellow } from './ui.ts';
 
 export const VERSION: string = pkg.version;
@@ -44,7 +44,8 @@ ${bold('Options')}
   -h, --help              this help
   -v, --version           the version
 
-${bold('init')}   --framework react|html   --dir <path>   --brand <#hex>   --typescript | --javascript   --force
+${bold('init')}   --framework react|html   --dir <path>   --brand <#hex|plain>   --typescript | --javascript
+         --tailwind (also give your brand to Tailwind)   --force
 ${bold('add')}    --all   --overwrite
 ${bold('remove')} --force
 ${bold('list')}   --registry <@namespace>
@@ -64,6 +65,7 @@ interface Flags {
   readonly dir?: string | undefined;
   readonly brand?: string | undefined;
   readonly typescript?: boolean | undefined;
+  readonly tailwind?: boolean | undefined;
   readonly registry?: string | undefined;
   readonly out?: string | undefined;
 }
@@ -82,7 +84,10 @@ async function init(flags: Flags, io: Output): Promise<void> {
   if (flags.framework !== undefined && flags.framework !== 'react' && flags.framework !== 'html') {
     throw new CliError('--framework is react or html.');
   }
-  if (flags.brand !== undefined && !HEX.test(flags.brand)) throw new CliError('--brand is a hex colour, like #245c46.');
+  const plain = flags.brand?.toLowerCase() === 'plain';
+  if (flags.brand !== undefined && !plain && !HEX.test(flags.brand)) {
+    throw new CliError('--brand is a hex colour, like #245c46, or plain for black and white.');
+  }
   const detected = await detect(root);
   const config: Config = {
     framework: (flags.framework as Framework | undefined) ?? detected.framework,
@@ -103,16 +108,30 @@ async function init(flags: Flags, io: Output): Promise<void> {
   const themePath = join(dir, 'theme.css');
   if (!existsSync(themePath) || flags.force) {
     await mkdir(dir, { recursive: true });
-    await writeFile(themePath, themeCss(flags.brand ? `#${flags.brand.replace('#', '').toLowerCase()}` : undefined));
+    const brand = plain ? 'plain' : flags.brand ? `#${flags.brand.replace('#', '').toLowerCase()}` : undefined;
+    await writeFile(themePath, themeCss(brand));
   }
+  // Crumza is plain CSS and needs nothing else. A project that already has Tailwind 4 gets the layer order that keeps
+  // the two apart; the bridge that gives the brand to Tailwind's theme comes only with --tailwind.
+  const entryText = detected.cssEntry ? await readFile(join(root, detected.cssEntry), 'utf8') : '';
+  const hasTailwind =
+    (detected.tailwind !== undefined && detected.tailwind >= 4) || /@import\s+["']tailwindcss["']/.test(entryText);
+  const tailwind = flags.tailwind === true;
+  const tailwindPath = join(dir, 'tailwind.css');
+  if (tailwind && (!existsSync(tailwindPath) || flags.force)) await writeFile(tailwindPath, tailwindCss());
   await writeManaged(dir, config);
   io.log(`${green('Done.')} ${CONFIG_FILE}, the core and your brand in ${config.dir}/theme.css.`);
+  if (tailwind) {
+    io.log(
+      `Your brand is in Tailwind too, from ${config.dir}/tailwind.css: ${dim('bg-primary, text-ink-2, bg-fill-1, rounded-lg')}.`,
+    );
+  }
 
   const indexPath = join(dir, INDEX_CSS);
   if (detected.cssEntry) {
     const entry = join(root, detected.cssEntry);
     const text = await readFile(entry, 'utf8');
-    const wired = wireCss(text, specifier(entry, indexPath), detected.tailwind);
+    const wired = wireCss(text, specifier(entry, indexPath), tailwind || hasTailwind ? 4 : undefined);
     if (wired !== undefined) {
       await writeFile(entry, wired);
       io.log(`Imported ${INDEX_CSS} in ${detected.cssEntry}.`);
@@ -437,6 +456,7 @@ export async function main(argv: readonly string[], io: Output = out): Promise<n
     dir: values.dir,
     brand: values.brand,
     typescript: values.typescript ? true : values.javascript ? false : undefined,
+    tailwind: values.tailwind ? true : values['no-tailwind'] ? false : undefined,
     registry: values.registry,
     out: values.out,
   };
@@ -485,6 +505,8 @@ const OPTIONS = {
   brand: { type: 'string' },
   typescript: { type: 'boolean' },
   javascript: { type: 'boolean' },
+  tailwind: { type: 'boolean' },
+  'no-tailwind': { type: 'boolean' },
   registry: { type: 'string' },
   out: { type: 'string' },
 } as const;

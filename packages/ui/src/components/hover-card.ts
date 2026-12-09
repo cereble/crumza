@@ -51,7 +51,15 @@ export function hoverCard(
   card.addEventListener('pointerenter', () => window.clearTimeout(leave), { signal });
   card.addEventListener('pointerleave', later, { signal });
   trigger.addEventListener('focus', () => trigger.matches(':focus-visible') && show(), { signal });
-  trigger.addEventListener('blur', later, { signal });
+  // Focus may move from the link into the card and back, and the card stays while it does.
+  const away = (event: FocusEvent): void => {
+    const to = event.relatedTarget as Node | null;
+    if (to && (card.contains(to) || to === trigger)) return;
+    later();
+  };
+  trigger.addEventListener('blur', away, { signal });
+  card.addEventListener('focusin', () => window.clearTimeout(leave), { signal });
+  card.addEventListener('focusout', away, { signal });
   document.addEventListener('keydown', (event) => event.key === 'Escape' && hide(), { signal });
   return () => {
     controller.abort();

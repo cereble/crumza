@@ -1,7 +1,11 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Context menu: a menu that opens where the pointer is, growing from that point. */
+  /*
+   * Context menu: a menu that opens where the pointer is. It blooms from that exact point: a circle opening from the
+   * corner under the pointer while the menu grows and its blur clears, then the rows settle in turn. Closing folds it
+   * back into the same point, quicker than it came.
+   */
   .cz-menu[data-at] {
     position: fixed;
     inset: auto;
@@ -10,6 +14,36 @@
     margin: 0;
     position-area: none;
     transform-origin: var(--cz-origin, top left);
+    clip-path: circle(0% at var(--cz-origin, top left));
+    transition:
+      opacity var(--cz-exit) var(--cz-ease-in),
+      scale var(--cz-exit) var(--cz-ease-in),
+      translate var(--cz-exit) var(--cz-ease-in),
+      filter var(--cz-exit) var(--cz-ease-in),
+      clip-path var(--cz-exit) var(--cz-ease-in),
+      display var(--cz-exit) allow-discrete,
+      overlay var(--cz-exit) allow-discrete;
+  }
+  .cz-menu[data-at]:popover-open {
+    /* From a corner the far corner is the diagonal away: 142% of the radius unit, so 150% clears it. */
+    clip-path: circle(150% at var(--cz-origin, top left));
+    transition:
+      opacity 160ms var(--cz-ease),
+      scale var(--cz-smooth),
+      translate var(--cz-smooth),
+      filter 240ms var(--cz-ease),
+      clip-path var(--cz-smooth),
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+  }
+  @starting-style {
+    .cz-menu[data-at]:popover-open {
+      opacity: 0;
+      scale: calc(1 - 0.12 * var(--cz-travel));
+      translate: 0 0;
+      filter: blur(4px);
+      clip-path: circle(0% at var(--cz-origin, top left));
+    }
   }
   .cz-context {
     display: grid;

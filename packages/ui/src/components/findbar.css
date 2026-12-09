@@ -1,0 +1,110 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Find bar: find and replace inside a document. It slides down from the top edge of what it searches, the matches
+   * light up where they are (the browser's highlights, so the document is never rewritten), a plate glides from match
+   * to match as you step through them, and the count rolls.
+   */
+  .cz-findbar {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 16px;
+    z-index: 10;
+    display: grid;
+    gap: 4px;
+    width: min(420px, calc(100% - 32px));
+    padding: 4px;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-overlay);
+    translate: 0 0;
+    opacity: 1;
+    transition:
+      translate var(--cz-smooth),
+      opacity var(--cz-hover) var(--cz-ease),
+      display var(--cz-hover) allow-discrete;
+  }
+  .cz-findbar[hidden] {
+    display: none;
+    translate: 0 calc(-120% * var(--cz-travel));
+    opacity: 0;
+  }
+  @starting-style {
+    .cz-findbar {
+      translate: 0 calc(-120% * var(--cz-travel));
+      opacity: 0;
+    }
+  }
+  .cz-findbar-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .cz-findbar-row[hidden] {
+    display: none;
+  }
+  .cz-findbar-input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: var(--cz-h-md);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font: inherit;
+    font-size: var(--cz-field-text);
+    outline: none;
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-findbar-input:focus {
+    background: var(--cz-field-focus);
+  }
+  .cz-findbar-input[aria-invalid="true"] {
+    background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+  .cz-findbar-count {
+    min-width: 64px;
+    padding-inline: 6px;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .cz-findbar .cz-button[data-variant="ghost"] {
+    --_fg: var(--cz-ink-2);
+  }
+  .cz-findbar .cz-button[data-variant="ghost"]:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    --_fg: var(--cz-ink);
+  }
+  .cz-findbar .cz-button[aria-pressed="true"] {
+    --_bg: var(--cz-fill-3);
+  }
+
+  /* Matches, and the plate that glides to the current one, which leaves the others' tint for its own. */
+  ::highlight(cz-find) {
+    background-color: color-mix(in oklab, var(--cz-warning-9) 35%, transparent);
+  }
+
+  /* It sits behind the text, inside the searched element, which the find bar makes a layer of its own. */
+  .cz-find-plate {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    border-radius: 3px;
+    /* The current match: the same warm tone as the others, stronger, so its words stay dark and readable. */
+    background: color-mix(in oklab, var(--cz-warning-9) 75%, var(--cz-page));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-find-plate[data-shown] {
+    opacity: 1;
+  }
+}

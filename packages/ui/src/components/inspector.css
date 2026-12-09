@@ -1,0 +1,124 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Inspector: the property panel of a design tool or a website maker. A head with the selection's name, then
+   * sections that fold on a spring, each a grid of rows: a label and its controls, or two scrub fields side by side.
+   * Sections part by a hairline; their actions show while you are over them.
+   */
+  .cz-inspector {
+    --_pad: 12px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--cz-fill-1);
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    scrollbar-width: thin;
+  }
+  .cz-inspector-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--cz-h-lg);
+    padding: 4px var(--_pad);
+    font-weight: var(--cz-w-label);
+  }
+  .cz-inspector-head > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cz-inspector-section {
+    padding: 4px 0 8px;
+  }
+  .cz-inspector-section + .cz-inspector-section {
+    background: linear-gradient(var(--cz-wash-2), var(--cz-wash-2)) top / calc(100% - 2 * var(--_pad)) 1px no-repeat;
+  }
+  .cz-inspector-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--cz-h-md);
+    padding: 0 calc(var(--_pad) - 4px) 0 var(--_pad);
+    font-weight: var(--cz-w-label);
+    list-style: none;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cz-inspector-heading::-webkit-details-marker {
+    display: none;
+  }
+  .cz-inspector-heading > .cz-inspector-actions {
+    display: flex;
+    gap: 2px;
+    margin-inline-start: auto;
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-inspector-section:is(:hover, :focus-within) .cz-inspector-actions {
+    opacity: 1;
+  }
+  .cz-inspector-actions .cz-button {
+    --_fg: var(--cz-ink-2);
+  }
+  .cz-inspector-actions .cz-button:is(:hover, :focus-visible) {
+    --_fg: var(--cz-ink);
+  }
+  /* A folding section's chevron, at the end of its heading. */
+  details.cz-inspector-section > .cz-inspector-heading::after {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-inline-start: 4px;
+    background: var(--cz-ink-2);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    rotate: calc(-90deg * var(--cz-dir));
+    transition: rotate var(--cz-lively);
+  }
+  details.cz-inspector-section > .cz-inspector-heading:not(:has(.cz-inspector-actions))::after {
+    margin-inline-start: auto;
+  }
+  details.cz-inspector-section[open]:not([data-closing]) > .cz-inspector-heading::after {
+    rotate: 0deg;
+  }
+  .cz-inspector-body {
+    display: grid;
+    gap: 8px;
+    padding: 4px var(--_pad) 4px;
+  }
+  .cz-inspector-row {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--cz-h-md);
+  }
+  .cz-inspector-label {
+    color: var(--cz-ink-2);
+    white-space: nowrap;
+  }
+  .cz-inspector-row > :not(.cz-inspector-label) {
+    min-width: 0;
+  }
+  .cz-inspector-section[data-opening] .cz-inspector-body > * {
+    animation: cz-inspector-in 300ms var(--cz-ease) both;
+    animation-delay: calc(min(var(--cz-row, 0), 10) * 22ms);
+  }
+  @keyframes cz-inspector-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(-4px * var(--cz-travel));
+    }
+  }
+}

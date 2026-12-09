@@ -1,0 +1,115 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Scrub field: a number you change by dragging its label sideways, as design tools do, or by typing (sums such as
+   * 240/2 work) or with the arrow keys. While you drag, a hairline along its foot shows where the value sits between
+   * its limits, and pulling past a limit leans the field like rubber. Keys nudge the number up or down as it changes.
+   */
+  .cz-scrub {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: var(--cz-h-md);
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font-size: var(--cz-field-text);
+    line-height: var(--cz-leading);
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  @media (hover: hover) {
+    .cz-scrub:hover {
+      background: var(--cz-field-hover);
+    }
+  }
+  .cz-scrub:is(:focus-within, [data-scrubbing]) {
+    background: var(--cz-field-focus);
+  }
+  .cz-scrub-handle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: stretch;
+    width: var(--cz-h-md);
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    cursor: ew-resize;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    transition: color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-scrub-handle > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .cz-scrub-handle:hover,
+  .cz-scrub[data-scrubbing] .cz-scrub-handle {
+    color: var(--cz-ink);
+  }
+  .cz-scrub-input {
+    flex: 1;
+    /* No width of its own, so WebKit's built-in field width never sets the row's. */
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px 0 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--cz-tone-9);
+    outline: none;
+  }
+  .cz-scrub-input::placeholder {
+    color: var(--cz-placeholder);
+    opacity: 1;
+  }
+  .cz-scrub-unit {
+    flex: none;
+    padding-inline-end: 8px;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    pointer-events: none;
+  }
+  /* Where the value sits between its limits, shown only while it is dragged. */
+  .cz-scrub::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 6px;
+    bottom: 2px;
+    width: calc((100% - 12px) * var(--cz-scrub-at, 0));
+    height: 2px;
+    border-radius: 1px;
+    background: var(--cz-tone-9);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-scrub[data-scrubbing][data-bounded]::after {
+    opacity: 1;
+  }
+  .cz-scrub:has(.cz-scrub-input:disabled) {
+    opacity: 0.5;
+  }
+  .cz-scrub:has(.cz-scrub-input:disabled) .cz-scrub-handle {
+    cursor: default;
+  }
+  .cz-scrub[aria-invalid="true"],
+  .cz-scrub:has(.cz-scrub-input[aria-invalid="true"]) {
+    background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+
+  /* A pair of fields in one row, such as X and Y or W and H. */
+  .cz-scrub-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+}

@@ -1,0 +1,932 @@
+/*
+ * The sample desktop apps: only their own layout and the documents they show. Every control in them is a Crumza
+ * part with its own styles.
+ */
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--cz-fill-1);
+  color: var(--cz-ink);
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+}
+.app-body {
+  min-height: 0;
+}
+.app-stage {
+  position: relative;
+}
+.app-stage > .cz-canvas {
+  position: absolute;
+  inset: 0;
+}
+/* The tool dock floats over the canvas on the overlay tone, never a shadow. */
+.app-dock {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 4;
+  padding: 4px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-overlay);
+  translate: -50% 0;
+}
+
+/* The design tool's document: a website, in its own light colours whatever the app's mode. */
+.dz-frame {
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--cz-font);
+  -webkit-font-smoothing: antialiased;
+}
+.dz {
+  box-sizing: border-box;
+}
+.dz-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 40px;
+  background: #fafafa;
+  color: #52525b;
+  font-size: 15px;
+}
+.dz-frame[data-id="phone"] .dz-nav {
+  gap: 0;
+  padding: 0 20px;
+}
+.dz-frame[data-id="phone"] .dz-nav > span:not(.dz-logo, .dz-nav-cta) {
+  display: none;
+}
+.dz-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #111111;
+}
+.dz-nav-cta {
+  margin-left: auto;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: #111111;
+  color: #ffffff;
+}
+.dz-title {
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 56px;
+}
+.dz-title.dz-small {
+  font-size: 36px;
+  line-height: 44px;
+}
+.dz-lede {
+  color: #52525b;
+  font-size: 17px;
+  line-height: 28px;
+}
+.dz-cta {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+}
+.dz-art {
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 30% 30%, #ffffff8c, transparent 45%),
+    linear-gradient(135deg, #c7d2fe, #fbcfe8 52%, #fde68a);
+}
+.dz-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #f4f4f5;
+  color: #52525b;
+  font-size: 15px;
+  line-height: 22px;
+}
+.dz-card strong {
+  color: #111111;
+  font-size: 17px;
+  font-weight: 500;
+}
+.dz-card-dot {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #e4e4e7;
+}
+
+/* The document editor: a page on the desk, the find bar over its top edge. */
+.app-docs {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.dx-desk {
+  position: relative;
+  overflow: auto;
+  padding: 32px 24px 64px;
+  background: var(--cz-fill-2);
+}
+.dx-page {
+  box-sizing: border-box;
+  max-width: 760px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 72px 80px;
+  border-radius: var(--cz-radius-sm);
+  corner-shape: var(--cz-shape);
+  background: #ffffff;
+  color: #1f1f1f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.6;
+  outline: none;
+  caret-color: var(--cz-tone-9);
+}
+.dx-page .dx-title {
+  margin: 0 0 4px;
+  font-family: var(--cz-font);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.dx-page h3 {
+  margin: 28px 0 8px;
+  font-family: var(--cz-font);
+  font-size: 19px;
+  font-weight: 500;
+}
+.dx-page p,
+.dx-page ul {
+  margin: 0 0 12px;
+}
+.dx-page ul,
+.sl-list {
+  padding-left: 28px;
+  list-style: disc;
+}
+.board-screen > .app {
+  height: 100%;
+}
+.dx-page .dx-meta {
+  color: #71717a;
+  font-family: var(--cz-font);
+  font-size: 14px;
+}
+.dx-page blockquote {
+  margin: 20px 0;
+  padding: 4px 0 4px 20px;
+  background: linear-gradient(#d4d4d8, #d4d4d8) left / 3px 100% no-repeat;
+  color: #52525b;
+  font-style: italic;
+}
+.dx-table {
+  width: 100%;
+  margin: 8px 0 16px;
+  border-collapse: collapse;
+  font-family: var(--cz-font);
+  font-size: 14px;
+}
+.dx-table th {
+  color: #71717a;
+  font-weight: 500;
+  text-align: start;
+}
+.dx-table :is(th, td) {
+  padding: 8px 12px 8px 0;
+  background: linear-gradient(#e4e4e7, #e4e4e7) bottom / 100% 1px no-repeat;
+}
+
+/* The spreadsheet: tools, the formula bar, the grid, then the sheets. */
+.app-sheets {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+}
+.sx-tools,
+.sl-tools {
+  display: flex;
+  align-items: center;
+  min-height: var(--cz-h-lg);
+  padding: 2px 8px;
+  background: var(--cz-fill-1);
+}
+.sx-tools > .cz-toolbar {
+  flex: 1;
+}
+.sx-grid {
+  min-height: 0;
+}
+.sx-grid tbody tr:first-child td {
+  color: var(--cz-ink-2);
+  font-weight: var(--cz-w-label);
+}
+.sx-grid tbody tr:nth-child(12) td {
+  font-weight: var(--cz-w-label);
+}
+.sx-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 8px;
+  background: var(--cz-fill-1);
+}
+.sx-sheets {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--cz-h-md) + 4px);
+}
+
+/* The slide editor: a rail of slides, the stage, the inspector. */
+.app-slides {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.sl-rail-pane {
+  background: var(--cz-fill-1);
+}
+.sl-rail {
+  --cz-sortable-gap: 10px;
+  height: 100%;
+  padding: 12px 12px 24px 8px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.sl-thumb {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: start;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+}
+.sl-number {
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+  line-height: var(--cz-leading-small);
+  text-align: end;
+}
+.sl-thumb[aria-selected="true"] .sl-number {
+  color: var(--cz-ink);
+}
+.sl-mini {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cz-radius-sm);
+  corner-shape: var(--cz-shape);
+  container-type: inline-size;
+}
+.sl-mini > .sl-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 960px;
+  height: 540px;
+  transform-origin: 0 0;
+  scale: calc(100cqw / 960px);
+  pointer-events: none;
+}
+.sl-stage {
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--cz-fill-2);
+  container-type: size;
+}
+.sl-frame {
+  width: min(100cqw - 64px, (100cqh - 64px) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  container-type: inline-size;
+}
+.sl-frame > .sl-slide {
+  width: 960px;
+  height: 540px;
+  transform-origin: 0 0;
+  scale: calc(100cqw / 960px);
+  view-transition-name: sl-slide;
+}
+.sl-frame .sl-title {
+  view-transition-name: sl-title;
+}
+.sl-slide {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  padding: 72px 88px;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--cz-font);
+}
+.sl-slide[data-tone="ink"] {
+  background: #111111;
+  color: #ffffff;
+}
+.sl-slide[data-tone="brand"] {
+  background: var(--cz-tone-9);
+  color: var(--cz-on-tone);
+}
+.sl-title {
+  margin: 0;
+  font-size: 72px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+.sl-sub,
+.sl-note {
+  margin: 0;
+  opacity: 0.7;
+  font-size: 28px;
+}
+.sl-note {
+  font-size: 20px;
+}
+.sl-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 32px;
+  font-size: 30px;
+}
+.sl-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  height: 220px;
+}
+.sl-bars > span {
+  flex: 1;
+  height: var(--h);
+  border-radius: 12px 12px 4px 4px;
+  background: #e4e4e7;
+}
+.sl-bars > span:last-child {
+  background: var(--cz-tone-9);
+}
+.sl-notes {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+::view-transition-group(sl-title),
+::view-transition-group(sl-slide) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The code editor: its panes, a stand-in for the code view of a later wave, the terminal and the assistant. */
+.app-editor {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.win-app > .app {
+  height: 100dvh;
+}
+.win-body {
+  display: flex;
+  min-height: 0;
+}
+.win-split {
+  flex: 1;
+}
+.win-search {
+  min-width: 260px;
+  justify-content: flex-start;
+  --_fg: var(--cz-ink-2);
+}
+.win-search > .cz-menu-hint {
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
+}
+.win-center {
+  background: var(--cz-page);
+}
+.win-vsplit {
+  height: 100%;
+}
+.win-editor {
+  display: flex;
+  flex-direction: column;
+}
+.win-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--cz-h-lg);
+  padding-inline: 16px 8px;
+}
+.win-path {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--cz-ink-2);
+}
+.win-path > span + span::before {
+  content: "›";
+  margin-inline-end: 4px;
+  color: var(--cz-ink-3);
+}
+.win-path > span:last-child {
+  color: var(--cz-ink);
+}
+
+/* Code: a stand-in for the code view of a later wave, highlighted with the brand's status tones. */
+.win-code {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0 24px;
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+  line-height: 20px;
+  outline: none;
+  counter-reset: line;
+  tab-size: 2;
+}
+.win-code > div {
+  position: relative;
+  padding-inline-start: 64px;
+  white-space: pre;
+}
+.win-code > div::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  inset-inline-start: 0;
+  width: 44px;
+  color: var(--cz-ink-3);
+  text-align: end;
+}
+.win-code > div[data-current] {
+  background: var(--cz-fill-1);
+}
+.win-code > div[data-current]::before {
+  color: var(--cz-ink);
+}
+.tk-k {
+  color: var(--cz-info-11);
+}
+.tk-s {
+  color: var(--cz-success-11);
+}
+.tk-n {
+  color: var(--cz-warning-11);
+}
+.tk-c {
+  color: var(--cz-ink-2);
+}
+.tk-f {
+  color: var(--cz-primary-11);
+}
+
+.win-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--cz-page);
+}
+.win-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 12px 8px;
+}
+.win-terminal {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 16px 12px;
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+  line-height: 20px;
+}
+.win-terminal p {
+  margin: 0;
+}
+.t-dim {
+  color: var(--cz-ink-2);
+}
+.t-ok {
+  color: var(--cz-success-11);
+}
+.t-warn {
+  color: var(--cz-warning-11);
+}
+
+/* The assistant: a stand-in for the chat panel of a later wave. */
+.win-ai {
+  display: flex;
+  flex-direction: column;
+  background: var(--cz-fill-1);
+}
+.win-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--cz-h-lg);
+  padding-inline: 16px 8px;
+  font-weight: var(--cz-w-label);
+}
+.win-ai-head > .cz-button {
+  margin-inline-start: auto;
+}
+.win-ai-log {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 16px;
+}
+.win-ai-me {
+  justify-self: end;
+  max-width: 85%;
+  padding: 6px 10px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-3);
+}
+.win-ai-reply p {
+  margin: 0 0 8px;
+}
+.win-ai-reply code {
+  font-family: var(--cz-mono);
+  font-size: var(--cz-small);
+}
+.win-ai-change {
+  display: grid;
+  gap: 1px;
+  margin-bottom: 8px;
+  padding: 4px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+}
+.win-ai-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--cz-h-md);
+  padding-inline: 8px;
+}
+.win-ai-file > .cz-icon {
+  color: var(--cz-ink-2);
+}
+.win-ai-file > span:nth-of-type(1) {
+  flex: 1;
+}
+.win-ai-plus {
+  color: var(--cz-success-11);
+  font-variant-numeric: tabular-nums;
+}
+.win-ai-minus {
+  color: var(--cz-danger-11);
+  font-variant-numeric: tabular-nums;
+}
+.win-ai-actions {
+  display: flex;
+  gap: 8px;
+}
+.win-ai-compose {
+  padding: 8px 12px 12px;
+}
+.win-ai-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-page);
+  color: var(--cz-ink);
+  font: inherit;
+  resize: none;
+  outline: none;
+}
+
+/* Harbor: the money app. Everything in its sidebar starts on one inset line. */
+.app-harbor {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.hb-search {
+  min-width: 220px;
+  justify-content: flex-start;
+  --_fg: var(--cz-ink-2);
+}
+.hb-search > .cz-menu-hint {
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
+}
+.hb-workspace .hb-mark {
+  width: 16px;
+  height: 16px;
+  fill: var(--cz-tone-9);
+}
+.hb-workspace {
+  gap: 8px;
+}
+.hb-faint {
+  color: var(--cz-ink-2);
+}
+/* Avatars sit in the icon column: 20 px drawn, 16 px in the row, so every label starts on the same line. */
+.hb-side .cz-sidebar-item > .cz-avatar {
+  margin-inline: -2px;
+}
+.hb-seats {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 4px;
+  padding: 10px var(--_inset);
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-2);
+}
+.hb-seats-row {
+  display: flex;
+  justify-content: space-between;
+}
+.hb-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px 20px;
+  overflow: auto;
+  background: var(--cz-page);
+}
+.hb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hb-title {
+  margin: 0;
+  font-size: var(--cz-display);
+  font-weight: var(--cz-w-display);
+  line-height: var(--cz-leading-display);
+}
+.hb-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.hb-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 12px;
+}
+.hb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+}
+.hb-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: var(--cz-w-label);
+}
+.hb-card-head > .hb-faint {
+  font-weight: var(--cz-w-text);
+}
+.hb-bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 120px;
+}
+.hb-bar {
+  flex: 1;
+  height: calc(var(--v) * 1%);
+  border-radius: var(--cz-radius-xs) var(--cz-radius-xs) 2px 2px;
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-3);
+  transition: height var(--cz-smooth);
+}
+.hb-bar[data-current] {
+  background: var(--cz-tone-9);
+}
+.hb-feed {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hb-feed > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hb-feed-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hb-table {
+  grid-column: 1 / -1;
+}
+.hb-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A browser window: the board's frame for web apps and websites. */
+.app-browser {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.br-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: calc(var(--cz-h-lg) + 8px);
+  padding-inline: 14px 12px;
+  background: var(--cz-fill-1);
+  color: var(--cz-ink-2);
+}
+.br-bar > .cz-window-controls {
+  display: flex;
+  gap: 8px;
+  margin-inline-end: 8px;
+}
+.br-bar .cz-window-button {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--_light);
+}
+.br-nav,
+.br-end {
+  display: flex;
+  gap: 10px;
+}
+.br-address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 520px;
+  height: var(--cz-h-md);
+  margin-inline: auto;
+  padding-inline: 12px;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-2);
+  color: var(--cz-ink);
+}
+.br-lock {
+  width: 12px;
+  height: 12px;
+  color: var(--cz-ink-2);
+}
+.br-view {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--cz-page);
+}
+.app-harbor > .br-view > .cz-split {
+  height: 100%;
+}
+
+/* Harbor's website: a page that sells, at the comfortable size websites read at. */
+/* Three sizes, as any page should have: the headline and the prices at one display size, text, and labels. */
+.ws-page {
+  --cz-text: 15px;
+  --cz-leading: 24px;
+  --cz-small: 12px;
+  --cz-leading-small: 16px;
+  --cz-display: 48px;
+  --cz-leading-display: 52px;
+  display: grid;
+  gap: 72px;
+  padding: 0 0 48px;
+  color: var(--cz-ink);
+}
+.ws-nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 64px;
+  padding-inline: 48px;
+}
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: var(--cz-w-label);
+}
+.ws-mark {
+  width: 22px;
+  height: 22px;
+  fill: var(--cz-tone-9);
+}
+.ws-links {
+  display: flex;
+  gap: 24px;
+  color: var(--cz-ink-2);
+}
+.ws-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.ws-hero {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 56px 48px 0;
+  text-align: center;
+}
+.ws-title {
+  max-width: 720px;
+  margin: 0;
+  font-size: var(--cz-display);
+  font-weight: var(--cz-w-display);
+  line-height: var(--cz-leading-display);
+}
+.ws-lede {
+  max-width: 520px;
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.ws-cta {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.ws-proof {
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.ws-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-inline: 48px;
+}
+.ws-feature {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 24px;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-fill-1);
+  color: var(--cz-ink-2);
+}
+.ws-feature strong {
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+}
+.ws-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-tone-soft);
+  color: var(--cz-tone-11);
+}
+.ws-plans {
+  padding-inline: 48px;
+}
+.ws-foot {
+  display: flex;
+  gap: 24px;
+  padding-inline: 48px;
+  color: var(--cz-ink-2);
+}
+.ws-foot > :first-child {
+  margin-inline-end: auto;
+}

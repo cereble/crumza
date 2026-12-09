@@ -47,6 +47,8 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   tip.className = 'cz-tip';
   tip.id = uniqueId('cz-tip');
   tip.setAttribute('role', 'tooltip');
+  // The tip lives in the top layer, so no pane that clips and no later sibling can cut it off or cover it.
+  tip.setAttribute('popover', 'manual');
   if (side === 'end') tip.dataset.side = 'end';
   const label = document.createElement('span');
   label.className = 'cz-tip-label';
@@ -96,15 +98,25 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
     const text = words(item);
     const changed = label.textContent !== text;
     label.textContent = text;
+    try {
+      if (!tip.matches(':popover-open')) tip.showPopover();
+    } catch {
+      return;
+    }
     const natural = label.offsetWidth;
-    const outer = host.getBoundingClientRect();
+    const high = tip.offsetHeight;
     const rect = item.getBoundingClientRect();
-    let anchor = rect.left - outer.left + rect.width / 2;
-    let top = rect.top - outer.top - tip.offsetHeight - 8;
+    // Above its item the tip is centred on it, never past the window's edges, and below it where there is no room.
+    let anchor = Math.min(innerWidth - 4 - natural / 2, Math.max(4 + natural / 2, rect.left + rect.width / 2));
+    let top = rect.top - high - 8 >= 4 ? rect.top - high - 8 : rect.bottom + 8;
     if (side === 'end') {
-      place.dir = getComputedStyle(item).direction === 'rtl' ? -1 : 1;
-      anchor = place.dir > 0 ? rect.right - outer.left + 8 : rect.left - outer.left - 8;
-      top = rect.top - outer.top + (rect.height - tip.offsetHeight) / 2;
+      // Beside it on the inline end, or the start where the end has no room.
+      const rtl = getComputedStyle(item).direction === 'rtl';
+      const fitsEnd = rtl ? rect.left - 8 - natural >= 4 : rect.right + 8 + natural <= innerWidth - 4;
+      place.dir = (rtl ? -1 : 1) * (fitsEnd ? 1 : -1);
+      anchor = place.dir > 0 ? rect.right + 8 : rect.left - 8;
+      tip.style.transformOrigin = place.dir > 0 ? 'left center' : 'right center';
+      top = rect.top + (rect.height - high) / 2;
     }
     if (!visible) {
       visible = true;
@@ -177,6 +189,9 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
     { signal },
   );
   host.addEventListener('focusout', hide, { signal });
+  // Pinned to the window, a shown tip would drift off its item as anything scrolls, so it goes; a tip still waiting
+  // to show measures where its item is when it does.
+  window.addEventListener('scroll', () => visible && hide(), { capture: true, passive: true, signal });
   host.addEventListener('pointerdown', hide, { signal });
   window.addEventListener('keydown', (event) => event.key === 'Escape' && hide(), { signal });
 

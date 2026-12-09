@@ -1,0 +1,204 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Spreadsheet: a grid of cells. Column letters and row numbers stay put while it scrolls; gridlines are hairlines
+   * drawn into each cell. The active cell's frame glides from cell to cell, a range grows out of its anchor, and the
+   * headers of what is selected light up. A changed value rolls into its cell, and every sum that uses it rolls too.
+   * The formula bar shows the active cell's name and what was typed into it.
+   */
+  .cz-spreadsheet {
+    --_line: var(--cz-wash);
+    position: relative;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--cz-page);
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cz-spreadsheet table {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    width: max-content;
+  }
+  .cz-spreadsheet :is(td, th) {
+    box-sizing: border-box;
+    height: var(--cz-h-sm);
+    padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background:
+      linear-gradient(var(--_line), var(--_line)) right / 1px 100% no-repeat,
+      linear-gradient(var(--_line), var(--_line)) bottom / 100% 1px no-repeat,
+      var(--_cell, var(--cz-page));
+  }
+  .cz-spreadsheet td {
+    cursor: cell;
+  }
+  .cz-spreadsheet-value {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+  .cz-spreadsheet td[data-type="number"] {
+    text-align: end;
+  }
+  .cz-spreadsheet td[data-formula] {
+    color: var(--cz-ink);
+  }
+  .cz-spreadsheet th {
+    --_cell: var(--cz-fill-1);
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    font-weight: var(--cz-w-text);
+    line-height: var(--cz-leading-small);
+    text-align: center;
+    cursor: default;
+    transition: color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-spreadsheet thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+  .cz-spreadsheet tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    width: 44px;
+  }
+  .cz-spreadsheet thead th:first-child {
+    left: 0;
+    z-index: 5;
+  }
+  .cz-spreadsheet th[data-lit] {
+    --_cell: var(--cz-fill-3);
+    color: var(--cz-ink);
+  }
+  /* The handle to widen a column, along its header's right edge. */
+  .cz-spreadsheet-resize {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    z-index: 1;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+  }
+  .cz-spreadsheet thead th {
+    overflow: visible;
+  }
+  .cz-spreadsheet thead th > span {
+    position: relative;
+  }
+
+  /* The active cell's frame and the range: drawn edges and a tint, gliding between cells. */
+  .cz-spreadsheet-cursor,
+  .cz-spreadsheet-range {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  .cz-spreadsheet-cursor {
+    z-index: 2;
+    --_c: var(--cz-tone-9);
+    background:
+      linear-gradient(var(--_c), var(--_c)) top / 100% 2px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) bottom / 100% 2px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) left / 2px 100% no-repeat,
+      linear-gradient(var(--_c), var(--_c)) right / 2px 100% no-repeat;
+  }
+  .cz-spreadsheet:not(:focus-within) .cz-spreadsheet-cursor {
+    --_c: var(--cz-ink-3);
+  }
+  .cz-spreadsheet-range {
+    z-index: 1;
+    background: color-mix(in oklab, var(--cz-tone-9) 12%, transparent);
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-spreadsheet-range[data-shown] {
+    opacity: 1;
+  }
+  .cz-spreadsheet-editor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    background: var(--cz-page);
+    color: var(--cz-ink);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* The formula bar: the active cell's name, then what it holds. */
+  .cz-formula {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--cz-h-lg);
+    padding: 0 8px;
+    background: var(--cz-fill-1);
+  }
+  .cz-formula-ref {
+    flex: none;
+    min-width: 56px;
+    height: var(--cz-h-sm);
+    padding: 0 8px;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-h-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .cz-formula-fx {
+    flex: none;
+    color: var(--cz-ink-2);
+    font-style: italic;
+  }
+  .cz-formula-input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: var(--cz-h-sm);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font: inherit;
+    font-family: var(--cz-mono);
+    outline: none;
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-formula-input:focus {
+    background: var(--cz-field-focus);
+  }
+
+  @media (forced-colors: active) {
+    .cz-spreadsheet-cursor {
+      outline: 2px solid Highlight;
+    }
+  }
+}

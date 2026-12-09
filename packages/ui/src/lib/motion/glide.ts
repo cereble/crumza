@@ -122,8 +122,12 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   const rest = (): void => (selected ? moveTo(selected()) : hide());
   const itemAt = (target: EventTarget | null): Element | null =>
     target instanceof Element ? target.closest(items) : null;
+  // An item belongs to the nearest plate host above it, so a menu's plate never follows rows of a submenu inside it.
   const usable = (item: Element | null): item is Element =>
-    item !== null && host.contains(item) && !item.matches(':disabled, [aria-disabled="true"]');
+    item !== null &&
+    host.contains(item) &&
+    item.parentElement?.closest('[data-cz-glide-host]') === host &&
+    !item.matches(':disabled, [aria-disabled="true"]');
 
   const controller = new AbortController();
   const { signal } = controller;

@@ -1,0 +1,122 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Split view: panes side by side (or stacked with data-orientation="vertical") with handles between them. A pane
+   * with data-size keeps that many pixels and the others share the rest. Panes part by tone, never by a line; a
+   * handle is an invisible strip over the seam that shows a thin line in the brand colour once you rest on it.
+   * Dragging past a pane's limits stretches like rubber and springs back; past half its minimum a collapsible pane
+   * snaps shut.
+   */
+  .cz-split {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cz-split[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+  .cz-split[data-resizing] {
+    cursor: col-resize;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cz-split[data-orientation="vertical"][data-resizing] {
+    cursor: row-resize;
+  }
+  .cz-pane {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .cz-pane[data-size] {
+    flex: 0 0 auto;
+    flex-basis: var(--cz-pane-size, calc(var(--cz-h-md) * 8));
+  }
+  .cz-pane[data-collapsed]:not([data-moving]) {
+    flex-basis: 0;
+  }
+  /* A shut pane takes no focus and reads as gone; while it opens or shuts it fades with its width. */
+  .cz-pane[data-size] {
+    transition: opacity var(--cz-smooth);
+  }
+  .cz-pane[data-collapsed] {
+    opacity: 0;
+  }
+  .cz-pane[data-collapsed]:not([data-moving]) {
+    visibility: hidden;
+  }
+
+  .cz-split-handle {
+    box-sizing: border-box;
+    /* An hr: no border, margin or clipping of its own, so its grab strip can reach past it. */
+    margin: 0;
+    border: 0;
+    overflow: visible;
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: 0;
+    outline: none;
+    touch-action: none;
+  }
+  .cz-split[data-orientation="vertical"] > .cz-split-handle {
+    width: auto;
+    height: 0;
+  }
+  .cz-split-handle::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -4px;
+    width: 8px;
+    cursor: col-resize;
+  }
+  .cz-split-handle::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -1px;
+    width: 2px;
+    background: var(--cz-tone-9);
+    opacity: 0;
+    scale: 1 0.6;
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      scale var(--cz-smooth);
+  }
+  .cz-split[data-orientation="vertical"] > .cz-split-handle::before {
+    inset-block: -4px auto;
+    inset-inline: 0;
+    width: auto;
+    height: 8px;
+    cursor: row-resize;
+  }
+  .cz-split[data-orientation="vertical"] > .cz-split-handle::after {
+    inset-block: -1px auto;
+    inset-inline: 0;
+    width: auto;
+    height: 2px;
+    scale: 0.6 1;
+  }
+  /* The line waits a beat on hover, so crossing the seam does not flash it; focus and dragging show it at once. */
+  .cz-split-handle:hover::after {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 250ms;
+  }
+  .cz-split-handle:is(:focus-visible, [data-dragging])::after {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 0s;
+  }
+
+  @media (forced-colors: active) {
+    .cz-split-handle::after {
+      background: Highlight;
+    }
+  }
+}

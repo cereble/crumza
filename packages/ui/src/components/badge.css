@@ -6,8 +6,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 22px;
-    padding: 0 5px;
+    height: calc(var(--cz-leading-small) + 6px);
+    /* Sides twice the space above and below the label: 3 above and below at either density, so 6. */
+    padding: 0 6px;
     box-sizing: border-box;
     border-radius: var(--cz-radius-xs);
     corner-shape: var(--cz-shape);

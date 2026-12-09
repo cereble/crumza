@@ -1,0 +1,67 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { COMPONENTS } from '../src/docs/components/index.ts';
+import { GUIDES } from '../src/docs/guides/index.ts';
+import { dedent } from '../src/docs/render.ts';
+import type { ComponentDoc } from '../src/docs/types.ts';
+
+// Every React example in the docs is compiled against the real components, as the React app installs them through
+// the CLI, so an example can never show a prop or an export that does not exist. With file arguments, only the
+// component docs in those files are checked: node scripts/check-snippets.ts src/docs/components/dialog.ts
+const repo = new URL('../../../', import.meta.url).pathname;
+const react = join(repo, 'apps/react');
+if (!existsSync(join(react, 'src/crumza/components'))) {
+  throw new Error('The React app has no components yet: pnpm --filter @crumza/react-check build');
+}
+
+const files = process.argv.slice(2);
+const docs: ComponentDoc[] = [];
+for (const file of files) {
+  const module = (await import(pathToFileURL(resolve(file)).href)) as Record<string, unknown>;
+  for (const value of Object.values(module)) {
+    if (value && typeof value === 'object' && 'examples' in value && 'slug' in value) docs.push(value as ComponentDoc);
+  }
+}
+const snippets: [string, string][] = [
+  ...(files.length > 0 ? docs : COMPONENTS).flatMap((doc) =>
+    doc.examples.map((example, i) => [`${doc.slug}-${i}`, example.react] as [string, string]),
+  ),
+  ...(files.length > 0 ? [] : GUIDES).flatMap((guide) =>
+    (guide.snippets ?? []).map((source, i) => [`guide-${guide.slug}-${i}`, source] as [string, string]),
+  ),
+];
+
+// A folder and a project of this run's own, outside the app's sources, so runs side by side, and the app's own type
+// check, never see each other's files.
+const name = `docs-snippets-${process.pid}`;
+const dir = join(react, name);
+const project = join(react, `tsconfig.${name}.json`);
+mkdirSync(dir, { recursive: true });
+for (const [file, source] of snippets) {
+  writeFileSync(join(dir, `${file}.tsx`), `${dedent(source).replace(/from '\.\/crumza\//g, "from '../src/crumza/")}\n`);
+}
+writeFileSync(project, JSON.stringify({ extends: './tsconfig.json', include: [name, 'src/crumza'] }));
+let failed = false;
+try {
+  // A check that sees no examples passes by saying nothing, so first make sure it sees every one.
+  const seen = execFileSync('pnpm', ['exec', 'tsc', '-p', project, '--listFilesOnly'], { cwd: react, encoding: 'utf8' })
+    .split('\n')
+    .filter((line) => line.includes(`/${name}/`)).length;
+  if (seen !== snippets.length) throw new Error(`TypeScript sees ${seen} of the ${snippets.length} examples.`);
+  execFileSync('pnpm', ['exec', 'tsc', '-p', project, '--noEmit'], { cwd: react, stdio: 'inherit' });
+} catch (error) {
+  if (error instanceof Error && error.message.startsWith('TypeScript sees')) console.error(error.message);
+  failed = true;
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+  rmSync(project, { force: true });
+}
+if (failed) {
+  console.error(
+    `snippets: the errors above are in ${snippets.length} React examples (files named <slug>-<example>.tsx)`,
+  );
+  process.exit(1);
+}
+console.log(`snippets: ${snippets.length} React examples compile against the real components`);
