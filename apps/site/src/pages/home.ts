@@ -103,7 +103,7 @@ const start = `
     <li class="step"><span class="step-number">2</span><p>Set up the core with ${copy('npx crumza init')}, or ${copy('npx crumza init --brand plain')} for black and white.</p></li>
     <li class="step"><span class="step-number">3</span><p>Add components with ${copy('npx crumza add button dialog tabs')}, and they are yours.</p></li>
   </ol>
-  <p class="band-more"><a class="cz-link" href="/docs/components/">See all forty-three components</a></p>
+  <p class="band-more"><a class="cz-link" href="/docs/components/">See all forty-four components</a></p>
 </section>`;
 
 export const home: string = [tour, start].join('\n');

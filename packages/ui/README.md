@@ -140,7 +140,7 @@ safe-area inset so it clears an iPhone's home indicator.
 
 `enhance()` wires all of these; each can also be called on its own.
 
-- Controls: `segmented`, `chip`, `slider`, `clearButton`, `numberField`, `codeInput`, `combobox`, plus
+- Controls: `segmented`, `chip`, `slider`, `clearButton`, `numberField`, `codeInput`, `combobox`, `chipInput`, plus
   `setInvalid`, `setCodeState`, `setButtonState` and `busyGuard`.
 - Navigation: `tabs`, `accordion`, `nav`, `pagination`, `toolbar`, and `shell` for the app shell.
 - Overlays: `popover`, `menu`, `contextMenu`, `dialog`, `sheet`, `commandPalette`, `hoverCard`.
@@ -153,7 +153,7 @@ Events bubble from the component:
 | Event         | Detail                                                                                   |
 | ------------- | ---------------------------------------------------------------------------------------- |
 | `cz:select`   | Menus, the context menu, the command palette and the combobox: `{ item, value, label }`. |
-| `cz:change`   | Tabs: `{ tab }`.                                                                         |
+| `cz:change`   | Tabs: `{ tab }`. Chip input: `{ value }`, every chip's value.                            |
 | `cz:press`    | Chips: `{ pressed }`.                                                                    |
 | `cz:page`     | Pagination: `{ page }`.                                                                  |
 | `cz:complete` | Code input: `{ value }`.                                                                 |

@@ -160,6 +160,15 @@ if (emailField && email) {
   });
 }
 
+// Chip input: the form sends the addresses its chips hold, once none is wrong.
+const invite = $<HTMLFormElement>('#invite-form');
+invite?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if ($('#invite-input', invite)?.getAttribute('aria-invalid') === 'true') return;
+  const count = new FormData(invite).getAll('emails').length;
+  toast(count === 1 ? 'Invited 1 person' : `Invited ${count} people`);
+});
+
 const selectAll = $<HTMLInputElement>('#select-all');
 if (selectAll) selectAll.indeterminate = true;
 

@@ -57,7 +57,7 @@ ${code('<button type="button" class="cz-button" commandfor="confirm" command="sh
     },
     {
       title: 'Events',
-      body: `<p>Where a choice is made, components fire an event you can listen for. Menus, the combobox and the command palette fire <code>cz:select</code> with the item, its value and its label; a full code input fires <code>cz:complete</code>.</p>
+      body: `<p>Where a choice is made, components fire an event you can listen for. Menus, the combobox and the command palette fire <code>cz:select</code> with the item, its value and its label; a full code input fires <code>cz:complete</code>, and a chip input fires <code>cz:change</code> with its values.</p>
 ${code(EVENTS, 'tsx')}
 ${note('<p>Each component page lists its events and functions under In plain HTML.</p>')}`,
     },

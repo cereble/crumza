@@ -278,6 +278,23 @@
       ]
     },
     {
+      "name": "chip-input",
+      "type": "component",
+      "title": "Chip input",
+      "description": "A field where each value typed or pasted becomes a chip, such as people to invite by email.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/chip-input.css",
+        "components/chip-list.ts",
+        "components/chip-input.tsx",
+        {
+          "path": "components/chip-input.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
       "name": "number-field",
       "type": "component",
       "title": "Number field",

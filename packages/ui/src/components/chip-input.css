@@ -1,0 +1,190 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /*
+   * Chip input: a field where each value typed or pasted becomes a chip with a remove button. New chips pop in where
+   * the text was typed, removed ones shrink away, the rest slide to their places and the field grows or shrinks to its
+   * rows (chip-list.ts). A wrong value stays a chip, in the danger tone. The field looks like an input: deeper on
+   * hover, lighter on focus, tinted when invalid.
+   */
+  .cz-chip-input {
+    /* Chips sit 4 px inside, so one row of them keeps the field at a control's height. */
+    --_chip: calc(var(--cz-h-md) - 8px);
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    /* Rows stay packed at the top while the field grows or shrinks to them. */
+    align-content: flex-start;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-height: var(--cz-h-md);
+    padding: 4px;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    cursor: text;
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-chip-input[data-growing] {
+    overflow: hidden;
+  }
+  @media (hover: hover) {
+    .cz-chip-input:hover {
+      background: var(--cz-field-hover);
+    }
+  }
+  .cz-chip-input:focus-within {
+    background: var(--cz-field-focus);
+  }
+  .cz-chip-input:has(> input[aria-invalid="true"]) {
+    background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+  .cz-chip-input:has(> input[aria-invalid="true"]):focus-within {
+    background: color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
+  }
+  .cz-chip-input:has(> input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* The input takes the rest of the row, and the next row when the row is full. Its text lines up with an input's. */
+  .cz-chip-input > input {
+    flex: 1 1 8ch;
+    min-width: 8ch;
+    height: var(--_chip);
+    margin: 0;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: var(--cz-ink);
+    font-size: var(--cz-field-text);
+    line-height: var(--cz-leading);
+    caret-color: var(--cz-tone-9);
+  }
+  .cz-chip-input > input:focus {
+    outline: none;
+  }
+  .cz-chip-input > input::placeholder {
+    color: var(--cz-placeholder);
+    opacity: 1;
+  }
+  /* Once there are chips, the placeholder has said its piece. */
+  .cz-chip-input:has(> .cz-chip-input-item:not([data-leaving])) > input::placeholder {
+    color: transparent;
+  }
+  .cz-chip-input > input:disabled {
+    cursor: not-allowed;
+  }
+
+  .cz-chip-input-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: var(--_chip);
+    /* The label's side is twice the space above and below it; the remove button sits close at the end. */
+    padding-inline: calc(var(--_chip) - var(--cz-leading-small)) 2px;
+    border-radius: var(--cz-radius-sm);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    white-space: nowrap;
+    cursor: default;
+    /* A new chip grows out of the side its text was typed on. */
+    transform-origin: left center;
+  }
+  .cz-chip-input-item:dir(rtl) {
+    transform-origin: right center;
+  }
+  .cz-chip-input-item[data-invalid] {
+    background: var(--cz-danger-9);
+    color: var(--cz-on-danger);
+  }
+  /* A removed chip leaves the flow at once, so the others can slide into its place while it shrinks away. */
+  .cz-chip-input-item[data-leaving] {
+    position: absolute;
+    margin: 0;
+    pointer-events: none;
+  }
+  .cz-chip-input-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cz-chip-input-remove {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--_chip) - 4px);
+    height: calc(var(--_chip) - 4px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
+    background: transparent;
+    color: var(--cz-ink-2);
+    cursor: pointer;
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-chip-input-item[data-invalid] > .cz-chip-input-remove {
+    color: inherit;
+  }
+  .cz-chip-input-remove svg {
+    width: 12px;
+    height: 12px;
+  }
+  @media (hover: hover) {
+    .cz-chip-input-remove:hover {
+      background: color-mix(in oklab, currentColor 16%, transparent);
+      color: var(--cz-ink);
+    }
+    .cz-chip-input-item[data-invalid] > .cz-chip-input-remove:hover {
+      color: inherit;
+    }
+  }
+  .cz-chip-input-remove:focus-visible {
+    background: color-mix(in oklab, currentColor 16%, transparent);
+    scale: var(--cz-lift);
+  }
+  .cz-chip-input-remove:active {
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-chip-input-remove:disabled {
+    cursor: not-allowed;
+  }
+  /* On touch screens the remove button keeps its look and reaches a little past it. */
+  @media (pointer: coarse) {
+    .cz-chip-input-remove::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+    }
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
+     and a wrong chip a dashed one. */
+  @media (forced-colors: active) {
+    :where(.cz-chip-input, .cz-chip-input-item) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    .cz-chip-input-item[data-invalid] {
+      outline-style: dashed;
+    }
+  }
+}

@@ -193,3 +193,101 @@ test('code input: a form reset puts back the code from the start without reporti
   await expect(glyphs).toHaveCount(6);
   await expect(page.locator('#code-input-value')).toHaveText('');
 });
+
+/** Pastes text into an element as the clipboard would, in either engine. */
+const paste = (target: Locator, text: string): Promise<void> =>
+  target.evaluate((element, pasted) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', pasted);
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: data });
+    element.dispatchEvent(event);
+  }, text);
+
+test('chip input: a separator or Enter makes a chip and tells the parent, Enter never sends the form, and the form takes the chips', async ({
+  page,
+}) => {
+  await openPage(page);
+  const emails = page.getByLabel('Invite people');
+  await emails.click();
+  await page.keyboard.type('sam@example.org, lee@exa');
+  await expect(page.locator('#chip-input-value')).toHaveText('ada@example.com sam@example.org');
+  await expect(emails).toHaveValue('lee@exa');
+  await page.keyboard.type('mple.net');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#chip-input-value')).toHaveText('ada@example.com sam@example.org lee@example.net');
+  // Each value once, whatever its case.
+  await page.keyboard.type('SAM@example.org ');
+  await expect(page.locator('#chip-input-value')).toHaveText('ada@example.com sam@example.org lee@example.net');
+  // Only a comma and Enter separate here, so a place keeps its space.
+  const form = page.locator('#chip-input-form');
+  const places = page.getByLabel('Places');
+  await places.click();
+  await page.keyboard.type('San Francisco,Lisbon');
+  await page.keyboard.press('Enter');
+  await expect(form.locator('.cz-chip-input-item')).toHaveText(['New York', 'Pune', 'San Francisco', 'Lisbon']);
+  await expect(page.locator('#chip-input-sent')).toHaveText('');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('#chip-input-sent')).toHaveText('New York | Pune | San Francisco | Lisbon');
+  await form.getByRole('button', { name: 'Reset' }).click();
+  await expect(form.locator('.cz-chip-input-item:not([data-leaving])')).toHaveText(['New York', 'Pune']);
+});
+
+test('chip input: a pasted list becomes chips at once, and a wrong one is marked and makes the field invalid', async ({
+  page,
+}) => {
+  await openPage(page);
+  const emails = page.getByLabel('Invite people');
+  await paste(emails, 'Lee Ma <lee@example.net>, ADA@example.com\nsam@');
+  await expect(page.locator('#chip-input-value')).toHaveText('ada@example.com lee@example.net sam@');
+  const wrong = page.locator('#chip-input .cz-chip-input-item[data-value="sam@"]');
+  await expect(wrong).toHaveAttribute('data-invalid', '');
+  await expect(emails).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('Remove the ones that are not email addresses.')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove sam@' }).click();
+  await expect(emails).not.toHaveAttribute('aria-invalid');
+});
+
+test('chip input: the remove button and Backspace take chips off, focus stays in the input, and leaving makes a chip', async ({
+  page,
+}) => {
+  await openPage(page);
+  const emails = page.getByLabel('Invite people');
+  await page.getByRole('button', { name: 'Remove ada@example.com' }).click();
+  await expect(page.locator('#chip-input-value')).toHaveText('');
+  await expect(emails).toBeFocused();
+  await page.keyboard.type('lee@example.net');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#chip-input-value')).toHaveText('lee@example.net');
+  await expect(emails).toHaveValue('');
+  await emails.focus();
+  await page.keyboard.press('Backspace');
+  await expect(page.locator('#chip-input-value')).toHaveText('');
+});
+
+test('chip input: a new chip pops in and a removed one shrinks away on springs', async ({ page }) => {
+  await openPage(page);
+  const motion = await page.evaluate(async () => {
+    const root = document.querySelector('#chip-input .cz-chip-input') as HTMLElement;
+    const input = root.querySelector(':scope > input') as HTMLInputElement;
+    const frame = (): Promise<unknown> => new Promise((resolve) => requestAnimationFrame(resolve));
+    input.focus();
+    // React keeps its own copy of the value, so typing goes in through the native setter.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'lee@example.net,');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const chip = root.querySelector('[data-value="lee@example.net"]') as HTMLElement;
+    let smallest = 1;
+    for (const until = performance.now() + 300; performance.now() < until; await frame()) {
+      smallest = Math.min(smallest, Number(getComputedStyle(chip).scale) || 1);
+    }
+    (root.querySelector('[data-value="ada@example.com"] .cz-chip-input-remove') as HTMLElement).click();
+    // React commits a click's change in a microtask, a frame at the latest.
+    await frame();
+    const leaving = root.querySelector('[data-leaving]')?.getAttribute('data-value');
+    return { smallest, leaving };
+  });
+  expect(motion.smallest).toBeLessThan(0.9);
+  expect(motion.leaving).toBe('ada@example.com');
+  await expect(page.locator('#chip-input [data-leaving]')).toHaveCount(0);
+  await expect(page.locator('#chip-input-value')).toHaveText('lee@example.net');
+});

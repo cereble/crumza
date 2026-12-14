@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Button } from '../crumza/components/button';
+import { ChipInput, isEmail } from '../crumza/components/chip-input';
 import { CodeInput, type CodeState } from '../crumza/components/code-input';
 import { Combobox, ComboboxEmpty, ComboboxOption } from '../crumza/components/combobox';
+import { Field } from '../crumza/components/field';
 import { NumberField } from '../crumza/components/number-field';
 import { Segmented } from '../crumza/components/segmented';
 import type { Demo } from './index.tsx';
@@ -106,6 +108,51 @@ function ComboboxDemo() {
   );
 }
 
+function ChipInputDemo() {
+  const [emails, setEmails] = useState<string[]>(['ada@example.com']);
+  const [sent, setSent] = useState('');
+  return (
+    <>
+      <div className="row">
+        <Field
+          style={{ width: 360 }}
+          label="Invite people"
+          error={emails.some((email) => !isEmail(email)) && 'Remove the ones that are not email addresses.'}
+        >
+          <ChipInput
+            id="chip-input-emails"
+            placeholder="Type or paste emails"
+            validate="email"
+            value={emails}
+            onValueChange={setEmails}
+          />
+        </Field>
+        <output id="chip-input-value">{emails.join(' ')}</output>
+      </div>
+      <form
+        id="chip-input-form"
+        className="row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSent(new FormData(event.currentTarget).getAll('tags').join(' | '));
+        }}
+      >
+        <div className="cz-field" style={{ width: 360 }}>
+          <label className="cz-field-label" htmlFor="chip-input-tags">
+            Places
+          </label>
+          <ChipInput id="chip-input-tags" name="tags" separators={[',', 'Enter']} defaultValue={['New York', 'Pune']} />
+        </div>
+        <Button type="submit">Save</Button>
+        <Button type="reset" variant="soft" tone="neutral">
+          Reset
+        </Button>
+        <output id="chip-input-sent">{sent}</output>
+      </form>
+    </>
+  );
+}
+
 function NumberFieldDemo() {
   const [seats, setSeats] = useState(3);
   return (
@@ -165,6 +212,7 @@ function CodeInputDemo() {
 export const demos: readonly Demo[] = [
   { name: 'segmented', Demo: SegmentedDemo },
   { name: 'combobox', Demo: ComboboxDemo },
+  { name: 'chip-input', Demo: ChipInputDemo },
   { name: 'number-field', Demo: NumberFieldDemo },
   { name: 'code-input', Demo: CodeInputDemo },
 ];

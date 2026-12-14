@@ -10,6 +10,7 @@ import { card } from './card.ts';
 import { chat } from './chat.ts';
 import { checkbox } from './checkbox.ts';
 import { chip } from './chip.ts';
+import { chipInput } from './chip-input.ts';
 import { codeInput } from './code-input.ts';
 import { combobox } from './combobox.ts';
 import { command } from './command.ts';
@@ -64,6 +65,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
   textField,
   select,
   combobox,
+  chipInput,
   checkbox,
   radioGroup,
   switchDoc,

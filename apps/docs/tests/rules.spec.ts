@@ -4,6 +4,7 @@ import { openDocs, pause } from './page.ts';
 const LABELLED = [
   '.cz-button:not([data-icon])',
   '.cz-chip',
+  '.cz-chip-input-item',
   '.cz-tab',
   '.cz-menu-item',
   '.cz-segmented > label',
@@ -142,8 +143,11 @@ test('every Tab stop shows focus without a ring', async ({ page }) => {
       if (!(el instanceof HTMLElement) || el === document.body || el.matches('.cz-slider')) return null;
       const root = document.documentElement;
       root.dataset.czInstant = '';
-      // Some controls show focus on what stands for them: a segment's label, a number or composer box, a code cell.
-      const stand = el.closest<HTMLElement>('.cz-segmented label, .cz-number, .cz-composer, .cz-code');
+      // Some controls show focus on what stands for them: a segment's label, a number, composer or chip input box, a
+      // code cell.
+      const stand = el.matches('.cz-chip-input > input')
+        ? el.parentElement
+        : el.closest<HTMLElement>('.cz-segmented label, .cz-number, .cz-composer, .cz-code');
       const target = stand?.matches('.cz-code')
         ? (stand.querySelector<HTMLElement>('[data-active]') ?? stand)
         : (stand ?? el);

@@ -143,6 +143,7 @@
       <a class="cz-nav-item" href="#text-field" data-group="forms"><span class="cz-nav-label">Text field</span></a>
       <a class="cz-nav-item" href="#select" data-group="forms"><span class="cz-nav-label">Select</span></a>
       <a class="cz-nav-item" href="#combobox" data-group="forms"><span class="cz-nav-label">Combobox</span></a>
+      <a class="cz-nav-item" href="#chip-input" data-group="forms"><span class="cz-nav-label">Chip input</span></a>
       <a class="cz-nav-item" href="#checkbox" data-group="forms"><span class="cz-nav-label">Checkbox</span></a>
       <a class="cz-nav-item" href="#radio-group" data-group="forms"><span class="cz-nav-label">Radio group</span></a>
       <a class="cz-nav-item" href="#switch" data-group="forms"><span class="cz-nav-label">Switch</span></a>
@@ -493,6 +494,32 @@
           <tr><td>options</td><td>Value and label pairs</td><td></td></tr>
           <tr><td>value, onValueChange</td><td>The chosen option</td><td></td></tr>
           <tr><td>filter</td><td>Case-insensitive match anywhere in the label</td><td>contains</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="doc-section" id="chip-input">
+      <header><h2>Chip input</h2><p>Turns each value you type into a chip, such as people to invite. A comma, a space or Enter makes a chip of what you typed, a pasted list becomes chips at once, and Backspace takes the last one off. Chips pop in where you typed them while the rest slide to make room; a wrong address stays as a red chip until you remove it.</p></header>
+      <form class="doc-narrow" id="invite-form">
+        <div class="cz-field">
+          <label class="cz-field-label" for="invite-input">Invite people</label>
+          <div class="cz-chip-input" id="invite-chips" data-validate="email" data-name="emails">
+            <span class="cz-chip-input-item" data-value="asha@example.com"><span class="cz-chip-input-value">asha@example.com</span><button class="cz-chip-input-remove" type="button" aria-label="Remove asha@example.com"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><input type="hidden" name="emails" value="asha@example.com"></span>
+            <span class="cz-chip-input-item" data-value="dev@example.com"><span class="cz-chip-input-value">dev@example.com</span><button class="cz-chip-input-remove" type="button" aria-label="Remove dev@example.com"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><input type="hidden" name="emails" value="dev@example.com"></span>
+            <input id="invite-input" placeholder="Type or paste emails" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="off" aria-describedby="invite-hint invite-error">
+          </div>
+          <span class="cz-field-hint" id="invite-hint">Separate them with commas, spaces or Enter.</span>
+          <span class="cz-field-reveal"><span class="cz-field-error" id="invite-error">Remove the ones that are not email addresses.</span></span>
+        </div>
+        <div class="doc-items"><button class="cz-button" type="submit">Send invites</button></div>
+      </form>
+      <table class="cz-table doc-props">
+        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td>value, onValueChange</td><td>The chips' values, as a list</td><td></td></tr>
+          <tr><td>separators</td><td>Characters, and Enter</td><td>comma, semicolon, space, Enter</td></tr>
+          <tr><td>validate</td><td>email, or a function that is true for a good value</td><td></td></tr>
+          <tr><td>name</td><td>Each chip goes with the form under this name</td><td></td></tr>
         </tbody>
       </table>
     </section>

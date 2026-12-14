@@ -38,7 +38,7 @@ ${code(':root {\n  --cz-brand-primary: #2a78d6;\n}', 'css')}
     {
       title: 'What you get',
       body: `<ul class="docs-list">
-  <li><a href="/docs/components/">Forty-three components</a>: actions, forms, navigation, overlays, feedback and display.</li>
+  <li><a href="/docs/components/">Forty-four components</a>: actions, forms, navigation, overlays, feedback and display.</li>
   <li>The core: tokens, the live brand, colour roles, base styles and the shared motion parts.</li>
   <li>Helpers: springs and gliding plates, theme switching, DOM events, React helpers, and the brand recipe as a script.</li>
   <li>The CLI: <code>init</code>, <code>add</code>, <code>remove</code>, <code>list</code>, <code>view</code>, <code>diff</code>, <code>info</code> and <code>build</code>. See <a href="/docs/cli/">CLI</a>.</li>

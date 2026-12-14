@@ -1,0 +1,206 @@
+import {
+  type ChangeEvent,
+  type ClipboardEvent,
+  type ComponentProps,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { composing } from '../lib/dom.ts';
+import { cx, useControllable, useFormReset, useMergedRef } from '../lib/react.ts';
+import { addValues, isEmail, measure, SEPARATORS, type Spot, settle, splitDraft, splitValues } from './chip-list.ts';
+
+export { isEmail, SEPARATORS } from './chip-list.ts';
+
+/** How a chip input checks each value: 'email' for the built-in email check, or a function, true for a good value. */
+export type ChipCheck = 'email' | ((value: string) => boolean);
+
+export interface ChipInputProps
+  extends Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'children'> {
+  /** The chips' values, when the parent keeps them. */
+  readonly value?: readonly string[];
+  /** The values at first, when the field keeps its own. Default: none. */
+  readonly defaultValue?: readonly string[];
+  /** Called with the new values whenever a chip is added or removed. */
+  readonly onValueChange?: (value: string[]) => void;
+  /** The keys that turn what is typed into a chip: single characters, and Enter. Default: comma, semicolon, space, Enter. */
+  readonly separators?: readonly string[];
+  /** Which values are good. A wrong value still becomes a chip, in the danger tone, and the input turns invalid. */
+  readonly validate?: ChipCheck;
+  /** The name of a chip's remove button. Default: Remove and the value. */
+  readonly removeLabel?: (value: string) => string;
+}
+
+const NONE: readonly string[] = [];
+const removeWords = (value: string): string => `Remove ${value}`;
+const EMAIL_KEYS = { inputMode: 'email', autoCapitalize: 'off', spellCheck: false } as const;
+
+/**
+ * A field where each value typed becomes a chip with a remove button, such as people to invite by email. A separator
+ * or leaving the field makes a chip of the text before it; a pasted list becomes chips at once; Backspace in an empty
+ * input takes the last chip off; each value appears once, compared without case. Enter never sends the form around
+ * it. className and style go to the field; every other prop goes to its input, so a label, a Field and ARIA reach it.
+ * With `name`, each chip goes with the form as a hidden input of that name.
+ */
+export function ChipInput({
+  value,
+  defaultValue = NONE,
+  onValueChange,
+  separators = SEPARATORS,
+  validate,
+  removeLabel = removeWords,
+  name,
+  required,
+  disabled,
+  className,
+  style,
+  ref,
+  onKeyDown,
+  onPaste,
+  onBlur,
+  'aria-invalid': ariaInvalid,
+  ...props
+}: ChipInputProps): ReactElement {
+  const [chips, setChips] = useControllable<readonly string[]>(
+    value,
+    defaultValue,
+    onValueChange as ((value: readonly string[]) => void) | undefined,
+  );
+  const [draft, setDraft] = useState('');
+  const field = useRef<HTMLDivElement>(null);
+  const own = useRef<HTMLInputElement>(null);
+  const merged = useMergedRef(own, ref);
+  // Where the chips were drawn just before a change made here, and where they rested after the last render.
+  const drawn = useRef<Map<HTMLElement, Spot> | null>(null);
+  const resting = useRef<Map<HTMLElement, Spot> | null>(null);
+
+  const check = validate === 'email' ? isEmail : validate;
+  const wrong = (chip: string): boolean => check !== undefined && !check(chip);
+  const invalid = chips.some(wrong) ? true : ariaInvalid;
+
+  const change = (next: readonly string[]): void => {
+    if (next === chips) return;
+    if (field.current) drawn.current = measure(field.current);
+    setChips(next);
+  };
+  const add = (text: string): void => change(addValues(chips, splitValues(text, separators)));
+  const take = (chip: string): void => change(chips.filter((other) => other !== chip));
+
+  // The chips move from where they were to where they now lie; the first render shows them in place.
+  useLayoutEffect(() => {
+    const root = field.current;
+    if (!root) return;
+    const before = drawn.current ?? resting.current;
+    drawn.current = null;
+    if (before) settle(root, before);
+    resting.current = measure(root, false);
+  });
+
+  // A form reset brings back the first chips, when the field keeps its own, and empties the text.
+  useFormReset(own, () => {
+    const back =
+      value === undefined &&
+      (chips.length !== defaultValue.length || chips.some((chip, i) => chip !== defaultValue[i]));
+    if (back) change([...defaultValue]);
+    setDraft('');
+  });
+
+  const type = (event: ChangeEvent<HTMLInputElement>): void => {
+    const { done, rest } = splitDraft(event.currentTarget.value, separators);
+    if (done) add(done);
+    setDraft(rest);
+  };
+  const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || composing(event.nativeEvent)) return;
+    if (event.key === 'Enter') {
+      // Enter makes a chip and never sends the form: the form's own button does.
+      event.preventDefault();
+      if (separators.includes('Enter')) {
+        add(draft);
+        setDraft('');
+      }
+    } else if (event.key === 'Backspace' && draft === '' && !event.repeat) {
+      // Held down to erase the text, Backspace stops at the chips: only a fresh press takes the last one off.
+      const last = chips.at(-1);
+      if (last === undefined) return;
+      event.preventDefault();
+      take(last);
+    }
+  };
+  const paste = (event: ClipboardEvent<HTMLInputElement>): void => {
+    onPaste?.(event);
+    if (event.defaultPrevented) return;
+    const text = event.clipboardData.getData('text');
+    const found = splitValues(text, separators);
+    // One plain value goes in as text, to type on from.
+    if (found.length === 1 && found[0] === text.trim()) return;
+    event.preventDefault();
+    const input = event.currentTarget;
+    const start = input.selectionStart ?? draft.length;
+    const end = input.selectionEnd ?? draft.length;
+    add(`${draft.slice(0, start)}${text}${draft.slice(end)}`);
+    setDraft('');
+  };
+  const blur = (event: FocusEvent<HTMLInputElement>): void => {
+    onBlur?.(event);
+    // Focus that leaves with the window comes back to the input, with its text still there.
+    if (document.activeElement === event.currentTarget) return;
+    add(draft);
+    setDraft('');
+  };
+  // A press on the field's padding puts the caret in the input.
+  const press = (event: MouseEvent<HTMLDivElement>): void => {
+    if (event.target !== event.currentTarget || disabled) return;
+    event.preventDefault();
+    own.current?.focus();
+  };
+
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: a press on the field's padding only moves focus to its input
+    <div ref={field} className={cx('cz-chip-input', className)} style={style} onMouseDown={press}>
+      {chips.map((chip) => (
+        <span key={chip} className="cz-chip-input-item" data-value={chip} data-invalid={wrong(chip) ? '' : undefined}>
+          <span className="cz-chip-input-value">{chip}</span>
+          <button
+            className="cz-chip-input-remove"
+            type="button"
+            aria-label={removeLabel(chip)}
+            disabled={disabled}
+            // The input keeps focus, and the text in it stays.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              own.current?.focus();
+              take(chip);
+            }}
+          >
+            <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 7l10 10M17 7L7 17" />
+            </svg>
+          </button>
+          {name ? <input type="hidden" name={name} value={chip} /> : null}
+        </span>
+      ))}
+      <input
+        autoComplete="off"
+        {...(validate === 'email' ? EMAIL_KEYS : {})}
+        {...props}
+        ref={merged}
+        type="text"
+        value={draft}
+        disabled={disabled}
+        // A required field asks for a chip, not for typed text.
+        required={required === true && chips.length === 0}
+        aria-invalid={invalid}
+        onChange={type}
+        onKeyDown={keys}
+        onPaste={paste}
+        onBlur={blur}
+      />
+    </div>
+  );
+}
