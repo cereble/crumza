@@ -63,8 +63,9 @@
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
   @media (forced-colors: active) {
-    /* The separators are a mask: they take the text colour. */
-    .cz-breadcrumbs li + li::before {
+    /* The separators are a mask: they take the text colour, by a hovered or focused link too. */
+    .cz-breadcrumbs li + li::before,
+    .cz-breadcrumbs li:has(a:is(:hover, :focus-visible)) + li::before {
       forced-color-adjust: none;
       background: CanvasText;
     }

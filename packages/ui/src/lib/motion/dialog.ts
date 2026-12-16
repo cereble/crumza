@@ -51,15 +51,19 @@ export function closeTo(dialog: HTMLDialogElement, trigger?: Element | null, ret
     dialog.close(returnValue);
     return Promise.resolve();
   }
-  // The trigger is measured at rest. A quick dismissal starts at the
-  // current painted frame, so the dialog never jumps to its full size.
+  // The trigger is measured at rest. A quick dismissal starts at the current painted frame, the dialog's and its
+  // backdrop's, so neither jumps back to full before it goes.
   const style = getComputedStyle(dialog);
   const from = { transform: style.transform, filter: style.filter, opacity: style.opacity };
-  cancelAnimations(dialog);
+  const dim = getComputedStyle(dialog, '::backdrop').opacity || '1';
+  // Its own and its backdrop's entrances stop; children still settling in carry on.
+  for (const animation of dialog.getAnimations({ subtree: true })) {
+    if (animation.effect instanceof KeyframeEffect && animation.effect.target === dialog) animation.cancel();
+  }
   const transform = towards(dialog, trigger);
   dialog.animate({ opacity: [from.opacity, from.opacity, '0'] }, { duration: 170, easing: EASE_IN, fill: 'forwards' });
   dialog.animate(
-    { opacity: [1, 0] },
+    { opacity: [dim, '0'] },
     { duration: 200, easing: EASE_IN, fill: 'forwards', pseudoElement: '::backdrop' },
   );
   const done = animate(

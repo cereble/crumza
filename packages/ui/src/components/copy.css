@@ -82,7 +82,8 @@
     rotate: calc(-8deg * var(--cz-travel) * var(--cz-dir));
     scale: calc(1 + 0.12 * var(--cz-travel));
   }
-  .cz-copy:active .cz-copy-icon {
+  /* As specific as the hover rule above and after it, so a press compresses the glyph. */
+  .cz-copy:active:not([data-copied]) .cz-copy-icon {
     scale: var(--cz-press);
   }
 }

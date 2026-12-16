@@ -83,9 +83,10 @@
   .cz-menu:not([data-cz-glide-host]) .cz-menu-item:is(:hover, :focus-visible) {
     background: var(--cz-wash);
   }
-  /* A row whose submenu is open keeps a wash of its own while the pointer is in the submenu. */
+  /* A row whose submenu is open keeps a soft tone of its own while the pointer is in the submenu. */
   .cz-menu-item[aria-expanded="true"] {
-    background: var(--cz-wash);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
   .cz-menu-item:is(:disabled, [aria-disabled="true"]) {
     opacity: 0.5;
@@ -198,10 +199,6 @@
   }
 
   .cz-menu-item[aria-checked="true"] {
-    color: var(--cz-tone-11);
-  }
-  .cz-menu-item[aria-expanded="true"] {
-    background: var(--cz-tone-soft);
     color: var(--cz-tone-11);
   }
 

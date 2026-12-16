@@ -44,10 +44,16 @@
   margin-inline-end: auto;
   padding: 8px 10px;
   border-radius: var(--cz-radius-md);
-  font-size: 13px;
+  font-size: var(--cz-text);
 }
 .desk-tools .cz-copy-icon {
   margin-inline-start: 10px;
+}
+/* Full layout keeps its label; a tint shows it is on. */
+.desk-tools [data-zoom][aria-pressed="true"] {
+  --_bg: var(--cz-primary-4);
+  --_fg: var(--cz-primary-11);
+  --_hover: var(--cz-primary-5);
 }
 .desk-hint {
   margin-block: 12px 18px;
@@ -81,13 +87,14 @@
     margin-block-end: 16px;
   }
   .desk-intro h1 {
-    font-size: 34px;
+    font-size: var(--site-display);
   }
   .desk-tools [data-open-demo] span {
     display: none;
   }
   .desk-tools [data-open-demo] svg {
-    rotate: -45deg;
+    scale: var(--cz-dir) 1;
+    rotate: calc(-45deg * var(--cz-dir));
   }
   .desk-tools [data-open-demo] {
     width: 32px;
@@ -111,6 +118,7 @@
     padding-inline: 8px;
   }
   .desk-select select {
+    /* Under 16 px, Safari on iPhone zooms the page into a field on focus. */
     font-size: 16px;
     width: 100%;
     min-width: 0;
@@ -146,7 +154,7 @@
   flex-wrap: wrap;
 }
 .desk-intro .display {
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: var(--site-display);
 }
 .workspace-picker .cz-icon {
   width: 16px;
@@ -192,7 +200,7 @@
     gap: 8px;
   }
   .desk-note {
-    font-size: 13px;
+    font-size: var(--cz-text);
   }
   .desk-backdrop {
     padding: 8px;

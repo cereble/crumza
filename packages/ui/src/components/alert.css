@@ -28,6 +28,15 @@
   .cz-alert-text {
     grid-column: 2;
     color: var(--cz-ink);
+    transition:
+      translate var(--cz-smooth),
+      opacity var(--cz-hover) var(--cz-ease);
+  }
+  @starting-style {
+    .cz-alert-text {
+      opacity: 0;
+      translate: 0 calc(5px * var(--cz-travel));
+    }
   }
   .cz-alert-close {
     grid-column: 3;
@@ -63,18 +72,6 @@
   }
   :where([data-motion="reduce"]) .cz-alert > svg {
     animation: none;
-  }
-
-  .cz-alert-text {
-    transition:
-      translate var(--cz-smooth),
-      opacity var(--cz-hover) var(--cz-ease);
-  }
-  @starting-style {
-    .cz-alert-text {
-      opacity: 0;
-      translate: 0 calc(5px * var(--cz-travel));
-    }
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

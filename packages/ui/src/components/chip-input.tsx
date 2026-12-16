@@ -2,6 +2,7 @@ import {
   type ChangeEvent,
   type ClipboardEvent,
   type ComponentProps,
+  type CompositionEvent,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -31,12 +32,14 @@ export interface ChipInputProps
   readonly separators?: readonly string[];
   /** Which values are good. A wrong value still becomes a chip, in the danger tone, and the input turns invalid. */
   readonly validate?: ChipCheck;
-  /** The name of a chip's remove button. Default: Remove and the value. */
+  /** The name of a chip's remove button. Default: Remove and the value. A wrong chip's name ends in ", not valid". */
   readonly removeLabel?: (value: string) => string;
 }
 
 const NONE: readonly string[] = [];
 const removeWords = (value: string): string => `Remove ${value}`;
+// A wrong chip says so in its remove button's name, so a screen reader hears what the colour shows.
+const WRONG = ', not valid';
 const EMAIL_KEYS = { inputMode: 'email', autoCapitalize: 'off', spellCheck: false } as const;
 
 /**
@@ -62,6 +65,7 @@ export function ChipInput({
   onKeyDown,
   onPaste,
   onBlur,
+  onCompositionEnd,
   'aria-invalid': ariaInvalid,
   ...props
 }: ChipInputProps): ReactElement {
@@ -74,9 +78,11 @@ export function ChipInput({
   const field = useRef<HTMLDivElement>(null);
   const own = useRef<HTMLInputElement>(null);
   const merged = useMergedRef(own, ref);
-  // Where the chips were drawn just before a change made here, and where they rested after the last render.
+  // Where the chips were drawn just before a change made here, where they rested after the last render, and which
+  // chips that render showed.
   const drawn = useRef<Map<HTMLElement, Spot> | null>(null);
   const resting = useRef<Map<HTMLElement, Spot> | null>(null);
+  const rendered = useRef(chips);
 
   const check = validate === 'email' ? isEmail : validate;
   const wrong = (chip: string): boolean => check !== undefined && !check(chip);
@@ -90,13 +96,17 @@ export function ChipInput({
   const add = (text: string): void => change(addValues(chips, splitValues(text, separators)));
   const take = (chip: string): void => change(chips.filter((other) => other !== chip));
 
-  // The chips move from where they were to where they now lie; the first render shows them in place.
+  // The chips move from where they were to where they now lie; the first render shows them in place. A render with the
+  // same chips, such as a keystroke's, moves nothing, so a reflow since the last one (a resize, a font loading) is
+  // never replayed as motion.
   useLayoutEffect(() => {
     const root = field.current;
     if (!root) return;
     const before = drawn.current ?? resting.current;
+    const last = rendered.current;
     drawn.current = null;
-    if (before) settle(root, before);
+    rendered.current = chips;
+    if (before && (chips.length !== last.length || chips.some((chip, i) => chip !== last[i]))) settle(root, before);
     resting.current = measure(root, false);
   });
 
@@ -109,10 +119,19 @@ export function ChipInput({
     setDraft('');
   });
 
-  const type = (event: ChangeEvent<HTMLInputElement>): void => {
-    const { done, rest } = splitDraft(event.currentTarget.value, separators);
+  const split = (text: string): void => {
+    const { done, rest } = splitDraft(text, separators);
     if (done) add(done);
     setDraft(rest);
+  };
+  // Text an input method is still composing, such as pinyin with spaces in it, is split once it is committed.
+  const type = (event: ChangeEvent<HTMLInputElement>): void => {
+    if ((event.nativeEvent as InputEvent).isComposing) setDraft(event.currentTarget.value);
+    else split(event.currentTarget.value);
+  };
+  const committed = (event: CompositionEvent<HTMLInputElement>): void => {
+    onCompositionEnd?.(event);
+    split(event.currentTarget.value);
   };
   const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
     onKeyDown?.(event);
@@ -169,7 +188,7 @@ export function ChipInput({
           <button
             className="cz-chip-input-remove"
             type="button"
-            aria-label={removeLabel(chip)}
+            aria-label={wrong(chip) ? `${removeLabel(chip)}${WRONG}` : removeLabel(chip)}
             disabled={disabled}
             // The input keeps focus, and the text in it stays.
             onMouseDown={(event) => event.preventDefault()}
@@ -197,6 +216,7 @@ export function ChipInput({
         required={required === true && chips.length === 0}
         aria-invalid={invalid}
         onChange={type}
+        onCompositionEnd={committed}
         onKeyDown={keys}
         onPaste={paste}
         onBlur={blur}

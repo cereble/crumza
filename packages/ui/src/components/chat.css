@@ -115,7 +115,7 @@
     transition: background-color var(--cz-hover) var(--cz-ease);
   }
   .cz-composer:focus-within {
-    background: var(--cz-field-focus);
+    background: var(--cz-tone-soft);
   }
   .cz-composer > textarea {
     flex: 1;
@@ -165,9 +165,6 @@
     }
   }
 
-  .cz-composer:focus-within {
-    background: var(--cz-tone-soft);
-  }
   .cz-message[data-from="me"][data-added] {
     transform-origin: bottom right;
   }

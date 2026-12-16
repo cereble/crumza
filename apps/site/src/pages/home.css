@@ -11,32 +11,34 @@
 }
 .intro h1 {
   font-family: "Helvetica Neue", Arial, sans-serif;
-  font-size: clamp(48px, 5.55vw, 78px);
+  font-size: var(--site-headline);
   line-height: 1;
   font-weight: var(--cz-w-label);
   text-wrap: nowrap;
+  /* The italic word takes this face's x-height, so the whole headline reads at its one size. */
+  font-size-adjust: from-font;
 }
 .intro h1 span {
   display: block;
 }
 .intro em {
   font:
-    italic 400 1.115em / 0.9 Georgia,
+    italic 400 1em / 0.9 Georgia,
     "Times New Roman",
     serif;
+  font-size-adjust: inherit;
   color: var(--cz-primary-9);
 }
 .intro p,
 .section-copy p {
   color: var(--quiet);
   max-width: 435px;
-  font-size: clamp(16px, 1.32vw, 18px);
-  line-height: 1.55;
+  font-size: var(--cz-text);
+  line-height: 1.6;
 }
 .intro p {
   margin-block: 22px 28px;
   max-width: min(440px, 94%);
-  font-size: clamp(16px, 1.22vw, 17px);
   text-wrap: balance;
 }
 .intro-actions {
@@ -48,7 +50,6 @@
 .intro-actions .cz-button {
   --_h: 46px;
   --_lh: 22px;
-  --_fs: 15px;
   gap: 14px;
 }
 .intro-actions .cz-copy,
@@ -58,7 +59,7 @@
   height: 46px;
   background: var(--surface);
   line-height: 20px;
-  font-size: 14px;
+  font-size: var(--cz-text);
 }
 .intro-actions .cz-copy:is(:hover, :focus-visible),
 [data-theme-code] .cz-copy:is(:hover, :focus-visible) {
@@ -125,7 +126,7 @@
 }
 [data-instrument] .cz-segmented label {
   padding-inline: 15px;
-  font-size: 13px;
+  font-size: var(--cz-text);
 }
 .export-mark {
   display: grid;
@@ -164,15 +165,17 @@
   gap: 10px;
 }
 .section-head {
-  margin-block-end: 20px;
+  margin-block-end: 28px;
 }
-.section-head h2 {
-  font-size: 28px;
-  line-height: 1.25;
+/* Every section title shares the headline's size, one size from the hero down. */
+.section-head h2,
+.section-copy h2 {
+  font-size: var(--site-headline);
+  line-height: 1.04;
 }
 .more {
   display: inline-flex;
-  font-size: 15px;
+  font-size: var(--cz-text);
   font-weight: var(--cz-w-label);
   color: var(--cz-ink);
   text-decoration: none;
@@ -207,16 +210,14 @@
   gap: 20px;
   justify-items: start;
 }
-.section-copy h2 {
-  font-size: clamp(36px, 4vw, 56px);
-  line-height: 1.05;
-}
 .section-copy .more {
   color: var(--cz-primary-11);
 }
 .brand-studio,
 .spring-lab {
   display: grid;
+  /* One column as wide as the card, so a long line inside scrolls or wraps instead of widening it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   padding: clamp(20px, 4vw, 56px);
   background: var(--surface);
@@ -254,8 +255,9 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+/* The command takes the row it needs, and the download button moves below it when both do not fit. */
 .brand-actions > div {
-  flex: 1 1 280px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .brand-actions [data-export] {
@@ -327,7 +329,6 @@
     gap: 8px;
   }
   .intro-actions .cz-copy {
-    font-size: 13px;
     height: 40px;
     padding-inline: 12px;
   }
@@ -360,22 +361,15 @@
     padding: 14px 0 0;
     text-align: center;
   }
-  .intro h1 {
-    font-size: clamp(40px, 12vw, 64px);
-    line-height: 0.99;
-  }
   .intro p {
     max-width: 420px;
     margin: 18px auto 22px;
-    font-size: 16px;
-    line-height: 1.45;
   }
   .intro-actions {
     justify-content: center;
     gap: 8px;
   }
   .intro-actions .cz-button {
-    --_fs: 14px;
     --_lh: 24px;
   }
   .instrument {
@@ -385,15 +379,11 @@
   [data-instrument] {
     margin-block-start: 0;
   }
-  .section-head h2 {
-    font-size: 23px;
-  }
   .more {
-    font-size: 14px;
     gap: 4px;
   }
   .section-head {
-    margin-block-end: 14px;
+    margin-block-end: 18px;
   }
   .band {
     gap: 26px;
@@ -420,21 +410,11 @@
     gap: 4px;
   }
   .intro-actions .cz-copy {
-    font-size: 11px;
     height: 36px;
-    padding-inline: 6px;
-  }
-  .section-head h2 {
-    font-size: 20px;
-  }
-  .more {
-    font-size: 13px;
+    padding-inline: 8px;
   }
   .brand-studio,
   .spring-lab {
     padding: 14px;
-  }
-  [data-theme-code] .cz-copy {
-    font-size: 12px;
   }
 }

@@ -55,15 +55,18 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   let inside = false;
   let current: Element | null = null;
 
+  // Adjacent choices stretch freely. On a long flight the plate shows at most its travel limit, squeezed about the
+  // moving centre, so the start and end stay intact. Gives where the shown part starts and its size.
+  const fit = (start: number, end: number, limit: number): readonly [start: number, size: number] => {
+    const size = Math.max(0, end - start);
+    const kept = Math.min(size, limit);
+    return [start + (size - kept) / 2, kept];
+  };
   const paint = (): void => {
     queued = false;
-    // Let adjacent choices stretch freely. On a long flight, compress the
-    // tail around the moving centre, keeping both the start and end intact.
-    const width = Math.max(0, box.right - box.left);
-    const height = Math.max(0, box.bottom - box.top);
-    const w = Math.min(width, maxWidth);
-    const h = Math.min(height, maxHeight);
-    plate.style.translate = `${box.left + (width - w) / 2}px ${box.top + (height - h) / 2}px`;
+    const [x, w] = fit(box.left, box.right, maxWidth);
+    const [y, h] = fit(box.top, box.bottom, maxHeight);
+    plate.style.translate = `${x}px ${y}px`;
     plate.style.width = `${w}px`;
     plate.style.height = `${h}px`;
   };
@@ -82,6 +85,15 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     right: edge('right'),
     top: edge('top'),
     bottom: edge('bottom'),
+  };
+  // Moves the springs of one axis in to the part the limit shows, keeping their speed, and gives its size.
+  const fold = (start: Edge, end: Edge, limit: number): number => {
+    const [at, size] = fit(box[start], box[end], limit);
+    if (size < box[end] - box[start]) {
+      box[start] = springs[start].value = at;
+      box[end] = springs[end].value = at + size;
+    }
+    return size;
   };
 
   // Boxes are measured in the host's own layout space, so a host that is still scaling in (a menu opening) gives
@@ -118,8 +130,10 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       current = item;
     }
     const next = measure(item);
-    maxWidth = Math.max(box.right - box.left, next.right - next.left + 34);
-    maxHeight = Math.max(box.bottom - box.top, next.bottom - next.top + 20);
+    // A new flight starts from the plate as painted, not from the stretch hidden behind the limit: a fast sweep then
+    // never raises the limit flight after flight, and a new limit can never jump the plate.
+    maxWidth = Math.max(fold('left', 'right', maxWidth), next.right - next.left + 34);
+    maxHeight = Math.max(fold('top', 'bottom', maxHeight), next.bottom - next.top + 20);
     if (!shown || instant || byKeyboard() || calm(host)) {
       for (const key of EDGES) springs[key].jump(next[key]);
       paint();

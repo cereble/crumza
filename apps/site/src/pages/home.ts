@@ -17,7 +17,7 @@ const hero = `<section class="hero wrap" aria-labelledby="headline">
   <div class="instrument">
     <div class="sculpture">
       <canvas data-sculpture hidden aria-hidden="true" title="Drag to rotate"></canvas>
-      <img src="/loop.webp" width="1440" height="1120" alt="" fetchpriority="high">
+      <img src="/loop.webp" srcset="/loop-720.webp 720w, /loop.webp 1440w" sizes="(max-width: 769.98px) min(100vw - 40px, 454px), min(48vw, 650px)" width="1440" height="1120" alt="" fetchpriority="high">
     </div>
     <div data-instrument hidden>
       <button class="cz-button" data-play data-variant="ghost" data-tone="neutral" data-icon type="button" aria-label="Pause motion">

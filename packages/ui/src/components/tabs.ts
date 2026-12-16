@@ -29,7 +29,7 @@ export function tabs(list: HTMLElement): Disposer {
       if (panel) panel.hidden = !chosen;
     }
     const panel = panelOf(tab);
-    if (panel) transitionPanel(panel, to - from);
+    if (panel) void transitionPanel(panel, to - from);
     plate.select();
     emit(list, 'cz:change', { tab });
   };

@@ -149,11 +149,14 @@
     .cz-slider::-moz-range-progress {
       background: Highlight;
     }
-    .cz-slider::-webkit-slider-thumb {
+    /* Pressed or focused too, over the tone the thumb takes elsewhere. */
+    .cz-slider::-webkit-slider-thumb,
+    .cz-slider:is(:active, :focus-visible)::-webkit-slider-thumb {
       border: 2px solid Canvas;
       background: CanvasText;
     }
-    .cz-slider::-moz-range-thumb {
+    .cz-slider::-moz-range-thumb,
+    .cz-slider:is(:active, :focus-visible)::-moz-range-thumb {
       border: 2px solid Canvas;
       background: CanvasText;
     }

@@ -207,7 +207,6 @@ function gallery(root: HTMLElement): void {
     time = 0;
     syncThumbnail(save.href);
     play?.setAttribute('aria-pressed', 'false');
-    play?.querySelector('span')?.replaceChildren('Animate');
     syncFields();
   };
   const advance = (now: number) => {
@@ -243,8 +242,8 @@ function gallery(root: HTMLElement): void {
       if (frame || calm(root)) return stop();
       const phase = Math.asin(twist.valueAsNumber / twistLimit);
       angle = Math.cos(angle) < 0 ? Math.PI - phase : phase;
+      // One label, seen and heard ("Animate", in the name "Animate print"); aria-pressed and the glyph show it playing.
       play.setAttribute('aria-pressed', 'true');
-      play.querySelector('span')?.replaceChildren('Pause');
       frame = requestAnimationFrame(advance);
     });
   }

@@ -84,6 +84,7 @@ ${path === '/docs/components/' ? '<link rel="stylesheet" href="/gallery.css">' :
 ${path === '/showcase/' ? '<link rel="stylesheet" href="/showcase.css">' : ''}
 <script src="/transitions.js" defer blocking="render"></script>
 <script src="/site.js" defer></script>
+${path === '/' ? '<script src="/home.js" defer></script>' : ''}
 </head>
 <body>
 ${sprite}

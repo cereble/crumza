@@ -1,6 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { desktopParts } from '../src/desktop-parts.ts';
+import { COMPONENTS } from '../src/docs/components/index.ts';
 import { renderPrint } from '../src/prints.ts';
+
+// Every component the docs list, and every desktop part, has one tile in the gallery.
+const GALLERY = COMPONENTS.length + desktopParts.length;
 
 test('a component filter survives navigation and can be cleared from an empty result', async ({ page }) => {
   await page.goto('/docs/components/');
@@ -180,24 +185,38 @@ test('the filter shares a moving plate and a single keyboard stop in both direct
   await expect(selected).toHaveAttribute('data-filter', 'desktop');
   await page.keyboard.press('Home');
   await expect(selected).toHaveAttribute('data-filter', 'all');
-  await expect(page.locator('[data-item]:visible')).toHaveCount(60);
+  await expect(page.locator('[data-item]:visible')).toHaveCount(GALLERY);
 });
 test('gallery links serve the full documentation with scripting disabled', async ({ browser, baseURL }) => {
   if (!baseURL) throw new Error('Playwright needs the local site URL');
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   try {
     await page.goto('/docs/components/');
-    await expect(page.locator('a[data-item][href]')).toHaveCount(60);
+    await expect(page.locator('a[data-item][href]')).toHaveCount(GALLERY);
+    // A control only a script can work is not shown: the gallery's filters and search, the bar's search and theme.
+    await expect(page.locator('.catalog-tools')).toBeHidden();
+    await expect(page.locator('.site-bar .cz-theme-toggle')).toBeHidden();
     const link = page.locator('a[data-item="switch"]');
     await expect(link.locator('button,input,[tabindex]')).toHaveCount(0);
     await link.click();
     await expect(page).toHaveURL('/docs/components/switch/');
     await expect(page.locator('h1')).toHaveText('Switch');
     await expect(page.locator('.docs-preview .cz-switch').first()).toBeVisible();
+    // Every example shows its code, the ones a script would fold too, and no preview tools.
+    const sources = page.locator('.preview-source');
+    expect(await sources.count()).toBeGreaterThan(1);
+    await expect(sources.nth(1).locator('.docs-pre').first()).toBeVisible();
+    await expect(page.locator('.preview-tools').first()).toBeHidden();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://crumza.com/docs/components/switch/',
     );
+    // The print studio keeps its print and its download, without the editing controls.
+    await page.goto('/');
+    await expect(page.locator('.layout-preview [data-current] img')).toBeVisible();
+    await expect(page.locator('[data-print-save]')).toBeVisible();
+    for (const control of ['.print-sliders', '.print-roll', '[data-reset-print]'])
+      await expect(page.locator(control), control).toBeHidden();
   } finally {
     await page.close();
   }
@@ -235,6 +254,8 @@ test('a gallery preview travels to its real page and keyboard navigation lands i
   await page.addInitScript(() => {
     window.addEventListener('pagereveal', (event) => {
       const view = event.viewTransition;
+      // Marked as soon as a page reveals, so no check below can pass before the new page is in.
+      document.documentElement.dataset.reveal = view ? 'transition' : 'none';
       if (!view) return;
       void view.ready.then(
         () => {
@@ -249,13 +270,15 @@ test('a gallery preview travels to its real page and keyboard navigation lands i
   });
   await page.goto('/docs/components/');
   await page.locator('[data-item="button"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-reveal', 'transition');
   await expect(page.locator('html')).toHaveAttribute('data-observed-preview', 'forward');
   await expect(page.locator('html')).not.toHaveAttribute('data-cz-page', /.+/);
   await page.goto('/docs/components/');
   await page.locator('[data-item="switch"]').press('Enter');
   await expect(page).toHaveURL('/docs/components/switch/');
-  await page.waitForLoadState();
-  await expect(page.locator('html')).not.toHaveAttribute('data-observed-preview', 'forward');
+  // A key press skips the transition: the new page reveals with none at all.
+  await expect(page.locator('html')).toHaveAttribute('data-reveal', 'none');
+  await expect(page.locator('html')).not.toHaveAttribute('data-observed-preview', /.+/);
 });
 
 test('editor panel tabs have one plate, live panels and roving focus', async ({ page }) => {
@@ -274,23 +297,32 @@ test('inbox filters remove non-matches, update the reader and handle an empty re
   await page.goto('/showcase/#phone');
   const mail = page.locator('.mail');
   const rows = mail.locator('.mail-row:visible');
+  // The counts come from the sample messages themselves, so editing them changes no test.
+  const total = await mail.locator('.mail-row').count();
+  const flagged = await mail.locator('.mail-row[data-flagged]').count();
+  expect(flagged).toBeGreaterThan(0);
+  expect(total).toBeGreaterThan(flagged);
   await mail.getByText('Flagged', { exact: true }).click();
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(flagged);
   await expect(rows.first()).toHaveAttribute('data-flagged', '');
   const selected = mail.locator('.letter:visible');
   await expect(selected).toHaveCount(1);
-  await selected.locator('[data-flag]').click();
-  await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
-  await selected.locator('[data-flag]').click();
-  await expect(rows).toHaveCount(0);
+  // Unflagging the open message takes it off the list and opens the next, until none is left.
+  for (let left = flagged - 1; left >= 0; left--) {
+    await selected.locator('[data-flag]').click();
+    await expect(rows).toHaveCount(left);
+    if (left) await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
+  }
   await expect(selected).toHaveCount(0);
   await mail.getByText('All', { exact: true }).click();
-  await expect(rows).toHaveCount(6);
+  await expect(rows).toHaveCount(total);
+  // Searching for the first sender keeps every message that mentions them and reads theirs.
+  const sender = (await mail.locator('.mail-row strong').first().textContent())?.split(' ')[0] ?? '';
+  const mentions = await mail.locator('.mail-row', { hasText: sender }).count();
   await mail.getByRole('button', { name: 'Search messages' }).click();
-  await mail.getByRole('searchbox').fill('mira');
-  await expect(rows).toHaveCount(1);
-  await expect(selected).toContainText('Mira');
+  await mail.getByRole('searchbox').fill(sender.toLowerCase());
+  await expect(rows).toHaveCount(mentions);
+  await expect(selected).toContainText(sender);
   await page.setViewportSize({ width: 390, height: 844 });
   await rows.first().click();
   await expect(selected).toBeVisible();
@@ -344,20 +376,32 @@ test('revenue supports date ranges and keyboard inspection with reduced motion',
   await page.goto('/#playground');
   const sales = page.locator('.sales');
   const total = sales.locator('[data-sales-total]');
+  const label = sales.locator('[data-sales-label]');
   const range = sales.getByRole('slider', { name: 'Inspect revenue' });
-  await expect(total).toHaveText('47,160');
+  // The figures come from each period's own data, so editing the sample numbers changes no test.
+  const series = async (period: string) =>
+    ((await sales.getByText(period, { exact: true }).locator('input').getAttribute('data-values')) ?? '')
+      .split(',')
+      .map(Number);
+  const money = (value = 0) => value.toLocaleString('en-US');
+  const sum = (values: number[]) => values.reduce((all, value) => all + value, 0);
+  const month = await series('30 days');
+  const week = await series('7 days');
+  const monthLabel = await label.textContent();
+  await expect(total).toHaveText(money(sum(month)));
   await sales.getByText('7 days', { exact: true }).click();
-  await expect(total).toHaveText('15,470');
+  await expect(total).toHaveText(money(sum(week)));
   await range.press('Home');
   await expect(range).toHaveValue('0');
-  await expect(range).toHaveAttribute('aria-valuetext', '24 June, $1,690');
-  await expect(total).toHaveText('1,690');
+  await expect(total).toHaveText(money(week[0]));
+  // The value a screen reader hears is the date and the amount on show.
+  await expect(range).toHaveAttribute('aria-valuetext', `${await label.textContent()}, $${money(week[0])}`);
   await range.press('End');
-  await expect(range).toHaveValue('6');
-  await expect(total).toHaveText('2,820');
+  await expect(range).toHaveValue(String(week.length - 1));
+  await expect(total).toHaveText(money(week.at(-1)));
   await sales.getByText('30 days', { exact: true }).click();
-  await expect(total).toHaveText('47,160');
-  await expect(sales.locator('[data-sales-label]')).toHaveText('1–30 June');
+  await expect(total).toHaveText(money(sum(month)));
+  await expect(label).toHaveText(monthLabel ?? '');
 });
 
 test('gallery switches layouts, previews a print and downloads the displayed SVG', async ({ page }) => {

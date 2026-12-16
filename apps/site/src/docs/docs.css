@@ -138,6 +138,7 @@
   background: var(--cz-wash);
   font-family: var(--cz-mono);
   font-size: var(--cz-text);
+  font-size-adjust: 0.5;
 }
 .docs-list {
   display: grid;
@@ -244,6 +245,8 @@
   color: var(--cz-ink);
   font-family: var(--cz-mono);
   font-size: var(--cz-text);
+  /* Mono at the text's x-height, so code never reads a size bigger than the words around it. */
+  font-size-adjust: 0.5;
   line-height: var(--cz-leading);
   tab-size: 2;
   scrollbar-width: thin;
@@ -290,7 +293,8 @@
   transition: opacity 160ms var(--cz-ease);
 }
 
-/* Tables: the props and the keys. */
+/* Tables: the props, the keys and the guides' references. A word or a piece of code never breaks inside itself; a
+   table wider than its column scrolls instead. */
 .docs-table {
   margin: 16px 0;
 }
@@ -299,16 +303,69 @@
 }
 .docs-table th {
   font-size: var(--cz-text);
+  white-space: nowrap;
 }
+.docs-table code,
 .docs-prop {
   white-space: nowrap;
+}
+.docs-type {
+  font-family: var(--cz-mono);
+  font-size-adjust: 0.5;
+}
+/* In a narrow column each prop stacks: its name, its values, then what it is in HTML and its default, each named. */
+.docs-props {
+  container-type: inline-size;
+}
+@container (max-width: 560px) {
+  .docs-table.docs-props .cz-table {
+    min-width: 0;
+  }
+  .docs-table.docs-props thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .docs-table.docs-props :is(.cz-table, tbody, td) {
+    display: block;
+  }
+  .docs-table.docs-props tr {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+  }
+  .docs-table.docs-props tbody tr:nth-child(odd) {
+    background: var(--cz-fill-1);
+  }
+  .docs-table.docs-props td {
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+  .docs-table.docs-props td:empty {
+    display: none;
+  }
+  .docs-table.docs-props :is(.docs-p-html, .docs-p-default) {
+    order: 1;
+  }
+  .docs-table.docs-props td[data-label]::before {
+    content: attr(data-label);
+    margin-inline-end: 8px;
+    color: var(--cz-ink-2);
+  }
 }
 .docs-section > .docs-example:first-of-type > .docs-h3:first-child {
   margin-top: 24px;
 }
 .docs-cell-note {
   display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   color: var(--cz-ink-2);
 }
 .docs-keys {
@@ -537,16 +594,16 @@
 }
 .docs-section,
 .docs-lede {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .docs-lede {
   line-height: 1.6;
 }
 .docs-table td {
-  line-height: 1.5;
-}
-.docs-table :is(td, th) {
-  vertical-align: top;
+  height: auto;
+  padding-block: 10px;
+  line-height: var(--cz-leading);
+  vertical-align: baseline;
 }
 .docs-article .docs-h2 {
   color: var(--cz-primary-11);
@@ -584,7 +641,8 @@
   min-height: 0;
   overflow: hidden;
 }
-.docs-frame:has([data-expand][aria-expanded="false"]) .preview-source {
+/* Only a page whose script runs can open the code again, so without it every example keeps its code on show. */
+:root.js .docs-frame:has([data-expand][aria-expanded="false"]) .preview-source {
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;

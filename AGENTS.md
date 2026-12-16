@@ -26,10 +26,10 @@
   Glass may return later as an optional style.
 - Crumza is made for desktop apps first (IP, 2026-12-08). Density is desktop by default: 13 and 11 px type, controls
   24, 28 and 32 px, corners a step smaller; `data-cz-density="comfortable"` (any element; touch screens by default) is
-  the web's 14 and 12 px with 28, 32 and 40 px controls. One 20 px display size for leading numbers only. Weights 400
-  and 500. Sentence case, no capitals, no letter spacing. Write sizes from the height and type tokens so they follow
-  density. Every labelled control's sides are exactly twice the space above and below its label (IP, 2026-12-08),
-  written as the height less the line height; the rules test fails at anything else.
+  the web's 14 and 12 px with 28, 32 and 40 px controls. One 20 px display size for leading numbers only. Weight 400
+  for all text, labels included, never heavier. Sentence case, no capitals, no letter spacing. Write sizes from the
+  height and type tokens so they follow density. Every labelled control's sides are exactly twice the space above and
+  below its label (IP, 2026-12-08), written as the height less the line height; the rules test fails at anything else.
 - Desktop parts share one motion language: one surface travels (menus morph along a menu bar, a context menu blooms
   from the pointer), one plate glides, layout never jumps (FLIP), dragged things have mass, numbers roll.
   The sample apps live in `apps/site/src/apps/` (markup and a wire function each), shared by the home page board and
@@ -49,7 +49,15 @@
 - Prefer native elements and CSS. No runtime dependency besides React, and no headless library, without explicit
   approval.
 - Run `pnpm validate` before delivery: Biome, build, types, unit tests, then the browser tests in Chromium and
-  WebKit. The browser tests fail on any border, shadow, focus ring, off-scale type, weak contrast or invisible focus.
+  WebKit. The browser tests fail on any border, shadow, focus ring, off-scale type, weak contrast or invisible focus,
+  and on any page that breaks a word inside itself, scrolls sideways or shows an empty table column. Before a push, run
+  the CI workflow under Linux with act as well: Linux wraps text differently, and the house rules test catches it.
+- Change the rule you mean to change. Never append an override block to the end of a stylesheet: it wins or loses on
+  specificity by accident, as the switch's focus colour and the forced-colours fixes showed.
+- Logic that React and plain HTML share lives in one pure module with unit tests, as `chip-list.ts` does for the chip
+  input. A test that walks a page walks to its end and asserts that it got there.
+- Release in this order: publish `crumza` to npm, then deploy the site (`pnpm --filter @crumza/site deploy` refuses
+  while npm serves a different registry, so crumza.com never documents what `npx crumza` cannot add).
 - Tests: only ones that pin down core behaviour; none for copy or layout trivia.
 - Do not commit, push or publish without explicit approval. Never copy reference repositories, credentials or private
   plans into this public repository.

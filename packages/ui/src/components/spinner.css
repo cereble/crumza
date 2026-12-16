@@ -25,20 +25,20 @@
     animation: cz-arc 1.4s var(--cz-ease) infinite;
   }
 
-  /* With less motion a fixed arc fades in place. */
+  /* With less motion a fixed arc fades in place, after the same wait, so quick loads still never flash. */
   @media (prefers-reduced-motion: reduce) {
     .cz-spinner {
-      animation: cz-wait 1.2s ease-in-out infinite alternate;
+      animation: cz-fade-in 0.2s 0.2s both;
     }
     .cz-spinner circle {
-      animation: none;
+      animation: cz-wait 1.2s ease-in-out infinite alternate;
     }
   }
   :where([data-motion="reduce"]) .cz-spinner {
-    animation: cz-wait 1.2s ease-in-out infinite alternate;
+    animation: cz-fade-in 0.2s 0.2s both;
   }
   :where([data-motion="reduce"]) .cz-spinner circle {
-    animation: none;
+    animation: cz-wait 1.2s ease-in-out infinite alternate;
   }
 
   @keyframes cz-wait {

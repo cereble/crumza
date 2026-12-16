@@ -14,6 +14,7 @@
   .cz-field-label {
     color: var(--cz-ink);
     font-weight: var(--cz-w-label);
+    transition: color var(--cz-hover) var(--cz-ease);
   }
   .cz-field-hint {
     color: var(--cz-ink-2);
@@ -51,9 +52,6 @@
     color: var(--cz-danger-11);
     font-size: var(--cz-small);
     line-height: var(--cz-leading-small);
-  }
-  .cz-field-label {
-    transition: color var(--cz-hover) var(--cz-ease);
   }
   .cz-field:focus-within .cz-field-label {
     color: var(--cz-tone-11);

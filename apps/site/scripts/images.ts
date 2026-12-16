@@ -53,22 +53,31 @@ const script = bundle.outputFiles[0];
 if (!script) throw new Error('Missing sculpture bundle');
 const poster = await browser.newPage();
 await poster.addScriptTag({ content: script.text });
-const data = await poster.evaluate(() => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1440;
-  canvas.height = 1120;
+// Drawn at each width the hero's srcset offers, not scaled down. At quality 0.8 the panels' edges and shading look the
+// same as at 0.96, for under half the bytes.
+const posters = await poster.evaluate(() => {
   const scene = (window as Window & { Scene?: { sculpture: typeof sculpture } }).Scene;
-  const draw = scene?.sculpture(canvas);
-  if (!draw) throw new Error('WebGL2 is required to render the poster');
-  draw({ wave: 0, stack: 0, phase: 3.16, yaw: 0, pitch: 0, hex: '#304bff' });
-  return canvas.toDataURL('image/webp', 0.96).split(',')[1];
+  return [1440, 720].map((width) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = (width * 1120) / 1440;
+    const draw = scene?.sculpture(canvas);
+    if (!draw) throw new Error('WebGL2 is required to render the poster');
+    draw({ wave: 0, stack: 0, phase: 3.16, yaw: 0, pitch: 0, hex: '#304bff' });
+    return canvas.toDataURL('image/webp', 0.8).split(',')[1] ?? '';
+  });
 });
 await poster.close();
-if (!data) throw new Error('Unable to export sculpture');
-for (const dir of [out, dist]) writeFileSync(`${dir}loop.webp`, Buffer.from(data, 'base64'));
+const [large, small] = posters;
+if (!large || !small) throw new Error('Unable to export sculpture');
+for (const dir of [out, dist]) {
+  writeFileSync(`${dir}loop.webp`, Buffer.from(large, 'base64'));
+  writeFileSync(`${dir}loop-720.webp`, Buffer.from(small, 'base64'));
+}
+// The share cards carry the rendered sculpture, which JPEG keeps small; the icons are flat and stay PNG.
 const shots: [string, string, number, number][] = [
-  ['og.png', card(1200, 630), 1200, 630],
-  ['og-square.png', card(1200, 1200), 1200, 1200],
+  ['og.jpg', card(1200, 630), 1200, 630],
+  ['og-square.jpg', card(1200, 1200), 1200, 1200],
   ['logo.png', icon(512, 48), 512, 512],
   ['icon-512.png', icon(512, 96), 512, 512],
   ['icon-192.png', icon(192, 36), 192, 192],
@@ -81,9 +90,12 @@ for (const [name, html, width, height] of shots) {
   writeFileSync(`${dist}${file}`, html);
   const page = await browser.newPage({ viewport: { width, height } });
   await page.goto(`${origin}/${file}`);
-  await page.screenshot({ path: `${out}${name}` });
+  await page.screenshot({
+    path: `${out}${name}`,
+    ...(name.endsWith('.jpg') ? { type: 'jpeg' as const, quality: 75 } : {}),
+  });
   await page.close();
   rmSync(`${dist}${file}`);
 }
 await browser.close();
-console.log(`images: ${shots.map(([name]) => name).join(', ')}`);
+console.log(`images: loop.webp, loop-720.webp, ${shots.map(([name]) => name).join(', ')}`);

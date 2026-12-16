@@ -84,7 +84,7 @@ export function head(options: HeadOptions): string {
       itemListElement: crumbs.map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(at) })),
     });
   }
-  const image = url('/og.png');
+  const image = url('/og.jpg');
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
@@ -106,7 +106,7 @@ export function head(options: HeadOptions): string {
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
     `<meta property="og:image:alt" content="${attr(`${NAME} | Motion that feels natural`)}">`,
-    `<meta property="og:image" content="${url('/og-square.png')}">`,
+    `<meta property="og:image" content="${url('/og-square.jpg')}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="1200">',
     '<meta name="twitter:card" content="summary_large_image">',

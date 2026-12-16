@@ -33,9 +33,12 @@ mkdirSync(out, { recursive: true });
 const target = ['chrome123', 'edge123', 'safari17.5', 'firefox128'];
 await Promise.all([
   build({
+    // Every page loads site.js; the home page adds home.js (the sculpture, the playground and the player), and the
+    // showcase showcase.js, so no other page carries their code.
     entryPoints: {
       desktop: join(root, 'src/desktop.ts'),
       site: join(root, 'src/main.ts'),
+      home: join(root, 'src/home.ts'),
       transitions: join(root, 'src/transitions.ts'),
       showcase: join(root, 'src/showcase.ts'),
     },

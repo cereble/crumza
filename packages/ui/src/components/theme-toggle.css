@@ -122,18 +122,11 @@
   }
   @media (hover: hover) {
     .cz-theme-toggle:hover .cz-theme-icon {
-      rotate: calc(22deg * var(--cz-travel));
+      rotate: calc(14deg * var(--cz-dir) * var(--cz-travel));
     }
     :root[data-mode="dark"] .cz-theme-toggle:hover .cz-theme-icon {
       rotate: calc(-12deg * var(--cz-travel));
     }
-  }
-
-  .cz-theme-icon {
-    transition: rotate var(--cz-lively);
-  }
-  .cz-theme-toggle:hover .cz-theme-icon {
-    rotate: calc(14deg * var(--cz-dir) * var(--cz-travel));
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

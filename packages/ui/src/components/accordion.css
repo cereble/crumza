@@ -88,8 +88,10 @@
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    /* The chevron is a mask filled with colour, which the system would paint over: it takes the text colour. */
-    .cz-accordion summary::after {
+    /* The chevron is a mask filled with colour, which the system would paint over: it takes the text colour, also
+       when open, over the tone it takes elsewhere. */
+    .cz-accordion summary::after,
+    .cz-accordion details[open] > summary::after {
       forced-color-adjust: none;
       background: CanvasText;
     }
