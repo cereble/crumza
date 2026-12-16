@@ -6,6 +6,8 @@
    * its chevron turns with it.
    */
   .cz-accordion {
+    --_summary-inset: calc(var(--cz-h-lg) - var(--cz-leading));
+    line-height: var(--cz-leading);
     position: relative;
     isolation: isolate;
     display: grid;
@@ -29,9 +31,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    box-sizing: border-box;
     min-height: var(--cz-h-lg);
-    /* Sides twice the space above and below the label, and the body's text on the same line. */
-    padding: 0 calc(var(--cz-h-lg) - var(--cz-leading));
+    /* Keep the same space around the entire label when the question wraps. */
+    padding: calc(var(--_summary-inset) / 2) var(--_summary-inset);
     border-radius: var(--cz-radius-lg);
     corner-shape: var(--cz-shape);
     list-style: none;
@@ -66,7 +69,7 @@
     overflow: hidden;
   }
   .cz-accordion-body {
-    padding: 0 calc(var(--cz-h-lg) - var(--cz-leading)) 14px;
+    padding: 0 var(--_summary-inset) 14px;
     color: var(--cz-ink-2);
   }
 

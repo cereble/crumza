@@ -62,7 +62,15 @@ const audit = (page: Page): Promise<Audit> =>
       // In a folded side nav an item is a square of its icon alone, and icon-only controls are exempt.
       if (el.closest('.cz-app[data-cz-sidenav="rail"]:not([data-cz-peek]) > .cz-sidenav')) continue;
       const cs = getComputedStyle(el);
-      const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - Number.parseFloat(cs.lineHeight)) / 2);
+      let labelHeight = Number.parseFloat(cs.lineHeight);
+      if (el.matches('.cz-accordion summary')) {
+        // A question can wrap. Count distinct text lines, excluding the generated chevron.
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = new Set([...range.getClientRects()].map((rect) => rect.top));
+        labelHeight *= Math.max(1, lines.size);
+      }
+      const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - labelHeight) / 2);
       // Crumza's rule (IP, 2026-12-08): the sides are twice the space above and below the label.
       if (Math.abs(ratio - 2) > 0.05) out.ratios.push(`${name(el)} ${ratio.toFixed(2)}`);
     }
@@ -126,6 +134,20 @@ test('the app shell keeps the house rules folded, peeking and on a phone', async
   await pause(450);
   seen.push(clean(await audit(page)));
   expect(Object.assign({}, ...seen)).toEqual({});
+});
+
+test('wrapped accordion questions keep the label spacing at both densities', async ({ page }) => {
+  await openDocs(page);
+  for (const density of ['desktop', 'comfortable']) {
+    const wrapped = await page.locator('#accordion .cz-accordion').evaluate((root, density) => {
+      root.dataset.czDensity = density;
+      root.style.maxWidth = '20ch';
+      const label = root.querySelector('summary');
+      return !!label && label.offsetHeight > Number.parseFloat(getComputedStyle(label).getPropertyValue('--cz-h-lg'));
+    }, density);
+    expect(wrapped).toBe(true);
+    expect((await audit(page)).ratios).toEqual([]);
+  }
 });
 
 test('every Tab stop shows focus without a ring', async ({ page }) => {
