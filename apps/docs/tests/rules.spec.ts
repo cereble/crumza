@@ -52,7 +52,7 @@ const audit = (page: Page): Promise<Audit> =>
       const smallSize = cs.getPropertyValue('--cz-small').trim();
       if (cs.fontSize === cs.getPropertyValue('--cz-display').trim()) out.display.push(name(el));
       else if (cs.fontSize !== textSize && cs.fontSize !== smallSize) out.sizes.push(`${name(el)} ${cs.fontSize}`);
-      if (cs.fontWeight !== '400' && cs.fontWeight !== '500') out.weights.push(`${name(el)} ${cs.fontWeight}`);
+      if (Number(cs.fontWeight) > 400) out.weights.push(`${name(el)} ${cs.fontWeight}`);
       if (cs.textTransform !== 'none' || (cs.letterSpacing !== 'normal' && cs.letterSpacing !== '0px'))
         out.caps.push(name(el));
     }

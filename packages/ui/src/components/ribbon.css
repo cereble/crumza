@@ -17,11 +17,11 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 4px 8px 0;
+    padding: 4px 10px 0;
     isolation: isolate;
   }
   .cz-ribbon-tabs > .cz-glide {
-    --_glide: var(--cz-fill-3);
+    --_glide: var(--cz-tone-soft);
     --_glide-radius: var(--cz-radius-sm);
   }
   .cz-ribbon-tab {
@@ -42,7 +42,7 @@
     color: var(--cz-ink);
   }
   .cz-ribbon-tabs:not([data-cz-glide-host]) > .cz-ribbon-tab[aria-selected="true"] {
-    background: var(--cz-fill-3);
+    background: var(--cz-tone-soft);
   }
   .cz-ribbon-tabs > .cz-ribbon-end {
     display: flex;
@@ -55,7 +55,7 @@
     position: relative;
     display: grid;
     overflow: hidden;
-    transition: grid-template-rows var(--cz-smooth);
+    transition: grid-template-rows var(--cz-layout);
     grid-template-rows: 1fr;
   }
   .cz-ribbon[data-folded] > .cz-ribbon-panels {
@@ -81,15 +81,6 @@
   }
   .cz-ribbon-panel[hidden] {
     display: none;
-  }
-  .cz-ribbon-panel[data-entering] {
-    animation: cz-ribbon-in 320ms var(--cz-ease) both;
-  }
-  @keyframes cz-ribbon-in {
-    from {
-      opacity: 0;
-      translate: calc(16px * var(--cz-from, 1) * var(--cz-travel)) 0;
-    }
   }
   .cz-ribbon-group {
     display: grid;
@@ -161,7 +152,7 @@
     transition: scale var(--cz-press-in) var(--cz-ease);
   }
   .cz-ribbon-large[aria-pressed="true"] {
-    background: var(--cz-fill-3);
+    background: var(--cz-tone-soft);
   }
   .cz-ribbon .cz-button[data-variant="ghost"] {
     --_fg: var(--cz-ink);

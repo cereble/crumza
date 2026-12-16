@@ -1,7 +1,7 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Switch: round by nature. The tone sweeps in behind the thumb; the thumb stretches while pressed. */
+  /* Switch: round by nature. The track changes tone as a whole. Only the thumb travels. */
   .cz-switch {
     display: inline-flex;
     align-items: center;
@@ -17,12 +17,10 @@
     height: 20px;
     margin: 0;
     border-radius: 10px;
-    background:
-      linear-gradient(calc(90deg * var(--cz-dir)), var(--cz-tone-9) 50%, var(--cz-fill-4) 50%)
-      calc(50% + 50% * var(--cz-dir)) 0 / 200% 100% no-repeat;
+    background-color: var(--cz-fill-4);
     cursor: pointer;
     transition:
-      background-position var(--cz-smooth),
+      background-color 155ms var(--cz-ease),
       scale var(--cz-lively);
   }
   .cz-switch > input::after {
@@ -35,50 +33,67 @@
     border-radius: 8px;
     background: light-dark(#ffffff, var(--cz-ink-2));
     transition:
-      translate var(--cz-lively),
+      translate var(--cz-shift),
       width var(--cz-snappy),
       background-color var(--cz-hover) var(--cz-ease);
   }
   .cz-switch > input:checked {
-    background-position: calc(50% - 50% * var(--cz-dir)) 0;
+    background-color: var(--cz-tone-9);
   }
   .cz-switch > input:checked::after {
     translate: calc(14px * var(--cz-dir)) 0;
     background: var(--cz-on-tone);
   }
   .cz-switch > input:active::after {
-    width: 21px;
+    width: calc(16px + 6px * var(--cz-travel));
   }
   .cz-switch > input:checked:active::after {
-    translate: calc(9px * var(--cz-dir)) 0;
+    translate: calc((14px - 6px * var(--cz-travel)) * var(--cz-dir)) 0;
   }
   @media (hover: hover) {
-    .cz-switch:hover > input:not(:checked) {
-      background-image: linear-gradient(
-        calc(90deg * var(--cz-dir)),
-        var(--cz-tone-9) 50%,
-        color-mix(in oklab, var(--cz-ink) 27%, var(--cz-page)) 50%
-      );
+    .cz-switch:hover > input:not(:checked, :disabled) {
+      background-color: color-mix(in oklab, var(--cz-ink) 28%, var(--cz-page));
+    }
+    .cz-switch:hover > input:checked:not(:disabled) {
+      background-color: var(--cz-tone-10);
     }
   }
   .cz-switch > input:focus-visible {
-    scale: 1.1;
+    scale: calc(1 + 0.1 * var(--cz-travel));
+    background-color: var(--cz-tone-11);
+    transition: none;
   }
   .cz-switch:has(> input:disabled) {
     opacity: 0.45;
     cursor: not-allowed;
   }
 
+  .cz-switch > input:focus-visible::after {
+    width: 19px;
+    transition: none;
+  }
+  .cz-switch > input:checked:focus-visible::after {
+    translate: calc(11px * var(--cz-dir)) 0;
+  }
+  .cz-switch > input:active:not(:disabled) {
+    scale: calc(1 - 0.045 * var(--cz-travel)) calc(1 + 0.05 * var(--cz-travel));
+  }
+  .cz-switch > input:disabled {
+    cursor: not-allowed;
+  }
+
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
   @media (forced-colors: active) {
-    .cz-switch > input {
+    .cz-switch > input,
+    .cz-switch:hover > input:not(:checked, :disabled) {
       forced-color-adjust: none;
       background: Canvas;
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    .cz-switch > input:checked {
+    .cz-switch > input:checked,
+    .cz-switch:hover > input:checked:not(:disabled) {
       background: Highlight;
       outline-color: Highlight;
     }
@@ -88,10 +103,6 @@
     }
     .cz-switch > input:checked::after {
       background: HighlightText;
-    }
-    /* Hover keeps the system colours too: no tone sweeps in. */
-    .cz-switch:hover > input:not(:checked) {
-      background-image: none;
     }
   }
 }

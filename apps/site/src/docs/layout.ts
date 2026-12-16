@@ -1,5 +1,7 @@
+import { desktopParts } from '../desktop-parts.ts';
 import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
+import { svg } from './icons.ts';
 import { icon } from './render.ts';
 
 /** Every docs page in reading order: the guides, then the components group by group. */
@@ -48,7 +50,7 @@ function navigation(path: string, label: string): string {
   ${groupsOf(LINKS)
     .map(
       ([group, links]) => `<div class="docs-nav-group">
-    <p class="docs-nav-heading">${group === 'Getting started' ? group : group}</p>
+    <p class="docs-nav-heading">${group}</p>
     ${links.map((link) => `<a class="docs-nav-link" href="${link.href}"${link.href === path ? ' aria-current="page"' : ''}>${link.title}</a>`).join('\n    ')}
   </div>`,
     )
@@ -56,8 +58,8 @@ function navigation(path: string, label: string): string {
 </nav>`;
 }
 
-const searchButton = (extra = ''): string =>
-  `<button type="button" class="cz-button docs-search-button${extra}" data-variant="soft" data-tone="neutral" commandfor="docs-search" command="show-modal">${icon('i-search')}<span>Search docs</span><span class="docs-search-keys"><kbd class="cz-kbd" data-key="Meta">⌘</kbd><kbd class="cz-kbd" data-key="k">K</kbd></span></button>`;
+export const searchButton = (extra = ''): string =>
+  `<button type="button" class="cz-button docs-search-button${extra}" data-variant="soft" data-tone="neutral" aria-label="Search docs" commandfor="docs-search" command="show-modal">${icon('i-search')}<span>Search docs</span><span class="docs-search-keys"><kbd class="cz-kbd" data-key="Meta">⌘</kbd><kbd class="cz-kbd" data-key="k">K</kbd></span></button>`;
 
 // A page is found by its title and the first sentence of its summary, so a word every summary mentions in passing
 // does not bury the page it is about.
@@ -65,7 +67,7 @@ const keywords = (link: DocLink): string =>
   (link.summary.replace(/<[^>]+>/g, '').split('. ')[0] ?? '').replace(/"/g, '&quot;');
 
 /** The search: every page, filtered as you type, opened with ⌘K or Ctrl+K anywhere in the docs. */
-function search(): string {
+export function search(): string {
   return `<dialog class="cz-command docs-command" id="docs-search" aria-label="Search the docs">
   <div class="cz-command-search">
     ${icon('i-search')}
@@ -73,7 +75,7 @@ function search(): string {
     <kbd class="cz-kbd">Esc</kbd>
   </div>
   <div class="cz-command-list" role="listbox" aria-label="Pages">
-    ${groupsOf(LINKS)
+    ${groupsOf([...LINKS, ...desktopParts.map((part) => ({ ...part, title: part.name }))])
       .map(
         (
           [group, links],
@@ -114,21 +116,20 @@ export function docsPage(options: DocsPageOptions): string {
   const prev = at > 0 ? LINKS[at - 1] : undefined;
   const next = at >= 0 ? LINKS[at + 1] : undefined;
   const pager = `<nav class="docs-pager" aria-label="Previous and next">
-    ${prev ? `<a class="docs-pager-link" href="${prev.href}" rel="prev"><span class="docs-pager-label">${icon('i-chevron-left')}Previous</span><span>${prev.title}</span></a>` : '<span></span>'}
-    ${next ? `<a class="docs-pager-link" data-next href="${next.href}" rel="next"><span class="docs-pager-label">Next${icon('i-chevron-right')}</span><span>${next.title}</span></a>` : '<span></span>'}
+    ${prev ? `<a class="docs-pager-link" href="${prev.href}" rel="prev"><span class="docs-pager-label">${svg('chevron-left')}Previous</span><span>${prev.title}</span></a>` : '<span></span>'}
+    ${next ? `<a class="docs-pager-link" data-next href="${next.href}" rel="next"><span class="docs-pager-label">Next${svg('chevron-right')}</span><span>${next.title}</span></a>` : '<span></span>'}
   </nav>`;
-  // The search comes first, so it is wired first and owns ⌘K over any palette an example shows.
-  return `${search()}
-<div class="docs">
-  <aside class="docs-side">
-    ${searchButton()}
+
+  return `<div class="docs">
+  <aside class="docs-side" data-cz-persist="side">
     ${navigation(path, 'Docs')}
   </aside>
   <article class="docs-article">
     <div class="docs-mobile-bar">
       <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" commandfor="docs-menu" command="show-modal">${icon('i-sidebar')}Menu</button>
-      ${searchButton(' docs-search-small')}
+      <span>${LINKS[at]?.group ?? 'Docs'}</span>
     </div>
+    <div class="docs-trail">${path.startsWith('/docs/components/') ? `<a href="/docs/components/">Components</a>${svg('chevron-right')}${LINKS[at]?.group}` : 'Getting started'}</div>
     <h1 class="display docs-title">${title}</h1>
     <p class="docs-lede">${summary}</p>
     ${content}

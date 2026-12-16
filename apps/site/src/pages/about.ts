@@ -1,35 +1,41 @@
 import { GITHUB, NPM, VERSION } from '../site.ts';
+import { icon } from './parts.ts';
+
+const questions = [
+  ['Is Crumza free?', 'Yes. The kit is open source under the MIT licence.'],
+  [
+    'Does it need Tailwind?',
+    'No. Components use plain CSS in cascade layers. In a Tailwind 4 project, <code>crumza init --tailwind</code> also exposes brand colours and corners as utilities.',
+  ],
+  [
+    'Which frameworks can I use?',
+    'Choose React or plain HTML. In plain HTML, call <code>enhance()</code> to add keyboard handling and motion to the markup.',
+  ],
+  [
+    'How do I change a component?',
+    'Edit the file in <code>src/crumza/components</code>. Run <code>crumza diff</code> to compare your work with the registry copy. Your changes stay in your project.',
+  ],
+  [
+    'How stable is the API?',
+    `Version ${VERSION} is an alpha. Names and markup may change between releases. Find the source on <a class="cz-link" href="${GITHUB}">GitHub</a> and the CLI on <a class="cz-link" href="${NPM}">npm</a>.`,
+  ],
+];
 
 export const about = `
-<article class="prose" aria-labelledby="about-title">
-  <h1 id="about-title" class="display">About Crumza.</h1>
-  <p class="prose-lede">Crumza (one word, capital C) is a component kit for React and plain HTML. Set one brand colour and every colour follows, live, in light and dark mode, each kept readable. Its CLI, <code>crumza</code>, copies each component into your project as source you own.</p>
-  <p>Crumza is not a CSS framework like Tailwind, not a design tool, and not a library you import components from. Once a component is in your project, it is your file: Crumza never updates it behind your back.</p>
-
-  <h2 class="display">How it works.</h2>
-  <p><strong>One colour in, a whole palette out.</strong> You set <code>--cz-brand-primary</code>, and the browser works out twelve steps in each of eight colour families, for light and dark, from it. Change the variable and the page follows at once. The same recipe runs in script, for checking a brand guideline or for anything that is not a web page.</p>
-  <p><strong>Components you own.</strong> Each component is a stylesheet, a React component and a small behaviour for plain HTML. The CLI copies the ones you ask for, with what they need, into one folder, <code>src/crumza</code> by default.</p>
-  <p><strong>Real springs.</strong> Every move runs on a spring that keeps its speed when interrupted. Reduced motion keeps the fades and drops every distance.</p>
-
-  <h2 class="display">What it promises.</h2>
-  <ul>
-    <li>Text reads at 4.5:1 or better on every soft background, strong text at 7:1, outlines at 3:1, and labels at 4.5:1 on their fill.</li>
-    <li>No borders and no shadows: layers part by tone, overlays by a tint or a dimmed page.</li>
-    <li>Focus shows the way hover does, never as a ring, except in forced colours, where the system draws one.</li>
-    <li>Right-to-left pages mirror. Keyboard changes land at once.</li>
-    <li>No runtime dependencies beyond React.</li>
-  </ul>
-
-  <h2 class="display">Questions.</h2>
-  <h3>Is Crumza free?</h3>
-  <p>Yes. It is open source under the MIT licence. A Pro registry with more components and blocks is planned; the free kit stays complete and free.</p>
-  <h3>Does it need Tailwind?</h3>
-  <p>No. Every component is plain CSS in cascade layers. In a Tailwind 4 project, <code>crumza init</code> orders the layers so your utilities still win, and <code>--tailwind</code> also gives your brand to Tailwind's theme.</p>
-  <h3>Which frameworks does it support?</h3>
-  <p>React, and plain HTML, where one call, <code>enhance()</code>, adds the motion and keyboard handling to the markup.</p>
-  <h3>How do I change a component?</h3>
-  <p>Open its file in <code>src/crumza/components</code> and edit it. <code>crumza diff</code> shows your changes against the registry's copy.</p>
-
-  <h2 class="display">Where to find it.</h2>
-  <p>Version ${VERSION} is an alpha: names and markup can still change. The source is on <a class="cz-link" href="${GITHUB}">GitHub</a> and the CLI on <a class="cz-link" href="${NPM}">npm</a>.</p>
+<article class="story wrap">
+  <header class="story-head">
+    <h1 class="display">About <em>Crumza.</em></h1>
+    <p>Crumza is a motion design system for websites, desktop apps and mobile apps. Its springs follow your gestures, even when you change direction mid-drag. Copy the source into a plain HTML or React project.</p>
+  </header>
+  <section class="principles" aria-label="Design principles">
+    <div><h2>Colour</h2><p>Set <code>--cz-brand-primary</code> to generate eight colour scales in light and dark mode. The browser calculates all twelve steps of each scale as the brand changes.</p><a class="more" href="/docs/theming/">Theming ${icon('i-arrow')}</a></div>
+    <div><h2>Motion</h2><p>Menus glide, numbers roll and panels follow your hand. An interrupted spring carries its speed into the next movement. Reduced motion keeps changes in place.</p><a class="more" href="/docs/motion/">Try the springs ${icon('i-arrow')}</a></div>
+    <div><h2>Clarity</h2><p>Tonal changes separate layers and highlight keyboard focus. The palette targets a contrast ratio of at least 4.5 to 1 for text on soft backgrounds and labels on solid fills.</p><a class="more" href="/docs/accessibility/">Accessibility ${icon('i-arrow')}</a></div>
+  </section>
+  <section class="story-row">
+    <h2>Common questions</h2>
+    <div class="cz-accordion" data-exclusive>
+      ${questions.map(([question, answer]) => `<details><summary>${question}</summary><div class="cz-accordion-panel"><div class="cz-accordion-body">${answer}</div></div></details>`).join('')}
+    </div>
+  </section>
 </article>`;

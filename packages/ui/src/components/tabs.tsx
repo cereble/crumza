@@ -10,10 +10,9 @@ import {
   useRef,
 } from 'react';
 import { rtl } from '../lib/dom.ts';
-import { animate } from '../lib/motion/animate.ts';
 import { byKeyboard } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
-import { SPRING, springEasing } from '../lib/motion/spring.ts';
+import { transitionPanel } from '../lib/motion/transitions.ts';
 import { cx, useControllable, useMergedRef } from '../lib/react.ts';
 
 interface TabsState {
@@ -181,12 +180,7 @@ export function TabsPanel({ value, className, ref, ...props }: TabsPanelProps) {
     // Compare places in the tab row, read from the document, so the panel enters from the side the choice moved to.
     const list = document.getElementById(tabs.idOf(value, 'tab'))?.closest('[role="tablist"]');
     const values = [...(list?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])].map((tab) => tab.dataset.value);
-    const step = values.indexOf(value) > values.indexOf(from) ? 16 : -16;
-    void animate(
-      panel,
-      { opacity: [0, 1], translate: [`${step * (rtl(panel) ? -1 : 1)}px 0`, '0 0'] },
-      springEasing(SPRING.smooth),
-    );
+    transitionPanel(panel, values.indexOf(value) - values.indexOf(from));
   }, [shown, value, tabs]);
 
   return (

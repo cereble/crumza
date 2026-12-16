@@ -45,6 +45,8 @@ export function Slider({
   onChange,
   onPointerDown,
   onPointerUp,
+  onPointerCancel,
+  onLostPointerCapture,
   onBlur,
   onKeyDown,
   ref,
@@ -96,6 +98,14 @@ export function Slider({
         }}
         onPointerUp={(event) => {
           onPointerUp?.(event);
+          hideSoon();
+        }}
+        onPointerCancel={(event) => {
+          onPointerCancel?.(event);
+          hideSoon();
+        }}
+        onLostPointerCapture={(event) => {
+          onLostPointerCapture?.(event);
           hideSoon();
         }}
         onBlur={(event) => {

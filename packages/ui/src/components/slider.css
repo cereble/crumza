@@ -58,28 +58,30 @@
     transition: scale var(--cz-lively);
   }
   .cz-slider:hover::-webkit-slider-thumb {
-    scale: 1.12;
+    scale: calc(1 + 0.12 * var(--cz-travel));
   }
   .cz-slider:is(:active, :focus-visible)::-webkit-slider-thumb {
-    scale: 1.3;
+    scale: calc(1 + 0.3 * var(--cz-travel));
+    background: var(--cz-tone-11);
   }
   .cz-slider:hover::-moz-range-thumb {
-    scale: 1.12;
+    scale: calc(1 + 0.12 * var(--cz-travel));
   }
   .cz-slider:is(:active, :focus-visible)::-moz-range-thumb {
-    scale: 1.3;
+    scale: calc(1 + 0.3 * var(--cz-travel));
+    background: var(--cz-tone-11);
   }
   .cz-slider-bubble {
     position: absolute;
-    bottom: calc(100% + 6px);
+    bottom: calc(100% + 8px);
     inset-inline-start: calc(8px + (100% - 16px) * var(--cz-value));
     display: grid;
     place-items: center;
     min-width: 28px;
-    height: 22px;
+    height: var(--cz-h-sm);
     padding: 0 6px;
     box-sizing: border-box;
-    border-radius: var(--cz-radius-sm);
+    border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
     background: var(--cz-invert);
     color: var(--cz-on-invert);
@@ -105,6 +107,17 @@
       opacity var(--cz-hover) var(--cz-ease),
       translate var(--cz-lively),
       scale var(--cz-lively);
+  }
+
+  /* The numeric readout follows the hand with a short delay, while the native thumb stays one to one. */
+  .cz-slider-wrap:has(:active) .cz-slider-bubble {
+    transition-property: opacity, translate, scale, inset-inline-start;
+    transition-duration: var(--cz-hover), 280ms, 280ms, calc(90ms * var(--cz-travel));
+    transition-timing-function: var(--cz-ease);
+  }
+  .cz-slider:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

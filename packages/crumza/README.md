@@ -1,8 +1,8 @@
 # Crumza
 
-A component kit that turns a brand into a complete, accessible interface. Set one colour and every colour follows,
-live, in light and dark mode, each kept readable. No borders and no shadows: layers separate by tone, overlays by tint
-or a dimmed page, and everything moves on real springs.
+A motion design system for websites, desktop apps and mobile apps built with web technologies.
+Spring animations follow your gestures and keep their momentum when you change direction.
+Use plain HTML and CSS or React. One brand colour sets the palette for light and dark mode.
 
 Crumza is not a package you import from. The `crumza` command copies each component into your project as plain source:
 its stylesheet, and its React component or, for plain HTML, its behaviour. From then on the code is yours to read and
@@ -161,7 +161,7 @@ straight from a URL or a local `.json` file.
 ## The rules every component keeps
 
 - No borders, no shadows, no focus rings. Focus shows the way hover does.
-- Two text sizes, 14 and 12 px, and one 20 px display size for numbers that lead a page. Weights 400 and 500.
+- Desktop type uses 13 and 11 px, comfortable type uses 14 and 12 px, and leading numbers can use 20 px. All text uses regular weight (400).
 - Control heights of 28, 32 and 40 px. Side padding is 1.5 to 2 times the top.
 - Corners are rounded, squircle or sharp: `data-cz-corners` on any element.
 - Light and dark: `data-mode` on any element, or the system setting.

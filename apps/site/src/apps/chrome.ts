@@ -58,7 +58,7 @@ export const ribbon = (id: string, panels: readonly (readonly [string, string])[
  * board's own frame, not a Crumza part.
  */
 export const browser = (url: string, body: string, extra = ''): string => `
-  <header class="br-bar">
+  <header class="br-bar" inert>
     ${lights}
     <div class="br-nav">${icon('i-chevron-left')}${icon('i-chevron-right')}${icon('i-refresh')}</div>
     <div class="br-address">${icon('i-lock', 'br-lock')}<span>${url}</span></div>

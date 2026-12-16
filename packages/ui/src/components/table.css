@@ -8,7 +8,7 @@
     scrollbar-width: thin;
   }
   .cz-table-scroll > .cz-glide {
-    --_glide: var(--cz-wash);
+    --_glide: color-mix(in oklab, var(--cz-tone-9) 8%, transparent);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-table {
@@ -22,7 +22,7 @@
     padding: 0 12px;
     color: var(--cz-ink-2);
     font-size: var(--cz-small);
-    font-weight: var(--cz-w-text);
+    font-weight: var(--cz-w-label);
     line-height: var(--cz-leading-small);
     text-align: start;
   }
@@ -81,5 +81,8 @@
   }
   [aria-sort="descending"] > .cz-table-sort svg {
     rotate: 180deg;
+  }
+  .cz-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .cz-table-sort {
+    color: var(--cz-tone-11);
   }
 }

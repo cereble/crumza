@@ -47,7 +47,10 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: color var(--cz-hover) var(--cz-ease);
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      rotate var(--cz-lively),
+      scale var(--cz-lively);
   }
   .cz-copy:hover .cz-copy-icon,
   .cz-copy:focus-visible .cz-copy-icon {
@@ -74,5 +77,12 @@
     transition:
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-pop);
+  }
+  .cz-copy:is(:hover, :focus-visible):not([data-copied]) .cz-copy-icon {
+    rotate: calc(-8deg * var(--cz-travel) * var(--cz-dir));
+    scale: calc(1 + 0.12 * var(--cz-travel));
+  }
+  .cz-copy:active .cz-copy-icon {
+    scale: var(--cz-press);
   }
 }

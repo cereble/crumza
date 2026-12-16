@@ -22,7 +22,7 @@
     transition: background-color var(--cz-smooth);
   }
   .cz-accordion > details[open] {
-    background: var(--cz-fill-2);
+    background: var(--cz-tone-soft);
   }
   .cz-accordion summary {
     display: flex;
@@ -50,7 +50,7 @@
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
       center / contain no-repeat;
-    transition: rotate var(--cz-lively);
+    transition: rotate var(--cz-shift);
   }
   .cz-accordion details[open] > summary::after,
   .cz-accordion details[data-opening] > summary::after {
@@ -68,6 +68,14 @@
   .cz-accordion-body {
     padding: 0 calc(var(--cz-h-lg) - var(--cz-leading)) 14px;
     color: var(--cz-ink-2);
+  }
+
+  .cz-accordion details[open] > summary {
+    color: var(--cz-tone-11);
+    font-weight: var(--cz-w-label);
+  }
+  .cz-accordion details[open] > summary::after {
+    background: var(--cz-tone-11);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

@@ -494,6 +494,17 @@ export function spreadsheet(root: HTMLElement): Disposer {
     th.append(handle);
   }
 
+  // A workbook can replace the existing cells' data-raw values in a batch.
+  // Recompute once, then reset selection, formula and status to the first cell.
+  root.addEventListener(
+    'cz:sheet-refresh',
+    () => {
+      recalc(false);
+      go({ r: 0, c: 0 });
+    },
+    { signal },
+  );
+
   // A page sets a cell by dispatching cz:cell-set with { ref, raw }, as if it were typed.
   root.addEventListener(
     'cz:cell-set',

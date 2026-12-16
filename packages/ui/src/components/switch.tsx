@@ -12,8 +12,8 @@ export interface SwitchProps extends Omit<ComponentProps<'input'>, 'type' | 'che
 }
 
 /**
- * Turns a setting on at once. The tone sweeps in behind the thumb; the thumb stretches while it is held and lands
- * with a small overshoot. Native props go to the input; className and style go to the label around it.
+ * Changes the whole track colour as the thumb springs into place. Holding the switch stretches the thumb.
+ * Native props go to the input. The label takes className and style.
  */
 export function Switch({
   checked,

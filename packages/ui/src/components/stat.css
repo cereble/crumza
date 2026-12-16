@@ -35,7 +35,7 @@
   .cz-stat-delta svg {
     width: 12px;
     height: 12px;
-    transition: rotate var(--cz-lively);
+    transition: rotate var(--cz-shift);
   }
   /* The arrow says which way the number went; the tone says whether that is good. */
   .cz-stat-delta[data-trend="down"] svg {
@@ -60,12 +60,12 @@
      * width as the chart stretches measures its dashes on screen, so the dash never matched the line's length.
      */
     clip-path: inset(-50% 100% -50% -2%);
-    transition: clip-path 1.2s var(--cz-ease);
+    transition: clip-path calc(820ms * var(--cz-travel)) var(--cz-ease);
   }
   .cz-spark .cz-spark-area {
     fill: color-mix(in oklab, var(--cz-tone-9) 12%, transparent);
     opacity: 0;
-    transition: opacity 600ms var(--cz-ease) 500ms;
+    transition: opacity 380ms var(--cz-ease) calc(260ms * var(--cz-travel));
   }
   .cz-stat[data-shown] .cz-spark-line {
     clip-path: inset(-50% -2% -50% -2%);

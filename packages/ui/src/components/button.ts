@@ -11,7 +11,8 @@ export type ButtonState = 'busy' | 'done' | null;
 export function setButtonState(button: HTMLElement, state: ButtonState): void {
   if (state) button.dataset.state = state;
   else delete button.dataset.state;
-  button.toggleAttribute('aria-busy', state === 'busy');
+  if (state === 'busy') button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
   if (state === 'busy') button.setAttribute('aria-disabled', 'true');
   else button.removeAttribute('aria-disabled');
 }

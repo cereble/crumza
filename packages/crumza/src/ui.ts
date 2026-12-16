@@ -12,7 +12,7 @@ const paint =
     colour ? `\u001b[${open}m${text}\u001b[${close}m` : text;
 
 export const dim: (text: string) => string = paint(2, 22);
-export const bold: (text: string) => string = paint(1, 22);
+export const accent: (text: string) => string = paint(36, 39);
 export const green: (text: string) => string = paint(32, 39);
 export const yellow: (text: string) => string = paint(33, 39);
 export const red: (text: string) => string = paint(31, 39);

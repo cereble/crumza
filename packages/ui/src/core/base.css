@@ -67,8 +67,8 @@
     text-wrap: pretty;
   }
 
-  /* Two weights only: strong text takes the label weight, never bold. */
-  :where(b, strong) {
+  /* Keep semantic emphasis and table headings on the regular type scale. */
+  :where(b, strong, th, optgroup, legend) {
     font-weight: var(--cz-w-label);
   }
 

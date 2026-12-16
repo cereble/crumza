@@ -1,35 +1,21 @@
-import { wireDashboard } from './apps/dashboard';
-import { wireDesign } from './apps/design';
-import { wireDocs } from './apps/docs';
-import { wireEditor } from './apps/editor';
-import { wireSheets } from './apps/sheets';
-import { wireSlides } from './apps/slides';
 import { enhance } from './crumza/enhance';
+import { glide } from './crumza/lib/motion';
 import { docs, docsBefore } from './docs/client';
 import { arrive } from './motion/arrive';
+import { desk } from './motion/desk';
+import { instrument } from './motion/instrument';
 import { look } from './motion/look';
-import { reel } from './motion/reel';
-import { tour } from './motion/tour';
+import { playground } from './motion/playground';
 
 docsBefore();
-// The bar's looks show the saved choice before the toolbar places its plates.
 look();
 enhance();
-// The board's windows play as their apps do; they cannot be focused or clicked, only watched.
-const window_ = (id: string): HTMLElement | null => document.getElementById(id);
-const apps: readonly (readonly [string, (root: HTMLElement) => void])[] = [
-  ['b-editor', (root) => wireEditor(root)],
-  ['b-design', wireDesign],
-  ['b-docs', wireDocs],
-  ['b-sheets', wireSheets],
-  ['b-slides', (root) => wireSlides(root, { morph: false })],
-  ['b-harbor', wireDashboard],
-];
-for (const [id, wire] of apps) {
-  const root = window_(id);
-  if (root) wire(root);
-}
-tour();
-reel();
-arrive();
+const nav = document.querySelector<HTMLElement>('.site-nav');
+if (nav) glide(nav, { items: 'a', hover: true, selected: () => nav.querySelector('[aria-current]') });
+const mobile = document.querySelector<HTMLElement>('.site > .cz-tabbar');
+if (mobile) glide(mobile, { items: 'a', selected: () => mobile.querySelector('[aria-current]'), hover: true });
 docs();
+desk();
+instrument();
+playground();
+arrive();

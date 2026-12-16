@@ -132,6 +132,16 @@
     background: color-mix(in oklab, var(--cz-ink) 30%, var(--cz-page));
   }
 
+  .cz-input-group > .cz-icon {
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-input-group:focus-within > .cz-icon {
+    color: var(--cz-tone-11);
+    scale: calc(1 + 0.08 * var(--cz-travel));
+  }
+
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
   @media (forced-colors: active) {

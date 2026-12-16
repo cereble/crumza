@@ -22,7 +22,7 @@
       "name": "motion",
       "type": "lib",
       "title": "Motion",
-      "description": "Real springs, the gliding plate, layout and reveal motion, tooltips and small effects.",
+      "description": "Real springs, the gliding plate, layout, page and panel transitions, tooltips and small effects.",
       "files": [
         "lib/motion/animate.ts",
         "lib/motion/dialog.ts",
@@ -33,7 +33,8 @@
         "lib/motion/layout.ts",
         "lib/motion/reveal.ts",
         "lib/motion/spring.ts",
-        "lib/motion/tooltips.ts"
+        "lib/motion/tooltips.ts",
+        "lib/motion/transitions.ts"
       ]
     },
     {

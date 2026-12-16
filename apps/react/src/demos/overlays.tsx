@@ -36,7 +36,7 @@ function PopoverDemo() {
           Share
         </PopoverTrigger>
         <PopoverContent style={{ width: 300 }}>
-          <strong style={{ display: 'block', fontWeight: 500 }}>Share this board</strong>
+          <strong style={{ display: 'block' }}>Share this board</strong>
           <span className="cz-card-text" style={{ display: 'block', marginBottom: 10 }}>
             Anyone with the link can view.
           </span>
@@ -151,7 +151,7 @@ function HoverCardDemo() {
             AR
           </span>
           <span style={{ display: 'grid' }}>
-            <strong style={{ fontWeight: 500 }}>Asha Rao</strong>
+            <strong>Asha Rao</strong>
             <span className="cz-card-text">Design lead, Pune</span>
           </span>
         </div>

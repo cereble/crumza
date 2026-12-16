@@ -33,6 +33,8 @@ export function slider(wrap: HTMLElement): Disposer {
   input.form?.addEventListener('reset', () => window.setTimeout(set), { signal });
   input.addEventListener('pointerdown', on, { signal });
   input.addEventListener('pointerup', later, { signal });
+  input.addEventListener('pointercancel', later, { signal });
+  input.addEventListener('lostpointercapture', later, { signal });
   input.addEventListener('blur', later, { signal });
   input.addEventListener(
     'keydown',

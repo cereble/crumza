@@ -45,7 +45,7 @@ export const dashboardApp = (id = 'harbor', frame: 'desktop' | 'browser' = 'desk
     title: 'Overview',
     end: `<button type="button" class="cz-button hb-search" data-variant="soft" data-size="sm">${icon('i-search')}<span>Search Harbor</span><span class="cz-menu-hint">⌘K</span></button><button type="button" class="cz-button" data-size="sm">${icon('i-plus')}<span>New invoice</span></button>`,
   });
-  const panes = `<div class="cz-split app-body" data-persist="${id}-panes" data-loop="fold">
+  const sidebar = `<div class="cz-split app-body" data-persist="${id}-panes">
     <section class="cz-pane" id="${id}-side" data-size="232" data-min="200" data-max="320" data-collapsible aria-label="Harbor">
       <nav class="cz-sidebar hb-side" aria-label="Harbor">
         <div class="cz-sidebar-head hb-workspace">${mark('hb-mark')}<span class="cz-sidebar-title">Harbor</span>${icon('i-chevron', 'hb-faint')}</div>
@@ -74,13 +74,14 @@ export const dashboardApp = (id = 'harbor', frame: 'desktop' | 'browser' = 'desk
       </nav>
     </section>
     <hr class="cz-split-handle" aria-label="Resize the sidebar">
-    <main class="cz-pane hb-main" aria-label="Overview">
+    `;
+  const overview = `<section class="cz-pane hb-main" aria-label="Overview">
       <header class="hb-head">
         <h2 class="hb-title">Overview</h2>
-        <div class="cz-segmented" role="radiogroup" aria-label="Period" data-loop="segmented">
-          <label><input type="radio" name="${id}-period" value="week" checked tabindex="-1"><span>Week</span></label>
-          <label><input type="radio" name="${id}-period" value="month" tabindex="-1"><span>Month</span></label>
-          <label><input type="radio" name="${id}-period" value="year" tabindex="-1"><span>Year</span></label>
+        <div class="cz-segmented" role="radiogroup" aria-label="Period">
+          <label><input type="radio" name="${id}-period" value="week" checked><span>Week</span></label>
+          <label><input type="radio" name="${id}-period" value="month"><span>Month</span></label>
+          <label><input type="radio" name="${id}-period" value="year"><span>Year</span></label>
         </div>
       </header>
       <div class="hb-figures">${FIGURES.map(figure).join('')}
@@ -97,7 +98,7 @@ export const dashboardApp = (id = 'harbor', frame: 'desktop' | 'browser' = 'desk
           </ul>
         </section>
         <section class="hb-card hb-table">
-          <header class="hb-card-head"><span>Latest invoices</span><span class="hb-faint">5 of 36 open</span></header>
+          <header class="hb-card-head"><span>Latest invoices</span><span class="hb-faint">5 invoices</span></header>
           <table class="cz-table">
             <thead><tr><th>Customer</th><th>Status</th><th>Due</th><th data-num>Amount</th></tr></thead>
             <tbody>
@@ -106,8 +107,8 @@ export const dashboardApp = (id = 'harbor', frame: 'desktop' | 'browser' = 'desk
           </table>
         </section>
       </div>
-    </main>
-  </div>`;
+    </section>`;
+  const panes = frame === 'browser' ? overview : `${sidebar}${overview}</div>`;
   return `
 <div class="app app-harbor${frame === 'browser' ? ' app-browser' : ''}" data-app="harbor" id="${id}">
   ${frame === 'browser' ? browser('harbor.app/overview', panes) : `${top}\n  ${panes}`}

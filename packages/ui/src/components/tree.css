@@ -168,6 +168,7 @@
   }
   .cz-tree:focus-within .cz-tree-item[aria-selected="true"] > .cz-tree-row {
     background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
 
   /* Indent guides: a hairline down each open folder, at its chevron, while the pointer is over the tree. */
@@ -194,8 +195,8 @@
   }
   /* An opening folder's rows arrive one after another. */
   .cz-tree [role="group"][data-entering] > .cz-tree-item > .cz-tree-row {
-    animation: cz-tree-in 280ms var(--cz-ease) both;
-    animation-delay: calc(min(var(--cz-index, 0), 12) * 16ms);
+    animation: cz-tree-in var(--cz-snappy) both;
+    animation-delay: calc(min(var(--cz-index, 0), 8) * 14ms * var(--cz-travel));
   }
   @keyframes cz-tree-in {
     from {
@@ -228,6 +229,7 @@
   }
   .cz-tree-item[data-drop-into] > .cz-tree-row {
     background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
   .cz-tree-drop {
     position: absolute;

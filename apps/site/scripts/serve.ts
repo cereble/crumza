@@ -13,6 +13,7 @@ const TYPES: Record<string, string> = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml',
   '.webmanifest': 'application/manifest+json',
@@ -30,4 +31,4 @@ createServer((request, response) => {
   if (!found) file = join(root, '404.html');
   response.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(response);
-}).listen(port, () => console.log(`Crumza site: http://localhost:${port}/`));
+}).listen(port, '127.0.0.1', () => console.log(`Crumza site: http://localhost:${port}/`));

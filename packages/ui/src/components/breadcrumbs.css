@@ -22,6 +22,9 @@
     width: 12px;
     height: 12px;
     background: var(--cz-ink-3);
+    transition:
+      translate var(--cz-snappy),
+      background-color var(--cz-hover) var(--cz-ease);
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")
       center / contain no-repeat;
@@ -50,6 +53,11 @@
   }
   .cz-breadcrumbs [aria-current="page"] {
     color: var(--cz-ink);
+  }
+
+  .cz-breadcrumbs li:has(a:is(:hover, :focus-visible)) + li::before {
+    translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+    background: var(--cz-tone-11);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

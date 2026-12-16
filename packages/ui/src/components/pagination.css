@@ -11,7 +11,7 @@
     gap: 2px;
   }
   .cz-pagination > .cz-glide {
-    --_glide: var(--cz-fill-2);
+    --_glide: var(--cz-tone-soft);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-page {
@@ -36,8 +36,8 @@
       scale var(--cz-lively);
   }
   .cz-page[aria-current="page"] {
-    background: var(--cz-fill-2);
-    color: var(--cz-ink);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
   .cz-pagination[data-glide] > .cz-page {
     background: transparent;

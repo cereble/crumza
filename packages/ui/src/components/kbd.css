@@ -18,13 +18,15 @@
     line-height: var(--cz-leading-small);
     transition:
       translate var(--cz-lively),
+      scale var(--cz-lively),
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease);
   }
   .cz-kbd[data-pressed] {
-    translate: 0 calc(1.5px * var(--cz-travel));
-    background: var(--cz-fill-4);
-    color: var(--cz-ink);
+    translate: 0 calc(2px * var(--cz-travel));
+    scale: var(--cz-press);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
     transition:
       translate 60ms var(--cz-ease),
       background-color 60ms var(--cz-ease),

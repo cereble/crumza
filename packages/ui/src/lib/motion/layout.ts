@@ -1,5 +1,5 @@
 import { animate, cancelAnimations, EASE_IN, EASE_IN_OUT, EASE_OUT } from './animate.ts';
-import { calm } from './env.ts';
+import { byKeyboard, calm } from './env.ts';
 import { SPRING, springEasing } from './spring.ts';
 
 interface Extent {
@@ -47,19 +47,31 @@ export async function collapse(element: HTMLElement): Promise<void> {
   ]);
 }
 
-/**
- * Runs `change`, which reorders `items` in the DOM, and slides each item from its old place to its new one.
- * Resolves when every item has landed.
- */
+// Own only the translation we installed. A second reorder starts at the
+// painted position, even if the previous sort has yet to settle.
+const moves = new WeakMap<HTMLElement, Animation>();
+
+/** Reorders rows or tiles, keeping their painted positions through an interruption. */
 export async function reorder(items: readonly HTMLElement[], change: () => void): Promise<void> {
-  const before = items.map((item) => item.getBoundingClientRect().top);
+  const before = items.map((item) => item.getBoundingClientRect());
+  for (const item of items) moves.get(item)?.cancel();
   change();
-  const after = items.map((item) => item.getBoundingClientRect().top);
-  const spring = springEasing(SPRING.smooth);
+  if (byKeyboard()) return;
+  const after = items.map((item) => item.getBoundingClientRect());
   await Promise.all(
     items.map((item, i) => {
-      const dy = (before[i] ?? 0) - (after[i] ?? 0);
-      return Math.abs(dy) > 0.5 ? animate(item, { transform: [`translateY(${dy}px)`, 'none'] }, spring) : undefined;
+      const a = before[i],
+        b = after[i];
+      if (!a || !b || !a.width || !b.width || calm(item)) return undefined;
+      const dx = a.left - b.left,
+        dy = a.top - b.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return undefined;
+      const animation = item.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, springEasing(SPRING.smooth));
+      moves.set(item, animation);
+      const clean = () => {
+        if (moves.get(item) === animation) moves.delete(item);
+      };
+      return animation.finished.then(clean, clean);
     }),
   );
 }

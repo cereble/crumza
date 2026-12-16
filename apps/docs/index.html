@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crumza components</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&family=Geist+Mono:wght@400..500&display=swap">
 <link rel="stylesheet" href="dist/docs.css">
 <script>
   // Corners and mode land before the first paint, so the page never flashes.
@@ -227,7 +224,7 @@
       <p>The Crumza kit, in the Mochi brand until you pick another below. No borders and no shadows: every layer is paper with a little more or less ink in it. Everything moves on real springs: one plate glides between choices and stretches as it goes, overlays grow out of what opened them, small things pop, and keyboard changes land at once.</p>
       <div class="doc-rules">
         <span class="cz-badge" data-tone="neutral">Three type sizes</span>
-        <span class="cz-badge" data-tone="neutral">Weights 400 and 500</span>
+        <span class="cz-badge" data-tone="neutral">Regular weight 400</span>
         <span class="cz-badge" data-tone="neutral">Corners by height</span>
         <span class="cz-badge" data-tone="neutral">Springs, not easings</span>
       </div>
@@ -560,7 +557,7 @@
     </section>
 
     <section class="doc-section" id="switch">
-      <header><h2>Switch</h2><p>Turns a setting on at once. The brand colour sweeps in behind the thumb; the thumb stretches while you hold it and lands with a small overshoot.</p></header>
+      <header><h2>Switch</h2><p>Turns a setting on at once. The track changes colour as the thumb stretches under your finger and springs into place.</p></header>
       <div class="doc-items" data-column>
         <!-- biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox exposes its checked state; aria-checked is not allowed on it -->
         <label class="cz-switch"><input type="checkbox" role="switch" checked>Dark map tiles</label>
@@ -884,7 +881,7 @@
       <div class="doc-items">
         <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" popovertarget="share-pop" style="anchor-name: --share-pop"><svg class="cz-icon" aria-hidden="true"><use href="#i-share"/></svg>Share</button>
         <div class="cz-popover" id="share-pop" popover style="position-anchor: --share-pop; width: 300px">
-          <strong style="display: block; font-weight: 500">Share this board</strong>
+          <strong style="display: block">Share this board</strong>
           <span class="cz-card-text" style="display: block; margin-bottom: 10px">Anyone with the link can view.</span>
           <div style="display: flex; gap: 6px">
             <input class="cz-input" value="crumza.com/b/42" aria-label="Link" readonly>
@@ -1068,7 +1065,7 @@
       <div class="cz-popover cz-hovercard" id="card-asha" popover="manual">
         <div style="display: flex; align-items: center; gap: 10px">
           <span class="cz-avatar" data-size="lg" data-presence role="img" aria-label="Asha Rao">AR</span>
-          <span style="display: grid"><strong style="font-weight: 500">Asha Rao</strong><span class="cz-card-text">Design lead, Pune</span></span>
+          <span style="display: grid"><strong>Asha Rao</strong><span class="cz-card-text">Design lead, Pune</span></span>
         </div>
         <p class="cz-card-text">Owns billing and the invoice flow. Usually replies within an hour.</p>
         <div style="display: flex; gap: 6px">
