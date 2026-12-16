@@ -140,6 +140,7 @@ export function docsPage(options: DocsPageOptions): string {
   </aside>
 </div>
 <dialog class="cz-sheet docs-menu" id="docs-menu" aria-label="Docs menu">
-  <div class="cz-sheet-body">${navigation(path, 'Docs menu')}</div>
+  <span class="cz-sheet-grabber" aria-hidden="true"></span>
+  <div class="cz-sheet-body" data-cz-peers>${navigation(path, 'Docs menu')}</div>
 </dialog>`;
 }

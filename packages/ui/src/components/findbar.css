@@ -36,10 +36,11 @@
       opacity: 0;
     }
   }
+  /* On a touch screen controls stand apart by what their 44 px targets need, so no target covers its neighbour. */
   .cz-findbar-row {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: max(2px, calc(var(--cz-touch-row) - var(--cz-h-md)));
   }
   .cz-findbar-row[hidden] {
     display: none;
@@ -79,8 +80,13 @@
   .cz-findbar .cz-button[data-variant="ghost"] {
     --_fg: var(--cz-ink-2);
   }
-  .cz-findbar .cz-button[data-variant="ghost"]:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  .cz-findbar .cz-button[data-variant="ghost"]:is(:focus-visible, [aria-pressed="true"]) {
     --_fg: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-findbar .cz-button[data-variant="ghost"]:hover {
+      --_fg: var(--cz-ink);
+    }
   }
   .cz-findbar .cz-button[aria-pressed="true"] {
     --_bg: var(--cz-fill-3);

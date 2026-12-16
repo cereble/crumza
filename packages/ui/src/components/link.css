@@ -24,13 +24,24 @@
       background-size var(--cz-layout),
       background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-link:is(:hover, :focus-visible) {
+  /* A press sweeps the line in too, so a tap on a touch screen answers at once. */
+  .cz-link:is(:focus-visible, :active) {
     background-position:
       calc(50% - 50% * var(--cz-dir)) 100%,
       0 100%;
     background-size:
       100% 2px,
       100% 1px;
+  }
+  @media (hover: hover) {
+    .cz-link:hover {
+      background-position:
+        calc(50% - 50% * var(--cz-dir)) 100%,
+        0 100%;
+      background-size:
+        100% 2px,
+        100% 1px;
+    }
   }
   .cz-link:focus-visible {
     background-color: var(--cz-wash-2);

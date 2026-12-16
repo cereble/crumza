@@ -1,0 +1,340 @@
+import {
+  type Browser,
+  type BrowserContext,
+  type CDPSession,
+  devices,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test';
+import { openDocs } from './page.ts';
+
+// The kit on a phone: WebKit as an iPhone and Chromium as a Pixel, both with touch and a coarse pointer. Playwright
+// taps in both, but moves a finger only through Chromium's own protocol, so the drags are pinned there.
+const settles = { timeout: 3000 } as const;
+const SLIDES = new URL('../dist/slides.html', import.meta.url).href;
+
+let errors: string[] = [];
+let context: BrowserContext | null = null;
+
+async function phone(browser: Browser, browserName: string): Promise<Page> {
+  context = await browser.newContext(browserName === 'webkit' ? devices['iPhone 15'] : devices['Pixel 7']);
+  const page = await context.newPage();
+  errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  return page;
+}
+
+test.afterEach(async () => {
+  await context?.close();
+  context = null;
+  expect(errors).toEqual([]);
+});
+
+/** Taps the middle of an element, or a point along it, once it is in view. */
+async function tap(page: Page, target: Locator, along = 0.5): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  if (!box) throw new Error('nothing to tap');
+  await page.touchscreen.tap(box.x + box.width * along, box.y + box.height / 2);
+}
+
+/** One finger, moved through Chromium's touch protocol: down, along a path, and up. */
+async function finger(page: Page): Promise<{
+  down: (x: number, y: number) => Promise<void>;
+  move: (x: number, y: number) => Promise<void>;
+  up: () => Promise<void>;
+}> {
+  const cdp: CDPSession = await page.context().newCDPSession(page);
+  const send = async (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0): Promise<void> => {
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  };
+  return {
+    down: (x, y) => send('touchStart', x, y),
+    move: async (x, y) => {
+      await send('touchMove', x, y);
+      await page.waitForTimeout(16);
+    },
+    up: () => send('touchEnd'),
+  };
+}
+
+test('a tap leaves no hover look behind', async ({ browser, browserName }) => {
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  // What hover would change on each: its tone, ink, line and lift, and the arrow it nudges.
+  const look = (target: Locator) =>
+    target.evaluate((element) =>
+      [element, ...element.querySelectorAll(':scope svg:not(.cz-copy-icon)')]
+        .map((part) => {
+          const style = getComputedStyle(part);
+          return [
+            style.backgroundColor,
+            style.backgroundSize,
+            style.color,
+            style.translate,
+            style.scale,
+            style.rotate,
+          ].join(' ');
+        })
+        .join(' / '),
+    );
+  for (const selector of [
+    '#breadcrumbs .cz-breadcrumbs a >> nth=1',
+    '#link .cz-link >> nth=0',
+    '#card a.cz-card',
+    '#copy .cz-copy >> nth=0',
+  ]) {
+    const target = page.locator(selector);
+    await target.scrollIntoViewIfNeeded();
+    const rest = await look(target);
+    await tap(page, target);
+    // Sticky after a tap (iOS keeps :hover on what was touched), yet it looks as it did before.
+    await expect.poll(() => look(target), { ...settles, message: selector }).toBe(rest);
+  }
+});
+
+test('a glide plate does not chase a finger', async ({ browser, browserName }) => {
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  // The table's wash follows a mouse over its rows; a finger landing on a row never brings it.
+  await page.locator('#invoices').scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const plate = document.querySelector('#invoices > .cz-glide') as HTMLElement;
+    const seen = { shown: plate.hasAttribute('data-shown') };
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      seen.shown ||= plate.hasAttribute('data-shown');
+    }).observe(plate, { attributes: true });
+  });
+  for (const row of [1, 2]) await tap(page, page.locator('#invoices tbody tr').nth(row), 0.2);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { seen: { shown: boolean } }).seen.shown)).toBe(false);
+
+  // A finger held on a tab, then sliding off it, leaves the plate on the chosen tab.
+  if (browserName !== 'chromium') return;
+  const onChosen = () =>
+    page.evaluate(() => {
+      const plate = document.querySelector('.cz-tabs-list > .cz-glide')?.getBoundingClientRect();
+      const chosen = document.querySelector('.cz-tabs-list [aria-selected="true"]');
+      const box = chosen?.getBoundingClientRect();
+      return chosen?.id === 'tab-1' && !!plate && !!box && Math.abs(plate.left - box.left) < 1;
+    });
+  await page.locator('#tab-3').scrollIntoViewIfNeeded();
+  const tab = await page.locator('#tab-3').boundingBox();
+  if (!tab) throw new Error('no tab');
+  const hand = await finger(page);
+  await hand.down(tab.x + tab.width / 2, tab.y + tab.height / 2);
+  await page.waitForTimeout(300);
+  expect(await onChosen()).toBe(true);
+  for (let step = 1; step <= 6; step++) await hand.move(tab.x + tab.width / 2, tab.y + tab.height / 2 + step * 24);
+  await hand.up();
+  await page.waitForTimeout(300);
+  expect(await onChosen()).toBe(true);
+});
+
+test('touch-down presses at once', async ({ browser, browserName }) => {
+  // WebKit applies :active as the finger lands, as an iPhone does; Chromium's touch emulation applies it only now and then.
+  test.skip(browserName !== 'webkit', "Chromium's touch emulation does not apply :active reliably");
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  // A control's look, taken without its transitions, when the finger lands and on the frame after: either differs
+  // from its rest look, so the press shows in the first frame.
+  const press = async (target: Locator): Promise<boolean> => {
+    await target.scrollIntoViewIfNeeded();
+    const pressed = target.evaluate(
+      (element) =>
+        new Promise<boolean>((resolve) => {
+          const read = (): string => {
+            const own = (element as HTMLElement).style;
+            const before = own.transition;
+            own.transition = 'none';
+            const style = getComputedStyle(element);
+            const look = [style.backgroundColor, style.color, style.scale, style.translate].join(' ');
+            own.transition = before;
+            return look;
+          };
+          const rest = read();
+          document.addEventListener(
+            'pointerdown',
+            () => {
+              const down = read();
+              requestAnimationFrame(() => resolve(down !== rest || read() !== rest));
+            },
+            { capture: true, once: true },
+          );
+        }),
+    );
+    await tap(page, target);
+    return pressed;
+  };
+  for (const selector of [
+    '#button .cz-button >> nth=0',
+    '#tabs #tab-2',
+    '#breadcrumbs .cz-breadcrumbs a >> nth=0',
+    '#accordion .cz-accordion summary >> nth=1',
+    '#invoices .cz-table-sort >> nth=0',
+    '#copy .cz-copy >> nth=1',
+  ]) {
+    expect(await press(page.locator(selector)), selector).toBe(true);
+  }
+});
+
+test('fields type at 16 px on a touch screen, and labels keep their size', async ({ browser, browserName }) => {
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  const sizes = await page.evaluate(() => {
+    const fields = [
+      '#name-input',
+      '#notes-input',
+      '#seats',
+      '#city-input',
+      '#invite-input',
+      '#code-demo input',
+      '#chat-composer textarea',
+      '.cz-command-search input',
+    ];
+    const size = (selector: string) => {
+      const element = document.querySelector(selector);
+      return element ? getComputedStyle(element).fontSize : 'missing';
+    };
+    return {
+      fields: Object.fromEntries(fields.map((selector) => [selector, size(selector)])),
+      label: size('.cz-field-label'),
+      text: getComputedStyle(document.documentElement).getPropertyValue('--cz-text').trim(),
+    };
+  });
+  for (const [field, size] of Object.entries(sizes.fields)) expect(size, field).toBe('16px');
+  expect(sizes.label).toBe(sizes.text);
+  expect(sizes.text).not.toBe('16px');
+});
+
+test('a tap puts a slider where it tapped', async ({ browser, browserName }) => {
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  const slider = page.locator('#volume-input');
+  await tap(page, slider, 0.25);
+  await expect.poll(() => slider.inputValue().then(Number), settles).toBeLessThan(35);
+  await tap(page, slider, 0.75);
+  await expect.poll(() => slider.inputValue().then(Number), settles).toBeGreaterThan(65);
+});
+
+test('a slider hands a finger to its script only once the script has it, and a disabled one stays put', async ({
+  browser,
+  browserName,
+}) => {
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  const slider = page.locator('#volume-input');
+  await slider.scrollIntoViewIfNeeded();
+  const takes = await page.evaluate(() => {
+    const input = document.getElementById('volume-input') as HTMLInputElement;
+    const wrap = input.parentElement as HTMLElement;
+    // A slider the script has not reached (rendered on the server, added later, or styles alone) keeps the native one.
+    const bare = wrap.cloneNode(true) as HTMLElement;
+    bare.removeAttribute('data-cz-slide');
+    wrap.after(bare);
+    const result = {
+      wired: wrap.hasAttribute('data-cz-slide') && getComputedStyle(input).pointerEvents === 'none',
+      bare: getComputedStyle(bare.querySelector('input') as HTMLInputElement).pointerEvents,
+    };
+    bare.remove();
+    // A disabled fieldset disables the slider in it, for a finger too.
+    const fieldset = document.createElement('fieldset');
+    fieldset.disabled = true;
+    wrap.before(fieldset);
+    fieldset.append(wrap);
+    return result;
+  });
+  expect(takes).toEqual({ wired: true, bare: 'auto' });
+  const before = await slider.inputValue();
+  await tap(page, slider, 0.1);
+  await tap(page, slider, 0.9);
+  await page.waitForTimeout(300);
+  expect(await slider.inputValue()).toBe(before);
+});
+
+test('a slider drags with a finger, and a swipe up the page leaves it as it was', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright moves a finger only in Chromium');
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  const slider = page.locator('#volume-input');
+  await slider.scrollIntoViewIfNeeded();
+  const box = await slider.boundingBox();
+  if (!box) throw new Error('no slider');
+  const y = box.y + box.height / 2;
+  const hand = await finger(page);
+  const value = () => slider.inputValue().then(Number);
+  const before = await value();
+  // Along the track, the value follows the finger.
+  await hand.down(box.x + box.width * 0.5, y);
+  for (let step = 1; step <= 10; step++) await hand.move(box.x + box.width * 0.5 + step * 12, y);
+  await hand.up();
+  const dragged = await value();
+  expect(dragged).toBeGreaterThan(before + 20);
+  // Up the page, the page scrolls and the value stays where it was, wherever the finger landed.
+  const scrolled = await page.evaluate(() => scrollY);
+  await hand.down(box.x + box.width * 0.1, y);
+  for (let step = 1; step <= 8; step++) await hand.move(box.x + box.width * 0.1, y - step * 20);
+  await hand.up();
+  await expect.poll(() => page.evaluate(() => scrollY), settles).toBeGreaterThan(scrolled + 40);
+  expect(await value()).toBe(dragged);
+});
+
+test('a sortable item drags after a long press, while a quick swipe scrolls', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright moves a finger only in Chromium');
+  // The slides playground: on a phone its slides are a row that scrolls sideways.
+  const page = await phone(browser, browserName);
+  await page.goto(SLIDES, { waitUntil: 'networkidle' });
+  const rail = page.locator('.cz-sortable');
+  await expect(rail).toHaveAttribute('data-orientation', 'horizontal');
+  await page.evaluate(() => {
+    const seen = { reorders: 0, selects: 0 };
+    Object.assign(window, { seen });
+    document.addEventListener('cz:reorder', () => seen.reorders++);
+    document.addEventListener('cz:select', () => seen.selects++);
+    // The first slide, followed by who it is rather than by its number, which the app rewrites as slides move.
+    (document.querySelector('.cz-sortable > [role="option"]') as HTMLElement).dataset.first = '';
+  });
+  type Seen = { seen: { reorders: number; selects: number } };
+  const seen = () => page.evaluate(() => (window as unknown as Seen).seen);
+  const hand = await finger(page);
+
+  // A quick swipe scrolls the row, and neither chooses nor moves anything.
+  const second = await page.locator('.cz-sortable > [role="option"]').nth(1).boundingBox();
+  if (!second) throw new Error('no slide');
+  const y = second.y + second.height / 2;
+  await hand.down(second.x + second.width / 2, y);
+  for (let step = 1; step <= 8; step++) await hand.move(second.x + second.width / 2 - step * 20, y);
+  await hand.up();
+  const scrolled = () => rail.evaluate((element) => element.scrollLeft);
+  await expect.poll(scrolled, settles).toBeGreaterThan(60);
+  expect(await seen()).toEqual({ reorders: 0, selects: 0 });
+
+  // A finger that rests on a slide lifts it; then the row holds still while the slide moves along it. A finger that
+  // lands while the row still coasts only stops it, as on a phone, so the row comes to rest first.
+  const resting = async (): Promise<boolean> => {
+    const before = await scrolled();
+    await page.waitForTimeout(120);
+    return before === (await scrolled());
+  };
+  await expect.poll(resting, settles).toBe(true);
+  await rail.evaluate((element) => {
+    element.scrollLeft = 0;
+  });
+  await expect.poll(resting, settles).toBe(true);
+  const first = await page.locator('[data-first]').boundingBox();
+  if (!first) throw new Error('no slide');
+  const x = first.x + first.width / 2;
+  await hand.down(x, first.y + first.height / 2);
+  await expect(page.locator('[data-first]')).toHaveAttribute('data-lifted', '', settles);
+  for (let step = 1; step <= 10; step++) await hand.move(x + step * 20, first.y + first.height / 2);
+  expect(await rail.evaluate((element) => element.scrollLeft)).toBe(0);
+  await hand.up();
+  await expect.poll(async () => (await seen()).reorders, settles).toBe(1);
+  const index = await page
+    .locator('.cz-sortable > [role="option"]')
+    .evaluateAll((slides) => slides.findIndex((slide) => slide.hasAttribute('data-first')));
+  expect(index).toBeGreaterThan(0);
+});

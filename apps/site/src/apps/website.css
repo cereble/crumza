@@ -67,9 +67,15 @@
     background-color var(--cz-hover) var(--cz-ease),
     scale var(--cz-snappy);
 }
-.ws-gallery button:is(:hover, :focus-visible) {
+.ws-gallery button:focus-visible {
   background: color-mix(in oklab, currentColor 10%, transparent);
   outline: none;
+}
+@media (hover: hover) {
+  .ws-gallery button:hover {
+    background: color-mix(in oklab, currentColor 10%, transparent);
+    outline: none;
+  }
 }
 .ws-gallery button:active {
   scale: var(--cz-press);
@@ -175,9 +181,15 @@
   padding: 0;
   background: color-mix(in oklab, currentColor 7%, transparent);
 }
-.ws-browse button:is(:hover, :focus-visible) {
+.ws-browse button:focus-visible {
   background: var(--ink);
   color: var(--room);
+}
+@media (hover: hover) {
+  .ws-browse button:hover {
+    background: var(--ink);
+    color: var(--room);
+  }
 }
 .ws-browse svg.cz-icon {
   width: 21px;

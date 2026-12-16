@@ -6,7 +6,8 @@ const byId = (id: string | undefined): HTMLElement | null => (id ? document.getE
 
 /**
  * A hover card: after a short wait on `trigger`, or at once when focus lands on it, `card` (a `popover="manual"`)
- * grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape.
+ * grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape. A finger
+ * never hovers: on a touch screen a tap follows the link, as links do there.
  */
 export function hoverCard(
   trigger: HTMLElement,
@@ -39,17 +40,24 @@ export function hoverCard(
   };
   const controller = new AbortController();
   const { signal } = controller;
+  const mouse = (run: () => void) => (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') run();
+  };
   trigger.addEventListener(
     'pointerenter',
-    () => {
+    mouse(() => {
       window.clearTimeout(leave);
       wait = window.setTimeout(show, delay);
-    },
+    }),
     { signal },
   );
-  trigger.addEventListener('pointerleave', later, { signal });
-  card.addEventListener('pointerenter', () => window.clearTimeout(leave), { signal });
-  card.addEventListener('pointerleave', later, { signal });
+  trigger.addEventListener('pointerleave', mouse(later), { signal });
+  card.addEventListener(
+    'pointerenter',
+    mouse(() => window.clearTimeout(leave)),
+    { signal },
+  );
+  card.addEventListener('pointerleave', mouse(later), { signal });
   trigger.addEventListener('focus', () => trigger.matches(':focus-visible') && show(), { signal });
   // Focus may move from the link into the card and back, and the card stays while it does.
   const away = (event: FocusEvent): void => {

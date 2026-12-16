@@ -354,7 +354,8 @@ export function ComboboxOption({
       }}
       onPointerMove={(event) => {
         onPointerMove?.(event);
-        if (combobox.active !== value) combobox.activate(value);
+        // A finger moving over the list is scrolling it, not reaching for this option.
+        if (event.pointerType !== 'touch' && combobox.active !== value) combobox.activate(value);
       }}
     >
       <span className="cz-option-label">

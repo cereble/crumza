@@ -174,7 +174,7 @@ straight from a URL or a local `.json` file.
 
 Chrome and Edge 123, Safari 18 and Firefox 128 or later. Newer features are used where they exist and replaced where
 they do not: squircle corners fall back to round ones, anchor positioning and invoker commands fall back to script,
-and the customisable select falls back to the system list.
+and the native select's customisable list falls back to the system list.
 
 ## Licence
 

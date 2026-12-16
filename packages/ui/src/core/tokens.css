@@ -19,7 +19,6 @@
     --cz-display: 20px;
     --cz-leading-display: 24px;
     --cz-w-display: 400;
-    --cz-field-text: var(--cz-text);
     --cz-w-text: 400;
     --cz-w-label: 400;
 
@@ -100,10 +99,33 @@
     --cz-dir: 1;
   }
 
-  /* iOS zooms into any field under 16 px, so fields grow on touch screens only. */
+  /*
+   * What people type into a field: the density's text, and 16 px on touch screens, where Safari on iPhone zooms the
+   * page into any field under 16 px. The one exception to the three sizes. Written where density is, so a subtree at
+   * another density types at its own size.
+   */
+  :root,
+  [data-cz-density] {
+    --cz-field-text: var(--cz-text);
+  }
+  @media (pointer: coarse) {
+    :root,
+    [data-cz-density] {
+      --cz-field-text: 16px;
+    }
+  }
+
+  /*
+   * The least height of a row a finger taps in a stack (menus, lists, trees, side navigation): nothing on a mouse's
+   * screen, 44 px on a touch screen, at any density. A row is max(its own height, this), and a row whose sides follow
+   * its height takes its sides from the same sum, so they stay twice the space above and below its label.
+   */
+  :root {
+    --cz-touch-row: 0px;
+  }
   @media (pointer: coarse) {
     :root {
-      --cz-field-text: 16px;
+      --cz-touch-row: 44px;
     }
   }
 

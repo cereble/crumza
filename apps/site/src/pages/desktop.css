@@ -31,9 +31,15 @@
   font: inherit;
   cursor: pointer;
 }
-.desk-select select:is(:hover, :focus-visible) {
+.desk-select select:focus-visible {
   outline: none;
   background: var(--cz-primary-3);
+}
+@media (hover: hover) {
+  .desk-select select:hover {
+    outline: none;
+    background: var(--cz-primary-3);
+  }
 }
 .desk-select svg {
   position: absolute;
@@ -173,8 +179,13 @@
   background: var(--surface);
   transition: background-color var(--cz-hover) var(--cz-ease);
 }
-.desk-tools .cz-copy:is(:hover, :focus-visible) {
+.desk-tools .cz-copy:focus-visible {
   background: var(--cz-fill-2);
+}
+@media (hover: hover) {
+  .desk-tools .cz-copy:hover {
+    background: var(--cz-fill-2);
+  }
 }
 .desk-backdrop {
   padding: clamp(12px, 1.35vw, 24px);

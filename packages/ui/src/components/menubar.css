@@ -37,10 +37,18 @@
   }
   .cz-menubar-item:active {
     scale: var(--cz-press);
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
   }
   /* Without the plate (no script), the names show hover and focus with their own wash. */
-  .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item:is(:focus-visible, [aria-expanded="true"]) {
     background: var(--cz-wash);
+  }
+  @media (hover: hover) {
+    .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item:hover {
+      background: var(--cz-wash);
+    }
   }
 
   /* While it morphs from the menu before it, a menu's surface is already whole: only its rows arrive. */

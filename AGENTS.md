@@ -52,6 +52,20 @@
   WebKit. The browser tests fail on any border, shadow, focus ring, off-scale type, weak contrast or invisible focus,
   and on any page that breaks a word inside itself, scrolls sideways or shows an empty table column. Before a push, run
   the CI workflow under Linux with act as well: Linux wraps text differently, and the house rules test catches it.
+- Touch (IP, 2026-12-16: "every component is not that optimized for touch"): hover belongs to a mouse or a pen.
+  Every `:hover` style sits inside `@media (hover: hover)`, and hover-driven motion (plates, tooltips, peeks, hover
+  cards, menu bars) ignores `pointerType` touch; under a finger a plate moves only when the choice does. Every pressable
+  control answers touch-down in the first frame with `:active` on the springs. A drag sets `touch-action` to exactly
+  what it owns (`none` on a handle, `pan-y` for a sideways drag in a scrolling page), ends on `pointercancel` as on
+  `pointerup`, and in a list that scrolls starts only after a finger rests (`dragHold`). Scrolling overlays use
+  `overscroll-behavior: contain`. Nothing is reachable only by hover: hover-revealed actions show under
+  `(hover: none)`, and tooltips come from a resting finger, never a tap. Under `(pointer: coarse)` every target is at
+  least 44 x 44 px (an invisible hit area where the drawn size is the design, `--cz-touch-row` for stacked rows), and
+  fields type at `--cz-field-text`, 16 px, under which Safari on iPhone zooms in; these are the touch exceptions to the
+  sizes above. A throw hands its release speed (`Throw`) to its spring. `apps/docs/tests/touch.spec.ts` pins this.
+- Pages: a link in a persistent bar (`data-cz-persist`) or a list of sibling pages (`data-cz-peers`) marks its place
+  the moment it is pressed and the pages fade through as peers; the forward reveal is for opening something from a
+  page. A tab change never waits on the network to answer the finger.
 - Change the rule you mean to change. Never append an override block to the end of a stylesheet: it wins or loses on
   specificity by accident, as the switch's focus colour and the forced-colours fixes showed.
 - Logic that React and plain HTML share lives in one pure module with unit tests, as `chip-list.ts` does for the chip

@@ -54,15 +54,30 @@
     cursor: pointer;
     transition:
       background-color var(--cz-hover) var(--cz-ease),
-      rotate var(--cz-lively);
+      rotate var(--cz-lively),
+      scale var(--cz-lively);
   }
   .cz-alert-close svg {
     width: 12px;
     height: 12px;
   }
-  .cz-alert-close:is(:hover, :focus-visible) {
+  .cz-alert-close:focus-visible {
     background: color-mix(in oklab, var(--cz-tone-11) 14%, transparent);
     rotate: calc(90deg * var(--cz-travel));
+  }
+  @media (hover: hover) {
+    .cz-alert-close:hover {
+      background: color-mix(in oklab, var(--cz-tone-11) 14%, transparent);
+      rotate: calc(90deg * var(--cz-travel));
+    }
+  }
+  .cz-alert-close:active {
+    background: color-mix(in oklab, var(--cz-tone-11) 14%, transparent);
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      rotate var(--cz-lively),
+      scale var(--cz-press-in) var(--cz-ease);
   }
 
   @media (prefers-reduced-motion: reduce) {

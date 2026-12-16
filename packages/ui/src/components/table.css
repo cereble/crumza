@@ -5,6 +5,8 @@
   .cz-table-scroll {
     max-width: 100%;
     overflow-x: auto;
+    /* A swipe that reaches a wide table's edge stays there, never turning into the browser's back gesture. */
+    overscroll-behavior-x: contain;
     scrollbar-width: thin;
   }
   .cz-table-scroll > .cz-glide {
@@ -18,7 +20,8 @@
     font-variant-numeric: tabular-nums;
   }
   .cz-table th {
-    height: var(--cz-h-sm);
+    /* A finger's height on a touch screen, so a sort button's whole target fits inside the scrolling table. */
+    height: max(var(--cz-h-sm), var(--cz-touch-row));
     padding: 0 12px;
     color: var(--cz-ink-2);
     font-size: var(--cz-small);
@@ -62,7 +65,8 @@
     cursor: pointer;
     transition:
       background-color var(--cz-hover) var(--cz-ease),
-      color var(--cz-hover) var(--cz-ease);
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
   }
   .cz-table-sort svg {
     width: 12px;
@@ -72,9 +76,22 @@
       rotate var(--cz-lively),
       opacity var(--cz-hover) var(--cz-ease);
   }
-  .cz-table-sort:is(:hover, :focus-visible) {
+  .cz-table-sort:is(:focus-visible, :active) {
     background: var(--cz-wash-2);
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-table-sort:hover {
+      background: var(--cz-wash-2);
+      color: var(--cz-ink);
+    }
+  }
+  .cz-table-sort:active {
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
   }
   [aria-sort] > .cz-table-sort svg {
     opacity: 1;

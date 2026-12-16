@@ -20,6 +20,8 @@
     corner-shape: var(--cz-shape);
     background: var(--cz-overlay);
     color: var(--cz-ink);
+    /* An overlay that scrolls keeps a scroll that reaches its end, instead of passing it to the page. */
+    overscroll-behavior: contain;
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline;
     transform-origin: var(--cz-origin, top left);

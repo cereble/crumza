@@ -78,7 +78,7 @@ export const settings = `
   </div>
   <div class="cz-tabs-panel prefs-body" role="tabpanel" id="b-set-panel-0" aria-labelledby="b-set-0">
     ${row('Workspace name', 'Shown in invites and on invoices.', '<input class="cz-input prefs-control" value="Harbor" aria-label="Workspace name">')}
-    ${row('Time zone', 'Due dates and digests follow it.', '<span class="cz-select prefs-control"><select class="cz-input" aria-label="Time zone"><option>Kolkata, India</option></select></span>')}
+    ${row('Time zone', 'Due dates and digests follow it.', '<span class="cz-native-select prefs-control"><select class="cz-input" aria-label="Time zone"><option>Kolkata, India</option></select></span>')}
     ${row('Weekly digest', 'A summary every Monday morning.', '<label class="cz-switch"><input type="checkbox" role="switch" checked aria-label="Weekly digest"></label>')}
     ${row('Sounds', 'A soft sound when someone mentions you.', '<label class="cz-switch"><input type="checkbox" role="switch" aria-label="Sounds"></label>')}
     ${row('Sign out after', 'Minutes without activity.', '<span class="cz-slider-wrap prefs-control"><input class="cz-slider" type="range" min="5" max="120" value="30" aria-label="Sign out after"><output class="cz-slider-bubble">30</output></span>')}

@@ -1,5 +1,6 @@
-import { type ComponentProps, type MouseEvent, useLayoutEffect, useRef } from 'react';
+import { type ComponentProps, type MouseEvent, useEffect, useLayoutEffect, useRef } from 'react';
 import { animate, cancelAnimations } from '../lib/motion/animate.ts';
+import { trackInput } from '../lib/motion/env.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 
@@ -44,6 +45,8 @@ export function Button({
   const own = useRef<HTMLButtonElement>(null);
   const merged = useMergedRef(own, ref);
   const busy = state === 'busy';
+  // So a press shows from the first frame on iOS too, which draws :active only where a touch listener waits.
+  useEffect(trackInput, []);
 
   // The width at the end of the last commit, so a change of state can spring from it to the new label's width.
   const width = useRef<number | null>(null);

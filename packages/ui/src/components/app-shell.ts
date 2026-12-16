@@ -237,5 +237,26 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
   ]);
 }
 
-/** Wires this component for `enhance()`. */
-export const behavior: Behavior = { selector: '.cz-app', attach: (element) => shell(element) };
+const TABBAR_CURRENT = '.cz-tabbar-item[aria-current]:not([aria-current="false"])';
+
+/**
+ * A tab bar (`.cz-tabbar` of `.cz-tabbar-item` places): one plate rests on the current place (`aria-current`, any
+ * value but "false") and glides to the next one the moment it becomes current, by a router or a page transition. It
+ * lands without motion on first paint, and at once from the keys or under reduced motion; a finger never drags it.
+ */
+export function tabbar(bar: HTMLElement): Disposer {
+  const plate = glide(bar, {
+    items: '.cz-tabbar-item',
+    selected: () => bar.querySelector(TABBAR_CURRENT),
+    hover: true,
+  });
+  const observer = new MutationObserver(() => plate.select());
+  observer.observe(bar, { subtree: true, attributeFilter: ['aria-current'] });
+  return combine([() => observer.disconnect(), plate.destroy]);
+}
+
+/** Wires this component for `enhance()`: the shell, and its tab bar. */
+export const behavior: readonly Behavior[] = [
+  { selector: '.cz-app', attach: (element) => shell(element) },
+  { selector: '.cz-tabbar', attach: tabbar },
+];

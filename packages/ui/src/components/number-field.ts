@@ -93,6 +93,10 @@ export function numberField(root: HTMLElement): Disposer {
       (event) => {
         if (event.button !== 0) return;
         event.preventDefault();
+        // A finger is held by the stepper it pressed; let go, sliding off the stepper stops the repeat as a pointer does.
+        if (event.pointerType === 'touch' && button.hasPointerCapture(event.pointerId)) {
+          button.releasePointerCapture(event.pointerId);
+        }
         nudge(direction);
         hold(direction, 400);
       },

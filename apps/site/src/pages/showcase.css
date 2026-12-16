@@ -67,9 +67,15 @@
   border-radius: var(--cz-radius-md);
   transition: background-color var(--cz-hover) var(--cz-ease);
 }
-.tour-controls select:is(:hover, :focus-visible) {
+.tour-controls select:focus-visible {
   background: var(--cz-fill-2);
   outline: none;
+}
+@media (hover: hover) {
+  .tour-controls select:hover {
+    background: var(--cz-fill-2);
+    outline: none;
+  }
 }
 .tour-controls label svg {
   pointer-events: none;
@@ -102,8 +108,10 @@
   border-radius: var(--cz-radius-md);
   background: var(--surface);
 }
-.tour-card .cz-copy:hover {
-  background: var(--cz-fill-2);
+@media (hover: hover) {
+  .tour-card .cz-copy:hover {
+    background: var(--cz-fill-2);
+  }
 }
 .tour-apps .cz-button {
   --_h: 40px;

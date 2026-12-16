@@ -114,6 +114,15 @@ ${dedent(item.html)}
 </div>`;
 }
 
+// A value breaks only between its words, so a type such as { value, label }[] never splits at its brackets.
+const unbroken = (html: string): string =>
+  html
+    .split(/(<[^>]+>)/)
+    .map((part) =>
+      part.startsWith('<') ? part : part.replace(/\S+/g, (word) => `<span class="docs-word">${word}</span>`),
+    )
+    .join('');
+
 /** The React props, each beside its HTML counterpart. A column shows only when some prop fills it. */
 export function propsTable(props: readonly Prop[]): string {
   const html = props.some((prop) => prop.html);
@@ -124,7 +133,7 @@ export function propsTable(props: readonly Prop[]): string {
     [
       `<td class="docs-p-name">${code(prop.name)}</td>`,
       html ? `<td class="docs-p-html" data-label="In HTML">${code(prop.html)}</td>` : '',
-      `<td class="docs-p-values"><span class="docs-type">${prop.values}</span>${prop.description ? `<span class="docs-cell-note">${prop.description}</span>` : ''}</td>`,
+      `<td class="docs-p-values"><span class="docs-type">${unbroken(prop.values)}</span>${prop.description ? `<span class="docs-cell-note">${prop.description}</span>` : ''}</td>`,
       defaults ? `<td class="docs-p-default" data-label="Default">${code(prop.fallback)}</td>` : '',
     ].join('');
   return `<div class="cz-table-scroll docs-table docs-props"><table class="cz-table">

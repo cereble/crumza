@@ -1,132 +1,405 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Select: the native element, styled; where the browser allows it, the list grows out of the field. */
+  /*
+   * Select: a button that shows the chosen option, and a list that grows out of it. One plate glides over the option
+   * in hand, the chosen option's check draws in, the rows settle in turn and the button's words change on a spring.
+   * On a narrow touch screen the list comes up as a sheet instead (data-sheet), which a drag or a flick throws away.
+   * The multi select builds on the same popup.
+   */
   .cz-select {
     position: relative;
     display: block;
+    min-width: 0;
   }
-  .cz-select > select {
-    appearance: none;
-    padding-inline-end: 32px;
+
+  /* The button looks like a field: deeper on hover, lighter on focus or while open, tinted when invalid. */
+  .cz-select-trigger {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: var(--cz-h-md);
+    margin: 0;
+    /* Sides twice the space above and below the words. */
+    padding: 0 calc(var(--cz-h-md) - var(--cz-leading));
+    overflow: clip;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    text-align: start;
     cursor: pointer;
+    transition: background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-select::after {
+  /* The words and the ones leaving share a cell, so the new words rise where the old ones were. */
+  .cz-select-trigger > :is(.cz-select-value, .cz-select-ghost) {
+    grid-area: 1 / 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .cz-select-ghost {
+    pointer-events: none;
+  }
+  .cz-select-value[data-placeholder] {
+    color: var(--cz-placeholder);
+  }
+  /* The chevron turns while the list is open. */
+  .cz-select-trigger::after {
     content: "";
-    position: absolute;
-    top: 50%;
-    inset-inline-end: 10px;
+    grid-area: 1 / 2;
     width: 14px;
     height: 14px;
-    translate: 0 -50%;
     background: var(--cz-ink-2);
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
       center / contain no-repeat;
-    pointer-events: none;
     transition: rotate var(--cz-shift);
   }
-  .cz-select:has(> select:disabled)::after {
-    opacity: 0.5;
+  .cz-select-trigger[aria-expanded="true"]::after {
+    rotate: 180deg;
   }
-  @supports (appearance: base-select) {
-    .cz-select:has(> select:open)::after {
-      rotate: 180deg;
+  @media (hover: hover) {
+    .cz-select-trigger:hover {
+      background: var(--cz-field-hover);
     }
-    .cz-select > select,
-    .cz-select > select::picker(select) {
-      appearance: base-select;
+  }
+  /* A finger gets no hover, so a pressed trigger takes the hover tone itself, at once. */
+  @media (any-pointer: coarse) {
+    .cz-select-trigger:active:not(:disabled, [aria-invalid="true"]) {
+      background: var(--cz-field-hover);
     }
-    /* A customizable select lays its value out as a flex row; Chrome starts it at the top, so centre it. */
-    .cz-select > select {
-      align-items: center;
-    }
-    .cz-select > select::picker-icon {
-      display: none;
-    }
-    .cz-select > select::picker(select) {
-      margin-block: 4px;
-      padding: 4px;
-      border: 0;
-      border-radius: var(--cz-radius-lg);
-      corner-shape: var(--cz-shape);
-      background: var(--cz-overlay);
-      color: var(--cz-ink);
-      transform-origin: top center;
-      transition:
-        opacity var(--cz-exit) var(--cz-ease-in),
-        scale var(--cz-exit) var(--cz-ease-in),
-        translate var(--cz-exit) var(--cz-ease-in),
-        display var(--cz-exit) allow-discrete,
-        overlay var(--cz-exit) allow-discrete;
-    }
-    .cz-select > select:not(:open)::picker(select) {
+  }
+  .cz-select-trigger:is(:focus-visible, [aria-expanded="true"]) {
+    outline: none;
+    background: var(--cz-field-focus);
+  }
+  .cz-select-trigger[aria-invalid="true"] {
+    background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+  .cz-select-trigger[aria-invalid="true"]:is(:focus-visible, [aria-expanded="true"]) {
+    background: color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
+  }
+  .cz-select-trigger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* What a required select hands the form to check: unseen, under the button, so the browser's message points there. */
+  .cz-select-proxy {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /*
+   * The popup: in the top layer, as tall as its rows up to a limit, the search above them and any actions below. As a
+   * list it grows out of the side of its anchor with a small blur clearing and leaves quicker than it came.
+   */
+  .cz-select-popup {
+    box-sizing: border-box;
+    flex-direction: column;
+    padding: 4px;
+    overflow: hidden;
+    border: 0;
+    color: var(--cz-ink);
+  }
+  .cz-select-popup:popover-open {
+    display: flex;
+  }
+  .cz-select-popup:not([data-sheet]) {
+    inset: auto;
+    max-width: min(400px, calc(100vw - 16px));
+    max-height: min(320px, calc(100dvh - 24px));
+    margin: 4px 0;
+    border-radius: var(--cz-radius-lg);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-overlay);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    transform-origin: var(--cz-origin, top left);
+    opacity: 0;
+    scale: calc(1 - 0.03 * var(--cz-travel));
+    translate: 0 calc(-3px * var(--cz-travel));
+    filter: blur(2px);
+    transition:
+      opacity var(--cz-exit) var(--cz-ease-in),
+      scale var(--cz-exit) var(--cz-ease-in),
+      translate var(--cz-exit) var(--cz-ease-in),
+      filter var(--cz-exit) var(--cz-ease-in),
+      display var(--cz-exit) allow-discrete,
+      overlay var(--cz-exit) allow-discrete;
+  }
+  .cz-select-popup:not([data-sheet]):popover-open {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    filter: blur(0);
+    transition:
+      opacity 180ms var(--cz-ease),
+      scale var(--cz-smooth),
+      translate var(--cz-smooth),
+      filter 240ms var(--cz-ease),
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+  @starting-style {
+    .cz-select-popup:not([data-sheet]):popover-open {
       opacity: 0;
-      scale: calc(1 - 0.04 * var(--cz-travel));
-      translate: 0 calc(-4px * var(--cz-travel));
+      scale: calc(1 - 0.09 * var(--cz-travel));
+      translate: 0 calc(-6px * var(--cz-travel));
+      filter: blur(4px);
     }
-    .cz-select > select:open::picker(select) {
-      transition:
-        opacity var(--cz-hover) var(--cz-ease),
-        scale var(--cz-smooth),
-        translate var(--cz-smooth),
-        display var(--cz-hover) allow-discrete,
-        overlay var(--cz-hover) allow-discrete;
-    }
-    @starting-style {
-      .cz-select > select:open::picker(select) {
-        opacity: 0;
-        scale: calc(1 - 0.06 * var(--cz-travel));
-        translate: 0 calc(-6px * var(--cz-travel));
-      }
-    }
-    .cz-select > select option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: var(--cz-h-md);
-      padding: 0 10px;
-      border-radius: var(--cz-radius-md);
-      corner-shape: var(--cz-shape);
-      font-size: var(--cz-text);
-      line-height: var(--cz-leading);
-      transition:
-        background-color var(--cz-hover) var(--cz-ease),
-        opacity var(--cz-hover) var(--cz-ease),
-        translate var(--cz-smooth);
-      transition-delay: 0s, calc(sibling-index() * 18ms), calc(sibling-index() * 18ms);
-    }
-    @starting-style {
-      .cz-select > select:open option {
-        opacity: 0;
-        translate: 0 calc(-4px * var(--cz-travel));
-      }
-    }
-    .cz-select > select option:is(:hover, :focus-visible) {
+  }
+
+  /*
+   * As a sheet it sits on the bottom edge of the screen, at most 560 px wide, and its springs live in script: it rises
+   * from below, follows a drag (--cz-drag) and dims the page less the further it is pulled. The page behind does not
+   * scroll or hover while it is up; script keeps presses there from reaching anything.
+   */
+  .cz-select-popup[data-sheet] {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(560px, 100%);
+    max-width: 100%;
+    max-height: min(600px, calc(100dvh - 48px));
+    margin: 0 auto;
+    padding: 20px 8px max(8px, env(safe-area-inset-bottom));
+    border-start-start-radius: var(--cz-radius-xl);
+    border-start-end-radius: var(--cz-radius-xl);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-dialog);
+    translate: 0 var(--cz-drag, 0px);
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .cz-select-popup[data-sheet]::backdrop {
+    background: var(--cz-scrim);
+    opacity: calc(1 - var(--cz-drag-progress, 0));
+  }
+  .cz-select-popup[data-sheet]::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline: 0;
+    width: 42px;
+    height: 4px;
+    margin-inline: auto;
+    border-radius: 2px;
+    background: var(--cz-fill-4);
+    transition:
+      scale var(--cz-lively),
+      background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-select-popup[data-sheet][data-dragging]::before {
+    scale: calc(1 + 0.22 * var(--cz-travel)) calc(1 - 0.12 * var(--cz-travel));
+    background: var(--cz-tone-9);
+  }
+  html:has(.cz-select-popup[data-sheet]:popover-open) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  body:has(.cz-select-popup[data-sheet]:popover-open) {
+    pointer-events: none;
+  }
+
+  /* The search field above the rows. Its text is 16 px on touch screens, under which phones zoom into a field. */
+  .cz-select-search {
+    position: relative;
+    flex: none;
+    margin-block-end: 4px;
+  }
+  .cz-select-search::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 10px;
+    width: 16px;
+    height: 16px;
+    margin-block: auto;
+    background: var(--cz-ink-2);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+  }
+  .cz-select-search > input {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--cz-h-md);
+    margin: 0;
+    padding: 0 10px;
+    padding-inline-start: 34px;
+    border: 0;
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    background: var(--cz-field);
+    color: var(--cz-ink);
+    font-size: var(--cz-field-text, var(--cz-text));
+    line-height: var(--cz-leading);
+    caret-color: var(--cz-tone-9);
+    transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  .cz-select-search > input::placeholder {
+    color: var(--cz-placeholder);
+    opacity: 1;
+  }
+  .cz-select-search > input:focus {
+    outline: none;
+    background: var(--cz-field-focus);
+  }
+
+  /* The rows. The list scrolls on its own, and the plate glides inside it. */
+  .cz-select-list {
+    /* A row's height: at least 44 px on touch screens. */
+    --_row: max(var(--cz-h-md), var(--cz-touch-row));
+    flex: 1 1 auto;
+    display: grid;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  .cz-select-list > .cz-glide {
+    --_glide: var(--cz-wash-2);
+    --_glide-radius: var(--cz-radius-md);
+  }
+  .cz-select-group {
+    display: grid;
+  }
+  .cz-select-heading {
+    padding: 6px calc(var(--_row) - var(--cz-leading)) 2px;
+    color: var(--cz-ink-2);
+    font-size: var(--cz-small);
+    line-height: var(--cz-leading-small);
+    user-select: none;
+  }
+  /*
+   * An option is a line of words, sides twice the space above and below them, so a search's ink runs on inside the
+   * words. Its marks sit on its first line.
+   */
+  .cz-select-option {
+    position: relative;
+    box-sizing: border-box;
+    display: block;
+    min-height: var(--_row);
+    padding: calc((var(--_row) - var(--cz-leading)) / 2) calc(var(--_row) - var(--cz-leading));
+    border-radius: var(--cz-radius-md);
+    corner-shape: var(--cz-shape);
+    color: var(--cz-ink);
+    font-size: var(--cz-text);
+    line-height: var(--cz-leading);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--cz-hover) var(--cz-ease);
+  }
+  /* A finger gets no plate, so the option it presses takes the plate's tone itself, at once. */
+  @media (any-pointer: coarse) {
+    .cz-select-option:active:not([aria-disabled="true"]) {
       background: var(--cz-wash-2);
-      outline: none;
     }
-    .cz-select > select option:checked {
-      font-weight: var(--cz-w-text);
-    }
-    .cz-select > select option::checkmark {
-      order: 1;
-      margin-inline-start: auto;
-      color: var(--cz-tone-11);
+  }
+  .cz-select-option[aria-selected="true"] {
+    color: var(--cz-tone-11);
+  }
+  .cz-select-option[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  /* While a search is typed, the matching letters are ink and the rest is quiet. */
+  .cz-select-option:not([aria-selected="true"]):has(> mark) {
+    color: var(--cz-ink-2);
+  }
+  .cz-select-option > mark {
+    background: none;
+    color: var(--cz-ink);
+  }
+  .cz-select-option[aria-selected="true"] > mark {
+    color: inherit;
+  }
+  /* The chosen option's check, at the end of its first line, draws itself in from the start; the one it leaves wipes
+     back out. */
+  .cz-select-list:not([aria-multiselectable="true"]) .cz-select-option {
+    padding-inline-end: calc(var(--_row) - var(--cz-leading) + 24px);
+  }
+  .cz-select-list:not([aria-multiselectable="true"]) .cz-select-option::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--_row) / 2 - 8px);
+    inset-inline-end: calc(var(--_row) - var(--cz-leading));
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 16px 16px no-repeat;
+    clip-path: inset(0 calc(50% + 50% * var(--cz-dir)) 0 calc(50% - 50% * var(--cz-dir)));
+    transition: clip-path var(--cz-layout);
+  }
+  .cz-select-list:not([aria-multiselectable="true"]) .cz-select-option[aria-selected="true"]::after {
+    clip-path: inset(0);
+  }
+  /* Says when nothing matches the search; a status line, so a screen reader hears it, with no height while quiet. */
+  .cz-select-empty {
+    padding: calc((var(--cz-h-md) - var(--cz-leading)) / 2) calc(var(--cz-h-md) - var(--cz-leading));
+    color: var(--cz-ink-2);
+  }
+  .cz-select-empty:empty {
+    padding-block: 0;
+  }
+
+  /*
+   * Rows settle in one after another as the popup opens, and as a search brings them back, by the --cz-index the
+   * script gives each shown row. The wait is capped, so a long list is not slow to arrive.
+   */
+  .cz-select-popup:popover-open :is(.cz-select-option, .cz-select-heading) {
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      opacity 220ms var(--cz-ease),
+      translate var(--cz-smooth);
+    transition-delay:
+      0s, calc((35ms + min(var(--cz-index, 0), 6) * 18ms) * var(--cz-travel)),
+      calc((35ms + min(var(--cz-index, 0), 6) * 18ms) * var(--cz-travel));
+  }
+  @starting-style {
+    .cz-select-popup:popover-open :is(.cz-select-option, .cz-select-heading) {
+      opacity: 0;
+      translate: 0 calc(5px * var(--cz-travel));
     }
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
-     choices take the system highlight, and focus is a ring. */
+     marks take the text colour, and the chosen option the highlight. */
   @media (forced-colors: active) {
-    :where(.cz-select > select) {
-      outline: 1px solid ButtonText;
+    :where(.cz-select-trigger, .cz-select-popup, .cz-select-search > input) {
+      outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    /* The chevron is a mask: it takes the control's text colour. */
-    .cz-select::after {
+    .cz-select-trigger::after,
+    .cz-select-search::before,
+    .cz-select-option::after {
       forced-color-adjust: none;
-      background: ButtonText;
+      background: CanvasText;
+    }
+    .cz-select-option[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 }

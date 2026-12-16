@@ -10,12 +10,12 @@
 
 @layer crumza.components {
   /*
-   * Tree: files, outlines and layers. Rows are one control height short of a button (24 px at desktop density). A
-   * chevron springs round as a folder opens, the folder's rows arrive one after another, and one plate glides under
-   * the pointer and the keyboard. Selected rows take the brand's soft tone while the tree has focus, and a grey one
-   * when it does not, the way desktop apps show which pane the keys go to. Indent guides show while you are over
-   * the tree. Dragging rows carries a ghost that lags and leans with the pointer, and a line glides to where they
-   * will land.
+   * Tree: files, outlines and layers. Rows are one control height short of a button (24 px at desktop density), and a
+   * finger's height on a touch screen, where their actions grow to fit a fingertip. A chevron springs round as a
+   * folder opens, the folder's rows arrive one after another, and one plate glides under the pointer and the keyboard.
+   * Selected rows take the brand's soft tone while the tree has focus, and a grey one when it does not, the way desktop
+   * apps show which pane the keys go to. Indent guides show while you are over the tree. Dragging rows carries a ghost
+   * that lags and leans with the pointer, and a line glides to where they will land.
    */
   .cz-tree,
   .cz-tree [role="group"] {
@@ -29,6 +29,8 @@
     outline: none;
     user-select: none;
     -webkit-user-select: none;
+    /* A finger resting on a row takes it to drag, never the system's callout. */
+    -webkit-touch-callout: none;
   }
   .cz-tree > .cz-glide {
     --_glide: var(--cz-wash);
@@ -42,7 +44,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    height: var(--cz-h-sm);
+    height: max(var(--cz-h-sm), var(--cz-touch-row));
     padding-inline: calc(4px + var(--cz-depth, 0) * var(--cz-tree-indent)) 8px;
     border-radius: var(--cz-radius-sm);
     corner-shape: var(--cz-shape);
@@ -52,6 +54,10 @@
     white-space: nowrap;
     cursor: default;
     transition: background-color var(--cz-hover) var(--cz-ease);
+  }
+  /* A finger gets no plate, so the row it presses takes the plate's wash itself; a selected row keeps its fill. */
+  .cz-tree[data-cz-touch] .cz-tree-item:not([aria-selected="true"]) > .cz-tree-row:active {
+    background: var(--cz-wash);
   }
   /* The chevron, on folders; leaves keep its space so their icons line up. */
   .cz-tree-row::before {
@@ -73,8 +79,10 @@
   .cz-tree-item[aria-expanded="true"] > .cz-tree-row::before {
     rotate: calc(90deg * var(--cz-dir));
   }
-  .cz-tree-item[aria-expanded] > .cz-tree-row:hover::before {
-    background: var(--cz-ink);
+  @media (hover: hover) {
+    .cz-tree-item[aria-expanded] > .cz-tree-row:hover::before {
+      background: var(--cz-ink);
+    }
   }
   .cz-tree-row > svg {
     flex: none;
@@ -104,17 +112,23 @@
    * Layers: a row's actions (show, lock) sit at its end and appear while you are over the row; an action that is on,
    * such as a hidden layer's eye, stays. Their icons swap with a pop, and a hidden layer's row fades back.
    */
+  /*
+   * On a touch screen the actions stand far enough apart, and from the row's words, that each one's target reaches
+   * 44 px (::after) into half the space around it and over nothing else.
+   */
   .cz-tree-actions {
     display: flex;
     flex: none;
-    gap: 2px;
+    gap: max(2px, calc(var(--cz-touch-row) - 32px));
     margin-inline-end: -4px;
+    padding-inline-start: max(0px, calc((var(--cz-touch-row) - 32px) / 2 - 4px));
   }
   .cz-tree-action {
+    position: relative;
     display: grid;
     place-items: center;
-    width: calc(var(--cz-h-sm) - 4px);
-    height: calc(var(--cz-h-sm) - 4px);
+    width: max(calc(var(--cz-h-sm) - 4px), calc(var(--cz-touch-row) - 12px));
+    height: max(calc(var(--cz-h-sm) - 4px), calc(var(--cz-touch-row) - 12px));
     padding: 0;
     border: 0;
     border-radius: var(--cz-radius-xs);
@@ -125,7 +139,13 @@
     transition:
       opacity var(--cz-hover) var(--cz-ease),
       background-color var(--cz-hover) var(--cz-ease),
-      color var(--cz-hover) var(--cz-ease);
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
+  }
+  .cz-tree-action::after {
+    content: "";
+    position: absolute;
+    inset: calc((100% - var(--cz-touch-row)) / 2);
   }
   .cz-tree-action > svg {
     grid-area: 1 / 1;
@@ -144,14 +164,35 @@
     opacity: 1;
     scale: 1;
   }
-  .cz-tree-row:is(:hover, :focus-within) .cz-tree-action,
+  .cz-tree-row:focus-within .cz-tree-action,
   .cz-tree-item:focus-visible > .cz-tree-row .cz-tree-action,
   .cz-tree-action[aria-pressed="true"] {
     opacity: 1;
   }
-  .cz-tree-action:hover {
+  @media (hover: hover) {
+    .cz-tree-row:hover .cz-tree-action {
+      opacity: 1;
+    }
+    .cz-tree-action:hover {
+      background: var(--cz-wash-2);
+      color: var(--cz-ink);
+    }
+  }
+  /* Where nothing hovers, every row's actions stay in view, so a finger can reach them. */
+  @media (hover: none) {
+    .cz-tree-action {
+      opacity: 1;
+    }
+  }
+  .cz-tree-action:active {
     background: var(--cz-wash-2);
     color: var(--cz-ink);
+    scale: var(--cz-press);
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
   }
   .cz-tree-item[data-hidden] > .cz-tree-row :is(.cz-tree-label, svg:not(.cz-tree-action svg)) {
     opacity: 0.45;
@@ -159,9 +200,13 @@
   }
 
   /* Without the plate (no script), rows show hover and focus with their own wash. */
-  .cz-tree:not([data-cz-glide-host]) .cz-tree-row:hover,
   .cz-tree-item:focus-visible > .cz-tree-row {
     background: var(--cz-wash);
+  }
+  @media (hover: hover) {
+    .cz-tree:not([data-cz-glide-host]) .cz-tree-row:hover {
+      background: var(--cz-wash);
+    }
   }
   .cz-tree-item[aria-selected="true"] > .cz-tree-row {
     background: var(--cz-fill-2);
@@ -187,8 +232,13 @@
     pointer-events: none;
     transition: opacity var(--cz-smooth);
   }
-  .cz-tree:is(:hover, :focus-within) [role="group"]::before {
+  .cz-tree:focus-within [role="group"]::before {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .cz-tree:hover [role="group"]::before {
+      opacity: 1;
+    }
   }
   .cz-tree [role="group"][hidden] {
     display: none;
@@ -209,7 +259,7 @@
   .cz-tree-rename {
     flex: 1;
     min-width: 0;
-    height: calc(var(--cz-h-sm) - 4px);
+    height: max(calc(var(--cz-h-sm) - 4px), calc(var(--cz-touch-row) - 12px));
     margin-inline: -4px 0;
     padding: 0 4px;
     border: 0;
@@ -218,6 +268,7 @@
     background: var(--cz-page);
     color: var(--cz-ink);
     font: inherit;
+    font-size: var(--cz-field-text);
     outline: none;
     user-select: text;
     -webkit-user-select: text;

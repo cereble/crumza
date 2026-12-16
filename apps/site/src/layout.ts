@@ -78,6 +78,7 @@ ${head(options)}
 <script>${BOOT}</script>
 
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="/site.css">
 ${path === '/' ? '<link rel="stylesheet" href="/playground.css">' : ''}
 ${path === '/docs/components/' ? '<link rel="stylesheet" href="/gallery.css">' : ''}

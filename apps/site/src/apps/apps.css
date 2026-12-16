@@ -1293,8 +1293,10 @@
 .sl-tools [data-slide-tone="brand"]::before {
   background: var(--cz-primary-9);
 }
-.sl-tools [data-slide-tone]:hover::before {
-  scale: calc(1 + 0.13 * var(--cz-travel));
+@media (hover: hover) {
+  .sl-tools [data-slide-tone]:hover::before {
+    scale: calc(1 + 0.13 * var(--cz-travel));
+  }
 }
 .sl-presenter {
   width: min(96vw, calc((100dvh - 114px) * 16 / 9 + 36px));

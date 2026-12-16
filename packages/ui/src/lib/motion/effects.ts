@@ -111,8 +111,8 @@ export function shake(element: Element): Promise<void> {
 }
 
 /**
- * A soft light that follows the pointer over elements matching `selector`, through --cz-mx and --cz-my.
- * One listener for the whole page, throttled to animation frames.
+ * A soft light that follows a mouse or a pen over elements matching `selector`, through --cz-mx and --cz-my; a finger
+ * never hovers, so it leaves the light alone. One listener for the whole page, throttled to animation frames.
  */
 export function spotlight(selector: string, root?: Document | HTMLElement): Disposer {
   if (!inBrowser) return () => {};
@@ -132,7 +132,8 @@ export function spotlight(selector: string, root?: Document | HTMLElement): Disp
   target.addEventListener(
     'pointermove',
     (event) => {
-      const { target, clientX, clientY } = event as PointerEvent;
+      const { target, clientX, clientY, pointerType } = event as PointerEvent;
+      if (pointerType === 'touch') return;
       const element = target instanceof Element ? target.closest(selector) : null;
       if (!(element instanceof HTMLElement)) return;
       pending = { element, x: clientX, y: clientY };

@@ -21,9 +21,16 @@
     background: transparent;
     color: transparent;
     caret-color: transparent;
-    font-size: 16px;
+    font-size: var(--cz-field-text);
     opacity: 0;
     cursor: text;
+  }
+  /* On a touch screen the input that takes the taps reaches 44 px tall, past the row of cells it lies over. */
+  @media (pointer: coarse) {
+    .cz-code > input {
+      inset-block: min(0px, (100% - 44px) / 2);
+      height: max(100%, 44px);
+    }
   }
   .cz-code-cell {
     display: grid;
@@ -35,6 +42,7 @@
     background: var(--cz-field);
     color: var(--cz-ink);
     font-family: var(--cz-mono);
+    font-size: var(--cz-field-text);
     font-weight: var(--cz-w-label);
     transition:
       background-color var(--cz-hover) var(--cz-ease),

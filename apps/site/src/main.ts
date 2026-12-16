@@ -10,10 +10,13 @@ import { springLabs } from './motion/spring-lab';
 docsBefore();
 look();
 enhance();
+// The bar's plate follows the current place, which a pressed link moves before the next page loads. The phone tab bar
+// has the kit's own (enhance wires it).
 const nav = document.querySelector<HTMLElement>('.site-nav');
-if (nav) glide(nav, { items: 'a', hover: true, selected: () => nav.querySelector('[aria-current]') });
-const mobile = document.querySelector<HTMLElement>('.site > .cz-tabbar');
-if (mobile) glide(mobile, { items: 'a', selected: () => mobile.querySelector('[aria-current]'), hover: true });
+if (nav) {
+  const plate = glide(nav, { items: 'a', hover: true, selected: () => nav.querySelector('[aria-current]') });
+  new MutationObserver(() => plate.select()).observe(nav, { subtree: true, attributeFilter: ['aria-current'] });
+}
 docs();
 desk();
 springLabs();

@@ -1,4 +1,4 @@
-import type { Disposer } from './motion/env.ts';
+import { type Disposer, trackInput } from './motion/env.ts';
 
 export type { Disposer };
 
@@ -10,12 +10,14 @@ export interface Behavior {
 
 /**
  * Wires each behaviour to every element its selector finds inside `root`, and returns one function that undoes it all.
- * A behaviour with no selector attaches once to the page, and only when `root` is the whole document.
+ * A behaviour with no selector attaches once to the page, and only when `root` is the whole document. It also starts
+ * the page's input tracking, whose touch listener lets iOS Safari show a press from the first frame.
  */
 export function enhanceWith(
   behaviors: readonly (Behavior | readonly Behavior[])[],
   root: ParentNode = document,
 ): Disposer {
+  trackInput();
   const undo: Disposer[] = [];
   for (const behavior of behaviors.flat()) {
     if (behavior.selector === undefined) {

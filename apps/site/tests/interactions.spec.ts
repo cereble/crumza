@@ -580,3 +580,27 @@ test('the portfolio works without a GPU and with reduced motion', async ({ page 
   await expect(art).toHaveAttribute('data-work', '0');
   await expect(art.locator('[data-spin]')).toBeHidden();
 });
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('a tapped tab takes the place and the plate before the next page loads', async ({ page }) => {
+    await page.goto('/docs/', { waitUntil: 'networkidle' });
+    // Registered after the page's own listeners: the tap marks its place, then the navigation is dropped to watch it.
+    await page.evaluate(() => window.addEventListener('click', (event) => event.preventDefault()));
+    const bar = page.locator('.site > .cz-tabbar');
+    const tab = bar.getByText('Showcase', { exact: true });
+    const box = await tab.boundingBox();
+    if (!box) throw new Error('no tab');
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(bar.locator('[aria-current="page"]')).toHaveText('Showcase');
+    await expect(bar.locator(':scope > .cz-glide')).toHaveCount(1);
+    const centre = () =>
+      bar.locator(':scope > .cz-glide').evaluate((plate) => {
+        const rect = plate.getBoundingClientRect();
+        return rect.left + rect.width / 2;
+      });
+    await expect.poll(centre).toBeGreaterThan(box.x);
+    await expect.poll(centre).toBeLessThan(box.x + box.width);
+  });
+});

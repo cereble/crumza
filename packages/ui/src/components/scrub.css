@@ -40,7 +40,8 @@
     cursor: ew-resize;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    /* A sideways drag scrubs; a finger moving up or down still scrolls the page. */
+    touch-action: pan-y;
     transition:
       color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
@@ -49,9 +50,25 @@
     width: 14px;
     height: 14px;
   }
-  .cz-scrub-handle:hover,
+  /* On a touch screen its target reaches 44 px: up and down, and out from the field's start, never over the number. */
+  @media (pointer: coarse) {
+    .cz-scrub-handle {
+      position: relative;
+    }
+    .cz-scrub-handle::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((100% - 44px) / 2);
+      inset-inline: calc(100% - 44px) 0;
+    }
+  }
   .cz-scrub[data-scrubbing] .cz-scrub-handle {
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-scrub-handle:hover {
+      color: var(--cz-ink);
+    }
   }
   .cz-scrub-input {
     flex: 1;

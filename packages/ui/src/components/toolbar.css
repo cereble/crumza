@@ -11,13 +11,15 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    /* On a touch screen controls stand apart by what their 44 px targets need, so no target covers its neighbour. */
+    gap: max(2px, calc(var(--cz-touch-row) - var(--cz-h-md)));
     min-width: 0;
     isolation: isolate;
   }
+  /* Cut off along the row only, so a touch screen's taller targets still reach above and below it. */
   .cz-toolbar[data-overflow] {
     display: flex;
-    overflow: hidden;
+    overflow: clip visible;
   }
   .cz-toolbar > .cz-glide,
   .cz-toolbar-group > .cz-glide {
@@ -32,8 +34,13 @@
   .cz-toolbar-group[data-cz-glide-host] > .cz-button {
     --_hover: transparent;
   }
-  .cz-toolbar .cz-button[data-variant="ghost"]:is(:hover, :focus-visible) {
+  .cz-toolbar .cz-button[data-variant="ghost"]:is(:focus-visible, :active) {
     --_fg: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-toolbar .cz-button[data-variant="ghost"]:hover {
+      --_fg: var(--cz-ink);
+    }
   }
   /* A pressed toggle keeps a fill, and its icon pops as it turns on. */
   .cz-toolbar .cz-button[aria-pressed="true"] {
@@ -45,7 +52,7 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: max(2px, calc(var(--cz-touch-row) - var(--cz-h-md)));
     isolation: isolate;
   }
   .cz-toolbar-group[data-single][data-cz-glide-host] > .cz-glide {

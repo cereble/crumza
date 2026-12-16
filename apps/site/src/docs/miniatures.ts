@@ -50,7 +50,20 @@ export const samples: Record<string, string> = {
   ),
   copy: bar(`<code>npx crumza init</code>${part('m-copied', svg('copy') + svg('check'))}`),
   'text-field': stack(`Full name${bar(`${svg('user')}${part('m-typing', `Maya Ellis${caret}`)}`, 'm-field')}`),
-  select: stack(`Language${bar(`English${right(svg('chevron'))}`, 'm-field')}`),
+  select: stack(
+    bar(`English${right(svg('chevron'))}`, 'm-field') +
+      panel(row(`English${right(svg('check'))}`, 'm-picked') + row('Deutsch') + row('Français'), 'm-menu m-field'),
+  ),
+  'multi-select': stack(
+    bar(active(`Design${svg('close')}`) + active(`Docs${svg('close')}`) + right(svg('chevron')), 'm-field m-tags') +
+      panel(
+        row(`${part('m-box', svg('check'))}Design`, 'm-picked') +
+          row(`${part('m-box', svg('check'))}Docs`) +
+          row(`${part('m-box m-off', '')}Research`),
+        'm-menu m-field m-pick-many',
+      ),
+  ),
+  'native-select': stack(`Language${bar(`English${right(svg('chevron'))}`, 'm-field')}`),
   combobox: stack(
     bar(`${svg('search')}Lon${caret}`, 'm-field') +
       panel(row(`London${right(svg('check'))}`, 'm-picked') + row('Long Beach'), 'm-menu m-field'),

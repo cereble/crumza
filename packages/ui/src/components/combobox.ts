@@ -133,9 +133,11 @@ export function combobox(root: HTMLElement): Disposer {
   );
   input.addEventListener('blur', close, { signal });
   list.addEventListener('pointerdown', (event) => event.preventDefault(), { signal });
+  // A mouse or a pen takes the option it moves over; a finger moving over the list is scrolling it.
   list.addEventListener(
     'pointermove',
     (event) => {
+      if (event.pointerType === 'touch') return;
       const option = closest(event.target, '[role="option"]');
       if (option && option !== active) activate(option, false);
     },

@@ -1,6 +1,6 @@
 import { closest, composing, emit, reveal, rtl } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { byKeyboard, calm, type Disposer } from '../lib/motion/env.ts';
+import { byKeyboard, byTouch, calm, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { collapse, expand } from '../lib/motion/layout.ts';
 import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
@@ -39,7 +39,8 @@ const parentItem = (item: Element): HTMLElement | null => item.parentElement?.cl
  * `*` opens every sibling, typing a name's first letters; Enter opens a leaf (`cz:open`) or toggles a folder.
  * Selection follows focus; Shift extends it and Cmd or Ctrl adds to it (with `aria-multiselectable`), and each
  * change fires `cz:select`. F2 renames in place (`cz:rename`). Rows drag onto, before or after others
- * (`cz:move`, cancelable). Clicking a folder's row toggles it, or only its chevron with `data-toggle="chevron"`.
+ * (`cz:move`, cancelable); on a touch screen a finger rests on a row to take it, so a swipe still scrolls. Clicking a
+ * folder's row toggles it, or only its chevron with `data-toggle="chevron"`.
  * Buttons in a row's `.cz-tree-actions` (`.cz-tree-action` with `data-action`, such as hidden or locked) toggle
  * `aria-pressed`, mark the item with `data-<action>` and fire `cz:change` on it.
  */
@@ -177,12 +178,12 @@ export function tree(root: HTMLElement): Disposer {
     },
     { signal },
   );
-  // Focus moves the plate too; keys land it at once.
+  // Focus moves the plate too; keys land it at once. A tap focuses its row as well, and leaves no plate behind.
   root.addEventListener(
     'focusin',
     (event) => {
       const item = closest(event.target, ITEM);
-      if (item && item === event.target) plate.moveTo(rowOf(item), { instant: byKeyboard() });
+      if (item && item === event.target && !byTouch()) plate.moveTo(rowOf(item), { instant: byKeyboard() });
     },
     { signal },
   );
@@ -314,7 +315,8 @@ export function tree(root: HTMLElement): Disposer {
     { signal },
   );
 
-  // Drag to move.
+  // Drag to move: a mouse or a pen once it moves, a finger once it has rested on the row, so a swipe still scrolls.
+  const hold = dragHold(root);
   root.addEventListener(
     'pointerdown',
     (event) => {
@@ -323,22 +325,37 @@ export function tree(root: HTMLElement): Disposer {
       const item = row?.parentElement;
       if (!row || !item?.matches(ITEM) || closest(event.target, '.cz-tree-rename, .cz-tree-action')) return;
       const start = { x: event.clientX, y: event.clientY };
-      const pending = (moved: PointerEvent): void => {
-        if (Math.hypot(moved.clientX - start.x, moved.clientY - start.y) < 5) return;
+      let ready = false;
+      const release = hold.press(event, () => {
+        ready = true;
+        if (event.pointerType !== 'touch') return;
         stopPending();
-        drag(item, moved);
+        drag(item, event, release);
+      });
+      const pending = (moved: PointerEvent): void => {
+        if (moved.pointerId !== event.pointerId) return;
+        if (!ready || Math.hypot(moved.clientX - start.x, moved.clientY - start.y) < 5) return;
+        stopPending();
+        drag(item, moved, release);
       };
       const stopPending = (): void => {
         window.removeEventListener('pointermove', pending);
-        window.removeEventListener('pointerup', stopPending);
+        window.removeEventListener('pointerup', ended);
+        window.removeEventListener('pointercancel', ended);
+      };
+      const ended = (done: PointerEvent): void => {
+        if (done.pointerId !== event.pointerId) return;
+        stopPending();
+        release();
       };
       window.addEventListener('pointermove', pending, { signal });
-      window.addEventListener('pointerup', stopPending, { signal });
+      window.addEventListener('pointerup', ended, { signal });
+      window.addEventListener('pointercancel', ended, { signal });
     },
     { signal },
   );
 
-  const drag = (item: HTMLElement, from: PointerEvent): void => {
+  const drag = (item: HTMLElement, from: PointerEvent, release: () => void): void => {
     const moving = item.getAttribute('aria-selected') === 'true' ? selected() : [item];
     // A folder carries its children with it, so only the topmost of the moving items count.
     const items = moving.filter((one) => !moving.some((other) => other !== one && other.contains(one)));
@@ -449,6 +466,7 @@ export function tree(root: HTMLElement): Disposer {
     };
     let settleTilt = 0;
     const move = (event: PointerEvent): void => {
+      if (event.pointerId !== from.pointerId) return;
       px = event.clientX;
       py = event.clientY;
       lean = Math.max(-8, Math.min(8, (px - lastX) * 0.6));
@@ -463,7 +481,11 @@ export function tree(root: HTMLElement): Disposer {
     const end = (drop: boolean): void => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
       window.removeEventListener('keydown', key, true);
+      release();
+      // A finger lifted after a drag may still send a click, later than the flag below lasts.
+      if (from.pointerType === 'touch') swallowClick();
       window.clearTimeout(hover);
       window.clearTimeout(settleTilt);
       clearInto();
@@ -493,7 +515,13 @@ export function tree(root: HTMLElement): Disposer {
       // The click that ends a drag must not also select.
       window.setTimeout(() => (dragged = false), 0);
     };
-    const up = (): void => end(true);
+    const up = (event: PointerEvent): void => {
+      if (event.pointerId === from.pointerId) end(true);
+    };
+    // The page taking the pointer back, a scroll or the system, drops nothing.
+    const cancel = (event: PointerEvent): void => {
+      if (event.pointerId === from.pointerId) end(false);
+    };
     const key = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -502,6 +530,7 @@ export function tree(root: HTMLElement): Disposer {
     };
     window.addEventListener('pointermove', move, { signal });
     window.addEventListener('pointerup', up, { signal });
+    window.addEventListener('pointercancel', cancel, { signal });
     window.addEventListener('keydown', key, { capture: true, signal });
     aim(px, py);
   };
@@ -534,6 +563,7 @@ export function tree(root: HTMLElement): Disposer {
 
   return () => {
     controller.abort();
+    hold.destroy();
     plate.destroy();
   };
 }
