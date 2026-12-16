@@ -117,6 +117,19 @@ test('every surface and overlay keeps the house rules', async ({ page }) => {
   expect(problems).toEqual({});
 });
 
+/** Waits until every finite animation and transition on the page has finished, however long a busy machine takes. */
+async function settled(page: Page): Promise<void> {
+  await pause(450);
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 test('the app shell keeps the house rules folded, peeking and on a phone', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('cz-docs-sidenav', 'rail');
@@ -128,10 +141,10 @@ test('the app shell keeps the house rules folded, peeking and on a phone', async
   // hover() scrolls the rail into view and checks it is what lies under the pointer, whatever the fonts make of the page.
   await page.locator('#shell-demo > .cz-sidenav').hover({ position: { x: 32, y: 150 } });
   await expect(page.locator('#shell-demo')).toHaveAttribute('data-cz-peek', '');
-  await pause(450);
+  await settled(page);
   seen.push(clean(await audit(page)));
   await page.setViewportSize({ width: 390, height: 844 });
-  await pause(450);
+  await settled(page);
   seen.push(clean(await audit(page)));
   expect(Object.assign({}, ...seen)).toEqual({});
 });
