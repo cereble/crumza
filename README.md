@@ -37,8 +37,9 @@ pnpm validate   # Biome, build, types, unit tests, then the browser tests in Chr
 pnpm build      # the generated core files, the registry and the CLI, then the docs, React and site projects
 ```
 
-Releasing: publish `crumza` to npm first, then `pnpm --filter @crumza/site deploy`. The deploy refuses while the site's
-version of the registry differs from the one npm serves, so crumza.com never documents what `npx crumza` cannot add.
+Releasing: publish `crumza` to npm first, then `pnpm --filter @crumza/site run deploy` (`run`, since pnpm has a `deploy`
+command of its own). The deploy refuses while the site's registry differs from the one npm serves, so crumza.com never
+documents what `npx crumza` cannot add.
 
 Open `apps/docs/index.html` in a browser after a build. The browser tests in `apps/docs/tests` hold every component to
 the house rules (no borders, shadows or focus rings, type on the scale, readable contrast, visible focus); those in
