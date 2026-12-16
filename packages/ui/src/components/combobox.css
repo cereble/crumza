@@ -31,7 +31,7 @@
     transition:
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease),
-      rotate var(--cz-lively);
+      rotate var(--cz-shift);
   }
   .cz-combobox-toggle svg {
     width: 14px;
@@ -104,6 +104,14 @@
   .cz-option-empty {
     padding: 6px 10px;
     color: var(--cz-ink-2);
+  }
+
+  .cz-option[aria-selected="true"] {
+    color: var(--cz-tone-11);
+    font-weight: var(--cz-w-label);
+  }
+  .cz-option mark {
+    border-radius: var(--cz-radius-xs);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

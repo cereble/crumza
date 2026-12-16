@@ -20,7 +20,8 @@
     display: flex;
     align-items: stretch;
     height: var(--cz-doctabs);
-    padding-inline: 4px;
+    padding-inline: 6px;
+    gap: 2px;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
@@ -183,5 +184,16 @@
     .cz-doctab-close::after {
       background: CanvasText;
     }
+  }
+  .cz-doctab > svg {
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      translate var(--cz-lively);
+  }
+  .cz-doctab[aria-selected="true"] > svg {
+    color: var(--cz-tone-11);
+  }
+  .cz-doctab:hover > svg {
+    translate: 0 calc(-1px * var(--cz-travel));
   }
 }

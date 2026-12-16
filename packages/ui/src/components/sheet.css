@@ -46,15 +46,21 @@
   }
   .cz-sheet-grabber {
     display: block;
-    width: 36px;
+    width: 42px;
     height: 4px;
     margin: 0 auto 14px;
     border-radius: 2px;
     background: var(--cz-fill-4);
+    position: relative;
+    transition:
+      scale var(--cz-lively),
+      background-color var(--cz-hover) var(--cz-ease);
     cursor: grab;
     touch-action: none;
   }
   .cz-sheet[data-dragging] .cz-sheet-grabber {
+    scale: calc(1 + 0.22 * var(--cz-travel)) calc(1 - 0.12 * var(--cz-travel));
+    background: var(--cz-tone-9);
     cursor: grabbing;
   }
   /* A side sheet leaves sideways moves to its drag and keeps vertical scrolling for the browser. */
@@ -67,6 +73,15 @@
   }
   .cz-sheet-body p {
     color: var(--cz-ink-2);
+  }
+
+  .cz-sheet-grabber::after {
+    content: "";
+    position: absolute;
+    inset: -8px -16px;
+  }
+  .cz-sheet:not([data-dragging]) .cz-sheet-grabber:hover {
+    background: var(--cz-ink-3);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

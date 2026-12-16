@@ -1,8 +1,8 @@
 # Crumza
 
-A component kit that turns a brand into a complete, accessible interface. Set one colour and every colour follows,
-live, in light and dark mode, each kept readable. No borders and no shadows: layers separate by tone, overlays by tint
-or a dimmed page, and everything moves on real springs.
+A motion design system for websites, desktop apps and mobile apps built with web technologies.
+Spring animations follow your gestures and keep their momentum when you change direction.
+Use plain HTML and CSS or React. One brand colour sets the palette for light and dark mode.
 
 The `crumza` command copies components into your project as source you own, for React or plain HTML:
 

@@ -14,12 +14,12 @@ export type SpringName = 'snappy' | 'smooth' | 'lively' | 'pop' | 'lead' | 'lag'
  * from these at build time, so script and stylesheet move alike.
  */
 export const SPRING: Readonly<Record<SpringName, SpringConfig>> = {
-  snappy: { stiffness: 620, damping: 46 },
-  smooth: { stiffness: 340, damping: 36 },
-  lively: { stiffness: 520, damping: 24 },
-  pop: { stiffness: 600, damping: 19.5 },
-  lead: { stiffness: 900, damping: 58 },
-  lag: { stiffness: 300, damping: 33 },
+  snappy: { stiffness: 780, damping: 53 },
+  smooth: { stiffness: 400, damping: 38 },
+  lively: { stiffness: 580, damping: 26 },
+  pop: { stiffness: 680, damping: 21 },
+  lead: { stiffness: 1050, damping: 61 },
+  lag: { stiffness: 350, damping: 35 },
 };
 
 const SUBSTEP = 0.004;

@@ -17,7 +17,8 @@ export interface SortDetail {
  * Alt they move the item.
  */
 export function sortable(root: HTMLElement): Disposer {
-  const horizontal = root.dataset.orientation === 'horizontal';
+  // A responsive rail can move below its workspace. Keep one axis for the duration of each gesture.
+  const across = () => root.dataset.orientation === 'horizontal';
   const items = (): HTMLElement[] =>
     [...root.children].filter(
       (child): child is HTMLElement => child instanceof HTMLElement && !child.matches('.cz-glide'),
@@ -40,7 +41,7 @@ export function sortable(root: HTMLElement): Disposer {
     emit(item, 'cz:select', { item, index: items().indexOf(item) });
   };
   /** Moves an item to `to` and lets every item spring from where it showed. */
-  const settle = (item: HTMLElement, to: number, shown: Map<HTMLElement, number>): void => {
+  const settle = (item: HTMLElement, to: number, shown: Map<HTMLElement, number>, horizontal: boolean): void => {
     const list = items();
     const from = list.indexOf(item);
     if (to !== from) {
@@ -77,6 +78,7 @@ export function sortable(root: HTMLElement): Disposer {
       const list = items();
       const from = list.indexOf(target);
       const boxes = list.map((one) => one.getBoundingClientRect());
+      const horizontal = across();
       const start = horizontal ? event.clientX : event.clientY;
       const size = (horizontal ? boxes[from]?.width : boxes[from]?.height) ?? 0;
       const gap =
@@ -136,7 +138,7 @@ export function sortable(root: HTMLElement): Disposer {
         for (const spring of springs.values()) spring.stop();
         for (const one of list) one.style.translate = '';
         delete target.dataset.lifted;
-        settle(target, to, shown);
+        settle(target, to, shown, horizontal);
       };
       window.addEventListener('pointermove', move, { signal });
       window.addEventListener('pointerup', end, { signal });
@@ -149,6 +151,7 @@ export function sortable(root: HTMLElement): Disposer {
     (event) => {
       const item = event.target instanceof HTMLElement && event.target.parentElement === root ? event.target : null;
       if (!item || composing(event)) return;
+      const horizontal = across();
       const back = horizontal ? 'ArrowLeft' : 'ArrowUp';
       const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
       if (event.key === 'Home' || event.key === 'End') {
@@ -174,7 +177,7 @@ export function sortable(root: HTMLElement): Disposer {
         const shown = new Map(
           list.map((one) => [one, horizontal ? one.getBoundingClientRect().left : one.getBoundingClientRect().top]),
         );
-        settle(item, to, shown);
+        settle(item, to, shown, horizontal);
         item.focus();
       } else {
         const next = list[to];

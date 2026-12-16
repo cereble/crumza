@@ -3,6 +3,7 @@ import type { Behavior } from '../lib/enhance.ts';
 import { calm, type Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
+import { transitionPanel } from '../lib/motion/transitions.ts';
 
 /** What `cz:select` and `cz:close` carry from document tabs. Cancel `cz:close` to keep the tab (say, to ask first). */
 export interface DocTabDetail {
@@ -70,13 +71,17 @@ export function docTabs(root: HTMLElement): Disposer {
 
   const select = (tab: HTMLElement, focus = false): void => {
     if (tab.getAttribute('aria-selected') !== 'true') {
-      for (const other of tabs()) {
+      const choices = tabs();
+      const from = choices.findIndex((other) => other.getAttribute('aria-selected') === 'true');
+      for (const other of choices) {
         const on = other === tab;
         other.setAttribute('aria-selected', String(on));
         other.tabIndex = on ? 0 : -1;
         const panel = panelOf(other);
         if (panel) panel.hidden = !on;
       }
+      const panel = panelOf(tab);
+      if (panel) transitionPanel(panel, choices.indexOf(tab) - from);
       plate.select();
       emit(tab, 'cz:select', detailOf(tab));
     }

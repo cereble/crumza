@@ -1,7 +1,8 @@
 import { closest, combine, composing, emit, rtl } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { calm, type Disposer } from '../lib/motion/env.ts';
+import type { Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
+import { transitionPanel } from '../lib/motion/transitions.ts';
 
 /**
  * A ribbon (`.cz-ribbon` with `.cz-ribbon-tabs` of `[role=tab]` buttons and `.cz-ribbon-panel` panels named by
@@ -45,15 +46,7 @@ export function ribbon(root: HTMLElement): Disposer {
       if (panel) panel.hidden = !on;
     }
     const panel = panelOf(tab);
-    if (panel && !calm(root)) {
-      // The panel comes in from the side of the tab you moved to.
-      const side = (to > from ? 1 : -1) * (rtl(root) ? -1 : 1);
-      panel.style.setProperty('--cz-from', String(side));
-      delete panel.dataset.entering;
-      void panel.offsetWidth;
-      panel.dataset.entering = '';
-      window.setTimeout(() => delete panel.dataset.entering, 340);
-    }
+    if (panel) transitionPanel(panel, to - from);
     if ('folded' in root.dataset) root.dataset.peek = '';
     plate.select();
     if (focus) tab.focus();

@@ -110,6 +110,7 @@ export const docsApp = (id = 'docs'): string =>
       </div>
     </div>
     <article class="dx-page" id="${id}-page" contenteditable="true" spellcheck="false" aria-label="Document">
+      <div class="dx-letterhead" contenteditable="false">${icon('i-layers')}Harbor</div>
       <h2 class="dx-title">Proposal for Northwind Studio</h2>
       <p class="dx-meta">Prepared by Harbor · 8 December 2026</p>
       <h3>What we heard</h3>

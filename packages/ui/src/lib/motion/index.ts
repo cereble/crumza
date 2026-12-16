@@ -16,3 +16,4 @@ export {
   springStep,
 } from './spring.ts';
 export { type TooltipOptions, type Tooltips, tooltips } from './tooltips.ts';
+export { pageTransitions, transitionPanel } from './transitions.ts';

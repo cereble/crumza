@@ -33,6 +33,7 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
+      scale var(--cz-lively),
       color var(--cz-hover) var(--cz-ease),
       background-color var(--cz-hover) var(--cz-ease);
   }
@@ -45,7 +46,7 @@
   }
   .cz-segmented > label:has(:checked) {
     background: var(--cz-plate);
-    color: var(--cz-ink);
+    color: color-mix(in oklab, var(--cz-tone-11) 66%, var(--cz-ink));
   }
   .cz-segmented[data-glide] > label:has(:checked) {
     background: transparent;
@@ -59,6 +60,15 @@
   .cz-segmented[data-glide] > label:has(:focus-visible) {
     background: var(--cz-wash-2);
     color: var(--cz-ink);
+  }
+
+  .cz-segmented > label:active:not(:has(:disabled)) {
+    scale: var(--cz-press);
+    transition-duration: var(--cz-press-in);
+  }
+  .cz-segmented > label:has(:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

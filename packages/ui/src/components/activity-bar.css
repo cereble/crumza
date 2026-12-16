@@ -11,21 +11,21 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     width: calc(var(--cz-h-lg) + 12px);
-    padding-block: 6px;
+    padding-block: 8px;
     isolation: isolate;
     background: var(--cz-fill-1);
   }
   .cz-activitybar > .cz-glide {
-    --_glide: var(--cz-fill-3);
+    --_glide: var(--cz-tone-soft);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-activitybar-end {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     margin-top: auto;
   }
   .cz-activity {
@@ -56,7 +56,7 @@
     color: var(--cz-ink);
   }
   .cz-activitybar:not([data-cz-glide-host]) .cz-activity[aria-pressed="true"] {
-    background: var(--cz-fill-3);
+    background: var(--cz-tone-soft);
   }
   .cz-activity:active > svg {
     scale: calc(1 - 0.1 * var(--cz-travel));
@@ -67,5 +67,11 @@
     inset-block-start: 2px;
     inset-inline-end: 0;
     scale: 0.85;
+  }
+  .cz-activity[aria-pressed="true"] > svg {
+    color: var(--cz-tone-11);
+  }
+  .cz-activity:hover:not(:active) > svg {
+    scale: calc(1 + 0.11 * var(--cz-travel));
   }
 }

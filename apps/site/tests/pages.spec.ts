@@ -16,6 +16,12 @@ for (const path of paths) {
     expect((await page.title()).length).toBeGreaterThan(5);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{40,}/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://crumza.com${path}`);
+    const heavy = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((node) => Number(getComputedStyle(node).fontWeight) > 400)
+        .map((node) => `${node.tagName}.${node.getAttribute('class') ?? ''}`),
+    );
+    expect(heavy, `${path} uses type above weight 400`).toEqual([]);
     const links = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')].map((link) => link.getAttribute('href') ?? ''),
     );

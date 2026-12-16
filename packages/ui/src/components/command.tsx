@@ -247,6 +247,7 @@ export function Command({
                 id={id}
                 className="cz-command-item"
                 role="option"
+                aria-selected={id === activeId || undefined}
                 data-value={item.value}
                 data-keywords={item.keywords}
                 hidden={hidden}

@@ -37,7 +37,7 @@
   }
   /* A pressed toggle keeps a fill, and its icon pops as it turns on. */
   .cz-toolbar .cz-button[aria-pressed="true"] {
-    --_bg: var(--cz-fill-3);
+    --_bg: var(--cz-tone-soft);
     --_fg: var(--cz-ink);
   }
   /* In a one-choice group the group's plate is the fill, so it slides from the old choice to the new. */
@@ -49,7 +49,7 @@
     isolation: isolate;
   }
   .cz-toolbar-group[data-single][data-cz-glide-host] > .cz-glide {
-    --_glide: var(--cz-fill-3);
+    --_glide: var(--cz-tone-soft);
   }
   .cz-toolbar-group[data-single][data-cz-glide-host] > .cz-button[aria-pressed="true"] {
     --_bg: transparent;
@@ -93,6 +93,17 @@
     }
     .cz-toolbar .cz-button[aria-pressed="true"] {
       outline: 1px solid Highlight;
+    }
+  }
+  .cz-toolbar .cz-button[aria-pressed="true"]:not([data-tone="neutral"]) {
+    --_fg: var(--cz-tone-11);
+  }
+  .cz-toolbar .cz-button[aria-pressed="true"] > svg:not(.cz-chevron) {
+    animation: cz-toggle-in var(--cz-lively);
+  }
+  @keyframes cz-toggle-in {
+    from {
+      scale: calc(1 - 0.22 * var(--cz-travel));
     }
   }
 }

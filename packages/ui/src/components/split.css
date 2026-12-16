@@ -71,8 +71,8 @@
     content: "";
     position: absolute;
     inset-block: 0;
-    inset-inline-start: -4px;
-    width: 8px;
+    inset-inline-start: -5px;
+    width: 10px;
     cursor: col-resize;
   }
   .cz-split-handle::after {
@@ -83,16 +83,16 @@
     width: 2px;
     background: var(--cz-tone-9);
     opacity: 0;
-    scale: 1 0.6;
+    scale: 1 calc(1 - 0.4 * var(--cz-travel));
     transition:
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-smooth);
   }
   .cz-split[data-orientation="vertical"] > .cz-split-handle::before {
-    inset-block: -4px auto;
+    inset-block: -5px auto;
     inset-inline: 0;
     width: auto;
-    height: 8px;
+    height: 10px;
     cursor: row-resize;
   }
   .cz-split[data-orientation="vertical"] > .cz-split-handle::after {
@@ -100,7 +100,7 @@
     inset-inline: 0;
     width: auto;
     height: 2px;
-    scale: 0.6 1;
+    scale: calc(1 - 0.4 * var(--cz-travel)) 1;
   }
   /* The line waits a beat on hover, so crossing the seam does not flash it; focus and dragging show it at once. */
   .cz-split-handle:hover::after {

@@ -95,6 +95,17 @@
     cursor: not-allowed;
   }
 
+  .cz-number-step:not(:disabled):is(:hover, :focus-visible) {
+    color: var(--cz-tone-11);
+    background: var(--cz-tone-soft);
+  }
+  .cz-number-step svg {
+    transition: scale var(--cz-lively);
+  }
+  .cz-number-step:active svg {
+    scale: calc(1 - 0.25 * var(--cz-travel));
+  }
+
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
   @media (forced-colors: active) {

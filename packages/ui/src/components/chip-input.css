@@ -90,8 +90,8 @@
     padding-inline: calc(var(--_chip) - var(--cz-leading-small)) 2px;
     border-radius: var(--cz-radius-sm);
     corner-shape: var(--cz-shape);
-    background: var(--cz-wash-2);
-    color: var(--cz-ink);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
     font-size: var(--cz-small);
     line-height: var(--cz-leading-small);
     white-space: nowrap;
@@ -141,6 +141,7 @@
     color: inherit;
   }
   .cz-chip-input-remove svg {
+    transition: rotate var(--cz-lively);
     width: 12px;
     height: 12px;
   }
@@ -174,6 +175,10 @@
       position: absolute;
       inset: -6px;
     }
+  }
+
+  .cz-chip-input-remove:is(:hover, :focus-visible) svg {
+    rotate: calc(90deg * var(--cz-travel));
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

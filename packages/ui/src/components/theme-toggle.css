@@ -129,6 +129,13 @@
     }
   }
 
+  .cz-theme-icon {
+    transition: rotate var(--cz-lively);
+  }
+  .cz-theme-toggle:hover .cz-theme-icon {
+    rotate: calc(14deg * var(--cz-dir) * var(--cz-travel));
+  }
+
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
   @media (forced-colors: active) {

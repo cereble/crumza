@@ -1,12 +1,17 @@
+import { springLab } from '../../pages/spring-lab.ts';
 import { code, note } from '../render.ts';
 import type { Guide } from '../types.ts';
 
 const SPRINGS: readonly (readonly [string, string, string])[] = [
-  ['snappy', '620, 46', 'Settles fast with no overshoot: presses, small moves.'],
-  ['smooth', '340, 36', 'Settles with no overshoot: panels, sheets, layout.'],
-  ['lively', '520, 24', 'A touch of overshoot, for small things only: a switch thumb, a check.'],
-  ['pop', '600, 19.5', 'More overshoot, for a dot or a badge arriving.'],
-  ['lead, lag', '900, 58 and 300, 33', "A gliding plate's leading and trailing edges: why it stretches as it travels."],
+  ['snappy', '780, 53', 'Settles fast with no overshoot: presses, small moves.'],
+  ['smooth', '400, 38', 'Settles with no overshoot: panels, sheets, layout.'],
+  ['lively', '580, 26', 'A touch of overshoot, for small things only: a switch thumb, a check.'],
+  ['pop', '680, 21', 'More overshoot, for a dot or a badge arriving.'],
+  [
+    'lead, lag',
+    '1050, 61 and 350, 35',
+    "A gliding plate's leading and trailing edges: why it stretches as it travels.",
+  ],
 ];
 
 const SPRING_CODE = `import { SPRING, Spring } from './crumza/lib/motion';
@@ -28,8 +33,9 @@ export const motion: Guide = {
     'Everything in Crumza moves on real springs, which keep their speed when interrupted, so nothing restarts or jumps. Less motion is honoured everywhere.',
   sections: [
     {
-      title: 'Springs, not durations',
+      title: 'Spring presets',
       body: `<p>A spring has a stiffness and a damping instead of a duration. Turn it around mid-flight and it carries its speed into the new direction, as a real object would. Plates glide between tabs this way, dialogs grow out of the button that opened them, and numbers roll.</p>
+${springLab}
 <div class="cz-table-scroll docs-table"><table class="cz-table">
   <thead><tr><th scope="col">Spring</th><th scope="col">Stiffness, damping</th><th scope="col">For</th></tr></thead>
   <tbody>
@@ -44,6 +50,15 @@ ${code('.panel {\n  transition: translate var(--cz-smooth);\n}', 'css')}`,
       body: `<p><code>lib/motion</code> holds the springs and what the components build on them. <code>Spring</code> moves one number; all springs share one animation frame that stops when they rest.</p>
 ${code(SPRING_CODE, 'tsx')}
 <p>Beside it: <code>glide()</code> for a plate that follows the choice, <code>reveal()</code> for a change that spreads as a circle, <code>roll()</code> and <code>countTo()</code> for numbers, <code>shake()</code> for a wrong value, and <code>expand()</code>, <code>collapse()</code> and <code>resize()</code> for layout.</p>`,
+    },
+    {
+      title: 'Page and panel transitions',
+      body: `<p>Keep ordinary links between pages on the same origin. Add the following rule and call <code>pageTransitions()</code> in both documents before the first render. The next page opens from the bottom of the viewport. Going back uncovers the previous page. A shared preview can move between them. The browser owns navigation and history. Browsers without view transitions load the link as usual.</p>
+${code('@media (prefers-reduced-motion: no-preference) {\n  @view-transition { navigation: auto; }\n}', 'css')}
+${code("import { pageTransitions } from './crumza/lib/motion';\n\nconst dispose = pageTransitions();", 'tsx')}
+<p>Give your header <code>data-cz-persist="header"</code> to hold it still. A single sidebar or bottom bar can use <code>side</code> or <code>footer</code>. For a shared preview, mark a link and give the destination preview the path of the page it comes from.</p>
+${code('<a data-cz-origin href="/docs/components/button/">Button</a>\n\n<!-- On /docs/components/button/ -->\n<div data-cz-detail="/docs/components/">...</div>', 'html')}
+<p>Try it in the <a class="cz-link" href="/docs/components/">component gallery</a>. Open a tile, then go back. Tabs and ribbons also animate within a page. Call <code>transitionPanel(element, step)</code> after revealing a custom panel. Pass the new index minus the old one for direction. Wide panels settle vertically so the columns stay aligned.</p>`,
     },
     {
       title: 'Less motion',

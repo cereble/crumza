@@ -6,7 +6,7 @@
     box-sizing: border-box;
     width: min(400px, calc(100vw - 32px));
     max-height: calc(100dvh - 64px);
-    padding: 20px;
+    padding: calc(var(--cz-h-sm) - 4px);
     border: 0;
     border-radius: var(--cz-radius-xl);
     corner-shape: var(--cz-shape);
@@ -19,7 +19,7 @@
 
   .cz-dialog-body {
     display: grid;
-    gap: 6px;
+    gap: 8px;
   }
   .cz-dialog-body p {
     color: var(--cz-ink-2);
@@ -29,7 +29,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 20px;
+    margin-block-start: var(--cz-h-sm);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

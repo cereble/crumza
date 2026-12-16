@@ -75,13 +75,13 @@ export function frameworks(react: string, html: string): string {
   return `<div class="docs-code docs-frameworks">
   <div class="docs-code-bar">
     <div class="cz-segmented" role="radiogroup" aria-label="Code for">
-      <label><input type="radio" name="${name}" value="react" data-framework-choice>React</label>
       <label><input type="radio" name="${name}" value="html" data-framework-choice>HTML</label>
+      <label><input type="radio" name="${name}" value="react" data-framework-choice>React</label>
     </div>
     ${copyButton()}
   </div>
-  <div class="docs-code-panel" data-framework="react">${pre(react, 'tsx')}</div>
   <div class="docs-code-panel" data-framework="html">${pre(html, 'html')}</div>
+  <div class="docs-code-panel" data-framework="react">${pre(react, 'tsx')}</div>
 </div>`;
 }
 
@@ -92,15 +92,24 @@ export function example(item: Example, id?: string): string {
     : item.description
       ? `<p>${item.description}</p>`
       : '';
+  const name = `preview-${++groups}`;
   return `<div class="docs-example">
   ${head}
   <div class="docs-frame">
-    <div class="docs-preview" data-layout="${item.layout ?? 'row'}" data-cz-density="desktop">
+    <div class="preview-tools">
+      <div class="cz-segmented" data-size-choice role="radiogroup" aria-label="Preview density">
+        <label><input type="radio" name="${name}" value="desktop">Desktop</label>
+        <label><input type="radio" name="${name}" value="comfortable" checked>Comfortable</label>
+      </div>
+      <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-icon data-invert aria-label="Invert preview theme" aria-pressed="false" title="Invert preview theme"><svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path fill="currentColor" d="M12 4a8 8 0 0 0 0 16Z"/></svg></button>
+      <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-expand aria-controls="${name}-source" aria-expanded="${!id}">${icon('i-code')}<span>${id ? 'Show' : 'Hide'} code</span></button>
+    </div>
+    <div class="docs-preview" data-layout="${item.layout ?? 'row'}" data-cz-density="comfortable">
       <div class="docs-preview-inner">
 ${dedent(item.html)}
       </div>
     </div>
-    ${frameworks(item.react, item.html)}
+    <div class="preview-source" id="${name}-source">${frameworks(item.react, item.html)}</div>
   </div>
 </div>`;
 }

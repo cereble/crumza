@@ -1,11 +1,14 @@
 import { toaster } from '../crumza/components/toaster';
-import type { SelectDetail } from '../crumza/lib/dom';
+import { type SelectDetail, toClipboard } from '../crumza/lib/dom';
+import { glide, transitionPanel } from '../crumza/lib/motion';
+import { choices } from '../motion/choices';
+import { explore } from './explore';
 import { highlight } from './highlight';
 
 // The two choices a visitor makes once for the whole site: React or HTML, and a package manager. Each is kept on the
 // root (data-code-for, data-pm), set before the first paint by the page's boot script, and remembered.
 const CHOICES = [
-  { input: '[data-framework-choice]', key: 'crumza-framework', field: 'codeFor', fallback: 'react' },
+  { input: '[data-framework-choice]', key: 'crumza-framework', field: 'codeFor', fallback: 'html' },
   { input: '[data-pm-choice]', key: 'crumza-pm', field: 'pm', fallback: 'npm' },
 ] as const;
 
@@ -21,6 +24,7 @@ export function docsBefore(): void {
 /** The docs' own behaviour: the code choice, copying, the contents, search and the example triggers. */
 export function docs(): void {
   const root = document.documentElement;
+  explore();
 
   // One choice of each for every block on the site, remembered: picking it in one block turns every other block too.
   let echoing = false;
@@ -29,7 +33,16 @@ export function docs(): void {
     if (echoing || !(picked instanceof HTMLInputElement)) return;
     const choice = CHOICES.find((each) => picked.matches(each.input));
     if (!choice) return;
+    const values = [
+      ...new Set([...document.querySelectorAll<HTMLInputElement>(choice.input)].map((input) => input.value)),
+    ];
+    const step = values.indexOf(picked.value) - values.indexOf(root.dataset[choice.field] ?? choice.fallback);
     root.dataset[choice.field] = picked.value;
+    for (const panel of document.querySelectorAll('.docs-code .docs-pre')) {
+      if (!panel.closest('.docs-code')?.querySelector(choice.input)) continue;
+      const rect = panel.getBoundingClientRect();
+      if (rect.height && rect.bottom > 0 && rect.top < innerHeight) transitionPanel(panel, step);
+    }
     try {
       localStorage.setItem(choice.key, picked.value);
     } catch {
@@ -52,7 +65,9 @@ export function docs(): void {
     const panels = [...block.querySelectorAll<HTMLElement>('.docs-pre')];
     const shown = panels.find((panel) => panel.offsetParent !== null) ?? panels[0];
     const text = shown?.textContent ?? '';
-    void navigator.clipboard?.writeText(text).then(() => {
+    if (button.hasAttribute('data-copied')) return;
+    void toClipboard(text).then((ok) => {
+      if (!ok) return;
       button.setAttribute('data-copied', '');
       const label = button.getAttribute('aria-label') ?? 'Copy code';
       button.setAttribute('aria-label', 'Copied');
@@ -69,12 +84,20 @@ export function docs(): void {
     .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
     .filter((heading): heading is HTMLElement => heading !== null);
   if (headings.length > 0) {
+    const toc = links[0]?.parentElement;
+    const plate = toc && glide(toc, { items: '.docs-toc-link', selected: () => toc.querySelector('[aria-current]') });
+    let active = '';
     const mark = (): void => {
       const line = innerHeight * 0.3;
       let current = headings[0];
       for (const heading of headings) if (heading.getBoundingClientRect().top <= line) current = heading;
-      for (const link of links) link.toggleAttribute('aria-current', link.hash === `#${current?.id}`);
-      for (const link of links) if (link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'true');
+      if (!current || current.id === active) return;
+      active = current.id;
+      for (const link of links) {
+        if (link.hash === `#${active}`) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      plate?.select();
     };
     addEventListener('scroll', mark, { passive: true });
     mark();
@@ -92,24 +115,29 @@ export function docs(): void {
   const shown = demo?.querySelector<HTMLElement>('[data-brand-code] code');
   if (demo && stage && shown) {
     const plainCss = shown.textContent ?? '';
-    const follow = ['paper', 'ink', 'primary-dark', 'paper-dark', 'ink-dark'];
-    for (const pick of demo.querySelectorAll<HTMLElement>('[data-brand-pick]')) {
-      pick.addEventListener('click', () => {
-        for (const other of demo.querySelectorAll('[data-brand-pick]')) {
-          other.setAttribute('aria-checked', String(other === pick));
-        }
-        const value = pick.dataset.brandPick ?? 'plain';
+    const plainStyle = stage.style.cssText;
+    const follow = ['danger', 'paper', 'ink', 'primary-dark', 'paper-dark', 'ink-dark'];
+    const strip = demo.querySelector<HTMLElement>('.docs-brand-picks');
+    if (strip) {
+      const options = [...strip.querySelectorAll('button')].map((button) => button.value);
+      let index = 0;
+      const select = choices(strip, (value) => {
+        const step = options.indexOf(value) - index;
+        if (!step) return;
+        index += step;
+        select(value);
         if (value === 'plain') {
-          stage.style.removeProperty('--cz-brand-primary');
-          for (const name of follow) stage.style.removeProperty(`--cz-brand-${name}`);
+          stage.style.cssText = plainStyle;
           shown.innerHTML = highlight(plainCss, 'css');
-          return;
+        } else {
+          stage.style.setProperty('--cz-brand-primary', value);
+          for (const name of follow) stage.style.setProperty(`--cz-brand-${name}`, 'initial');
+          shown.innerHTML = highlight(`:root {\n  --cz-brand-primary: ${value};\n}`, 'css');
         }
-        // One colour, and the paper, the ink and dark mode follow it, as a theme.css with one line does.
-        stage.style.setProperty('--cz-brand-primary', value);
-        for (const name of follow) stage.style.setProperty(`--cz-brand-${name}`, 'initial');
-        shown.innerHTML = highlight(`:root {\n  --cz-brand-primary: ${value};\n}`, 'css');
+        transitionPanel(stage.firstElementChild ?? stage, step);
+        transitionPanel(shown.closest('pre') ?? shown, step);
       });
+      select('plain', true);
     }
   }
 

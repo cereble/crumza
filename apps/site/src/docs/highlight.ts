@@ -1,6 +1,6 @@
 /**
- * A small highlighter for the languages the docs show, run at build time so pages ship plain HTML. Black and white:
- * the classes only step text between ink, its lighter tones and the label weight (see docs.css).
+ * A small highlighter for the languages the docs show, run at build time so pages ship plain HTML. The token classes
+ * use the current brand and status scales in both themes (see docs.css).
  */
 export type Lang = 'tsx' | 'html' | 'css' | 'sh' | 'json';
 

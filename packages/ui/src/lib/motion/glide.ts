@@ -48,6 +48,8 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   if (selected) host.dataset.glide = '';
 
   const box: Box = { left: 0, right: 0, top: 0, bottom: 0 };
+  let maxWidth = 0;
+  let maxHeight = 0;
   let queued = false;
   let shown = false;
   let inside = false;
@@ -55,9 +57,15 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
 
   const paint = (): void => {
     queued = false;
-    plate.style.translate = `${box.left}px ${box.top}px`;
-    plate.style.width = `${Math.max(0, box.right - box.left)}px`;
-    plate.style.height = `${Math.max(0, box.bottom - box.top)}px`;
+    // Let adjacent choices stretch freely. On a long flight, compress the
+    // tail around the moving centre, keeping both the start and end intact.
+    const width = Math.max(0, box.right - box.left);
+    const height = Math.max(0, box.bottom - box.top);
+    const w = Math.min(width, maxWidth);
+    const h = Math.min(height, maxHeight);
+    plate.style.translate = `${box.left + (width - w) / 2}px ${box.top + (height - h) / 2}px`;
+    plate.style.width = `${w}px`;
+    plate.style.height = `${h}px`;
   };
   const edge = (key: Edge): Spring =>
     new Spring(0, {
@@ -104,8 +112,14 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       hide();
       return;
     }
-    current = item;
+    if (current !== item) {
+      if (current) observer.unobserve(current);
+      observer.observe(item);
+      current = item;
+    }
     const next = measure(item);
+    maxWidth = Math.max(box.right - box.left, next.right - next.left + 34);
+    maxHeight = Math.max(box.bottom - box.top, next.bottom - next.top + 20);
     if (!shown || instant || byKeyboard() || calm(host)) {
       for (const key of EDGES) springs[key].jump(next[key]);
       paint();
@@ -183,7 +197,11 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     }
   }
   const observer = new ResizeObserver(() => {
-    if (current && shown) moveTo(current, { instant: true });
+    // Observing a new selection immediately queues a notification, even if
+    // nothing resized. Preserve its velocity when the target hasn't moved.
+    if (!current || !shown) return;
+    const next = measure(current);
+    if (EDGES.some((key) => Math.abs(next[key] - springs[key].target) > 0.5)) moveTo(current, { instant: true });
   });
   observer.observe(host);
   if (selected) moveTo(selected(), { instant: true });

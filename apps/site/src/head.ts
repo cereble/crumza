@@ -11,7 +11,7 @@ export interface HeadOptions {
   readonly noindex?: boolean;
 }
 
-const HOME_TITLE = `${NAME}: one brand colour, a whole interface`;
+const HOME_TITLE = `${NAME} | Motion design system for web, desktop and mobile`;
 
 const attr = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -93,7 +93,7 @@ export function head(options: HeadOptions): string {
     `<link rel="canonical" href="${canonical}">`,
     `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow'}">`,
     '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">',
-    '<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">',
+    '<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">',
     '<link rel="icon" type="image/svg+xml" href="/favicon.svg">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<link rel="manifest" href="/site.webmanifest">',
@@ -105,7 +105,7 @@ export function head(options: HeadOptions): string {
     `<meta property="og:image" content="${image}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    `<meta property="og:image:alt" content="${attr(`${NAME}: one brand colour, a whole interface`)}">`,
+    `<meta property="og:image:alt" content="${attr(`${NAME} | Motion that feels natural`)}">`,
     `<meta property="og:image" content="${url('/og-square.png')}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="1200">',

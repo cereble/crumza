@@ -48,7 +48,7 @@ export function Example() {
   ],
   accessibility: [
     'It has <code>role="status"</code> and a name in <code>aria-label</code>: Loading, unless <code>label</code> says what is loading. In HTML, write both.',
-    'With less motion, the arc turns and breathes more slowly; the short fade-in stays as it is.',
+    'With reduced motion, a stationary arc fades gently in place.',
   ],
   notes: [
     'It fades in after a fifth of a second, so a load that ends sooner never shows it.',

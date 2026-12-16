@@ -41,7 +41,9 @@
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
-    transition: color var(--cz-hover) var(--cz-ease);
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
   }
   .cz-scrub-handle > svg {
     width: 14px;
@@ -57,7 +59,8 @@
     width: 0;
     min-width: 0;
     height: 100%;
-    padding: 0 8px 0 0;
+    padding-block: 0;
+    padding-inline: 0 8px;
     border: 0;
     background: transparent;
     color: inherit;
@@ -111,5 +114,9 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
+  }
+  .cz-scrub[data-scrubbing] .cz-scrub-handle {
+    scale: calc(1 + 0.12 * var(--cz-travel));
+    color: var(--cz-tone-11);
   }
 }

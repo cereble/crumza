@@ -81,8 +81,8 @@
     z-index: 5;
   }
   .cz-spreadsheet th[data-lit] {
-    --_cell: var(--cz-fill-3);
-    color: var(--cz-ink);
+    --_cell: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
   /* The handle to widen a column, along its header's right edge. */
   .cz-spreadsheet-resize {
@@ -123,7 +123,7 @@
   }
   .cz-spreadsheet-range {
     z-index: 1;
-    background: color-mix(in oklab, var(--cz-tone-9) 12%, transparent);
+    background: color-mix(in oklab, var(--cz-tone-9) 15%, transparent);
     opacity: 0;
     transition: opacity var(--cz-hover) var(--cz-ease);
   }

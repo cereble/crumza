@@ -5,7 +5,7 @@ export const tabs: ComponentDoc = {
   name: 'Tabs',
   group: 'Navigation',
   summary:
-    'Moves between sections of one page. One plate rests on the chosen tab and follows the pointer, and the panel slides in from the side you moved to.',
+    'Move between sections of one page. A highlight follows the pointer and settles on the selected tab as its panel appears.',
   examples: [
     {
       layout: 'stack',
@@ -132,6 +132,6 @@ export function Example() {
   ],
   notes: [
     '<code>Tabs</code> holds the choice. <code>TabsList</code> holds the <code>Tab</code> buttons, and each <code>TabsPanel</code> matches a <code>Tab</code> by its value.',
-    'The panel slides in from the side the choice moved to, mirrored on a right-to-left page. A change from the keyboard, or under reduced motion, shows at once.',
+    'A narrow panel moves a few pixels in the direction of the selected tab, mirrored on a right-to-left page. A wide panel settles vertically to keep columns aligned. Keyboard selection and reduced motion show the panel immediately.',
   ],
 };

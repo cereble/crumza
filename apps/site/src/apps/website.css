@@ -1,0 +1,267 @@
+/* A portfolio with its own art direction, inside the website scene. */
+.tour .tour-web {
+  padding: 0;
+  background: var(--surface);
+}
+.tour-web .app-website {
+  height: clamp(500px, var(--tour-height), 870px);
+}
+.tour-web .br-bar {
+  background: var(--surface);
+}
+.ws-gallery {
+  --room: #dedbd4;
+  --ink: #282620;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  position: relative;
+  isolation: isolate;
+  background: var(--room);
+  color: var(--ink);
+  transition:
+    background-color var(--cz-smooth),
+    color var(--cz-smooth);
+  container-type: size;
+  font:
+    400 clamp(15px, 1.22vw, 18px) / 1.42 "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+.ws-gallery::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 69% 27%, #ffffff30, transparent 60%),
+    linear-gradient(125deg, #ffffff10, transparent 68%, #00000012);
+  z-index: -1;
+}
+.ws-gallery[data-work="1"] {
+  --room: #251d24;
+  --ink: #f5e5df;
+}
+.ws-gallery[data-work="2"] {
+  --room: #1b2929;
+  --ink: #e2eee6;
+}
+.ws-gallery :is(h3, p) {
+  margin: 0;
+}
+.ws-gallery button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: transparent;
+  color: inherit;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--cz-radius-lg);
+  min-height: 42px;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-snappy);
+}
+.ws-gallery button:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, currentColor 10%, transparent);
+  outline: none;
+}
+.ws-gallery button:active {
+  scale: var(--cz-press);
+}
+.ws-nav,
+.ws-wordmark,
+.ws-controls,
+.ws-browse {
+  display: flex;
+  align-items: center;
+}
+.ws-nav,
+.ws-controls {
+  position: relative;
+  z-index: 1;
+  justify-content: space-between;
+  padding: clamp(20px, 4.6cqh, 44px) 5.25cqw;
+  pointer-events: none;
+}
+.ws-nav button,
+.ws-controls button {
+  pointer-events: auto;
+}
+.ws-wordmark {
+  gap: 9px;
+  font-size: clamp(22px, 2.2cqw, 32px);
+  line-height: 1;
+}
+.ws-wordmark svg {
+  width: 1.24em;
+}
+.ws-nav button,
+.ws-controls > button {
+  margin-inline-end: -16px;
+}
+.ws-nav svg.cz-icon {
+  transition: rotate var(--cz-snappy);
+}
+.ws-nav button[aria-expanded="true"] svg {
+  rotate: 45deg;
+}
+.ws-body {
+  display: grid;
+  align-items: center;
+  padding-inline: 6cqw;
+  min-height: 0;
+}
+.ws-label {
+  position: relative;
+  pointer-events: none;
+  max-width: 39cqw;
+}
+.ws-label h3 {
+  font:
+    400 min(10.6cqw, 22cqh) / 1.08 Georgia,
+    "Times New Roman",
+    serif;
+  margin: 1cqw 0 1.2cqw -0.055em;
+}
+.ws-label p {
+  margin-inline-start: 3px;
+}
+.ws-label [data-material] {
+  font-size: clamp(18px, 1.8cqw, 30px);
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.ws-label [data-work-description] {
+  padding-block-start: 18px;
+  font-size: clamp(15px, 1.2cqw, 18px);
+  max-width: 32ch;
+  text-wrap: pretty;
+}
+.ws-art {
+  position: absolute;
+  inset-block: 2%;
+  inset-inline: 39% 0;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+.ws-art :is(canvas, img) {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ws-art canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ws-art canvas:active {
+  cursor: grabbing;
+}
+.ws-browse {
+  gap: clamp(12px, 2cqw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+.ws-browse button {
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: color-mix(in oklab, currentColor 7%, transparent);
+}
+.ws-browse button:is(:hover, :focus-visible) {
+  background: var(--ink);
+  color: var(--room);
+}
+.ws-browse svg.cz-icon {
+  width: 21px;
+  height: 21px;
+}
+.ws-controls button[data-spin] {
+  gap: 9px;
+}
+[data-spin]::before {
+  content: "";
+  height: 13px;
+  width: 10px;
+  background: currentColor;
+  clip-path: polygon(0 0, 32% 0, 32% 100%, 68% 100%, 68% 0, 100% 0, 100% 100%, 0 100%);
+}
+[data-spin][data-paused]::before {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+@media (max-width: 820px) {
+  .tour-web .app-website {
+    height: clamp(555px, var(--tour-height), 720px);
+  }
+  .tour-web :is(.br-nav, .br-end) {
+    display: none;
+  }
+}
+@container (max-width: 760px) {
+  .ws-nav,
+  .ws-controls {
+    padding-block: 2.5cqh;
+  }
+  .ws-nav button {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .ws-browse {
+    gap: 12px;
+  }
+  .ws-body {
+    align-items: end;
+  }
+  .ws-label {
+    max-width: 100%;
+    padding-block-end: 2cqh;
+  }
+  .ws-label [aria-live] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ws-label h3 {
+    font-size: min(13cqw, 10cqh);
+    margin: 6px 0 0;
+  }
+  .ws-label [data-material] {
+    font-size: clamp(15px, 4.55cqw, 22px);
+  }
+  .ws-label [data-work-description] {
+    max-width: 48ch;
+    padding-block-start: 10px;
+    font-size: 14px;
+  }
+  .ws-art {
+    inset-block: 10% 32%;
+    inset-inline: 0;
+    transition: inset-block-end var(--cz-smooth);
+  }
+  .ws-body:has([data-work-description]:not([hidden])) .ws-art {
+    inset-block-end: 45%;
+  }
+}
+@container (max-width: 329px) {
+  .ws-wordmark {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .ws-nav button {
+    font-size: 13px;
+  }
+  .ws-browse button {
+    width: 40px;
+  }
+  .ws-browse {
+    gap: 8px;
+  }
+}

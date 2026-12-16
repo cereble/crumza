@@ -45,7 +45,9 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
   let active: HTMLElement | null = null;
   const visible = (): HTMLElement[] => items.filter((item) => !item.hidden);
   const activate = (item: HTMLElement | null, scroll = true): void => {
+    active?.removeAttribute('aria-selected');
     active = item;
+    item?.setAttribute('aria-selected', 'true');
     if (!item) {
       input.removeAttribute('aria-activedescendant');
       plate.hide();

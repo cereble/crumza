@@ -18,19 +18,18 @@
     --cz-fill-2: color-mix(in oklab, var(--cz-ink) 8%, var(--cz-page));
     --cz-fill-3: color-mix(in oklab, var(--cz-ink) 12%, var(--cz-page));
     --cz-fill-4: color-mix(in oklab, var(--cz-ink) 19%, var(--cz-page));
-    --cz-wash: color-mix(in oklab, var(--cz-ink) 6%, transparent);
-    --cz-wash-2: color-mix(in oklab, var(--cz-ink) 10%, transparent);
+    /* Moving surfaces pick up just enough of the local brand to be distinct from fixed layers. */
+    --cz-wash-ink: color-mix(in oklab, var(--cz-primary-11) 38%, var(--cz-ink));
+    --cz-wash: color-mix(in oklab, var(--cz-wash-ink) 7%, transparent);
+    --cz-wash-2: color-mix(in oklab, var(--cz-wash-ink) 12%, transparent);
 
     /* The lighter plate that marks a choice on a track. */
     --cz-plate: light-dark(#ffffff, color-mix(in oklab, var(--cz-ink) 19%, var(--cz-page)));
 
     /* Fields: filled, darker on hover, lighter on focus. */
-    --cz-field: var(--cz-fill-2);
+    --cz-field: color-mix(in oklab, var(--cz-fill-2) 60%, var(--cz-primary-2));
     --cz-field-hover: var(--cz-fill-3);
-    --cz-field-focus: light-dark(
-      color-mix(in oklab, var(--cz-ink) 2.5%, var(--cz-page)),
-      color-mix(in oklab, var(--cz-ink) 14%, var(--cz-page))
-    );
+    --cz-field-focus: light-dark(var(--cz-primary-3), var(--cz-primary-4));
 
     /* Floating layers: an opaque tint, never a shadow. */
     --cz-overlay: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-page));

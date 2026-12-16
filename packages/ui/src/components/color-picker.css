@@ -71,7 +71,7 @@
     --_fill: hsl(var(--cz-color-h) 100% 50%);
   }
   :is(.cz-color-area, .cz-color-bar):is(:focus-visible, [data-dragging]) > .cz-color-thumb {
-    scale: 1.2;
+    scale: calc(1 + 0.2 * var(--cz-travel));
   }
   .cz-color-row {
     display: flex;
@@ -163,10 +163,10 @@
     transition: scale var(--cz-lively);
   }
   .cz-color-chip:hover::before {
-    scale: 1.08;
+    scale: calc(1 + 0.12 * var(--cz-travel));
   }
   .cz-color-chip:active::before {
-    scale: 0.9;
+    scale: calc(1 - 0.12 * var(--cz-travel));
     transition: scale var(--cz-press-in) var(--cz-ease);
   }
 

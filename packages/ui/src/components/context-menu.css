@@ -61,7 +61,7 @@
   }
   .cz-context:focus-visible,
   .cz-context[data-open] {
-    background: var(--cz-fill-2);
+    background: var(--cz-tone-soft);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

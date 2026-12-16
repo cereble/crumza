@@ -5,21 +5,22 @@ export const introduction: Guide = {
   slug: 'introduction',
   title: 'Introduction',
   summary:
-    'Crumza is a component kit for React and plain HTML. Its CLI copies each component into your project as source you own: black and white by default, your brand in one line.',
+    'Crumza is a motion design system for websites, desktop apps and mobile apps built with web technologies. Start with plain HTML and CSS or React. The CLI copies each component into your project as editable source.',
   sections: [
     {
       title: 'What Crumza is',
-      body: `<p>Crumza is not a package you import from. The <code>crumza</code> command copies each component into your project as plain source: its stylesheet, and its React component or, for a plain HTML page, its behaviour. From then on the code is yours to read and change, by hand or with an AI agent. Nothing it copies needs a runtime library besides React.</p>
-<p>Install it:</p>
+      body: `<p>Use the same controls on a website, in a desktop webview or in a mobile app that renders HTML. Pointer and keyboard input work alongside touch. The default density gives you compact controls on desktop and more room for fingers on touchscreens.</p>
+<p>Run the <code>crumza</code> command to copy a component into your project. It includes a stylesheet and either a React component or the behaviour for a plain HTML page. You can read the source, change it and keep your edits.</p>
+<p>Install the CLI in your project.</p>
 ${code('npm i crumza', 'sh')}
-<p>Then set it up and add the components you need:</p>
+<p>Initialise Crumza and choose your first components.</p>
 ${code('npx crumza init\nnpx crumza add button tabs dialog', 'sh')}
-<p>This is the model shadcn/ui made familiar, with three differences: the same components work on plain HTML pages, your whole palette comes from one colour, and everything moves on real springs.</p>
+<p>Explore the <a href="/docs/components/">component gallery</a> to try more controls and copy the commands for your package manager.</p>
 <p>Crumza is an alpha. Names and markup can still change between versions.</p>`,
     },
     {
       title: 'Black and white, or your brand',
-      body: `<p>Start plain, black and white like these docs, or set one brand colour. Every scale follows from it, live in the browser, in light and dark mode: pages, fills, lines, text and the labels on solid fills. Each is kept readable. Text reads at 4.5:1 on every soft background, strong text at 7:1, outlines at 3:1 and labels at 4.5:1 on their fill.</p>
+      body: `<p>Start with the Mochi palette, choose black and white with <code>--brand plain</code>, or set one brand colour. Every scale follows from it, live in the browser, in light and dark mode: pages, fills, lines, text and the labels on solid fills. Each is kept readable. Text reads at 4.5:1 on every soft background, strong text at 7:1, outlines at 3:1 and labels at 4.5:1 on their fill.</p>
 ${code(':root {\n  --cz-brand-primary: #2a78d6;\n}', 'css')}
 <p>There are no borders and no shadows. Layers separate by tone, overlays by a tint or a dimmed page, and corners are rounded, squircle or sharp. See <a href="/docs/theming/">Theming</a>.</p>`,
     },
@@ -38,7 +39,7 @@ ${code(':root {\n  --cz-brand-primary: #2a78d6;\n}', 'css')}
     {
       title: 'What you get',
       body: `<ul class="docs-list">
-  <li><a href="/docs/components/">Forty-four components</a>: actions, forms, navigation, overlays, feedback and display.</li>
+  <li><a href="/docs/components/">Sixty components</a> across actions, forms, navigation, overlays, feedback, display and desktop. The 16 <a href="/showcase/desktop/">desktop components</a> currently support plain HTML.</li>
   <li>The core: tokens, the live brand, colour roles, base styles and the shared motion parts.</li>
   <li>Helpers: springs and gliding plates, theme switching, DOM events, React helpers, and the brand recipe as a script.</li>
   <li>The CLI: <code>init</code>, <code>add</code>, <code>remove</code>, <code>list</code>, <code>view</code>, <code>diff</code>, <code>info</code> and <code>build</code>. See <a href="/docs/cli/">CLI</a>.</li>

@@ -5,7 +5,7 @@ export const switchDoc: ComponentDoc = {
   name: 'Switch',
   group: 'Forms',
   summary:
-    'Turns a setting on at once. The colour sweeps in behind the thumb; the thumb stretches while it is held and lands with a small overshoot.',
+    'Turns a setting on at once. The track changes colour as the thumb stretches under your finger and springs into place.',
   examples: [
     {
       html: `
@@ -108,6 +108,6 @@ export function Example() {
   ],
   notes: [
     'Native props go to the input; <code>className</code> and <code>style</code> go to the label around it.',
-    'The colour that sweeps in follows <code>data-tone</code>, on the switch or on any element around it.',
+    'The track colour follows <code>data-tone</code>, on the switch or on any element around it.',
   ],
 };

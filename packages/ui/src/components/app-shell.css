@@ -44,7 +44,7 @@
   .cz-app {
     --_col: var(--cz-sidenav-open);
     /* How sizes move: on a spring, or at once under reduced motion. */
-    --_size: var(--cz-snappy);
+    --_size: var(--cz-layout);
     display: grid;
     grid-template-columns: var(--_col) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -148,7 +148,7 @@
     transition: padding var(--_size, 0s);
   }
   .cz-sidenav-body > .cz-glide {
-    --_glide: var(--cz-wash-2);
+    --_glide: var(--cz-tone-soft);
     --_glide-radius: var(--cz-radius-md);
     --_engaged: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
   }
@@ -598,6 +598,19 @@
     .cz-app[data-contained]:has(> .cz-tabbar) {
       scroll-padding-block-end: calc(var(--cz-tabbar) + env(safe-area-inset-bottom, 0px));
     }
+  }
+
+  :is(.cz-nav-item, .cz-tabbar-item)[aria-current]:not([aria-current="false"]) > svg {
+    color: var(--cz-tone-11);
+  }
+  .cz-tabbar-item > svg {
+    transition:
+      scale var(--cz-lively),
+      translate var(--cz-lively);
+  }
+  .cz-tabbar-item[aria-current="page"] > svg {
+    scale: calc(1 + 0.09 * var(--cz-travel));
+    translate: 0 calc(-1px * var(--cz-travel));
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

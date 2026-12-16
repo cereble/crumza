@@ -18,6 +18,8 @@ const CLIENTS: readonly (readonly [string, string, string, string, number, numbe
   ['Marlow Books', 'INV-1050', '2026-11-26', '2026-12-26', 590, 590],
   ['Sable Films', 'INV-1051', '2026-11-30', '2026-12-30', 7800, 2000],
 ];
+const paymentStatus = (amount: number, paid: number): string =>
+  paid >= amount ? 'Paid' : paid > 0 ? 'Part paid' : 'Open';
 const HEADS = ['Client', 'Invoice', 'Issued', 'Due', 'Amount', 'Paid', 'Balance', 'Status'];
 const WIDTHS = [44, 168, 96, 104, 104, 112, 112, 112, 96];
 const EMPTY_ROWS = 14;
@@ -44,7 +46,7 @@ const body = (): string => {
         cell(amount, 'money'),
         cell(paid, 'money'),
         cell(`=E${r}-F${r}`, 'money'),
-        cell(paid >= amount ? 'Paid' : paid > 0 ? 'Part paid' : 'Open'),
+        cell(paymentStatus(amount, paid)),
       ]),
     );
   });
@@ -179,6 +181,110 @@ export function wireSheets(root: HTMLElement): void {
     set('average', `Average ${money(values.length ? total / values.length : 0)}`);
     set('count', `Count ${values.length}`);
   });
+  // Keep edits with each tab, even when the tabs are rearranged. The same
+  // grid owns the formula field, keyboard focus and selection throughout.
+  const tabs = root.querySelector<HTMLElement>('.sx-sheets');
+  if (tabs && grid) {
+    const cells = [...grid.querySelectorAll<HTMLElement>('tbody td')];
+    const snapshot = () => cells.map((cell) => ({ raw: cell.dataset.raw ?? '', format: cell.dataset.format ?? '' }));
+    type Snapshot = ReturnType<typeof snapshot>;
+    const sheets = new WeakMap<Element, Snapshot>();
+    const [invoices, clients, summary] = tabs.querySelectorAll('.cz-doctab');
+    let current = invoices;
+    const page = (rows: (string | number)[][], moneyColumns: number[]): Snapshot =>
+      cells.map((_, index) => {
+        const col = index % HEADS.length;
+        const row = Math.floor(index / HEADS.length);
+        return { raw: String(rows[row]?.[col] ?? ''), format: row > 0 && moneyColumns.includes(col) ? 'money' : '' };
+      });
+    // Rebuild the two reports from the current invoices before leaving
+    // that tab. Once edited, a report becomes its own working copy.
+    const edited = new WeakSet<Element>();
+    const reports = () => {
+      const number = (td?: HTMLElement) => Number(td?.dataset.value?.replace(/[$,]/g, '')) || 0;
+      const data = CLIENTS.map((_, i) => {
+        const at = (i + 1) * HEADS.length;
+        return {
+          name: cells[at]?.dataset.raw ?? '',
+          due: cells[at + 3]?.dataset.raw ?? '',
+          amount: number(cells[at + 4]),
+          paid: number(cells[at + 5]),
+        };
+      });
+      if (clients && !edited.has(clients))
+        sheets.set(
+          clients,
+          page(
+            [
+              ['Client', 'Account', 'Due', 'Terms', 'Billed', 'Received', 'Balance'],
+              ...data.map(({ name, due, amount, paid }, i) => [
+                name,
+                `AC-${340 + i}`,
+                due,
+                'Net 30',
+                amount,
+                paid,
+                `=E${i + 2}-F${i + 2}`,
+              ]),
+            ],
+            [4, 5, 6],
+          ),
+        );
+      if (summary && !edited.has(summary)) {
+        const groups = ['Paid', 'Part paid', 'Open'].map((state) => {
+          const group = data.filter(({ amount, paid }) => paymentStatus(amount, paid) === state);
+          return [
+            state,
+            group.length,
+            group.reduce((sum, item) => sum + item.amount, 0),
+            group.reduce((sum, item) => sum + item.paid, 0),
+          ];
+        });
+        sheets.set(
+          summary,
+          page(
+            [
+              ['Invoice status', 'Count', 'Billed', 'Received'],
+              ...groups,
+              ['Total', '=SUM(B2:B4)', '=SUM(C2:C4)', '=SUM(D2:D4)'],
+            ],
+            [2, 3],
+          ),
+        );
+      }
+    };
+    tabs.addEventListener('cz:select', (event) => {
+      const tab = (event as CustomEvent<{ item: HTMLElement }>).detail.item;
+      if (tab === current) return;
+      if (current === invoices) reports();
+      if (current) sheets.set(current, snapshot());
+      current = tab;
+      const saved = sheets.get(tab);
+      cells.forEach((cell, i) => {
+        cell.dataset.raw = saved?.[i]?.raw ?? '';
+        cell.dataset.format = saved?.[i]?.format ?? '';
+      });
+      grid.setAttribute('aria-label', tab.querySelector('.cz-doctab-label')?.textContent ?? 'Sheet');
+      grid.dispatchEvent(new CustomEvent('cz:sheet-refresh'));
+    });
+    grid.addEventListener('cz:change', (event) => {
+      if (current) edited.add(current);
+      const ref = (event as CustomEvent<{ ref: string }>).detail.ref;
+      if (current !== invoices || !/^[EF](?:[2-9]|1[01])$/.test(ref)) return;
+      for (const row of grid.querySelectorAll('tbody tr')) {
+        const cell = row.querySelector<HTMLElement>('td:last-child');
+        if (!cell?.dataset.raw || cell.dataset.raw.startsWith('=')) continue;
+        const total = Number(row.querySelector<HTMLElement>('td:nth-child(6)')?.dataset.raw);
+        const paid = Number(row.querySelector<HTMLElement>('td:nth-child(7)')?.dataset.raw);
+        if (!Number.isFinite(total) || !Number.isFinite(paid) || !total) continue;
+        const status = paymentStatus(total, paid);
+        if (cell.dataset.raw !== status) {
+          cell.dataset.raw = cell.dataset.value = status;
+          cell.querySelector('.cz-spreadsheet-value')?.replaceChildren(status);
+        }
+      }
+    });
+  }
   // A new sheet tab grows into the strip.
   let made = 0;
   root.querySelector('[data-new-sheet]')?.addEventListener('click', () => {

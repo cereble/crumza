@@ -1,7 +1,7 @@
 {
   "name": "Crumza",
   "short_name": "Crumza",
-  "description": "Crumza turns one brand colour into a complete, accessible interface, with components for React and plain HTML that its CLI copies into your project.",
+  "description": "Crumza is a motion design system for websites, desktop apps and mobile apps. Build with plain HTML and CSS or React, with natural spring motion built in.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
