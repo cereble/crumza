@@ -51,7 +51,25 @@
     border: 0;
   }
 
-  :where(button, [role="button"], select, summary, label) {
+  /* A quick second tap on a control is a second press, never a zoom; pinching still zooms. */
+  :where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    label,
+    [role="button"],
+    [role="tab"],
+    [role="option"],
+    [role^="menuitem"],
+    [role="treeitem"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    [tabindex]
+  ) {
     touch-action: manipulation;
   }
 
@@ -137,12 +155,56 @@
     );
   }
 
-  /* On touch screens, small controls keep their look and get a 44 px target. */
+  /*
+   * On touch screens, small controls keep their look and get a target at least 44 px each way, centred on them (from
+   * the left on either side, so right to left centres too). Where two reach into each other, the later one takes the
+   * overlap, so components set small targets apart, or reach only outward, where a neighbour sits close. A component
+   * that places a control itself keeps its own position.
+   */
   @media (pointer: coarse) {
-    :where(.cz-button, .cz-chip, .cz-tab, .cz-segmented > label)::after {
+    :where(
+        .cz-button,
+        .cz-chip,
+        .cz-tab,
+        .cz-segmented > label,
+        .cz-page,
+        .cz-menubar-item,
+        .cz-ribbon-tab,
+        .cz-activity,
+        .cz-nav-action,
+        .cz-alert-close,
+        .cz-toast-action,
+        .cz-copy,
+        .cz-table-sort,
+        .cz-breadcrumbs a,
+        .cz-color-field,
+        .cz-check,
+        .cz-switch
+      ) {
+      position: relative;
+    }
+    :where(
+        .cz-button,
+        .cz-chip,
+        .cz-tab,
+        .cz-segmented > label,
+        .cz-page,
+        .cz-menubar-item,
+        .cz-ribbon-tab,
+        .cz-activity,
+        .cz-nav-action,
+        .cz-alert-close,
+        .cz-toast-action,
+        .cz-copy,
+        .cz-table-sort,
+        .cz-breadcrumbs a,
+        .cz-color-field,
+        .cz-check,
+        .cz-switch
+      )::after {
       content: "";
       position: absolute;
-      inset: 50% 50%;
+      inset: 50% auto auto 50%;
       min-width: 44px;
       min-height: 44px;
       width: 100%;

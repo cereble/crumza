@@ -6,7 +6,7 @@
    * its chevron turns with it.
    */
   .cz-accordion {
-    --_summary-inset: calc(var(--cz-h-lg) - var(--cz-leading));
+    --_summary-inset: calc(max(var(--cz-h-lg), var(--cz-touch-row)) - var(--cz-leading));
     line-height: var(--cz-leading);
     position: relative;
     isolation: isolate;
@@ -32,7 +32,7 @@
     justify-content: space-between;
     gap: 16px;
     box-sizing: border-box;
-    min-height: var(--cz-h-lg);
+    min-height: max(var(--cz-h-lg), var(--cz-touch-row));
     /* Keep the same space around the entire label when the question wraps. */
     padding: calc(var(--_summary-inset) / 2) var(--_summary-inset);
     border-radius: var(--cz-radius-lg);
@@ -64,6 +64,10 @@
   }
   .cz-accordion summary:focus-visible {
     background: var(--cz-wash-2);
+  }
+  /* A finger gets no plate, so a header it presses takes the wash itself. */
+  .cz-accordion[data-cz-touch] summary:active {
+    background: var(--cz-wash);
   }
   .cz-accordion-panel {
     overflow: hidden;

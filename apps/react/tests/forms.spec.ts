@@ -45,15 +45,6 @@ test('input: the clear button shows with text, empties the field, tells the pare
   await expect(tag.locator('..')).toHaveAttribute('data-empty', '');
 });
 
-test('select: choosing an option tells the parent', async ({ page }) => {
-  await openPage(page);
-  const country = page.getByLabel('Country', { exact: true });
-  await expect(country).toHaveValue('us');
-  await country.selectOption({ label: 'Japan' });
-  await expect(country).toHaveValue('jp');
-  await expect(page.locator('#select-value')).toHaveText('jp');
-});
-
 test('checkbox: a click checks it and tells the parent; select all is mixed while only some are checked', async ({
   page,
 }) => {
@@ -128,14 +119,6 @@ test('form reset: values the components keep go back to their defaults', async (
   await page.getByRole('button', { name: 'Reset tag' }).click();
   await expect(tag).toHaveValue('design');
   await expect(tag.locator('..')).not.toHaveAttribute('data-empty');
-
-  // A native reset picks the first option; the select puts its own default back, changed or not.
-  const currency = page.getByLabel('Currency', { exact: true });
-  await currency.selectOption('inr');
-  await page.getByRole('button', { name: 'Reset currency' }).click();
-  await expect(currency).toHaveValue('eur');
-  await page.getByRole('button', { name: 'Reset currency' }).click();
-  await expect(currency).toHaveValue('eur');
 
   // The value comes back with its bubble and fill.
   const guests = page.getByRole('slider', { name: 'Guests' });

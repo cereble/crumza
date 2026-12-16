@@ -47,9 +47,13 @@
     z-index: 2;
   }
 
-  /* The group tooltip: one inverted label that follows the pointer from item to item. */
+  /*
+   * The group tooltip: one inverted label that follows the pointer from item to item. A finger resting on an item
+   * shows it instead of the system's own long-press callout.
+   */
   [data-cz-tip-host] {
     position: relative;
+    -webkit-touch-callout: none;
   }
   .cz-tip {
     position: fixed;
@@ -80,7 +84,7 @@
       opacity var(--cz-exit) var(--cz-ease-in),
       scale var(--cz-exit) var(--cz-ease-in);
   }
-  /* A shown tip takes the pointer, so it can be hovered and read. */
+  /* A shown tip takes the pointer, so it can be hovered and read; one a resting finger brought lets every tap through. */
   .cz-tip[data-shown] {
     opacity: 1;
     scale: 1;
@@ -88,6 +92,9 @@
     transition:
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
+  }
+  .cz-tip[data-shown][data-held] {
+    pointer-events: none;
   }
   .cz-tip-label {
     display: inline-block;
@@ -222,6 +229,27 @@
   }
   :root[data-cz-page="back"]::view-transition-new(root) {
     animation: cz-page-in var(--cz-snappy) both;
+  }
+  /* Between peers, a tab or a section in a persistent bar, the pages fade through: the old one gives way before the
+     new one settles in, so the two never overlap and nothing wipes across. One place changes; no layer arrives. */
+  :root[data-cz-page="peer"]::view-transition-old(root) {
+    animation: cz-page-give var(--cz-snappy) both;
+  }
+  :root[data-cz-page="peer"]::view-transition-new(root) {
+    animation: cz-page-settle var(--cz-snappy) both;
+  }
+  @keyframes cz-page-give {
+    45%,
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-page-settle {
+    from,
+    35% {
+      opacity: 0;
+      scale: calc(1 - 0.015 * var(--cz-travel, 1));
+    }
   }
   @keyframes cz-page-out {
     to {

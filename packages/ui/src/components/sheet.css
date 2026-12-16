@@ -75,10 +75,11 @@
     color: var(--cz-ink-2);
   }
 
+  /* The grabber's target takes the whole band it sits in: from the sheet's top edge down to where the content starts. */
   .cz-sheet-grabber::after {
     content: "";
     position: absolute;
-    inset: -8px -16px;
+    inset: -8px -24px -14px;
   }
   @media (hover: hover) {
     .cz-sheet:not([data-dragging]) .cz-sheet-grabber:hover {

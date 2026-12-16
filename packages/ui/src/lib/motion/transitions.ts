@@ -20,10 +20,54 @@ export function transitionPanel(panel: Element, step = 1): Promise<void> {
   return entrance.finished.then(settle, settle);
 }
 
+// The page a link in a persistent bar leads to, kept until that page shows, so it knows it came from a peer.
+const PEER = 'cz-page-peer';
+const address = (url: URL): string => url.origin + url.pathname + url.search;
+
+// Links whose pages are peers: those in a persistent bar, and any list marked data-cz-peers (a menu of sibling pages).
+const PEERS = '[data-cz-persist], [data-cz-peers]';
+
+/** The navigation lists of peer links: a bar or list that is one, or the navs inside a bar. */
+const barNavs = (): Element[] =>
+  [...document.querySelectorAll(PEERS)].flatMap((bar) =>
+    bar.matches('nav, [data-cz-peers]') ? [bar] : [...bar.querySelectorAll('nav')],
+  );
+
+/** Whether a link without a query owns a path: the same path, or a whole segment above it (the root only itself). */
+const owns = (link: HTMLAnchorElement, path: string): boolean => {
+  if (link.search) return false;
+  if (link.pathname === '/' || link.pathname === path) return link.pathname === path;
+  return path.startsWith(link.pathname.endsWith('/') ? link.pathname : `${link.pathname}/`);
+};
+
+/**
+ * Marks, in every persistent bar's navigation, the link whose place an address belongs to: the link to that very
+ * address (its query too), or else the longest link it lies under, segment by segment.
+ */
+function markPlace(target: URL): void {
+  for (const nav of barNavs()) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href]')].filter(
+      (link) => link.origin === target.origin,
+    );
+    const owner =
+      links.find((link) => address(new URL(link.href)) === address(target)) ??
+      links.filter((link) => owns(link, target.pathname)).sort((a, b) => b.pathname.length - a.pathname.length)[0];
+    if (!owner) continue;
+    const place = address(new URL(owner.href));
+    for (const link of links) {
+      if (address(new URL(link.href)) === place) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+}
+
 /**
  * Pair with @view-transition { navigation: auto; } in both documents.
  * A link marked data-cz-origin can share its preview with data-cz-detail
  * on the linked page. Only the matching link is ever given a snapshot.
+ * A link in a persistent bar (data-cz-persist) or a list of sibling pages (data-cz-peers) marks its place the moment
+ * it is pressed, before the next page loads, and the pages fade through as peers rather than the new one arriving as a
+ * layer.
  * Navigation, scroll restoration and loading stay entirely with the browser.
  */
 export function pageTransitions(): Disposer {
@@ -32,7 +76,52 @@ export function pageTransitions(): Disposer {
   const controller = new AbortController();
   const { signal } = controller;
   const root = document.documentElement;
+  // The bars as this page drew them, put back when the browser restores this page from its cache or a navigation fails.
+  const drawn = barNavs()
+    .flatMap((nav) => [...nav.querySelectorAll('a[href]')])
+    .map((link) => [link, link.getAttribute('aria-current')] as const);
+  const redraw = (): void => {
+    for (const [link, value] of drawn) {
+      if (value === null) link.removeAttribute('aria-current');
+      else link.setAttribute('aria-current', value);
+    }
+  };
+  // The address a peer link was pressed for; the flag is written only once that navigation commits.
+  let pressed: string | null = null;
+  window.addEventListener(
+    'click',
+    (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (!link?.closest(PEERS) || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download')) return;
+      if ((link.target && link.target !== '_self') || link.origin !== location.origin) return;
+      const target = new URL(link.href);
+      if (address(target) === address(new URL(location.href))) return;
+      markPlace(target);
+      pressed = address(target);
+    },
+    { signal },
+  );
+  window.addEventListener(
+    'pageshow',
+    (event) => {
+      pressed = null;
+      if (event.persisted) redraw();
+    },
+    { signal },
+  );
+  window.navigation?.addEventListener(
+    'navigateerror',
+    () => {
+      pressed = null;
+      redraw();
+    },
+    { signal },
+  );
   const prepare = (view: ViewTransition | null, route: NavigationActivation | null, leaving: boolean) => {
+    // A page reached from a persistent bar is a peer of the last one; the flag holds only for the page it named.
+    const peer = !leaving && sessionStorage.getItem(PEER) === address(new URL(location.href));
+    if (!leaving) sessionStorage.removeItem(PEER);
     if (!view) return;
     // Skipping a transition (including a very fast second navigation) rejects ready.
     void view.ready.catch(() => {});
@@ -41,7 +130,7 @@ export function pageTransitions(): Disposer {
       return;
     }
     const back = route?.navigationType === 'traverse' && route.from && route.entry.index < route.from.index;
-    root.dataset.czPage = back ? 'back' : 'forward';
+    root.dataset.czPage = back ? 'back' : peer ? 'peer' : 'forward';
     const url = leaving ? route?.entry.url : route?.from?.url;
     const other = url && new URL(url);
     const path = other && other.pathname + other.hash;
@@ -70,7 +159,16 @@ export function pageTransitions(): Disposer {
     };
     void view.finished.then(clear, clear);
   };
-  window.addEventListener('pageswap', (event) => prepare(event.viewTransition, event.activation, true), { signal });
+  window.addEventListener(
+    'pageswap',
+    (event) => {
+      // Where the browser names the destination, only the pressed one counts; the next page checks the flag anyway.
+      const next = event.activation?.entry.url;
+      if (pressed && (!next || address(new URL(next)) === pressed)) sessionStorage.setItem(PEER, pressed);
+      prepare(event.viewTransition, event.activation, true);
+    },
+    { signal },
+  );
   window.addEventListener(
     'pagereveal',
     (event) => prepare(event.viewTransition, window.navigation?.activation ?? null, false),

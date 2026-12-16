@@ -23,6 +23,8 @@ import { hoverCard } from './hover-card.ts';
 import { kbd } from './kbd.ts';
 import { link } from './link.ts';
 import { menu } from './menu.ts';
+import { multiSelect } from './multi-select.ts';
+import { nativeSelect } from './native-select.ts';
 import { numberField } from './number-field.ts';
 import { pagination } from './pagination.ts';
 import { popover } from './popover.ts';
@@ -64,6 +66,8 @@ export const COMPONENTS: readonly ComponentDoc[] = [
   copy,
   textField,
   select,
+  multiSelect,
+  nativeSelect,
   combobox,
   chipInput,
   checkbox,

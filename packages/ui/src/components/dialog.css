@@ -7,6 +7,8 @@
     width: min(400px, calc(100vw - 32px));
     max-height: calc(100dvh - 64px);
     padding: calc(var(--cz-h-sm) - 4px);
+    /* A long dialog scrolls inside itself, and a scroll that reaches its end stays there instead of moving the page. */
+    overscroll-behavior: contain;
     border: 0;
     border-radius: var(--cz-radius-xl);
     corner-shape: var(--cz-shape);

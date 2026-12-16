@@ -134,9 +134,11 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     },
     { signal },
   );
+  // A mouse or a pen takes the item it moves over; a finger moving over the list is scrolling it.
   list.addEventListener(
     'pointermove',
     (event) => {
+      if (event.pointerType === 'touch') return;
       const item = closest(event.target, '.cz-command-item');
       if (item && item !== active) activate(item, false);
     },

@@ -60,9 +60,15 @@
     color var(--cz-hover) var(--cz-ease),
     background-color var(--cz-hover) var(--cz-ease);
 }
-.docs-nav-link:is(:hover, :focus-visible) {
+.docs-nav-link:focus-visible {
   color: var(--cz-ink);
   outline: none;
+}
+@media (hover: hover) {
+  .docs-nav-link:hover {
+    color: var(--cz-ink);
+    outline: none;
+  }
 }
 .docs-nav-link[aria-current="page"] {
   background: var(--cz-primary-3);
@@ -313,6 +319,9 @@
   font-family: var(--cz-mono);
   font-size-adjust: 0.5;
 }
+.docs-word {
+  white-space: nowrap;
+}
 /* In a narrow column each prop stacks: its name, its values, then what it is in HTML and its default, each named. */
 .docs-props {
   container-type: inline-size;
@@ -398,9 +407,15 @@
   justify-items: end;
   text-align: end;
 }
-.docs-pager-link:is(:hover, :focus-visible) {
+.docs-pager-link:focus-visible {
   background: var(--cz-fill-2);
   outline: none;
+}
+@media (hover: hover) {
+  .docs-pager-link:hover {
+    background: var(--cz-fill-2);
+    outline: none;
+  }
 }
 .docs-pager-label {
   display: inline-flex;
@@ -431,16 +446,29 @@
   text-decoration: none;
   transition: color var(--cz-hover) var(--cz-ease);
 }
-.docs-toc-link:is(:hover, :focus-visible),
+.docs-toc-link:focus-visible,
 .docs-toc-link[aria-current="true"] {
   color: var(--cz-ink);
 }
-.docs-toc-link:is(:hover, :focus-visible),
+@media (hover: hover) {
+  .docs-toc-link:hover {
+    color: var(--cz-ink);
+  }
+}
+.docs-toc-link:focus-visible,
 .docs-toc:not([data-glide]) .docs-toc-link[aria-current="true"] {
   background: var(--cz-primary-3);
   border-radius: var(--cz-radius-sm);
   color: var(--cz-primary-11);
   outline: none;
+}
+@media (hover: hover) {
+  .docs-toc-link:hover {
+    background: var(--cz-primary-3);
+    border-radius: var(--cz-radius-sm);
+    color: var(--cz-primary-11);
+    outline: none;
+  }
 }
 
 /* The search palette lists pages, not people: a little wider. */
@@ -577,14 +605,25 @@
   color: var(--cz-primary-11);
   text-decoration: none;
 }
-.docs-trail a:is(:hover, :focus-visible) {
+.docs-trail a:focus-visible {
   outline: none;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.docs-nav-link[aria-current]:focus-visible,
-.docs-nav-link[aria-current]:hover {
+@media (hover: hover) {
+  .docs-trail a:hover {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.docs-nav-link[aria-current]:focus-visible {
   background: var(--cz-primary-4);
+}
+@media (hover: hover) {
+  .docs-nav-link[aria-current]:hover {
+    background: var(--cz-primary-4);
+  }
 }
 .docs-nav .cz-glide {
   --_glide: var(--cz-wash);
@@ -687,9 +726,15 @@
     translate var(--cz-snappy),
     background-color var(--cz-hover) var(--cz-ease);
 }
-.docs .docs-pager a:is(:hover, :focus-visible) {
+.docs .docs-pager a:focus-visible {
   translate: 0 calc(-3px * var(--cz-travel));
   background: var(--cz-primary-3);
+}
+@media (hover: hover) {
+  .docs .docs-pager a:hover {
+    translate: 0 calc(-3px * var(--cz-travel));
+    background: var(--cz-primary-3);
+  }
 }
 @media (max-width: 959.98px) {
   .docs-trail {

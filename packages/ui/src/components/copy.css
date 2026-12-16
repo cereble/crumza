@@ -25,10 +25,14 @@
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease);
   }
-  .cz-copy:hover,
-  .cz-copy:focus-visible {
+  .cz-copy:is(:focus-visible, :active) {
     outline: none;
     background: var(--cz-fill-4);
+  }
+  @media (hover: hover) {
+    .cz-copy:hover {
+      background: var(--cz-fill-4);
+    }
   }
   .cz-copy code {
     font-family: var(--cz-mono);
@@ -52,9 +56,13 @@
       rotate var(--cz-lively),
       scale var(--cz-lively);
   }
-  .cz-copy:hover .cz-copy-icon,
-  .cz-copy:focus-visible .cz-copy-icon {
+  .cz-copy:is(:focus-visible, :active) .cz-copy-icon {
     color: var(--cz-ink-2);
+  }
+  @media (hover: hover) {
+    .cz-copy:hover .cz-copy-icon {
+      color: var(--cz-ink-2);
+    }
   }
   .cz-copy-idle {
     transition: opacity var(--cz-hover) var(--cz-ease);
@@ -78,11 +86,17 @@
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-pop);
   }
-  .cz-copy:is(:hover, :focus-visible):not([data-copied]) .cz-copy-icon {
+  .cz-copy:focus-visible:not([data-copied]) .cz-copy-icon {
     rotate: calc(-8deg * var(--cz-travel) * var(--cz-dir));
     scale: calc(1 + 0.12 * var(--cz-travel));
   }
-  /* As specific as the hover rule above and after it, so a press compresses the glyph. */
+  @media (hover: hover) {
+    .cz-copy:hover:not([data-copied]) .cz-copy-icon {
+      rotate: calc(-8deg * var(--cz-travel) * var(--cz-dir));
+      scale: calc(1 + 0.12 * var(--cz-travel));
+    }
+  }
+  /* As specific as the hover and focus rules above and after them, so a press compresses the glyph. */
   .cz-copy:active:not([data-copied]) .cz-copy-icon {
     scale: var(--cz-press);
   }

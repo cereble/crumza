@@ -61,12 +61,15 @@
   .cz-toast[data-behind] > * {
     opacity: 0;
   }
-  .cz-toast[data-dragging] {
-    cursor: grabbing;
+  /* In hand, and once thrown, the toast goes where the hand and then its spring put it, with no easing of its own. */
+  .cz-toast:is([data-dragging], [data-thrown]) {
     transition:
       scale var(--cz-smooth),
       opacity 200ms var(--cz-ease),
       height var(--cz-smooth);
+  }
+  .cz-toast[data-dragging] {
+    cursor: grabbing;
   }
   .cz-toast[data-leaving] {
     opacity: 0;
@@ -80,9 +83,7 @@
   }
   .cz-toast[data-leaving="swipe"] {
     translate: var(--_cz-dx, 0px) var(--_cz-y, 0px);
-    transition:
-      translate 260ms var(--cz-ease),
-      opacity 200ms var(--cz-ease);
+    transition: opacity 200ms var(--cz-ease);
   }
   .cz-toast-text {
     flex: 1;
@@ -106,8 +107,13 @@
       background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
-  .cz-toast-action:is(:hover, :focus-visible) {
+  .cz-toast-action:is(:focus-visible, :active) {
     background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
+  }
+  @media (hover: hover) {
+    .cz-toast-action:hover {
+      background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
+    }
   }
   .cz-toast-action:active {
     scale: var(--cz-press);

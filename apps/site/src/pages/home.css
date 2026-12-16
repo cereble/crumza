@@ -61,9 +61,15 @@
   line-height: 20px;
   font-size: var(--cz-text);
 }
-.intro-actions .cz-copy:is(:hover, :focus-visible),
-[data-theme-code] .cz-copy:is(:hover, :focus-visible) {
+.intro-actions .cz-copy:focus-visible,
+[data-theme-code] .cz-copy:focus-visible {
   background: var(--cz-fill-2);
+}
+@media (hover: hover) {
+  .intro-actions .cz-copy:hover,
+  [data-theme-code] .cz-copy:hover {
+    background: var(--cz-fill-2);
+  }
 }
 .intro-actions .cz-copy-icon,
 [data-theme-code] .cz-copy-icon {
@@ -188,15 +194,29 @@
     translate var(--cz-lively),
     rotate var(--cz-snappy);
 }
-.more:is(:hover, :focus-visible),
-.demo-caption a:is(:hover, :focus-visible) {
+.more:focus-visible,
+.demo-caption a:focus-visible {
   color: var(--cz-primary-11);
   outline: none;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.more:is(:hover, :focus-visible) .cz-icon {
+@media (hover: hover) {
+  .more:hover,
+  .demo-caption a:hover {
+    color: var(--cz-primary-11);
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.more:focus-visible .cz-icon {
   translate: calc(4px * var(--cz-travel) * var(--cz-dir)) 0;
+}
+@media (hover: hover) {
+  .more:hover .cz-icon {
+    translate: calc(4px * var(--cz-travel) * var(--cz-dir)) 0;
+  }
 }
 .band {
   display: grid;
@@ -239,8 +259,10 @@
   background: var(--step);
   transition: flex var(--cz-lively);
 }
-.palettes span:hover {
-  flex: calc(1 + 1.2 * var(--cz-travel));
+@media (hover: hover) {
+  .palettes span:hover {
+    flex: calc(1 + 1.2 * var(--cz-travel));
+  }
 }
 .brand-studio .appearance {
   gap: 22px;

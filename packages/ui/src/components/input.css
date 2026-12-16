@@ -119,6 +119,15 @@
     width: 12px;
     height: 12px;
   }
+  /* On a touch screen its target reaches 44 px: out past the field's end, and inward only to where the text stops. */
+  @media (pointer: coarse) {
+    .cz-input-clear::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((100% - 44px) / 2);
+      inset-inline: -6px -18px;
+    }
+  }
   /* The clear button shows only while there is text: data-empty comes from its behaviour, placeholder-shown without it. */
   .cz-input:placeholder-shown ~ .cz-input-clear,
   .cz-input-group[data-empty] > .cz-input-clear {
@@ -128,8 +137,22 @@
     rotate: calc(-90deg * var(--cz-travel));
     pointer-events: none;
   }
-  .cz-input-clear:is(:hover, :focus-visible) {
+  .cz-input-clear:is(:focus-visible, :active) {
     background: color-mix(in oklab, var(--cz-ink) 30%, var(--cz-page));
+  }
+  @media (hover: hover) {
+    .cz-input-clear:hover {
+      background: color-mix(in oklab, var(--cz-ink) 30%, var(--cz-page));
+    }
+  }
+  .cz-input-clear:active {
+    scale: var(--cz-press);
+    transition:
+      opacity var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease),
+      rotate var(--cz-lively),
+      visibility var(--cz-hover),
+      background-color var(--cz-hover) var(--cz-ease);
   }
 
   .cz-input-group > .cz-icon {

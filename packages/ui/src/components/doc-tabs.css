@@ -63,20 +63,42 @@
     outline: none;
     user-select: none;
     -webkit-user-select: none;
+    /* A finger resting on a tab takes it to drag, never the system's callout. */
+    -webkit-touch-callout: none;
     transition:
       color var(--cz-hover) var(--cz-ease),
       background-color var(--cz-hover) var(--cz-ease);
     --app-region: no-drag;
     -webkit-app-region: no-drag;
   }
-  .cz-doctab:is(:hover, :focus-visible) {
+  .cz-doctab:focus-visible {
     color: var(--cz-ink);
   }
-  .cz-doctab:not([aria-selected="true"]):is(:hover, :focus-visible) {
+  /* A finger chooses a tab as it lifts, so until then the press shows the wash a pointer's hover would. */
+  .cz-doctab:not([aria-selected="true"]):is(:focus-visible, :active) {
     background: var(--cz-wash);
+  }
+  @media (hover: hover) {
+    .cz-doctab:hover {
+      color: var(--cz-ink);
+    }
+    .cz-doctab:not([aria-selected="true"]):hover {
+      background: var(--cz-wash);
+    }
   }
   .cz-doctab[aria-selected="true"] {
     color: var(--cz-ink);
+  }
+  /* On a touch screen a tab's target takes the strip's whole height, the edge it hangs from included. */
+  @media (pointer: coarse) {
+    .cz-doctab::before {
+      content: "";
+      position: absolute;
+      inset: -4px 0 0;
+    }
+    .cz-doctabs[data-place="bottom"] > .cz-doctab::before {
+      inset: 0 0 -4px;
+    }
   }
   .cz-doctabs:not([data-cz-glide-host]) > .cz-doctab[aria-selected="true"] {
     background: var(--cz-page);
@@ -106,7 +128,9 @@
     border-radius: var(--cz-radius-xs);
     corner-shape: var(--cz-shape);
     color: var(--cz-ink-2);
-    transition: background-color var(--cz-hover) var(--cz-ease);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
   }
   .cz-doctab-close::before,
   .cz-doctab-close::after {
@@ -134,21 +158,69 @@
     opacity: 0;
     scale: 0;
   }
-  .cz-doctab:is([aria-selected="true"], :hover, :focus-visible) .cz-doctab-close::before {
+  .cz-doctab:is([aria-selected="true"], :focus-visible) .cz-doctab-close::before {
     opacity: 1;
     scale: 1;
   }
-  .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::before {
-    opacity: 0;
-    scale: 0.5;
+  /*
+   * Reaching for an edited tab's dot turns it into the close mark: the pointer on the tab, or, on a touch screen, where
+   * every tab shows its close mark, choosing the tab. Until then the dot only says the tab is edited, and a finger on
+   * it chooses the tab rather than closing it unseen.
+   */
+  @media (hover: hover) {
+    .cz-doctab:hover .cz-doctab-close::before {
+      opacity: 1;
+      scale: 1;
+    }
+    .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::before {
+      opacity: 0;
+      scale: 0.5;
+    }
+    .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::after {
+      opacity: 1;
+      scale: 1;
+    }
+    .cz-doctab-close:hover {
+      background: var(--cz-wash-2);
+      color: var(--cz-ink);
+    }
   }
-  .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::after {
-    opacity: 1;
-    scale: 1;
+  @media (hover: none) {
+    .cz-doctab .cz-doctab-close::before {
+      opacity: 1;
+      scale: 1;
+    }
+    .cz-doctab[data-edited]:not([aria-selected="true"]) .cz-doctab-close::before {
+      opacity: 0;
+      scale: 0.5;
+    }
+    .cz-doctab[data-edited]:not([aria-selected="true"]) .cz-doctab-close::after {
+      opacity: 1;
+      scale: 1;
+    }
+    .cz-doctab[data-edited]:not([aria-selected="true"]) .cz-doctab-close {
+      pointer-events: none;
+    }
   }
-  .cz-doctab-close:hover {
+  .cz-doctab-close:active {
     background: var(--cz-wash-2);
     color: var(--cz-ink);
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
+  /*
+   * On a touch screen the close mark's target reaches 44 px across, into the tab's own label and to its end, while the
+   * mark and its fill keep their size.
+   */
+  @media (pointer: coarse) {
+    .cz-doctab-close {
+      margin: -12px;
+      padding: 12px;
+      border-radius: calc(var(--cz-radius-xs) + 12px);
+      background-clip: content-box;
+    }
   }
   .cz-doctabs-add {
     flex: none;
@@ -192,7 +264,9 @@
   .cz-doctab[aria-selected="true"] > svg {
     color: var(--cz-tone-11);
   }
-  .cz-doctab:hover > svg {
-    translate: 0 calc(-1px * var(--cz-travel));
+  @media (hover: hover) {
+    .cz-doctab:hover > svg {
+      translate: 0 calc(-1px * var(--cz-travel));
+    }
   }
 }

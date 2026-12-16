@@ -162,8 +162,6 @@ function previewNavigation(shell: HTMLElement): void {
   const contents = [...main.childNodes];
   const previous = title.textContent;
   title.setAttribute('aria-live', 'polite');
-  const bar = shell.querySelector<HTMLElement>('.cz-tabbar');
-  const plate = bar && glide(bar, { items: 'a', hover: true, selected: () => bar.querySelector('[aria-current]') });
   const pages: Record<string, string> = {
     home: 'Your recent projects and shared files.',
     boards: 'Field report, launch plan and design review.',
@@ -198,7 +196,6 @@ function previewNavigation(shell: HTMLElement): void {
           item.setAttribute('aria-current', 'true');
         else item.removeAttribute('aria-current');
       }
-      plate?.select();
       if (link.hash === initial?.hash) {
         main.replaceChildren(...contents);
         title.textContent = previous;

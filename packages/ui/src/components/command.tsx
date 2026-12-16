@@ -251,8 +251,9 @@ export function Command({
                 data-value={item.value}
                 data-keywords={item.keywords}
                 hidden={hidden}
-                onPointerMove={() => {
-                  if (id !== activeId) setPicked(id);
+                onPointerMove={(event) => {
+                  // A finger moving over the list is scrolling it, not reaching for this item.
+                  if (event.pointerType !== 'touch' && id !== activeId) setPicked(id);
                 }}
                 onClick={() => choose(item)}
               >

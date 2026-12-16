@@ -1,7 +1,7 @@
 import { closest, composing, emit } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { roll } from '../lib/motion/effects.ts';
-import { calm, type Disposer } from '../lib/motion/env.ts';
+import { calm, capture, type Disposer } from '../lib/motion/env.ts';
 import { SPRING, Spring } from '../lib/motion/spring.ts';
 
 /** What `cz:zoom` carries after the view changes: the zoom and the world's offset in the canvas. */
@@ -189,6 +189,9 @@ export function canvas(root: HTMLElement): Disposer {
       else boxSprings[key].to(target[key], SPRING.lead);
     }
     size.textContent = `${Math.round(all.w)} × ${Math.round(all.h)}`;
+    // On screen, an edge handle's 44 px target needs room between the two corner handles (9 px between them).
+    box.toggleAttribute('data-narrow', target.r - target.l < 53);
+    box.toggleAttribute('data-short', target.b - target.t < 53);
     box.dataset.shown = '';
     for (const handle of box.querySelectorAll<HTMLElement>('.cz-handle')) handle.hidden = selected.length !== 1;
   };
@@ -290,92 +293,160 @@ export function canvas(root: HTMLElement): Disposer {
     { signal },
   );
 
+  // Fingers on the canvas. One moves or resizes what it lands on, and pans empty space, coasting when thrown; a second
+  // finger turns the gesture into a pinch that zooms about the point between them and pans with it.
+  const fingers = new Map<number, { x: number; y: number }>();
+  let gesture: (() => void) | null = null;
+  const lifted = (event: PointerEvent): void => {
+    fingers.delete(event.pointerId);
+  };
+  root.addEventListener('pointerup', lifted, { signal });
+  root.addEventListener('pointercancel', lifted, { signal });
+  /** Follows one pointer until it lifts, or the page takes it back; `stop` ends it early, with no throw. */
+  const follow = (event: PointerEvent, move: (moved: PointerEvent) => void, end: (thrown: boolean) => void): void => {
+    const on = (moved: PointerEvent): void => {
+      if (moved.pointerId === event.pointerId) move(moved);
+    };
+    const off = (thrown: boolean): void => {
+      root.removeEventListener('pointermove', on);
+      root.removeEventListener('pointerup', up);
+      root.removeEventListener('pointercancel', up);
+      if (gesture === stop) gesture = null;
+      end(thrown);
+    };
+    const up = (ended: PointerEvent): void => {
+      if (ended.pointerId === event.pointerId) off(ended.type === 'pointerup');
+    };
+    const stop = (): void => off(false);
+    gesture = stop;
+    root.addEventListener('pointermove', on);
+    root.addEventListener('pointerup', up);
+    root.addEventListener('pointercancel', up);
+  };
+  const pinch = (): void => {
+    const ids = [...fingers.keys()];
+    const at = (): { x: number; y: number; d: number } => {
+      const [a, b] = ids.map((id) => fingers.get(id) ?? { x: 0, y: 0 });
+      if (!a || !b) return { x: 0, y: 0, d: 1 };
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)) };
+    };
+    const from = at();
+    const z0 = view.z;
+    const world = { x: (from.x - view.x) / z0, y: (from.y - view.y) / z0 };
+    momentum = 0;
+    root.dataset.panning = '';
+    const move = (moved: PointerEvent): void => {
+      if (!ids.includes(moved.pointerId)) return;
+      fingers.set(moved.pointerId, local(moved));
+      const now = at();
+      const z = clampZoom((z0 * now.d) / from.d);
+      set(now.x - world.x * z, now.y - world.y * z, z);
+    };
+    const end = (ended: PointerEvent): void => {
+      if (!ids.includes(ended.pointerId)) return;
+      root.removeEventListener('pointermove', move);
+      root.removeEventListener('pointerup', end);
+      root.removeEventListener('pointercancel', end);
+      delete root.dataset.panning;
+    };
+    root.addEventListener('pointermove', move);
+    root.addEventListener('pointerup', end);
+    root.addEventListener('pointercancel', end);
+  };
+
   root.addEventListener(
     'pointerdown',
     (event) => {
       if (event.button !== 0 && event.button !== 1) return;
+      const touch = event.pointerType === 'touch';
+      if (touch) {
+        fingers.set(event.pointerId, local(event));
+        capture(root, event.pointerId);
+        if (fingers.size === 2) {
+          gesture?.();
+          pinch();
+        }
+        if (fingers.size > 1) return;
+      }
       root.focus({ preventScroll: true });
       momentum = 0;
       const start = local(event);
       const handle = closest(event.target, '.cz-handle');
       const object = closest(event.target, SELECTABLE);
-      // Panning: the middle button, a held space bar or the hand tool.
-      if (event.button === 1 || space || root.dataset.tool === 'hand') {
+      const sizing = handle !== null && selected.length === 1;
+      // Panning: the middle button, a held space bar, the hand tool, or a finger on empty space.
+      if (event.button === 1 || space || root.dataset.tool === 'hand' || (touch && !sizing && !object)) {
         event.preventDefault();
-        root.setPointerCapture(event.pointerId);
+        capture(root, event.pointerId);
         root.dataset.panning = '';
         const origin = { x: view.x, y: view.y };
         const track: { x: number; y: number; t: number }[] = [];
-        const move = (moved: PointerEvent): void => {
-          const at = local(moved);
-          track.push({ x: at.x, y: at.y, t: moved.timeStamp });
-          while (track.length > 1 && moved.timeStamp - (track[0]?.t ?? 0) > 90) track.shift();
-          set(origin.x + at.x - start.x, origin.y + at.y - start.y, view.z);
-        };
-        const end = (): void => {
-          root.removeEventListener('pointermove', move);
-          root.removeEventListener('pointerup', end);
-          root.removeEventListener('pointercancel', end);
-          delete root.dataset.panning;
-          const first = track[0];
-          const last = track.at(-1);
-          if (first && last && last.t > first.t) {
-            coast(((last.x - first.x) / (last.t - first.t)) * 1000, ((last.y - first.y) / (last.t - first.t)) * 1000);
-          }
-        };
-        root.addEventListener('pointermove', move);
-        root.addEventListener('pointerup', end);
-        root.addEventListener('pointercancel', end);
+        follow(
+          event,
+          (moved) => {
+            const at = local(moved);
+            track.push({ x: at.x, y: at.y, t: moved.timeStamp });
+            while (track.length > 1 && moved.timeStamp - (track[0]?.t ?? 0) > 90) track.shift();
+            set(origin.x + at.x - start.x, origin.y + at.y - start.y, view.z);
+          },
+          (thrown) => {
+            delete root.dataset.panning;
+            const first = track[0];
+            const last = track.at(-1);
+            if (thrown && first && last && last.t > first.t) {
+              coast(((last.x - first.x) / (last.t - first.t)) * 1000, ((last.y - first.y) / (last.t - first.t)) * 1000);
+            }
+          },
+        );
         return;
       }
       // Resizing one object by a handle.
-      if (handle && selected.length === 1) {
+      if (handle && sizing) {
         event.preventDefault();
-        root.setPointerCapture(event.pointerId);
+        capture(root, event.pointerId);
+        handle.dataset.held = '';
         const item = selected[0] as HTMLElement;
         const from = boxOf(item);
         const h = handle.dataset.h ?? 'se';
         const own = { x: item.offsetLeft, y: item.offsetTop };
-        const move = (moved: PointerEvent): void => {
-          const at = local(moved);
-          const dx = (at.x - start.x) / view.z;
-          const dy = (at.y - start.y) / view.z;
-          let { x, y, w, h: height } = from;
-          if (h.includes('e')) w = from.w + dx;
-          if (h.includes('s')) height = from.h + dy;
-          if (h.includes('w')) {
-            w = from.w - dx;
-            x = from.x + dx;
-          }
-          if (h.includes('n')) {
-            height = from.h - dy;
-            y = from.y + dy;
-          }
-          if (moved.shiftKey && from.h > 0) {
-            const ratio = from.w / from.h;
-            if (h === 'n' || h === 's') w = height * ratio;
-            else height = w / ratio;
-            if (h.includes('n')) y = from.y + from.h - height;
-            if (h.includes('w')) x = from.x + from.w - w;
-          }
-          w = Math.max(1, Math.round(w));
-          height = Math.max(1, Math.round(height));
-          item.style.width = `${w}px`;
-          item.style.height = `${height}px`;
-          item.style.left = `${Math.round(own.x + x - from.x)}px`;
-          item.style.top = `${Math.round(own.y + y - from.y)}px`;
-          frame(true);
-        };
-        const end = (): void => {
-          root.removeEventListener('pointermove', move);
-          root.removeEventListener('pointerup', end);
-          root.removeEventListener('pointercancel', end);
-          const detail: CanvasChangeDetail = { items: [item] };
-          emit(root, 'cz:resize', detail);
-        };
-        root.addEventListener('pointermove', move);
-        root.addEventListener('pointerup', end);
-        root.addEventListener('pointercancel', end);
+        follow(
+          event,
+          (moved) => {
+            const at = local(moved);
+            const dx = (at.x - start.x) / view.z;
+            const dy = (at.y - start.y) / view.z;
+            let { x, y, w, h: height } = from;
+            if (h.includes('e')) w = from.w + dx;
+            if (h.includes('s')) height = from.h + dy;
+            if (h.includes('w')) {
+              w = from.w - dx;
+              x = from.x + dx;
+            }
+            if (h.includes('n')) {
+              height = from.h - dy;
+              y = from.y + dy;
+            }
+            if (moved.shiftKey && from.h > 0) {
+              const ratio = from.w / from.h;
+              if (h === 'n' || h === 's') w = height * ratio;
+              else height = w / ratio;
+              if (h.includes('n')) y = from.y + from.h - height;
+              if (h.includes('w')) x = from.x + from.w - w;
+            }
+            w = Math.max(1, Math.round(w));
+            height = Math.max(1, Math.round(height));
+            item.style.width = `${w}px`;
+            item.style.height = `${height}px`;
+            item.style.left = `${Math.round(own.x + x - from.x)}px`;
+            item.style.top = `${Math.round(own.y + y - from.y)}px`;
+            frame(true);
+          },
+          () => {
+            delete handle.dataset.held;
+            const detail: CanvasChangeDetail = { items: [item] };
+            emit(root, 'cz:resize', detail);
+          },
+        );
         return;
       }
       // Selecting and moving.
@@ -386,7 +457,7 @@ export function canvas(root: HTMLElement): Disposer {
           return;
         }
         if (!selected.includes(object)) select([object]);
-        root.setPointerCapture(event.pointerId);
+        capture(root, event.pointerId);
         const moving = selected.filter((one) => !selected.some((other) => other !== one && other.contains(one)));
         const starts = moving.map((one) => ({ one, x: one.offsetLeft, y: one.offsetTop }));
         const from = union(moving.map(boxOf)) as Box;
@@ -394,69 +465,66 @@ export function canvas(root: HTMLElement): Disposer {
           .filter((other) => !moving.some((one) => one === other || one.contains(other) || other.contains(one)))
           .map(boxOf);
         let moved = false;
-        const move = (pointer: PointerEvent): void => {
-          const at = local(pointer);
-          let dx = (at.x - start.x) / view.z;
-          let dy = (at.y - start.y) / view.z;
-          if (!moved && Math.hypot(at.x - start.x, at.y - start.y) < 3) return;
-          moved = true;
-          clearGuides();
-          // Snap the moving box's edges and centre to the others', within six screen pixels.
-          const reach = 6 / view.z;
-          const lines = (b: Box, axis: 'x' | 'y'): number[] =>
-            axis === 'x' ? [b.x, b.x + b.w / 2, b.x + b.w] : [b.y, b.y + b.h / 2, b.y + b.h];
-          const snap = (axis: 'x' | 'y', delta: number): number => {
-            const own = lines(
-              { ...from, x: from.x + (axis === 'x' ? delta : 0), y: from.y + (axis === 'y' ? delta : 0) },
-              axis,
-            );
-            let best: { shift: number; at: number; other: Box } | null = null;
-            for (const other of others) {
-              for (const line of lines(other, axis)) {
-                for (const mine of own) {
-                  const shift = line - mine;
-                  if (Math.abs(shift) < reach && (!best || Math.abs(shift) < Math.abs(best.shift))) {
-                    best = { shift, at: line, other };
+        follow(
+          event,
+          (pointer) => {
+            const at = local(pointer);
+            let dx = (at.x - start.x) / view.z;
+            let dy = (at.y - start.y) / view.z;
+            if (!moved && Math.hypot(at.x - start.x, at.y - start.y) < 3) return;
+            moved = true;
+            clearGuides();
+            // Snap the moving box's edges and centre to the others', within six screen pixels.
+            const reach = 6 / view.z;
+            const lines = (b: Box, axis: 'x' | 'y'): number[] =>
+              axis === 'x' ? [b.x, b.x + b.w / 2, b.x + b.w] : [b.y, b.y + b.h / 2, b.y + b.h];
+            const snap = (axis: 'x' | 'y', delta: number): number => {
+              const own = lines(
+                { ...from, x: from.x + (axis === 'x' ? delta : 0), y: from.y + (axis === 'y' ? delta : 0) },
+                axis,
+              );
+              let best: { shift: number; at: number; other: Box } | null = null;
+              for (const other of others) {
+                for (const line of lines(other, axis)) {
+                  for (const mine of own) {
+                    const shift = line - mine;
+                    if (Math.abs(shift) < reach && (!best || Math.abs(shift) < Math.abs(best.shift))) {
+                      best = { shift, at: line, other };
+                    }
                   }
                 }
               }
-            }
-            if (!best || pointer.altKey) return delta;
-            const span = {
-              ...from,
-              x: from.x + (axis === 'x' ? delta + best.shift : dx),
-              y: from.y + (axis === 'y' ? delta + best.shift : dy),
+              if (!best || pointer.altKey) return delta;
+              const span = {
+                ...from,
+                x: from.x + (axis === 'x' ? delta + best.shift : dx),
+                y: from.y + (axis === 'y' ? delta + best.shift : dy),
+              };
+              if (axis === 'x') {
+                const top = Math.min(span.y, best.other.y);
+                guide(true, best.at, top, Math.max(span.y + span.h, best.other.y + best.other.h));
+              } else {
+                const left = Math.min(span.x, best.other.x);
+                guide(false, best.at, left, Math.max(span.x + span.w, best.other.x + best.other.w));
+              }
+              return delta + best.shift;
             };
-            if (axis === 'x') {
-              const top = Math.min(span.y, best.other.y);
-              guide(true, best.at, top, Math.max(span.y + span.h, best.other.y + best.other.h));
-            } else {
-              const left = Math.min(span.x, best.other.x);
-              guide(false, best.at, left, Math.max(span.x + span.w, best.other.x + best.other.w));
+            dx = snap('x', dx);
+            dy = snap('y', dy);
+            for (const { one, x, y } of starts) {
+              one.style.left = `${Math.round(x + dx)}px`;
+              one.style.top = `${Math.round(y + dy)}px`;
             }
-            return delta + best.shift;
-          };
-          dx = snap('x', dx);
-          dy = snap('y', dy);
-          for (const { one, x, y } of starts) {
-            one.style.left = `${Math.round(x + dx)}px`;
-            one.style.top = `${Math.round(y + dy)}px`;
-          }
-          frame(true);
-        };
-        const end = (): void => {
-          root.removeEventListener('pointermove', move);
-          root.removeEventListener('pointerup', end);
-          root.removeEventListener('pointercancel', end);
-          clearGuides();
-          if (moved) {
-            const detail: CanvasChangeDetail = { items: moving };
-            emit(root, 'cz:move', detail);
-          }
-        };
-        root.addEventListener('pointermove', move);
-        root.addEventListener('pointerup', end);
-        root.addEventListener('pointercancel', end);
+            frame(true);
+          },
+          () => {
+            clearGuides();
+            if (moved) {
+              const detail: CanvasChangeDetail = { items: moving };
+              emit(root, 'cz:move', detail);
+            }
+          },
+        );
         return;
       }
       // A marquee from empty space.
@@ -465,35 +533,30 @@ export function canvas(root: HTMLElement): Disposer {
       marquee.className = 'cz-marquee';
       let shown = false;
       const kept = [...selected];
-      root.setPointerCapture(event.pointerId);
-      const move = (moved: PointerEvent): void => {
-        const at = local(moved);
-        if (!shown && Math.hypot(at.x - start.x, at.y - start.y) < 3) return;
-        if (!shown) {
-          root.append(marquee);
-          shown = true;
-        }
-        const l = Math.min(start.x, at.x);
-        const t = Math.min(start.y, at.y);
-        const w = Math.abs(at.x - start.x);
-        const h = Math.abs(at.y - start.y);
-        Object.assign(marquee.style, { translate: `${l}px ${t}px`, width: `${w}px`, height: `${h}px` });
-        const area = { x: (l - view.x) / view.z, y: (t - view.y) / view.z, w: w / view.z, h: h / view.z };
-        const caught = topObjects().filter((item) => {
-          const b = boxOf(item);
-          return b.x < area.x + area.w && b.x + b.w > area.x && b.y < area.y + area.h && b.y + b.h > area.y;
-        });
-        select([...kept, ...caught]);
-      };
-      const end = (): void => {
-        root.removeEventListener('pointermove', move);
-        root.removeEventListener('pointerup', end);
-        root.removeEventListener('pointercancel', end);
-        marquee.remove();
-      };
-      root.addEventListener('pointermove', move);
-      root.addEventListener('pointerup', end);
-      root.addEventListener('pointercancel', end);
+      capture(root, event.pointerId);
+      follow(
+        event,
+        (moved) => {
+          const at = local(moved);
+          if (!shown && Math.hypot(at.x - start.x, at.y - start.y) < 3) return;
+          if (!shown) {
+            root.append(marquee);
+            shown = true;
+          }
+          const l = Math.min(start.x, at.x);
+          const t = Math.min(start.y, at.y);
+          const w = Math.abs(at.x - start.x);
+          const h = Math.abs(at.y - start.y);
+          Object.assign(marquee.style, { translate: `${l}px ${t}px`, width: `${w}px`, height: `${h}px` });
+          const area = { x: (l - view.x) / view.z, y: (t - view.y) / view.z, w: w / view.z, h: h / view.z };
+          const caught = topObjects().filter((item) => {
+            const b = boxOf(item);
+            return b.x < area.x + area.w && b.x + b.w > area.x && b.y < area.y + area.h && b.y + b.h > area.y;
+          });
+          select([...kept, ...caught]);
+        },
+        () => marquee.remove(),
+      );
     },
     { signal },
   );

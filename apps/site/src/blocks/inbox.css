@@ -76,9 +76,15 @@
     background-color var(--cz-hover) var(--cz-ease),
     scale var(--cz-snappy);
 }
-.mail-row:is(:hover, :focus-visible) {
+.mail-row:focus-visible {
   background: var(--cz-fill-2);
   outline: none;
+}
+@media (hover: hover) {
+  .mail-row:hover {
+    background: var(--cz-fill-2);
+    outline: none;
+  }
 }
 .mail-row[aria-pressed="true"] {
   background: var(--cz-page);

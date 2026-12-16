@@ -52,8 +52,13 @@
     height: 20px;
     transition: scale var(--cz-lively);
   }
-  .cz-activity:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  .cz-activity:is(:focus-visible, [aria-pressed="true"]) {
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-activity:hover {
+      color: var(--cz-ink);
+    }
   }
   .cz-activitybar:not([data-cz-glide-host]) .cz-activity[aria-pressed="true"] {
     background: var(--cz-tone-soft);
@@ -71,7 +76,9 @@
   .cz-activity[aria-pressed="true"] > svg {
     color: var(--cz-tone-11);
   }
-  .cz-activity:hover:not(:active) > svg {
-    scale: calc(1 + 0.11 * var(--cz-travel));
+  @media (hover: hover) {
+    .cz-activity:hover:not(:active) > svg {
+      scale: calc(1 + 0.11 * var(--cz-travel));
+    }
   }
 }

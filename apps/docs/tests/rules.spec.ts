@@ -16,6 +16,8 @@ const LABELLED = [
   '.cz-table-sort',
   '.cz-page:not([data-step])',
   '.cz-option',
+  '.cz-select-option',
+  '.cz-select-trigger',
   '.cz-command-item',
 ].join(', ');
 

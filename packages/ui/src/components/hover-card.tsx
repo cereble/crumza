@@ -49,8 +49,9 @@ export interface HoverCardProps {
 
 /**
  * A richer preview of a person or a link. After a short wait on the link, or at once when keyboard focus lands on it,
- * the card grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape. This
- * part holds the state and draws nothing; HoverCardTrigger and HoverCardContent go inside.
+ * the card grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape. A
+ * finger never hovers: on a touch screen a tap follows the link. This part holds the state and draws nothing;
+ * HoverCardTrigger and HoverCardContent go inside.
  */
 export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps): ReactElement {
   const [open, setOpen] = useState(false);
@@ -141,11 +142,11 @@ export function HoverCardTrigger({
       style={{ ...style, anchorName: popover.anchor }}
       onPointerEnter={(event) => {
         onPointerEnter?.(event);
-        card.enter();
+        if (event.pointerType !== 'touch') card.enter();
       }}
       onPointerLeave={(event) => {
         onPointerLeave?.(event);
-        card.leave();
+        if (event.pointerType !== 'touch') card.leave();
       }}
       onFocus={(event) => {
         onFocus?.(event);
@@ -198,11 +199,11 @@ export function HoverCardContent({
       }}
       onPointerEnter={(event) => {
         onPointerEnter?.(event);
-        card.stay();
+        if (event.pointerType !== 'touch') card.stay();
       }}
       onPointerLeave={(event) => {
         onPointerLeave?.(event);
-        card.leave();
+        if (event.pointerType !== 'touch') card.leave();
       }}
       onFocus={(event) => {
         onFocus?.(event);

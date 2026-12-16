@@ -174,12 +174,23 @@
     rotate var(--cz-shift),
     translate var(--cz-shift);
 }
-.catalog-tile:is(:focus-visible, :hover) {
+.catalog-tile:focus-visible {
   outline: none;
   color: var(--cz-primary-11);
 }
-.catalog-tile:is(:focus-visible, :hover) .docs-inline-demo {
+@media (hover: hover) {
+  .catalog-tile:hover {
+    outline: none;
+    color: var(--cz-primary-11);
+  }
+}
+.catalog-tile:focus-visible .docs-inline-demo {
   background: color-mix(in oklab, var(--cz-primary-4) 60%, var(--surface));
+}
+@media (hover: hover) {
+  .catalog-tile:hover .docs-inline-demo {
+    background: color-mix(in oklab, var(--cz-primary-4) 60%, var(--surface));
+  }
 }
 .catalog-tile:focus-visible .docs-inline-demo {
   background: var(--cz-primary-4);
@@ -187,10 +198,17 @@
 .catalog-tile:active .docs-inline-demo {
   scale: calc(1 - 0.022 * var(--cz-travel));
 }
-.catalog-tile:is(:focus-visible, :hover) .catalog-caption svg {
+.catalog-tile:focus-visible .catalog-caption svg {
   color: currentColor;
   rotate: 0deg;
   translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+}
+@media (hover: hover) {
+  .catalog-tile:hover .catalog-caption svg {
+    color: currentColor;
+    rotate: 0deg;
+    translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
 }
 .catalog-empty {
   display: grid;

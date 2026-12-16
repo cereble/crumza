@@ -92,17 +92,23 @@
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
   @media (forced-colors: active) {
-    .cz-switch > input,
-    .cz-switch:hover > input:not(:checked, :disabled) {
+    .cz-switch > input {
       forced-color-adjust: none;
       background: Canvas;
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    .cz-switch > input:checked,
-    .cz-switch:hover > input:checked:not(:disabled) {
+    .cz-switch > input:checked {
       background: Highlight;
       outline-color: Highlight;
+    }
+    @media (hover: hover) {
+      .cz-switch:hover > input:not(:checked, :disabled) {
+        background: Canvas;
+      }
+      .cz-switch:hover > input:checked:not(:disabled) {
+        background: Highlight;
+      }
     }
     .cz-switch > input::after {
       forced-color-adjust: none;

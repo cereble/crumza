@@ -43,9 +43,15 @@
       color var(--cz-hover) var(--cz-ease),
       background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-breadcrumbs a:is(:hover, :focus-visible) {
+  .cz-breadcrumbs a:is(:focus-visible, :active) {
     background: var(--cz-wash);
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-breadcrumbs a:hover {
+      background: var(--cz-wash);
+      color: var(--cz-ink);
+    }
   }
   /* The wash shows focus, so the link draws no ring. */
   .cz-breadcrumbs a:focus-visible {
@@ -55,9 +61,15 @@
     color: var(--cz-ink);
   }
 
-  .cz-breadcrumbs li:has(a:is(:hover, :focus-visible)) + li::before {
+  .cz-breadcrumbs li:has(a:focus-visible) + li::before {
     translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
     background: var(--cz-tone-11);
+  }
+  @media (hover: hover) {
+    .cz-breadcrumbs li:has(a:hover) + li::before {
+      translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+      background: var(--cz-tone-11);
+    }
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
@@ -65,9 +77,14 @@
   @media (forced-colors: active) {
     /* The separators are a mask: they take the text colour, by a hovered or focused link too. */
     .cz-breadcrumbs li + li::before,
-    .cz-breadcrumbs li:has(a:is(:hover, :focus-visible)) + li::before {
+    .cz-breadcrumbs li:has(a:focus-visible) + li::before {
       forced-color-adjust: none;
       background: CanvasText;
+    }
+    @media (hover: hover) {
+      .cz-breadcrumbs li:has(a:hover) + li::before {
+        background: CanvasText;
+      }
     }
   }
 }

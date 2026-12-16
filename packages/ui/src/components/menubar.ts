@@ -114,9 +114,11 @@ export function menubar(root: HTMLElement): Disposer {
     },
     { signal },
   );
+  // Resting on another name moves the menu along; a finger only taps, and its tap moves it.
   root.addEventListener(
     'pointerover',
     (event) => {
+      if (event.pointerType === 'touch') return;
       const item = closest(event.target, '.cz-menubar-item');
       if (item && active && item !== active && root.contains(item)) open(item, 'menu');
     },

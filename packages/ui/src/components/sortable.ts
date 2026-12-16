@@ -1,6 +1,6 @@
 import { combine, composing, emit } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import type { Disposer } from '../lib/motion/env.ts';
+import { capture, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, Spring } from '../lib/motion/spring.ts';
 
@@ -13,8 +13,9 @@ export interface SortDetail {
 /**
  * A sortable list (`.cz-sortable`, its children the items; `data-orientation="horizontal"` for a row). Pressing an
  * item chooses it (`aria-selected`, `cz:select`); dragging lifts it and the others part around where it will land;
- * letting go settles everything (`cz:reorder`). The Up and Down arrows (Left and Right in a row) move focus; with
- * Alt they move the item.
+ * letting go settles everything (`cz:reorder`). On a touch screen a tap chooses, a quick swipe scrolls the list, and a
+ * finger that rests on an item lifts it to drag. The Up and Down arrows (Left and Right in a row) move focus; with Alt
+ * they move the item.
  */
 export function sortable(root: HTMLElement): Disposer {
   // A responsive rail can move below its workspace. Keep one axis for the duration of each gesture.
@@ -64,6 +65,7 @@ export function sortable(root: HTMLElement): Disposer {
     if (to !== from) emit(item, 'cz:reorder', { item, index: items().indexOf(item) } satisfies SortDetail);
   };
 
+  const hold = dragHold(root);
   root.addEventListener(
     'pointerdown',
     (event) => {
@@ -73,8 +75,14 @@ export function sortable(root: HTMLElement): Disposer {
       while (found && found.parentElement !== root) found = found.parentElement;
       const target = found instanceof HTMLElement && !found.matches('.cz-glide') ? found : null;
       if (!target) return;
-      choose(target);
-      target.focus({ preventScroll: true });
+      // A mouse or a pen chooses at once. A finger chooses as it lifts, or as it rests to drag, so a swipe that
+      // scrolls the list chooses nothing.
+      const touch = event.pointerType === 'touch';
+      const take = (): void => {
+        choose(target);
+        target.focus({ preventScroll: true });
+      };
+      if (!touch) take();
       const list = items();
       const from = list.indexOf(target);
       const boxes = list.map((one) => one.getBoundingClientRect());
@@ -100,15 +108,28 @@ export function sortable(root: HTMLElement): Disposer {
         return spring;
       };
       let dragging = false;
+      let ready = false;
+      let far = false;
       let to = from;
+      const lift = (): void => {
+        dragging = true;
+        target.dataset.lifted = '';
+        root.dataset.dragging = '';
+        capture(target, event.pointerId);
+      };
+      const release = hold.press(event, () => {
+        ready = true;
+        if (!touch) return;
+        take();
+        lift();
+      });
       const move = (moved: PointerEvent): void => {
+        if (moved.pointerId !== event.pointerId) return;
         const delta = (horizontal ? moved.clientX : moved.clientY) - start;
+        far ||= Math.hypot(moved.clientX - event.clientX, moved.clientY - event.clientY) > 8;
         if (!dragging) {
-          if (Math.abs(delta) < 5) return;
-          dragging = true;
-          target.dataset.lifted = '';
-          root.dataset.dragging = '';
-          target.setPointerCapture(moved.pointerId);
+          if (!ready || Math.abs(delta) < 5) return;
+          lift();
         }
         const first = centres[0] ?? 0;
         const last = centres.at(-1) ?? 0;
@@ -126,11 +147,18 @@ export function sortable(root: HTMLElement): Disposer {
         });
         plate.select({ instant: true });
       };
-      const end = (): void => {
+      const end = (ended: PointerEvent): void => {
+        if (ended.pointerId !== event.pointerId) return;
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', end);
         window.removeEventListener('pointercancel', end);
-        if (!dragging) return;
+        release();
+        if (!dragging) {
+          if (touch && ended.type === 'pointerup' && !far) take();
+          return;
+        }
+        // A finger lifted after a drag may still send a click, which would press an item that is a link or a button.
+        if (touch) swallowClick();
         delete root.dataset.dragging;
         const shown = new Map(
           list.map((one) => [one, horizontal ? one.getBoundingClientRect().left : one.getBoundingClientRect().top]),
@@ -189,7 +217,7 @@ export function sortable(root: HTMLElement): Disposer {
     },
     { signal },
   );
-  return combine([() => controller.abort(), plate.destroy]);
+  return combine([() => controller.abort(), hold.destroy, plate.destroy]);
 }
 
 /** Wires this component for `enhance()`. */

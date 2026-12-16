@@ -476,9 +476,34 @@ export function Main({ className, ...props }: ComponentProps<'div'>) {
   return <div {...props} className={cx('cz-main', className)} />;
 }
 
-/** The phone's navigation: a few places at the foot, shown where the side nav is not. Give it an aria-label. */
-export function Tabbar({ className, ...props }: ComponentProps<'nav'>) {
-  return <nav {...props} className={cx('cz-tabbar', className)} />;
+const TABBAR_CURRENT = '.cz-tabbar-item[aria-current]:not([aria-current="false"])';
+
+/**
+ * The phone's navigation: a few places at the foot, shown where the side nav is not. Give it an aria-label. One plate
+ * rests on the current place and glides to the next one as it becomes current; a finger never drags it.
+ */
+export function Tabbar({ className, ref, ...props }: ComponentProps<'nav'>) {
+  const own = useRef<HTMLElement>(null);
+  const merged = useMergedRef(own, ref);
+
+  useEffect(() => {
+    const bar = own.current;
+    if (!bar) return;
+    const glider = glide(bar, {
+      items: '.cz-tabbar-item',
+      selected: () => bar.querySelector(TABBAR_CURRENT),
+      hover: true,
+    });
+    // Places become current by the app's own renders, or a page transition; the plate follows them there.
+    const observer = new MutationObserver(() => glider.select());
+    observer.observe(bar, { subtree: true, attributeFilter: ['aria-current'] });
+    return () => {
+      observer.disconnect();
+      glider.destroy();
+    };
+  }, []);
+
+  return <nav {...props} ref={merged} className={cx('cz-tabbar', className)} />;
 }
 
 export interface TabbarItemProps extends ComponentProps<'a'> {

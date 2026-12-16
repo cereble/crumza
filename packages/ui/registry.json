@@ -207,10 +207,44 @@
       "name": "select",
       "type": "component",
       "title": "Select",
-      "description": "The native select, styled, with a list that grows out of the field where the browser allows.",
+      "description": "Picks one option from a list that grows out of it, with search if you like; a sheet on phones.",
+      "categories": ["forms"],
+      "registryDependencies": ["core"],
+      "files": [
+        "components/select.css",
+        "components/option-list.ts",
+        "components/select-popup.ts",
+        "components/select.tsx",
+        {
+          "path": "components/select.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "multi-select",
+      "type": "component",
+      "title": "Multi select",
+      "description": "Picks any number of options; the chosen ones sit in the field as chips that pop in and slide.",
+      "categories": ["forms"],
+      "registryDependencies": ["core", "select", "chip-input", "button"],
+      "files": [
+        "components/multi-select.css",
+        "components/multi-select.tsx",
+        {
+          "path": "components/multi-select.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "component",
+      "title": "Native select",
+      "description": "The browser's own select, styled, for forms that want the system's picker.",
       "categories": ["forms"],
       "registryDependencies": ["core", "input"],
-      "files": ["components/select.css", "components/select.tsx"]
+      "files": ["components/native-select.css", "components/native-select.tsx"]
     },
     {
       "name": "checkbox",

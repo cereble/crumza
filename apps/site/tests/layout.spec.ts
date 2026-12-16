@@ -50,6 +50,11 @@ for (const width of widths) {
               out.push(`breaks "${match[0]}" in <${parent.tagName.toLowerCase()} class="${parent.className}">`);
           }
         }
+        // One plate per host: a second would sit still while the first follows the choice.
+        for (const host of document.querySelectorAll('[data-cz-glide-host]')) {
+          const plates = host.querySelectorAll(':scope > .cz-glide').length;
+          if (plates > 1) out.push(`${plates} plates in <${host.tagName.toLowerCase()} class="${host.className}">`);
+        }
         for (const table of document.querySelectorAll('table')) {
           const rows = [...table.tBodies].flatMap((body) => [...body.rows]);
           const columns = Math.max(0, ...rows.map((row) => row.cells.length));

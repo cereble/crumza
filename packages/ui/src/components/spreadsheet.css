@@ -21,6 +21,9 @@
     isolation: isolate;
     user-select: none;
     -webkit-user-select: none;
+    /* A finger taps a cell, swipes to scroll and rests to take a range, and a double tap edits instead of zooming. */
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
   }
   .cz-spreadsheet table {
     border-collapse: separate;
@@ -93,6 +96,14 @@
     width: 6px;
     height: 100%;
     cursor: col-resize;
+    touch-action: none;
+  }
+  /* On a touch screen the handle is wider, centred on the column's edge, and still clear of the letters either side. */
+  @media (pointer: coarse) {
+    .cz-spreadsheet-resize {
+      right: -12px;
+      width: 24px;
+    }
   }
   .cz-spreadsheet thead th {
     overflow: visible;
@@ -142,6 +153,7 @@
     background: var(--cz-page);
     color: var(--cz-ink);
     font: inherit;
+    font-size: var(--cz-field-text);
     font-variant-numeric: tabular-nums;
     outline: none;
     user-select: text;
@@ -189,6 +201,7 @@
     color: var(--cz-ink);
     font: inherit;
     font-family: var(--cz-mono);
+    font-size: var(--cz-field-text);
     outline: none;
     transition: background-color var(--cz-hover) var(--cz-ease);
   }

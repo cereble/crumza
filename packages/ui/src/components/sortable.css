@@ -28,8 +28,17 @@
     cursor: default;
     user-select: none;
     -webkit-user-select: none;
+    /* A finger resting on an item takes it to drag, never the system's callout. */
+    -webkit-touch-callout: none;
     transition:
       scale var(--cz-lively),
+      rotate var(--cz-lively);
+  }
+  /* Pressed, an item sinks a little; taken up to drag, it lifts. */
+  .cz-sortable > :not(.cz-glide, [data-lifted]):active {
+    scale: calc(1 - 0.02 * var(--cz-travel));
+    transition:
+      scale var(--cz-press-in) var(--cz-ease),
       rotate var(--cz-lively);
   }
   .cz-sortable > [data-lifted] {

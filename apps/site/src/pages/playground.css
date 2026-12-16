@@ -46,8 +46,13 @@
   scale: var(--cz-dir) 1;
   rotate: calc(-45deg * var(--cz-dir));
 }
-.demo-caption a:is(:hover, :focus-visible) svg {
+.demo-caption a:focus-visible svg {
   translate: calc(2px * var(--cz-dir) * var(--cz-travel)) calc(-2px * var(--cz-travel));
+}
+@media (hover: hover) {
+  .demo-caption a:hover svg {
+    translate: calc(2px * var(--cz-dir) * var(--cz-travel)) calc(-2px * var(--cz-travel));
+  }
 }
 .demo-caption p {
   grid-column: 1 / -1;
@@ -228,8 +233,13 @@
     filter var(--cz-smooth),
     transform var(--cz-lively);
 }
-.layout-preview button:is(:hover, :focus-visible) img {
+.layout-preview button:focus-visible img {
   transform: scale(calc(1 + 0.018 * var(--cz-travel)));
+}
+@media (hover: hover) {
+  .layout-preview button:hover img {
+    transform: scale(calc(1 + 0.018 * var(--cz-travel)));
+  }
 }
 .layout-preview button:focus-visible img {
   filter: brightness(0.84);
@@ -279,8 +289,13 @@
   padding: 1.5% 3%;
   font-size: var(--cz-text);
 }
-.layout-preview[data-layout-choice="list"] button:is(:hover, :focus-visible) {
+.layout-preview[data-layout-choice="list"] button:focus-visible {
   background: var(--cz-plate);
+}
+@media (hover: hover) {
+  .layout-preview[data-layout-choice="list"] button:hover {
+    background: var(--cz-plate);
+  }
 }
 .layout-preview[data-layout-choice="list"] img {
   width: auto;
@@ -364,8 +379,13 @@
 .print-roll button[aria-pressed="true"]::after {
   scale: 1;
 }
-.print-roll button:is(:hover, :focus-visible) {
+.print-roll button:focus-visible {
   scale: calc(1 + 0.06 * var(--cz-travel));
+}
+@media (hover: hover) {
+  .print-roll button:hover {
+    scale: calc(1 + 0.06 * var(--cz-travel));
+  }
 }
 .print-roll button:focus-visible img {
   filter: brightness(1.38);
@@ -411,9 +431,15 @@
     background-color var(--cz-hover) var(--cz-ease),
     color var(--cz-hover) var(--cz-ease);
 }
-.print-value:is(:hover, :focus-within) {
+.print-value:focus-within {
   color: var(--cz-ink);
   background: var(--cz-field-focus);
+}
+@media (hover: hover) {
+  .print-value:hover {
+    color: var(--cz-ink);
+    background: var(--cz-field-focus);
+  }
 }
 .print-value:has([aria-invalid="true"]) {
   color: var(--cz-danger-11);
@@ -811,8 +837,13 @@
   fill: currentColor;
   stroke: none;
 }
-.sound-transport .cz-button:is(:focus-visible, :hover) {
+.sound-transport .cz-button:focus-visible {
   background: var(--control);
+}
+@media (hover: hover) {
+  .sound-transport .cz-button:hover {
+    background: var(--control);
+  }
 }
 .sound-transport [data-toggle-sound] {
   --_h: 50px;
@@ -820,9 +851,15 @@
   background: white;
   color: var(--night);
 }
-.sound-transport [data-toggle-sound]:is(:hover, :focus-visible) {
+.sound-transport [data-toggle-sound]:focus-visible {
   background: #d4d7ff;
   scale: calc(1 + 0.06 * var(--cz-travel));
+}
+@media (hover: hover) {
+  .sound-transport [data-toggle-sound]:hover {
+    background: #d4d7ff;
+    scale: calc(1 + 0.06 * var(--cz-travel));
+  }
 }
 .sound:not([data-playing]) [data-toggle-sound] svg:last-child,
 .sound[data-playing] [data-toggle-sound] svg:first-child {

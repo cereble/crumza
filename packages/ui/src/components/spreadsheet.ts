@@ -1,7 +1,7 @@
 import { composing, emit, reveal } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { roll } from '../lib/motion/effects.ts';
-import { byKeyboard, calm, type Disposer } from '../lib/motion/env.ts';
+import { byKeyboard, calm, type Disposer, dragHold } from '../lib/motion/env.ts';
 import { SPRING, Spring } from '../lib/motion/spring.ts';
 import { sum } from './scrub.ts';
 
@@ -52,8 +52,9 @@ const FUNCTIONS: Record<string, (values: number[]) => number> = {
  * with SUM, AVERAGE, MIN, MAX and COUNT over ranges, cell names and + − × ÷) and show it formatted by `data-format`
  * (money or percent). Arrows move (Shift extends, Cmd or Ctrl jumps to the edge), Tab and Enter move on, typing or
  * F2 or a double-click edits, Delete clears, and copying and pasting carry tab-separated rows. Clicking a column
- * letter or a row number takes it whole; dragging a letter's edge widens the column. With `data-formula="id"`, that
- * `.cz-formula` shows the active cell and edits it. Fires `cz:select` and `cz:change`.
+ * letter or a row number takes it whole; dragging a letter's edge widens the column. On a touch screen a tap takes a
+ * cell, a letter or a number, a swipe scrolls, and a finger that rests on a cell drags out a range. With
+ * `data-formula="id"`, that `.cz-formula` shows the active cell and edits it. Fires `cz:select` and `cz:change`.
  */
 export function spreadsheet(root: HTMLElement): Disposer {
   const table = root.querySelector('table');
@@ -417,6 +418,27 @@ export function spreadsheet(root: HTMLElement): Disposer {
     if (!td || !tr) return null;
     return { r: rows().indexOf(tr as HTMLTableRowElement), c: [...tr.querySelectorAll('td')].indexOf(td) };
   };
+  // Every drag below ends when its pointer lifts or the page takes it back to scroll.
+  const follow = (
+    event: PointerEvent,
+    move: (moved: PointerEvent) => void,
+    stop: (ended: PointerEvent) => void,
+  ): void => {
+    const on = (moved: PointerEvent): void => {
+      if (moved.pointerId === event.pointerId) move(moved);
+    };
+    const off = (ended: PointerEvent): void => {
+      if (ended.pointerId !== event.pointerId) return;
+      window.removeEventListener('pointermove', on);
+      window.removeEventListener('pointerup', off);
+      window.removeEventListener('pointercancel', off);
+      stop(ended);
+    };
+    window.addEventListener('pointermove', on, { signal });
+    window.addEventListener('pointerup', off, { signal });
+    window.addEventListener('pointercancel', off, { signal });
+  };
+  const hold = dragHold(root);
   root.addEventListener(
     'pointerdown',
     (event) => {
@@ -430,50 +452,78 @@ export function spreadsheet(root: HTMLElement): Disposer {
         const col = table.querySelectorAll('col')[index];
         const start = event.clientX;
         const from = header.offsetWidth;
-        const drag = (moved: PointerEvent): void => {
-          const next = `${Math.max(32, from + moved.clientX - start)}px`;
-          if (col) col.style.width = next;
-          paintSelection();
-        };
-        const stop = (): void => {
-          window.removeEventListener('pointermove', drag);
-          window.removeEventListener('pointerup', stop);
-        };
-        window.addEventListener('pointermove', drag);
-        window.addEventListener('pointerup', stop);
+        follow(
+          event,
+          (moved) => {
+            const next = `${Math.max(32, from + moved.clientX - start)}px`;
+            if (col) col.style.width = next;
+            paintSelection();
+          },
+          () => {},
+        );
         return;
       }
+      // A mouse or a pen takes what it presses at once. A finger takes it as it lifts, so a swipe only scrolls, or,
+      // resting on a cell, takes the cell and drags out a range from it.
+      const touch = event.pointerType === 'touch';
+      let far = false;
+      const tapped = (take: () => void): void => {
+        if (!touch) {
+          take();
+          return;
+        }
+        follow(
+          event,
+          (moved) => {
+            far ||= Math.hypot(moved.clientX - event.clientX, moved.clientY - event.clientY) > 8;
+          },
+          (ended) => {
+            if (ended.type === 'pointerup' && !far) take();
+          },
+        );
+      };
       root.focus({ preventScroll: true });
       // A column letter or a row number takes the whole line, the active cell at its start.
       if (header?.closest('thead')) {
         const index = [...(header.parentElement?.children ?? [])].indexOf(header) - 1;
         if (index >= 0) {
-          anchor = { r: height() - 1, c: index };
-          active = { r: 0, c: index };
-          paintSelection();
+          tapped(() => {
+            anchor = { r: height() - 1, c: index };
+            active = { r: 0, c: index };
+            paintSelection();
+          });
         }
         return;
       }
       if (header?.closest('tbody')) {
         const r = rows().indexOf(header.closest('tr') as HTMLTableRowElement);
-        anchor = { r, c: width() - 1 };
-        active = { r, c: 0 };
-        paintSelection();
+        tapped(() => {
+          anchor = { r, c: width() - 1 };
+          active = { r, c: 0 };
+          paintSelection();
+        });
         return;
       }
       const at = atOf(target);
       if (!at) return;
-      go(at, event.shiftKey);
-      const drag = (moved: PointerEvent): void => {
-        const over = atOf(document.elementFromPoint(moved.clientX, moved.clientY));
-        if (over && (over.r !== active.r || over.c !== active.c)) go(over, true);
-      };
-      const stop = (): void => {
-        window.removeEventListener('pointermove', drag);
-        window.removeEventListener('pointerup', stop);
-      };
-      window.addEventListener('pointermove', drag);
-      window.addEventListener('pointerup', stop);
+      let ready = false;
+      const release = hold.press(event, () => {
+        ready = true;
+        go(at, !touch && event.shiftKey);
+      });
+      follow(
+        event,
+        (moved) => {
+          far ||= Math.hypot(moved.clientX - event.clientX, moved.clientY - event.clientY) > 8;
+          if (!ready) return;
+          const over = atOf(document.elementFromPoint(moved.clientX, moved.clientY));
+          if (over && (over.r !== active.r || over.c !== active.c)) go(over, true);
+        },
+        (ended) => {
+          release();
+          if (!ready && ended.type === 'pointerup' && !far) go(at);
+        },
+      );
     },
     { signal },
   );
@@ -535,6 +585,7 @@ export function spreadsheet(root: HTMLElement): Disposer {
   observer.observe(table);
   return () => {
     controller.abort();
+    hold.destroy();
     observer.disconnect();
     for (const spring of [...Object.values(cursorSprings), ...Object.values(rangeSprings)]) spring.stop();
     cursor.remove();

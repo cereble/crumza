@@ -38,6 +38,14 @@
     touch-action: none;
     outline: none;
   }
+  /* On a touch screen a bar's target takes half of the gap above and below it, all there is between its neighbours. */
+  @media (pointer: coarse) {
+    .cz-color-bar::before {
+      content: "";
+      position: absolute;
+      inset: -5px 0;
+    }
+  }
   .cz-color-bar[data-channel="hue"] {
     background: linear-gradient(to right in hsl longer hue, hsl(0 100% 50%), hsl(360 100% 50%));
   }
@@ -161,8 +169,10 @@
     background: var(--c);
     transition: scale var(--cz-lively);
   }
-  .cz-color-chip:hover::before {
-    scale: calc(1 + 0.12 * var(--cz-travel));
+  @media (hover: hover) {
+    .cz-color-chip:hover::before {
+      scale: calc(1 + 0.12 * var(--cz-travel));
+    }
   }
   .cz-color-chip:active::before {
     scale: calc(1 - 0.12 * var(--cz-travel));
@@ -188,7 +198,12 @@
     cursor: default;
     transition: background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-color-field:hover {
+  @media (hover: hover) {
+    .cz-color-field:hover {
+      background: var(--cz-field-hover);
+    }
+  }
+  .cz-color-field:active {
     background: var(--cz-field-hover);
   }
   .cz-color-field:is(:focus-visible, [data-open]) {

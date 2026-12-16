@@ -212,6 +212,9 @@
 .m-checks {
   gap: 12px;
 }
+.m-pick-many > .m-row {
+  gap: 10px;
+}
 .m-radio,
 .m-box {
   display: grid;

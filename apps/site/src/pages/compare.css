@@ -175,8 +175,10 @@
 .compare-table tr :is(td, th) {
   transition: background-color var(--cz-hover) var(--cz-ease);
 }
-.compare-table tbody tr:hover :is(td, th) {
-  background: var(--cz-primary-3);
+@media (hover: hover) {
+  .compare-table tbody tr:hover :is(td, th) {
+    background: var(--cz-primary-3);
+  }
 }
 .compare-table thead th:nth-child(2) {
   color: var(--cz-primary-11);
@@ -201,7 +203,9 @@
   .principles > div {
     padding: 20px;
   }
-  .compare-table tbody tr:hover :is(td, th) {
-    background: none;
+  @media (hover: hover) {
+    .compare-table tbody tr:hover :is(td, th) {
+      background: none;
+    }
   }
 }

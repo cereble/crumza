@@ -168,17 +168,26 @@
   .cz-chip-input-remove:disabled {
     cursor: not-allowed;
   }
-  /* On touch screens the remove button keeps its look and reaches a little past it. */
+  /*
+   * On touch screens the remove button keeps its look and its target reaches 44 px: back over its own chip's label
+   * and up and down, but only into the gap after the chip, so the next chip and the input keep their own.
+   */
   @media (pointer: coarse) {
     .cz-chip-input-remove::after {
       content: "";
       position: absolute;
-      inset: -6px;
+      inset-block: calc((44px - 100%) / -2);
+      inset-inline: calc(4px - 44px + 100%) -4px;
     }
   }
 
-  .cz-chip-input-remove:is(:hover, :focus-visible) svg {
+  .cz-chip-input-remove:focus-visible svg {
     rotate: calc(90deg * var(--cz-travel));
+  }
+  @media (hover: hover) {
+    .cz-chip-input-remove:hover svg {
+      rotate: calc(90deg * var(--cz-travel));
+    }
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
