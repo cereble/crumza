@@ -180,7 +180,7 @@ export function TabsPanel({ value, className, ref, ...props }: TabsPanelProps) {
     // Compare places in the tab row, read from the document, so the panel enters from the side the choice moved to.
     const list = document.getElementById(tabs.idOf(value, 'tab'))?.closest('[role="tablist"]');
     const values = [...(list?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])].map((tab) => tab.dataset.value);
-    transitionPanel(panel, values.indexOf(value) - values.indexOf(from));
+    void transitionPanel(panel, values.indexOf(value) - values.indexOf(from));
   }, [shown, value, tabs]);
 
   return (

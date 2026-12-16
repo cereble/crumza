@@ -5,9 +5,17 @@
 @import "./pages/desktop.css";
 @import "./pages/compare.css";
 
-/* The site keeps its display scale separate from the desktop kit that it demonstrates. */
+/*
+ * The site keeps its display scale separate from the desktop kit that it demonstrates. A page uses three sizes at most,
+ * all tokens: one display size for its headline and every section title, the kit's text size for everything a person
+ * reads, and its small size for labels. Hierarchy comes from colour and spacing, and every weight is 400.
+ * --site-display titles a page without a hero (the docs, the showcase). --site-headline is the one display size of a
+ * page with a hero (home, About, Compare): its headline and section titles, 40px on phones and up to 56px on wide
+ * screens, so the headline leads by its place beside the sculpture while section titles stay calm.
+ */
 :root {
   --site-display: 40px;
+  --site-headline: clamp(var(--site-display), 3.125vw + 16px, 56px);
   --site-leading-display: 1.12;
   --site-max: 1232px;
   --site-pad: clamp(24px, 6vw, 104px);
@@ -35,6 +43,39 @@
 }
 :root:not([data-look-name="cobalt"]) :is(.intro, .story) em {
   color: var(--cz-primary-11);
+}
+/*
+ * Without script (the boot script sets .js before the first paint), a control that only script can work is not shown:
+ * search, appearance and theme in the bar, the gallery's filters, an example's preview tools and code choices, the copy
+ * icons, and the playground's editing controls. Links, native disclosures, dialogs opened by commands and the commands
+ * themselves (a copy chip shows its text) stay.
+ */
+:root:not(.js)
+  :is(
+    .site-bar :is(.site-search, .site-look, .cz-theme-toggle),
+    .catalog-tools,
+    .preview-tools,
+    .docs-code-bar,
+    .docs-code > .docs-copy,
+    .docs-brand-picks,
+    .brand-studio .appearance,
+    [data-export],
+    .spring-lab :is(.cz-segmented, .lab-controls),
+    .print-heading .cz-segmented,
+    .print-roll,
+    .print-sliders,
+    [data-reset-print],
+    .print-viewer button[value],
+    .sales .cz-segmented,
+    .sound-transport .cz-button,
+    .waveform,
+    .tour-picker,
+    [data-swap]
+  ) {
+  display: none;
+}
+:root:not(.js) .catalog-grid {
+  margin-block-start: 32px;
 }
 .wrap {
   box-sizing: border-box;
@@ -86,12 +127,13 @@
   padding-inline: max(var(--site-pad), (100% - var(--site-max)) / 2);
   gap: clamp(16px, 3.5vw, 56px);
 }
+/* The wordmark reads at the text size like the rest of the bar; the mark carries the brand. */
 .site-brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--cz-ink);
-  font-size: 21px;
+  font-size: var(--cz-text);
   font-weight: var(--cz-w-label);
   line-height: 28px;
   text-decoration: none;
@@ -110,6 +152,11 @@
   transition:
     rotate var(--cz-lively),
     scale var(--cz-lively);
+}
+.site-brand .site-mark {
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -3px;
 }
 .site-brand:is(:hover, :focus-visible) .site-mark {
   rotate: calc(-16deg * var(--cz-travel) * var(--cz-dir));
@@ -190,6 +237,7 @@
 .appearance .cz-segmented label {
   flex: 1;
   padding-inline: 4px;
+  font-size: var(--cz-text);
 }
 .swatches {
   display: flex;
@@ -204,6 +252,11 @@
   width: 24px;
   height: 24px;
   color: white;
+}
+/* Plain is black on light pages and white on dark ones, as the brand it picks; its tick takes the other. */
+[data-look="plain"] .site-swatch {
+  background: light-dark(#171717, #fafafa);
+  color: light-dark(#ffffff, #171717);
 }
 .swatches [data-look="lime"] .site-swatch,
 .swatches [data-look="coral"] .site-swatch {
@@ -290,17 +343,13 @@
   .site-bar .cz-topbar-actions {
     gap: 4px;
   }
-  .site-brand {
-    font-size: 19px;
-    gap: 5px;
-  }
   .site > .cz-tabbar {
     background: var(--cz-page);
     padding-block-start: 4px;
     gap: 0;
   }
   .site > .cz-tabbar > a {
-    font-size: 11px;
+    font-size: var(--cz-small);
     padding-inline: 0;
   }
   .site > .cz-tabbar > .cz-glide {
@@ -321,9 +370,6 @@
   .site > .cz-tabbar {
     grid-template-columns: 1fr 1fr 1.45fr 1.18fr 1.1fr;
     padding-inline: 0;
-  }
-  .site > .cz-tabbar > a {
-    font-size: 11px;
   }
 }
 .site-foot {

@@ -3,7 +3,7 @@ import type { ComponentDoc } from '../types.ts';
 
 /** One chip, as plain HTML writes it: wrong ones are marked, and with a name each one goes with the form. */
 const chip = (value: string, options: { readonly invalid?: boolean; readonly name?: string } = {}): string =>
-  `<span class="cz-chip-input-item" data-value="${value}"${options.invalid ? ' data-invalid' : ''}><span class="cz-chip-input-value">${value}</span><button class="cz-chip-input-remove" type="button" aria-label="Remove ${value}">${svg('close')}</button>${options.name ? `<input type="hidden" name="${options.name}" value="${value}">` : ''}</span>`;
+  `<span class="cz-chip-input-item" data-value="${value}"${options.invalid ? ' data-invalid' : ''}><span class="cz-chip-input-value">${value}</span><button class="cz-chip-input-remove" type="button" aria-label="Remove ${value}${options.invalid ? ', not valid' : ''}">${svg('close')}</button>${options.name ? `<input type="hidden" name="${options.name}" value="${value}">` : ''}</span>`;
 
 const EMAIL_INPUT = 'inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="off"';
 
@@ -184,7 +184,7 @@ export function Example() {
   ],
   accessibility: [
     'The input keeps its own label: give it an id for a <code>&lt;label for&gt;</code>, or put the chip input in a field. Every prop but <code>className</code> and <code>style</code> goes to the input.',
-    'Each remove button is named Remove and the value, such as Remove asha@example.com, and sits in the tab order before the input.',
+    'Each remove button is named Remove and the value, such as Remove asha@example.com, and sits in the tab order before the input. A wrong chip says so in that name: Remove sam@, not valid.',
     'While a chip is wrong, the input carries <code>aria-invalid="true"</code>; give it an error that says what to fix, as a field does.',
     'Leaving the field makes a chip of what was typed; a remove button pressed with the pointer leaves focus, and the text, in the input.',
   ],

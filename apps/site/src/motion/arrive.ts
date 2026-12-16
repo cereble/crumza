@@ -1,6 +1,9 @@
 import { animate, byKeyboard, calm, SPRING, springEasing } from '../crumza/lib/motion';
 
-/** Reveal only as a group enters the viewport. The resting state is always readable, even without script. */
+/**
+ * Groups below the fold rise into place as they scroll in. Anything on screen when the script runs, the headline and
+ * the introduction included, was painted before it and is left alone, so nothing a visitor has seen fades out and back.
+ */
 export function arrive(): void {
   if (calm()) return;
   const enter = (part: Element, delay: number, distance: number) => {
@@ -15,11 +18,6 @@ export function arrive(): void {
       },
     );
   };
-  if (!window.scrollY && !location.hash) {
-    document.querySelectorAll('.intro h1 > span, .intro p, .intro-actions, .story-head > *').forEach((part, i) => {
-      enter(part, i * 50, 24);
-    });
-  }
   const observer = new IntersectionObserver(
     (entries) => {
       let i = 0;

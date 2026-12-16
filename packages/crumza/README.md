@@ -161,8 +161,10 @@ straight from a URL or a local `.json` file.
 ## The rules every component keeps
 
 - No borders, no shadows, no focus rings. Focus shows the way hover does.
-- Desktop type uses 13 and 11 px, comfortable type uses 14 and 12 px, and leading numbers can use 20 px. All text uses regular weight (400).
-- Control heights of 28, 32 and 40 px. Side padding is 1.5 to 2 times the top.
+- Desktop type uses 13 and 11 px, comfortable type uses 14 and 12 px, and leading numbers can use 20 px. All text,
+  labels included, uses weight 400.
+- Control heights of 24, 28 and 32 px on desktop, 28, 32 and 40 px when comfortable. Every labelled control's sides are
+  exactly twice the space above and below its label.
 - Corners are rounded, squircle or sharp: `data-cz-corners` on any element.
 - Light and dark: `data-mode` on any element, or the system setting.
 - Reduced motion keeps fades and drops all travel. Forced colours (Windows High Contrast) draws edges and focus rings.

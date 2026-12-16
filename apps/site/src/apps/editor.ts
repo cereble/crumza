@@ -429,6 +429,8 @@ const fallback = (name: string): File => ({
 /** What the page can lend the editor: a way to change the colour mode, for the View menu's appearance rows. */
 export interface EditorOptions {
   readonly setMode?: (mode: 'light' | 'dark') => void;
+  /** Match the system again. Without it, the row sets the mode the system has now. */
+  readonly followSystem?: () => void;
 }
 
 /**
@@ -541,6 +543,7 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
     const pane = PANES[value];
     if (pane) document.dispatchEvent(new CustomEvent('cz:pane', { detail: { id: pane, collapsed: !checked } }));
     else if (value === 'light' || value === 'dark') options.setMode?.(value);
+    else if (value === 'system' && options.followSystem) options.followSystem();
     else if (value === 'system')
       options.setMode?.(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   });

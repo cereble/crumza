@@ -97,6 +97,9 @@
     width: 16px;
     height: 16px;
     color: var(--cz-ink-2);
+    transition:
+      scale var(--cz-lively),
+      color var(--cz-hover) var(--cz-ease);
   }
   .cz-command-empty {
     padding: 28px 16px;
@@ -122,11 +125,6 @@
   .cz-command-search:focus-within > svg,
   .cz-command-item[aria-selected="true"] svg {
     color: var(--cz-tone-11);
-  }
-  .cz-command-item svg {
-    transition:
-      scale var(--cz-lively),
-      color var(--cz-hover) var(--cz-ease);
   }
   .cz-command-item:hover svg {
     scale: calc(1 + 0.12 * var(--cz-travel));

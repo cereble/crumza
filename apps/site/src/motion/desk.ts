@@ -81,10 +81,9 @@ export function desk(): void {
     if (!large) stage.scrollLeft = 0;
     stage.toggleAttribute('data-enlarged', large);
   };
+  // A toggle keeps one name, "Full layout", and says whether it is on with aria-pressed alone.
   zoom.addEventListener('click', () => {
-    const large = zoom.getAttribute('aria-pressed') === 'true';
-    zoom.setAttribute('aria-pressed', String(!large));
-    zoom.textContent = large ? 'Full layout' : 'Fit width';
+    zoom.setAttribute('aria-pressed', String(zoom.getAttribute('aria-pressed') !== 'true'));
     fit();
   });
   new ResizeObserver(fit).observe(stage);
@@ -113,7 +112,6 @@ export function desk(): void {
     if (stage.clientWidth < 800) {
       const wide = option.value === 'split' || option.value === 'titlebar';
       zoom.setAttribute('aria-pressed', String(wide));
-      zoom.textContent = wide ? 'Fit width' : 'Full layout';
       fit();
     }
     command.textContent = `npx crumza add ${option.value}`;

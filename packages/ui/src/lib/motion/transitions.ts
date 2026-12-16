@@ -3,15 +3,21 @@ import { SPRING, springEasing } from './spring.ts';
 
 const panels = new WeakMap<Element, Animation>();
 
-/** Animate the newly visible panel. A later selection only cancels our own entrance. */
-export function transitionPanel(panel: Element, step = 1): void {
+const settle = (): void => {};
+
+/**
+ * Animates the newly visible panel, `step` places after the last one (negative before it). A later selection only
+ * cancels our own entrance. Resolves when the panel has landed, at once when nothing moves, also when cancelled.
+ */
+export function transitionPanel(panel: Element, step = 1): Promise<void> {
   panels.get(panel)?.cancel();
-  if (byKeyboard() || calm(panel) || !step) return;
+  if (byKeyboard() || calm(panel) || !step) return Promise.resolve();
   const side = Math.sign(step) * (getComputedStyle(panel).direction === 'rtl' ? -1 : 1);
   // A small inset suggests the tab order. A whole workspace stays anchored.
   const shift = panel.clientWidth > 600 ? '0 6px' : `${side * 9}px 0`;
   const entrance = panel.animate({ opacity: [0.32, 1], translate: [shift, '0 0'] }, springEasing(SPRING.snappy));
   panels.set(panel, entrance);
+  return entrance.finished.then(settle, settle);
 }
 
 /**

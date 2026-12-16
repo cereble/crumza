@@ -174,27 +174,32 @@
   :root[data-cz-page] [data-cz-shared] {
     view-transition-name: cz-preview;
   }
+  /* Every part moves on a spring token. The shorthand that carries one also resets the morph and fade the browser
+     makes for a part, so revert gives each its browser-made animation back. */
   :root[data-cz-page]::view-transition-group(cz-header),
   :root[data-cz-page]::view-transition-group(cz-footer) {
     z-index: 4;
-    animation-duration: 180ms;
+    animation: var(--cz-snappy) both;
+    animation-name: revert;
   }
   :root[data-cz-page]::view-transition-group(cz-side) {
     z-index: 2;
-    animation-duration: 240ms;
+    animation: var(--cz-snappy) both;
+    animation-name: revert;
   }
   :root[data-cz-page]::view-transition-group(cz-preview) {
     z-index: 3;
     overflow: clip;
     border-radius: var(--cz-radius-xl);
-    animation-duration: 440ms;
-    animation-timing-function: var(--cz-ease);
+    animation: var(--cz-smooth) both;
+    animation-name: revert;
   }
   :root[data-cz-page]::view-transition-old(cz-preview),
   :root[data-cz-page]::view-transition-new(cz-preview) {
     height: 100%;
     object-fit: cover;
-    animation-duration: 260ms;
+    animation: var(--cz-snappy) both;
+    animation-name: revert;
   }
   /* Give transparent snapshots an opaque canvas while the old page fades. */
   :root[data-cz-page]::view-transition {
@@ -205,20 +210,27 @@
   :root[data-cz-page]::view-transition-old(root),
   :root[data-cz-page]::view-transition-new(root) {
     mix-blend-mode: normal;
-    animation: cz-page-out 350ms var(--cz-ease) both;
+    animation: cz-page-out var(--cz-smooth) both;
   }
   :root[data-cz-page]::view-transition-new(root) {
-    animation: cz-page-open 440ms cubic-bezier(0.22, 0.81, 0.24, 1) both;
+    animation: cz-page-open var(--cz-smooth) both;
   }
+  /* A step back has keyframes of its own rather than reverse, which would play the spring backwards as an ease-in. */
   :root[data-cz-page="back"]::view-transition-old(root) {
     z-index: 1;
-    animation: cz-page-open 365ms cubic-bezier(0.5, 0, 0.8, 0.3) reverse both;
+    animation: cz-page-close var(--cz-snappy) both;
   }
   :root[data-cz-page="back"]::view-transition-new(root) {
-    animation: cz-page-out 365ms cubic-bezier(0.7, 0, 0.85, 0.45) reverse both;
+    animation: cz-page-in var(--cz-snappy) both;
   }
   @keyframes cz-page-out {
     to {
+      opacity: 0.3;
+      scale: 0.96;
+    }
+  }
+  @keyframes cz-page-in {
+    from {
       opacity: 0.3;
       scale: 0.96;
     }
@@ -231,6 +243,16 @@
     to {
       clip-path: ellipse(140% 118% at 50% 100%);
       translate: 0 0;
+    }
+  }
+  @keyframes cz-page-close {
+    from {
+      clip-path: ellipse(140% 118% at 50% 100%);
+      translate: 0 0;
+    }
+    to {
+      clip-path: ellipse(96% 0% at 50% 100%);
+      translate: 0 32px;
     }
   }
 }

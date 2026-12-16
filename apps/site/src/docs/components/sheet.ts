@@ -139,7 +139,7 @@ export function Example() {
   ],
   html: [
     'Open it with <code>&lt;button commandfor="sheet-id" command="show-modal"&gt;</code>. It closes on Escape, a click on the backdrop, a drag, or a button with <code>command="close"</code>, and slides back out past its edge.',
-    'Start a bottom sheet with <code>&lt;span class="cz-sheet-grabber" aria-hidden="true"&gt;&lt;/span&gt;</code>, the handle that drags it. React draws it for you.',
+    'Start a bottom sheet with an empty <code>span.cz-sheet-grabber</code> marked <code>aria-hidden="true"</code>: the handle that drags it. React draws it for you.',
     "Escape and the backdrop leave <code>cancel</code> as the dialog's <code>returnValue</code>, and a drag leaves <code>drag</code>.",
     '<code>sheet(root)</code> wires one sheet and returns a function that undoes it. <code>enhance()</code> calls it for every <code>dialog.cz-sheet</code>.',
   ],

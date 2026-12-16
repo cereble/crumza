@@ -46,7 +46,7 @@ export function ribbon(root: HTMLElement): Disposer {
       if (panel) panel.hidden = !on;
     }
     const panel = panelOf(tab);
-    if (panel) transitionPanel(panel, to - from);
+    if (panel) void transitionPanel(panel, to - from);
     if ('folded' in root.dataset) root.dataset.peek = '';
     plate.select();
     if (focus) tab.focus();

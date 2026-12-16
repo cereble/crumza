@@ -80,8 +80,10 @@
     position: absolute;
     inset: -8px -16px;
   }
-  .cz-sheet:not([data-dragging]) .cz-sheet-grabber:hover {
-    background: var(--cz-ink-3);
+  @media (hover: hover) {
+    .cz-sheet:not([data-dragging]) .cz-sheet-grabber:hover {
+      background: var(--cz-ink-3);
+    }
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

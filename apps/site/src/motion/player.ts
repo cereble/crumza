@@ -7,15 +7,23 @@ const tunes = [
   [45, 52, 59, 61, 64, 59, 57, 52, 42, 49, 52, 56, 61, 59, 56, 52],
 ] as const;
 
-function instrument(signal: SVGPathElement) {
+function instrument(signal: SVGPathElement, view: Element) {
   let audio: AudioContext | undefined;
   let output: GainNode | undefined;
   let timer: number | undefined;
   let frame = 0;
+  // The loop plays on when the player leaves the screen. Only the waveform stops drawing, until it is back in view.
+  let shown = true;
+  let trace: (() => void) | undefined;
+  new IntersectionObserver(([entry]) => {
+    shown = !!entry?.isIntersecting;
+    if (shown && !frame) trace?.();
+  }).observe(view);
   const stop = () => {
     clearInterval(timer);
     cancelAnimationFrame(frame);
     frame = 0;
+    trace = undefined;
     if (!output || !audio) return;
     const old = output;
     old.gain.setTargetAtTime(0, audio.currentTime, 0.035);
@@ -45,7 +53,7 @@ function instrument(signal: SVGPathElement) {
     // Trace the actual mix, sampling about 40 ms of audio across the cover.
     const samples = new Float32Array(analyser.fftSize);
     const draw = () => {
-      if (calm(signal)) {
+      if (!shown || calm(signal)) {
         frame = 0;
         return;
       }
@@ -58,6 +66,7 @@ function instrument(signal: SVGPathElement) {
       signal.setAttribute('d', d);
       frame = requestAnimationFrame(draw);
     };
+    trace = draw;
     const tune = tunes[track] ?? tunes[0];
     const beat = [0.49, 0.66, 0.57][track] ?? 0.5;
     let at = ctx.currentTime + 0.015;
@@ -74,7 +83,7 @@ function instrument(signal: SVGPathElement) {
       voice.stop(at + duration);
     };
     const schedule = () => {
-      // Resume the waveform when the visitor turns motion back on while listening.
+      // Resume the waveform when the visitor turns motion back on while listening (and it is on screen).
       if (!frame) draw();
       if (at < ctx.currentTime) at = ctx.currentTime;
       while (at < ctx.currentTime + 0.3) {
@@ -102,7 +111,7 @@ export function player(root: HTMLElement): void {
   const covers = [...root.querySelectorAll('img')];
   const signal = deck?.querySelector('path');
   if (!deck || !play || !input || !output || !title || !status || !signal || !covers.length) return;
-  const sound = instrument(signal);
+  const sound = instrument(signal, deck);
   let index = 0;
   const position = new Spring(0, {
     precision: 0.0005,

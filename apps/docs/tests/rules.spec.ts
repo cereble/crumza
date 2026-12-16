@@ -52,7 +52,7 @@ const audit = (page: Page): Promise<Audit> =>
       const smallSize = cs.getPropertyValue('--cz-small').trim();
       if (cs.fontSize === cs.getPropertyValue('--cz-display').trim()) out.display.push(name(el));
       else if (cs.fontSize !== textSize && cs.fontSize !== smallSize) out.sizes.push(`${name(el)} ${cs.fontSize}`);
-      if (Number(cs.fontWeight) > 400) out.weights.push(`${name(el)} ${cs.fontWeight}`);
+      if (cs.fontWeight !== '400') out.weights.push(`${name(el)} ${cs.fontWeight}`);
       if (cs.textTransform !== 'none' || (cs.letterSpacing !== 'normal' && cs.letterSpacing !== '0px'))
         out.caps.push(name(el));
     }
@@ -151,18 +151,23 @@ test('wrapped accordion questions keep the label spacing at both densities', asy
 });
 
 test('every Tab stop shows focus without a ring', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   await openDocs(page);
   const invisible: string[] = [];
-  for (let i = 0; i < 140; i++) {
+  // Walk until focus comes back to a stop it has shown, so a longer page is never cut short.
+  let wrapped = false;
+  for (let i = 0; i < 600 && !wrapped; i++) {
     await page.keyboard.press('Tab');
     await pause(80);
     const result = await page.evaluate(async () => {
       // Let a busy page finish the focus change (scrolling, plates, tooltips) before reading it.
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const el = document.activeElement;
+      if (!(el instanceof HTMLElement) || el === document.body) return null;
+      if (el.dataset.czTabStop !== undefined) return { wrapped: true };
+      el.dataset.czTabStop = '';
       // A slider shows focus on its thumb, a pseudo-element computed styles cannot read.
-      if (!(el instanceof HTMLElement) || el === document.body || el.matches('.cz-slider')) return null;
+      if (el.matches('.cz-slider')) return null;
       const root = document.documentElement;
       root.dataset.czInstant = '';
       // Some controls show focus on what stands for them: a segment's label, a number, composer or chip input box, a
@@ -203,10 +208,15 @@ test('every Tab stop shows focus without a ring', async ({ page }) => {
         focused,
       };
     });
+    if (result && 'wrapped' in result) {
+      wrapped = true;
+      continue;
+    }
     // A failure names the control and what it showed, focused and not, in the same words.
     if (result?.ring) invisible.push(`${result.name}: draws a ring`);
     else if (result?.same) invisible.push(`${result.name}: looks the same either way (${result.focused})`);
   }
+  expect(wrapped, 'Tab came back to the first stop, so every stop was checked').toBe(true);
   expect([...new Set(invisible)]).toEqual([]);
 });
 

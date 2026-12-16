@@ -114,17 +114,23 @@ ${dedent(item.html)}
 </div>`;
 }
 
-/** The React props, each beside its HTML counterpart. */
+/** The React props, each beside its HTML counterpart. A column shows only when some prop fills it. */
 export function propsTable(props: readonly Prop[]): string {
-  return `<div class="cz-table-scroll docs-table"><table class="cz-table">
-  <thead><tr><th scope="col">Prop</th><th scope="col">In HTML</th><th scope="col">Values</th><th scope="col">Default</th></tr></thead>
+  const html = props.some((prop) => prop.html);
+  const defaults = props.some((prop) => prop.fallback);
+  const code = (text: string | undefined): string => (text ? `<code>${text}</code>` : '');
+  // The labels name a cell when a narrow column stacks each prop's cells.
+  const row = (prop: Prop): string =>
+    [
+      `<td class="docs-p-name">${code(prop.name)}</td>`,
+      html ? `<td class="docs-p-html" data-label="In HTML">${code(prop.html)}</td>` : '',
+      `<td class="docs-p-values"><span class="docs-type">${prop.values}</span>${prop.description ? `<span class="docs-cell-note">${prop.description}</span>` : ''}</td>`,
+      defaults ? `<td class="docs-p-default" data-label="Default">${code(prop.fallback)}</td>` : '',
+    ].join('');
+  return `<div class="cz-table-scroll docs-table docs-props"><table class="cz-table">
+  <thead><tr><th scope="col">Prop</th>${html ? '<th scope="col">In HTML</th>' : ''}<th scope="col">Values</th>${defaults ? '<th scope="col">Default</th>' : ''}</tr></thead>
   <tbody>
-    ${props
-      .map(
-        (prop) =>
-          `<tr><td class="docs-prop"><code>${prop.name}</code></td><td>${prop.html ? `<code>${prop.html}</code>` : ''}</td><td>${prop.values}${prop.description ? `<span class="docs-cell-note">${prop.description}</span>` : ''}</td><td>${prop.fallback ? `<code>${prop.fallback}</code>` : ''}</td></tr>`,
-      )
-      .join('\n    ')}
+    ${props.map((prop) => `<tr>${row(prop)}</tr>`).join('\n    ')}
   </tbody>
 </table></div>`;
 }

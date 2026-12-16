@@ -81,7 +81,7 @@ export function docTabs(root: HTMLElement): Disposer {
         if (panel) panel.hidden = !on;
       }
       const panel = panelOf(tab);
-      if (panel) transitionPanel(panel, choices.indexOf(tab) - from);
+      if (panel) void transitionPanel(panel, choices.indexOf(tab) - from);
       plate.select();
       emit(tab, 'cz:select', detailOf(tab));
     }
@@ -135,7 +135,7 @@ export function docTabs(root: HTMLElement): Disposer {
     const { duration, easing } = springEasing(SPRING.smooth);
     tab.animate(
       [
-        { width: '0px', opacity: 0, paddingInline: '0px' },
+        { width: '0px', opacity: 0, paddingInline: '0px', marginInline: '0px' },
         { width: `${width}px`, opacity: 1 },
       ],
       { duration, easing },

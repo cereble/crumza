@@ -165,9 +165,14 @@ Events bubble from the component:
 
 - `Spring`: keeps its velocity when its target changes mid-flight; all springs share one animation frame loop.
 - `SPRING`: the named springs. The CSS tokens `--cz-snappy`, `--cz-smooth`, `--cz-lively` and `--cz-pop` are generated
-  from them, so script and stylesheet move alike.
+  from them, so script and stylesheet move alike. `--cz-shift` moves a part that must change place, such as a switch's
+  thumb, and `--cz-layout` a size or layout change; under reduced motion both land at once.
 - `springEasing(config)`: a spring as a CSS `linear()` easing for the Web Animations API.
 - `glide(host, options)`: one plate for hover and selection that stretches as it travels.
+- `transitionPanel(panel, step)`: the panel a tab shows enters from the side the choice moved to.
+- `pageTransitions()`: page changes as view transitions, with `@view-transition { navigation: auto; }` in both
+  documents. The next page opens from the foot of the viewport, a step back uncovers the page before, and a link's
+  preview (`data-cz-origin`) travels to the page that shows it (`data-cz-detail`).
 - `tooltips`, `toaster`, `openFrom` and `closeTo`, `expand` and `collapse`, `reorder`, `resize`, `roll`, `countTo`,
   `shake`, `spotlight`, `reveal`.
 - `calm(element?)`: true under reduced motion. Every effect lands at once when it is.

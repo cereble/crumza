@@ -79,7 +79,9 @@
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    .cz-progress > i {
+    /* Done too, over the success tone it takes elsewhere. */
+    .cz-progress > i,
+    .cz-progress[data-done] > i {
       forced-color-adjust: none;
       background: Highlight;
       color: HighlightText;

@@ -15,6 +15,8 @@ export interface ChipInputDetail {
 
 const ITEM = '.cz-chip-input-item';
 const ICON = '<svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+// A wrong chip says so in its remove button's name, so a screen reader hears what the colour shows.
+const WRONG = ', not valid';
 
 /** The separators a field asks for in data-separators: each character, and Enter where the word is there. */
 function separatorsOf(root: HTMLElement): readonly string[] {
@@ -31,7 +33,8 @@ function separatorsOf(root: HTMLElement): readonly string[] {
  * remove button takes that one off. Each value appears once, compared without case. Enter never sends the form.
  * Every change fires `cz:change` with the values. With `data-validate="email"`, or `options.validate`, wrong values
  * are marked `data-invalid` and the input `aria-invalid`. With `data-name`, each chip goes with the form as a hidden
- * input of that name. Remove buttons are named from `data-remove-label`, where {value} is the chip's value.
+ * input of that name. Remove buttons are named from `data-remove-label`, where {value} is the chip's value, and a wrong
+ * chip's name ends in ", not valid". They are off while the input is disabled.
  */
 export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Disposer {
   const input = root.querySelector<HTMLInputElement>(':scope > input:not([type="hidden"])');
@@ -46,6 +49,8 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
   const first = values();
   // Whether aria-invalid is this field's own doing, so it never clears one the page set.
   let marked = false;
+  const removeName = (value: string): string =>
+    (root.dataset.removeLabel ?? 'Remove {value}').replace('{value}', () => value);
 
   const make = (value: string): HTMLElement => {
     const item = document.createElement('span');
@@ -57,11 +62,7 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
     const remove = document.createElement('button');
     remove.className = 'cz-chip-input-remove';
     remove.type = 'button';
-    remove.setAttribute(
-      'aria-label',
-      (root.dataset.removeLabel ?? 'Remove {value}').replace('{value}', () => value),
-    );
-    remove.disabled = input.disabled;
+    remove.setAttribute('aria-label', removeName(value));
     remove.innerHTML = ICON;
     item.append(text, remove);
     if (root.dataset.name) {
@@ -74,12 +75,21 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
     return item;
   };
 
-  // Wrong chips are marked, and the input is invalid while there is one. A required field asks for a chip.
+  // Wrong chips are marked, and the input is invalid while there is one. A required field asks for a chip. Every
+  // remove button, the first markup's too, is named for its chip's state and is off while the input is disabled.
   const sync = (): void => {
     let wrong = false;
     for (const item of items()) {
-      const bad = check !== undefined && !check(chipValue(item));
+      const value = chipValue(item);
+      const bad = check !== undefined && !check(value);
       item.toggleAttribute('data-invalid', bad);
+      const remove = item.querySelector<HTMLButtonElement>('.cz-chip-input-remove');
+      if (remove) {
+        const named = remove.getAttribute('aria-label') ?? removeName(value);
+        const base = named.endsWith(WRONG) ? named.slice(0, -WRONG.length) : named;
+        remove.setAttribute('aria-label', bad ? `${base}${WRONG}` : base);
+        remove.disabled = input.disabled;
+      }
       wrong ||= bad;
     }
     if (wrong) {
@@ -113,18 +123,24 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
     add(text);
   };
 
+  // Text an input method is still composing, such as pinyin with spaces in it, is split once it is committed.
+  const split = (): void => {
+    const { done, rest } = splitDraft(input.value, separators);
+    if (rest === input.value) return;
+    input.value = rest;
+    add(done);
+  };
+
   const controller = new AbortController();
   const { signal } = controller;
   input.addEventListener(
     'input',
-    () => {
-      const { done, rest } = splitDraft(input.value, separators);
-      if (rest === input.value) return;
-      input.value = rest;
-      add(done);
+    (event) => {
+      if (!(event as InputEvent).isComposing) split();
     },
     { signal },
   );
+  input.addEventListener('compositionend', split, { signal });
   input.addEventListener(
     'keydown',
     (event) => {
@@ -184,7 +200,7 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
     'click',
     (event) => {
       const item = closest(event.target, '.cz-chip-input-remove')?.closest<HTMLElement>(ITEM);
-      if (!item || item.parentElement !== root || item.hasAttribute('data-leaving')) return;
+      if (!item || input.disabled || item.parentElement !== root || item.hasAttribute('data-leaving')) return;
       input.focus();
       change(() => item.remove());
     },
@@ -207,9 +223,13 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
       }),
     { signal },
   );
+  // The remove buttons follow the input when a page disables or enables it later.
+  const switched = new MutationObserver(sync);
+  switched.observe(input, { attributeFilter: ['disabled'] });
   sync();
   return () => {
     controller.abort();
+    switched.disconnect();
     input.required = required;
   };
 }

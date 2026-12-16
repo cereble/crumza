@@ -31,7 +31,8 @@
   height: 16px;
 }
 .mini code {
-  font: 13px / 1.45 var(--cz-font-mono, monospace);
+  font: 13px / 1.45 var(--cz-mono);
+  font-size-adjust: 0.5;
 }
 .mini .cz-badge {
   height: 24px;
