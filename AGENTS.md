@@ -13,6 +13,12 @@
   elements, classes, `data-*` attributes and ARIA as the HTML markup in the docs, keeps its state in React
   (controllable where the docs list a value and its change callback), and runs the same `lib/motion` calls from
   effects. Nothing touches `window` or `document` during render.
+- A React component that keeps state or handles events starts with `'use client';`, so it works from a server
+  component in the Next.js App Router. One that only draws markup does not, and imports nothing that holds a hook
+  (`cx` comes from `lib/cx.ts`). `packages/ui/tests/client.test.ts` holds both.
+- `enhance()` keeps watching the page: parts that leave are undone and wired again when they return, so a behaviour's
+  disposer undoes everything it did. What a behaviour makes while it wires is never wired again; a part it makes
+  later must not match another behaviour's selector.
 - Imports inside `packages/ui/src` keep their `.ts` and `.tsx` extensions; the registry build rewrites them. A file
   may import only from its own item and the items it needs; `crumza build` refuses anything else.
 - Every stylesheet opens with `@layer crumza.tokens, crumza.base, crumza.components;` and wraps its rules in its layer.

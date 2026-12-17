@@ -10,7 +10,7 @@ const crumza = (...args: string[]): void => {
   execFileSync(process.execPath, [cli, ...args], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 };
 rmSync(`${root}src/crumza`, { recursive: true, force: true });
-crumza('init', '--yes', '--force', '--framework', 'react', '--typescript', '--dir', 'src/crumza');
+crumza('init', '--yes', '--force', '--no-agents', '--framework', 'react', '--typescript', '--dir', 'src/crumza');
 crumza('add', '--all', '--yes');
 
 // Opened straight from disk by the tests, so React and the page are bundled into classic files.

@@ -12,7 +12,7 @@ const crumza = (...args: string[]): void => {
   execFileSync(process.execPath, [cli, ...args], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 };
 rmSync(`${root}src/crumza`, { recursive: true, force: true });
-crumza('init', '--yes', '--force', '--framework', 'html', '--typescript', '--dir', 'src/crumza');
+crumza('init', '--yes', '--force', '--no-agents', '--framework', 'html', '--typescript', '--dir', 'src/crumza');
 crumza('add', '--all', '--yes');
 
 // The docs open straight from disk, where module scripts are blocked, so everything is bundled into classic files.

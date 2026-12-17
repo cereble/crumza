@@ -30,6 +30,8 @@ export interface BuildOptions {
   readonly format?: ((dir: string) => void) | undefined;
   /** The bundled Crumza registry, for items that build on Crumza's own. */
   readonly bundled?: string | undefined;
+  /** Docs in Markdown by item name, written into each item's `docs` in place of the manifest's. */
+  readonly docs?: ReadonlyMap<string, string> | undefined;
 }
 
 export interface BuildResult {
@@ -190,6 +192,9 @@ export async function buildRegistry(options: BuildOptions): Promise<BuildResult>
       sources.push({ item, path, framework: frameworkOf(path, declared), text });
     }
   }
+  for (const name of options.docs?.keys() ?? []) {
+    if (!names.has(name)) warnings.push(`There are docs for ${name}, which is not an item.`);
+  }
   const paths = new Set(owner.keys());
   const codePaths = new Set([...paths].filter((path) => CODE.test(path)));
 
@@ -298,7 +303,8 @@ export async function buildRegistry(options: BuildOptions): Promise<BuildResult>
         if (js !== undefined) file.js = js;
         return file as ItemFile;
       });
-    const { files: _files, docs, registryDependencies: _deps, ...meta } = manifestItem;
+    const { files: _files, docs: written, registryDependencies: _deps, ...meta } = manifestItem;
+    const docs = options.docs?.get(manifestItem.name) ?? written;
     const item: Item = {
       ...meta,
       ...(deps.length > 0 ? { registryDependencies: deps } : {}),

@@ -95,13 +95,62 @@ Without TypeScript (`--javascript`), every file comes as JavaScript.
 | `add <items...>`        | Add components, with what they need. `--all` adds every component |
 | `remove <items...>`     | Take items out again; refused while another item needs one        |
 | `list`                  | What you can add, and what is added                               |
-| `view <item>`           | What an item holds                                                |
+| `view <item>`           | How to use an item, then what it holds                            |
 | `diff [items...]`       | Your changes against the registry's copy                          |
 | `info`                  | The project as Crumza sees it                                     |
+| `mcp`                   | A server that lets coding agents search, view and add             |
 | `build [registry.json]` | Build a registry of your own that others can add from             |
 
 `--json` gives `list`, `view` and `info` output for scripts and agents. `--dry-run` shows what would change. A file you
 changed is never replaced without asking; `--overwrite` replaces it.
+
+## For coding agents
+
+`view` starts with the item's docs, in Markdown: each React prop beside its HTML attribute, the events and functions
+for plain HTML, the keys, and an example in HTML and React. `view --json` carries them as `docs`.
+
+`init` also writes a short Crumza section into `AGENTS.md`, and into `CLAUDE.md` when you have one: where your
+components live, how to add and read them, and where colours come from. It sits between `<!-- crumza:start -->` and
+`<!-- crumza:end -->`, and a later `init` rewrites only what is between them. `--no-agents` leaves both files alone.
+
+`npx crumza mcp` runs a Model Context Protocol server on stdio, with three tools: `search` finds components and icons,
+`view` returns what `crumza view` prints, and `add` adds items as `crumza add --yes` does, keeping the files you
+changed. It works in the folder it starts in, or in the one `--cwd` names. In Claude Code:
+
+```sh
+claude mcp add crumza -- npx crumza mcp
+```
+
+Add `--scope project` to share it with the team in `.mcp.json`. Cursor reads the same from `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "crumza": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["crumza", "mcp"]
+    }
+  }
+}
+```
+
+VS Code reads `.vscode/mcp.json`, where the list is named `servers`:
+
+```json
+{
+  "servers": {
+    "crumza": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["crumza", "mcp"]
+    }
+  }
+}
+```
+
+crumza.com publishes [llms.txt](https://crumza.com/llms.txt), a short guide for agents, and
+[llms-full.txt](https://crumza.com/llms-full.txt), with every component's docs in one file.
 
 ## Your brand is a few variables
 
@@ -156,7 +205,7 @@ A registry is a folder of JSON files, built with `crumza build`. Add one under a
 ```
 
 Then `npx crumza add @acme/chart`. `${VAR}` is read from the environment or from `.env.local`. Items can also be added
-straight from a URL or a local `.json` file.
+straight from a URL or a local `.json` file. An item's `docs`, in Markdown, is what `crumza view` prints first.
 
 ## The rules every component keeps
 

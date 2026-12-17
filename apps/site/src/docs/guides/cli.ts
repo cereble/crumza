@@ -6,9 +6,13 @@ const COMMANDS: readonly (readonly [string, string])[] = [
   ['add <items...>', 'Adds components with what they need. --all adds every component.'],
   ['remove <items...>', 'Takes items out again; refused while another item needs one, unless --force.'],
   ['list', 'What you can add, and what is added. --registry @name lists another registry.'],
-  ['view <item>', 'What an item holds: its files and what it needs.'],
+  [
+    'view <item>',
+    'How to use an item: its props, HTML attributes, keys and an example. Then its files and what it needs.',
+  ],
   ['diff [items...]', "Your changes against the registry's copy."],
   ['info', 'The project as Crumza sees it: config, what it found, what is added.'],
+  ['mcp', 'A server that lets coding agents search, view and add, over MCP.'],
   ['build [registry.json]', 'Builds a registry of your own that others can add from. --out sets the folder.'],
 ];
 
@@ -20,6 +24,10 @@ const INIT_OPTIONS: readonly (readonly [string, string])[] = [
   [
     '--tailwind',
     'Also give your brand to Tailwind 4, in tailwind.css. Tailwind is optional; without it, Crumza is plain CSS.',
+  ],
+  [
+    '--no-agents',
+    'Leave AGENTS.md alone. Without it, init writes a short Crumza section there, and in CLAUDE.md when you have one.',
   ],
   ['--force', 'Start over where crumza.json already is; rewrites theme.css too.'],
 ];
@@ -44,6 +52,24 @@ const CONFIG = `{
   "framework": "react",
   "typescript": true,
   "dir": "src/crumza"
+}`;
+
+// The server as Claude Code's .mcp.json and Cursor's .cursor/mcp.json write it; VS Code's .vscode/mcp.json names the
+// list "servers".
+const MCP_SERVER = `"crumza": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["crumza", "mcp"]
+    }`;
+const MCP_JSON = `{
+  "mcpServers": {
+    ${MCP_SERVER}
+  }
+}`;
+const VSCODE_JSON = `{
+  "servers": {
+    ${MCP_SERVER}
+  }
 }`;
 
 const REGISTRIES = `{
@@ -97,8 +123,20 @@ ${code('npx crumza add @acme/chart', 'sh')}`,
     {
       title: 'For agents and scripts',
       body: `<p><code>list</code>, <code>view</code> and <code>info</code> answer in JSON with <code>--json</code>, and <code>--dry-run</code> shows a change before it is made. A coding agent can see what is installed, add what it needs, and check its work with <code>diff</code>.</p>
-${code('npx crumza info --json\nnpx crumza add tabs --dry-run', 'sh')}
-${note('<p>The site publishes <a href="/llms.txt">llms.txt</a>, a short guide to Crumza for agents that read one.</p>')}`,
+<p><code>view</code> starts with the item's docs, in Markdown: each React prop beside its HTML attribute, the events and functions for plain HTML, the keys, and an example in HTML and React. <code>view --json</code> carries them as <code>docs</code>.</p>
+${code('npx crumza view dialog\nnpx crumza info --json\nnpx crumza add tabs --dry-run', 'sh')}
+<p><code>init</code> also writes a short Crumza section into <code>AGENTS.md</code>, and into <code>CLAUDE.md</code> when you have one: where your components live, how to add and read them, and where colours come from. It sits between <code>&lt;!-- crumza:start --&gt;</code> and <code>&lt;!-- crumza:end --&gt;</code>, and a later <code>init</code> rewrites only what is between them. <code>--no-agents</code> leaves both files alone.</p>
+${note('<p>The site publishes <a href="/llms.txt">llms.txt</a>, a short guide to Crumza for agents that read one, and <a href="/llms-full.txt">llms-full.txt</a>, with every component\'s docs in one file.</p>')}`,
+    },
+    {
+      title: 'MCP server',
+      body: `<p><code>npx crumza mcp</code> runs a Model Context Protocol server on stdio, so a coding agent can use Crumza without a shell. It has three tools: <code>search</code> finds components and icons, <code>view</code> returns what <code>crumza view</code> prints, and <code>add</code> adds items as <code>crumza add --yes</code> does, keeping the files you changed. It works in the folder it starts in, or in the one <code>--cwd</code> names.</p>
+<p>In Claude Code:</p>
+${code('claude mcp add crumza -- npx crumza mcp', 'sh')}
+<p>To share it with the team, add <code>--scope project</code>: Claude Code then keeps it in the project's <code>.mcp.json</code>, which you can also write by hand. Cursor reads the same from <code>.cursor/mcp.json</code>:</p>
+${code(MCP_JSON, 'json', '.mcp.json')}
+<p>VS Code reads <code>.vscode/mcp.json</code>, where the list is named <code>servers</code>:</p>
+${code(VSCODE_JSON, 'json', '.vscode/mcp.json')}`,
     },
   ],
 };

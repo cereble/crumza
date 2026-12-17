@@ -1,6 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, rmSync } from 'node:fs';
 import { build } from 'esbuild';
+import { COMPONENTS } from '../../../apps/site/src/docs/components/index.ts';
+import { ICONS } from '../../../apps/site/src/docs/icons/index.ts';
+import { itemDocs } from '../../../apps/site/src/docs/markdown.ts';
 import { buildRegistry, findBin } from '../src/build.ts';
 
 const root = new URL('../', import.meta.url);
@@ -27,7 +30,9 @@ const format = (dir: string): void => {
   );
 };
 
-const result = await buildRegistry({ manifest: path('../ui/registry.json'), out: path('registry'), format });
+// Each item carries its docs, from the site's own pages, so `npx crumza view` and agents read what crumza.com shows.
+const docs = itemDocs(COMPONENTS, ICONS);
+const result = await buildRegistry({ manifest: path('../ui/registry.json'), out: path('registry'), format, docs });
 for (const warning of result.warnings) console.warn(warning);
 
 rmSync(path('dist'), { recursive: true, force: true });
