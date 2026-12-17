@@ -78,7 +78,7 @@ test('marketing pages use one display size, the text size and the small size for
   test.setTimeout(120_000);
   for (const width of [1360, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/about/', '/compare/shadcn-ui/', '/showcase/', '/showcase/desktop/']) {
+    for (const path of ['/', '/about/', '/compare/shadcn-ui/', '/showcase/', '/showcase/desktop/', '/icons/']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       const { display, off } = await page.evaluate(() => {
         const token = (name: string): string => {
