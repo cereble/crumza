@@ -6,7 +6,7 @@ export const table: ComponentDoc = {
   name: 'Table',
   group: 'Display',
   summary:
-    'Rows of data with no rules between them. One wash glides over the row under the pointer, and sorting slides the rows to their new places.',
+    'Rows of data with no rules between them. A row that acts takes a wash under the pointer, a row of data stays still, and sorting slides the rows to their new places.',
   examples: [
     {
       layout: 'block',
@@ -115,7 +115,7 @@ export function Example() {
     },
     {
       title: 'Without stripes',
-      description: 'Rows sit on the page with no tone between them; the wash still finds the row under the pointer.',
+      description: 'Rows sit on the page with no tone between them.',
       layout: 'block',
       html: `
 <div class="cz-table-scroll">
@@ -156,6 +156,61 @@ export function Example() {
         <td>Lena Ortiz</td>
         <td>Member</td>
         <td>Last week</td>
+      </tr>
+    </Table>
+  );
+}`,
+    },
+    {
+      title: 'Rows that act',
+      description:
+        'A row that holds a link or a button takes the wash under the pointer and presses with it; rows that only show data stay still.',
+      layout: 'block',
+      html: `
+<div class="cz-table-scroll">
+  <table class="cz-table">
+    <thead>
+      <tr><th>Invoice</th><th>Customer</th><th data-num>Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a class="cz-link" href="#invoice-2041">2041</a></td><td>Asha Rao</td><td data-num>$1,240.00</td></tr>
+      <tr><td><a class="cz-link" href="#invoice-2040">2040</a></td><td>Mira Kale</td><td data-num>$860.50</td></tr>
+      <tr><td><a class="cz-link" href="#invoice-2039">2039</a></td><td>Jon Silva</td><td data-num>$3,100.00</td></tr>
+    </tbody>
+  </table>
+</div>`,
+      react: `
+import { Table } from './crumza/components/table';
+
+export function Example() {
+  return (
+    <Table columns={[{ label: 'Invoice' }, { label: 'Customer' }, { label: 'Amount', align: 'end' }]}>
+      <tr>
+        <td>
+          <a className="cz-link" href="#invoice-2041">
+            2041
+          </a>
+        </td>
+        <td>Asha Rao</td>
+        <td data-num="">$1,240.00</td>
+      </tr>
+      <tr>
+        <td>
+          <a className="cz-link" href="#invoice-2040">
+            2040
+          </a>
+        </td>
+        <td>Mira Kale</td>
+        <td data-num="">$860.50</td>
+      </tr>
+      <tr>
+        <td>
+          <a className="cz-link" href="#invoice-2039">
+            2039
+          </a>
+        </td>
+        <td>Jon Silva</td>
+        <td data-num="">$3,100.00</td>
       </tr>
     </Table>
   );
@@ -202,7 +257,7 @@ export function Example() {
     },
   ],
   html: [
-    '<code>enhance()</code> wires every <code>.cz-table-scroll</code>: a wash that glides over the row under the pointer, and the <code>.cz-table-sort</code> buttons in its header.',
+    '<code>enhance()</code> wires every <code>.cz-table-scroll</code>: a wash that glides over a row that acts, under the pointer, and the <code>.cz-table-sort</code> buttons in its header. A row acts when it holds a link, a button or a field, or carries <code>data-interactive</code>; a row of data alone never lights up or presses, so it never reads as something to click.',
     'A sort sets <code>aria-sort</code> on the header, moves the rows into their new order in the <code>&lt;tbody&gt;</code>, and slides each one from where it stood.',
     '<code>table(root)</code> wires one table, given its <code>.cz-table-scroll</code>, and returns a function that undoes it.',
   ],
@@ -212,6 +267,7 @@ export function Example() {
     'The header of the sorted column carries <code>aria-sort</code>, <code>ascending</code> or <code>descending</code>; the other headers carry none.',
     'A sort button is a native button named by its label. Its chevron is hidden from assistive technology, and so is the wash.',
     'When focus moves to a control inside a row, the wash moves to that row.',
+    'Rows that only show data take no wash and no press, so nothing suggests a click that does nothing.',
   ],
   notes: [
     "Under a header with <code>data-num</code>, which <code>align: 'end'</code> sets in React, a sort compares numbers. It reads them from the text with all but digits, points and minus signs dropped, so <code>$1,240.00</code> is 1240. Give a cell <code>data-value</code> when its text sorts the wrong way, such as a date.",

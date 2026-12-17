@@ -49,6 +49,28 @@ test('the plate stretches while travelling, then lands on the choice', async ({ 
   await expect.poll(landed, settles).toBeLessThan(1);
 });
 
+test('a table row lights up and presses only when it acts', async ({ page }) => {
+  await scrollTo(page, 'invoices');
+  const plate = page.locator('#invoices > .cz-glide');
+  const rows = page.locator('#invoices tbody tr');
+  // The second row becomes a row of data alone: no link, no button.
+  await rows.nth(1).evaluate((row) => {
+    const link = row.querySelector('a');
+    link?.replaceWith(link.textContent ?? '');
+  });
+  await rows.nth(1).hover();
+  await page.mouse.down();
+  await pause(120);
+  await expect(plate).not.toHaveAttribute('data-shown', '');
+  await expect(plate).not.toHaveAttribute('data-pressed', '');
+  await page.mouse.up();
+  // A row with a link takes the wash, and gives it up when the pointer moves on to the row of data.
+  await rows.nth(0).hover();
+  await expect(plate).toHaveAttribute('data-shown', '');
+  await rows.nth(1).hover();
+  await expect(plate).not.toHaveAttribute('data-shown', '');
+});
+
 test('tabs: the plate follows hover and returns; the panel slides in', async ({ page }) => {
   await scrollTo(page, 'tabs');
   const at = (id: string) =>
