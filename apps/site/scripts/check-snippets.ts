@@ -4,10 +4,12 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { COMPONENTS } from '../src/docs/components/index.ts';
 import { GUIDES } from '../src/docs/guides/index.ts';
+import { reactName } from '../src/docs/icons/assets.ts';
 import { iconExamples } from '../src/docs/icons/examples.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { dedent } from '../src/docs/render.ts';
 import type { ComponentDoc } from '../src/docs/types.ts';
+import { DEFAULTS, type IconLook, reactCode, STAGE_LOOK } from '../src/pages/icon-code.ts';
 
 // Every React example in the docs is compiled against the real components, as the React app installs them through
 // the CLI, so an example can never show a prop or an export that does not exist. With file arguments, only the
@@ -37,7 +39,31 @@ const snippets: [string, string][] = [
   ...(files.length > 0 ? [] : GUIDES).flatMap((guide) =>
     (guide.snippets ?? []).map((source, i) => [`guide-${guide.slug}-${i}`, source] as [string, string]),
   ),
+  // The icon showcase writes its React as the stage changes: each way an icon plays, plain and with every look set,
+  // for each design of an icon that has three.
+  ...(files.length > 0 ? [] : stageSnippets()),
 ];
+
+function stageSnippets(): [string, string][] {
+  const doc = ICONS.find((icon) => icon.designs.length === 3);
+  if (!doc) return [];
+  const looks: IconLook[] = [
+    DEFAULTS,
+    STAGE_LOOK,
+    { ...STAGE_LOOK, plays: 'loop', stroke: 2.25, speed: 1.5, colour: '#8343ee' },
+    { ...DEFAULTS, plays: 'press' },
+    { ...STAGE_LOOK, plays: 'press', stroke: 1, speed: 0.5, colour: '#ff6027' },
+  ];
+  return looks.flatMap((look, i) =>
+    doc.designs.map(
+      (design, j) =>
+        [
+          `stage-${doc.slug}-${j}-${i}`,
+          reactCode({ slug: doc.slug, name: doc.name, component: reactName(doc, design), markup: '' }, look),
+        ] as [string, string],
+    ),
+  );
+}
 
 // A folder and a project of this run's own, outside the app's sources, so runs side by side, and the app's own type
 // check, never see each other's files.
