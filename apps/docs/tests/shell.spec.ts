@@ -32,6 +32,19 @@ async function pointAt(page: Page, selector: string, steps = 1): Promise<void> {
   await page.mouse.move(rect.left + rect.width / 2, rect.top + rect.height / 2, { steps });
 }
 
+/**
+ * Reloads once the browser holds `value` under `key`. Chromium hands a page's storage writes to the browser
+ * asynchronously, so a reload straight after one can begin before it lands; a second tab in the same session reads
+ * what the browser holds.
+ */
+async function reloadWhenStored(page: Page, key: string, value: string): Promise<void> {
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await expect.poll(() => other.evaluate((name) => localStorage.getItem(name), key)).toBe(value);
+  await other.close();
+  await page.reload({ waitUntil: 'networkidle' });
+}
+
 test('the collapse button folds the side nav to a rail and back, and the choice survives a reload', async ({
   page,
 }) => {
@@ -46,7 +59,7 @@ test('the collapse button folds the side nav to a rail and back, and the choice 
   // The page gave the words for each state; the library has none of its own.
   await expect(toggle).toHaveAccessibleName('Open sidebar');
 
-  await page.reload({ waitUntil: 'networkidle' });
+  await reloadWhenStored(page, 'cz-demo-sidenav', 'rail');
   await centreDemo(page);
   await expect(app).toHaveAttribute('data-cz-sidenav', 'rail');
   expect(await sidenavWidth(page)).toBe(60);
@@ -56,7 +69,7 @@ test('the collapse button folds the side nav to a rail and back, and the choice 
   await toggle.click();
   await expect(app).toHaveAttribute('data-cz-sidenav', 'open');
   await expect.poll(() => sidenavWidth(page), settles).toBe(200);
-  await page.reload({ waitUntil: 'networkidle' });
+  await reloadWhenStored(page, 'cz-demo-sidenav', 'open');
   await expect(app).toHaveAttribute('data-cz-sidenav', 'open');
 });
 
@@ -325,7 +338,7 @@ test('a tablet starts with the rail, unless the side nav was kept open', async (
   // The pointer starts over the rail, which can peek before it moves away, so the width is read once it settles.
   await expect.poll(() => sidenavWidth(page, '.doc-app')).toBe(60);
   await page.evaluate(() => localStorage.setItem('cz-docs-sidenav', 'open'));
-  await page.reload({ waitUntil: 'networkidle' });
+  await reloadWhenStored(page, 'cz-docs-sidenav', 'open');
   await expect(page.locator('.doc-app')).toHaveAttribute('data-cz-sidenav', 'open');
   await context.close();
 });
