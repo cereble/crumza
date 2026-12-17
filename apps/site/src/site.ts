@@ -9,10 +9,10 @@ export const NPM = 'https://www.npmjs.com/package/crumza';
 
 /** The one sentence that says what Crumza is, word for word wherever Crumza is described. */
 export const ONE_LINER =
-  'Crumza turns one brand colour into a complete, accessible interface, with components for React and plain HTML that its CLI copies into your project.';
+  'Crumza is a motion design system for websites, desktop apps and mobile apps. Build with plain HTML and CSS or React, with natural spring motion built in.';
 
-/** The definition, for the first hundred words of the home page and the about page. */
+/** Longer description for structured data and the plain-text index. */
 export const DEFINITION =
-  'Crumza is a component kit for every screen: web apps, websites, phone apps and desktop apps, in React and plain HTML, every part moving on real springs. Use it in plain black and white, or set one brand colour and every colour follows, live, in light and dark mode. The crumza CLI copies each component into your project as source you own, the way shadcn/ui does.';
+  'Crumza is a motion design system for websites, desktop apps and mobile apps built with web technologies. Springs follow your gestures and keep their momentum as you change direction. Use plain HTML and CSS or React. A single brand colour generates both themes in the browser. The crumza CLI copies the source into your project so you can edit it directly.';
 
 export const url = (path: string): string => new URL(path, SITE).href;

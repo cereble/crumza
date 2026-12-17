@@ -208,21 +208,27 @@ function overflow(root: HTMLElement): Disposer {
     const all = items();
     for (const item of all) delete item.dataset.overflowed;
     more.hidden = true;
-    if (root.scrollWidth <= root.clientWidth + 1) {
+    // Measured by the items' own boxes: the wider targets a touch screen gives them reach past them and do not count,
+    // and an item the page hides has no box to measure.
+    let box = root.getBoundingClientRect();
+    const endOf = (item: HTMLElement): number => {
+      const rect = item.getBoundingClientRect();
+      return rtl(root) ? box.right - rect.left : rect.right - box.left;
+    };
+    const placed = all.filter((item) => item.getClientRects().length > 0);
+    if (placed.every((item) => endOf(item) <= box.width + 1)) {
       rebuild([]);
       return;
     }
     more.hidden = false;
-    const box = root.getBoundingClientRect();
+    box = root.getBoundingClientRect();
     const room = box.width - more.offsetWidth - 4;
     const hidden: HTMLElement[] = [];
-    for (const item of all) {
-      const rect = item.getBoundingClientRect();
-      const end = rtl(root) ? box.right - rect.left : rect.right - box.left;
-      if (hidden.length > 0 || end > room) hidden.push(item);
+    for (const item of placed) {
+      if (hidden.length > 0 || endOf(item) > room) hidden.push(item);
     }
     // A separator never ends the row.
-    const shown = all.filter((item) => !hidden.includes(item));
+    const shown = placed.filter((item) => !hidden.includes(item));
     if (shown.at(-1)?.matches('.cz-toolbar-sep')) hidden.unshift(shown.at(-1) as HTMLElement);
     for (const item of hidden) item.dataset.overflowed = '';
     // A pixel or two over with nothing actually cut off needs no More button.

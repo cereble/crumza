@@ -3,7 +3,6 @@ import { Button } from '../crumza/components/button';
 import { Checkbox, Radio, RadioGroup } from '../crumza/components/checkbox';
 import { Field } from '../crumza/components/field';
 import { Input, InputClear } from '../crumza/components/input';
-import { Select, type SelectOption } from '../crumza/components/select';
 import { Slider } from '../crumza/components/slider';
 import { Switch } from '../crumza/components/switch';
 import type { Demo } from './index.tsx';
@@ -82,41 +81,6 @@ function InputDemo() {
       <Field label="Notes">
         <Input multiline placeholder="Grows with what you write" />
       </Field>
-    </>
-  );
-}
-
-const COUNTRIES: readonly SelectOption[] = [
-  { value: 'in', label: 'India' },
-  { value: 'us', label: 'United States' },
-  { value: 'ae', label: 'United Arab Emirates' },
-  { value: 'jp', label: 'Japan' },
-  { value: 'de', label: 'Germany' },
-];
-
-const CURRENCIES: readonly SelectOption[] = [
-  { value: 'usd', label: 'US dollar' },
-  { value: 'eur', label: 'Euro' },
-  { value: 'inr', label: 'Indian rupee' },
-];
-
-function SelectDemo() {
-  const [country, setCountry] = useState('us');
-  return (
-    <>
-      <Field label="Country">
-        <Select options={COUNTRIES} value={country} onValueChange={setCountry} />
-      </Field>
-      <output id="select-value">{country}</output>
-      {/* Kept by the select itself, with a default that is not the first option: a form reset brings it back. */}
-      <form className="row" style={{ alignItems: 'end' }}>
-        <Field label="Currency">
-          <Select options={CURRENCIES} defaultValue="eur" />
-        </Field>
-        <Button type="reset" variant="soft">
-          Reset currency
-        </Button>
-      </form>
     </>
   );
 }
@@ -215,7 +179,6 @@ function SliderDemo() {
 export const demos: readonly Demo[] = [
   { name: 'field', Demo: FieldDemo },
   { name: 'input', Demo: InputDemo },
-  { name: 'select', Demo: SelectDemo },
   { name: 'checkbox', Demo: CheckboxDemo },
   { name: 'switch', Demo: SwitchDemo },
   { name: 'slider', Demo: SliderDemo },

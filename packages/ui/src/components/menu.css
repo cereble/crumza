@@ -7,8 +7,9 @@
    * every row keeps that column, so the labels start on one line.
    */
   .cz-menu {
-    /* Sides of a row: twice the space above and below its label. */
-    --_side: calc(var(--cz-h-md) - var(--cz-leading));
+    /* A row's height, at least a finger's on a touch screen, and its sides: twice the space above and below its label. */
+    --_row: max(var(--cz-h-md), var(--cz-touch-row));
+    --_side: calc(var(--_row) - var(--cz-leading));
     --_gutter: 0;
     display: none;
     min-width: 208px;
@@ -16,6 +17,14 @@
     /* Desktop menus never scroll; clipping also keeps rows that slide in as it opens from showing a scrollbar. */
     overflow: clip;
     isolation: isolate;
+  }
+  /* A phone's screen can be shorter than a menu: there it scrolls inside itself, and the page stays put. */
+  @media (pointer: coarse) {
+    .cz-menu {
+      max-block-size: calc(100dvh - 16px);
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+    }
   }
   .cz-menu:popover-open {
     display: grid;
@@ -30,7 +39,7 @@
     --_gutter: 1;
   }
   .cz-menu > .cz-glide {
-    --_glide: var(--cz-wash-2);
+    --_glide: var(--cz-wash);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-menu > [role="group"],
@@ -43,7 +52,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: var(--cz-h-md);
+    height: var(--_row);
     padding: 0 var(--_side);
     border: 0;
     border-radius: var(--cz-radius-md);
@@ -66,11 +75,19 @@
       color var(--cz-hover) var(--cz-ease),
       translate var(--cz-snappy);
   }
-  .cz-menu-item:is(:hover, :focus-visible, [aria-expanded="true"]) > svg {
+  .cz-menu-item:is(:focus-visible, [aria-expanded="true"]) > svg {
     color: var(--cz-ink);
   }
-  .cz-menu-item:is(:hover, :focus-visible) > svg:first-child {
+  .cz-menu-item:focus-visible > svg:first-child {
     translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  @media (hover: hover) {
+    .cz-menu-item:hover > svg {
+      color: var(--cz-ink);
+    }
+    .cz-menu-item:hover > svg:first-child {
+      translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
   }
   /* The column for icons and marks: a row without either keeps the space, so every label starts on one line. */
   .cz-menu-item:not(:has(> svg:first-child)):not([role="menuitemcheckbox"], [role="menuitemradio"])::before {
@@ -80,12 +97,22 @@
     margin-inline-end: calc(-8px * (1 - var(--_gutter)));
   }
   /* Without the plate (no script), a row shows hover and focus with its own wash. */
-  .cz-menu:not([data-cz-glide-host]) .cz-menu-item:is(:hover, :focus-visible) {
+  .cz-menu:not([data-cz-glide-host]) .cz-menu-item:focus-visible {
     background: var(--cz-wash);
   }
-  /* A row whose submenu is open keeps a wash of its own while the pointer is in the submenu. */
-  .cz-menu-item[aria-expanded="true"] {
+  @media (hover: hover) {
+    .cz-menu:not([data-cz-glide-host]) .cz-menu-item:hover {
+      background: var(--cz-wash);
+    }
+  }
+  /* A finger gets no plate, so the row it presses takes the plate's wash itself, at once. */
+  .cz-menu[data-cz-touch] .cz-menu-item:active:not(:disabled, [aria-disabled="true"], [aria-expanded="true"]) {
     background: var(--cz-wash);
+  }
+  /* A row whose submenu is open keeps a soft tone of its own while the pointer is in the submenu. */
+  .cz-menu-item[aria-expanded="true"] {
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
   .cz-menu-item:is(:disabled, [aria-disabled="true"]) {
     opacity: 0.5;
@@ -113,7 +140,7 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
       center / 16px 16px no-repeat;
     clip-path: inset(0 calc(50% + 50% * var(--cz-dir)) 0 calc(50% - 50% * var(--cz-dir)));
-    transition: clip-path var(--cz-smooth);
+    transition: clip-path var(--cz-layout);
   }
   .cz-menu-item[role="menuitemcheckbox"][aria-checked="true"]::before {
     clip-path: inset(0);
@@ -144,9 +171,15 @@
       translate var(--cz-snappy),
       background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-menu-item[aria-haspopup]:is(:hover, :focus-visible, [aria-expanded="true"])::after {
+  .cz-menu-item[aria-haspopup]:is(:focus-visible, [aria-expanded="true"])::after {
     background: var(--cz-ink);
     translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  @media (hover: hover) {
+    .cz-menu-item[aria-haspopup]:hover::after {
+      background: var(--cz-ink);
+      translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
   }
 
   .cz-menu-hint {
@@ -195,6 +228,10 @@
     .cz-menu-sub > .cz-menu:popover-open {
       translate: calc(-8px * var(--cz-dir) * var(--cz-travel)) 0;
     }
+  }
+
+  .cz-menu-item[aria-checked="true"] {
+    color: var(--cz-tone-11);
   }
 
   /* Forced colours (Windows High Contrast): marks and chevrons take the text colour, the row under focus the highlight. */

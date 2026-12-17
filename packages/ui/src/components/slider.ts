@@ -1,10 +1,12 @@
 import { noop } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import type { Disposer } from '../lib/motion/env.ts';
+import { type Disposer, slideRange } from '../lib/motion/env.ts';
 
 /**
  * A slider fills up to its thumb (through `--cz-value`, 0 to 1), and a value bubble rises while it is dragged or
- * moved with keys. The input already speaks its value, so the bubble is hidden from screen readers.
+ * moved with keys. The input already speaks its value, so the bubble is hidden from screen readers. On a touch screen a
+ * finger anywhere along it drags the value, a swipe up or down scrolls the page and leaves the value alone, and a tap
+ * puts the value where it tapped.
  */
 export function slider(wrap: HTMLElement): Disposer {
   const input = wrap.querySelector<HTMLInputElement>('input[type="range"]');
@@ -33,6 +35,8 @@ export function slider(wrap: HTMLElement): Disposer {
   input.form?.addEventListener('reset', () => window.setTimeout(set), { signal });
   input.addEventListener('pointerdown', on, { signal });
   input.addEventListener('pointerup', later, { signal });
+  input.addEventListener('pointercancel', later, { signal });
+  input.addEventListener('lostpointercapture', later, { signal });
   input.addEventListener('blur', later, { signal });
   input.addEventListener(
     'keydown',
@@ -43,8 +47,10 @@ export function slider(wrap: HTMLElement): Disposer {
     { signal },
   );
   set();
+  const finger = slideRange(wrap, input, { press: on, release: later });
   return () => {
     controller.abort();
+    finger();
     window.clearTimeout(off);
   };
 }

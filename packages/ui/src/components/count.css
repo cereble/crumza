@@ -19,7 +19,7 @@
     transition: scale var(--cz-pop);
   }
   .cz-count[data-bump] {
-    scale: calc(1 + 0.22 * var(--cz-travel));
+    scale: calc(1 + 0.18 * var(--cz-travel)) calc(1 + 0.1 * var(--cz-travel));
     transition: scale 90ms var(--cz-ease);
   }
 

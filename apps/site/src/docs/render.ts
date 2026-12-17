@@ -75,13 +75,13 @@ export function frameworks(react: string, html: string): string {
   return `<div class="docs-code docs-frameworks">
   <div class="docs-code-bar">
     <div class="cz-segmented" role="radiogroup" aria-label="Code for">
-      <label><input type="radio" name="${name}" value="react" data-framework-choice>React</label>
       <label><input type="radio" name="${name}" value="html" data-framework-choice>HTML</label>
+      <label><input type="radio" name="${name}" value="react" data-framework-choice>React</label>
     </div>
     ${copyButton()}
   </div>
-  <div class="docs-code-panel" data-framework="react">${pre(react, 'tsx')}</div>
   <div class="docs-code-panel" data-framework="html">${pre(html, 'html')}</div>
+  <div class="docs-code-panel" data-framework="react">${pre(react, 'tsx')}</div>
 </div>`;
 }
 
@@ -92,30 +92,54 @@ export function example(item: Example, id?: string): string {
     : item.description
       ? `<p>${item.description}</p>`
       : '';
+  const name = `preview-${++groups}`;
   return `<div class="docs-example">
   ${head}
   <div class="docs-frame">
-    <div class="docs-preview" data-layout="${item.layout ?? 'row'}" data-cz-density="desktop">
+    <div class="preview-tools">
+      <div class="cz-segmented" data-size-choice role="radiogroup" aria-label="Preview density">
+        <label><input type="radio" name="${name}" value="desktop">Desktop</label>
+        <label><input type="radio" name="${name}" value="comfortable" checked>Comfortable</label>
+      </div>
+      <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-icon data-invert aria-label="Invert preview theme" aria-pressed="false" title="Invert preview theme"><svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path fill="currentColor" d="M12 4a8 8 0 0 0 0 16Z"/></svg></button>
+      <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-expand aria-controls="${name}-source" aria-expanded="${!id}">${icon('i-code')}<span>${id ? 'Show' : 'Hide'} code</span></button>
+    </div>
+    <div class="docs-preview" data-layout="${item.layout ?? 'row'}" data-cz-density="comfortable">
       <div class="docs-preview-inner">
 ${dedent(item.html)}
       </div>
     </div>
-    ${frameworks(item.react, item.html)}
+    <div class="preview-source" id="${name}-source">${frameworks(item.react, item.html)}</div>
   </div>
 </div>`;
 }
 
-/** The React props, each beside its HTML counterpart. */
+// A value breaks only between its words, so a type such as { value, label }[] never splits at its brackets.
+const unbroken = (html: string): string =>
+  html
+    .split(/(<[^>]+>)/)
+    .map((part) =>
+      part.startsWith('<') ? part : part.replace(/\S+/g, (word) => `<span class="docs-word">${word}</span>`),
+    )
+    .join('');
+
+/** The React props, each beside its HTML counterpart. A column shows only when some prop fills it. */
 export function propsTable(props: readonly Prop[]): string {
-  return `<div class="cz-table-scroll docs-table"><table class="cz-table">
-  <thead><tr><th scope="col">Prop</th><th scope="col">In HTML</th><th scope="col">Values</th><th scope="col">Default</th></tr></thead>
+  const html = props.some((prop) => prop.html);
+  const defaults = props.some((prop) => prop.fallback);
+  const code = (text: string | undefined): string => (text ? `<code>${text}</code>` : '');
+  // The labels name a cell when a narrow column stacks each prop's cells.
+  const row = (prop: Prop): string =>
+    [
+      `<td class="docs-p-name">${code(prop.name)}</td>`,
+      html ? `<td class="docs-p-html" data-label="In HTML">${code(prop.html)}</td>` : '',
+      `<td class="docs-p-values"><span class="docs-type">${unbroken(prop.values)}</span>${prop.description ? `<span class="docs-cell-note">${prop.description}</span>` : ''}</td>`,
+      defaults ? `<td class="docs-p-default" data-label="Default">${code(prop.fallback)}</td>` : '',
+    ].join('');
+  return `<div class="cz-table-scroll docs-table docs-props"><table class="cz-table">
+  <thead><tr><th scope="col">Prop</th>${html ? '<th scope="col">In HTML</th>' : ''}<th scope="col">Values</th>${defaults ? '<th scope="col">Default</th>' : ''}</tr></thead>
   <tbody>
-    ${props
-      .map(
-        (prop) =>
-          `<tr><td class="docs-prop"><code>${prop.name}</code></td><td>${prop.html ? `<code>${prop.html}</code>` : ''}</td><td>${prop.values}${prop.description ? `<span class="docs-cell-note">${prop.description}</span>` : ''}</td><td>${prop.fallback ? `<code>${prop.fallback}</code>` : ''}</td></tr>`,
-      )
-      .join('\n    ')}
+    ${props.map((prop) => `<tr>${row(prop)}</tr>`).join('\n    ')}
   </tbody>
 </table></div>`;
 }

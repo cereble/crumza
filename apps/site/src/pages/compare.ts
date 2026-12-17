@@ -1,30 +1,40 @@
-import { compareTable } from './home.ts';
+// Where Crumza and shadcn/ui part, in a few words each. Both copy components in through a CLI; the line above the
+// table says so, so it holds only the differences.
+const COMPARE_ROWS: readonly (readonly [string, string, string])[] = [
+  ['Frameworks', 'React and plain HTML', 'React'],
+  ['Styling', 'Plain CSS, Tailwind if you want it', 'Tailwind'],
+  ['Theming', 'Palette generated from one colour', 'Colour variables you write'],
+  ['Behaviour', 'Native elements and custom behaviour', 'Radix UI, Base UI or React Aria'],
+  ['Motion', 'Spring presets and CSS transitions', 'CSS animations'],
+  ['Maturity', 'Alpha', 'Mature, with a large community'],
+];
+
+/** The comparison: a band a row, the topic on one line, and the two kits in columns of the same width. */
+const compareTable = `<div class="compare"><table class="compare-table">
+  <colgroup><col class="compare-topic"><col><col></colgroup>
+  <thead><tr><th scope="col"><span class="cz-sr">Topic</span></th><th scope="col">Crumza</th><th scope="col">shadcn/ui</th></tr></thead>
+  <tbody>
+    ${COMPARE_ROWS.map(([row, crumza, shadcn]) => `<tr><th scope="row">${row}</th><td data-label="Crumza">${crumza}</td><td data-label="shadcn/ui">${shadcn}</td></tr>`).join('\n    ')}
+  </tbody>
+</table></div>`;
 
 export const compareShadcn = `
-<article class="prose" aria-labelledby="compare-page-title">
-  <h1 id="compare-page-title" class="display">Crumza and shadcn/ui.</h1>
-  <p class="prose-lede">Both copy components into your project as source you own, through a CLI, instead of shipping a library you import. Pick shadcn/ui for a mature React kit on Tailwind with a large community and many ready-made blocks. Pick Crumza for a whole palette from one colour, real spring motion, Tailwind 4 by default with plain CSS underneath, and the same components for plain HTML pages.</p>
-
+<article class="story wrap">
+  <header class="story-head">
+    <h1 class="display">Crumza <em>and</em><br>shadcn/ui</h1>
+    <p>Both kits use a registry and a CLI to copy source into your project. The choice comes down to the stack you use, how you build a theme and the interactions you want.</p>
+  </header>
   ${compareTable}
-
-  <h2 class="display">What they share.</h2>
-  <p>The idea is the same: a registry of components and a command that writes them into your project, with what each one needs. You read and change the code like any other file in your repository, and an AI agent can too. Both can add components from other registries under a namespace.</p>
-
-  <h2 class="display">Where they part.</h2>
-  <h3>Theming</h3>
-  <p>shadcn/ui themes through a set of colour variables you write, such as background, foreground and primary. Crumza takes one brand colour and works out every scale from it in the browser, live, for light and dark, checking contrast as it goes. Changing the brand is one variable.</p>
-  <h3>Styling</h3>
-  <p>shadcn/ui components are written in Tailwind CSS classes. Crumza is plain CSS in cascade layers and needs no Tailwind. If you use Tailwind 4, its layers keep out of your way, and <code>crumza init --tailwind</code> gives your brand to Tailwind, so <code>bg-primary</code> or <code>rounded-lg</code> follow it.</p>
-  <h3>Behaviour</h3>
-  <p>shadcn/ui builds on a headless library: Radix UI, Base UI or React Aria, chosen when you set it up. Crumza writes its own behaviour for each component on the platform's elements, such as native dialogs and popovers, so it adds no dependency beyond React.</p>
-  <h3>Frameworks</h3>
-  <p>shadcn/ui is for React. Crumza gives React components and, for plain HTML, a stylesheet and a small behaviour per component, wired by one call.</p>
-  <h3>Motion</h3>
-  <p>shadcn/ui animates with CSS keyframes. Crumza moves on real springs that keep their speed when interrupted, from a dialog growing out of its button to the plate that glides between tabs.</p>
-
-  <h2 class="display">When to pick shadcn/ui.</h2>
-  <p>You are on React and Tailwind, you want the widest choice of components and blocks today, and you value a large community and years of use. shadcn/ui is mature; Crumza is an alpha.</p>
-
-  <h2 class="display">When to pick Crumza.</h2>
-  <p>Your brand should run the whole interface from one colour, motion matters to the product, you want plain CSS, or part of your work is plain HTML. You can also use both: Crumza's layers sit under Tailwind's utilities.</p>
+  <section class="story-row">
+    <h2>Choosing a kit</h2>
+    <div class="story-text">
+      <h3>When Crumza fits</h3>
+      <p>You need the same controls on React and plain HTML screens. Your team wants to set one brand colour and let the browser derive both light and dark palettes. You want controls that respond to an interrupted drag or a quick change in direction.</p>
+      <h3>When shadcn/ui fits</h3>
+      <p>Your app uses React and Tailwind. You value a mature ecosystem, a broad selection of ready-made blocks and direct control over individual theme variables.</p>
+      <h3>Using both</h3>
+      <p>Crumza styles live in CSS layers, so Tailwind utilities can override them. Run <code>crumza init --tailwind</code> to make the brand colours and corner sizes available in Tailwind 4.</p>
+      <a class="more" href="/docs/tailwind/">Read the Tailwind guide <svg class="cz-icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
 </article>`;

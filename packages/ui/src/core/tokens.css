@@ -19,23 +19,25 @@
     --cz-display: 20px;
     --cz-leading-display: 24px;
     --cz-w-display: 400;
-    --cz-field-text: var(--cz-text);
     --cz-w-text: 400;
-    --cz-w-label: 500;
+    --cz-w-label: 400;
 
     /*
      * Motion. Springs are damped oscillators baked into linear(); the duration is the settle time. The four spring
      * tokens (--cz-snappy, --cz-smooth, --cz-lively, --cz-pop) live in springs.css, generated from the motion module.
      */
-    --cz-hover: 140ms;
+    --cz-hover: 120ms;
     --cz-exit: 130ms;
     --cz-ease: cubic-bezier(0.23, 1, 0.32, 1);
     --cz-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
-    --cz-press: 0.97;
-    --cz-press-in: 90ms;
-    --cz-lift: 1.03;
+    --cz-press: 0.955;
+    --cz-press-in: 76ms;
+    --cz-lift: 1.025;
     /* Every distance and size change is multiplied by travel: 1 moves, 0 lands in place and only fades. */
     --cz-travel: 1;
+    /* A necessary position change, such as a thumb switching sides, snaps in reduced motion. */
+    --cz-shift: var(--cz-lively);
+    --cz-layout: var(--cz-smooth);
     /* 1 left to right, -1 right to left, for the few movements that have a side. */
     --cz-dir: 1;
   }
@@ -97,10 +99,33 @@
     --cz-dir: 1;
   }
 
-  /* iOS zooms into any field under 16 px, so fields grow on touch screens only. */
+  /*
+   * What people type into a field: the density's text, and 16 px on touch screens, where Safari on iPhone zooms the
+   * page into any field under 16 px. The one exception to the three sizes. Written where density is, so a subtree at
+   * another density types at its own size.
+   */
+  :root,
+  [data-cz-density] {
+    --cz-field-text: var(--cz-text);
+  }
+  @media (pointer: coarse) {
+    :root,
+    [data-cz-density] {
+      --cz-field-text: 16px;
+    }
+  }
+
+  /*
+   * The least height of a row a finger taps in a stack (menus, lists, trees, side navigation): nothing on a mouse's
+   * screen, 44 px on a touch screen, at any density. A row is max(its own height, this), and a row whose sides follow
+   * its height takes its sides from the same sum, so they stay twice the space above and below its label.
+   */
+  :root {
+    --cz-touch-row: 0px;
+  }
   @media (pointer: coarse) {
     :root {
-      --cz-field-text: 16px;
+      --cz-touch-row: 44px;
     }
   }
 
@@ -109,9 +134,9 @@
   [data-cz-corners="rounded"] {
     --cz-shape: round;
     --cz-r-xs: 4px;
-    --cz-r-sm: 7px;
-    --cz-r-md: 11px;
-    --cz-r-lg: 14px;
+    --cz-r-sm: 8px;
+    --cz-r-md: 12px;
+    --cz-r-lg: 16px;
     --cz-r-xl: 22px;
   }
 
@@ -119,10 +144,10 @@
   [data-cz-corners="squircle"] {
     --cz-shape: squircle;
     --cz-r-xs: 5px;
-    --cz-r-sm: 9px;
-    --cz-r-md: 13px;
-    --cz-r-lg: 16px;
-    --cz-r-xl: 28px;
+    --cz-r-sm: 11px;
+    --cz-r-md: 15px;
+    --cz-r-lg: 19px;
+    --cz-r-xl: 30px;
   }
 
   /* Browsers without corner-shape draw the round twin at 0.57 of the radius, which traces the same curve. */
@@ -130,10 +155,10 @@
     [data-cz-corners="squircle"] {
       --cz-shape: round;
       --cz-r-xs: 3px;
-      --cz-r-sm: 5px;
-      --cz-r-md: 7px;
-      --cz-r-lg: 9px;
-      --cz-r-xl: 16px;
+      --cz-r-sm: 6px;
+      --cz-r-md: 9px;
+      --cz-r-lg: 11px;
+      --cz-r-xl: 17px;
     }
   }
 
@@ -178,6 +203,8 @@
       --cz-press: 1;
       --cz-lift: 1;
       --cz-travel: 0;
+      --cz-shift: 0s;
+      --cz-layout: 0s;
     }
   }
   [data-motion="reduce"] {
@@ -188,5 +215,7 @@
     --cz-press: 1;
     --cz-lift: 1;
     --cz-travel: 0;
+    --cz-shift: 0s;
+    --cz-layout: 0s;
   }
 }

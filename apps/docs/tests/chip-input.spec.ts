@@ -123,7 +123,8 @@ test('leaving the field makes a chip of what was typed; a press on its padding c
   await field.scrollIntoViewIfNeeded();
   const box = await field.boundingBox();
   if (!box) throw new Error('no field');
-  await page.mouse.click(box.x + box.width - 2, box.y + 2);
+  // The middle of the end padding, clear of the corner's curve at any radius.
+  await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
   await expect(input).toBeFocused();
 });
 
@@ -174,10 +175,10 @@ test('a new chip pops in and the input slides on; a removed chip shrinks away wh
 });
 
 test('with less motion, a new chip only fades in, nothing travels, and a removed chip goes at once', async ({
-  browser,
+  page,
 }) => {
-  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1360, height: 900 } });
-  const page = await context.newPage();
+  // The same page as the other tests, so their console checks apply, opened again with less motion.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openDocs(page);
   await page.locator('#chip-input').scrollIntoViewIfNeeded();
   const motion = await addThenRemove(page);
@@ -186,5 +187,4 @@ test('with less motion, a new chip only fades in, nothing travels, and a removed
   expect(motion.moved).toBe(0);
   expect(motion.leaving).toBe(false);
   expect(motion.slid).toBe(0);
-  await context.close();
 });

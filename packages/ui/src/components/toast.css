@@ -9,7 +9,7 @@
   .cz-toaster {
     position: fixed;
     inset-inline-end: 16px;
-    bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     z-index: 60;
     width: min(360px, calc(100vw - 32px));
     height: 0;
@@ -26,7 +26,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: calc(var(--cz-h-lg) + 12px);
     height: var(--_cz-h, auto);
     padding-block: 0;
     padding-inline: 14px 8px;
@@ -38,7 +38,7 @@
     translate: var(--_cz-dx, 0px) var(--_cz-y, 0px);
     scale: var(--_cz-s, 1);
     opacity: var(--_cz-o, 1);
-    transform-origin: 50% 0;
+    transform-origin: 50% 100%;
     touch-action: pan-y;
     user-select: none;
     cursor: grab;
@@ -52,6 +52,7 @@
     .cz-toast {
       opacity: 0;
       translate: 0 calc((100% + 24px) * var(--cz-travel));
+      scale: calc(1 - 0.12 * var(--cz-travel));
     }
   }
   .cz-toast > * {
@@ -60,12 +61,15 @@
   .cz-toast[data-behind] > * {
     opacity: 0;
   }
-  .cz-toast[data-dragging] {
-    cursor: grabbing;
+  /* In hand, and once thrown, the toast goes where the hand and then its spring put it, with no easing of its own. */
+  .cz-toast:is([data-dragging], [data-thrown]) {
     transition:
       scale var(--cz-smooth),
       opacity 200ms var(--cz-ease),
       height var(--cz-smooth);
+  }
+  .cz-toast[data-dragging] {
+    cursor: grabbing;
   }
   .cz-toast[data-leaving] {
     opacity: 0;
@@ -79,9 +83,7 @@
   }
   .cz-toast[data-leaving="swipe"] {
     translate: var(--_cz-dx, 0px) var(--_cz-y, 0px);
-    transition:
-      translate 260ms var(--cz-ease),
-      opacity 200ms var(--cz-ease);
+    transition: opacity 200ms var(--cz-ease);
   }
   .cz-toast-text {
     flex: 1;
@@ -105,8 +107,13 @@
       background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
-  .cz-toast-action:is(:hover, :focus-visible) {
+  .cz-toast-action:is(:focus-visible, :active) {
     background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
+  }
+  @media (hover: hover) {
+    .cz-toast-action:hover {
+      background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
+    }
   }
   .cz-toast-action:active {
     scale: var(--cz-press);

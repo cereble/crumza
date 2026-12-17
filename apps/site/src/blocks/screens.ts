@@ -1,4 +1,4 @@
-import { avatar, icon, mark, money, nameOf, type Person } from './kit.ts';
+import { avatar, icon, mark, money, type Person } from './kit.ts';
 
 const BOX =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="cz-tick" d="M5 12.5l4.5 4.5L19 7.5"/><path class="cz-dash" d="M6 12h12"/></svg>';
@@ -30,71 +30,6 @@ export const signIn = `
   <p class="auth-fine">By signing in you agree to Harbor's terms and privacy policy.</p>
 </div>`;
 
-const PLANS: readonly (readonly [string, string, number, number, readonly string[], string, boolean])[] = [
-  [
-    'Starter',
-    'For one person and a side project.',
-    0,
-    0,
-    ['Every component', 'Three projects', 'Light and dark themes', 'Help from the community'],
-    'Start free',
-    false,
-  ],
-  [
-    'Team',
-    'For teams that ship every week.',
-    12,
-    10,
-    [
-      'Everything in Starter',
-      'Unlimited projects',
-      'Shared themes and tokens',
-      'Roles for every project',
-      'Help within a day',
-    ],
-    'Start a trial',
-    true,
-  ],
-  [
-    'Business',
-    'For companies with many teams.',
-    32,
-    26,
-    ['Everything in Team', 'Single sign-on', 'An audit log', 'Contracts and invoicing', 'A named contact'],
-    'Talk to us',
-    false,
-  ],
-];
-
-/** Pricing: three plans, yearly saving two months, the middle one first among equals. */
-export const pricing = `
-<div class="plans" data-loop="pricing">
-  <header class="plans-head">
-    <div class="blk-lines">
-      <p class="blk-title">Plans for every team</p>
-      <p class="blk-soft">Every plan has every component. Pay for the seats you use.</p>
-    </div>
-    <div class="plans-billing">
-      <span class="cz-badge" data-tone="success">2 months free</span>
-      <div class="cz-segmented" role="radiogroup" aria-label="Billing">
-        <label><input type="radio" name="b-billing" value="monthly" checked>Monthly</label>
-        <label><input type="radio" name="b-billing" value="yearly">Yearly</label>
-      </div>
-    </div>
-  </header>
-  <div class="plans-grid">
-    ${PLANS.map(
-      ([name, line, monthly, yearly, rows, action, featured]) => `<div class="plan"${featured ? ' data-featured' : ''}>
-      <div class="plan-top"><span class="blk-title">${name}</span>${featured ? '<span class="cz-badge plan-badge">Most popular</span>' : ''}</div>
-      <p class="blk-soft">${line}</p>
-      <p class="plan-price"><span class="cz-stat-value" data-monthly="${monthly}" data-yearly="${yearly}">$${monthly}</span><span class="blk-soft">a seat, each month</span></p>
-      <span class="cz-button plan-action"${featured ? ' data-featured-action' : ' data-variant="soft" data-tone="neutral"'}>${action}</span>
-      <ul class="plan-rows">${rows.map((row) => `<li>${row}</li>`).join('')}</ul>
-    </div>`,
-    ).join('\n    ')}
-  </div>
-</div>`;
-
 /** An assistant: a summary it made, what you said, and what to ask next. */
 export const assistant = `
 <div class="ai">
@@ -124,57 +59,6 @@ export const assistant = `
   <div class="cz-composer"><textarea rows="1" placeholder="Ask Pebble anything" aria-label="Message"></textarea><span class="cz-button" data-variant="solid" data-icon aria-label="Send">${icon('i-arrow-up')}</span></div>
 </div>`;
 
-const MAIL: readonly (readonly [Person, string, string, string, number, boolean])[] = [
-  ['mira', '9:41', 'Invoice 2041 is paid', 'Thanks for the quick turnaround on the March work.', 2, false],
-  ['jon', '9:12', 'Can we move the review?', 'Friday works better for the whole team, if you can.', 1, true],
-  ['dev', '8:30', 'New brand colours', 'Here are the three we liked, with the dark versions.', 0, true],
-  ['lena', 'Mon', 'Notes from the review', 'Two small changes to the pricing page, then ship.', 0, false],
-  ['kai', 'Mon', 'Launch post, second draft', 'Shorter, and the screenshots are in.', 3, false],
-  ['noor', 'Sun', 'Seats for the new hires', 'We need two more from the first of the month.', 0, false],
-];
-
-/** A phone: the inbox, with a filter, a list that reads at a glance, and the tab bar. */
-export const inbox = `
-<div class="mail" data-loop="inbox" data-filter="all">
-  <header class="mail-top">
-    <span class="blk-title">Inbox</span>
-    <span class="mail-actions">
-      <span class="cz-button" data-variant="ghost" data-tone="neutral" data-icon aria-label="Search">${icon('i-search')}</span>
-      <span class="cz-button" data-variant="ghost" data-tone="neutral" data-icon aria-label="Write">${icon('i-edit')}</span>
-    </span>
-  </header>
-  <div class="cz-segmented mail-filter" role="radiogroup" aria-label="Show">
-    <label><input type="radio" name="b-inbox" value="all" checked>All</label>
-    <label><input type="radio" name="b-inbox" value="unread">Unread</label>
-    <label><input type="radio" name="b-inbox" value="flagged">Flagged</label>
-  </div>
-  <ul class="mail-list">
-    ${MAIL.map(
-      ([
-        who,
-        time,
-        subject,
-        preview,
-        unread,
-        flagged,
-      ]) => `<li class="mail-row"${unread ? ' data-unread' : ''}${flagged ? ' data-flagged' : ''}>
-      ${avatar(who, 'md')}
-      <span class="mail-text">
-        <span class="mail-line"><span class="${unread ? 'blk-strong' : ''}">${nameOf(who)}</span><span class="blk-faint">${time}</span></span>
-        <span class="mail-line"><span class="blk-clip">${subject}</span>${unread ? `<span class="cz-count">${unread}</span>` : ''}</span>
-        <span class="blk-soft blk-clip">${preview}</span>
-      </span>
-    </li>`,
-    ).join('\n    ')}
-  </ul>
-  <nav class="cz-tabbar mail-tabs" aria-label="Harbor">
-    <span class="cz-tabbar-item" aria-current="page">${icon('i-home')}<span>Inbox</span></span>
-    <span class="cz-tabbar-item">${icon('i-folder')}<span>Files</span></span>
-    <span class="cz-tabbar-item">${icon('i-users')}<span>People</span></span>
-    <span class="cz-tabbar-item">${icon('i-settings')}<span>Settings</span></span>
-  </nav>
-</div>`;
-
 const row = (label: string, line: string, control: string, extra = ''): string =>
   `<div class="prefs-row"${extra}><span class="blk-lines"><span>${label}</span><span class="blk-soft">${line}</span></span>${control}</div>`;
 
@@ -194,7 +78,7 @@ export const settings = `
   </div>
   <div class="cz-tabs-panel prefs-body" role="tabpanel" id="b-set-panel-0" aria-labelledby="b-set-0">
     ${row('Workspace name', 'Shown in invites and on invoices.', '<input class="cz-input prefs-control" value="Harbor" aria-label="Workspace name">')}
-    ${row('Time zone', 'Due dates and digests follow it.', '<span class="cz-select prefs-control"><select class="cz-input" aria-label="Time zone"><option>Kolkata, India</option></select></span>')}
+    ${row('Time zone', 'Due dates and digests follow it.', '<span class="cz-native-select prefs-control"><select class="cz-input" aria-label="Time zone"><option>Kolkata, India</option></select></span>')}
     ${row('Weekly digest', 'A summary every Monday morning.', '<label class="cz-switch"><input type="checkbox" role="switch" checked aria-label="Weekly digest"></label>')}
     ${row('Sounds', 'A soft sound when someone mentions you.', '<label class="cz-switch"><input type="checkbox" role="switch" aria-label="Sounds"></label>')}
     ${row('Sign out after', 'Minutes without activity.', '<span class="cz-slider-wrap prefs-control"><input class="cz-slider" type="range" min="5" max="120" value="30" aria-label="Sign out after"><output class="cz-slider-bubble">30</output></span>')}
@@ -240,23 +124,24 @@ export const notifications = `
 
 // The files `npx crumza add dialog` writes into a project that has run init, folder by folder.
 const FOLDERS: readonly (readonly [string, readonly string[]])[] = [
-  ['components', ['dialog.css', 'dialog.tsx']],
+  ['components', ['dialog.css', 'dialog.js']],
   [
     'lib/motion',
     [
-      'animate.ts',
-      'dialog.ts',
-      'effects.ts',
-      'env.ts',
-      'glide.ts',
-      'index.ts',
-      'layout.ts',
-      'reveal.ts',
-      'spring.ts',
-      'tooltips.ts',
+      'animate.js',
+      'dialog.js',
+      'effects.js',
+      'env.js',
+      'glide.js',
+      'index.js',
+      'layout.js',
+      'reveal.js',
+      'spring.js',
+      'tooltips.js',
+      'transitions.js',
     ],
   ],
-  ['lib', ['dom.ts', 'react.ts']],
+  ['lib', ['dom.js', 'enhance.js']],
 ];
 const FILES = FOLDERS.reduce((count, [, files]) => count + files.length, 0);
 
@@ -265,17 +150,17 @@ export const terminal = `
 <div class="film" data-film>
   <div class="film-term">
     <div class="term-bar"><span>harbor</span><span class="term-faint">zsh</span></div>
-    <p class="film-line"><span class="film-prompt">~/harbor</span>npx crumza init --brand plain</p>
+    <p class="film-line"><span class="film-prompt">~/harbor</span>npx crumza init</p>
     <div class="term-out">
-      <p>Crumza for React, in TypeScript, in src/crumza.</p>
-      <p>Done. crumza.json, the core and your brand in src/crumza/theme.css.</p>
-      <p>Imported crumza.css in src/index.css.</p>
+      <p>Crumza for plain HTML, in JavaScript, in crumza.</p>
+      <p>Done. crumza.json, the core and your brand in crumza/theme.css.</p>
+      <p>Import crumza/crumza.css and run enhance().</p>
     </div>
     <p class="film-line"><span class="film-prompt">~/harbor</span><span class="film-typed" data-typed="npx crumza add dialog">npx crumza add dialog</span><span class="film-caret"></span></p>
     <p class="film-out" data-out>Added dialog: ${FILES} files written.</p>
   </div>
   <div class="film-tree">
-    <div class="term-bar"><span>src/crumza</span><span class="term-faint">${FILES} files</span></div>
+    <div class="term-bar"><span>crumza</span><span class="term-faint">${FILES} files</span></div>
     <ul class="film-files">
       ${FOLDERS.map(
         ([folder, files]) =>

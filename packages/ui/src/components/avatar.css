@@ -63,10 +63,10 @@
   }
   @media (hover: hover) {
     .cz-avatar-group:hover > .cz-avatar {
-      translate: calc(var(--cz-index, 0) * 3px * var(--cz-dir) * var(--cz-travel)) 0;
+      translate: calc(min(6, var(--cz-index, 0)) * 4px * var(--cz-dir) * var(--cz-travel)) 0;
     }
     .cz-avatar-group > .cz-avatar:hover {
-      translate: calc(var(--cz-index, 0) * 3px * var(--cz-dir) * var(--cz-travel)) calc(-3px * var(--cz-travel));
+      translate: calc(min(6, var(--cz-index, 0)) * 4px * var(--cz-dir) * var(--cz-travel)) calc(-5px * var(--cz-travel));
       scale: calc(1 + 0.08 * var(--cz-travel));
     }
   }

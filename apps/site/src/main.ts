@@ -1,37 +1,25 @@
-import { wireDashboard } from './apps/dashboard';
-import { wireDesign } from './apps/design';
-import { wireDocs } from './apps/docs';
-import { wireEditor } from './apps/editor';
-import { wireSheets } from './apps/sheets';
-import { wireSlides } from './apps/slides';
 import { enhance } from './crumza/enhance';
+import { glide } from './crumza/lib/motion';
 import { docs, docsBefore } from './docs/client';
 import { icons } from './docs/icons/client';
 import { arrive } from './motion/arrive';
+import { desk } from './motion/desk';
 import { look } from './motion/look';
-import { reel } from './motion/reel';
-import { tour } from './motion/tour';
+import { springLabs } from './motion/spring-lab';
 
+// Every page's code. The home page adds home.js and the showcase showcase.js, each after this one.
 docsBefore();
-// The bar's looks show the saved choice before the toolbar places its plates.
 look();
 enhance();
-// The board's windows play as their apps do; they cannot be focused or clicked, only watched.
-const window_ = (id: string): HTMLElement | null => document.getElementById(id);
-const apps: readonly (readonly [string, (root: HTMLElement) => void])[] = [
-  ['b-editor', (root) => wireEditor(root)],
-  ['b-design', wireDesign],
-  ['b-docs', wireDocs],
-  ['b-sheets', wireSheets],
-  ['b-slides', (root) => wireSlides(root, { morph: false })],
-  ['b-harbor', wireDashboard],
-];
-for (const [id, wire] of apps) {
-  const root = window_(id);
-  if (root) wire(root);
+// The bar's plate follows the current place, which a pressed link moves before the next page loads. The phone tab bar
+// has the kit's own (enhance wires it).
+const nav = document.querySelector<HTMLElement>('.site-nav');
+if (nav) {
+  const plate = glide(nav, { items: 'a', hover: true, selected: () => nav.querySelector('[aria-current]') });
+  new MutationObserver(() => plate.select()).observe(nav, { subtree: true, attributeFilter: ['aria-current'] });
 }
-tour();
-reel();
-arrive();
 docs();
 icons();
+desk();
+springLabs();
+arrive();

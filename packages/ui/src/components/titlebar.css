@@ -79,7 +79,7 @@
   @starting-style {
     .cz-titlebar-state {
       opacity: 0;
-      translate: calc(-6px * var(--cz-dir) * var(--cz-travel)) 0;
+      translate: calc(-9px * var(--cz-dir) * var(--cz-travel)) 0;
     }
   }
 
@@ -147,9 +147,15 @@
     --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2h4.5L2 6.5zM8 8H3.5L8 3.5z' fill='black'/%3E%3C/svg%3E");
   }
   /* The three marks show together, the way the platform's do, popping in one after another. */
-  .cz-window-controls:is(:hover, :focus-within) .cz-window-button::before {
+  .cz-window-controls:focus-within .cz-window-button::before {
     opacity: 1;
     scale: 1;
+  }
+  @media (hover: hover) {
+    .cz-window-controls:hover .cz-window-button::before {
+      opacity: 1;
+      scale: 1;
+    }
   }
   .cz-window-controls .cz-window-button:nth-child(2)::before {
     transition-delay: 25ms;
@@ -170,13 +176,19 @@
     order: 3;
   }
   .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button:active {
-    scale: 0.88;
+    scale: calc(1 - 0.12 * var(--cz-travel));
     transition: scale var(--cz-press-in) var(--cz-ease);
   }
-  .cz-titlebar[data-inactive]:not([data-platform="windows"], [data-platform="linux"])
-    .cz-window-controls:not(:hover)
-    .cz-window-button {
+  /* An inactive window's lights grey out, and take their colours back under the pointer. */
+  .cz-titlebar[data-inactive]:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button {
     background: var(--cz-fill-3);
+  }
+  @media (hover: hover) {
+    .cz-titlebar[data-inactive]:not([data-platform="windows"], [data-platform="linux"])
+      .cz-window-controls:hover
+      .cz-window-button {
+      background: var(--_light);
+    }
   }
 
   /* Windows: minimize, maximize, close at the end, as caption buttons the bar's full height. */
@@ -202,12 +214,14 @@
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease);
   }
-  .cz-titlebar[data-platform="windows"] .cz-window-button:hover {
-    background: var(--cz-wash);
-  }
-  .cz-titlebar[data-platform="windows"] .cz-window-button[data-action="close"]:hover {
-    background: #c42b1c;
-    color: #ffffff;
+  @media (hover: hover) {
+    .cz-titlebar[data-platform="windows"] .cz-window-button:hover {
+      background: var(--cz-wash);
+    }
+    .cz-titlebar[data-platform="windows"] .cz-window-button[data-action="close"]:hover {
+      background: #c42b1c;
+      color: #ffffff;
+    }
   }
   .cz-titlebar[data-platform="windows"] .cz-window-button:active {
     background: var(--cz-wash-2);
@@ -230,8 +244,10 @@
       background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
-  .cz-titlebar[data-platform="linux"] .cz-window-button:hover {
-    background: var(--cz-fill-3);
+  @media (hover: hover) {
+    .cz-titlebar[data-platform="linux"] .cz-window-button:hover {
+      background: var(--cz-fill-3);
+    }
   }
   .cz-titlebar[data-platform="linux"] .cz-window-button:active {
     scale: var(--cz-press);

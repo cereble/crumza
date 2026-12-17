@@ -20,13 +20,13 @@ import {
 } from './registry.ts';
 import { type Config, type Framework, type Item, SchemaError } from './schema.ts';
 import { tailwindCss, themeCss } from './theme.ts';
-import { bold, CliError, confirm, dim, green, type Output, console_ as out, red, yellow } from './ui.ts';
+import { accent, CliError, confirm, dim, green, type Output, console_ as out, red, yellow } from './ui.ts';
 
 export const VERSION: string = pkg.version;
 
-const HELP = `${bold('crumza')} ${VERSION}: add Crumza components to your project as source you own.
+const HELP = `${accent('crumza')} ${VERSION}: add Crumza components to your project as source you own.
 
-${bold('Commands')}
+${accent('Commands')}
   init                    set up crumza.json, the core and your brand
   add <items...>          add components, blocks or icons, with what they need
   remove <items...>       take items out again
@@ -36,7 +36,7 @@ ${bold('Commands')}
   info                    the project as Crumza sees it
   build [registry.json]   build a registry others can add from
 
-${bold('Options')}
+${accent('Options')}
   --cwd <dir>             run in another folder
   -y, --yes               take the defaults and ask nothing
   --dry-run               show what would change, and change nothing
@@ -44,12 +44,12 @@ ${bold('Options')}
   -h, --help              this help
   -v, --version           the version
 
-${bold('init')}   --framework react|html   --dir <path>   --brand <#hex|plain>   --typescript | --javascript
+${accent('init')}   --framework react|html   --dir <path>   --brand <#hex|plain>   --typescript | --javascript
          --tailwind (also give your brand to Tailwind)   --force
-${bold('add')}    --all   --overwrite
-${bold('remove')} --force
-${bold('list')}   --registry <@namespace>
-${bold('build')}  --out <dir>
+${accent('add')}    --all   --overwrite
+${accent('remove')} --force
+${accent('list')}   --registry <@namespace>
+${accent('build')}  --out <dir>
 
 Items: a name (${dim('button')}), a name from another registry (${dim('@acme/chart')}), a URL or a .json file.`;
 
@@ -96,7 +96,7 @@ async function init(flags: Flags, io: Output): Promise<void> {
   };
   io.log(
     `Crumza for ${config.framework === 'react' ? 'React' : 'plain HTML'}, in ${config.typescript ? 'TypeScript' : 'JavaScript'}, ` +
-      `in ${bold(config.dir)}.`,
+      `in ${accent(config.dir)}.`,
   );
   if (!flags.yes && !(await confirm('Set it up here?', true))) return;
 
@@ -137,7 +137,7 @@ async function init(flags: Flags, io: Output): Promise<void> {
       io.log(`Imported ${INDEX_CSS} in ${detected.cssEntry}.`);
     }
   } else {
-    io.log(`Import ${bold(posix(relative(root, indexPath)))} once, at the root of your app.`);
+    io.log(`Import ${accent(posix(relative(root, indexPath)))} once, at the root of your app.`);
   }
   if (detected.tailwind !== undefined && detected.tailwind < 4) {
     io.warn(
@@ -149,7 +149,7 @@ async function init(flags: Flags, io: Output): Promise<void> {
       `Then wire the behaviours: ${dim(`import { enhance } from './${config.dir}/enhance${config.typescript ? '' : '.js'}'; enhance();`)}`,
     );
   }
-  io.log(`Next: ${bold('npx crumza add button')}, or see everything with ${bold('npx crumza list')}.`);
+  io.log(`Next: ${accent('npx crumza add button')}, or see everything with ${accent('npx crumza list')}.`);
 }
 
 async function addresses(
@@ -225,7 +225,7 @@ async function add(names: readonly string[], flags: Flags, io: Output): Promise<
   if (config.framework === 'react' && !('react' in detected.dependencies)) missing.unshift('react', 'react-dom');
   if (missing.length > 0) io.warn(`Install what these need: ${installCommand(detected.packageManager, missing)}`);
   for (const { item } of resolved)
-    if (item.docs && added.includes(item.name)) io.log(`${bold(item.name)}: ${item.docs}`);
+    if (item.docs && added.includes(item.name)) io.log(`${accent(item.name)}: ${item.docs}`);
 }
 
 /** Every Crumza item, loaded, with whether it is in the project. */
@@ -313,7 +313,7 @@ async function list(flags: Flags, io: Output): Promise<void> {
   for (const type of ['component', 'block', 'icons', 'lib', 'core'] as const) {
     const group = rows.filter((row) => row.type === type);
     if (group.length === 0) continue;
-    io.log(bold({ component: 'Components', block: 'Blocks', icons: 'Icons', lib: 'Libraries', core: 'Core' }[type]));
+    io.log(accent({ component: 'Components', block: 'Blocks', icons: 'Icons', lib: 'Libraries', core: 'Core' }[type]));
     for (const row of group) {
       const only = row.frameworks.length === 1 ? dim(` (${row.frameworks[0]} only)`) : '';
       io.log(
@@ -335,7 +335,7 @@ async function view(names: readonly string[], flags: Flags, io: Output): Promise
       io.log(JSON.stringify(item, null, 2));
       continue;
     }
-    io.log(`${bold(item.title ?? item.name)} ${dim(`(${item.type})`)}`);
+    io.log(`${accent(item.title ?? item.name)} ${dim(`(${item.type})`)}`);
     if (item.description) io.log(item.description);
     if (item.registryDependencies?.length) io.log(`Needs: ${item.registryDependencies.join(', ')}`);
     if (item.dependencies?.length) io.log(`npm: ${item.dependencies.join(', ')}`);

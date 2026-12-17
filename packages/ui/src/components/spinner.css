@@ -6,7 +6,7 @@
     flex: none;
     width: 16px;
     height: 16px;
-    color: var(--cz-ink-2);
+    color: var(--cz-tone-11);
     animation:
       cz-spin 1s linear infinite,
       cz-fade-in 0.2s 0.2s both;
@@ -25,22 +25,30 @@
     animation: cz-arc 1.4s var(--cz-ease) infinite;
   }
 
-  /* Reduced motion slows the turn and the arc; the short fade-in stays as it is. */
+  /* With less motion a fixed arc fades in place, after the same wait, so quick loads still never flash. */
   @media (prefers-reduced-motion: reduce) {
     .cz-spinner {
-      animation-duration: 2.4s, 0.2s;
+      animation: cz-fade-in 0.2s 0.2s both;
     }
     .cz-spinner circle {
-      animation-duration: 2.4s;
+      animation: cz-wait 1.2s ease-in-out infinite alternate;
     }
   }
   :where([data-motion="reduce"]) .cz-spinner {
-    animation-duration: 2.4s, 0.2s;
+    animation: cz-fade-in 0.2s 0.2s both;
   }
   :where([data-motion="reduce"]) .cz-spinner circle {
-    animation-duration: 2.4s;
+    animation: cz-wait 1.2s ease-in-out infinite alternate;
   }
 
+  @keyframes cz-wait {
+    from {
+      opacity: 0.5;
+    }
+    to {
+      opacity: 1;
+    }
+  }
   @keyframes cz-arc {
     0% {
       stroke-dasharray: 2 57;

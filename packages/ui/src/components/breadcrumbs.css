@@ -22,6 +22,9 @@
     width: 12px;
     height: 12px;
     background: var(--cz-ink-3);
+    transition:
+      translate var(--cz-snappy),
+      background-color var(--cz-hover) var(--cz-ease);
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")
       center / contain no-repeat;
@@ -40,9 +43,15 @@
       color var(--cz-hover) var(--cz-ease),
       background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-breadcrumbs a:is(:hover, :focus-visible) {
+  .cz-breadcrumbs a:is(:focus-visible, :active) {
     background: var(--cz-wash);
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-breadcrumbs a:hover {
+      background: var(--cz-wash);
+      color: var(--cz-ink);
+    }
   }
   /* The wash shows focus, so the link draws no ring. */
   .cz-breadcrumbs a:focus-visible {
@@ -52,13 +61,30 @@
     color: var(--cz-ink);
   }
 
+  .cz-breadcrumbs li:has(a:focus-visible) + li::before {
+    translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+    background: var(--cz-tone-11);
+  }
+  @media (hover: hover) {
+    .cz-breadcrumbs li:has(a:hover) + li::before {
+      translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+      background: var(--cz-tone-11);
+    }
+  }
+
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
   @media (forced-colors: active) {
-    /* The separators are a mask: they take the text colour. */
-    .cz-breadcrumbs li + li::before {
+    /* The separators are a mask: they take the text colour, by a hovered or focused link too. */
+    .cz-breadcrumbs li + li::before,
+    .cz-breadcrumbs li:has(a:focus-visible) + li::before {
       forced-color-adjust: none;
       background: CanvasText;
+    }
+    @media (hover: hover) {
+      .cz-breadcrumbs li:has(a:hover) + li::before {
+        background: CanvasText;
+      }
     }
   }
 }

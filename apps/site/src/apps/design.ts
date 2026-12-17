@@ -32,7 +32,7 @@ const FRAMES: readonly Frame[] = [
         icon: 'i-type',
         box: [96, 150, 560, 128],
         kind: 'title',
-        body: 'Send every invoice in one click',
+        body: 'Get paid for your best work.',
       },
       {
         id: 'lede',
@@ -83,7 +83,7 @@ const FRAMES: readonly Frame[] = [
         icon: 'i-type',
         box: [24, 104, 342, 132],
         kind: 'title p',
-        body: 'Send every invoice in one click',
+        body: 'Get paid for your best work.',
       },
       {
         id: 'p-lede',
@@ -102,13 +102,24 @@ const FRAMES: readonly Frame[] = [
 const place = ([x, y, w, h]: readonly [number, number, number, number]): string =>
   `left: ${x}px; top: ${y}px; width: ${w}px; height: ${h}px`;
 
+const details: Record<string, [string, string]> = {
+  'card-1': ['i-edit', 'Turn your hours into an invoice without retyping a line.'],
+  'card-2': ['i-bell', 'Schedule a friendly follow-up before the payment is due.'],
+  'card-3': ['i-money', 'Accept cards or a transfer in your client’s own currency.'],
+};
+const statement = `<div class="dz-statement"><span>Payments this month</span><strong>$8,510</strong>
+  <svg viewBox="0 0 210 60" fill="none" aria-hidden="true"><path d="M3 56Q15 50 22 51T50 39T78 40T116 26T149 26T179 16T207 3" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+</div><span class="dz-paid">${icon('i-check-circle')}Invoice paid</span>`;
+
 const objectHtml = (thing: Thing): string => {
   const inner =
     thing.kind === 'nav'
-      ? '<span class="dz-logo"></span><span>Product</span><span>Pricing</span><span>Customers</span><span class="dz-nav-cta">Sign in</span>'
+      ? '<span class="dz-logo">Harbor</span><span>Product</span><span>Pricing</span><span>Customers</span><span class="dz-nav-cta">Sign in</span>'
       : thing.kind === 'card'
-        ? `<span class="dz-card-dot"></span><strong>${thing.body}</strong><span>A line about it that wraps onto a second line.</span>`
-        : (thing.body ?? '');
+        ? `${icon(details[thing.id]?.[0] ?? 'i-file')}<strong>${thing.body}</strong><span>${details[thing.id]?.[1] ?? ''}</span>`
+        : thing.kind === 'art'
+          ? statement
+          : (thing.body ?? '');
   return `<div class="dz dz-${thing.kind?.split(' ')[0] ?? 'box'}${thing.kind?.includes(' p') ? ' dz-small' : ''}" data-cz-select data-id="${thing.id}" style="${place(thing.box)}">${inner}</div>`;
 };
 
@@ -309,6 +320,18 @@ export function wireDesign(root: HTMLElement): void {
   const id = root.id;
   const canvas = document.getElementById(`${id}-canvas`);
   const tree = document.getElementById(`${id}-tree`);
+  // On the scrolling tour, leave the wheel with the page until the visitor enters the canvas.
+  if (root.closest('[data-tour]') || window.frameElement?.hasAttribute('data-tour-frame')) {
+    canvas?.addEventListener(
+      'wheel',
+      (event) => {
+        if (!event.ctrlKey && !event.metaKey && !(document.hasFocus() && canvas.matches(':focus-within'))) {
+          event.stopImmediatePropagation();
+        }
+      },
+      { capture: true, passive: true },
+    );
+  }
   const name = document.getElementById(`${id}-selection`);
   const field = (key: string): HTMLInputElement | null =>
     document.getElementById(`${id}-${key}`) as HTMLInputElement | null;

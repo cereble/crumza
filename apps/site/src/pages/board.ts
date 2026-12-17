@@ -5,44 +5,56 @@ import { editorApp } from '../apps/editor.ts';
 import { sheetsApp } from '../apps/sheets.ts';
 import { slidesApp } from '../apps/slides.ts';
 import { websiteApp } from '../apps/website.ts';
-import { assistant, inbox, signIn, terminal } from '../blocks/screens.ts';
+import { inbox } from '../blocks/inbox.ts';
+import { assistant, signIn, terminal } from '../blocks/screens.ts';
+import { svg } from '../docs/icons.ts';
+import { workspacePicker } from './workspaces.ts';
 
-/**
- * The board: a wall of screens built from Crumza's parts, the way they ship: desktop apps in their windows, a web app
- * and a website in browsers, a phone, a sign-in and a chat, and the terminal that installs them. The home page flies
- * a camera across it. Each screen is a brand scope of its own, so colour and dark mode travel across it one screen
- * at a time, and each plays its own motion while it is seen.
- */
+// The first window is a live workspace. All five use the same natural-size
+// viewport. Keeping them laid out lets the canvas and split panes measure it.
+export const showcaseApps = `
+<div class="tour-apps">
+  <div class="tour-picker">${workspacePicker('slides')}</div>
+  <a class="cz-button" data-open-app data-size="lg" data-icon-motion="nudge" href="/showcase/desktop/#sortable" aria-label="Open playground" title="Open playground"><span>Open playground</span> ${svg('arrow')}</a>
+</div>
+<div class="tour-stage desktop-film" data-featured="slides">
+  <div class="tour-scroll">
+    <div class="board">
+      ${Object.entries({
+        editor: editorApp,
+        design: designApp,
+        docs: docsApp,
+        sheets: sheetsApp,
+        slides: (id: string) => slidesApp(id, 0),
+      })
+        .map(
+          ([id, render]) =>
+            `<div class="board-screen" data-screen-id="${id}"${id === 'slides' ? '' : ' data-away inert'}>${render(`b-${id}`)}</div>`,
+        )
+        .join('')}
+    </div>
+  </div>
+</div>`;
 
-const WIDE = 1280;
-const TALL = 800;
-const PHONE = 400;
-const GAP = 80;
-const column = (i: number): number => i * (WIDE + GAP);
-const row = (i: number): number => i * (TALL + GAP);
+export const dashboard = `<div class="tour-stage tour-dashboard">
+  <div class="tour-scroll"><div class="board-screen" data-screen-id="harbor">${dashboardApp('b-harbor', 'browser')}</div></div>
+</div>`;
 
-/** The board's size, in the units its screens are drawn in. */
-export const BOARD = { width: column(3) + PHONE, height: row(2) + TALL } as const;
+export const pair = `<div class="tour-stage tour-pair">
+  <div class="board-screen" data-screen-id="signin" data-mode="light" inert>${signIn}</div>
+  <div class="board-screen" data-screen-id="chat" data-mode="dark" inert>${assistant}</div>
+</div>`;
+export const swap = `<button class="cz-button" type="button" data-swap data-variant="soft" data-tone="neutral" data-size="lg">${svg('arrow')}Swap themes</button>`;
 
-const at = (x: number, y: number, w: number, h: number): string =>
-  `style="--x: ${x}px; --y: ${y}px; --w: ${w}px; --h: ${h}px"`;
+export const mail = `<div class="tour-stage tour-mail">${inbox}</div>`;
+export const website = `<div class="tour-stage tour-web"><div class="board-screen" data-screen-id="website">${websiteApp('b-website')}</div></div>`;
+export const cli = `<div class="tour-stage tour-terminal"><div data-screen-id="terminal">${terminal}</div></div>`;
 
-// Three columns of windows and one of phone-sized screens, three rows deep.
-const SCREENS: readonly (readonly [string, readonly [number, number, number, number], string])[] = [
-  ['editor', [column(0), row(0), WIDE, TALL], editorApp('b-editor')],
-  ['website', [column(1), row(0), WIDE, TALL], websiteApp('b-website')],
-  ['design', [column(2), row(0), WIDE, TALL], designApp('b-design')],
-  ['phone', [column(3), row(0), PHONE, TALL], inbox],
-  ['harbor', [column(0), row(1), WIDE, TALL], dashboardApp('b-harbor', 'browser')],
-  ['sheets', [column(1), row(1), WIDE, TALL], sheetsApp('b-sheets')],
-  ['slides', [column(2), row(1), WIDE, TALL], slidesApp('b-slides')],
-  ['signin', [column(3), row(1), PHONE, 560], signIn],
-  ['docs', [column(0), row(2), WIDE, TALL], docsApp('b-docs')],
-  ['terminal', [column(1), row(2), WIDE, 560], terminal],
-  ['chat', [column(2), row(2), WIDE, 560], assistant],
-];
-
-export const board = `
-<div class="board" data-board data-cz-density="desktop" inert aria-hidden="true">
-  ${SCREENS.map(([id, [x, y, w, h], body]) => `<div class="board-screen" data-screen-id="${id}" ${at(x, y, w, h)}>${body}</div>`).join('\n  ')}
+export const liveApp = (
+  app: 'design' | 'sheets',
+  title: string,
+) => `<div class="tour-stage live-app" data-featured="${app}">
+  <div class="tour-scroll">
+    <iframe loading="lazy" title="${title}" src="/showcase/desktop/${app}.html" data-tour-frame></iframe>
+  </div>
 </div>`;

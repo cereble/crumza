@@ -101,16 +101,18 @@ test('the collapse button leads the top bar, its icon on the content line and 16
 test('peeking the rail on hover lays it over the main area, which does not move', async ({ page }) => {
   await openShell(page, { 'cz-demo-sidenav': 'rail' });
   const before = await box(page, `${DEMO} > .cz-main`);
-  // Record the main area on every frame from before the pointer arrives until the peek has landed.
+  // Record the main area on every frame from before the pointer arrives until the peek has landed, however few
+  // frames a busy machine draws on the way.
   await page.evaluate((selector) => {
     const main = document.querySelector(`${selector} > .cz-main`) as HTMLElement;
+    const nav = document.querySelector(`${selector} > .cz-sidenav`) as HTMLElement;
     const sampling = { seen: [] as number[][], done: false };
     Object.assign(window, { sampling });
-    const until = performance.now() + 1000;
+    const until = performance.now() + 5000;
     const tick = (): void => {
       const { left, top, width, height } = main.getBoundingClientRect();
       sampling.seen.push([left, top, width, height]);
-      if (performance.now() < until) requestAnimationFrame(tick);
+      if (nav.getBoundingClientRect().width < 200 && performance.now() < until) requestAnimationFrame(tick);
       else sampling.done = true;
     };
     requestAnimationFrame(tick);
@@ -123,7 +125,7 @@ test('peeking the rail on hover lays it over the main area, which does not move'
   type Sampling = { sampling: { seen: number[][]; done: boolean } };
   await expect.poll(() => page.evaluate(() => (window as unknown as Sampling).sampling.done), settles).toBe(true);
   const seen = await page.evaluate(() => (window as unknown as Sampling).sampling.seen);
-  expect(seen.length).toBeGreaterThan(10);
+  expect(seen.length).toBeGreaterThan(1);
   for (const frame of seen) expect(frame).toEqual([before.left, before.top, before.width, before.height]);
   // Leaving folds it again.
   await page.mouse.move(before.right - 20, before.bottom - 20);

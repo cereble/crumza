@@ -16,6 +16,12 @@ for (const path of paths) {
     expect((await page.title()).length).toBeGreaterThan(5);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{40,}/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://crumza.com${path}`);
+    const heavy = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((node) => getComputedStyle(node).fontWeight !== '400')
+        .map((node) => `${node.tagName}.${node.getAttribute('class') ?? ''}`),
+    );
+    expect(heavy, `${path} uses a weight other than 400`).toEqual([]);
     const links = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')].map((link) => link.getAttribute('href') ?? ''),
     );
@@ -46,6 +52,51 @@ test('docs pages read at one size, with the title as the only larger one', async
       return [...new Set(found)];
     });
     expect(off, path).toEqual([]);
+  }
+});
+
+// Three sizes at most on the other pages, each a token: one display size for the headline and every section title, the
+// text size for everything a person reads, and the small size for labels (the tab bar, segments, the app picker, the
+// search's group names). Hidden menus and dialogs count too. The home page's live examples and the showcase's app
+// windows show the kit as it is, as previews do on docs pages, and are left out; so are drawings and keycaps.
+test('marketing pages use one display size, the text size and the small size for labels', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const width of [1360, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/about/', '/compare/shadcn-ui/', '/showcase/', '/showcase/desktop/']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const { display, off } = await page.evaluate(() => {
+        const token = (name: string): string => {
+          const probe = document.body.appendChild(document.createElement('span'));
+          probe.style.fontSize = `var(${name})`;
+          const size = getComputedStyle(probe).fontSize;
+          probe.remove();
+          return size;
+        };
+        const text = token('--cz-text');
+        const small = token('--cz-small');
+        const heading = document.querySelector('h1');
+        const display = heading ? getComputedStyle(heading).fontSize : '';
+        const tokens = [token('--site-headline'), token('--site-display')];
+        const fields =
+          'input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=hidden]), select, textarea';
+        const found: string[] = tokens.includes(display) ? [] : [`h1: ${display}, not a display token`];
+        for (const element of document.querySelectorAll<HTMLElement>('body *')) {
+          if (element.closest('svg, canvas, .demo-surface, .tour-stage, .cz-kbd')) continue;
+          const reads = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
+          if (!reads && !element.matches(fields)) continue;
+          const size = getComputedStyle(element).fontSize;
+          const label = element.closest('.cz-tabbar, .cz-segmented, .workspace-picker, .cz-command-heading');
+          if (size === display || size === text || (size === small && label)) continue;
+          // A field may read at 16 px, the size under which Safari on iPhone zooms the page in on focus.
+          if (size === '16px' && element.closest(fields)) continue;
+          found.push(`${element.tagName.toLowerCase()}.${element.className}: ${size}`);
+        }
+        return { display, off: [...new Set(found)] };
+      });
+      expect(display, `${path} at ${width}px has a headline`).not.toBe('');
+      expect(off, `${path} at ${width}px`).toEqual([]);
+    }
   }
 });
 

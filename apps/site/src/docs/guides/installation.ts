@@ -53,9 +53,9 @@ ${code('npm i crumza', 'sh')}
 ${code('npx crumza init', 'sh')}
 <p>It asks nothing it can find out for itself:</p>
 <ul class="docs-list">
-  <li>It reads <code>package.json</code> for React, TypeScript and Tailwind, and writes <code>crumza.json</code>.</li>
+  <li>An empty folder gets plain HTML, CSS and JavaScript. The CLI detects React and TypeScript in existing projects. To request HTML explicitly, use <code>npx crumza init --framework html</code>. Your choices go in <code>crumza.json</code>.</li>
   <li>It copies the core into <code>src/crumza</code>, or <code>crumza</code> when there is no <code>src</code> folder, and writes your brand in <code>theme.css</code>.</li>
-  <li>Tailwind is optional: with <code>--tailwind</code> it also writes <code>tailwind.css</code>, which gives your brand to Tailwind. See <a href="/docs/tailwind/">Tailwind</a>.</li>
+  <li>Tailwind is optional. Add <code>--tailwind</code> to write <code>tailwind.css</code> and expose your brand colours to Tailwind. See <a href="/docs/tailwind/">Tailwind</a>.</li>
   <li>It imports <code>crumza.css</code> into your app's stylesheet when it finds one, such as <code>src/index.css</code> or <code>app/globals.css</code>.</li>
 </ul>
 <p>Start in plain black and white with <code>--brand plain</code>, or with your colour:</p>

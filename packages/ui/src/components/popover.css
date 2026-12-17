@@ -20,6 +20,8 @@
     corner-shape: var(--cz-shape);
     background: var(--cz-overlay);
     color: var(--cz-ink);
+    /* An overlay that scrolls keeps a scroll that reaches its end, instead of passing it to the page. */
+    overscroll-behavior: contain;
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline;
     transform-origin: var(--cz-origin, top left);
@@ -51,7 +53,7 @@
   @starting-style {
     .cz-popover:popover-open {
       opacity: 0;
-      scale: calc(1 - 0.06 * var(--cz-travel));
+      scale: calc(1 - 0.09 * var(--cz-travel));
       translate: 0 calc(-6px * var(--cz-travel));
       filter: blur(4px);
     }
@@ -65,7 +67,9 @@
       opacity 220ms var(--cz-ease),
       translate var(--cz-smooth),
       scale var(--cz-lively);
-    transition-delay: calc(50ms + var(--cz-index, 0) * 24ms), calc(50ms + var(--cz-index, 0) * 24ms), 0s;
+    transition-delay:
+      calc((35ms + min(var(--cz-index, 0), 6) * 18ms) * var(--cz-travel)),
+      calc((35ms + min(var(--cz-index, 0), 6) * 18ms) * var(--cz-travel)), 0s;
   }
   .cz-popover:popover-open > :not(.cz-glide):active {
     transition: scale var(--cz-press-in) var(--cz-ease);

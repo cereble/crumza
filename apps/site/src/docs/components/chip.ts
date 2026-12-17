@@ -10,7 +10,7 @@ export const chip: ComponentDoc = {
   name: 'Chip',
   group: 'Actions',
   summary:
-    'A small toggle, mostly for filters. Its ink fill grows from where it was pressed, or from the centre after a key, and a check slides in.',
+    'A small toggle, mostly for filters. Its brand colour grows from where it was pressed, or from the centre after a key, and a check slides in.',
   examples: [
     {
       html: `

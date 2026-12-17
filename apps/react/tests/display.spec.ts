@@ -47,8 +47,13 @@ test('kbd: a key presses down while that key is held, and letting go of Meta let
   await openPage(page);
   const esc = page.locator('#kbd kbd[data-key="Escape"]');
   const k = page.locator('#kbd kbd[data-key="k"]');
-  await page.keyboard.down('Escape');
-  await expect(esc).toHaveAttribute('data-pressed', '');
+  // The keycaps listen once the page has mounted, and a slow engine can take the first key before then: press until
+  // the first keycap shows it, then hold.
+  await expect(async () => {
+    await page.keyboard.up('Escape');
+    await page.keyboard.down('Escape');
+    await expect(esc).toHaveAttribute('data-pressed', '', { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await expect(k).not.toHaveAttribute('data-pressed');
   await page.keyboard.up('Escape');
   await expect(esc).not.toHaveAttribute('data-pressed');

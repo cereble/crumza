@@ -17,11 +17,11 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 4px 8px 0;
+    padding: 4px 10px 0;
     isolation: isolate;
   }
   .cz-ribbon-tabs > .cz-glide {
-    --_glide: var(--cz-fill-3);
+    --_glide: var(--cz-tone-soft);
     --_glide-radius: var(--cz-radius-sm);
   }
   .cz-ribbon-tab {
@@ -36,13 +36,26 @@
     font-size: var(--cz-text);
     line-height: var(--cz-leading);
     cursor: default;
-    transition: color var(--cz-hover) var(--cz-ease);
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-lively);
   }
-  .cz-ribbon-tab:is(:hover, :focus-visible, [aria-selected="true"]) {
+  .cz-ribbon-tab:is(:focus-visible, [aria-selected="true"]) {
     color: var(--cz-ink);
   }
+  @media (hover: hover) {
+    .cz-ribbon-tab:hover {
+      color: var(--cz-ink);
+    }
+  }
+  .cz-ribbon-tab:active {
+    scale: var(--cz-press);
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
+  }
   .cz-ribbon-tabs:not([data-cz-glide-host]) > .cz-ribbon-tab[aria-selected="true"] {
-    background: var(--cz-fill-3);
+    background: var(--cz-tone-soft);
   }
   .cz-ribbon-tabs > .cz-ribbon-end {
     display: flex;
@@ -55,7 +68,7 @@
     position: relative;
     display: grid;
     overflow: hidden;
-    transition: grid-template-rows var(--cz-smooth);
+    transition: grid-template-rows var(--cz-layout);
     grid-template-rows: 1fr;
   }
   .cz-ribbon[data-folded] > .cz-ribbon-panels {
@@ -77,19 +90,12 @@
     min-height: 0;
     padding: 6px 8px 4px;
     overflow-x: auto;
+    /* A swipe that reaches the end of the commands stays there, never turning into the browser's back gesture. */
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
   .cz-ribbon-panel[hidden] {
     display: none;
-  }
-  .cz-ribbon-panel[data-entering] {
-    animation: cz-ribbon-in 320ms var(--cz-ease) both;
-  }
-  @keyframes cz-ribbon-in {
-    from {
-      opacity: 0;
-      translate: calc(16px * var(--cz-from, 1) * var(--cz-travel)) 0;
-    }
   }
   .cz-ribbon-group {
     display: grid;
@@ -149,19 +155,28 @@
       translate var(--cz-snappy),
       color var(--cz-hover) var(--cz-ease);
   }
-  .cz-ribbon-large:is(:hover, :focus-visible) {
+  .cz-ribbon-large:is(:focus-visible, :active) {
     background: var(--cz-wash);
   }
-  .cz-ribbon-large:is(:hover, :focus-visible) > svg {
+  .cz-ribbon-large:focus-visible > svg {
     color: var(--cz-ink);
     translate: 0 calc(-1px * var(--cz-travel));
+  }
+  @media (hover: hover) {
+    .cz-ribbon-large:hover {
+      background: var(--cz-wash);
+    }
+    .cz-ribbon-large:hover > svg {
+      color: var(--cz-ink);
+      translate: 0 calc(-1px * var(--cz-travel));
+    }
   }
   .cz-ribbon-large:active {
     scale: var(--cz-press);
     transition: scale var(--cz-press-in) var(--cz-ease);
   }
   .cz-ribbon-large[aria-pressed="true"] {
-    background: var(--cz-fill-3);
+    background: var(--cz-tone-soft);
   }
   .cz-ribbon .cz-button[data-variant="ghost"] {
     --_fg: var(--cz-ink);

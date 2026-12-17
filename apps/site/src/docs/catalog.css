@@ -1,0 +1,260 @@
+.docs.catalog {
+  display: block;
+  max-width: var(--site-max);
+  padding: 40px 0 0;
+}
+.catalog-tools {
+  position: sticky;
+  top: var(--cz-bar);
+  z-index: 3;
+  background: var(--cz-page);
+  padding-block: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-block: 18px 12px;
+}
+.choice-strip {
+  box-sizing: border-box;
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px;
+  background: var(--surface);
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  --_glide: light-dark(var(--cz-plate), color-mix(in oklab, var(--cz-ink) 25%, var(--cz-page)));
+}
+.choice-strip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  border: 0;
+  height: var(--cz-h-md);
+  padding: 0 calc(var(--cz-h-md) - var(--cz-leading));
+  font-size: var(--cz-text);
+  font-weight: var(--cz-w-label);
+  line-height: var(--cz-leading);
+  background: transparent;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  color: var(--quiet);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    color var(--cz-hover) var(--cz-ease);
+}
+.choice-strip button[aria-pressed="true"] {
+  color: var(--cz-ink);
+}
+.choice-strip:not([data-glide]) button[aria-pressed="true"] {
+  background: var(--cz-plate);
+}
+.choice-strip button:focus-visible {
+  outline: none;
+  color: var(--cz-primary-11);
+  background: var(--cz-primary-4);
+}
+@media (hover: hover) {
+  .choice-strip button:hover:not([aria-pressed="true"]) {
+    color: var(--cz-ink);
+  }
+  .choice-strip:has(button[aria-pressed="false"]:hover) button[aria-pressed="true"] {
+    background: var(--cz-wash-2);
+  }
+}
+.catalog-filters:is([data-fade-left], [data-fade-right]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start, 0px),
+    #000 calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+}
+.catalog-filters[data-fade-left] {
+  --fade-start: 26px;
+}
+.catalog-filters[data-fade-right] {
+  --fade-end: 26px;
+}
+.catalog-query {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  padding-inline: 14px;
+  background: var(--surface);
+  color: var(--quiet);
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    color var(--cz-hover) var(--cz-ease);
+}
+.catalog-query svg {
+  transition:
+    scale var(--cz-lively),
+    rotate var(--cz-lively);
+}
+.catalog-query:focus-within {
+  background: var(--cz-primary-3);
+  color: var(--cz-primary-11);
+}
+.catalog-query:focus-within svg {
+  scale: calc(1 + 0.12 * var(--cz-travel));
+  rotate: calc(-12deg * var(--cz-travel));
+}
+.catalog-query input {
+  color: var(--cz-ink);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  height: 40px;
+  flex: 1;
+  width: 180px;
+  min-width: 0;
+}
+.catalog-query input::placeholder {
+  color: var(--quiet);
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+.catalog-tile {
+  scroll-margin-block-start: 82px;
+  text-decoration: none;
+  color: var(--cz-ink);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.catalog-tile .docs-inline-demo {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: 1.8;
+  width: 100%;
+  min-height: 160px;
+  background: var(--surface);
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  overflow: hidden;
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-smooth);
+}
+.catalog-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: var(--cz-w-label);
+  padding-inline: 6px;
+}
+/* The arrow points where the tile goes: mirrored on a right-to-left page, then turned up and away from the text. */
+.catalog-caption svg {
+  color: var(--quiet);
+  scale: var(--cz-dir) 1;
+  rotate: calc(-45deg * var(--cz-dir));
+  transition:
+    rotate var(--cz-shift),
+    translate var(--cz-shift);
+}
+.catalog-tile:focus-visible {
+  outline: none;
+  color: var(--cz-primary-11);
+}
+@media (hover: hover) {
+  .catalog-tile:hover {
+    outline: none;
+    color: var(--cz-primary-11);
+  }
+}
+.catalog-tile:focus-visible .docs-inline-demo {
+  background: color-mix(in oklab, var(--cz-primary-4) 60%, var(--surface));
+}
+@media (hover: hover) {
+  .catalog-tile:hover .docs-inline-demo {
+    background: color-mix(in oklab, var(--cz-primary-4) 60%, var(--surface));
+  }
+}
+.catalog-tile:focus-visible .docs-inline-demo {
+  background: var(--cz-primary-4);
+}
+.catalog-tile:active .docs-inline-demo {
+  scale: calc(1 - 0.022 * var(--cz-travel));
+}
+.catalog-tile:focus-visible .catalog-caption svg {
+  color: currentColor;
+  rotate: 0deg;
+  translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+}
+@media (hover: hover) {
+  .catalog-tile:hover .catalog-caption svg {
+    color: currentColor;
+    rotate: 0deg;
+    translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+}
+.catalog-empty {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 52px;
+  background: var(--surface);
+  border-radius: var(--cz-radius-xl);
+}
+@media (max-width: 1120px) {
+  .catalog-tools {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .catalog-tile {
+    scroll-margin-block-start: 138px;
+  }
+  .catalog-query {
+    width: 100%;
+  }
+}
+@media (max-width: 950px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+}
+@media (max-width: 639px) {
+  .docs.catalog {
+    padding-block-start: 24px;
+  }
+  .catalog-tools {
+    margin-block: 8px;
+  }
+  .catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-tile .docs-inline-demo {
+    max-height: 240px;
+  }
+  .catalog-tile {
+    gap: 9px;
+  }
+  .choice-strip button {
+    height: 36px;
+    padding-inline: calc(36px - var(--cz-leading));
+  }
+}

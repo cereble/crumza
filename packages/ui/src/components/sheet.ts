@@ -1,7 +1,7 @@
 import { onBackdrop, onCommand } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { calm, type Disposer } from '../lib/motion/env.ts';
-import { SPRING, Spring } from '../lib/motion/spring.ts';
+import { calm, capture, type Disposer } from '../lib/motion/env.ts';
+import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
 
 const interactive = 'a, button, input, select, textarea, label, [contenteditable], [tabindex]:not([tabindex="-1"])';
 
@@ -48,10 +48,10 @@ export function sheet(root: HTMLDialogElement): Disposer {
   let pointer = -1;
   let origin = 0;
   let last = 0;
-  let lastTime = 0;
   let fromHandle = false;
   let decided = false;
-  let velocity = 0;
+  // How fast the hand moves as it lets go, so a flick carries the sheet on at that speed.
+  const flight = new Throw();
   const along = (event: PointerEvent): number => {
     const rtl = horizontal && getComputedStyle(root).direction === 'rtl';
     const position = horizontal ? event.clientX : event.clientY;
@@ -71,10 +71,10 @@ export function sheet(root: HTMLDialogElement): Disposer {
       measure();
       origin = along(event) - drag.value;
       last = along(event);
-      lastTime = performance.now();
-      velocity = 0;
+      flight.clear();
+      flight.add(last, event.timeStamp);
       drag.stop();
-      root.setPointerCapture(pointer);
+      capture(root, pointer);
       root.dataset.dragging = '';
     },
     { signal },
@@ -83,7 +83,6 @@ export function sheet(root: HTMLDialogElement): Disposer {
     'pointermove',
     (event) => {
       if (event.pointerId !== pointer) return;
-      const now = performance.now();
       const position = along(event);
       // A finger that first moves up a bottom sheet whose content can scroll means to scroll it, not to drag.
       if (!decided) {
@@ -97,9 +96,8 @@ export function sheet(root: HTMLDialogElement): Disposer {
           return;
         }
       }
-      velocity = ((position - last) / Math.max(1, now - lastTime)) * 1000;
       last = position;
-      lastTime = now;
+      flight.add(position, event.timeStamp);
       const distance = position - origin;
       drag.jump(distance < 0 ? distance * 0.2 : distance);
     },
@@ -109,6 +107,7 @@ export function sheet(root: HTMLDialogElement): Disposer {
     if (event.pointerId !== pointer) return;
     pointer = -1;
     delete root.dataset.dragging;
+    const velocity = flight.velocity(event.timeStamp);
     if (drag.value > size * 0.35 || velocity > 700) {
       drag.velocity = velocity;
       void close('drag');

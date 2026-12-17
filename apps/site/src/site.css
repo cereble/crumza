@@ -1,483 +1,449 @@
 @import "./crumza/site-kit.css";
+@import "./docs/catalog.css";
 @import "./docs/docs.css";
 @import "./docs/icons/icons.css";
-@import "./blocks/blocks.css";
-@import "./apps/apps.css";
+@import "./pages/home.css";
+@import "./pages/desktop.css";
+@import "./pages/compare.css";
 
 /*
- * crumza.com, in Crumza's plain look: black and white, with the brand one variable away. Three type sizes: the
- * display, the reading size and the small one. No shadows, no borders, no ornaments; motion runs on Crumza's springs.
+ * The site keeps its display scale separate from the desktop kit that it demonstrates. A page uses three sizes at most,
+ * all tokens: one display size for its headline and every section title, the kit's text size for everything a person
+ * reads, and its small size for labels. Hierarchy comes from colour and spacing, and every weight is 400.
+ * --site-display titles a page without a hero (the docs, the showcase). --site-headline is the one display size of a
+ * page with a hero (home, About, Compare): its headline and section titles, 40px on phones and up to 56px on wide
+ * screens, so the headline leads by its place beside the sculpture while section titles stay calm.
  */
 :root {
-  /* The site's own headline size. Crumza's display size stays 20 px, so components show as they do in a project. */
   --site-display: 40px;
-  --site-leading-display: 46px;
-  --site-max: 1120px;
-  --site-pad: 24px;
-  --site-band: 128px;
+  --site-headline: clamp(var(--site-display), 3.125vw + 16px, 56px);
+  --site-leading-display: 1.12;
+  --site-max: 1232px;
+  --site-pad: clamp(24px, 6vw, 104px);
+  --site-band: clamp(80px, 10vw, 140px);
+  --cz-bar: 76px;
+  --cz-brand-primary: #304bff;
+  --cz-brand-primary-dark: initial;
+  --cz-brand-paper: #fff;
+  --cz-brand-ink: #111216;
+  --cz-brand-paper-dark: #101114;
+  --cz-brand-ink-dark: #f5f6fa;
+  --surface: color-mix(in oklab, var(--cz-fill-1) 69%, var(--cz-primary-2));
+  --quiet: color-mix(in oklab, var(--cz-ink-2) 80%, var(--cz-page));
+  --content: min(var(--site-max), 100% - 2 * var(--site-pad));
+}
+:root[data-look-name="plain"] {
+  --cz-brand-primary-dark: #fafafa;
 }
 @media (max-width: 719.98px) {
   :root {
-    --site-pad: 16px;
-    --site-band: 64px;
+    --site-pad: 20px;
+    --cz-bar: 60px;
+    --site-band: 68px;
   }
 }
-
+:root:not([data-look-name="cobalt"]) :is(.intro, .story) em {
+  color: var(--cz-primary-11);
+}
+/*
+ * Without script (the boot script sets .js before the first paint), a control that only script can work is not shown:
+ * search, appearance and theme in the bar, the gallery's filters, an example's preview tools and code choices, the copy
+ * icons, and the playground's editing controls. Links, native disclosures, dialogs opened by commands and the commands
+ * themselves (a copy chip shows its text) stay.
+ */
+:root:not(.js)
+  :is(
+    .site-bar :is(.site-search, .site-look, .cz-theme-toggle),
+    .catalog-tools,
+    .preview-tools,
+    .docs-code-bar,
+    .docs-code > .docs-copy,
+    .docs-brand-picks,
+    .brand-studio .appearance,
+    [data-export],
+    .spring-lab :is(.cz-segmented, .lab-controls),
+    .print-heading .cz-segmented,
+    .print-roll,
+    .print-sliders,
+    [data-reset-print],
+    .print-viewer button[value],
+    .sales .cz-segmented,
+    .sound-transport .cz-button,
+    .waveform,
+    .tour-picker,
+    [data-swap]
+  ) {
+  display: none;
+}
+:root:not(.js) .catalog-grid {
+  margin-block-start: 32px;
+}
+.wrap {
+  box-sizing: border-box;
+  width: var(--content);
+  margin-inline: auto;
+}
 .display {
   margin: 0;
   font-family: var(--cz-font-display);
   font-size: var(--site-display);
-  font-weight: var(--cz-w-display);
+  font-weight: var(--cz-w-label);
   line-height: var(--site-leading-display);
   text-wrap: balance;
 }
-
-/* The shell: a slim bar with the mark, the page, and a tab bar on phones. */
+.site {
+  grid-template-rows: var(--cz-bar) 1fr;
+}
+.site > .site-bar {
+  position: fixed;
+  inset: 0 0 auto;
+}
 .site .site-main {
   padding: 0;
 }
-.site-bar {
-  gap: 24px;
+.site-skip {
+  position: fixed;
+  z-index: 40;
+  inset: 8px auto auto 8px;
+  padding: 12px;
+  background: var(--cz-invert);
+  color: var(--cz-on-invert);
+  translate: 0 -150%;
 }
+.site-skip:focus {
+  translate: 0;
+}
+/* The two persistent bars belong to the viewport, even on a restored scroll position. */
+:root[data-cz-page]::view-transition-group(cz-header),
+:root[data-cz-page]::view-transition-group(cz-footer) {
+  animation: none;
+  /* Keep the bars on their own layer when WebKit restores a scrolled page. */
+  transform: translateZ(0);
+  inset: 0 auto auto 0;
+}
+:root[data-cz-page]::view-transition-group(cz-footer) {
+  inset: auto auto 0 0;
+}
+.site-bar {
+  padding-inline: max(var(--site-pad), (100% - var(--site-max)) / 2);
+  gap: clamp(16px, 3.5vw, 56px);
+}
+/* The wordmark reads at the text size like the rest of the bar; the mark carries the brand. */
 .site-brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--cz-ink);
+  font-size: var(--cz-text);
   font-weight: var(--cz-w-label);
+  line-height: 28px;
   text-decoration: none;
+  border-radius: var(--cz-radius-sm);
+}
+.site-brand:focus-visible {
+  outline: none;
+  background: var(--cz-wash-2);
 }
 .site-mark {
   flex: none;
+  width: 30px;
+  height: 30px;
+  margin-inline-start: -4px;
+  fill: var(--cz-primary-9);
+  transition:
+    rotate var(--cz-lively),
+    scale var(--cz-lively);
+}
+.site-brand .site-mark {
   width: 24px;
   height: 24px;
-  fill: var(--cz-tone-9);
-  transition: rotate var(--cz-lively);
+  margin-inline-start: -3px;
+}
+.site-brand:focus-visible .site-mark {
+  rotate: calc(-16deg * var(--cz-travel) * var(--cz-dir));
+  scale: calc(1 + 0.11 * var(--cz-travel));
 }
 @media (hover: hover) {
   .site-brand:hover .site-mark {
-    rotate: calc(-12deg * var(--cz-travel));
+    rotate: calc(-16deg * var(--cz-travel) * var(--cz-dir));
+    scale: calc(1 + 0.11 * var(--cz-travel));
   }
 }
 .site-nav {
   display: flex;
   gap: 4px;
+  --_glide: var(--surface);
 }
 .site-nav-link {
   display: inline-flex;
   align-items: center;
   height: var(--cz-h-md);
-  padding: 0 12px;
-  border-radius: var(--cz-radius-md);
-  corner-shape: var(--cz-shape);
+  padding-inline: calc(var(--cz-h-md) - var(--cz-leading));
   color: var(--cz-ink-2);
   text-decoration: none;
-  transition:
-    color var(--cz-hover) var(--cz-ease),
-    background-color var(--cz-hover) var(--cz-ease);
+  transition: color var(--cz-hover) var(--cz-ease);
 }
-.site-nav-link:is(:hover, :focus-visible) {
-  background: var(--cz-wash);
+.site-nav-link:is(:focus-visible, [aria-current]) {
   color: var(--cz-ink);
   outline: none;
 }
-.site-nav-link[aria-current="page"] {
-  color: var(--cz-ink);
+@media (hover: hover) {
+  .site-nav-link:hover {
+    color: var(--cz-ink);
+    outline: none;
+  }
 }
-/* The look switch in the bar: a swatch of the page's own tone, and a menu of looks. */
-.site-look-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: var(--cz-radius-xs);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-tone-9);
+.site-bar .cz-topbar-actions {
+  gap: 6px;
 }
-.site-look-menu .site-look-swatch,
-.site-swatch .site-look-swatch,
-[data-look-button] .site-look-swatch {
-  background: var(--swatch, var(--cz-tone-9));
+.site-bar .site-search {
+  --_bg: var(--surface);
+  width: 208px;
+  margin-inline-end: 8px;
+  color: var(--quiet);
 }
-/* Wide screens show the looks in the bar: swatches, then the corners, a plate gliding to each choice. */
-.site-picks .site-look-swatch {
-  width: 14px;
-  height: 14px;
+.site-search .cz-kbd {
+  background: transparent;
+  min-width: 0;
+  padding: 0 1px;
+  font: inherit;
+}
+.site-bar .cz-button[data-icon] {
+  --_icon: 19px;
+}
+.site-look {
+  gap: 3px;
+  padding-inline: 6px;
+}
+.site-look .cz-chevron {
+  width: 13px;
+}
+.site-swatch {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: var(--pigment, var(--cz-primary-9));
+  border-radius: 50%;
   transition: scale var(--cz-lively);
 }
-.site-picks .cz-button:hover .site-look-swatch {
-  scale: 1.15;
+.site-look-menu {
+  width: min(316px, calc(100vw - 24px));
+  padding: 20px;
+  border-radius: var(--cz-radius-xl);
 }
-.site-picks .cz-button[aria-pressed="true"] .site-look-swatch {
-  scale: 1.05;
+.site-look-menu .cz-switch {
+  margin-block-start: 22px;
 }
-[data-look-button] {
-  display: none;
+.appearance {
+  display: grid;
+  gap: 18px;
+}
+.appearance legend {
+  margin-block-end: 8px;
+  padding: 0;
+  font-weight: var(--cz-w-label);
+}
+.appearance .cz-segmented {
+  display: flex;
+}
+.appearance .cz-segmented label {
+  flex: 1;
+  padding-inline: 4px;
+  font-size: var(--cz-text);
+}
+.swatches {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+.swatches .cz-button {
+  min-width: 0;
+  --_hover: transparent;
+}
+.swatches .site-swatch {
+  width: 24px;
+  height: 24px;
+  color: white;
+}
+/* Plain is black on light pages and white on dark ones, as the brand it picks; its tick takes the other. */
+[data-look="plain"] .site-swatch {
+  background: light-dark(#171717, #fafafa);
+  color: light-dark(#ffffff, #171717);
+}
+.swatches [data-look="lime"] .site-swatch,
+.swatches [data-look="coral"] .site-swatch {
+  color: #121212;
+}
+.swatches .cz-icon {
+  transition:
+    scale var(--cz-shift),
+    opacity var(--cz-hover) var(--cz-ease);
+}
+.swatches [aria-pressed="false"] .cz-icon {
+  opacity: 0;
+  scale: 0;
+}
+.swatches .cz-button:focus-visible .site-swatch {
+  scale: calc(1 + 0.09 * var(--cz-travel));
+}
+@media (hover: hover) {
+  .swatches .cz-button:hover .site-swatch {
+    scale: calc(1 + 0.09 * var(--cz-travel));
+  }
+}
+.custom-swatch {
+  position: relative;
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-shift);
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  margin-inline: 4px;
+  border-radius: 50%;
+  background: var(--cz-plate);
+}
+.custom-swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.custom-swatch:focus-within {
+  scale: calc(1 + 0.06 * var(--cz-travel));
+  background: var(--cz-invert);
+  color: var(--cz-on-invert);
+}
+@media (hover: hover) {
+  .custom-swatch:hover {
+    scale: calc(1 + 0.06 * var(--cz-travel));
+    background: var(--cz-invert);
+    color: var(--cz-on-invert);
+  }
 }
 @media (max-width: 1099.98px) {
-  .site-picks {
+  .site-bar {
+    padding-inline: 24px;
+    gap: 18px;
+  }
+  .site-bar .site-search {
+    width: 158px;
+  }
+}
+@media (max-width: 899.98px) {
+  .site-bar {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+  .site-bar .site-search {
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    --_bg: transparent;
+  }
+  .site-search span {
     display: none;
   }
-  [data-look-button] {
-    display: inline-flex;
+  .site-nav {
+    gap: 0;
+  }
+  .site-nav-link {
+    padding-inline: 8px;
   }
 }
 @media (max-width: 719.98px) {
   .site-nav {
     display: none;
   }
-}
-
-/* Bands: each opens with a title at the display size and one reading line. */
-.band {
-  box-sizing: border-box;
-  max-width: var(--site-max);
-  margin: 0 auto;
-  padding: var(--site-band) var(--site-pad) 0;
-}
-.band-head {
-  display: grid;
-  gap: 12px;
-  max-width: 640px;
-  margin-bottom: 40px;
-}
-.band-head p {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-.band-more {
-  margin: 24px 0 0;
-}
-@media (max-width: 719.98px) {
-  .band-head {
-    margin-bottom: 24px;
+  .site-bar {
+    padding-inline: var(--site-pad);
+  }
+  .site-bar .cz-topbar-actions {
+    gap: 4px;
+  }
+  .site > .cz-tabbar {
+    background: var(--cz-page);
+    padding-block-start: 4px;
+    gap: 0;
+  }
+  .site > .cz-tabbar > a {
+    font-size: var(--cz-small);
+    padding-inline: 0;
+  }
+  .site > .cz-tabbar > .cz-glide {
+    --_glide: var(--cz-primary-3);
+  }
+  .site > .cz-tabbar > a[aria-current] {
+    color: var(--cz-primary-11);
   }
 }
-
-/* Arrival: a part rises into place on a spring as it scrolls in. Without script everything simply shows. */
-.js [data-arrive] {
-  opacity: 0;
-  translate: 0 calc(28px * var(--cz-travel));
-  transition:
-    opacity 600ms var(--cz-ease),
-    translate var(--cz-smooth);
-  transition-delay: calc(var(--arrive, 0) * 70ms);
-}
-.js [data-arrive][data-in] {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/*
- * The tour: a stage pinned under the bar with the board on it, and the steps scrolling over it. The first step is the
- * hero; each of the others is a card the camera works beside. Without script the board simply sits under the hero.
- */
-:root {
-  --stage-h: calc(100svh - var(--cz-bar));
-}
-@media (max-width: 719.98px) {
-  :root {
-    --stage-h: calc(100svh - var(--cz-bar) - var(--cz-tabbar));
+@media (max-width: 379.98px) {
+  .site-bar {
+    padding-inline: 12px;
+    gap: 0;
+  }
+  .site-bar .cz-topbar-actions {
+    gap: 0;
+  }
+  .site > .cz-tabbar {
+    grid-template-columns: 1fr 1fr 1.45fr 1.18fr 1.1fr;
+    padding-inline: 0;
   }
 }
-.tour {
-  display: grid;
-  background: var(--cz-fill-1);
-}
-.tour-steps,
-.tour-stage {
-  grid-area: 1 / 1;
-}
-.tour-stage {
-  position: sticky;
-  top: var(--cz-bar);
-  align-self: start;
-  height: var(--stage-h);
-  overflow: hidden;
-  background: var(--cz-fill-1);
-  contain: strict;
-  /* The wall opens tilted in depth; the camera's perspective sits a little right of centre, behind the words. */
-  perspective: 2600px;
-  perspective-origin: 64% 34%;
-}
-.tour-steps {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-}
-.tour-step {
-  box-sizing: border-box;
-  display: grid;
-  align-items: center;
-  min-height: var(--stage-h);
-  padding: 32px 48px;
-}
-.tour-end {
-  min-height: calc(var(--stage-h) * 0.6);
-}
-.tour-card {
-  box-sizing: border-box;
-  display: grid;
-  gap: 12px;
-  width: 380px;
-  padding: 28px;
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-page);
-  pointer-events: auto;
-}
-.tour-card p {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-.tour-card .tour-code {
-  color: var(--cz-ink);
-}
-.tour-code code {
-  font-family: var(--cz-mono);
-  font-size: var(--cz-text);
-}
-@media (max-width: 959.98px) {
-  .tour-step {
-    align-items: end;
-    padding: 16px;
-  }
-  .tour-card {
-    width: 100%;
-    max-width: 560px;
-    padding: 20px;
-  }
-}
-
-/* The hero: the promise at the top of the stage, over the wall, which fades out under the words instead of stopping. */
-.tour-hero {
-  background: linear-gradient(
-    to right,
-    var(--cz-fill-1) calc(var(--hero-mask, 0px) - 120px),
-    color-mix(in oklab, var(--cz-fill-1) 85%, transparent) calc(var(--hero-mask, 0px) - 40px),
-    transparent calc(var(--hero-mask, 0px) + 120px)
-  );
-}
-.hero-copy {
-  display: grid;
-  justify-items: start;
-  gap: 20px;
-  width: 420px;
-  pointer-events: auto;
-}
-.hero-copy h1 > span {
-  display: block;
-  text-wrap: balance;
-}
-.hero-lede {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.hero-start {
-  margin: 0;
-  color: var(--cz-ink-2);
-}
-.hero-copy code {
-  font-family: var(--cz-mono);
-  font-size: var(--cz-text);
-}
-@media (max-width: 959.98px) {
-  .tour-hero {
-    align-items: start;
-    padding-top: 32px;
-    background: linear-gradient(
-      var(--cz-fill-1) calc(var(--hero-mask, 0px) - 60px),
-      transparent calc(var(--hero-mask, 0px) + 80px)
-    );
-  }
-  .hero-copy {
-    justify-items: center;
-    width: auto;
-    max-width: 640px;
-    margin: 0 auto;
-    text-align: center;
-  }
-  .hero-actions {
-    justify-content: center;
-  }
-}
-@media (max-width: 719.98px) {
-  .tour-hero {
-    padding-top: 20px;
-  }
-  .hero-copy {
-    gap: 14px;
-  }
-}
-
-/* The comparison and the steps. */
-.compare {
-  margin: -8px 0;
-}
-.compare-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 8px;
-  table-layout: fixed;
-}
-.compare-topic {
-  width: 22%;
-}
-.compare-table :is(th, td) {
-  padding: 16px 20px;
-  font-weight: var(--cz-w-text);
-  text-align: start;
-  vertical-align: top;
-}
-.compare-table thead th {
-  padding-block: 0 4px;
-  color: var(--cz-ink);
-  font-weight: var(--cz-w-label);
-}
-/* Each row is one band on the tint, rounded at its two ends. */
-.compare-table tbody :is(th, td) {
-  background: var(--cz-fill-1);
-}
-.compare-table tbody th {
-  corner-shape: var(--cz-shape);
-  border-start-start-radius: var(--cz-radius-xl);
-  border-end-start-radius: var(--cz-radius-xl);
-  color: var(--cz-ink-2);
-  white-space: nowrap;
-}
-.compare-table tbody td:last-child {
-  corner-shape: var(--cz-shape);
-  border-start-end-radius: var(--cz-radius-xl);
-  border-end-end-radius: var(--cz-radius-xl);
-}
-/* Phones: a card a row, the topic over the two answers, each with its kit's name. */
-@media (max-width: 719.98px) {
-  .compare {
-    margin: 0;
-  }
-  .compare-table,
-  .compare-table tbody,
-  .compare-table tr {
-    display: block;
-  }
-  .compare-table thead,
-  .compare-table colgroup {
-    display: none;
-  }
-  .compare-table tr {
-    display: grid;
-    gap: 6px;
-    margin-bottom: 8px;
-    padding: 14px 16px;
-    border-radius: var(--cz-radius-xl);
-    corner-shape: var(--cz-shape);
-    background: var(--cz-fill-1);
-  }
-  .compare-table tbody :is(th, td) {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 12px;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-  }
-  .compare-table tbody th {
-    display: block;
-    margin-bottom: 4px;
-    color: var(--cz-ink);
-    font-weight: var(--cz-w-label);
-  }
-  .compare-table td::before {
-    content: attr(data-label);
-    color: var(--cz-ink-2);
-  }
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.step {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 20px;
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-fill-1);
-}
-.step p {
-  margin: 0;
-}
-.step-number {
-  color: var(--cz-tone-9);
-  font-size: var(--site-display);
-  line-height: var(--site-leading-display);
-}
-@media (max-width: 899.98px) {
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Long-form pages. */
-.prose {
-  box-sizing: border-box;
-  display: grid;
-  gap: 16px;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 64px var(--site-pad) 0;
-}
-.prose h2 {
-  margin-top: 32px;
-}
-.prose h3 {
-  margin-top: 8px;
-}
-.prose p,
-.prose ul {
-  margin: 0;
-}
-.prose ul {
-  display: grid;
-  gap: 8px;
-  padding-inline-start: 20px;
-}
-.prose-lede {
-  color: var(--cz-ink-2);
-}
-.prose code,
-.steps code {
-  font-family: var(--cz-mono);
-  font-size: var(--cz-text);
-}
-
-/* The foot: compact, one block on phones. */
 .site-foot {
   box-sizing: border-box;
   display: grid;
-  gap: 12px;
-  max-width: var(--site-max);
-  margin: 0 auto;
-  padding: var(--site-band) var(--site-pad) 40px;
-  color: var(--cz-ink-2);
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 36px;
+  padding: 56px max(var(--site-pad), (100% - var(--site-max)) / 2);
+  margin-block-start: var(--site-band);
+  color: var(--quiet);
+  background: var(--surface);
 }
-.site-foot p {
-  margin: 0;
-  max-width: 640px;
+.site-foot :is(nav, div) {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
 }
-.site-foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
+.site-foot .site-brand {
+  margin-block-end: 10px;
 }
-.site-foot-small {
-  font-size: var(--cz-small);
+.site-foot strong {
+  color: var(--cz-ink);
+  margin-block-end: 6px;
+}
+.site-foot nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.site-foot nav a:focus-visible {
+  color: var(--cz-primary-11);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  outline: none;
+}
+@media (hover: hover) {
+  .site-foot nav a:hover {
+    color: var(--cz-primary-11);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    outline: none;
+  }
+}
+@media (max-width: 719.98px) {
+  .site-foot {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 36px calc(36px + var(--cz-tabbar) + env(safe-area-inset-bottom));
+  }
+  .site-foot > div {
+    grid-column: 1 / -1;
+  }
 }

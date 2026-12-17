@@ -8,10 +8,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
+    /* On a touch screen pages stand apart by what their 44 px targets need, so no target covers its neighbour. */
+    gap: max(2px, calc(var(--cz-touch-row) - var(--cz-h-md)));
   }
   .cz-pagination > .cz-glide {
-    --_glide: var(--cz-fill-2);
+    --_glide: var(--cz-tone-soft);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-page {
@@ -36,14 +37,19 @@
       scale var(--cz-lively);
   }
   .cz-page[aria-current="page"] {
-    background: var(--cz-fill-2);
-    color: var(--cz-ink);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
   .cz-pagination[data-glide] > .cz-page {
     background: transparent;
   }
-  .cz-page:is(:hover, :focus-visible) {
+  .cz-page:is(:focus-visible, :active) {
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-page:hover {
+      color: var(--cz-ink);
+    }
   }
   /* Without the plate (no script), the current page shows focus a step deeper. */
   .cz-pagination:not([data-glide]) > .cz-page[aria-current="page"]:focus-visible {
@@ -64,11 +70,19 @@
     height: 16px;
     transition: translate var(--cz-snappy);
   }
-  .cz-page[data-step="prev"]:is(:hover, :focus-visible):not(:disabled) svg {
+  .cz-page[data-step="prev"]:focus-visible:not(:disabled) svg {
     translate: calc(-2px * var(--cz-dir) * var(--cz-travel)) 0;
   }
-  .cz-page[data-step="next"]:is(:hover, :focus-visible):not(:disabled) svg {
+  .cz-page[data-step="next"]:focus-visible:not(:disabled) svg {
     translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  @media (hover: hover) {
+    .cz-page[data-step="prev"]:hover:not(:disabled) svg {
+      translate: calc(-2px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+    .cz-page[data-step="next"]:hover:not(:disabled) svg {
+      translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
   }
   /* On a right-to-left page the arrows point the other way. */
   .cz-page[data-step]:dir(rtl) svg {

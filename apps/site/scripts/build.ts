@@ -6,9 +6,12 @@ import { docsPages } from '../src/docs/pages.ts';
 import { page } from '../src/layout.ts';
 import { about } from '../src/pages/about.ts';
 import { compareShadcn } from '../src/pages/compare.ts';
+import { desktop, desktopFrames } from '../src/pages/desktop.ts';
 import { home } from '../src/pages/home.ts';
 import { notFound } from '../src/pages/not-found.ts';
+import { showcase } from '../src/pages/showcase.ts';
 import { DEFINITION, GITHUB, NAME, NPM, ONE_LINER, url, VERSION } from '../src/site.ts';
+import { playgroundArt } from './playground-art.ts';
 
 const root = new URL('../', import.meta.url).pathname;
 const repo = new URL('../../../', import.meta.url).pathname;
@@ -41,7 +44,15 @@ mkdirSync(out, { recursive: true });
 const target = ['chrome123', 'edge123', 'safari17.5', 'firefox128'];
 await Promise.all([
   build({
-    entryPoints: { site: join(root, 'src/main.ts') },
+    // Every page loads site.js; the home page adds home.js (the sculpture, the playground and the player), and the
+    // showcase showcase.js, so no other page carries their code.
+    entryPoints: {
+      desktop: join(root, 'src/desktop.ts'),
+      site: join(root, 'src/main.ts'),
+      home: join(root, 'src/home.ts'),
+      transitions: join(root, 'src/transitions.ts'),
+      showcase: join(root, 'src/showcase.ts'),
+    },
     bundle: true,
     format: 'iife',
     minify: true,
@@ -51,7 +62,14 @@ await Promise.all([
     logLevel: 'warning',
   }),
   build({
-    entryPoints: { site: join(root, 'src/site.css'), icons: join(root, 'src/crumza/site-icons.css') },
+    entryPoints: {
+      desktop: join(root, 'src/apps/apps.css'),
+      site: join(root, 'src/site.css'),
+      playground: join(root, 'src/pages/playground.css'),
+      gallery: join(root, 'src/docs/miniatures.css'),
+      showcase: join(root, 'src/pages/showcase.css'),
+      icons: join(root, 'src/crumza/site-icons.css'),
+    },
     bundle: true,
     minify: true,
     target,
@@ -82,7 +100,49 @@ const pages: Page[] = [
     path: '/',
     file: 'index.html',
     html: page({ path: '/', body: home, sprite }),
-    sources: ['apps/site/src/pages/home.ts'],
+    sources: [
+      'apps/site/src/pages/home.ts',
+      'apps/site/src/pages/playground.ts',
+      'apps/site/src/motion/playground.ts',
+      'apps/site/src/motion/examples.ts',
+      'apps/site/src/motion/player.ts',
+      'apps/site/scripts/playground-art.ts',
+      'apps/site/src/site.ts',
+    ],
+  },
+  {
+    path: '/showcase/',
+    file: 'showcase/index.html',
+    html: page({
+      path: '/showcase/',
+      title: 'Showcase',
+      description:
+        'Explore Crumza in a live desktop editor, an interactive sculpture portfolio, an inbox and a dashboard.',
+      crumbs: [
+        [NAME, '/'],
+        ['Showcase', '/showcase/'],
+      ],
+      body: showcase,
+      sprite,
+    }),
+    sources: ['apps/site/src/pages/showcase.ts', 'apps/site/src/pages/board.ts'],
+  },
+  {
+    path: '/showcase/desktop/',
+    file: 'showcase/desktop/index.html',
+    html: page({
+      path: '/showcase/desktop/',
+      title: 'Desktop playground',
+      description: 'Try sixteen desktop components in five working sample apps, from an editor to a spreadsheet.',
+      crumbs: [
+        [NAME, '/'],
+        ['Showcase', '/showcase/'],
+        ['Desktop playground', '/showcase/desktop/'],
+      ],
+      body: desktop,
+      sprite,
+    }),
+    sources: ['apps/site/src/pages/desktop.ts', 'apps/site/src/desktop-parts.ts'],
   },
   {
     path: '/about/',
@@ -115,13 +175,14 @@ const pages: Page[] = [
       body: compareShadcn,
       sprite,
     }),
-    sources: ['apps/site/src/pages/compare.ts', 'apps/site/src/pages/home.ts'],
+    sources: ['apps/site/src/pages/compare.ts'],
   },
 ];
 for (const { file, html } of pages) {
   mkdirSync(dirname(join(out, file)), { recursive: true });
   writeFileSync(join(out, file), html);
 }
+for (const { file, html } of desktopFrames(sprite)) writeFileSync(join(out, 'showcase/desktop', file), html);
 writeFileSync(
   join(out, '404.html'),
   page({ path: '/404.html', title: 'Page not found', noindex: true, body: notFound, sprite }),
@@ -145,6 +206,9 @@ for (const doc of docs) {
     }),
   );
 }
+
+mkdirSync(join(out, 'art'), { recursive: true });
+for (const [name, svg] of Object.entries(playgroundArt)) writeFileSync(join(out, 'art', `${name}.svg`), svg);
 
 // Public files: icons, the manifest and the share images.
 cpSync(join(root, 'public'), out, { recursive: true });
@@ -197,6 +261,8 @@ Package: ${NPM} - Source: ${GITHUB}
 - [Components](${url('/docs/components/')}): every component, with examples in React and HTML and its props.
 - [Icons](${url('/docs/icons/')}): animated icons, with their designs, examples in React and HTML and their props.
 - [Crumza and shadcn/ui](${url('/compare/shadcn-ui/')}): how they differ and when to pick each.
+- [Showcase](${url('/showcase/')}): a tour of eleven app screens.
+- [Desktop playground](${url('/showcase/desktop/')}): sixteen plain HTML components in five apps.
 - [About](${url('/about/')}): what it is, what it promises, questions.
 `,
 );

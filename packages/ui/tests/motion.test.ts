@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { SPRING, Spring, springEasing, springStep } from '../src/lib/motion/index.ts';
+import { SPRING, Spring, springEasing, springStep, Throw } from '../src/lib/motion/index.ts';
 
 const simulate = (config: (typeof SPRING)[keyof typeof SPRING]) => {
   let x = 0;
@@ -41,5 +41,18 @@ describe('springs', () => {
     assert.equal(spring.value, 12);
     assert.deepEqual(seen, [12]);
     assert.ok(spring.resting);
+  });
+});
+
+describe('a throw', () => {
+  test('carries the speed of the last moves, and nothing once the hand has stopped', () => {
+    const flight = new Throw();
+    // A slow start, then 1200 px a second over the last 100 ms.
+    for (let t = 0; t <= 300; t += 10) flight.add(t < 200 ? t * 0.2 : 40 + (t - 200) * 1.2, t);
+    assert.ok(Math.abs(flight.velocity(305) - 1200) < 1, `${flight.velocity(305)} px/s`);
+    // Held still for a moment before letting go, it throws nothing.
+    assert.equal(flight.velocity(400), 0);
+    flight.clear();
+    assert.equal(flight.velocity(0), 0);
   });
 });

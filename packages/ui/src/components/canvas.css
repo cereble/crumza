@@ -91,8 +91,52 @@
     pointer-events: auto;
     transition: scale var(--cz-lively);
   }
-  .cz-handle:hover {
-    scale: 1.3;
+  @media (hover: hover) {
+    .cz-handle:hover {
+      scale: calc(1 + 0.4 * var(--cz-travel));
+    }
+  }
+  /*
+   * A handle in hand grows the way one under the pointer does. On a touch screen a handle's target reaches 44 px, out
+   * and away from the selection only, so a finger on the object moves it however small it is; on a selection too
+   * small to keep them apart (data-narrow, data-short) the edge handles give way to the corners.
+   */
+  .cz-handle[data-held] {
+    scale: calc(1 + 0.4 * var(--cz-travel));
+  }
+  @media (pointer: coarse) {
+    .cz-handle::after {
+      content: "";
+      position: absolute;
+    }
+    .cz-handle[data-h="nw"]::after {
+      inset: -35px 0 0 -35px;
+    }
+    .cz-handle[data-h="n"]::after {
+      inset: -35px -17.5px 0;
+    }
+    .cz-handle[data-h="ne"]::after {
+      inset: -35px -35px 0 0;
+    }
+    .cz-handle[data-h="e"]::after {
+      inset: -17.5px -35px -17.5px 0;
+    }
+    .cz-handle[data-h="se"]::after {
+      inset: 0 -35px -35px 0;
+    }
+    .cz-handle[data-h="s"]::after {
+      inset: 0 -17.5px -35px;
+    }
+    .cz-handle[data-h="sw"]::after {
+      inset: 0 0 -35px -35px;
+    }
+    .cz-handle[data-h="w"]::after {
+      inset: -17.5px 0 -17.5px -35px;
+    }
+    .cz-selection[data-narrow] > .cz-handle:is([data-h="n"], [data-h="s"]),
+    .cz-selection[data-short] > .cz-handle:is([data-h="e"], [data-h="w"]) {
+      display: none;
+    }
   }
   .cz-handle[data-h="nw"] {
     top: 0;
@@ -170,7 +214,7 @@
     z-index: 3;
     background: var(--cz-danger-9);
     pointer-events: none;
-    animation: cz-guide-in 160ms var(--cz-ease) both;
+    animation: cz-guide-in var(--cz-snappy) both;
   }
   @keyframes cz-guide-in {
     from {
@@ -179,10 +223,11 @@
   }
 
   /* Zoom: minus, the percentage (a button that opens presets), plus. */
+  /* On a touch screen the controls stand apart by what their 44 px targets need, so no target covers its neighbour. */
   .cz-zoom {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: max(2px, calc(var(--cz-touch-row) - var(--cz-h-md)));
   }
   .cz-zoom-value {
     min-width: 56px;

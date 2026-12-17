@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crumza components</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&family=Geist+Mono:wght@400..500&display=swap">
 <link rel="stylesheet" href="dist/docs.css">
 <script>
   // Corners and mode land before the first paint, so the page never flashes.
@@ -142,6 +139,8 @@
       <a class="cz-nav-item" href="#text-field" data-group="forms"><svg class="cz-icon" aria-hidden="true"><use href="#i-forms"/></svg><span class="cz-nav-label">Forms</span></a>
       <a class="cz-nav-item" href="#text-field" data-group="forms"><span class="cz-nav-label">Text field</span></a>
       <a class="cz-nav-item" href="#select" data-group="forms"><span class="cz-nav-label">Select</span></a>
+      <a class="cz-nav-item" href="#multi-select" data-group="forms"><span class="cz-nav-label">Multi select</span></a>
+      <a class="cz-nav-item" href="#native-select" data-group="forms"><span class="cz-nav-label">Native select</span></a>
       <a class="cz-nav-item" href="#combobox" data-group="forms"><span class="cz-nav-label">Combobox</span></a>
       <a class="cz-nav-item" href="#chip-input" data-group="forms"><span class="cz-nav-label">Chip input</span></a>
       <a class="cz-nav-item" href="#checkbox" data-group="forms"><span class="cz-nav-label">Checkbox</span></a>
@@ -227,7 +226,7 @@
       <p>The Crumza kit, in the Mochi brand until you pick another below. No borders and no shadows: every layer is paper with a little more or less ink in it. Everything moves on real springs: one plate glides between choices and stretches as it goes, overlays grow out of what opened them, small things pop, and keyboard changes land at once.</p>
       <div class="doc-rules">
         <span class="cz-badge" data-tone="neutral">Three type sizes</span>
-        <span class="cz-badge" data-tone="neutral">Weights 400 and 500</span>
+        <span class="cz-badge" data-tone="neutral">Regular weight 400</span>
         <span class="cz-badge" data-tone="neutral">Corners by height</span>
         <span class="cz-badge" data-tone="neutral">Springs, not easings</span>
       </div>
@@ -439,11 +438,147 @@
     </section>
 
     <section class="doc-section" id="select">
-      <header><h2>Select</h2><p>Picks one option from a list. In Chrome the list grows out of the field and its options settle in one after another; elsewhere it is the system list.</p></header>
+      <header><h2>Select</h2><p>Picks one option from a list. The list grows out of the field and its rows settle in turn; one plate glides over the option in hand, the chosen option's check draws in and the field's words change on a spring. Type a few letters to jump, or search a long list. On a phone it comes up as a sheet that follows your finger and can be thrown away.</p></header>
+      <form class="doc-row" id="select-form">
+        <div class="doc-grid">
+          <div class="cz-field">
+            <label class="cz-field-label" id="country-label" for="country-trigger">Country</label>
+            <div class="cz-select">
+              <button class="cz-select-trigger" type="button" id="country-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="country-list" aria-labelledby="country-label country-value" aria-required="true"><span class="cz-select-value" id="country-value">India</span></button>
+              <input type="hidden" name="country" value="in">
+              <div class="cz-select-popup" popover="manual">
+                <div class="cz-select-list" id="country-list" role="listbox" tabindex="-1" aria-labelledby="country-label">
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="au">Australia</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="br">Brazil</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="ca">Canada</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="de">Germany</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="true" data-value="in">India</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="jp">Japan</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="ke">Kenya</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="mx">Mexico</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="ae">United Arab Emirates</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="gb">United Kingdom</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="us">United States</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cz-field">
+            <label class="cz-field-label" id="zone-label" for="zone-trigger">Time zone</label>
+            <div class="cz-select" data-search data-search-label="Search time zones" data-empty-label="No time zone by that name" data-placeholder="Choose a time zone">
+              <button class="cz-select-trigger" type="button" id="zone-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="zone-list" aria-labelledby="zone-label zone-value"><span class="cz-select-value" id="zone-value" data-placeholder>Choose a time zone</span></button>
+              <input type="hidden" name="zone" value="">
+              <div class="cz-select-popup" popover="manual">
+                <div class="cz-select-list" id="zone-list" role="listbox" tabindex="-1" aria-labelledby="zone-label">
+                  <!-- biome-ignore lint/a11y/useSemanticElements: a group of options in a listbox, not a set of form fields -->
+                  <div class="cz-select-group" role="group" aria-labelledby="zone-americas">
+                    <div class="cz-select-heading" role="presentation" id="zone-americas">Americas</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="america-new-york">New York</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="america-chicago">Chicago</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="america-los-angeles">Los Angeles</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="america-sao-paulo">São Paulo</div>
+                  </div>
+                  <!-- biome-ignore lint/a11y/useSemanticElements: a group of options in a listbox, not a set of form fields -->
+                  <div class="cz-select-group" role="group" aria-labelledby="zone-europe">
+                    <div class="cz-select-heading" role="presentation" id="zone-europe">Europe</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="europe-london">London</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="europe-lisbon">Lisbon</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="europe-berlin">Berlin</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="europe-zurich">Zurich</div>
+                  </div>
+                  <!-- biome-ignore lint/a11y/useSemanticElements: a group of options in a listbox, not a set of form fields -->
+                  <div class="cz-select-group" role="group" aria-labelledby="zone-asia">
+                    <div class="cz-select-heading" role="presentation" id="zone-asia">Asia</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="asia-dubai">Dubai</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="asia-kolkata">Kolkata</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="asia-singapore">Singapore</div>
+                    <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" aria-disabled="true" data-value="asia-tokyo">Tokyo</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cz-field">
+            <label class="cz-field-label" id="plan-label" for="plan-trigger">Plan</label>
+            <div class="cz-select" data-placeholder="Choose a plan">
+              <button class="cz-select-trigger" type="button" id="plan-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="plan-list" aria-labelledby="plan-label plan-value" aria-required="true" aria-describedby="plan-hint"><span class="cz-select-value" id="plan-value" data-placeholder>Choose a plan</span></button>
+              <input type="hidden" name="plan" value="">
+              <div class="cz-select-popup" popover="manual">
+                <div class="cz-select-list" id="plan-list" role="listbox" tabindex="-1" aria-labelledby="plan-label">
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="free">Free</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="team">Team</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" aria-disabled="true" data-value="enterprise">Enterprise</div>
+                </div>
+              </div>
+            </div>
+            <span class="cz-field-hint" id="plan-hint">Required. Enterprise is by invitation.</span>
+          </div>
+        </div>
+        <div class="doc-items">
+          <button class="cz-button" type="submit">Save</button>
+          <button class="cz-button" type="reset" data-variant="soft" data-tone="neutral">Reset</button>
+        </div>
+      </form>
+      <table class="cz-table doc-props">
+        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td>options</td><td>Value and label pairs, and groups of them under a heading</td><td></td></tr>
+          <tr><td>value, onValueChange</td><td>Controlled choice</td><td></td></tr>
+          <tr><td>search</td><td>A search field that filters the options and inks the match</td><td>false</td></tr>
+          <tr><td>name, required</td><td>Goes with a form, which waits for a choice</td><td></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="doc-section" id="multi-select">
+      <header><h2>Multi select</h2><p>Picks any number of options. The chosen ones sit in the field as chips: new ones pop in, removed ones shrink away, the rest slide to their places and the field grows with its rows. The list stays open while you choose and each option's tick draws in; Backspace on the field takes the last chip off.</p></header>
+      <form class="doc-row" id="multi-select-form">
+        <div class="doc-narrow">
+          <div class="cz-field">
+            <label class="cz-field-label" id="labels-label" for="labels-trigger">Labels</label>
+            <div class="cz-multi-select" data-name="labels" data-placeholder="Add labels" data-search data-search-label="Search labels" data-actions>
+              <div class="cz-multi-select-field">
+                <button class="cz-multi-select-trigger" type="button" id="labels-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="labels-list" aria-labelledby="labels-label labels-value" aria-required="true"><span class="cz-select-value" id="labels-value">2 chosen</span></button>
+                <span class="cz-chip-input-item" data-value="design"><span class="cz-chip-input-value">Design</span><button class="cz-chip-input-remove" type="button" tabindex="-1" aria-label="Remove Design"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><input type="hidden" name="labels" value="design"></span>
+                <span class="cz-chip-input-item" data-value="research"><span class="cz-chip-input-value">Research</span><button class="cz-chip-input-remove" type="button" tabindex="-1" aria-label="Remove Research"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><input type="hidden" name="labels" value="research"></span>
+              </div>
+              <div class="cz-select-popup" popover="manual">
+                <div class="cz-select-list" id="labels-list" role="listbox" tabindex="-1" aria-multiselectable="true" aria-labelledby="labels-label">
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="bug">Bug</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="true" data-value="design">Design</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="docs">Docs</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="feature">Feature</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="performance">Performance</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="true" data-value="research">Research</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="security">Security</div>
+                  <div class="cz-select-option" role="option" tabindex="-1" aria-selected="false" data-value="testing">Testing</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="doc-items">
+          <button class="cz-button" type="submit">Save labels</button>
+          <button class="cz-button" type="reset" data-variant="soft" data-tone="neutral">Reset</button>
+        </div>
+      </form>
+      <table class="cz-table doc-props">
+        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td>options</td><td>Value and label pairs, and groups of them</td><td></td></tr>
+          <tr><td>value, onValueChange</td><td>The chosen values, as a list</td><td></td></tr>
+          <tr><td>search, actions</td><td>A search field; Select all and Clear</td><td>false</td></tr>
+          <tr><td>name</td><td>Each value goes with the form under this name</td><td></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="doc-section" id="native-select">
+      <header><h2>Native select</h2><p>The browser's own select, styled, for forms that want the system's picker. In Chrome the list grows out of the field and its options settle in one after another; elsewhere it is the system list.</p></header>
       <div class="doc-narrow">
         <div class="cz-field">
           <label class="cz-field-label" for="country-input">Country</label>
-          <span class="cz-select">
+          <span class="cz-native-select">
             <select class="cz-input" id="country-input">
               <option>India</option>
               <option selected>United States</option>
@@ -560,7 +695,7 @@
     </section>
 
     <section class="doc-section" id="switch">
-      <header><h2>Switch</h2><p>Turns a setting on at once. The brand colour sweeps in behind the thumb; the thumb stretches while you hold it and lands with a small overshoot.</p></header>
+      <header><h2>Switch</h2><p>Turns a setting on at once. The track changes colour as the thumb stretches under your finger and springs into place.</p></header>
       <div class="doc-items" data-column>
         <!-- biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox exposes its checked state; aria-checked is not allowed on it -->
         <label class="cz-switch"><input type="checkbox" role="switch" checked>Dark map tiles</label>
@@ -884,7 +1019,7 @@
       <div class="doc-items">
         <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" popovertarget="share-pop" style="anchor-name: --share-pop"><svg class="cz-icon" aria-hidden="true"><use href="#i-share"/></svg>Share</button>
         <div class="cz-popover" id="share-pop" popover style="position-anchor: --share-pop; width: 300px">
-          <strong style="display: block; font-weight: 500">Share this board</strong>
+          <strong style="display: block">Share this board</strong>
           <span class="cz-card-text" style="display: block; margin-bottom: 10px">Anyone with the link can view.</span>
           <div style="display: flex; gap: 6px">
             <input class="cz-input" value="crumza.com/b/42" aria-label="Link" readonly>
@@ -1068,7 +1203,7 @@
       <div class="cz-popover cz-hovercard" id="card-asha" popover="manual">
         <div style="display: flex; align-items: center; gap: 10px">
           <span class="cz-avatar" data-size="lg" data-presence role="img" aria-label="Asha Rao">AR</span>
-          <span style="display: grid"><strong style="font-weight: 500">Asha Rao</strong><span class="cz-card-text">Design lead, Pune</span></span>
+          <span style="display: grid"><strong>Asha Rao</strong><span class="cz-card-text">Design lead, Pune</span></span>
         </div>
         <p class="cz-card-text">Owns billing and the invoice flow. Usually replies within an hour.</p>
         <div style="display: flex; gap: 6px">

@@ -14,12 +14,12 @@ export type SpringName = 'snappy' | 'smooth' | 'lively' | 'pop' | 'lead' | 'lag'
  * from these at build time, so script and stylesheet move alike.
  */
 export const SPRING: Readonly<Record<SpringName, SpringConfig>> = {
-  snappy: { stiffness: 620, damping: 46 },
-  smooth: { stiffness: 340, damping: 36 },
-  lively: { stiffness: 520, damping: 24 },
-  pop: { stiffness: 600, damping: 19.5 },
-  lead: { stiffness: 900, damping: 58 },
-  lag: { stiffness: 300, damping: 33 },
+  snappy: { stiffness: 780, damping: 53 },
+  smooth: { stiffness: 400, damping: 38 },
+  lively: { stiffness: 580, damping: 26 },
+  pop: { stiffness: 680, damping: 21 },
+  lead: { stiffness: 1050, damping: 61 },
+  lag: { stiffness: 350, damping: 35 },
 };
 
 const SUBSTEP = 0.004;
@@ -154,6 +154,34 @@ export class Spring {
       this.#onRest?.();
       this.#release();
     }
+  }
+}
+
+/**
+ * How fast a dragged thing is going as the hand lets it go, in pixels a second, for the spring that takes it from
+ * there. It is measured over the last 100 ms of moves, so one late or doubled event cannot fling it, and a hand that
+ * stopped before letting go throws nothing. Pure, so it is testable without a browser.
+ */
+export class Throw {
+  #moves: [time: number, at: number][] = [];
+
+  /** Notes where it is at `time`, in milliseconds (an event's timeStamp). */
+  add(at: number, time: number): void {
+    this.#moves.push([time, at]);
+    while (this.#moves.length > 2 && time - (this.#moves[0]?.[0] ?? time) > 100) this.#moves.shift();
+  }
+
+  /** Its speed when let go at `time`: nothing if it has rested for more than 60 ms. */
+  velocity(time: number): number {
+    const first = this.#moves[0];
+    const last = this.#moves.at(-1);
+    if (!first || !last || last[0] <= first[0] || time - last[0] > 60) return 0;
+    return ((last[1] - first[1]) / (last[0] - first[0])) * 1000;
+  }
+
+  /** Forgets every move, for the next drag. */
+  clear(): void {
+    this.#moves = [];
   }
 }
 

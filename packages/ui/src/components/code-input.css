@@ -21,9 +21,16 @@
     background: transparent;
     color: transparent;
     caret-color: transparent;
-    font-size: 16px;
+    font-size: var(--cz-field-text);
     opacity: 0;
     cursor: text;
+  }
+  /* On a touch screen the input that takes the taps reaches 44 px tall, past the row of cells it lies over. */
+  @media (pointer: coarse) {
+    .cz-code > input {
+      inset-block: min(0px, (100% - 44px) / 2);
+      height: max(100%, 44px);
+    }
   }
   .cz-code-cell {
     display: grid;
@@ -35,6 +42,7 @@
     background: var(--cz-field);
     color: var(--cz-ink);
     font-family: var(--cz-mono);
+    font-size: var(--cz-field-text);
     font-weight: var(--cz-w-label);
     transition:
       background-color var(--cz-hover) var(--cz-ease),
@@ -44,7 +52,8 @@
     animation: cz-pop-in var(--cz-pop) both;
   }
   .cz-code[data-focus] .cz-code-cell[data-active] {
-    background: var(--cz-field-focus);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
     scale: calc(1 + 0.04 * var(--cz-travel));
   }
   .cz-code[data-focus] .cz-code-cell[data-active]:empty::after {
@@ -64,7 +73,7 @@
   }
   .cz-code[data-state="done"] .cz-code-cell:nth-child(n) {
     animation: cz-bump var(--cz-lively) both;
-    animation-delay: calc(var(--cz-index, 0) * 45ms);
+    animation-delay: calc(min(var(--cz-index, 0), 7) * 32ms * var(--cz-travel));
   }
 
   @keyframes cz-caret {

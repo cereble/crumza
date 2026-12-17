@@ -16,7 +16,7 @@ const strip = (html: string): string =>
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>');
 
-/** The designs, what moves in each and how long a play lasts. */
+/** The designs, each drawn beside its name, what moves in each and how long a play lasts. */
 function motionTable(doc: IconDoc): string {
   return `<div class="cz-table-scroll docs-table"><table class="cz-table">
   <thead><tr><th scope="col">Design</th><th scope="col">In React</th><th scope="col">What moves</th><th scope="col">One play</th></tr></thead>
@@ -24,7 +24,7 @@ function motionTable(doc: IconDoc): string {
     ${doc.designs
       .map(
         (design) =>
-          `<tr><td class="docs-prop"><span class="icons-cell">${iconSvg(doc, design, { size: 20 })}</span></td><td class="docs-prop"><code>${reactName(doc, design)}</code></td><td>${design.motion}</td><td class="docs-prop">${(iconDuration(doc, design) / 1000).toFixed(2).replace(/0$/, '')} s</td></tr>`,
+          `<tr><td class="docs-prop"><span class="icons-cell">${iconSvg(doc, design, { size: 20 })}${design.label}</span></td><td class="docs-prop"><code>${reactName(doc, design)}</code></td><td>${design.motion}</td><td class="docs-prop">${(iconDuration(doc, design) / 1000).toFixed(2).replace(/0$/, '')} s</td></tr>`,
       )
       .join('\n    ')}
   </tbody>
@@ -106,7 +106,7 @@ ${PROPERTIES_TABLE}`,
     'Accessibility',
     list([
       'Every icon is drawn with <code>aria-hidden="true"</code> and <code>focusable="false"</code>: it stands beside a label, never for one. A button with only an icon needs its own <code>aria-label</code>.',
-      'A hover play also starts when the keyboard focuses the control around the icon, and on a press on touch screens. Once started it always finishes, even if the pointer leaves.',
+      'A hover play also starts when the keyboard focuses the control around the icon, and on a press on touch screens. It plays while the pointer, the focus or the finger stays, and settles back to rest when it leaves.',
       'With less motion asked for, by the system or by <code>data-motion="reduce"</code>, icons stay in their resting pose.',
     ]),
   );

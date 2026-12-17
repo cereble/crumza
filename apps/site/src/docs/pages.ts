@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { GITHUB } from '../site.ts';
-import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
+import { catalog } from './catalog.ts';
+import { COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
 import { iconPages } from './icons/pages.ts';
 import { componentHref, docsPage, guideHref } from './layout.ts';
@@ -142,33 +143,18 @@ function componentPage(doc: ComponentDoc): DocsPage {
 /** All components, group by group, each with its one-line summary. */
 function indexPage(): DocsPage {
   const path = '/docs/components/';
-  const groups = COMPONENT_GROUPS.map((group) => {
-    const docs = COMPONENTS.filter((doc) => doc.group === group);
-    if (docs.length === 0) return '';
-    const id = slugify(group);
-    return `<section class="docs-section"><h2 class="docs-h2" id="${id}">${group}</h2>
-<div class="docs-cards">${docs
-      .map(
-        (doc) =>
-          `<a class="cz-card docs-card" href="${componentHref(doc.slug)}"><span class="cz-card-title">${doc.name}</span><span class="cz-card-text">${doc.summary.split('. ')[0]?.replace(/\.$/, '')}.</span></a>`,
-      )
-      .join('')}</div></section>`;
-  }).filter(Boolean);
-  const toc = COMPONENT_GROUPS.filter((group) => COMPONENTS.some((doc) => doc.group === group)).map(
-    (group) => [slugify(group), group] as const,
-  );
   const crumbs = [
     ['Docs', '/docs/'],
     ['Components', path],
   ] as const;
-  const summary = `${COMPONENTS.length} components for React and plain HTML, each one a stylesheet and a component or behaviour that the CLI copies into your project.`;
+  const summary = 'Explore components for React and plain HTML and try desktop controls in five interactive apps.';
   return {
     path,
     title: 'Components',
     description: summary,
     crumbs,
-    body: docsPage({ path, title: 'Components', summary, content: groups.join('\n'), toc }),
-    sources: ['apps/site/src/docs/components/index.ts'],
+    body: catalog(),
+    sources: ['apps/site/src/docs/catalog.ts', 'apps/site/src/docs/components/index.ts'],
   };
 }
 

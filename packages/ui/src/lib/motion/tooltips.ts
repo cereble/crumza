@@ -1,5 +1,5 @@
 import { animate, EASE_OUT } from './animate.ts';
-import { trackInput, uniqueId } from './env.ts';
+import { swallowClick, trackInput, uniqueId } from './env.ts';
 import { SPRING, Spring } from './spring.ts';
 
 export interface TooltipOptions {
@@ -36,7 +36,8 @@ function describedBy(item: HTMLElement, id: string, on: boolean): void {
 /**
  * One tooltip for a group of items that glides from item to item and resizes to each label. It waits on the first
  * hover, then follows at once; keyboard focus shows it at once; Escape hides it. The pointer can move onto the tip
- * and it stays, so it can be read at any zoom.
+ * and it stays, so it can be read at any zoom. On a touch screen a tap never shows it; a finger resting on an item
+ * does, and that press does not also press the item.
  */
 export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Tooltips {
   const { selector = '[data-tip]', delay = 450, grace = 140, skip = 300, side = 'top', describe = true } = options;
@@ -138,6 +139,7 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
     visible = false;
     hiddenAt = performance.now();
     delete tip.dataset.shown;
+    delete tip.dataset.held;
     if (describe && owner) describedBy(owner, tip.id, false);
     owner = null;
   };
@@ -148,13 +150,16 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
 
   const controller = new AbortController();
   const { signal } = controller;
+  // Hover belongs to a mouse or a pen. A finger shows a tip only by resting on its item, further down.
   host.addEventListener(
     'pointerover',
     (event) => {
+      if (event.pointerType === 'touch') return;
       const item = itemAt(event.target);
       if (!item || item === owner) return;
       window.clearTimeout(wait);
       window.clearTimeout(leave);
+      delete tip.dataset.held;
       if (visible || performance.now() - hiddenAt < skip) show(item);
       else wait = window.setTimeout(() => show(item), delay);
     },
@@ -163,6 +168,7 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   host.addEventListener(
     'pointerout',
     (event) => {
+      if (event.pointerType === 'touch') return;
       const item = itemAt(event.target);
       if (!item || (event.relatedTarget instanceof Node && item.contains(event.relatedTarget))) return;
       window.clearTimeout(wait);
@@ -192,8 +198,66 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   // Pinned to the window, a shown tip would drift off its item as anything scrolls, so it goes; a tip still waiting
   // to show measures where its item is when it does.
   window.addEventListener('scroll', () => visible && hide(), { capture: true, passive: true, signal });
-  host.addEventListener('pointerdown', hide, { signal });
   window.addEventListener('keydown', (event) => event.key === 'Escape' && hide(), { signal });
+
+  // A tap never shows a tip, and a tip a finger brought lets every tap through. A finger that rests on an item for the
+  // wait shows its tip, which stays a moment after the finger lifts; that press was to read, so it does not also
+  // press the item.
+  let resting = 0;
+  let pressing = false;
+  let held: HTMLElement | null = null;
+  let from = { x: 0, y: 0 };
+  const settle = (): void => {
+    window.clearTimeout(resting);
+    pressing = false;
+  };
+  host.addEventListener(
+    'pointerdown',
+    (event) => {
+      hide();
+      settle();
+      held = null;
+      const item = event.pointerType === 'touch' ? itemAt(event.target) : null;
+      if (!item) return;
+      from = { x: event.clientX, y: event.clientY };
+      pressing = true;
+      resting = window.setTimeout(() => {
+        held = item;
+        show(item);
+        tip.dataset.held = '';
+      }, delay);
+    },
+    { signal },
+  );
+  host.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType !== 'touch' || Math.hypot(event.clientX - from.x, event.clientY - from.y) <= 8) return;
+      settle();
+    },
+    { signal },
+  );
+  host.addEventListener('pointercancel', settle, { signal });
+  // The system's own long-press menu, which can come before the tip does, would cover what the finger is reading.
+  host.addEventListener(
+    'contextmenu',
+    (event) => {
+      if (pressing || 'held' in tip.dataset) event.preventDefault();
+    },
+    { signal },
+  );
+  host.addEventListener(
+    'pointerup',
+    () => {
+      settle();
+      if (!held) return;
+      held = null;
+      swallowClick();
+      window.clearTimeout(leave);
+      leave = window.setTimeout(hide, 1500);
+    },
+    { signal },
+  );
 
   return {
     show,
@@ -202,6 +266,7 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
       controller.abort();
       window.clearTimeout(wait);
       window.clearTimeout(leave);
+      window.clearTimeout(resting);
       x.stop();
       y.stop();
       width.stop();

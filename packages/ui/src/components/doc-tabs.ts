@@ -1,8 +1,9 @@
 import { closest, composing, emit, labelOf, reveal, rtl } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { calm, type Disposer } from '../lib/motion/env.ts';
+import { calm, capture, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
+import { transitionPanel } from '../lib/motion/transitions.ts';
 
 /** What `cz:select` and `cz:close` carry from document tabs. Cancel `cz:close` to keep the tab (say, to ask first). */
 export interface DocTabDetail {
@@ -26,9 +27,10 @@ const detailOf = (tab: HTMLElement): DocTabDetail => {
  * Document tabs (`[role=tablist]` of `.cz-doctab` tabs). Pressing a tab chooses it, its panel (`aria-controls`)
  * shows and the page-toned plate glides to it. The close mark, a middle click or Delete closes a tab (`cz:close`,
  * cancelable): it folds away while its neighbours slide in, and a chosen tab hands over to its neighbour. A tab
- * added to the strip grows in. Tabs drag along the strip with the others parting for them (`cz:reorder`). The
- * arrows, Home and End move between tabs; a wheel scrolls the strip sideways. To choose a tab from a script,
- * dispatch `cz:activate` on it.
+ * added to the strip grows in. Tabs drag along the strip with the others parting for them (`cz:reorder`). On a touch
+ * screen a tap chooses, a swipe scrolls the strip, and a finger that rests on a tab takes it to drag. The arrows,
+ * Home and End move between tabs; a wheel scrolls the strip sideways. To choose a tab from a script, dispatch
+ * `cz:activate` on it.
  */
 export function docTabs(root: HTMLElement): Disposer {
   const tabs = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(`:scope > ${TAB}`)];
@@ -70,13 +72,17 @@ export function docTabs(root: HTMLElement): Disposer {
 
   const select = (tab: HTMLElement, focus = false): void => {
     if (tab.getAttribute('aria-selected') !== 'true') {
-      for (const other of tabs()) {
+      const choices = tabs();
+      const from = choices.findIndex((other) => other.getAttribute('aria-selected') === 'true');
+      for (const other of choices) {
         const on = other === tab;
         other.setAttribute('aria-selected', String(on));
         other.tabIndex = on ? 0 : -1;
         const panel = panelOf(other);
         if (panel) panel.hidden = !on;
       }
+      const panel = panelOf(tab);
+      if (panel) void transitionPanel(panel, choices.indexOf(tab) - from);
       plate.select();
       emit(tab, 'cz:select', detailOf(tab));
     }
@@ -130,7 +136,7 @@ export function docTabs(root: HTMLElement): Disposer {
     const { duration, easing } = springEasing(SPRING.smooth);
     tab.animate(
       [
-        { width: '0px', opacity: 0, paddingInline: '0px' },
+        { width: '0px', opacity: 0, paddingInline: '0px', marginInline: '0px' },
         { width: `${width}px`, opacity: 1 },
       ],
       { duration, easing },
@@ -216,12 +222,15 @@ export function docTabs(root: HTMLElement): Disposer {
   );
 
   // Pressing chooses at once; moving on drags. The other tabs part on springs as the held one passes their middles.
+  // A finger chooses as it lifts, or as it rests to drag, so a swipe along the strip only scrolls it.
+  const hold = dragHold(root);
   root.addEventListener(
     'pointerdown',
     (event) => {
       const tab = closest(event.target, TAB);
       if (!tab || !root.contains(tab) || event.button !== 0 || closest(event.target, '.cz-doctab-close')) return;
-      select(tab, true);
+      const touch = event.pointerType === 'touch';
+      if (!touch) select(tab, true);
       const startX = event.clientX;
       const list = tabs();
       const from = list.indexOf(tab);
@@ -246,15 +255,28 @@ export function docTabs(root: HTMLElement): Disposer {
         return spring;
       };
       let dragging = false;
+      let ready = false;
+      let far = false;
       let to = from;
+      const lift = (): void => {
+        dragging = true;
+        tab.dataset.dragging = '';
+        root.dataset.dragging = '';
+        capture(tab, event.pointerId);
+      };
+      const release = hold.press(event, () => {
+        ready = true;
+        if (!touch) return;
+        select(tab, true);
+        lift();
+      });
       const move = (moved: PointerEvent): void => {
+        if (moved.pointerId !== event.pointerId) return;
         const dx = moved.clientX - startX;
+        far ||= Math.hypot(dx, moved.clientY - event.clientY) > 8;
         if (!dragging) {
-          if (Math.abs(dx) < 5) return;
-          dragging = true;
-          tab.dataset.dragging = '';
-          root.dataset.dragging = '';
-          tab.setPointerCapture(moved.pointerId);
+          if (!ready || Math.abs(dx) < 5) return;
+          lift();
         }
         const own = centers[from] ?? 0;
         const low = first + width / 2 - own;
@@ -272,11 +294,18 @@ export function docTabs(root: HTMLElement): Disposer {
         });
         plate.select({ instant: true });
       };
-      const end = (): void => {
+      const end = (ended: PointerEvent): void => {
+        if (ended.pointerId !== event.pointerId) return;
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', end);
         window.removeEventListener('pointercancel', end);
-        if (!dragging) return;
+        release();
+        if (!dragging) {
+          if (touch && ended.type === 'pointerup' && !far) select(tab, true);
+          return;
+        }
+        // A finger lifted after a drag may still send a click, which would press a tab that is a link.
+        if (touch) swallowClick();
         delete root.dataset.dragging;
         // Settle into the new order: move the tab in the DOM, then let every tab spring from where it shows now.
         const before = new Map(list.map((one) => [one, one.getBoundingClientRect().left]));
@@ -315,6 +344,7 @@ export function docTabs(root: HTMLElement): Disposer {
 
   return () => {
     controller.abort();
+    hold.destroy();
     watcher.disconnect();
     cancelAnimationFrame(following);
     plate.destroy();

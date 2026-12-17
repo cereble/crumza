@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
+import { slideArt } from '../../site/scripts/playground-art.ts';
 
 const root = new URL('../', import.meta.url).pathname;
 
@@ -79,9 +80,6 @@ const shell = (title: string, body: string, script: string): string => `<!doctyp
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · Crumza desktop</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&family=Geist+Mono:wght@400..500&display=swap">
 <link rel="stylesheet" href="desktop.css">
 <script>
   try {
@@ -102,5 +100,6 @@ writeFileSync(`${root}dist/desktop.html`, shell('Editor', editorApp('editor'), '
 writeFileSync(`${root}dist/design.html`, shell('Design', designApp('design'), 'design.js'));
 writeFileSync(`${root}dist/docs-app.html`, shell('Docs', docsApp('docs'), 'docs-app.js'));
 writeFileSync(`${root}dist/sheets.html`, shell('Sheets', sheetsApp('sheets'), 'sheets.js'));
-writeFileSync(`${root}dist/slides.html`, shell('Slides', slidesApp('slides'), 'slides.js'));
+for (const [name, svg] of Object.entries(slideArt)) writeFileSync(`${root}dist/${name}.svg`, svg);
+writeFileSync(`${root}dist/slides.html`, shell('Slides', slidesApp('slides', 1, './'), 'slides.js'));
 writeFileSync(`${root}dist/harbor.html`, shell('Harbor', dashboardApp('harbor'), 'harbor.js'));

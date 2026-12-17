@@ -45,7 +45,9 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
   let active: HTMLElement | null = null;
   const visible = (): HTMLElement[] => items.filter((item) => !item.hidden);
   const activate = (item: HTMLElement | null, scroll = true): void => {
+    active?.removeAttribute('aria-selected');
     active = item;
+    item?.setAttribute('aria-selected', 'true');
     if (!item) {
       input.removeAttribute('aria-activedescendant');
       plate.hide();
@@ -132,9 +134,11 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     },
     { signal },
   );
+  // A mouse or a pen takes the item it moves over; a finger moving over the list is scrolling it.
   list.addEventListener(
     'pointermove',
     (event) => {
+      if (event.pointerType === 'touch') return;
       const item = closest(event.target, '.cz-command-item');
       if (item && item !== active) activate(item, false);
     },

@@ -1,0 +1,442 @@
+.hero {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: center;
+  padding-block: clamp(18px, 2vw, 32px) clamp(34px, 3.6vw, 56px);
+}
+.intro {
+  position: relative;
+  z-index: 1;
+  padding-block: 32px 54px;
+}
+.intro h1 {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--site-headline);
+  line-height: 1;
+  font-weight: var(--cz-w-label);
+  text-wrap: nowrap;
+  /* The italic word takes this face's x-height, so the whole headline reads at its one size. */
+  font-size-adjust: from-font;
+}
+.intro h1 span {
+  display: block;
+}
+.intro em {
+  font:
+    italic 400 1em / 0.9 Georgia,
+    "Times New Roman",
+    serif;
+  font-size-adjust: inherit;
+  color: var(--cz-primary-9);
+}
+.intro p,
+.section-copy p {
+  color: var(--quiet);
+  max-width: 435px;
+  font-size: var(--cz-text);
+  line-height: 1.6;
+}
+.intro p {
+  margin-block: 22px 28px;
+  max-width: min(440px, 94%);
+  text-wrap: balance;
+}
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.intro-actions .cz-button {
+  --_h: 46px;
+  --_lh: 22px;
+  gap: 14px;
+}
+.intro-actions .cz-copy,
+[data-theme-code] .cz-copy {
+  border-radius: var(--cz-radius-lg);
+  padding: 0 16px;
+  height: 46px;
+  background: var(--surface);
+  line-height: 20px;
+  font-size: var(--cz-text);
+}
+.intro-actions .cz-copy:focus-visible,
+[data-theme-code] .cz-copy:focus-visible {
+  background: var(--cz-fill-2);
+}
+@media (hover: hover) {
+  .intro-actions .cz-copy:hover,
+  [data-theme-code] .cz-copy:hover {
+    background: var(--cz-fill-2);
+  }
+}
+.intro-actions .cz-copy-icon,
+[data-theme-code] .cz-copy-icon {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 18px;
+  vertical-align: -3px;
+  color: var(--quiet);
+}
+.instrument {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  position: relative;
+}
+.sculpture {
+  position: relative;
+  width: 103%;
+  aspect-ratio: 1.29;
+}
+.sculpture canvas,
+.sculpture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+.sculpture canvas:not([hidden]) + img {
+  display: none;
+}
+.sculpture canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.sculpture canvas:active {
+  cursor: grabbing;
+}
+:root[data-motion="reduce"] .sculpture canvas {
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sculpture canvas {
+    cursor: default;
+  }
+}
+[data-instrument] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: -6px;
+  z-index: 1;
+}
+[data-instrument] .cz-segmented {
+  background: var(--surface);
+  height: 34px;
+  padding: 3px;
+}
+[data-instrument] .cz-segmented label {
+  padding-inline: 15px;
+  font-size: var(--cz-text);
+}
+.export-mark {
+  display: grid;
+  place-items: center;
+}
+.export-mark .cz-icon {
+  grid-area: 1 / 1;
+  transition: opacity var(--cz-hover) var(--cz-ease);
+}
+.export-mark .cz-icon:last-child,
+[data-export][data-exported] .cz-icon:first-child {
+  opacity: 0;
+}
+[data-export][data-exported] .cz-icon:last-child {
+  opacity: 1;
+}
+[data-play] {
+  --_icon: 15px;
+  --_bg: var(--surface);
+  border-radius: 50%;
+}
+[data-play][data-paused] svg:first-child,
+[data-play]:not([data-paused]) svg:last-child {
+  display: none;
+}
+[data-play] svg:last-child {
+  fill: currentColor;
+}
+.section-head,
+.demo-caption a,
+.more,
+.lab-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.section-head {
+  margin-block-end: 28px;
+}
+/* Every section title shares the headline's size, one size from the hero down. */
+.section-head h2,
+.section-copy h2 {
+  font-size: var(--site-headline);
+  line-height: 1.04;
+}
+.more {
+  display: inline-flex;
+  font-size: var(--cz-text);
+  font-weight: var(--cz-w-label);
+  color: var(--cz-ink);
+  text-decoration: none;
+}
+.more .cz-icon,
+.demo-caption a .cz-icon {
+  width: 19px;
+  height: 19px;
+  transition:
+    translate var(--cz-lively),
+    rotate var(--cz-snappy);
+}
+.more:focus-visible,
+.demo-caption a:focus-visible {
+  color: var(--cz-primary-11);
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .more:hover,
+  .demo-caption a:hover {
+    color: var(--cz-primary-11);
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.more:focus-visible .cz-icon {
+  translate: calc(4px * var(--cz-travel) * var(--cz-dir)) 0;
+}
+@media (hover: hover) {
+  .more:hover .cz-icon {
+    translate: calc(4px * var(--cz-travel) * var(--cz-dir)) 0;
+  }
+}
+.band {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 8%;
+  margin-block-start: var(--site-band);
+}
+.section-copy {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.section-copy .more {
+  color: var(--cz-primary-11);
+}
+.brand-studio,
+.spring-lab {
+  display: grid;
+  /* One column as wide as the card, so a long line inside scrolls or wraps instead of widening it. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding: clamp(20px, 4vw, 56px);
+  background: var(--surface);
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  min-width: 0;
+}
+.palettes {
+  overflow: hidden;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+}
+.palettes > div {
+  display: flex;
+}
+.palettes span {
+  flex: 1;
+  block-size: 52px;
+  background: var(--step);
+  transition: flex var(--cz-lively);
+}
+@media (hover: hover) {
+  .palettes span:hover {
+    flex: calc(1 + 1.2 * var(--cz-travel));
+  }
+}
+.brand-studio .appearance {
+  gap: 22px;
+}
+.brand-studio .site-swatch,
+.brand-studio .custom-swatch {
+  height: 30px;
+  width: 30px;
+}
+.brand-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+/* The command takes the row it needs, and the download button moves below it when both do not fit. */
+.brand-actions > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.brand-actions [data-export] {
+  --_h: 46px;
+  flex: 1 0 auto;
+}
+[data-theme-code] .cz-copy {
+  background: var(--cz-plate);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: auto;
+  min-height: 46px;
+  padding-block: 8px;
+}
+.spring-lab .cz-segmented {
+  display: flex;
+}
+.spring-lab .cz-segmented label {
+  flex: 1;
+  padding-inline: 4px;
+}
+.lab-track {
+  height: 110px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-inline: 18%;
+}
+.lab-track i {
+  display: block;
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-primary-9);
+  inset-inline-start: calc((100% - 56px) * var(--position, 0));
+  rotate: calc(var(--position, 0) * 180deg * var(--cz-dir) * var(--cz-travel));
+}
+.lab-controls output {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.lab-controls [data-back] svg {
+  rotate: 180deg;
+}
+#start .docs-code {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  background: var(--cz-fill-1);
+  color-scheme: dark;
+}
+#start .docs-pre {
+  line-height: 2;
+  color: var(--cz-ink);
+}
+@media (max-width: 1099.98px) {
+  .hero {
+    padding-block: 28px 42px;
+  }
+  .intro {
+    padding-block: 20px 34px;
+  }
+  .intro-actions .cz-button {
+    --_h: 40px;
+    gap: 8px;
+  }
+  .intro-actions .cz-copy {
+    height: 40px;
+    padding-inline: 12px;
+  }
+  .intro-actions .cz-copy-icon {
+    margin-inline-start: 8px;
+  }
+}
+@media (max-width: 899.98px) {
+  .intro p {
+    margin-block: 20px 22px;
+  }
+  .band {
+    gap: 4%;
+  }
+  .brand-studio,
+  .spring-lab {
+    padding: 18px;
+  }
+}
+@media (max-width: 769.98px) {
+  .hero,
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    padding-block: 16px 42px;
+    gap: 12px;
+  }
+  .intro {
+    padding: 14px 0 0;
+    text-align: center;
+  }
+  .intro p {
+    max-width: 420px;
+    margin: 18px auto 22px;
+  }
+  .intro-actions {
+    justify-content: center;
+    gap: 8px;
+  }
+  .intro-actions .cz-button {
+    --_lh: 24px;
+  }
+  .instrument {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+  [data-instrument] {
+    margin-block-start: 0;
+  }
+  .more {
+    gap: 4px;
+  }
+  .section-head {
+    margin-block-end: 18px;
+  }
+  .band {
+    gap: 26px;
+  }
+  .section-copy {
+    gap: 12px;
+  }
+  .brand-studio .site-swatch,
+  .brand-studio .custom-swatch {
+    width: 24px;
+    height: 24px;
+  }
+  #start .docs-pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #start .docs-code {
+    padding: 4px;
+  }
+}
+@media (max-width: 359.98px) {
+  .intro-actions .cz-button {
+    --_h: 36px;
+    gap: 4px;
+  }
+  .intro-actions .cz-copy {
+    height: 36px;
+    padding-inline: 8px;
+  }
+  .brand-studio,
+  .spring-lab {
+    padding: 14px;
+  }
+}

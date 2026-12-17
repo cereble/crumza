@@ -169,6 +169,15 @@ invite?.addEventListener('submit', (event) => {
   toast(count === 1 ? 'Invited 1 person' : `Invited ${count} people`);
 });
 
+// Select and multi select: the forms say what they would send, once the required plan is chosen.
+for (const form of $$<HTMLFormElement>('#select-form, #multi-select-form')) {
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const sent = [...new FormData(form).values()].filter(Boolean);
+    toast(sent.length > 0 ? `Saved ${sent.join(', ')}` : 'Saved nothing');
+  });
+}
+
 const selectAll = $<HTMLInputElement>('#select-all');
 if (selectAll) selectAll.indeterminate = true;
 

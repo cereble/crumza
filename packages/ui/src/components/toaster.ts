@@ -1,3 +1,6 @@
+import { capture } from '../lib/motion/env.ts';
+import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
+
 export interface ToasterOptions {
   /** Toasts drawn in the tucked stack; older ones fade out behind. */
   readonly visible?: number;
@@ -44,16 +47,19 @@ const topModal = (): HTMLDialogElement | undefined =>
 
 /**
  * A toast stack in `list` (an `ol`): new toasts rise from below, older ones tuck behind with a sliver showing,
- * the stack fans out while hovered or focused, and a toast swipes away toward the inline end. Timers pause while
- * the stack is open or the page is hidden. Toasts are announced politely, or at once when `urgent`. While a modal
- * dialog is open the stack moves into it, so its actions stay usable.
+ * the stack fans out while hovered or focused, or on a touch screen once tapped, and a toast swipes away toward the
+ * inline end, thrown at the speed of the hand. Timers pause while the stack is open or the page is hidden. Toasts are
+ * announced politely, or at once when `urgent`. While a modal dialog is open the stack moves into it, so its actions
+ * stay usable.
  */
 export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaster {
   const { visible = 3, duration = 4000, gap = 8 } = options;
   const entries: Entry[] = [];
   let hovered = false;
   let focused = false;
-  const open = (): boolean => hovered || focused;
+  // A finger never hovers: a tap on the stack fans it out, and a press anywhere else tucks it back.
+  let tapped = false;
+  const open = (): boolean => hovered || focused || tapped;
   if (!list.hasAttribute('aria-live')) list.setAttribute('aria-live', 'polite');
   if (!list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) {
     list.setAttribute('aria-label', options.label ?? 'Notifications');
@@ -107,6 +113,11 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     if (entry.element.contains(document.activeElement)) handOff();
     entry.element.dataset.leaving = swiped ? 'swipe' : '';
     window.setTimeout(() => entry.element.remove(), 320);
+    // A stack a finger fanned out tucks back once there is nothing left to fan, so the next toast keeps its time.
+    if (tapped && entries.length < 2) {
+      tapped = false;
+      fan();
+    }
     layout();
   };
   const fan = (): void => {
@@ -161,20 +172,27 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     // Positive distance points toward dismissal: right, or left on a right-to-left page.
     let sign = 1;
     let startX = 0;
-    let lastX = 0;
-    let lastTime = 0;
-    let velocity = 0;
     let dragging = false;
+    const flight = new Throw();
+    // Let go, the toast goes on from where the hand left it, at the hand's speed: out, or back into the stack.
+    const dx = new Spring(0, {
+      onUpdate: (value) => element.style.setProperty('--_cz-dx', `${value}px`),
+      onRest: () => {
+        delete element.dataset.thrown;
+      },
+    });
     element.addEventListener(
       'pointerdown',
       (event) => {
         if (event.target instanceof Element && event.target.closest('button')) return;
         dragging = true;
         sign = getComputedStyle(element).direction === 'rtl' ? -1 : 1;
-        startX = lastX = event.clientX;
-        lastTime = performance.now();
-        velocity = 0;
-        element.setPointerCapture(event.pointerId);
+        // Caught on its way back, it stays where it is under the hand.
+        startX = event.clientX - Math.max(0, dx.value * sign) * sign;
+        flight.clear();
+        flight.add(dx.value, event.timeStamp);
+        dx.stop();
+        capture(element, event.pointerId);
         element.dataset.dragging = '';
       },
       { signal },
@@ -183,26 +201,24 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
       'pointermove',
       (event) => {
         if (!dragging) return;
-        const now = performance.now();
-        velocity = ((event.clientX - lastX) * sign) / Math.max(1, now - lastTime);
-        lastX = event.clientX;
-        lastTime = now;
         const distance = (event.clientX - startX) * sign;
-        // The wrong way the toast resists, so a mistaken drag feels heavy.
-        element.style.setProperty('--_cz-dx', `${(distance > 0 ? distance : distance * 0.2) * sign}px`);
+        // The wrong way the toast resists, so a mistaken drag feels heavy, and is thrown only as fast as it moved.
+        dx.jump((distance > 0 ? distance : distance * 0.2) * sign);
+        flight.add(dx.value, event.timeStamp);
       },
       { signal },
     );
-    const release = (): void => {
+    const release = (event: PointerEvent): void => {
       if (!dragging) return;
       dragging = false;
       delete element.dataset.dragging;
-      if ((lastX - startX) * sign > element.offsetWidth * 0.4 || velocity > 0.5) {
-        element.style.setProperty('--_cz-dx', `${(element.offsetWidth + 40) * sign}px`);
-        dismiss(entry, true);
-      } else {
-        element.style.setProperty('--_cz-dx', '0px');
-      }
+      element.dataset.thrown = '';
+      dx.velocity = flight.velocity(event.timeStamp);
+      const out = dx.value * sign > element.offsetWidth * 0.4 || dx.velocity * sign > 500;
+      dx.to(out ? (element.offsetWidth + 40) * sign : 0, SPRING.smooth);
+      // Under reduced motion it lands at once.
+      if (dx.resting) delete element.dataset.thrown;
+      if (out) dismiss(entry, true);
     };
     element.addEventListener('pointerup', release, { signal });
     element.addEventListener('pointercancel', release, { signal });
@@ -250,7 +266,8 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
 
   list.addEventListener(
     'pointerenter',
-    () => {
+    (event) => {
+      if (event.pointerType === 'touch') return;
       hovered = true;
       fan();
     },
@@ -258,8 +275,31 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
   );
   list.addEventListener(
     'pointerleave',
-    () => {
+    (event) => {
+      if (event.pointerType === 'touch') return;
       hovered = false;
+      fan();
+    },
+    { signal },
+  );
+  // On a touch screen a tap on the tucked stack fans it out, so the toasts behind, and their actions, can be reached.
+  let finger = false;
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      finger = event.pointerType === 'touch';
+      if (!tapped || (event.target instanceof Node && list.contains(event.target))) return;
+      tapped = false;
+      fan();
+    },
+    { capture: true, signal },
+  );
+  list.addEventListener(
+    'click',
+    (event) => {
+      if (!finger || tapped || entries.length < 2) return;
+      if (event.target instanceof Element && event.target.closest('button')) return;
+      tapped = true;
       fan();
     },
     { signal },

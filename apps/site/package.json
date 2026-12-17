@@ -7,7 +7,7 @@
     "serve": "node scripts/serve.ts",
     "typecheck": "tsc -p tsconfig.json && node scripts/check-snippets.ts",
     "e2e": "playwright test",
-    "deploy": "npx wrangler deploy"
+    "deploy": "node scripts/deploy.ts"
   },
   "dependencies": {
     "crumza": "workspace:*"

@@ -14,6 +14,9 @@ import {
 import { shake } from '../lib/motion/effects.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 
+// The control a person uses, in the order it comes: a select's trigger before its hidden value (as in field.ts).
+const CONTROL = '[role="combobox"], input:not([type="hidden"]), textarea, select';
+
 /** What a field hands its control: the id its label points at, what describes it, and whether it is invalid. */
 interface ControlProps {
   readonly id?: string | undefined;
@@ -62,7 +65,7 @@ export function Field({ label, hint, error, className, children, ref, ...props }
   const wasInvalid = useRef(invalid);
   useEffect(() => {
     if (invalid && !wasInvalid.current) {
-      const target = own.current?.querySelector('input, textarea, select');
+      const target = own.current?.querySelector(CONTROL);
       if (target) void shake(target);
     }
     wasInvalid.current = invalid;

@@ -16,6 +16,8 @@ const LABELLED = [
   '.cz-table-sort',
   '.cz-page:not([data-step])',
   '.cz-option',
+  '.cz-select-option',
+  '.cz-select-trigger',
   '.cz-command-item',
 ].join(', ');
 
@@ -52,7 +54,7 @@ const audit = (page: Page): Promise<Audit> =>
       const smallSize = cs.getPropertyValue('--cz-small').trim();
       if (cs.fontSize === cs.getPropertyValue('--cz-display').trim()) out.display.push(name(el));
       else if (cs.fontSize !== textSize && cs.fontSize !== smallSize) out.sizes.push(`${name(el)} ${cs.fontSize}`);
-      if (cs.fontWeight !== '400' && cs.fontWeight !== '500') out.weights.push(`${name(el)} ${cs.fontWeight}`);
+      if (cs.fontWeight !== '400') out.weights.push(`${name(el)} ${cs.fontWeight}`);
       if (cs.textTransform !== 'none' || (cs.letterSpacing !== 'normal' && cs.letterSpacing !== '0px'))
         out.caps.push(name(el));
     }
@@ -62,7 +64,15 @@ const audit = (page: Page): Promise<Audit> =>
       // In a folded side nav an item is a square of its icon alone, and icon-only controls are exempt.
       if (el.closest('.cz-app[data-cz-sidenav="rail"]:not([data-cz-peek]) > .cz-sidenav')) continue;
       const cs = getComputedStyle(el);
-      const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - Number.parseFloat(cs.lineHeight)) / 2);
+      let labelHeight = Number.parseFloat(cs.lineHeight);
+      if (el.matches('.cz-accordion summary')) {
+        // A question can wrap. Count distinct text lines, excluding the generated chevron.
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = new Set([...range.getClientRects()].map((rect) => rect.top));
+        labelHeight *= Math.max(1, lines.size);
+      }
+      const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - labelHeight) / 2);
       // Crumza's rule (IP, 2026-12-08): the sides are twice the space above and below the label.
       if (Math.abs(ratio - 2) > 0.05) out.ratios.push(`${name(el)} ${ratio.toFixed(2)}`);
     }
@@ -109,6 +119,19 @@ test('every surface and overlay keeps the house rules', async ({ page }) => {
   expect(problems).toEqual({});
 });
 
+/** Waits until every finite animation and transition on the page has finished, however long a busy machine takes. */
+async function settled(page: Page): Promise<void> {
+  await pause(450);
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 test('the app shell keeps the house rules folded, peeking and on a phone', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('cz-docs-sidenav', 'rail');
@@ -120,27 +143,46 @@ test('the app shell keeps the house rules folded, peeking and on a phone', async
   // hover() scrolls the rail into view and checks it is what lies under the pointer, whatever the fonts make of the page.
   await page.locator('#shell-demo > .cz-sidenav').hover({ position: { x: 32, y: 150 } });
   await expect(page.locator('#shell-demo')).toHaveAttribute('data-cz-peek', '');
-  await pause(450);
+  await settled(page);
   seen.push(clean(await audit(page)));
   await page.setViewportSize({ width: 390, height: 844 });
-  await pause(450);
+  await settled(page);
   seen.push(clean(await audit(page)));
   expect(Object.assign({}, ...seen)).toEqual({});
 });
 
+test('wrapped accordion questions keep the label spacing at both densities', async ({ page }) => {
+  await openDocs(page);
+  for (const density of ['desktop', 'comfortable']) {
+    const wrapped = await page.locator('#accordion .cz-accordion').evaluate((root, density) => {
+      root.dataset.czDensity = density;
+      root.style.maxWidth = '20ch';
+      const label = root.querySelector('summary');
+      return !!label && label.offsetHeight > Number.parseFloat(getComputedStyle(label).getPropertyValue('--cz-h-lg'));
+    }, density);
+    expect(wrapped).toBe(true);
+    expect((await audit(page)).ratios).toEqual([]);
+  }
+});
+
 test('every Tab stop shows focus without a ring', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   await openDocs(page);
   const invisible: string[] = [];
-  for (let i = 0; i < 140; i++) {
+  // Walk until focus comes back to a stop it has shown, so a longer page is never cut short.
+  let wrapped = false;
+  for (let i = 0; i < 600 && !wrapped; i++) {
     await page.keyboard.press('Tab');
     await pause(80);
     const result = await page.evaluate(async () => {
       // Let a busy page finish the focus change (scrolling, plates, tooltips) before reading it.
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const el = document.activeElement;
+      if (!(el instanceof HTMLElement) || el === document.body) return null;
+      if (el.dataset.czTabStop !== undefined) return { wrapped: true };
+      el.dataset.czTabStop = '';
       // A slider shows focus on its thumb, a pseudo-element computed styles cannot read.
-      if (!(el instanceof HTMLElement) || el === document.body || el.matches('.cz-slider')) return null;
+      if (el.matches('.cz-slider')) return null;
       const root = document.documentElement;
       root.dataset.czInstant = '';
       // Some controls show focus on what stands for them: a segment's label, a number, composer or chip input box, a
@@ -181,10 +223,15 @@ test('every Tab stop shows focus without a ring', async ({ page }) => {
         focused,
       };
     });
+    if (result && 'wrapped' in result) {
+      wrapped = true;
+      continue;
+    }
     // A failure names the control and what it showed, focused and not, in the same words.
     if (result?.ring) invisible.push(`${result.name}: draws a ring`);
     else if (result?.same) invisible.push(`${result.name}: looks the same either way (${result.focused})`);
   }
+  expect(wrapped, 'Tab came back to the first stop, so every stop was checked').toBe(true);
   expect([...new Set(invisible)]).toEqual([]);
 });
 

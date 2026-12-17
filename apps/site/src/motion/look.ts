@@ -1,103 +1,82 @@
-import { reveal } from '../crumza/lib/motion/reveal';
+import { palette } from '../appearance';
+import { byKeyboard, calm, reveal } from '../crumza/lib/motion';
+import { type Corners, setCorners } from '../crumza/lib/theme';
+import { choices as choiceStrip } from './choices';
 
-const LOOK = 'crumza-look';
-const CORNERS = 'cz-corners';
-const FOLLOW = [
-  '--cz-brand-paper',
-  '--cz-brand-ink',
-  '--cz-brand-primary-dark',
-  '--cz-brand-paper-dark',
-  '--cz-brand-ink-dark',
-];
-
-const save = (key: string, value: string): void => {
+function save(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch {
-    // Storage may be blocked; the choice still holds for this page.
+    /* Session only. */
   }
-};
-const saved = (key: string, fallback: string): string => {
-  try {
-    return localStorage.getItem(key) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
+}
 
-/**
- * The look of the whole site, from the bar: plain black and white or one brand colour, and round, squircle or sharp
- * corners. Wide screens show the swatches and the corners in the bar; narrow ones fold them into the look menu. A new
- * look spreads from where it was picked as a circle, the way Crumza's theme toggle does, and follows the visitor to
- * every page.
- */
+/** The header and playground edit the same preferences. Run before enhance so the plates start in place. */
 export function look(): void {
   const root = document.documentElement;
-  const button = document.querySelector<HTMLElement>('[data-look-button]');
-  const name = button?.querySelector<HTMLElement>('[data-look-name]');
-  const menu = document.getElementById('site-look');
-  const looks = [...document.querySelectorAll<HTMLElement>('[data-look]')];
-  const corners = [...document.querySelectorAll<HTMLElement>('[data-corners]')];
-  const hexOf = (key: string): string | undefined =>
-    looks
-      .find((item) => item.dataset.look === key)
-      ?.querySelector<HTMLElement>('.site-look-swatch')
-      ?.style.getPropertyValue('--swatch');
+  const choices = new Map<string, string>(palette);
+  const swatches = [...document.querySelectorAll<HTMLElement>('.appearance .swatches')];
+  const plates = swatches.map((strip) =>
+    choiceStrip(strip, (key) => {
+      if (root.dataset.lookName === key) return;
+      const box = strip.querySelector(`button[value="${key}"]`)?.getBoundingClientRect();
+      if (!box) return;
+      void reveal(() => apply(key), {
+        x: box.left + box.width / 2,
+        y: box.top + box.height / 2,
+        instant: byKeyboard(),
+      });
+    }),
+  );
+  let initial = true;
+  const custom = document.querySelectorAll<HTMLInputElement>('[data-custom]');
+  const corners = document.querySelectorAll<HTMLInputElement>('[data-corner]');
+  const reduce = document.querySelector<HTMLInputElement>('[data-less-motion]');
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Every control that shows a choice shows the current one: pressed in the bar, named on the menu's button.
-  const show = (look: string, corner: string): void => {
-    for (const item of looks)
-      if (item.hasAttribute('aria-pressed')) item.setAttribute('aria-pressed', String(item.dataset.look === look));
-    for (const item of corners) {
-      if (item.hasAttribute('aria-pressed')) item.setAttribute('aria-pressed', String(item.dataset.corners === corner));
+  const sync = (): void => {
+    const name = root.dataset.lookName ?? 'cobalt';
+    const hex = choices.get(name) ?? name;
+    for (const select of plates) select(name, initial);
+    initial = false;
+    for (const picker of custom) if (picker.value !== hex) picker.value = hex;
+    for (const field of corners) {
+      const checked = field.value === root.dataset.czCorners;
+      if (checked === field.checked) continue;
+      field.checked = checked;
+      if (checked) field.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    const label = looks.find((item) => item.dataset.look === look && !item.hasAttribute('aria-pressed'));
-    if (name) name.textContent = label?.textContent?.trim() || 'Plain';
-    button?.querySelector<HTMLElement>('.site-look-swatch')?.style.setProperty('--swatch', hexOf(look) ?? '#171717');
-  };
-  const applyLook = (key: string): void => {
-    const hex = hexOf(key);
-    if (key === 'plain' || !hex) {
-      root.style.removeProperty('--cz-brand-primary');
-      for (const property of FOLLOW) root.style.removeProperty(property);
-    } else {
-      root.style.setProperty('--cz-brand-primary', hex);
-      for (const property of FOLLOW) root.style.setProperty(property, 'initial');
+    if (reduce) {
+      reduce.checked = calm();
+      reduce.disabled = media.matches;
+    }
+    const code = document.querySelector<HTMLElement>('[data-theme-code] code');
+    if (code) {
+      code.textContent = name === 'plain' ? 'npx crumza init --brand plain' : `npx crumza init --brand "${hex}"`;
+      code.closest('button')?.setAttribute('aria-label', `Copy ${code.textContent}`);
     }
   };
-  let look = saved(LOOK, 'plain');
-  let corner = root.dataset.czCorners ?? saved(CORNERS, 'squircle');
-  show(look, corner);
-
-  const from = (element: HTMLElement): { x: number; y: number } => {
-    const rect = element.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  const apply = (key: string): void => {
+    root.dataset.lookName = key;
+    root.style.setProperty('--cz-brand-primary', choices.get(key) ?? key);
+    save('crumza-look', key);
+    sync();
   };
-  for (const item of looks) {
-    item.addEventListener('click', () => {
-      const key = item.dataset.look ?? 'plain';
-      if (menu?.matches(':popover-open')) menu.hidePopover();
-      if (key === look) return;
-      look = key;
-      save(LOOK, key);
-      show(look, corner);
-      void reveal(() => applyLook(key), from(item.closest('.cz-menu') ? (button ?? item) : item));
+  sync();
+  media.addEventListener('change', sync);
+  for (const input of custom) input.addEventListener('input', () => apply(input.value));
+  for (const input of corners)
+    input.addEventListener('change', () => {
+      if (!input.checked || input.value === root.dataset.czCorners) return;
+      if (calm() || byKeyboard()) {
+        root.dataset.czCorners = input.value;
+        save('cz-corners', input.value);
+      } else setCorners(input.value as Corners);
+      sync();
     });
-  }
-  for (const item of corners) {
-    item.addEventListener('click', () => {
-      const key = item.dataset.corners ?? 'squircle';
-      if (menu?.matches(':popover-open')) menu.hidePopover();
-      if (key === corner) return;
-      corner = key;
-      save(CORNERS, key);
-      show(look, corner);
-      void reveal(
-        () => {
-          root.dataset.czCorners = key;
-        },
-        from(item.closest('.cz-menu') ? (button ?? item) : item),
-      );
-    });
-  }
+  reduce?.addEventListener('change', () => {
+    if (reduce.checked) root.dataset.motion = 'reduce';
+    else delete root.dataset.motion;
+    save('crumza-motion', root.dataset.motion ?? '');
+  });
 }

@@ -8,13 +8,15 @@
    * arrive one after another. Everything inside starts on one inset line, the rows' text included.
    */
   .cz-sidebar {
-    --_inset: calc(var(--cz-h-md) - var(--cz-leading));
+    /* A row's height, at least a finger's on a touch screen, and the inset line every part starts on. */
+    --_row: max(var(--cz-h-md), var(--cz-touch-row));
+    --_inset: calc(var(--_row) - var(--cz-leading));
     position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
     height: 100%;
-    padding: 4px;
+    padding: 6px;
     overflow-y: auto;
     overscroll-behavior: contain;
     isolation: isolate;
@@ -41,17 +43,23 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* On a touch screen actions stand apart by what their 44 px targets need, so no target covers its neighbour. */
   .cz-sidebar-actions {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: max(2px, calc(var(--cz-touch-row) - var(--cz-h-md)));
     margin-inline-start: auto;
   }
   .cz-sidebar-actions .cz-button {
     --_fg: var(--cz-ink-2);
   }
-  .cz-sidebar-actions .cz-button:is(:hover, :focus-visible) {
+  .cz-sidebar-actions .cz-button:focus-visible {
     --_fg: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-sidebar-actions .cz-button:hover {
+      --_fg: var(--cz-ink);
+    }
   }
   /* A section's heading: a micro-label with a chevron, its actions showing while you are over it. */
   .cz-sidebar-section {
@@ -64,7 +72,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    height: var(--cz-h-sm);
+    height: max(var(--cz-h-sm), var(--cz-touch-row));
     /* The chevron sits in the rows' icon column, so the heading's words start on their label line. */
     padding-inline: var(--_inset) 2px;
     border-radius: var(--cz-radius-sm);
@@ -76,6 +84,9 @@
     cursor: default;
     user-select: none;
     -webkit-user-select: none;
+    transition:
+      color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease);
   }
   .cz-sidebar-heading::-webkit-details-marker {
     display: none;
@@ -90,20 +101,36 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 3l3 3-3 3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
       center / contain no-repeat;
     scale: var(--cz-dir) 1;
-    transition: rotate var(--cz-lively);
+    transition: rotate var(--cz-shift);
   }
   .cz-sidebar-section[open]:not([data-closing]) > .cz-sidebar-heading::before {
     rotate: calc(90deg * var(--cz-dir));
   }
-  .cz-sidebar-heading:is(:hover, :focus-visible) {
+  .cz-sidebar-heading:is(:focus-visible, :active) {
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-sidebar-heading:hover {
+      color: var(--cz-ink);
+    }
   }
   .cz-sidebar-heading .cz-sidebar-actions {
     opacity: 0;
     transition: opacity var(--cz-hover) var(--cz-ease);
   }
-  .cz-sidebar-section:is(:hover, :focus-within) > .cz-sidebar-heading .cz-sidebar-actions {
+  /* Where nothing hovers, a section's actions stay in view, so a finger can reach them. */
+  .cz-sidebar-section:focus-within > .cz-sidebar-heading .cz-sidebar-actions {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .cz-sidebar-section:hover > .cz-sidebar-heading .cz-sidebar-actions {
+      opacity: 1;
+    }
+  }
+  @media (hover: none) {
+    .cz-sidebar-section > .cz-sidebar-heading .cz-sidebar-actions {
+      opacity: 1;
+    }
   }
   .cz-sidebar-heading .cz-button[data-icon] {
     --_h: calc(var(--cz-h-sm) - 4px);
@@ -112,14 +139,14 @@
   .cz-sidebar-body {
     display: grid;
     gap: 1px;
-    padding-block: 2px 4px;
+    padding-block: 4px 6px;
   }
 
   .cz-sidebar-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: var(--cz-h-md);
+    height: var(--_row);
     /* Sides twice the space above and below the name. */
     padding: 0 var(--_inset);
     border: 0;
@@ -149,15 +176,29 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .cz-sidebar-item:is(:hover, :focus-visible) {
+  .cz-sidebar-item:is(:focus-visible, :active) {
     color: var(--cz-ink);
   }
-  .cz-sidebar:not([data-cz-glide-host]) .cz-sidebar-item:is(:hover, :focus-visible) {
+  .cz-sidebar:not([data-cz-glide-host]) .cz-sidebar-item:focus-visible {
+    background: var(--cz-wash);
+  }
+  @media (hover: hover) {
+    .cz-sidebar-item:hover {
+      color: var(--cz-ink);
+    }
+    .cz-sidebar:not([data-cz-glide-host]) .cz-sidebar-item:hover {
+      background: var(--cz-wash);
+    }
+  }
+  /* A finger gets no plate, so the row or heading it presses takes the plate's wash itself; a current row keeps its fill. */
+  .cz-sidebar[data-cz-touch] .cz-sidebar-heading:active,
+  .cz-sidebar[data-cz-touch]
+    .cz-sidebar-item:active:not([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
     background: var(--cz-wash);
   }
   .cz-sidebar-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
-    background: var(--cz-fill-3);
-    color: var(--cz-ink);
+    background: var(--cz-tone-soft);
+    color: var(--cz-tone-11);
   }
   .cz-sidebar-item:active {
     scale: calc(1 - 0.015 * var(--cz-travel));
@@ -179,12 +220,12 @@
 
   /* Rows arrive one after another as the panel opens, counted from its top, or as a section opens, from its own. */
   .cz-pane[data-opening] :is(.cz-sidebar-item, .cz-sidebar-heading, .cz-sidebar-head, .cz-tree-row) {
-    animation: cz-sidebar-in 320ms var(--cz-ease) both;
-    animation-delay: calc(min(var(--cz-row, 0), 14) * 18ms);
+    animation: cz-sidebar-in var(--cz-snappy) both;
+    animation-delay: calc(min(var(--cz-row, 0), 8) * 16ms * var(--cz-travel));
   }
   .cz-sidebar-section[data-opening] > .cz-sidebar-body :is(.cz-sidebar-item, .cz-tree-row) {
-    animation: cz-sidebar-in 320ms var(--cz-ease) both;
-    animation-delay: calc(min(var(--cz-row-local, 0), 14) * 18ms);
+    animation: cz-sidebar-in var(--cz-snappy) both;
+    animation-delay: calc(min(var(--cz-row-local, 0), 8) * 16ms * var(--cz-travel));
   }
   @keyframes cz-sidebar-in {
     from {

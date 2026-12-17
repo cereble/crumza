@@ -15,24 +15,59 @@ export async function roll(element: HTMLElement, value: string | number): Promis
     element.textContent = next;
     return;
   }
-  const up = Number.parseFloat(next) >= Number.parseFloat(previous) || Number.isNaN(Number.parseFloat(next));
-  const leaving = document.createElement('span');
-  const arriving = document.createElement('span');
-  leaving.textContent = previous;
-  leaving.setAttribute('aria-hidden', 'true');
-  arriving.textContent = next;
+  const read = (text: string) => Number.parseFloat(text.replaceAll(',', ''));
+  const up = read(next) >= read(previous) || Number.isNaN(read(next));
+  const spring = springEasing(SPRING.snappy);
+  const transitions: Promise<void>[] = [];
+  const pair = (parent: HTMLElement, from: string, to: string, delay = 0): void => {
+    const leaving = document.createElement('span');
+    const arriving = document.createElement('span');
+    leaving.textContent = from;
+    leaving.setAttribute('aria-hidden', 'true');
+    arriving.textContent = to;
+    parent.append(leaving, arriving);
+    leaving.animate(
+      { translate: ['0 0', `0 ${up ? '-100%' : '100%'}`], opacity: [1, 0] },
+      { duration: 190, easing: EASE_OUT, delay, fill: 'forwards' },
+    );
+    transitions.push(
+      animate(
+        arriving,
+        { translate: [`0 ${up ? '100%' : '-100%'}`, '0 0'], opacity: [0, 1] },
+        { ...spring, delay, fill: 'backwards' },
+      ),
+    );
+  };
+  // Keep thousands separators, decimal marks and unchanged columns fixed.
+  // For changing widths or non-numeric labels travel as a single unit.
+  const digits = document.createElement('span');
   element.classList.add('cz-roll');
-  element.replaceChildren(leaving, arriving);
-  leaving.animate(
-    { translate: ['0 0', `0 ${up ? '-100%' : '100%'}`], opacity: [1, 0] },
-    { duration: 260, easing: EASE_OUT, fill: 'forwards' },
-  );
-  await animate(
-    arriving,
-    { translate: [`0 ${up ? '100%' : '-100%'}`, '0 0'], opacity: [0, 1] },
-    { ...springEasing(SPRING.snappy), fill: 'backwards' },
-  );
-  if (element.dataset.value === next) element.replaceChildren(next);
+  element.replaceChildren(digits);
+  if (
+    next.length > 1 &&
+    next.length === previous.length &&
+    /^[-+0-9,.]+$/.test(next) &&
+    next.replace(/\d/g, '0') === previous.replace(/\d/g, '0')
+  ) {
+    digits.className = 'cz-digits';
+    for (let i = 0; i < next.length; i++) {
+      const digit = next.charAt(i);
+      if (previous[i] === digit) {
+        digits.append(digit);
+        continue;
+      }
+      const column = document.createElement('span');
+      column.className = 'cz-digit';
+      digits.append(column);
+      pair(column, previous.charAt(i), digit, Math.min(4, next.length - i - 1) * 16);
+    }
+  } else {
+    digits.className = 'cz-roll';
+    pair(digits, previous, next);
+  }
+  await Promise.all(transitions);
+  // A newer roll may already have returned to the same value.
+  if (element.firstChild === digits) element.replaceChildren(next);
 }
 
 export interface CountOptions {
@@ -76,8 +111,8 @@ export function shake(element: Element): Promise<void> {
 }
 
 /**
- * A soft light that follows the pointer over elements matching `selector`, through --cz-mx and --cz-my.
- * One listener for the whole page, throttled to animation frames.
+ * A soft light that follows a mouse or a pen over elements matching `selector`, through --cz-mx and --cz-my; a finger
+ * never hovers, so it leaves the light alone. One listener for the whole page, throttled to animation frames.
  */
 export function spotlight(selector: string, root?: Document | HTMLElement): Disposer {
   if (!inBrowser) return () => {};
@@ -97,7 +132,8 @@ export function spotlight(selector: string, root?: Document | HTMLElement): Disp
   target.addEventListener(
     'pointermove',
     (event) => {
-      const { target, clientX, clientY } = event as PointerEvent;
+      const { target, clientX, clientY, pointerType } = event as PointerEvent;
+      if (pointerType === 'touch') return;
       const element = target instanceof Element ? target.closest(selector) : null;
       if (!(element instanceof HTMLElement)) return;
       pending = { element, x: clientX, y: clientY };

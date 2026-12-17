@@ -1,0 +1,897 @@
+/* The 300px stage scales with its column. Inert illustrations never add
+   their own tab stops or event handlers to the gallery. */
+.mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --paper: light-dark(white, var(--cz-overlay));
+  --control: light-dark(white, var(--cz-fill-3));
+  --tint: light-dark(var(--cz-primary-3), color-mix(in oklab, var(--cz-primary-9) 22%, var(--cz-overlay)));
+  --accent: var(--cz-primary-11);
+  --zoom: clamp(0.82, tan(atan2(100cqi, 330px)), 1.18);
+  position: absolute;
+  width: 300px;
+  pointer-events: none;
+  color: var(--cz-ink);
+  white-space: nowrap;
+  font-size: var(--cz-text);
+  font-weight: var(--cz-w-label);
+  line-height: var(--cz-leading);
+  font-variant-numeric: tabular-nums;
+  scale: var(--zoom);
+  transition: transform var(--cz-smooth);
+}
+.mini :where(span, i) {
+  box-sizing: border-box;
+  corner-shape: var(--cz-shape);
+}
+.mini .cz-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.mini code {
+  font: 13px / 1.45 var(--cz-mono);
+  font-size-adjust: 0.5;
+}
+.mini .cz-badge {
+  height: 24px;
+  padding-inline: 9px;
+}
+.mini .cz-kbd {
+  background: var(--cz-plate);
+}
+.mini .cz-button {
+  font-size: var(--cz-text);
+}
+.m-row,
+.m-stack,
+.m-slot,
+.m-active,
+.m-invert,
+.m-end,
+.m-picked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.m-stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+.m-centre {
+  align-items: center;
+}
+.m-panel,
+.m-bar {
+  background: var(--paper);
+  padding: 14px 16px;
+  border-radius: var(--cz-radius-lg);
+}
+.m-bar {
+  padding: 10px 14px;
+  gap: 12px;
+}
+.m-slot,
+.m-active,
+.m-invert,
+.m-picked {
+  justify-content: center;
+  background: var(--control);
+  height: 32px;
+  padding-inline: 12px;
+  border-radius: var(--cz-radius-md);
+  gap: 6px;
+}
+:is(.m-bar, .m-panel) .m-slot {
+  background: var(--cz-field);
+}
+.m-end {
+  margin-inline-start: auto;
+}
+.m-quiet {
+  color: var(--cz-ink-2);
+  font-weight: 400;
+}
+.mini :is(.m-switch, .m-switch i, .m-radio, .m-colour i, .m-portrait) {
+  corner-shape: round;
+}
+.m-volume .m-end {
+  gap: 1px;
+}
+.m-ink {
+  color: var(--cz-ink);
+}
+.m-active,
+.m-picked {
+  background: var(--tint);
+  color: var(--accent);
+}
+.m-actions {
+  justify-content: flex-end;
+}
+.m-actions .m-active,
+.m-pages .m-active,
+[data-item="empty"] .m-active {
+  background: var(--cz-primary-9);
+  color: var(--cz-on-tone);
+}
+.m-invert {
+  gap: 10px;
+  color: var(--cz-on-invert);
+  background: var(--cz-invert);
+  height: 36px;
+  padding-inline: 16px;
+}
+.m-link {
+  color: var(--accent);
+}
+.m-link .cz-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+.m-chips :is(.m-slot, .m-active) {
+  border-radius: var(--cz-radius-xl);
+}
+.m-chips .m-active {
+  background: var(--cz-primary-4);
+}
+.m-tools {
+  gap: 16px;
+}
+.m-tools .m-active,
+.m-rail .m-active,
+.m-pop .m-active {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+.m-tools .m-active {
+  margin-inline-start: -6px;
+}
+.m-mode,
+.m-copied {
+  display: grid;
+  place-items: center;
+}
+.m-mode {
+  width: 48px;
+  height: 48px;
+  background: var(--paper);
+  border-radius: var(--cz-radius-lg);
+}
+.m-mode .cz-icon {
+  width: 24px;
+  height: 24px;
+}
+.m-mode svg,
+.m-copied svg {
+  grid-area: 1 / 1;
+  transition:
+    rotate var(--cz-shift),
+    scale var(--cz-shift),
+    opacity var(--cz-hover);
+}
+.m-mode svg:nth-child(2),
+.m-copied svg:nth-child(2) {
+  opacity: 0;
+  scale: calc(1 - var(--cz-travel));
+  rotate: calc(-100deg * var(--cz-travel));
+  color: var(--accent);
+}
+.m-copied {
+  margin-inline-start: 12px;
+  color: var(--cz-ink-2);
+}
+.m-field {
+  width: 220px;
+  gap: 8px;
+}
+.m-field .m-typing {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.m-caret {
+  height: 18px;
+  width: 2px;
+  background: var(--cz-primary-9);
+}
+.m-tags {
+  padding: 6px;
+  gap: 5px;
+}
+.m-tags .cz-icon {
+  width: 13px;
+  height: 13px;
+}
+.m-tags .m-caret {
+  margin-inline: 4px 22px;
+}
+.m-checks {
+  gap: 12px;
+}
+.m-pick-many > .m-row {
+  gap: 10px;
+}
+.m-radio,
+.m-box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: var(--cz-primary-9);
+  color: var(--cz-on-tone);
+  border-radius: var(--cz-radius-xs);
+}
+.m-box .cz-icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.m-radio,
+.m-radio::after {
+  border-radius: 50%;
+}
+.m-radio::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+}
+.m-off {
+  background: var(--cz-fill-4);
+  color: transparent;
+}
+.m-switch {
+  display: block;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  background: var(--cz-primary-9);
+  border-radius: 10px;
+  transition: background-color 155ms var(--cz-ease);
+}
+.m-switch i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--cz-on-tone);
+  translate: calc(14px * var(--cz-dir)) 0;
+  transition:
+    translate var(--cz-shift),
+    background-color var(--cz-hover);
+}
+.m-volume {
+  width: 214px;
+  gap: 16px;
+}
+.m-track,
+.m-meter {
+  display: block;
+  height: 6px;
+  background: var(--cz-fill-3);
+  border-radius: 8px;
+}
+.m-track i,
+.m-meter i {
+  position: relative;
+  display: block;
+  width: 64%;
+  height: 100%;
+  background: var(--cz-primary-9);
+  border-radius: 8px;
+  transition: width var(--cz-layout);
+}
+.m-track i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-end: -9px;
+  translate: 0 -50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cz-primary-9);
+}
+.m-meter i {
+  width: 72%;
+}
+.m-segments {
+  gap: 0;
+  background: var(--cz-field);
+  border-radius: var(--cz-radius-md);
+  padding: 3px;
+}
+.m-segments > span {
+  width: 70px;
+  justify-content: center;
+  height: 30px;
+}
+.m-segments .m-picked {
+  background: var(--cz-plate);
+  color: var(--cz-ink);
+}
+.m-quantity {
+  width: 158px;
+  justify-content: space-between;
+  padding: 5px;
+}
+.m-quantity .m-slot {
+  width: 32px;
+  padding: 0;
+}
+.m-otp {
+  gap: 5px;
+}
+.m-otp .m-slot {
+  width: 34px;
+  height: 40px;
+  padding: 0;
+}
+.m-tabrow {
+  gap: 4px;
+}
+.m-tabrow > span {
+  justify-content: center;
+  padding-inline: 12px;
+  height: 30px;
+}
+.m-tabs {
+  width: 216px;
+  padding: 10px;
+  gap: 14px;
+}
+.m-tabs > .m-row:last-child {
+  padding: 0 8px 6px;
+}
+.m-tabs .m-end {
+  color: var(--cz-ink-2);
+}
+.m-accordion {
+  width: 220px;
+  gap: 6px;
+}
+.m-accordion .m-row:last-child {
+  margin-block-start: 8px;
+}
+.m-crumbs {
+  color: var(--cz-ink-2);
+}
+.m-crumbs .m-quiet {
+  display: flex;
+}
+.m-crumbs .m-quiet svg {
+  width: 12px;
+}
+.m-pages > span {
+  width: 32px;
+  padding: 0;
+}
+.m-pages > svg {
+  margin-inline: 6px;
+}
+.m-viewport {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  width: 215px;
+  height: 132px;
+  border-radius: var(--cz-radius-xl);
+  background: var(--cz-fill-3);
+  overflow: hidden;
+}
+.m-sheet {
+  width: 100%;
+  border-radius: var(--cz-radius-lg) var(--cz-radius-lg) 0 0;
+  gap: 14px;
+  padding-block-start: 10px;
+}
+.m-grip {
+  width: 38px;
+  height: 4px;
+  background: var(--cz-fill-4);
+  align-self: center;
+  border-radius: 4px;
+}
+.m-pop {
+  gap: 10px;
+}
+.m-pop .m-row {
+  justify-content: space-between;
+}
+.m-menu {
+  padding: 6px;
+  gap: 1px;
+  width: 180px;
+}
+.m-menu > .m-row {
+  padding-inline: 10px;
+  height: 29px;
+  justify-content: flex-start;
+}
+.m-menu .m-end {
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+}
+.m-context {
+  align-items: flex-start;
+  gap: 2px;
+}
+.m-context .m-panel {
+  margin-block-start: 12px;
+}
+.m-danger {
+  color: var(--cz-danger-11);
+}
+.m-command {
+  width: 232px;
+}
+.m-command > .m-row:first-child {
+  height: 36px;
+  color: var(--cz-ink-2);
+  margin-block-end: 4px;
+}
+.m-person .m-stack {
+  gap: 0;
+}
+.m-person > .m-row {
+  gap: 12px;
+}
+.m-person > .m-row:last-child {
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+}
+[data-item="toast"] .m-invert {
+  height: 42px;
+  gap: 8px;
+}
+.m-invert .m-end {
+  margin-inline-start: 20px;
+}
+.m-warning {
+  color: var(--cz-warning-11);
+  background: var(--cz-warning-3);
+  padding: 14px 18px;
+  border-radius: var(--cz-radius-lg);
+  gap: 12px;
+}
+.m-warning .m-stack {
+  gap: 1px;
+}
+.m-warning .cz-icon {
+  width: 20px;
+  height: 20px;
+}
+.m-lines {
+  display: grid;
+  gap: 8px;
+  width: 130px;
+}
+.m-lines i,
+.m-portrait {
+  display: block;
+  height: 9px;
+  background: var(--cz-fill-3);
+  border-radius: 6px;
+}
+.m-lines i:last-child {
+  width: 67%;
+}
+.m-portrait {
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+}
+.m-loading {
+  gap: 14px;
+}
+[data-item="empty"] .m-centre {
+  gap: 12px;
+}
+[data-item="empty"] .m-centre > svg {
+  width: 30px;
+  height: 30px;
+  color: var(--cz-ink-2);
+}
+.m-art {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 76px;
+  border-radius: var(--cz-radius-md);
+  overflow: hidden;
+  background: #2844f4;
+}
+.m-art i {
+  width: 40%;
+  height: 145%;
+  margin-inline: -8%;
+  border-radius: 50%;
+  rotate: 35deg;
+  background: linear-gradient(110deg, #172cc9 4%, #6bb6ff 53%, #ebfcff);
+}
+.m-card {
+  width: 208px;
+  padding: 8px;
+}
+.m-card > .m-row {
+  padding: 2px 6px 6px;
+}
+.m-stat {
+  width: 184px;
+  gap: 6px;
+}
+.m-display {
+  font-size: 20px;
+  line-height: 24px;
+}
+.m-spark {
+  width: 146px;
+  height: 36px;
+  stroke: var(--cz-primary-9);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.m-table {
+  width: 216px;
+  gap: 14px;
+}
+.m-table > .m-row:first-child {
+  font-size: var(--cz-small);
+  color: var(--cz-ink-2);
+}
+.m-count {
+  gap: 10px;
+}
+.m-count .cz-count {
+  margin-inline-start: 10px;
+  display: flex;
+  justify-content: center;
+}
+.m-avatars {
+  gap: 3px;
+}
+.m-avatars .cz-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: var(--cz-text);
+}
+.m-shortcut .cz-kbd {
+  height: 30px;
+  min-width: 30px;
+  font-size: var(--cz-text);
+}
+.m-chat {
+  gap: 12px;
+}
+.m-chat .m-active {
+  height: 36px;
+}
+.m-chat .m-slot {
+  height: 36px;
+  border-end-start-radius: var(--cz-radius-xs);
+}
+.m-chat .m-active {
+  border-end-end-radius: var(--cz-radius-xs);
+}
+
+/* Desktop tools use the tighter metrics of their working examples. */
+[data-group="desktop"] .mini {
+  font-size: 13px;
+  line-height: 18px;
+}
+.m-shell {
+  background: var(--paper);
+  gap: 0;
+  border-radius: var(--cz-radius-lg);
+  overflow: hidden;
+}
+.m-rail {
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 14px;
+}
+.m-shell .m-rail {
+  background: var(--cz-field);
+}
+.m-main {
+  padding: 10px 16px;
+  gap: 14px;
+}
+.m-main .cz-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+.m-files {
+  gap: 4px;
+}
+.m-files .m-menu {
+  width: 164px;
+}
+.m-files .m-menu > .m-row {
+  height: 25px;
+}
+.m-menubar {
+  gap: 15px;
+  padding: 4px 12px 4px 4px;
+}
+.m-menubar .m-active {
+  height: 25px;
+}
+.m-titlebar {
+  gap: 10px;
+}
+.m-titlebar > .m-row {
+  margin-inline: 24px;
+}
+.m-split-side {
+  width: 56px;
+  align-items: center;
+  gap: 18px;
+  justify-content: center;
+  height: 114px;
+  background: var(--cz-field);
+  transition: width var(--cz-layout);
+}
+.m-divider {
+  display: grid;
+  place-items: center;
+  width: 2px;
+  height: 114px;
+  background: var(--cz-primary-9);
+}
+.m-divider .cz-icon {
+  width: 22px;
+  height: 22px;
+  translate: calc(-10px * var(--cz-dir)) 0;
+  background: var(--cz-primary-9);
+  color: var(--cz-on-tone);
+  border-radius: 6px;
+  padding: 3px;
+}
+.m-split-main {
+  padding: 18px 22px;
+  gap: 12px;
+}
+.m-split-main .m-lines {
+  width: 106px;
+}
+.m-sidebar {
+  width: 190px;
+}
+.m-tree .m-indent {
+  padding-inline-start: 42px;
+}
+.m-tree .m-indent svg,
+.m-editor .m-tabrow svg:first-child {
+  color: var(--accent);
+}
+.m-editor,
+.m-ribbon {
+  padding: 4px 4px 0;
+  background: var(--cz-fill-2);
+  border-radius: var(--cz-radius-lg);
+  gap: 0;
+}
+:is(.m-editor, .m-ribbon) .m-tabrow {
+  gap: 0;
+}
+:is(.m-editor, .m-ribbon) .m-tabrow > span {
+  padding-inline: 10px;
+}
+:is(.m-editor, .m-ribbon) .m-picked {
+  background: var(--paper);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  color: var(--cz-ink);
+}
+.m-code {
+  margin-inline: -4px;
+  background: var(--paper);
+  padding: 16px 18px;
+  border-end-start-radius: var(--cz-radius-lg);
+  border-end-end-radius: var(--cz-radius-lg);
+  gap: 14px;
+}
+.m-code b {
+  color: var(--accent);
+  font-weight: var(--cz-w-label);
+}
+.m-status {
+  gap: 10px;
+  font-size: 12px;
+  padding-block: 7px;
+  width: 254px;
+}
+.m-canvas .m-active {
+  font-size: 11px;
+  height: 20px;
+  padding-inline: 6px;
+}
+.m-selection {
+  position: relative;
+  padding: 2px;
+  width: 140px;
+  background: var(--cz-primary-9);
+}
+.m-selection .m-art {
+  border-radius: 0;
+}
+.m-selection > i:not(.m-art) {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--cz-primary-9);
+  padding: 2px;
+  inset: -3px auto auto -3px;
+}
+.m-selection > i:not(.m-art)::after {
+  content: "";
+  background: var(--cz-page);
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.m-selection > i:nth-child(3) {
+  inset: -3px -3px auto auto;
+}
+.m-selection > i:nth-child(4) {
+  inset: auto -3px -3px auto;
+}
+.m-selection > i:nth-child(5) {
+  inset: auto auto -3px -3px;
+}
+[data-item="canvas"] .mini > .cz-icon {
+  position: absolute;
+  inset: auto 68px 12px auto;
+  width: 22px;
+  height: 22px;
+}
+.m-scrub {
+  width: 142px;
+}
+.m-scrub .cz-icon {
+  color: var(--accent);
+}
+.m-scrub .m-end {
+  color: var(--cz-ink-2);
+}
+.m-picker {
+  width: 168px;
+  padding: 10px;
+  gap: 10px;
+}
+.m-colour,
+.m-hue {
+  position: relative;
+  border-radius: var(--cz-radius-sm);
+}
+.m-colour {
+  height: 68px;
+  background: linear-gradient(transparent, #000), linear-gradient(90deg, white, #0020ff);
+}
+.m-hue {
+  height: 8px;
+  background: linear-gradient(90deg, #f44, #ff0, #0f0, #0ff, #00f, #f0f, #f44);
+}
+.m-colour i,
+.m-hue::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  top: 12%;
+  left: 72%;
+  width: 12px;
+  height: 12px;
+  transition: translate var(--cz-shift);
+}
+.m-hue::after {
+  left: 60%;
+  top: -2px;
+}
+.m-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: #304bff;
+}
+.m-inspector .m-slot {
+  width: 77px;
+  height: 28px;
+  gap: 12px;
+}
+.m-ribbon .m-panel {
+  margin-inline: -4px;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  padding: 10px 14px 6px;
+}
+.m-ribbon .m-quiet {
+  font-size: 11px;
+}
+.m-find {
+  padding: 6px 10px 6px 6px;
+  gap: 10px;
+}
+.m-find .m-slot {
+  gap: 24px;
+}
+.m-find .m-quiet {
+  font-size: 11px;
+}
+.m-cells {
+  display: grid;
+  grid-template-columns: 26px repeat(3, 56px);
+  gap: 2px;
+  border-radius: var(--cz-radius-md);
+  overflow: hidden;
+}
+.m-cells > span {
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  height: 28px;
+}
+.m-cells .m-axis {
+  background: var(--cz-fill-2);
+  color: var(--cz-ink-2);
+  font-size: 11px;
+}
+.m-cells .m-selected {
+  background: var(--cz-primary-9);
+  color: var(--cz-on-tone);
+}
+.m-sort {
+  gap: 6px;
+}
+.m-sort .m-bar {
+  width: 186px;
+  padding: 8px 12px;
+}
+.m-sort .m-bar:nth-child(2) {
+  color: var(--accent);
+  background: var(--cz-primary-4);
+}
+@media (hover: hover) {
+  .catalog-tile:hover .mini {
+    transform: scale(calc(1 + 0.038 * var(--cz-travel)));
+  }
+  .catalog-tile:hover :is(.m-mode, .m-copied) svg:first-child {
+    opacity: 0;
+    scale: calc(1 - var(--cz-travel));
+    rotate: calc(95deg * var(--cz-travel));
+  }
+  .catalog-tile:hover :is(.m-mode, .m-copied) svg:last-child {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  .catalog-tile:hover .m-switch {
+    background-color: var(--cz-fill-4);
+  }
+  .catalog-tile:hover .m-switch i {
+    translate: 0;
+    background-color: white;
+  }
+  .catalog-tile:hover .m-track i {
+    width: 84%;
+  }
+  .catalog-tile:hover .m-meter i {
+    width: 100%;
+  }
+  .catalog-tile:hover .m-split-side {
+    width: 84px;
+  }
+  .catalog-tile:hover .m-colour i {
+    translate: calc(-36px * var(--cz-travel)) calc(16px * var(--cz-travel));
+  }
+}

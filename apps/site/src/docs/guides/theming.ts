@@ -11,25 +11,26 @@ const LOOKS: readonly (readonly [string, string])[] = [
   ['Mochi', '#66736c'],
 ];
 
-const PLAIN_THEME = `:root {
+const PLAIN_VARIABLES = `
   --cz-brand-primary: #171717;
   --cz-brand-paper: #ffffff;
   --cz-brand-ink: #0a0a0a;
   --cz-brand-primary-dark: #fafafa;
   --cz-brand-paper-dark: #0a0a0a;
   --cz-brand-ink-dark: #fafafa;
-  --cz-brand-danger: #dc2626;
+  --cz-brand-danger: #dc2626;`;
+const PLAIN_THEME = `:root {${PLAIN_VARIABLES}
 }`;
 
 // A small interface, branded on its own, with the look's line of CSS under it.
 const demo = `<div class="docs-brand" data-brand-demo>
-  <div class="docs-brand-picks" role="radiogroup" aria-label="Brand colour">
+  <div class="docs-brand-picks choice-strip" role="toolbar" aria-label="Brand colour">
     ${LOOKS.map(
       ([name, value], i) =>
-        `<button type="button" class="cz-button docs-brand-pick" data-variant="ghost" data-tone="neutral" role="radio" aria-checked="${i === 0}" data-brand-pick="${value}"><span class="docs-brand-swatch" style="--swatch: ${value === 'plain' ? '#171717' : value}" aria-hidden="true"></span>${name}</button>`,
+        `<button type="button" class="docs-brand-pick" aria-pressed="${i === 0}" value="${value}" data-brand-pick="${value}"><span class="docs-brand-swatch" style="--swatch: ${value === 'plain' ? '#171717' : value}" aria-hidden="true"></span>${name}</button>`,
     ).join('')}
   </div>
-  <div class="docs-brand-stage" data-brand-stage>
+  <div class="docs-brand-stage" data-brand-stage style="${PLAIN_VARIABLES.trim()}">
     <div class="docs-brand-card">
       <div class="docs-brand-row"><span class="cz-avatar">AR</span><span class="docs-brand-who"><span>Asha Rao</span><span class="docs-brand-muted">Design lead</span></span><span class="cz-badge">Pro</span></div>
       <div class="cz-field"><label class="cz-field-label" for="theming-workspace">Workspace</label><input class="cz-input" id="theming-workspace" value="Harbor"></div>
@@ -123,7 +124,7 @@ ${note('<p>Squircles use <code>corner-shape</code>, which only some browsers dra
     },
     {
       title: 'Type',
-      body: `<p>Three sizes in all: 14 px for text, 12 px for small text, and 20 px for leading numbers. Two weights: 400 for text and 500 for labels. Set the faces in <code>theme.css</code> with <code>--cz-font</code>, <code>--cz-font-display</code> and <code>--cz-mono</code>.</p>`,
+      body: `<p>Desktop controls use 13 px text and 11 px small text. Comfortable controls use 14 px and 12 px. Leading numbers can use 20 px. Text, headings and labels all use regular weight (400). Set the faces in <code>theme.css</code> with <code>--cz-font</code>, <code>--cz-font-display</code> and <code>--cz-mono</code>.</p>`,
     },
     {
       title: 'The recipe in script',

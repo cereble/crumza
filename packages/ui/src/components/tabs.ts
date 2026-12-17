@@ -1,9 +1,8 @@
-import { closest, combine, emit, rtl } from '../lib/dom.ts';
+import { closest, combine, emit } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { animate } from '../lib/motion/animate.ts';
-import { byKeyboard, type Disposer } from '../lib/motion/env.ts';
+import type { Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
-import { SPRING, springEasing } from '../lib/motion/spring.ts';
+import { transitionPanel } from '../lib/motion/transitions.ts';
 
 /**
  * Tabs: a `[role=tablist]` of `[role=tab]` buttons with `aria-controls`. One plate rests on the chosen tab and
@@ -30,14 +29,7 @@ export function tabs(list: HTMLElement): Disposer {
       if (panel) panel.hidden = !chosen;
     }
     const panel = panelOf(tab);
-    if (panel && !byKeyboard()) {
-      void animate(
-        panel,
-        // Toward the side the choice moved to, which is the other way on a right-to-left page.
-        { opacity: [0, 1], translate: [`${(to > from ? 16 : -16) * (rtl(panel) ? -1 : 1)}px 0`, '0 0'] },
-        springEasing(SPRING.smooth),
-      );
-    }
+    if (panel) void transitionPanel(panel, to - from);
     plate.select();
     emit(list, 'cz:change', { tab });
   };

@@ -164,12 +164,10 @@ export const editorApp = (id = 'editor'): string => `
           <hr class="cz-split-handle" aria-label="Resize the panel">
           <section class="cz-pane win-panel" id="${id}-pane-panel" data-size="168" data-min="96" data-max="420" data-collapsible aria-label="Panel">
             <div class="win-panel-head">
-              <div class="cz-tabs" data-variant="underline">
-                <div class="cz-tab-list" role="tablist" aria-label="Panel">
+              <div class="cz-tabs-list" role="tablist" aria-label="Panel">
                   <button type="button" class="cz-tab" role="tab" aria-selected="true" aria-controls="${id}-panel-terminal" id="${id}-tab-terminal">Terminal</button>
-                  <button type="button" class="cz-tab" role="tab" aria-selected="false" aria-controls="${id}-panel-problems" id="${id}-tab-problems">Problems</button>
-                  <button type="button" class="cz-tab" role="tab" aria-selected="false" aria-controls="${id}-panel-output" id="${id}-tab-output">Output</button>
-                </div>
+                  <button type="button" class="cz-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="${id}-panel-problems" id="${id}-tab-problems">Problems</button>
+                  <button type="button" class="cz-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="${id}-panel-output" id="${id}-tab-output">Output</button>
               </div>
               <div class="cz-toolbar" role="toolbar" aria-label="Panel actions">
                 <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New terminal"><svg class="cz-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
@@ -431,6 +429,8 @@ const fallback = (name: string): File => ({
 /** What the page can lend the editor: a way to change the colour mode, for the View menu's appearance rows. */
 export interface EditorOptions {
   readonly setMode?: (mode: 'light' | 'dark') => void;
+  /** Match the system again. Without it, the row sets the mode the system has now. */
+  readonly followSystem?: () => void;
 }
 
 /**
@@ -543,6 +543,7 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
     const pane = PANES[value];
     if (pane) document.dispatchEvent(new CustomEvent('cz:pane', { detail: { id: pane, collapsed: !checked } }));
     else if (value === 'light' || value === 'dark') options.setMode?.(value);
+    else if (value === 'system' && options.followSystem) options.followSystem();
     else if (value === 'system')
       options.setMode?.(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   });

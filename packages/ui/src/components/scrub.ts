@@ -1,6 +1,6 @@
 import { composing } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { calm, type Disposer } from '../lib/motion/env.ts';
+import { calm, capture, type Disposer } from '../lib/motion/env.ts';
 import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
 
 /**
@@ -151,14 +151,28 @@ export function scrub(root: HTMLElement): Disposer {
       let raw = kept;
       let moved = 0;
       let lastX = event.clientX;
+      // A finger scrubs once it has gone sideways; one heading up or down is the page's, to scroll.
+      const start = { x: event.clientX, y: event.clientY };
+      let scrubbing = event.pointerType !== 'touch';
       const locked = (): boolean => document.pointerLockElement === handle;
-      try {
-        const request = handle.requestPointerLock?.() as unknown;
-        if (request instanceof Promise) request.catch(() => {});
-      } catch {}
-      handle.setPointerCapture(event.pointerId);
+      // Only a mouse is held in place; a finger or a pen stays where it is on the screen anyway.
+      if (event.pointerType === 'mouse') {
+        try {
+          const request = handle.requestPointerLock?.() as unknown;
+          if (request instanceof Promise) request.catch(() => {});
+        } catch {}
+      }
+      capture(handle, event.pointerId);
       root.dataset.scrubbing = '';
       const move = (moving: PointerEvent): void => {
+        if (!scrubbing) {
+          const across = moving.clientX - start.x;
+          const along = moving.clientY - start.y;
+          if (Math.hypot(across, along) < 6 || Math.abs(across) <= Math.abs(along)) return;
+          scrubbing = true;
+          lastX = moving.clientX;
+          return;
+        }
         // Locked, the pointer stays put and only movementX moves; some engines report it as 0, so the position counts too.
         const dx = locked() && moving.movementX !== 0 ? moving.movementX : moving.clientX - lastX;
         lastX = moving.clientX;
@@ -177,13 +191,21 @@ export function scrub(root: HTMLElement): Disposer {
           fire('input');
         }
       };
-      const end = (): void => {
+      // A press with no drag puts the caret in the field. A press the page takes back, to scroll or for the system,
+      // leaves the number as it was, and whoever listens hears that it went back.
+      const end = (done: PointerEvent): void => {
         handle.removeEventListener('pointermove', move);
         handle.removeEventListener('pointerup', end);
         handle.removeEventListener('pointercancel', end);
         if (locked()) document.exitPointerLock();
         delete root.dataset.scrubbing;
         lean.to(0);
+        if (done.type === 'pointercancel') {
+          const was = input.value;
+          show(kept);
+          if (input.value !== was) fire('input');
+          return;
+        }
         if (moved < 2) {
           input.focus();
           input.select();

@@ -1,7 +1,20 @@
 export { animate, cancelAnimations, EASE_IN, EASE_IN_OUT, EASE_OUT } from './animate.ts';
 export { closeTo, openFrom } from './dialog.ts';
 export { type CountOptions, countTo, roll, shake, spotlight } from './effects.ts';
-export { byKeyboard, calm, type Disposer, inBrowser, trackInput, uniqueId } from './env.ts';
+export {
+  byKeyboard,
+  byTouch,
+  calm,
+  capture,
+  type Disposer,
+  type DragHold,
+  dragHold,
+  inBrowser,
+  type SlideHooks,
+  slideRange,
+  trackInput,
+  uniqueId,
+} from './env.ts';
 export { type Glide, type GlideOptions, glide, type MoveOptions } from './glide.ts';
 export { collapse, expand, reorder, resize } from './layout.ts';
 export { type RevealOptions, reveal } from './reveal.ts';
@@ -14,5 +27,7 @@ export {
   type SpringOptions,
   springEasing,
   springStep,
+  Throw,
 } from './spring.ts';
 export { type TooltipOptions, type Tooltips, tooltips } from './tooltips.ts';
+export { pageTransitions, transitionPanel } from './transitions.ts';

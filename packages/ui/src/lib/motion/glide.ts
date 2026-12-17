@@ -1,4 +1,4 @@
-import { byKeyboard, calm, trackInput } from './env.ts';
+import { byKeyboard, byTouch, calm, trackInput } from './env.ts';
 import { SPRING, Spring } from './spring.ts';
 
 export interface GlideOptions {
@@ -6,7 +6,10 @@ export interface GlideOptions {
   readonly items: string;
   /** The item the plate rests on. Without it the plate only follows the pointer and keyboard focus. */
   readonly selected?: () => Element | null | undefined;
-  /** Follow the pointer and keyboard focus. Defaults to true when there is no `selected`. */
+  /**
+   * Follow a mouse or a pen and keyboard focus; a finger never drags the plate, it moves with the choice. Defaults to
+   * true when there is no `selected`.
+   */
   readonly hover?: boolean;
   /** Squeeze the plate while its item is pressed. Default true. */
   readonly press?: boolean;
@@ -48,16 +51,27 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   if (selected) host.dataset.glide = '';
 
   const box: Box = { left: 0, right: 0, top: 0, bottom: 0 };
+  let maxWidth = 0;
+  let maxHeight = 0;
   let queued = false;
   let shown = false;
   let inside = false;
   let current: Element | null = null;
 
+  // Adjacent choices stretch freely. On a long flight the plate shows at most its travel limit, squeezed about the
+  // moving centre, so the start and end stay intact. Gives where the shown part starts and its size.
+  const fit = (start: number, end: number, limit: number): readonly [start: number, size: number] => {
+    const size = Math.max(0, end - start);
+    const kept = Math.min(size, limit);
+    return [start + (size - kept) / 2, kept];
+  };
   const paint = (): void => {
     queued = false;
-    plate.style.translate = `${box.left}px ${box.top}px`;
-    plate.style.width = `${Math.max(0, box.right - box.left)}px`;
-    plate.style.height = `${Math.max(0, box.bottom - box.top)}px`;
+    const [x, w] = fit(box.left, box.right, maxWidth);
+    const [y, h] = fit(box.top, box.bottom, maxHeight);
+    plate.style.translate = `${x}px ${y}px`;
+    plate.style.width = `${w}px`;
+    plate.style.height = `${h}px`;
   };
   const edge = (key: Edge): Spring =>
     new Spring(0, {
@@ -74,6 +88,15 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     right: edge('right'),
     top: edge('top'),
     bottom: edge('bottom'),
+  };
+  // Moves the springs of one axis in to the part the limit shows, keeping their speed, and gives its size.
+  const fold = (start: Edge, end: Edge, limit: number): number => {
+    const [at, size] = fit(box[start], box[end], limit);
+    if (size < box[end] - box[start]) {
+      box[start] = springs[start].value = at;
+      box[end] = springs[end].value = at + size;
+    }
+    return size;
   };
 
   // Boxes are measured in the host's own layout space, so a host that is still scaling in (a menu opening) gives
@@ -104,8 +127,16 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       hide();
       return;
     }
-    current = item;
+    if (current !== item) {
+      if (current) observer.unobserve(current);
+      observer.observe(item);
+      current = item;
+    }
     const next = measure(item);
+    // A new flight starts from the plate as painted, not from the stretch hidden behind the limit: a fast sweep then
+    // never raises the limit flight after flight, and a new limit can never jump the plate.
+    maxWidth = Math.max(fold('left', 'right', maxWidth), next.right - next.left + 34);
+    maxHeight = Math.max(fold('top', 'bottom', maxHeight), next.bottom - next.top + 20);
     if (!shown || instant || byKeyboard() || calm(host)) {
       for (const key of EDGES) springs[key].jump(next[key]);
       paint();
@@ -132,9 +163,12 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   const controller = new AbortController();
   const { signal } = controller;
   if (hover) {
+    // Hover belongs to a mouse or a pen. A finger landing on an item is not hovering it, and would only drag the plate
+    // off the choice; on a touch screen the plate moves when the choice does.
     host.addEventListener(
       'pointerover',
       (event) => {
+        if (event.pointerType === 'touch') return;
         inside = true;
         const item = itemAt(event.target);
         if (usable(item) && (item !== current || !shown)) moveTo(item);
@@ -143,18 +177,20 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     );
     host.addEventListener(
       'pointerleave',
-      () => {
+      (event) => {
+        if (event.pointerType === 'touch') return;
         inside = false;
         rest();
       },
       { signal },
     );
-    // Focus always moves the plate, however it arrived (keys, a screen reader, a switch); only keys land at once.
+    // Focus moves the plate however it arrived (keys, a screen reader, a switch), except from a tap, which would leave
+    // a hover look behind; only keys land at once.
     host.addEventListener(
       'focusin',
       (event) => {
         const item = itemAt(event.target);
-        if (usable(item)) moveTo(item, { instant: byKeyboard() });
+        if (usable(item) && !byTouch()) moveTo(item, { instant: byKeyboard() });
       },
       { signal },
     );
@@ -167,11 +203,20 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       { signal },
     );
   }
+  // The host says whether the press on it is a finger's (data-cz-touch), the one input the plate does not follow,
+  // so an item can answer that press itself, on any screen, and never double the plate for a mouse.
+  host.addEventListener(
+    'pointerdown',
+    (event) => {
+      host.toggleAttribute('data-cz-touch', event.pointerType === 'touch');
+    },
+    { capture: true, signal },
+  );
   if (press) {
     host.addEventListener(
       'pointerdown',
       (event) => {
-        if (current !== null && itemAt(event.target) === current) plate.dataset.pressed = '';
+        if (shown && current !== null && itemAt(event.target) === current) plate.dataset.pressed = '';
       },
       { signal },
     );
@@ -183,7 +228,11 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     }
   }
   const observer = new ResizeObserver(() => {
-    if (current && shown) moveTo(current, { instant: true });
+    // Observing a new selection immediately queues a notification, even if
+    // nothing resized. Preserve its velocity when the target hasn't moved.
+    if (!current || !shown) return;
+    const next = measure(current);
+    if (EDGES.some((key) => Math.abs(next[key] - springs[key].target) > 0.5)) moveTo(current, { instant: true });
   });
   observer.observe(host);
   if (selected) moveTo(selected(), { instant: true });
@@ -201,6 +250,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       for (const key of EDGES) springs[key].stop();
       plate.remove();
       host.removeAttribute('data-cz-glide-host');
+      host.removeAttribute('data-cz-touch');
       delete host.dataset.glide;
     },
   };

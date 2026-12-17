@@ -1,6 +1,8 @@
+import { desktopParts } from '../desktop-parts.ts';
 import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
 import { ICON_GROUPS, ICONS, iconGroupLabel } from './icons/index.ts';
+import { svg } from './icons.ts';
 import { icon } from './render.ts';
 
 /** Every docs page in reading order: the guides, then the components group by group. */
@@ -31,6 +33,12 @@ const DOC_LINKS: readonly DocLink[] = [
     group: 'Getting started',
     summary: 'Every component, by kind.',
   },
+  {
+    title: 'All icons',
+    href: '/docs/icons/',
+    group: 'Getting started',
+    summary: 'Every animated icon, by kind.',
+  },
   ...COMPONENT_GROUPS.flatMap((group) =>
     COMPONENTS.filter((doc) => doc.group === group).map((doc) => ({
       title: doc.name,
@@ -60,8 +68,12 @@ const ICON_LINKS: readonly DocLink[] = [
   ),
 ];
 
-/** Every page, for the search. */
-export const LINKS: readonly DocLink[] = [...DOC_LINKS, ...ICON_LINKS];
+/** Every page, for the search: the docs, the desktop parts in the playground, then the icons. */
+export const LINKS: readonly DocLink[] = [
+  ...DOC_LINKS,
+  ...desktopParts.map((part) => ({ ...part, title: part.name })),
+  ...ICON_LINKS,
+];
 
 const inIcons = (path: string): boolean => path.startsWith('/docs/icons/');
 
@@ -83,7 +95,7 @@ function navigation(path: string, label: string): string {
   ${groupsOf(linksFor(path))
     .map(
       ([group, links]) => `<div class="docs-nav-group">
-    <p class="docs-nav-heading">${group === 'Getting started' ? group : group}</p>
+    <p class="docs-nav-heading">${group}</p>
     ${links.map((link) => `<a class="docs-nav-link" href="${link.href}"${link.href === path ? ' aria-current="page"' : ''}>${link.title}</a>`).join('\n    ')}
   </div>`,
     )
@@ -91,8 +103,8 @@ function navigation(path: string, label: string): string {
 </nav>`;
 }
 
-const searchButton = (extra = ''): string =>
-  `<button type="button" class="cz-button docs-search-button${extra}" data-variant="soft" data-tone="neutral" commandfor="docs-search" command="show-modal">${icon('i-search')}<span>Search docs</span><span class="docs-search-keys"><kbd class="cz-kbd" data-key="Meta">⌘</kbd><kbd class="cz-kbd" data-key="k">K</kbd></span></button>`;
+export const searchButton = (extra = ''): string =>
+  `<button type="button" class="cz-button docs-search-button${extra}" data-variant="soft" data-tone="neutral" aria-label="Search docs" commandfor="docs-search" command="show-modal">${icon('i-search')}<span>Search docs</span><span class="docs-search-keys"><kbd class="cz-kbd" data-key="Meta">⌘</kbd><kbd class="cz-kbd" data-key="k">K</kbd></span></button>`;
 
 // A page is found by its title and the first sentence of its summary, so a word every summary mentions in passing
 // does not bury the page it is about.
@@ -100,7 +112,7 @@ const keywords = (link: DocLink): string =>
   (link.summary.replace(/<[^>]+>/g, '').split('. ')[0] ?? '').replace(/"/g, '&quot;');
 
 /** The search: every page, filtered as you type, opened with ⌘K or Ctrl+K anywhere in the docs. */
-function search(): string {
+export function search(): string {
   return `<dialog class="cz-command docs-command" id="docs-search" aria-label="Search the docs">
   <div class="cz-command-search">
     ${icon('i-search')}
@@ -151,22 +163,29 @@ export function docsPage(options: DocsPageOptions): string {
   const at = among.findIndex((link) => link.href === path);
   const prev = at > 0 ? among[at - 1] : undefined;
   const next = at >= 0 ? among[at + 1] : undefined;
+  const group = among[at]?.group;
   const pager = `<nav class="docs-pager" aria-label="Previous and next">
-    ${prev ? `<a class="docs-pager-link" href="${prev.href}" rel="prev"><span class="docs-pager-label">${icon('i-chevron-left')}Previous</span><span>${prev.title}</span></a>` : '<span></span>'}
-    ${next ? `<a class="docs-pager-link" data-next href="${next.href}" rel="next"><span class="docs-pager-label">Next${icon('i-chevron-right')}</span><span>${next.title}</span></a>` : '<span></span>'}
+    ${prev ? `<a class="docs-pager-link" href="${prev.href}" rel="prev"><span class="docs-pager-label">${svg('chevron-left')}Previous</span><span>${prev.title}</span></a>` : '<span></span>'}
+    ${next ? `<a class="docs-pager-link" data-next href="${next.href}" rel="next"><span class="docs-pager-label">Next${svg('chevron-right')}</span><span>${next.title}</span></a>` : '<span></span>'}
   </nav>`;
-  // The search comes first, so it is wired first and owns ⌘K over any palette an example shows.
-  return `${search()}
-<div class="docs">
-  <aside class="docs-side">
-    ${searchButton()}
+  // A component or an icon is filed under its section's index and its group; any other page under its group.
+  const index = path.startsWith('/docs/components/')
+    ? '<a href="/docs/components/">Components</a>'
+    : inIcons(path) && path !== '/docs/icons/'
+      ? '<a href="/docs/icons/">Icons</a>'
+      : '';
+  const trail = index ? `${index}${svg('chevron-right')}${group}` : (group ?? 'Getting started');
+
+  return `<div class="docs">
+  <aside class="docs-side" data-cz-persist="side">
     ${navigation(path, section)}
   </aside>
   <article class="docs-article">
     <div class="docs-mobile-bar">
       <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" commandfor="docs-menu" command="show-modal">${icon('i-sidebar')}Menu</button>
-      ${searchButton(' docs-search-small')}
+      <span>${group ?? section}</span>
     </div>
+    <div class="docs-trail">${trail}</div>
     <h1 class="display docs-title">${title}</h1>
     <p class="docs-lede">${summary}</p>
     ${content}
@@ -177,6 +196,7 @@ export function docsPage(options: DocsPageOptions): string {
   </aside>
 </div>
 <dialog class="cz-sheet docs-menu" id="docs-menu" aria-label="${section} menu">
-  <div class="cz-sheet-body">${navigation(path, `${section} menu`)}</div>
+  <span class="cz-sheet-grabber" aria-hidden="true"></span>
+  <div class="cz-sheet-body" data-cz-peers>${navigation(path, `${section} menu`)}</div>
 </dialog>`;
 }

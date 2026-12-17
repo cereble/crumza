@@ -14,6 +14,7 @@
   .cz-field-label {
     color: var(--cz-ink);
     font-weight: var(--cz-w-label);
+    transition: color var(--cz-hover) var(--cz-ease);
   }
   .cz-field-hint {
     color: var(--cz-ink-2);
@@ -25,8 +26,8 @@
     grid-template-rows: 0fr;
     margin-top: -6px;
     transition:
-      grid-template-rows var(--cz-smooth),
-      margin var(--cz-smooth);
+      grid-template-rows var(--cz-layout),
+      margin var(--cz-layout);
   }
   .cz-field-reveal > * {
     overflow: hidden;
@@ -51,5 +52,11 @@
     color: var(--cz-danger-11);
     font-size: var(--cz-small);
     line-height: var(--cz-leading-small);
+  }
+  .cz-field:focus-within .cz-field-label {
+    color: var(--cz-tone-11);
+  }
+  .cz-field:has([aria-invalid="true"]) .cz-field-label {
+    color: var(--cz-danger-11);
   }
 }

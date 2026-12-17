@@ -31,15 +31,39 @@
     transition:
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease),
-      rotate var(--cz-lively);
+      rotate var(--cz-shift),
+      scale var(--cz-lively);
   }
   .cz-combobox-toggle svg {
     width: 14px;
     height: 14px;
   }
-  .cz-combobox-toggle:is(:hover, :focus-visible) {
+  /* On a touch screen its target reaches 44 px: out past the field's end, and inward only to where the text stops. */
+  @media (pointer: coarse) {
+    .cz-combobox-toggle::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((100% - 44px) / 2);
+      inset-inline: -6px -14px;
+    }
+  }
+  .cz-combobox-toggle:is(:focus-visible, :active) {
     background: var(--cz-wash-2);
     color: var(--cz-ink);
+  }
+  @media (hover: hover) {
+    .cz-combobox-toggle:hover {
+      background: var(--cz-wash-2);
+      color: var(--cz-ink);
+    }
+  }
+  .cz-combobox-toggle:active {
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-hover) var(--cz-ease),
+      rotate var(--cz-shift),
+      scale var(--cz-press-in) var(--cz-ease);
   }
   .cz-combobox[data-open] .cz-combobox-toggle {
     rotate: 180deg;
@@ -66,25 +90,32 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: var(--cz-h-md);
-    /* Sides twice the space above and below the label. */
-    padding: 0 calc(var(--cz-h-md) - var(--cz-leading));
+    /* At least a finger's height on a touch screen, with sides twice the space above and below the label. */
+    min-height: max(var(--cz-h-md), var(--cz-touch-row));
+    padding: 0 calc(max(var(--cz-h-md), var(--cz-touch-row)) - var(--cz-leading));
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
     color: var(--cz-ink-2);
     cursor: pointer;
     user-select: none;
+    transition: background-color var(--cz-hover) var(--cz-ease);
   }
   .cz-option[hidden] {
     display: none;
   }
+  /* A finger gets no plate, so the option it presses takes the plate's tone itself. */
+  .cz-listbox[data-cz-touch] > .cz-option:active {
+    background: var(--cz-wash-2);
+  }
   .cz-option mark {
+    border-radius: var(--cz-radius-xs);
     background: none;
     color: var(--cz-ink);
     font-weight: var(--cz-w-label);
   }
   .cz-option[aria-selected="true"] {
-    color: var(--cz-ink);
+    color: var(--cz-tone-11);
+    font-weight: var(--cz-w-label);
   }
   .cz-option-check {
     width: 14px;

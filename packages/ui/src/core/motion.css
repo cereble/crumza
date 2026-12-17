@@ -36,7 +36,7 @@
     background: color-mix(in oklab, var(--cz-ink) 9%, var(--_glide, var(--cz-wash-2)));
   }
   .cz-glide[data-pressed] {
-    scale: calc(1 - 0.04 * var(--cz-travel));
+    scale: calc(1 - 0.045 * var(--cz-travel)) calc(1 - 0.085 * var(--cz-travel));
     transition:
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-press-in) var(--cz-ease),
@@ -47,9 +47,13 @@
     z-index: 2;
   }
 
-  /* The group tooltip: one inverted label that follows the pointer from item to item. */
+  /*
+   * The group tooltip: one inverted label that follows the pointer from item to item. A finger resting on an item
+   * shows it instead of the system's own long-press callout.
+   */
   [data-cz-tip-host] {
     position: relative;
+    -webkit-touch-callout: none;
   }
   .cz-tip {
     position: fixed;
@@ -62,7 +66,7 @@
     border: 0;
     display: grid;
     place-items: center;
-    height: 24px;
+    height: var(--cz-h-sm);
     overflow: hidden;
     border-radius: var(--cz-radius-sm);
     corner-shape: var(--cz-shape);
@@ -80,7 +84,7 @@
       opacity var(--cz-exit) var(--cz-ease-in),
       scale var(--cz-exit) var(--cz-ease-in);
   }
-  /* A shown tip takes the pointer, so it can be hovered and read. */
+  /* A shown tip takes the pointer, so it can be hovered and read; one a resting finger brought lets every tap through. */
   .cz-tip[data-shown] {
     opacity: 1;
     scale: 1;
@@ -89,11 +93,14 @@
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
+  .cz-tip[data-shown][data-held] {
+    pointer-events: none;
+  }
   .cz-tip-label {
     display: inline-block;
     /* Its own width, however narrow the group that holds the tip, so the tip always fits its words. */
     width: max-content;
-    padding: 0 8px;
+    padding: 0 calc(var(--cz-h-sm) - var(--cz-leading-small));
   }
   /* A tip beside its item grows out of the side that faces it. */
   .cz-tip[data-side="end"] {
@@ -109,8 +116,19 @@
     overflow: hidden;
     vertical-align: bottom;
   }
-  .cz-roll > * {
+  .cz-roll > *,
+  .cz-digit > * {
     grid-area: 1 / 1;
+  }
+
+  .cz-digits {
+    display: inline-flex;
+    direction: ltr;
+  }
+  .cz-digit {
+    display: inline-grid;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
   }
 
   @keyframes cz-spin {
@@ -144,6 +162,125 @@
     :where(.cz-tip) {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+  }
+}
+
+/* Only pageTransitions() tags a cross-document change. A local theme reveal
+   or an app's own transition never inherits the page choreography. */
+@layer crumza.components {
+  :root[data-cz-page] [data-cz-persist="header"] {
+    view-transition-name: cz-header;
+  }
+  :root[data-cz-page] [data-cz-persist="side"] {
+    view-transition-name: cz-side;
+  }
+  :root[data-cz-page] [data-cz-persist="footer"] {
+    view-transition-name: cz-footer;
+  }
+  :root[data-cz-page] [data-cz-shared] {
+    view-transition-name: cz-preview;
+  }
+  /* Every part moves on a spring token. The shorthand that carries one also resets the morph and fade the browser
+     makes for a part, so revert gives each its browser-made animation back. */
+  :root[data-cz-page]::view-transition-group(cz-header),
+  :root[data-cz-page]::view-transition-group(cz-footer) {
+    z-index: 4;
+    animation: var(--cz-snappy) both;
+    animation-name: revert;
+  }
+  :root[data-cz-page]::view-transition-group(cz-side) {
+    z-index: 2;
+    animation: var(--cz-snappy) both;
+    animation-name: revert;
+  }
+  :root[data-cz-page]::view-transition-group(cz-preview) {
+    z-index: 3;
+    overflow: clip;
+    border-radius: var(--cz-radius-xl);
+    animation: var(--cz-smooth) both;
+    animation-name: revert;
+  }
+  :root[data-cz-page]::view-transition-old(cz-preview),
+  :root[data-cz-page]::view-transition-new(cz-preview) {
+    height: 100%;
+    object-fit: cover;
+    animation: var(--cz-snappy) both;
+    animation-name: revert;
+  }
+  /* Give transparent snapshots an opaque canvas while the old page fades. */
+  :root[data-cz-page]::view-transition {
+    background: var(--cz-page);
+  }
+  /* Reveal from the foot of the viewport. Only the outgoing sheet recedes.
+     A history step back peels away the foreground and exposes the previous page. */
+  :root[data-cz-page]::view-transition-old(root),
+  :root[data-cz-page]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: cz-page-out var(--cz-smooth) both;
+  }
+  :root[data-cz-page]::view-transition-new(root) {
+    animation: cz-page-open var(--cz-smooth) both;
+  }
+  /* A step back has keyframes of its own rather than reverse, which would play the spring backwards as an ease-in. */
+  :root[data-cz-page="back"]::view-transition-old(root) {
+    z-index: 1;
+    animation: cz-page-close var(--cz-snappy) both;
+  }
+  :root[data-cz-page="back"]::view-transition-new(root) {
+    animation: cz-page-in var(--cz-snappy) both;
+  }
+  /* Between peers, a tab or a section in a persistent bar, the pages fade through: the old one gives way before the
+     new one settles in, so the two never overlap and nothing wipes across. One place changes; no layer arrives. */
+  :root[data-cz-page="peer"]::view-transition-old(root) {
+    animation: cz-page-give var(--cz-snappy) both;
+  }
+  :root[data-cz-page="peer"]::view-transition-new(root) {
+    animation: cz-page-settle var(--cz-snappy) both;
+  }
+  @keyframes cz-page-give {
+    45%,
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-page-settle {
+    from,
+    35% {
+      opacity: 0;
+      scale: calc(1 - 0.015 * var(--cz-travel, 1));
+    }
+  }
+  @keyframes cz-page-out {
+    to {
+      opacity: 0.3;
+      scale: 0.96;
+    }
+  }
+  @keyframes cz-page-in {
+    from {
+      opacity: 0.3;
+      scale: 0.96;
+    }
+  }
+  @keyframes cz-page-open {
+    from {
+      clip-path: ellipse(96% 0% at 50% 100%);
+      translate: 0 32px;
+    }
+    to {
+      clip-path: ellipse(140% 118% at 50% 100%);
+      translate: 0 0;
+    }
+  }
+  @keyframes cz-page-close {
+    from {
+      clip-path: ellipse(140% 118% at 50% 100%);
+      translate: 0 0;
+    }
+    to {
+      clip-path: ellipse(96% 0% at 50% 100%);
+      translate: 0 32px;
     }
   }
 }

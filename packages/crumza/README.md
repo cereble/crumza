@@ -1,8 +1,8 @@
 # Crumza
 
-A component kit that turns a brand into a complete, accessible interface. Set one colour and every colour follows,
-live, in light and dark mode, each kept readable. No borders and no shadows: layers separate by tone, overlays by tint
-or a dimmed page, and everything moves on real springs.
+A motion design system for websites, desktop apps and mobile apps built with web technologies.
+Spring animations follow your gestures and keep their momentum when you change direction.
+Use plain HTML and CSS or React. One brand colour sets the palette for light and dark mode.
 
 Crumza is not a package you import from. The `crumza` command copies each component into your project as plain source:
 its stylesheet, and its React component or, for plain HTML, its behaviour. From then on the code is yours to read and
@@ -161,8 +161,10 @@ straight from a URL or a local `.json` file.
 ## The rules every component keeps
 
 - No borders, no shadows, no focus rings. Focus shows the way hover does.
-- Two text sizes, 14 and 12 px, and one 20 px display size for numbers that lead a page. Weights 400 and 500.
-- Control heights of 28, 32 and 40 px. Side padding is 1.5 to 2 times the top.
+- Desktop type uses 13 and 11 px, comfortable type uses 14 and 12 px, and leading numbers can use 20 px. All text,
+  labels included, uses weight 400.
+- Control heights of 24, 28 and 32 px on desktop, 28, 32 and 40 px when comfortable. Every labelled control's sides are
+  exactly twice the space above and below its label.
 - Corners are rounded, squircle or sharp: `data-cz-corners` on any element.
 - Light and dark: `data-mode` on any element, or the system setting.
 - Reduced motion keeps fades and drops all travel. Forced colours (Windows High Contrast) draws edges and focus rings.
@@ -172,7 +174,7 @@ straight from a URL or a local `.json` file.
 
 Chrome and Edge 123, Safari 18 and Firefox 128 or later. Newer features are used where they exist and replaced where
 they do not: squircle corners fall back to round ones, anchor positioning and invoker commands fall back to script,
-and the customisable select falls back to the system list.
+and the native select's customisable list falls back to the system list.
 
 ## Licence
 

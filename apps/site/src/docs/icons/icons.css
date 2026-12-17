@@ -8,9 +8,11 @@
   gap: 72px;
 }
 
-/* A design in the motion table, at the text's height. */
+/* A design in the motion table, at the text's height, beside its name. */
 .icons-cell {
   display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--cz-ink);
 }
 
@@ -81,19 +83,40 @@
   color: var(--cz-ink);
   text-align: center;
   text-decoration: none;
-  transition: background-color var(--cz-hover) var(--cz-ease);
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-smooth);
 }
-.icons-tile:is(:hover, :focus-visible) {
+/* A mouse lights a tile up as it passes; a finger only presses it, so nothing stays lit after a tap. */
+.icons-tile:focus-visible {
   --cz-ani-cutout: var(--cz-fill-2);
   background: var(--cz-fill-2);
   outline: none;
+}
+@media (hover: hover) {
+  .icons-tile:hover {
+    --cz-ani-cutout: var(--cz-fill-2);
+    background: var(--cz-fill-2);
+    outline: none;
+  }
+}
+.icons-tile:active {
+  scale: calc(1 - 0.022 * var(--cz-travel));
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-press-in) var(--cz-ease);
 }
 .icons-tile-name {
   color: var(--cz-ink-2);
   transition: color var(--cz-hover) var(--cz-ease);
 }
-.icons-tile:is(:hover, :focus-visible) .icons-tile-name {
+.icons-tile:focus-visible .icons-tile-name {
   color: var(--cz-ink);
+}
+@media (hover: hover) {
+  .icons-tile:hover .icons-tile-name {
+    color: var(--cz-ink);
+  }
 }
 .icons-tile[hidden],
 [data-icons-group][hidden] {
