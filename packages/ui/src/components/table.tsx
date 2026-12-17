@@ -14,6 +14,10 @@ import { glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 
+// Only a row that acts reacts: one holding a link, a button or a field, or one marked data-interactive. A row of data
+// stays still under the pointer and under a press, so it never reads as something to click.
+const ACTING = 'tbody tr:is([data-interactive], :has(a[href], button, [role="button"], input, select, textarea))';
+
 export interface TableColumn {
   /** The header's words. */
   readonly label: ReactNode;
@@ -63,7 +67,7 @@ function sortValue(row: ReactNode, column: number): string {
 const numberOf = (text: string): number => Number.parseFloat(text.replace(/[^\d.-]/g, '')) || 0;
 
 /**
- * Rows of data with no rules between them. One wash glides over the row under the pointer; a column's sort button
+ * Rows of data with no rules between them. One wash glides over a row that acts, under the pointer; a column's sort button
  * sorts the rows, and they slide to their new places. The rows are `<tr>` children with `<td>` cells.
  */
 export function Table({ columns, striped = true, className, children, ref, ...props }: TableProps): ReactElement {
@@ -77,8 +81,17 @@ export function Table({ columns, striped = true, className, children, ref, ...pr
   useEffect(() => {
     const root = own.current;
     if (!root) return;
-    const plate = glide(root, { items: 'tbody tr', className: 'cz-glide-over' });
-    return () => plate.destroy();
+    const plate = glide(root, { items: ACTING, className: 'cz-glide-over' });
+    // Over a row of data the wash leaves, rather than staying on the last row that acts.
+    const leave = (event: PointerEvent): void => {
+      const row = event.target instanceof Element ? event.target.closest('tbody tr') : null;
+      if (event.pointerType !== 'touch' && row && !row.matches(ACTING)) plate.hide();
+    };
+    root.addEventListener('pointerover', leave);
+    return () => {
+      root.removeEventListener('pointerover', leave);
+      plate.destroy();
+    };
   }, []);
 
   // Once React has put the rows in their new order, each slides from where it stood.
