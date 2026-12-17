@@ -71,7 +71,9 @@ npx crumza add button tabs
 ```
 
 The markup works on its own. `enhance()` adds the motion and the keyboard handling to everything inside the page, and
-returns one function that undoes it all. The CLI rewrites `enhance` whenever you add or remove a component.
+returns one function that undoes it all. It keeps wiring as the page changes: parts added later are wired as they land
+and undone when they leave. `enhance(document, { watch: false })` wires only what is there. The CLI rewrites `enhance`
+whenever you add or remove a component.
 
 ## What lands in your project
 

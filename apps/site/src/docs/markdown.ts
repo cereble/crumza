@@ -6,6 +6,7 @@
 import { url } from '../site.ts';
 import { htmlName, reactName } from './icons/assets.ts';
 import { iconExamples } from './icons/examples.ts';
+import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS } from './icons/shared.ts';
 import { dedent } from './render.ts';
 import type { ComponentDoc, Example, IconDoc, Prop } from './types.ts';
 
@@ -120,41 +121,6 @@ export function componentMarkdown(doc: ComponentDoc): string {
   ].join('\n\n');
 }
 
-/** The props every animated icon takes, as the icon pages list them. */
-const ICON_PROPS: readonly Prop[] = [
-  {
-    name: 'trigger',
-    html: 'data-trigger',
-    values: 'hover, loop, none',
-    fallback: 'hover',
-    description:
-      'A hover is of the icon, or of the button, link or label around it. In HTML, leave the attribute out for none.',
-  },
-  {
-    name: 'playing',
-    html: 'data-playing',
-    values: 'true, false',
-    fallback: 'false',
-    description:
-      'Plays it once from the start each time it turns true. In HTML, <code>play(icon)</code> sets the attribute afresh.',
-  },
-  { name: 'variant', html: 'data-variant', values: 'line, fill', fallback: 'line' },
-  { name: 'size', html: '--cz-ani-size', values: 'A number of pixels, or any CSS length', fallback: '24px' },
-];
-
-/** The custom properties every icon reads, set on it or on anything around it. */
-const ICON_PROPERTIES: readonly (readonly [string, string, string])[] = [
-  ['color', 'Icons draw in <code>currentColor</code>, so they take the colour of the text around them.', 'inherited'],
-  ['--cz-ani-size', 'Width and height. Size an icon through this or <code>size</code>, so its stroke follows.', '24px'],
-  ['--cz-ani-stroke', 'Stroke width, in the units of the 24 by 24 drawing.', '1.5'],
-  ['--cz-ani-speed', 'How fast it plays: <code>2</code> is twice as fast, <code>0.5</code> half as fast.', '1'],
-  [
-    '--cz-ani-cutout',
-    'In the fill style, the colour of details cut out of filled shapes. Set it to the colour behind the icon.',
-    'the page',
-  ],
-];
-
 /**
  * The docs of the `icon` item, which every animated icon brings: how to add an icon, use it in React and in plain HTML,
  * its props and the properties it reads. Shown with the bell, in a button.
@@ -176,25 +142,17 @@ export function iconMarkdown(icons: readonly IconDoc[]): string {
       'Custom properties',
       table(
         ['Property', 'What it does', 'Default'],
-        ICON_PROPERTIES.map(([name, what, fallback]) => [span(name), inline(what), fallback]),
+        ICON_PROPERTIES.map(([name, what, fallback]) => [span(name), inline(what), inline(fallback)]),
       ),
     ),
     ...section(
       'In plain HTML',
       list([
         `Each design's markup is a string in the icon's file, such as ${series(sample.designs.map((design) => `<code>${htmlName(sample, design)}</code>`))} in <code>icons/${sample.slug}</code>: copy it into the page, or put it there from a script.`,
-        '<code>play(icon)</code> from <code>icons/icon</code> plays an icon once from the start, even while it is playing, and <code>stop(icon)</code> returns it to rest.',
-        'A hover plays it from the icon itself, or from the <code>button</code>, <code>a</code>, <code>summary</code>, <code>label</code> or <code>[role="button"]</code> around it. Give any other element <code>data-ani-trigger</code> to do the same.',
+        ...ICON_HTML,
       ]),
     ),
-    ...section(
-      'Accessibility',
-      list([
-        'Every icon is drawn with <code>aria-hidden="true"</code> and <code>focusable="false"</code>: it stands beside a label, never for one. A button with only an icon needs its own <code>aria-label</code>.',
-        'A hover play also starts when the keyboard focuses the control around the icon, and on a press on touch screens. It plays while the pointer, the focus or the finger stays, and settles back to rest when it leaves.',
-        'With less motion asked for, by the system or by <code>data-motion="reduce"</code>, icons stay in their resting pose.',
-      ]),
-    ),
+    ...section('Accessibility', list(ICON_ACCESSIBILITY)),
     `Every icon, live: ${url('/docs/icons/')}`,
   ].join('\n\n');
 }
