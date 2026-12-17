@@ -1,6 +1,7 @@
 import { desktopParts } from '../desktop-parts.ts';
 import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
+import { ICON_GROUPS, ICONS, iconGroupLabel } from './icons/index.ts';
 import { svg } from './icons.ts';
 import { icon } from './render.ts';
 
@@ -10,12 +11,16 @@ export interface DocLink {
   readonly href: string;
   readonly group: string;
   readonly summary: string;
+  /** How its group is headed in the search, when another group there has the nav's own heading. */
+  readonly searchGroup?: string;
 }
 
 export const guideHref = (slug: string): string => (slug === 'introduction' ? '/docs/' : `/docs/${slug}/`);
 export const componentHref = (slug: string): string => `/docs/components/${slug}/`;
+export const iconHref = (slug: string): string => `/docs/icons/${slug}/`;
 
-export const LINKS: readonly DocLink[] = [
+/** The docs' own pages in reading order: the guides, then the components group by group. */
+const DOC_LINKS: readonly DocLink[] = [
   ...GUIDES.map((guide) => ({
     title: guide.nav ?? guide.title,
     href: guideHref(guide.slug),
@@ -28,6 +33,12 @@ export const LINKS: readonly DocLink[] = [
     group: 'Getting started',
     summary: 'Every component, by kind.',
   },
+  {
+    title: 'All icons',
+    href: '/docs/icons/',
+    group: 'Getting started',
+    summary: 'Every animated icon, by kind.',
+  },
   ...COMPONENT_GROUPS.flatMap((group) =>
     COMPONENTS.filter((doc) => doc.group === group).map((doc) => ({
       title: doc.name,
@@ -38,16 +49,50 @@ export const LINKS: readonly DocLink[] = [
   ),
 ];
 
-const groupsOf = (links: readonly DocLink[]): [string, DocLink[]][] => {
+/** The icon pages, a section of their own: every icon, then each one group by group. */
+const ICON_LINKS: readonly DocLink[] = [
+  {
+    title: 'All icons',
+    href: '/docs/icons/',
+    group: 'Icons',
+    summary: 'Every animated icon, by kind.',
+  },
+  ...ICON_GROUPS.flatMap((group) =>
+    ICONS.filter((doc) => doc.group === group).map((doc) => ({
+      title: doc.name,
+      href: iconHref(doc.slug),
+      group,
+      summary: doc.summary,
+      searchGroup: iconGroupLabel(group),
+    })),
+  ),
+];
+
+/** Every page, for the search: the docs, the desktop parts in the playground, then the icons. */
+export const LINKS: readonly DocLink[] = [
+  ...DOC_LINKS,
+  ...desktopParts.map((part) => ({ ...part, title: part.name })),
+  ...ICON_LINKS,
+];
+
+const inIcons = (path: string): boolean => path.startsWith('/docs/icons/');
+
+/** The pages a page sits among: an icon page among the icons, any other among the docs. */
+const linksFor = (path: string): readonly DocLink[] => (inIcons(path) ? ICON_LINKS : DOC_LINKS);
+
+const groupsOf = (
+  links: readonly DocLink[],
+  heading: (link: DocLink) => string = (link) => link.group,
+): [string, DocLink[]][] => {
   const groups = new Map<string, DocLink[]>();
-  for (const link of links) groups.set(link.group, [...(groups.get(link.group) ?? []), link]);
+  for (const link of links) groups.set(heading(link), [...(groups.get(heading(link)) ?? []), link]);
   return [...groups];
 };
 
-/** The docs' own navigation, used in the side column and in the phone's sheet. */
+/** The navigation of the page's section, the docs or the icons, used in the side column and in the phone's sheet. */
 function navigation(path: string, label: string): string {
   return `<nav class="docs-nav" aria-label="${label}">
-  ${groupsOf(LINKS)
+  ${groupsOf(linksFor(path))
     .map(
       ([group, links]) => `<div class="docs-nav-group">
     <p class="docs-nav-heading">${group}</p>
@@ -75,7 +120,7 @@ export function search(): string {
     <kbd class="cz-kbd">Esc</kbd>
   </div>
   <div class="cz-command-list" role="listbox" aria-label="Pages">
-    ${groupsOf([...LINKS, ...desktopParts.map((part) => ({ ...part, title: part.name }))])
+    ${groupsOf(LINKS, (link) => link.searchGroup ?? link.group)
       .map(
         (
           [group, links],
@@ -86,7 +131,7 @@ export function search(): string {
       ${links
         .map(
           (link) =>
-            `<div class="cz-command-item" data-value="${link.href}" data-keywords="${keywords(link)}">${icon(group === 'Getting started' ? 'i-book' : 'i-file')}${link.title}</div>`,
+            `<div class="cz-command-item" data-value="${link.href}" data-keywords="${keywords(link)}">${icon(group === 'Getting started' ? 'i-book' : inIcons(link.href) ? 'i-shapes' : 'i-file')}${link.title}</div>`,
         )
         .join('\n      ')}
     </div>`,
@@ -112,24 +157,35 @@ export interface DocsPageOptions {
  */
 export function docsPage(options: DocsPageOptions): string {
   const { path, title, summary, content, toc } = options;
-  const at = LINKS.findIndex((link) => link.href === path);
-  const prev = at > 0 ? LINKS[at - 1] : undefined;
-  const next = at >= 0 ? LINKS[at + 1] : undefined;
+  // Previous and next stay inside the section: the docs lead to the docs, the icons to the icons.
+  const among = linksFor(path);
+  const section = inIcons(path) ? 'Icons' : 'Docs';
+  const at = among.findIndex((link) => link.href === path);
+  const prev = at > 0 ? among[at - 1] : undefined;
+  const next = at >= 0 ? among[at + 1] : undefined;
+  const group = among[at]?.group;
   const pager = `<nav class="docs-pager" aria-label="Previous and next">
     ${prev ? `<a class="docs-pager-link" href="${prev.href}" rel="prev"><span class="docs-pager-label">${svg('chevron-left')}Previous</span><span>${prev.title}</span></a>` : '<span></span>'}
     ${next ? `<a class="docs-pager-link" data-next href="${next.href}" rel="next"><span class="docs-pager-label">Next${svg('chevron-right')}</span><span>${next.title}</span></a>` : '<span></span>'}
   </nav>`;
+  // A component or an icon is filed under its section's index and its group; any other page under its group.
+  const index = path.startsWith('/docs/components/')
+    ? '<a href="/docs/components/">Components</a>'
+    : inIcons(path) && path !== '/docs/icons/'
+      ? '<a href="/docs/icons/">Icons</a>'
+      : '';
+  const trail = index ? `${index}${svg('chevron-right')}${group}` : (group ?? 'Getting started');
 
   return `<div class="docs">
   <aside class="docs-side" data-cz-persist="side">
-    ${navigation(path, 'Docs')}
+    ${navigation(path, section)}
   </aside>
   <article class="docs-article">
     <div class="docs-mobile-bar">
       <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" commandfor="docs-menu" command="show-modal">${icon('i-sidebar')}Menu</button>
-      <span>${LINKS[at]?.group ?? 'Docs'}</span>
+      <span>${group ?? section}</span>
     </div>
-    <div class="docs-trail">${path.startsWith('/docs/components/') ? `<a href="/docs/components/">Components</a>${svg('chevron-right')}${LINKS[at]?.group}` : 'Getting started'}</div>
+    <div class="docs-trail">${trail}</div>
     <h1 class="display docs-title">${title}</h1>
     <p class="docs-lede">${summary}</p>
     ${content}
@@ -139,8 +195,8 @@ export function docsPage(options: DocsPageOptions): string {
     ${toc.length > 0 ? `<p class="docs-toc-heading">On this page</p>\n    ${toc.map(([id, label]) => `<a class="docs-toc-link" href="#${id}">${label}</a>`).join('\n    ')}` : ''}
   </aside>
 </div>
-<dialog class="cz-sheet docs-menu" id="docs-menu" aria-label="Docs menu">
+<dialog class="cz-sheet docs-menu" id="docs-menu" aria-label="${section} menu">
   <span class="cz-sheet-grabber" aria-hidden="true"></span>
-  <div class="cz-sheet-body" data-cz-peers>${navigation(path, 'Docs menu')}</div>
+  <div class="cz-sheet-body" data-cz-peers>${navigation(path, `${section} menu`)}</div>
 </dialog>`;
 }

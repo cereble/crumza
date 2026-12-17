@@ -3,6 +3,7 @@ import { GITHUB } from '../site.ts';
 import { catalog } from './catalog.ts';
 import { COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
+import { iconPages } from './icons/pages.ts';
 import { componentHref, docsPage, guideHref } from './layout.ts';
 import { code, example, keyboardTable, list, propsTable, slugify } from './render.ts';
 import type { ComponentDoc, Guide } from './types.ts';
@@ -16,6 +17,8 @@ export interface DocsPage {
   readonly body: string;
   /** Sources whose last commit dates the page, for the sitemap. */
   readonly sources: readonly string[];
+  /** Stylesheets the page loads beyond the site's own. */
+  readonly styles?: readonly string[];
 }
 
 const strip = (html: string): string =>
@@ -156,5 +159,5 @@ function indexPage(): DocsPage {
 }
 
 export function docsPages(): DocsPage[] {
-  return [...GUIDES.map(guidePage), indexPage(), ...COMPONENTS.map(componentPage)];
+  return [...GUIDES.map(guidePage), indexPage(), ...COMPONENTS.map(componentPage), ...iconPages()];
 }

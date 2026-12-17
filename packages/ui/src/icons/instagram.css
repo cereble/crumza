@@ -1,0 +1,226 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Instagram. */
+  .cz-ani-instagram [data-part="flash"] {
+    transform-origin: 20.5px 3.5px;
+  }
+  .cz-ani-instagram [data-part="flash"] {
+    opacity: 0;
+  }
+  .cz-ani-instagram :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-instagram-camera {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    18% {
+      transform: rotate(-11deg) scale(0.94, 0.94);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    36% {
+      transform: rotate(7deg) scale(1.05, 1.05);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    56% {
+      transform: rotate(0deg) scale(0.95, 0.95);
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    68% {
+      transform: rotate(0deg) scale(1.03, 1.03);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    78% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-instagram-lens {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    30% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    44% {
+      transform: scale(0.55, 0.55);
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    60% {
+      transform: scale(1.24, 1.24);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    72% {
+      transform: scale(0.94, 0.94);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    82% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-instagram-light {
+    0% {
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    54% {
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    60% {
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    64% {
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    72% {
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-instagram-flash {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    53.9% {
+      transform: scale(0.4, 0.4);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    54% {
+      transform: scale(0.4, 0.4);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    67.2% {
+      transform: scale(1.174, 1.174);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    78% {
+      transform: scale(1.3, 1.3);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.3, 1.3);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-instagram[data-playing] [data-part="camera"],
+    .cz-ani-instagram[data-trigger="loop"] [data-part="camera"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="camera"] {
+      animation: cz-ani-instagram-camera calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-playing] [data-part="lens"],
+    .cz-ani-instagram[data-trigger="loop"] [data-part="lens"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="lens"] {
+      animation: cz-ani-instagram-lens calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-playing] [data-part="light"],
+    .cz-ani-instagram[data-trigger="loop"] [data-part="light"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="light"] {
+      animation: cz-ani-instagram-light calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-playing] [data-part="flash"],
+    .cz-ani-instagram[data-trigger="loop"] [data-part="flash"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="flash"] {
+      animation: cz-ani-instagram-flash calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-instagram[data-trigger="hover"]:hover [data-part="camera"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="camera"] {
+      animation: cz-ani-instagram-camera calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-trigger="hover"]:hover [data-part="lens"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="lens"] {
+      animation: cz-ani-instagram-lens calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-trigger="hover"]:hover [data-part="light"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="light"] {
+      animation: cz-ani-instagram-light calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-trigger="hover"]:hover [data-part="flash"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="flash"] {
+      animation: cz-ani-instagram-flash calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-instagram[data-trigger="hover"]:active [data-part="camera"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="camera"] {
+      animation: cz-ani-instagram-camera calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-trigger="hover"]:active [data-part="lens"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="lens"] {
+      animation: cz-ani-instagram-lens calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-trigger="hover"]:active [data-part="light"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="light"] {
+      animation: cz-ani-instagram-light calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-instagram[data-trigger="hover"]:active [data-part="flash"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-instagram[data-trigger="hover"]
+      [data-part="flash"] {
+      animation: cz-ani-instagram-flash calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

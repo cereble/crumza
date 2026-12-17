@@ -1,0 +1,619 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bookmark. */
+  .cz-ani-bookmark [data-part="ribbon"] {
+    transform-origin: 12px 3px;
+  }
+  .cz-ani-bookmark [data-part="spark"] {
+    transform-origin: 12px 10px;
+  }
+  .cz-ani-bookmark [data-part="spark"] {
+    opacity: 0;
+  }
+  .cz-ani-bookmark :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-bookmark-ribbon {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    12% {
+      transform: translate(0px, -3px) scale(1.06, 0.84);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    30% {
+      transform: translate(0px, 1.5px) scale(0.94, 1.14);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    42% {
+      transform: translate(0px, -0.6px) scale(1.03, 0.94);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: translate(0px, 0px) scale(0.99, 1.03);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    60% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-bookmark-spark {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+    }
+    31.92% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+    }
+    32% {
+      transform: rotate(0deg) scale(0.2, 0.2);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    46.3% {
+      transform: rotate(45deg) scale(1.25, 1.25);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    58% {
+      transform: rotate(90deg) scale(0.4, 0.4);
+      opacity: 0;
+    }
+    100% {
+      transform: rotate(90deg) scale(0.4, 0.4);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-bookmark[data-playing] [data-part="ribbon"],
+    .cz-ani-bookmark[data-trigger="loop"] [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-ribbon calc(1300ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark[data-playing] [data-part="spark"],
+    .cz-ani-bookmark[data-trigger="loop"] [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-bookmark-spark calc(1300ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-bookmark[data-trigger="hover"]:hover [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-ribbon calc(1300ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark[data-trigger="hover"]:hover [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-bookmark-spark calc(1300ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-bookmark[data-trigger="hover"]:active [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-ribbon calc(1300ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark[data-trigger="hover"]:active [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-bookmark-spark calc(1300ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Bookmark 2. */
+  .cz-ani-bookmark-2 [data-part="ribbon"] {
+    transform-origin: 12px 3px;
+  }
+  .cz-ani-bookmark-2 [data-part="lines"] {
+    transform-origin: 12px 11.5px;
+  }
+  .cz-ani-bookmark-2 [data-part="snap"] {
+    transform-origin: 12px 21px;
+  }
+  .cz-ani-bookmark-2 [data-part="lines"] {
+    opacity: 0;
+  }
+  .cz-ani-bookmark-2 [data-part="snap"] {
+    opacity: 0;
+  }
+  .cz-ani-bookmark-2 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-bookmark-2-ribbon {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    12% {
+      transform: translate(0px, 0.6px) scale(0.96, 1.1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    30% {
+      transform: translate(0px, -1px) scale(1.18, 0.12);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    42% {
+      transform: translate(0px, -1px) scale(1.22, 0.1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    56% {
+      transform: translate(0px, 0px) scale(0.84, 1.36);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    66% {
+      transform: translate(0px, 0px) scale(1.1, 0.9);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    75% {
+      transform: translate(0px, 0px) scale(-1, 1.06);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    86% {
+      transform: translate(0px, 0px) scale(1.1, 0.98);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    94% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-bookmark-2-tick {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    6% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    19.9% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    20% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    56% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    56.1% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    84% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes cz-ani-bookmark-2-lines {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    54.9% {
+      transform: scale(0.5, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    55% {
+      transform: scale(0.5, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    68.2% {
+      transform: scale(1.188, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    79% {
+      transform: scale(1.3, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.3, 1);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-bookmark-2-snap {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    54.9% {
+      transform: scale(0.4, 0.4);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    55% {
+      transform: scale(0.4, 0.4);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    68.2% {
+      transform: scale(1.346, 1.346);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    79% {
+      transform: scale(1.5, 1.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.5, 1.5);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-bookmark-2[data-playing] [data-part="ribbon"],
+    .cz-ani-bookmark-2[data-trigger="loop"] [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-2-ribbon calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-2[data-playing] [data-part="tick"],
+    .cz-ani-bookmark-2[data-trigger="loop"] [data-part="tick"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="tick"] {
+      animation: cz-ani-bookmark-2-tick calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-bookmark-2[data-playing] [data-part="lines"],
+    .cz-ani-bookmark-2[data-trigger="loop"] [data-part="lines"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="lines"] {
+      animation: cz-ani-bookmark-2-lines calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-2[data-playing] [data-part="snap"],
+    .cz-ani-bookmark-2[data-trigger="loop"] [data-part="snap"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="snap"] {
+      animation: cz-ani-bookmark-2-snap calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-2[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-bookmark-2[data-trigger="hover"]:hover [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-2-ribbon calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-2[data-trigger="hover"]:hover [data-part="tick"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="tick"] {
+      animation: cz-ani-bookmark-2-tick calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-bookmark-2[data-trigger="hover"]:hover [data-part="lines"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="lines"] {
+      animation: cz-ani-bookmark-2-lines calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-2[data-trigger="hover"]:hover [data-part="snap"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="snap"] {
+      animation: cz-ani-bookmark-2-snap calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-bookmark-2[data-trigger="hover"]:active [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-2-ribbon calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-2[data-trigger="hover"]:active [data-part="tick"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="tick"] {
+      animation: cz-ani-bookmark-2-tick calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-bookmark-2[data-trigger="hover"]:active [data-part="lines"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="lines"] {
+      animation: cz-ani-bookmark-2-lines calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-2[data-trigger="hover"]:active [data-part="snap"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-2[data-trigger="hover"]
+      [data-part="snap"] {
+      animation: cz-ani-bookmark-2-snap calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Bookmark 3. */
+  .cz-ani-bookmark-3 [data-part="jump"] {
+    transform-origin: 12px 21px;
+  }
+  .cz-ani-bookmark-3 [data-part="ribbon"] {
+    transform-origin: 14.25px 3px;
+  }
+  .cz-ani-bookmark-3 [data-part="dust"] {
+    transform-origin: 12px 21.5px;
+  }
+  .cz-ani-bookmark-3 [data-part="dust"] {
+    opacity: 0;
+  }
+  .cz-ani-bookmark-3 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-bookmark-3-jump {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    3% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10.84% {
+      transform: translate(0px, 1.1px) scale(1.22, 0.78);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    27.5% {
+      transform: translate(0px, -7px) scale(0.89, 1.132);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    39.26% {
+      transform: translate(0px, 1px) scale(1.242, 0.758);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    46.12% {
+      transform: translate(0px, -0.7px) scale(0.945, 1.055);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-bookmark-3-book {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    14.32% {
+      transform: scale(1.049, 0.92);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    25.12% {
+      transform: scale(-1.06, 1.06);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    35.92% {
+      transform: scale(1.06, 1.06);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    40.96% {
+      transform: scale(0.95, 0.95);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    46% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-bookmark-3-ribbon {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    48% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    55% {
+      transform: translate(0px, 1.6px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    66% {
+      transform: translate(0px, -7.2px) rotate(-20deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    72% {
+      transform: translate(0px, -7.6px) rotate(18deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    78% {
+      transform: translate(0px, -7.2px) rotate(-12deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    83% {
+      transform: translate(0px, -6.8px) rotate(6deg);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    91% {
+      transform: translate(0px, 1px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    97% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-bookmark-3-dust {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    38.9% {
+      transform: scale(0.5, 0.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    39% {
+      transform: scale(0.5, 0.5);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    53.3% {
+      transform: scale(1.274, 1.274);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    65% {
+      transform: scale(1.4, 1.4);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.4, 1.4);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-bookmark-3[data-playing] [data-part="jump"],
+    .cz-ani-bookmark-3[data-trigger="loop"] [data-part="jump"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="jump"] {
+      animation: cz-ani-bookmark-3-jump calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-playing] [data-part="book"],
+    .cz-ani-bookmark-3[data-trigger="loop"] [data-part="book"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="book"] {
+      animation: cz-ani-bookmark-3-book calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-playing] [data-part="ribbon"],
+    .cz-ani-bookmark-3[data-trigger="loop"] [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-3-ribbon calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-playing] [data-part="dust"],
+    .cz-ani-bookmark-3[data-trigger="loop"] [data-part="dust"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="dust"] {
+      animation: cz-ani-bookmark-3-dust calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-bookmark-3[data-trigger="hover"]:hover [data-part="jump"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="jump"] {
+      animation: cz-ani-bookmark-3-jump calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-trigger="hover"]:hover [data-part="book"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="book"] {
+      animation: cz-ani-bookmark-3-book calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-trigger="hover"]:hover [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-3-ribbon calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-trigger="hover"]:hover [data-part="dust"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="dust"] {
+      animation: cz-ani-bookmark-3-dust calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-bookmark-3[data-trigger="hover"]:active [data-part="jump"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="jump"] {
+      animation: cz-ani-bookmark-3-jump calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-trigger="hover"]:active [data-part="book"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="book"] {
+      animation: cz-ani-bookmark-3-book calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-trigger="hover"]:active [data-part="ribbon"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="ribbon"] {
+      animation: cz-ani-bookmark-3-ribbon calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-bookmark-3[data-trigger="hover"]:active [data-part="dust"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-bookmark-3[data-trigger="hover"]
+      [data-part="dust"] {
+      animation: cz-ani-bookmark-3-dust calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

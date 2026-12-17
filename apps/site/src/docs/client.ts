@@ -78,7 +78,7 @@ export function docs(): void {
     });
   });
 
-  // On this page: the section in view is the one in ink.
+  // On this page: the section in view is the one in ink, and a long list scrolls to keep it in sight.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.docs-toc-link')];
   const headings = links
     .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
@@ -98,6 +98,12 @@ export function docs(): void {
         else link.removeAttribute('aria-current');
       }
       plate?.select();
+      const now = links.find((link) => link.hash === `#${active}`);
+      if (!toc || !now) return;
+      const box = toc.getBoundingClientRect();
+      const row = now.getBoundingClientRect();
+      if (row.top < box.top + 8) toc.scrollTop -= box.top + 8 - row.top;
+      else if (row.bottom > box.bottom - 8) toc.scrollTop += row.bottom - (box.bottom - 8);
     };
     addEventListener('scroll', mark, { passive: true });
     mark();

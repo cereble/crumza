@@ -7,6 +7,8 @@ export interface PageOptions extends HeadOptions {
   readonly body: string;
   /** The icon sprite, shared with the docs. */
   readonly sprite: string;
+  /** Stylesheets the page loads after the site's own: the icons' motion, on the icon pages alone. */
+  readonly styles?: readonly string[];
 }
 
 export const MARK = `<svg class="site-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h12a7 7 0 0 0 7 7v12a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z"/></svg>`;
@@ -30,13 +32,19 @@ const PLACES: readonly (readonly [string, string, string])[] = [
   ['Home', '/', 'i-home'],
   ['Docs', '/docs/', 'i-book'],
   ['Components', '/docs/components/', 'i-basics'],
+  ['Icons', '/docs/icons/', 'i-shapes'],
   ['Showcase', '/showcase/', 'i-layers'],
   ['Compare', '/compare/shadcn-ui/', 'i-columns'],
 ];
 
+// Five tabs fit a phone with every label whole. Icons stays in the bar on wider screens and in the search; on a phone
+// its pages sit under Docs, as a press in the tab bar marks them.
+const TABS = PLACES.filter(([, href]) => href !== '/docs/icons/');
+
 // The place a page belongs to is the longest one its path starts with, so a component page is under Components alone.
-const current = (path: string, href: string): string => {
-  const owner = PLACES.map(([, place]) => place)
+const current = (path: string, href: string, places: typeof PLACES = PLACES): string => {
+  const owner = places
+    .map(([, place]) => place)
     .filter((place) => (place === '/' ? path === '/' : path.startsWith(place)))
     .sort((a, b) => b.length - a.length)[0];
   return owner === href ? ' aria-current="page"' : '';
@@ -63,13 +71,13 @@ const THEME_TOGGLE = `<button class="cz-button cz-theme-toggle" data-variant="gh
 
 /** One page: the head, a slim bar with the mark, the page itself, a tab bar on phones, and a compact foot. */
 export function page(options: PageOptions): string {
-  const { body, sprite, path } = options;
+  const { body, sprite, path, styles = [] } = options;
   const nav = PLACES.slice(1)
     .map(([label, href]) => `<a class="site-nav-link" href="${href}"${current(path, href)}>${label}</a>`)
     .join('');
-  const tabs = PLACES.map(
+  const tabs = TABS.map(
     ([label, href, glyph]) =>
-      `<a class="cz-tabbar-item" href="${href}"${current(path, href)}>${icon(glyph)}<span>${label}</span></a>`,
+      `<a class="cz-tabbar-item" href="${href}"${current(path, href, TABS)}>${icon(glyph)}<span>${label}</span></a>`,
   ).join('');
   return `<!doctype html>
 <html lang="en" data-cz-corners="squircle" data-cz-density="comfortable" data-look-name="cobalt">
@@ -83,6 +91,7 @@ ${head(options)}
 ${path === '/' ? '<link rel="stylesheet" href="/playground.css">' : ''}
 ${path === '/docs/components/' ? '<link rel="stylesheet" href="/gallery.css">' : ''}
 ${path === '/showcase/' ? '<link rel="stylesheet" href="/showcase.css">' : ''}
+${styles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
 <script src="/transitions.js" defer blocking="render"></script>
 <script src="/site.js" defer></script>
 ${path === '/' ? '<script src="/home.js" defer></script>' : ''}

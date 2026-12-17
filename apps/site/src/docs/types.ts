@@ -72,3 +72,32 @@ export interface Section {
   readonly title: string;
   readonly body: string;
 }
+
+/** The kind an icon is filed under: "Navigation and layout", "Food and lifestyle". */
+export type IconGroup = string;
+
+/** One design of an icon: menu, menu-2, menu-3. */
+export interface IconDesign {
+  /** Its name in the class and the keyframes: "menu-2" is cz-ani-menu-2. */
+  readonly id: string;
+  /** As it reads on the page: "Menu 2". */
+  readonly label: string;
+  /** One sentence: what moves when it plays. */
+  readonly motion: string;
+}
+
+export interface IconDoc {
+  /** The page's address under /docs/icons/. */
+  readonly slug: string;
+  /** As it appears in the nav and the title: "Arrow left". */
+  readonly name: string;
+  readonly group: IconGroup;
+  /** One sentence: what it stands for. It is the page's lede and its description for search engines. */
+  readonly summary: string;
+  /** The words the search finds it by. */
+  readonly tags: readonly string[];
+  /** The first is the icon's own design; the rest follow it, two and three. */
+  readonly designs: readonly IconDesign[];
+  /** Anything else worth knowing, as paragraphs of HTML. */
+  readonly notes?: readonly string[];
+}

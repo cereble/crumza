@@ -1,0 +1,187 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Reddit. */
+  .cz-ani-reddit [data-part="snoo"] {
+    transform-origin: 12px 20px;
+  }
+  .cz-ani-reddit [data-part="antenna"] {
+    transform-origin: 12px 8px;
+  }
+  .cz-ani-reddit [data-part="eyes"] {
+    transform-origin: 12px 13px;
+  }
+  .cz-ani-reddit :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-reddit-snoo {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    14% {
+      transform: translate(0px, 0.6px) scale(1.06, 0.92);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    28% {
+      transform: translate(0px, -2px) scale(0.97, 1.04);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    42% {
+      transform: translate(0px, 0.5px) scale(1.05, 0.93);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    54% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-reddit-antenna {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    14% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    24.86% {
+      transform: rotate(22deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    35.71% {
+      transform: rotate(-17.044deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    46.57% {
+      transform: rotate(12.471deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    57.43% {
+      transform: rotate(-8.336deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    68.29% {
+      transform: rotate(4.726deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    79.14% {
+      transform: rotate(-1.791deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    90% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-reddit-eyes {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    56% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    61.6% {
+      transform: scale(1, 0.1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    67.9% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    75.6% {
+      transform: scale(1, 0.1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    81.9% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-reddit[data-playing] [data-part="snoo"],
+    .cz-ani-reddit[data-trigger="loop"] [data-part="snoo"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="snoo"] {
+      animation: cz-ani-reddit-snoo calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-reddit[data-playing] [data-part="antenna"],
+    .cz-ani-reddit[data-trigger="loop"] [data-part="antenna"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="antenna"] {
+      animation: cz-ani-reddit-antenna calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-reddit[data-playing] [data-part="eyes"],
+    .cz-ani-reddit[data-trigger="loop"] [data-part="eyes"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="eyes"] {
+      animation: cz-ani-reddit-eyes calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-reddit[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-reddit[data-trigger="hover"]:hover [data-part="snoo"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="snoo"] {
+      animation: cz-ani-reddit-snoo calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-reddit[data-trigger="hover"]:hover [data-part="antenna"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="antenna"] {
+      animation: cz-ani-reddit-antenna calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-reddit[data-trigger="hover"]:hover [data-part="eyes"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="eyes"] {
+      animation: cz-ani-reddit-eyes calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-reddit[data-trigger="hover"]:active [data-part="snoo"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="snoo"] {
+      animation: cz-ani-reddit-snoo calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-reddit[data-trigger="hover"]:active [data-part="antenna"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="antenna"] {
+      animation: cz-ani-reddit-antenna calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-reddit[data-trigger="hover"]:active [data-part="eyes"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-reddit[data-trigger="hover"]
+      [data-part="eyes"] {
+      animation: cz-ani-reddit-eyes calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

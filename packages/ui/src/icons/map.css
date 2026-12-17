@@ -1,0 +1,818 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Map. */
+  .cz-ani-map [data-part="left"] {
+    transform-origin: 9px 10.5px;
+  }
+  .cz-ani-map [data-part="right"] {
+    transform-origin: 15px 13.5px;
+  }
+  .cz-ani-map [data-part="map"] {
+    transform-origin: 12px 20px;
+  }
+  .cz-ani-map [data-part="spark"] {
+    opacity: 0;
+  }
+  .cz-ani-map :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-map-left {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    5% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10% {
+      transform: scale(1.08, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    24% {
+      transform: scale(0.04, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: scale(0.04, 1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    66% {
+      transform: scale(1.2, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    76% {
+      transform: scale(0.94, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    85% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-map-right {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    15% {
+      transform: scale(1.08, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    29% {
+      transform: scale(0.04, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    58% {
+      transform: scale(0.04, 1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    72% {
+      transform: scale(1.2, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    82% {
+      transform: scale(0.94, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    91% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-map-map {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    26% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    33% {
+      transform: translate(0px, 0.8px) rotate(-8deg) scale(1.25, 0.84);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    46% {
+      transform: translate(0px, -5.5px) rotate(200deg) scale(0.92, 1.1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    58% {
+      transform: translate(0px, 0.8px) rotate(360deg) scale(1.14, 0.88);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    70% {
+      transform: translate(0px, -0.5px) rotate(360deg) scale(0.97, 1.04);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: translate(0px, 0px) rotate(360deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(360deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-map-spark {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    63.9% {
+      transform: rotate(-30deg) scale(0.6, 0.6);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    64% {
+      transform: rotate(-30deg) scale(0.6, 0.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    78.3% {
+      transform: rotate(21.6deg) scale(1.116, 1.116);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    90% {
+      transform: rotate(30deg) scale(1.2, 1.2);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: rotate(30deg) scale(1.2, 1.2);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-map[data-playing] [data-part="left"],
+    .cz-ani-map[data-trigger="loop"] [data-part="left"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="left"] {
+      animation: cz-ani-map-left calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-playing] [data-part="right"],
+    .cz-ani-map[data-trigger="loop"] [data-part="right"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="right"] {
+      animation: cz-ani-map-right calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-playing] [data-part="map"],
+    .cz-ani-map[data-trigger="loop"] [data-part="map"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="map"] {
+      animation: cz-ani-map-map calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-playing] [data-part="spark"],
+    .cz-ani-map[data-trigger="loop"] [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-map-spark calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-map[data-trigger="hover"]:hover [data-part="left"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="left"] {
+      animation: cz-ani-map-left calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-trigger="hover"]:hover [data-part="right"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="right"] {
+      animation: cz-ani-map-right calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-trigger="hover"]:hover [data-part="map"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="map"] {
+      animation: cz-ani-map-map calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-trigger="hover"]:hover [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-map-spark calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-map[data-trigger="hover"]:active [data-part="left"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="left"] {
+      animation: cz-ani-map-left calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-trigger="hover"]:active [data-part="right"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="right"] {
+      animation: cz-ani-map-right calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-trigger="hover"]:active [data-part="map"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="map"] {
+      animation: cz-ani-map-map calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map[data-trigger="hover"]:active [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-map-spark calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Map 2. */
+  .cz-ani-map-2 [data-part="mark"] {
+    transform-origin: 16px 9px;
+  }
+  .cz-ani-map-2 [data-part="burst"] {
+    transform-origin: 16px 9px;
+  }
+  .cz-ani-map-2 [data-part="burst"] {
+    opacity: 0;
+  }
+  .cz-ani-map-2 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-map-2-sheet {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    13% {
+      transform: translate(0px, 0px) rotate(-9deg) scale(0.95, 0.95);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    27% {
+      transform: translate(0px, 0px) rotate(7deg) scale(1.04, 1.04);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    41% {
+      transform: translate(0px, 0px) rotate(-3deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    64% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    70% {
+      transform: translate(0px, 1px) rotate(2deg) scale(1.1, 0.9);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: translate(0px, 0px) rotate(-1deg) scale(0.97, 1.04);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    89% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-map-2-trail {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    5% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    19.9% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    20% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    28% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    28.1% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    58% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes cz-ani-map-2-mark {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    5% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    16% {
+      transform: rotate(-90deg) scale(0.3, 0.3);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      transform: rotate(-120deg) scale(3, 3);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    56% {
+      transform: rotate(-90deg) scale(2.6, 2.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    66% {
+      transform: rotate(0deg) scale(0.75, 0.75);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    76% {
+      transform: rotate(0deg) scale(1.25, 1.25);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-map-2-burst {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    65.9% {
+      transform: rotate(0deg) scale(0.5, 0.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    66% {
+      transform: rotate(0deg) scale(0.5, 0.5);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    79.2% {
+      transform: rotate(25.8deg) scale(1.145, 1.145);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    90% {
+      transform: rotate(30deg) scale(1.25, 1.25);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: rotate(30deg) scale(1.25, 1.25);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-map-2[data-playing] [data-part="sheet"],
+    .cz-ani-map-2[data-trigger="loop"] [data-part="sheet"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="sheet"] {
+      animation: cz-ani-map-2-sheet calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-2[data-playing] [data-part="trail"],
+    .cz-ani-map-2[data-trigger="loop"] [data-part="trail"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="trail"] {
+      animation: cz-ani-map-2-trail calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-map-2[data-playing] [data-part="mark"],
+    .cz-ani-map-2[data-trigger="loop"] [data-part="mark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="mark"] {
+      animation: cz-ani-map-2-mark calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-2[data-playing] [data-part="burst"],
+    .cz-ani-map-2[data-trigger="loop"] [data-part="burst"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="burst"] {
+      animation: cz-ani-map-2-burst calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-2[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-map-2[data-trigger="hover"]:hover [data-part="sheet"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="sheet"] {
+      animation: cz-ani-map-2-sheet calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-2[data-trigger="hover"]:hover [data-part="trail"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="trail"] {
+      animation: cz-ani-map-2-trail calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-map-2[data-trigger="hover"]:hover [data-part="mark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="mark"] {
+      animation: cz-ani-map-2-mark calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-2[data-trigger="hover"]:hover [data-part="burst"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="burst"] {
+      animation: cz-ani-map-2-burst calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-map-2[data-trigger="hover"]:active [data-part="sheet"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="sheet"] {
+      animation: cz-ani-map-2-sheet calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-2[data-trigger="hover"]:active [data-part="trail"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="trail"] {
+      animation: cz-ani-map-2-trail calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-map-2[data-trigger="hover"]:active [data-part="mark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="mark"] {
+      animation: cz-ani-map-2-mark calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-2[data-trigger="hover"]:active [data-part="burst"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-2[data-trigger="hover"]
+      [data-part="burst"] {
+      animation: cz-ani-map-2-burst calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Map 3. */
+  .cz-ani-map-3 [data-part="sheet"] {
+    transform-origin: 6px 12px;
+  }
+  .cz-ani-map-3 [data-part="scroll"] {
+    transform-origin: 6px 20.5px;
+  }
+  .cz-ani-map-3 [data-part="glint"] {
+    transform-origin: 15.5px 8.5px;
+  }
+  .cz-ani-map-3 [data-part="glint"] {
+    opacity: 0;
+  }
+  .cz-ani-map-3 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-map-3-route {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    13.9% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    14% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    62% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    62.1% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    88% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes cz-ani-map-3-rod {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    15% {
+      transform: translate(0.8px, 0px);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    32% {
+      transform: translate(-12px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: translate(-12px, 0px);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    68% {
+      transform: translate(1.5px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    78% {
+      transform: translate(-0.5px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  @keyframes cz-ani-map-3-sheet {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    15% {
+      transform: scale(1.067, 1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    32% {
+      transform: scale(0, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: scale(0, 1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    68% {
+      transform: scale(1.125, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    78% {
+      transform: scale(0.958, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-map-3-scroll {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    30% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    36% {
+      transform: translate(0px, 0px) rotate(-12deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    43% {
+      transform: translate(2px, -1.5px) rotate(14deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      transform: translate(0px, 0px) rotate(-8deg);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    60% {
+      transform: translate(0px, 0px) rotate(5deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70% {
+      transform: translate(0px, 0px) rotate(-2deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-map-3-glint {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    83.9% {
+      transform: translate(0px, 0px) rotate(0deg) scale(0.5, 0.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    84% {
+      transform: translate(0px, 0px) rotate(0deg) scale(0.5, 0.5);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    91.7% {
+      transform: translate(1.29px, -2.15px) rotate(38.7deg) scale(1.446, 1.446);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    98% {
+      transform: translate(1.5px, -2.5px) rotate(45deg) scale(1.6, 1.6);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: translate(1.5px, -2.5px) rotate(45deg) scale(1.6, 1.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-map-3[data-playing] [data-part="route"],
+    .cz-ani-map-3[data-trigger="loop"] [data-part="route"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="route"] {
+      animation: cz-ani-map-3-route calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-map-3[data-playing] [data-part="rod"],
+    .cz-ani-map-3[data-trigger="loop"] [data-part="rod"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="rod"] {
+      animation: cz-ani-map-3-rod calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-playing] [data-part="sheet"],
+    .cz-ani-map-3[data-trigger="loop"] [data-part="sheet"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="sheet"] {
+      animation: cz-ani-map-3-sheet calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-playing] [data-part="scroll"],
+    .cz-ani-map-3[data-trigger="loop"] [data-part="scroll"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="scroll"] {
+      animation: cz-ani-map-3-scroll calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-playing] [data-part="glint"],
+    .cz-ani-map-3[data-trigger="loop"] [data-part="glint"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="glint"] {
+      animation: cz-ani-map-3-glint calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-map-3[data-trigger="hover"]:hover [data-part="route"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="route"] {
+      animation: cz-ani-map-3-route calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:hover [data-part="rod"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="rod"] {
+      animation: cz-ani-map-3-rod calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:hover [data-part="sheet"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="sheet"] {
+      animation: cz-ani-map-3-sheet calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:hover [data-part="scroll"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="scroll"] {
+      animation: cz-ani-map-3-scroll calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:hover [data-part="glint"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="glint"] {
+      animation: cz-ani-map-3-glint calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-map-3[data-trigger="hover"]:active [data-part="route"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="route"] {
+      animation: cz-ani-map-3-route calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:active [data-part="rod"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="rod"] {
+      animation: cz-ani-map-3-rod calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:active [data-part="sheet"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="sheet"] {
+      animation: cz-ani-map-3-sheet calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:active [data-part="scroll"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="scroll"] {
+      animation: cz-ani-map-3-scroll calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-map-3[data-trigger="hover"]:active [data-part="glint"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-map-3[data-trigger="hover"]
+      [data-part="glint"] {
+      animation: cz-ani-map-3-glint calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

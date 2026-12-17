@@ -1,0 +1,217 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* TikTok. */
+  .cz-ani-tiktok [data-part="note"] {
+    transform-origin: 12px 20.5px;
+  }
+  .cz-ani-tiktok [data-part="echo-a"] {
+    opacity: 0;
+  }
+  .cz-ani-tiktok [data-part="echo-b"] {
+    opacity: 0;
+  }
+  .cz-ani-tiktok :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-tiktok-note {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    12% {
+      transform: translate(0px, 0.7px) scale(1.07, 0.92);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    26% {
+      transform: translate(0px, -2.4px) scale(0.96, 1.05);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    40% {
+      transform: translate(0px, 0.6px) scale(1.07, 0.92);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    50% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    54% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    59.14% {
+      transform: translate(0.8px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    64.29% {
+      transform: translate(-0.62px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    69.43% {
+      transform: translate(0.453px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    74.57% {
+      transform: translate(-0.303px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    79.71% {
+      transform: translate(0.172px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    84.86% {
+      transform: translate(-0.065px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    90% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-tiktok-echo-a {
+    0% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    56% {
+      transform: translate(-1.8px, -0.9px);
+      opacity: 0.5;
+      animation-timing-function: linear;
+    }
+    66% {
+      transform: translate(1.26px, 0.63px);
+      opacity: 0.5;
+      animation-timing-function: linear;
+    }
+    76% {
+      transform: translate(-0.9px, -0.45px);
+      opacity: 0.35;
+      animation-timing-function: linear;
+    }
+    86% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-tiktok-echo-b {
+    0% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    56% {
+      transform: translate(1.8px, 0.9px);
+      opacity: 0.5;
+      animation-timing-function: linear;
+    }
+    66% {
+      transform: translate(-1.26px, -0.63px);
+      opacity: 0.5;
+      animation-timing-function: linear;
+    }
+    76% {
+      transform: translate(0.9px, 0.45px);
+      opacity: 0.35;
+      animation-timing-function: linear;
+    }
+    86% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-tiktok[data-playing] [data-part="note"],
+    .cz-ani-tiktok[data-trigger="loop"] [data-part="note"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="note"] {
+      animation: cz-ani-tiktok-note calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-tiktok[data-playing] [data-part="echo-a"],
+    .cz-ani-tiktok[data-trigger="loop"] [data-part="echo-a"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="echo-a"] {
+      animation: cz-ani-tiktok-echo-a calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-tiktok[data-playing] [data-part="echo-b"],
+    .cz-ani-tiktok[data-trigger="loop"] [data-part="echo-b"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="echo-b"] {
+      animation: cz-ani-tiktok-echo-b calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-tiktok[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-tiktok[data-trigger="hover"]:hover [data-part="note"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="note"] {
+      animation: cz-ani-tiktok-note calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-tiktok[data-trigger="hover"]:hover [data-part="echo-a"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="echo-a"] {
+      animation: cz-ani-tiktok-echo-a calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-tiktok[data-trigger="hover"]:hover [data-part="echo-b"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="echo-b"] {
+      animation: cz-ani-tiktok-echo-b calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-tiktok[data-trigger="hover"]:active [data-part="note"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="note"] {
+      animation: cz-ani-tiktok-note calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-tiktok[data-trigger="hover"]:active [data-part="echo-a"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="echo-a"] {
+      animation: cz-ani-tiktok-echo-a calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-tiktok[data-trigger="hover"]:active [data-part="echo-b"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-tiktok[data-trigger="hover"]
+      [data-part="echo-b"] {
+      animation: cz-ani-tiktok-echo-b calc(1350ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

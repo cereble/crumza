@@ -5,6 +5,10 @@ import { expect, test } from '@playwright/test';
 const sitemap = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>https:\/\/crumza\.com([^<]*)<\/loc>/g)].map((match) => match[1] ?? '/');
 
+// Each link is asked for once in a run, however many pages carry it, so the suite grows with the pages, not with
+// pages times links.
+const answered = new Set<string>();
+
 for (const path of paths) {
   test(`${path} loads clean, with its title, description, one h1 and working links`, async ({ page, request }) => {
     const errors: string[] = [];
@@ -26,34 +30,45 @@ for (const path of paths) {
       [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')].map((link) => link.getAttribute('href') ?? ''),
     );
     for (const href of new Set(links.map((link) => link.split('#')[0] ?? ''))) {
-      if (!href || href.endsWith('.txt')) continue;
+      if (!href || href.endsWith('.txt') || answered.has(href)) continue;
       expect((await request.get(href)).status(), href).toBe(200);
+      answered.add(href);
+    }
+    // Two sizes on a docs page, as the house rules ask of a page with no hero: the title at the display size and
+    // everything a person reads at the text size. Live previews show components as they are, and keycaps are the one
+    // small label.
+    if (path.startsWith('/docs/')) {
+      const off = await page.evaluate(() => {
+        const found: string[] = [];
+        for (const element of document.querySelectorAll<HTMLElement>('.docs *')) {
+          if (element.closest('.docs-preview, .docs-brand-stage, .docs-inline-demo, svg, .cz-kbd')) continue;
+          if (![...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim())) continue;
+          const size = getComputedStyle(element).fontSize;
+          const allowed = element.matches('h1') ? '40px' : '14px';
+          if (size !== allowed) found.push(`${element.tagName.toLowerCase()}.${element.className}: ${size}`);
+        }
+        return [...new Set(found)];
+      });
+      expect(off, `${path} reads at one size`).toEqual([]);
+    }
+    // Every component example draws its preview and carries its React code.
+    if (path.startsWith('/docs/components/') && path !== '/docs/components/') {
+      const previews = page.locator('.docs-preview-inner');
+      const count = await previews.count();
+      expect(count, path).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        // A progress bar is a few pixels tall, so a preview counts as drawn when it has any height and real width.
+        const box = await previews.nth(i).boundingBox();
+        expect(box?.height ?? 0, `${path} example ${i + 1}`).toBeGreaterThan(1);
+        expect(box?.width ?? 0, `${path} example ${i + 1}`).toBeGreaterThan(16);
+      }
+      await expect(page.locator('.docs-code-panel[data-framework="react"] code').first()).toContainText(
+        'export function',
+      );
     }
     expect(errors).toEqual([]);
   });
 }
-
-// Two sizes on a docs page, as the house rules ask of a page with no hero: the title at the display size and everything
-// a person reads at the text size. Live previews show components as they are, and keycaps are the one small label.
-test('docs pages read at one size, with the title as the only larger one', async ({ page }) => {
-  // One visit per docs page, so this walks the whole set.
-  test.setTimeout(240_000);
-  for (const path of paths.filter((path) => path.startsWith('/docs/'))) {
-    await page.goto(path, { waitUntil: 'networkidle' });
-    const off = await page.evaluate(() => {
-      const found: string[] = [];
-      for (const element of document.querySelectorAll<HTMLElement>('.docs *')) {
-        if (element.closest('.docs-preview, .docs-brand-stage, .docs-inline-demo, svg, .cz-kbd')) continue;
-        if (![...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim())) continue;
-        const size = getComputedStyle(element).fontSize;
-        const allowed = element.matches('h1') ? '40px' : '14px';
-        if (size !== allowed) found.push(`${element.tagName.toLowerCase()}.${element.className}: ${size}`);
-      }
-      return [...new Set(found)];
-    });
-    expect(off, path).toEqual([]);
-  }
-});
 
 // Three sizes at most on the other pages, each a token: one display size for the headline and every section title, the
 // text size for everything a person reads, and the small size for labels (the tab bar, segments, the app picker, the
@@ -97,24 +112,5 @@ test('marketing pages use one display size, the text size and the small size for
       expect(display, `${path} at ${width}px has a headline`).not.toBe('');
       expect(off, `${path} at ${width}px`).toEqual([]);
     }
-  }
-});
-
-test('every example draws a preview and its code', async ({ page }) => {
-  test.setTimeout(240_000);
-  for (const path of paths.filter((path) => path.startsWith('/docs/components/') && path !== '/docs/components/')) {
-    await page.goto(path, { waitUntil: 'networkidle' });
-    const previews = page.locator('.docs-preview-inner');
-    const count = await previews.count();
-    expect(count, path).toBeGreaterThan(0);
-    for (let i = 0; i < count; i++) {
-      // A progress bar is a few pixels tall, so a preview counts as drawn when it has any height and real width.
-      const box = await previews.nth(i).boundingBox();
-      expect(box?.height ?? 0, `${path} example ${i + 1}`).toBeGreaterThan(1);
-      expect(box?.width ?? 0, `${path} example ${i + 1}`).toBeGreaterThan(16);
-    }
-    await expect(page.locator('.docs-code-panel[data-framework="react"] code').first()).toContainText(
-      'export function',
-    );
   }
 });

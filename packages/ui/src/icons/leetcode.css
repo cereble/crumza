@@ -1,0 +1,138 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* LeetCode. */
+  .cz-ani-leetcode [data-part="mark"] {
+    transform-origin: 10px 13px;
+  }
+  .cz-ani-leetcode :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-leetcode-mark {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    18% {
+      transform: rotate(-16deg) scale(0.95, 0.95);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    40% {
+      transform: rotate(12deg) scale(1.06, 1.06);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    56% {
+      transform: rotate(-5deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70% {
+      transform: rotate(2deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-leetcode-bar {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    20% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    31.2% {
+      transform: translate(-1.6px, 0px) scale(0.8, 1.125);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    48% {
+      transform: translate(10px, 0px) scale(1.25, 0.825);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    48.14% {
+      transform: translate(10px, 0px) scale(1.25, 0.825);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    70.4% {
+      transform: translate(0.9px, 0px) scale(0.8, 1.125);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80.9% {
+      transform: translate(-0.3px, 0px) scale(1.03, 1.03);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    90% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-leetcode[data-playing] [data-part="mark"],
+    .cz-ani-leetcode[data-trigger="loop"] [data-part="mark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-leetcode[data-trigger="hover"]
+      [data-part="mark"] {
+      animation: cz-ani-leetcode-mark calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-leetcode[data-playing] [data-part="bar"],
+    .cz-ani-leetcode[data-trigger="loop"] [data-part="bar"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-leetcode[data-trigger="hover"]
+      [data-part="bar"] {
+      animation: cz-ani-leetcode-bar calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-leetcode[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-leetcode[data-trigger="hover"]:hover [data-part="mark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-leetcode[data-trigger="hover"]
+      [data-part="mark"] {
+      animation: cz-ani-leetcode-mark calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-leetcode[data-trigger="hover"]:hover [data-part="bar"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-leetcode[data-trigger="hover"]
+      [data-part="bar"] {
+      animation: cz-ani-leetcode-bar calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-leetcode[data-trigger="hover"]:active [data-part="mark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-leetcode[data-trigger="hover"]
+      [data-part="mark"] {
+      animation: cz-ani-leetcode-mark calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-leetcode[data-trigger="hover"]:active [data-part="bar"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-leetcode[data-trigger="hover"]
+      [data-part="bar"] {
+      animation: cz-ani-leetcode-bar calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

@@ -968,6 +968,3142 @@
           "framework": "html"
         }
       ]
+    },
+    {
+      "name": "icon",
+      "type": "icons",
+      "title": "Animated icon",
+      "description": "What every animated icon shares: the drawing, the line and fill styles, and play() for plain HTML.",
+      "categories": ["icons"],
+      "registryDependencies": ["core"],
+      "files": [
+        "icons/icon.css",
+        "icons/icon.tsx",
+        {
+          "path": "icons/icon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-menu",
+      "type": "icons",
+      "title": "Menu icon",
+      "description": "Menu, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/menu.css",
+        "icons/menu.tsx",
+        {
+          "path": "icons/menu.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-home",
+      "type": "icons",
+      "title": "Home icon",
+      "description": "Home, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/home.css",
+        "icons/home.tsx",
+        {
+          "path": "icons/home.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-search",
+      "type": "icons",
+      "title": "Search icon",
+      "description": "Search, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/search.css",
+        "icons/search.tsx",
+        {
+          "path": "icons/search.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-settings",
+      "type": "icons",
+      "title": "Settings icon",
+      "description": "Settings, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/settings.css",
+        "icons/settings.tsx",
+        {
+          "path": "icons/settings.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bell",
+      "type": "icons",
+      "title": "Bell icon",
+      "description": "Bell, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bell.css",
+        "icons/bell.tsx",
+        {
+          "path": "icons/bell.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-left",
+      "type": "icons",
+      "title": "Arrow left icon",
+      "description": "Arrow left, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-left.css",
+        "icons/arrow-left.tsx",
+        {
+          "path": "icons/arrow-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-right",
+      "type": "icons",
+      "title": "Arrow right icon",
+      "description": "Arrow right, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-right.css",
+        "icons/arrow-right.tsx",
+        {
+          "path": "icons/arrow-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-up",
+      "type": "icons",
+      "title": "Arrow up icon",
+      "description": "Arrow up, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-up.css",
+        "icons/arrow-up.tsx",
+        {
+          "path": "icons/arrow-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-down",
+      "type": "icons",
+      "title": "Chevron down icon",
+      "description": "Chevron down, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chevron-down.css",
+        "icons/chevron-down.tsx",
+        {
+          "path": "icons/chevron-down.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-more",
+      "type": "icons",
+      "title": "More icon",
+      "description": "More, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/more.css",
+        "icons/more.tsx",
+        {
+          "path": "icons/more.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user",
+      "type": "icons",
+      "title": "User icon",
+      "description": "User, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user.css",
+        "icons/user.tsx",
+        {
+          "path": "icons/user.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-users",
+      "type": "icons",
+      "title": "Users icon",
+      "description": "Users, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/users.css",
+        "icons/users.tsx",
+        {
+          "path": "icons/users.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-round",
+      "type": "icons",
+      "title": "User round icon",
+      "description": "User round, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-round.css",
+        "icons/user-round.tsx",
+        {
+          "path": "icons/user-round.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-login",
+      "type": "icons",
+      "title": "Log in icon",
+      "description": "Log in, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/login.css",
+        "icons/login.tsx",
+        {
+          "path": "icons/login.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-logout",
+      "type": "icons",
+      "title": "Log out icon",
+      "description": "Log out, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/logout.css",
+        "icons/logout.tsx",
+        {
+          "path": "icons/logout.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-plus",
+      "type": "icons",
+      "title": "Plus icon",
+      "description": "Plus, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/plus.css",
+        "icons/plus.tsx",
+        {
+          "path": "icons/plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-minus",
+      "type": "icons",
+      "title": "Minus icon",
+      "description": "Minus, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/minus.css",
+        "icons/minus.tsx",
+        {
+          "path": "icons/minus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-x",
+      "type": "icons",
+      "title": "X icon",
+      "description": "X, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/x.css",
+        "icons/x.tsx",
+        {
+          "path": "icons/x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-check",
+      "type": "icons",
+      "title": "Check icon",
+      "description": "Check, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/check.css",
+        "icons/check.tsx",
+        {
+          "path": "icons/check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-edit",
+      "type": "icons",
+      "title": "Edit icon",
+      "description": "Edit, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/edit.css",
+        "icons/edit.tsx",
+        {
+          "path": "icons/edit.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-trash",
+      "type": "icons",
+      "title": "Trash icon",
+      "description": "Trash, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/trash.css",
+        "icons/trash.tsx",
+        {
+          "path": "icons/trash.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-copy",
+      "type": "icons",
+      "title": "Copy icon",
+      "description": "Copy, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/copy.css",
+        "icons/copy.tsx",
+        {
+          "path": "icons/copy.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-download",
+      "type": "icons",
+      "title": "Download icon",
+      "description": "Download, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/download.css",
+        "icons/download.tsx",
+        {
+          "path": "icons/download.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-upload",
+      "type": "icons",
+      "title": "Upload icon",
+      "description": "Upload, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/upload.css",
+        "icons/upload.tsx",
+        {
+          "path": "icons/upload.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-share",
+      "type": "icons",
+      "title": "Share icon",
+      "description": "Share, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/share.css",
+        "icons/share.tsx",
+        {
+          "path": "icons/share.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-refresh",
+      "type": "icons",
+      "title": "Refresh icon",
+      "description": "Refresh, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/refresh.css",
+        "icons/refresh.tsx",
+        {
+          "path": "icons/refresh.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mail",
+      "type": "icons",
+      "title": "Mail icon",
+      "description": "Mail, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mail.css",
+        "icons/mail.tsx",
+        {
+          "path": "icons/mail.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chat",
+      "type": "icons",
+      "title": "Chat icon",
+      "description": "Chat, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chat.css",
+        "icons/chat.tsx",
+        {
+          "path": "icons/chat.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-send",
+      "type": "icons",
+      "title": "Send icon",
+      "description": "Send, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/send.css",
+        "icons/send.tsx",
+        {
+          "path": "icons/send.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-phone",
+      "type": "icons",
+      "title": "Phone icon",
+      "description": "Phone, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/phone.css",
+        "icons/phone.tsx",
+        {
+          "path": "icons/phone.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-video",
+      "type": "icons",
+      "title": "Video icon",
+      "description": "Video, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/video.css",
+        "icons/video.tsx",
+        {
+          "path": "icons/video.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-image",
+      "type": "icons",
+      "title": "Image icon",
+      "description": "Image, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/image.css",
+        "icons/image.tsx",
+        {
+          "path": "icons/image.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-camera",
+      "type": "icons",
+      "title": "Camera icon",
+      "description": "Camera, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/camera.css",
+        "icons/camera.tsx",
+        {
+          "path": "icons/camera.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mic",
+      "type": "icons",
+      "title": "Mic icon",
+      "description": "Mic, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mic.css",
+        "icons/mic.tsx",
+        {
+          "path": "icons/mic.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-volume",
+      "type": "icons",
+      "title": "Volume icon",
+      "description": "Volume, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/volume.css",
+        "icons/volume.tsx",
+        {
+          "path": "icons/volume.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-paperclip",
+      "type": "icons",
+      "title": "Paperclip icon",
+      "description": "Paperclip, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/paperclip.css",
+        "icons/paperclip.tsx",
+        {
+          "path": "icons/paperclip.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-heart",
+      "type": "icons",
+      "title": "Heart icon",
+      "description": "Heart, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/heart.css",
+        "icons/heart.tsx",
+        {
+          "path": "icons/heart.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-star",
+      "type": "icons",
+      "title": "Star icon",
+      "description": "Star, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/star.css",
+        "icons/star.tsx",
+        {
+          "path": "icons/star.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bookmark",
+      "type": "icons",
+      "title": "Bookmark icon",
+      "description": "Bookmark, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bookmark.css",
+        "icons/bookmark.tsx",
+        {
+          "path": "icons/bookmark.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-calendar",
+      "type": "icons",
+      "title": "Calendar icon",
+      "description": "Calendar, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/calendar.css",
+        "icons/calendar.tsx",
+        {
+          "path": "icons/calendar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-clock",
+      "type": "icons",
+      "title": "Clock icon",
+      "description": "Clock, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/clock.css",
+        "icons/clock.tsx",
+        {
+          "path": "icons/clock.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file",
+      "type": "icons",
+      "title": "File icon",
+      "description": "File, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file.css",
+        "icons/file.tsx",
+        {
+          "path": "icons/file.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder",
+      "type": "icons",
+      "title": "Folder icon",
+      "description": "Folder, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/folder.css",
+        "icons/folder.tsx",
+        {
+          "path": "icons/folder.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-lock",
+      "type": "icons",
+      "title": "Lock icon",
+      "description": "Lock, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/lock.css",
+        "icons/lock.tsx",
+        {
+          "path": "icons/lock.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-eye",
+      "type": "icons",
+      "title": "Eye icon",
+      "description": "Eye, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/eye.css",
+        "icons/eye.tsx",
+        {
+          "path": "icons/eye.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-filter",
+      "type": "icons",
+      "title": "Filter icon",
+      "description": "Filter, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/filter.css",
+        "icons/filter.tsx",
+        {
+          "path": "icons/filter.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-loader",
+      "type": "icons",
+      "title": "Loader icon",
+      "description": "Loader, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/loader.css",
+        "icons/loader.tsx",
+        {
+          "path": "icons/loader.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bag",
+      "type": "icons",
+      "title": "Bag icon",
+      "description": "Bag, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bag.css",
+        "icons/bag.tsx",
+        {
+          "path": "icons/bag.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cart",
+      "type": "icons",
+      "title": "Cart icon",
+      "description": "Cart, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cart.css",
+        "icons/cart.tsx",
+        {
+          "path": "icons/cart.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-discount",
+      "type": "icons",
+      "title": "Discount icon",
+      "description": "Discount, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/discount.css",
+        "icons/discount.tsx",
+        {
+          "path": "icons/discount.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-gift",
+      "type": "icons",
+      "title": "Gift icon",
+      "description": "Gift, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/gift.css",
+        "icons/gift.tsx",
+        {
+          "path": "icons/gift.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-store",
+      "type": "icons",
+      "title": "Store icon",
+      "description": "Store, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/store.css",
+        "icons/store.tsx",
+        {
+          "path": "icons/store.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-piggy-bank",
+      "type": "icons",
+      "title": "Piggy bank icon",
+      "description": "Piggy bank, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/piggy-bank.css",
+        "icons/piggy-bank.tsx",
+        {
+          "path": "icons/piggy-bank.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-location",
+      "type": "icons",
+      "title": "Location icon",
+      "description": "Location, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/location.css",
+        "icons/location.tsx",
+        {
+          "path": "icons/location.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-globe",
+      "type": "icons",
+      "title": "Globe icon",
+      "description": "Globe, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/globe.css",
+        "icons/globe.tsx",
+        {
+          "path": "icons/globe.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-link",
+      "type": "icons",
+      "title": "Link icon",
+      "description": "Link, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/link.css",
+        "icons/link.tsx",
+        {
+          "path": "icons/link.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cloud",
+      "type": "icons",
+      "title": "Cloud icon",
+      "description": "Cloud, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cloud.css",
+        "icons/cloud.tsx",
+        {
+          "path": "icons/cloud.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-umbrella",
+      "type": "icons",
+      "title": "Umbrella icon",
+      "description": "Umbrella, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/umbrella.css",
+        "icons/umbrella.tsx",
+        {
+          "path": "icons/umbrella.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sun",
+      "type": "icons",
+      "title": "Sun icon",
+      "description": "Sun, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sun.css",
+        "icons/sun.tsx",
+        {
+          "path": "icons/sun.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-moon",
+      "type": "icons",
+      "title": "Moon icon",
+      "description": "Moon, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/moon.css",
+        "icons/moon.tsx",
+        {
+          "path": "icons/moon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-wifi",
+      "type": "icons",
+      "title": "Wi-Fi icon",
+      "description": "Wi-Fi, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/wifi.css",
+        "icons/wifi.tsx",
+        {
+          "path": "icons/wifi.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-battery",
+      "type": "icons",
+      "title": "Battery icon",
+      "description": "Battery, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/battery.css",
+        "icons/battery.tsx",
+        {
+          "path": "icons/battery.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bolt",
+      "type": "icons",
+      "title": "Bolt icon",
+      "description": "Bolt, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bolt.css",
+        "icons/bolt.tsx",
+        {
+          "path": "icons/bolt.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-play",
+      "type": "icons",
+      "title": "Play icon",
+      "description": "Play, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/play.css",
+        "icons/play.tsx",
+        {
+          "path": "icons/play.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bot",
+      "type": "icons",
+      "title": "Bot icon",
+      "description": "Bot, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bot.css",
+        "icons/bot.tsx",
+        {
+          "path": "icons/bot.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-brain",
+      "type": "icons",
+      "title": "Brain icon",
+      "description": "Brain, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/brain.css",
+        "icons/brain.tsx",
+        {
+          "path": "icons/brain.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cpu",
+      "type": "icons",
+      "title": "CPU icon",
+      "description": "CPU, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cpu.css",
+        "icons/cpu.tsx",
+        {
+          "path": "icons/cpu.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-workflow",
+      "type": "icons",
+      "title": "Workflow icon",
+      "description": "Workflow, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/workflow.css",
+        "icons/workflow.tsx",
+        {
+          "path": "icons/workflow.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-network",
+      "type": "icons",
+      "title": "Network icon",
+      "description": "Network, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/network.css",
+        "icons/network.tsx",
+        {
+          "path": "icons/network.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-webhook",
+      "type": "icons",
+      "title": "Webhook icon",
+      "description": "Webhook, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/webhook.css",
+        "icons/webhook.tsx",
+        {
+          "path": "icons/webhook.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-blocks",
+      "type": "icons",
+      "title": "Blocks icon",
+      "description": "Blocks, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/blocks.css",
+        "icons/blocks.tsx",
+        {
+          "path": "icons/blocks.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-binary",
+      "type": "icons",
+      "title": "Binary icon",
+      "description": "Binary, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/binary.css",
+        "icons/binary.tsx",
+        {
+          "path": "icons/binary.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-circuit-board",
+      "type": "icons",
+      "title": "Circuit board icon",
+      "description": "Circuit board, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/circuit-board.css",
+        "icons/circuit-board.tsx",
+        {
+          "path": "icons/circuit-board.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-scan-face",
+      "type": "icons",
+      "title": "Scan face icon",
+      "description": "Scan face, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/scan-face.css",
+        "icons/scan-face.tsx",
+        {
+          "path": "icons/scan-face.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-palette",
+      "type": "icons",
+      "title": "Palette icon",
+      "description": "Palette, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/palette.css",
+        "icons/palette.tsx",
+        {
+          "path": "icons/palette.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-paintbrush",
+      "type": "icons",
+      "title": "Paintbrush icon",
+      "description": "Paintbrush, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/paintbrush.css",
+        "icons/paintbrush.tsx",
+        {
+          "path": "icons/paintbrush.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pencil",
+      "type": "icons",
+      "title": "Pencil icon",
+      "description": "Pencil, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pencil.css",
+        "icons/pencil.tsx",
+        {
+          "path": "icons/pencil.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-brush",
+      "type": "icons",
+      "title": "Brush icon",
+      "description": "Brush, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/brush.css",
+        "icons/brush.tsx",
+        {
+          "path": "icons/brush.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-wand-sparkles",
+      "type": "icons",
+      "title": "Wand sparkles icon",
+      "description": "Wand sparkles, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/wand-sparkles.css",
+        "icons/wand-sparkles.tsx",
+        {
+          "path": "icons/wand-sparkles.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pen-tool",
+      "type": "icons",
+      "title": "Pen tool icon",
+      "description": "Pen tool, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pen-tool.css",
+        "icons/pen-tool.tsx",
+        {
+          "path": "icons/pen-tool.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-ruler",
+      "type": "icons",
+      "title": "Ruler icon",
+      "description": "Ruler, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/ruler.css",
+        "icons/ruler.tsx",
+        {
+          "path": "icons/ruler.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-crop",
+      "type": "icons",
+      "title": "Crop icon",
+      "description": "Crop, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/crop.css",
+        "icons/crop.tsx",
+        {
+          "path": "icons/crop.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pipette",
+      "type": "icons",
+      "title": "Pipette icon",
+      "description": "Pipette, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pipette.css",
+        "icons/pipette.tsx",
+        {
+          "path": "icons/pipette.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shapes",
+      "type": "icons",
+      "title": "Shapes icon",
+      "description": "Shapes, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shapes.css",
+        "icons/shapes.tsx",
+        {
+          "path": "icons/shapes.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chart-bar",
+      "type": "icons",
+      "title": "Chart bar icon",
+      "description": "Chart bar, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chart-bar.css",
+        "icons/chart-bar.tsx",
+        {
+          "path": "icons/chart-bar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chart-line",
+      "type": "icons",
+      "title": "Chart line icon",
+      "description": "Chart line, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chart-line.css",
+        "icons/chart-line.tsx",
+        {
+          "path": "icons/chart-line.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chart-pie",
+      "type": "icons",
+      "title": "Chart pie icon",
+      "description": "Chart pie, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chart-pie.css",
+        "icons/chart-pie.tsx",
+        {
+          "path": "icons/chart-pie.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-trending-up",
+      "type": "icons",
+      "title": "Trending up icon",
+      "description": "Trending up, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/trending-up.css",
+        "icons/trending-up.tsx",
+        {
+          "path": "icons/trending-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-trending-down",
+      "type": "icons",
+      "title": "Trending down icon",
+      "description": "Trending down, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/trending-down.css",
+        "icons/trending-down.tsx",
+        {
+          "path": "icons/trending-down.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-briefcase",
+      "type": "icons",
+      "title": "Briefcase icon",
+      "description": "Briefcase, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/briefcase.css",
+        "icons/briefcase.tsx",
+        {
+          "path": "icons/briefcase.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-building",
+      "type": "icons",
+      "title": "Building icon",
+      "description": "Building, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/building.css",
+        "icons/building.tsx",
+        {
+          "path": "icons/building.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-presentation",
+      "type": "icons",
+      "title": "Presentation icon",
+      "description": "Presentation, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/presentation.css",
+        "icons/presentation.tsx",
+        {
+          "path": "icons/presentation.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-target",
+      "type": "icons",
+      "title": "Target icon",
+      "description": "Target, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/target.css",
+        "icons/target.tsx",
+        {
+          "path": "icons/target.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-handshake",
+      "type": "icons",
+      "title": "Handshake icon",
+      "description": "Handshake, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/handshake.css",
+        "icons/handshake.tsx",
+        {
+          "path": "icons/handshake.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-car",
+      "type": "icons",
+      "title": "Car icon",
+      "description": "Car, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/car.css",
+        "icons/car.tsx",
+        {
+          "path": "icons/car.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-plane",
+      "type": "icons",
+      "title": "Plane icon",
+      "description": "Plane, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/plane.css",
+        "icons/plane.tsx",
+        {
+          "path": "icons/plane.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-train",
+      "type": "icons",
+      "title": "Train icon",
+      "description": "Train, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/train.css",
+        "icons/train.tsx",
+        {
+          "path": "icons/train.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bus",
+      "type": "icons",
+      "title": "Bus icon",
+      "description": "Bus, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bus.css",
+        "icons/bus.tsx",
+        {
+          "path": "icons/bus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-truck",
+      "type": "icons",
+      "title": "Truck icon",
+      "description": "Truck, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/truck.css",
+        "icons/truck.tsx",
+        {
+          "path": "icons/truck.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bike",
+      "type": "icons",
+      "title": "Bike icon",
+      "description": "Bike, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bike.css",
+        "icons/bike.tsx",
+        {
+          "path": "icons/bike.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-ship",
+      "type": "icons",
+      "title": "Ship icon",
+      "description": "Ship, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/ship.css",
+        "icons/ship.tsx",
+        {
+          "path": "icons/ship.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-navigation",
+      "type": "icons",
+      "title": "Navigation icon",
+      "description": "Navigation, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/navigation.css",
+        "icons/navigation.tsx",
+        {
+          "path": "icons/navigation.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-map",
+      "type": "icons",
+      "title": "Map icon",
+      "description": "Map, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/map.css",
+        "icons/map.tsx",
+        {
+          "path": "icons/map.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-luggage",
+      "type": "icons",
+      "title": "Luggage icon",
+      "description": "Luggage, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/luggage.css",
+        "icons/luggage.tsx",
+        {
+          "path": "icons/luggage.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-ticket",
+      "type": "icons",
+      "title": "Ticket icon",
+      "description": "Ticket, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/ticket.css",
+        "icons/ticket.tsx",
+        {
+          "path": "icons/ticket.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-coffee",
+      "type": "icons",
+      "title": "Coffee icon",
+      "description": "Coffee, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/coffee.css",
+        "icons/coffee.tsx",
+        {
+          "path": "icons/coffee.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-utensils",
+      "type": "icons",
+      "title": "Utensils icon",
+      "description": "Utensils, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/utensils.css",
+        "icons/utensils.tsx",
+        {
+          "path": "icons/utensils.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chef-hat",
+      "type": "icons",
+      "title": "Chef hat icon",
+      "description": "Chef hat, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chef-hat.css",
+        "icons/chef-hat.tsx",
+        {
+          "path": "icons/chef-hat.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pizza",
+      "type": "icons",
+      "title": "Pizza icon",
+      "description": "Pizza, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pizza.css",
+        "icons/pizza.tsx",
+        {
+          "path": "icons/pizza.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sandwich",
+      "type": "icons",
+      "title": "Sandwich icon",
+      "description": "Sandwich, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sandwich.css",
+        "icons/sandwich.tsx",
+        {
+          "path": "icons/sandwich.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cake",
+      "type": "icons",
+      "title": "Cake icon",
+      "description": "Cake, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cake.css",
+        "icons/cake.tsx",
+        {
+          "path": "icons/cake.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-apple",
+      "type": "icons",
+      "title": "Apple icon",
+      "description": "Apple, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/apple.css",
+        "icons/apple.tsx",
+        {
+          "path": "icons/apple.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-wine",
+      "type": "icons",
+      "title": "Wine icon",
+      "description": "Wine, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/wine.css",
+        "icons/wine.tsx",
+        {
+          "path": "icons/wine.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cup-soda",
+      "type": "icons",
+      "title": "Cup soda icon",
+      "description": "Cup soda, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cup-soda.css",
+        "icons/cup-soda.tsx",
+        {
+          "path": "icons/cup-soda.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-salad",
+      "type": "icons",
+      "title": "Salad icon",
+      "description": "Salad, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/salad.css",
+        "icons/salad.tsx",
+        {
+          "path": "icons/salad.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cloud-sun",
+      "type": "icons",
+      "title": "Cloud sun icon",
+      "description": "Cloud sun, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cloud-sun.css",
+        "icons/cloud-sun.tsx",
+        {
+          "path": "icons/cloud-sun.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cloud-rain",
+      "type": "icons",
+      "title": "Cloud rain icon",
+      "description": "Cloud rain, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cloud-rain.css",
+        "icons/cloud-rain.tsx",
+        {
+          "path": "icons/cloud-rain.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cloud-snow",
+      "type": "icons",
+      "title": "Cloud snow icon",
+      "description": "Cloud snow, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cloud-snow.css",
+        "icons/cloud-snow.tsx",
+        {
+          "path": "icons/cloud-snow.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cloud-lightning",
+      "type": "icons",
+      "title": "Cloud lightning icon",
+      "description": "Cloud lightning, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cloud-lightning.css",
+        "icons/cloud-lightning.tsx",
+        {
+          "path": "icons/cloud-lightning.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-wind",
+      "type": "icons",
+      "title": "Wind icon",
+      "description": "Wind, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/wind.css",
+        "icons/wind.tsx",
+        {
+          "path": "icons/wind.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-droplet",
+      "type": "icons",
+      "title": "Droplet icon",
+      "description": "Droplet, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/droplet.css",
+        "icons/droplet.tsx",
+        {
+          "path": "icons/droplet.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-flame",
+      "type": "icons",
+      "title": "Flame icon",
+      "description": "Flame, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/flame.css",
+        "icons/flame.tsx",
+        {
+          "path": "icons/flame.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-leaf",
+      "type": "icons",
+      "title": "Leaf icon",
+      "description": "Leaf, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/leaf.css",
+        "icons/leaf.tsx",
+        {
+          "path": "icons/leaf.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tree-pine",
+      "type": "icons",
+      "title": "Tree pine icon",
+      "description": "Tree pine, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tree-pine.css",
+        "icons/tree-pine.tsx",
+        {
+          "path": "icons/tree-pine.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mountain",
+      "type": "icons",
+      "title": "Mountain icon",
+      "description": "Mountain, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mountain.css",
+        "icons/mountain.tsx",
+        {
+          "path": "icons/mountain.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-book",
+      "type": "icons",
+      "title": "Book icon",
+      "description": "Book, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/book.css",
+        "icons/book.tsx",
+        {
+          "path": "icons/book.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-book-open",
+      "type": "icons",
+      "title": "Book open icon",
+      "description": "Book open, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/book-open.css",
+        "icons/book-open.tsx",
+        {
+          "path": "icons/book-open.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-graduation-cap",
+      "type": "icons",
+      "title": "Graduation cap icon",
+      "description": "Graduation cap, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/graduation-cap.css",
+        "icons/graduation-cap.tsx",
+        {
+          "path": "icons/graduation-cap.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-school",
+      "type": "icons",
+      "title": "School icon",
+      "description": "School, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/school.css",
+        "icons/school.tsx",
+        {
+          "path": "icons/school.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-library",
+      "type": "icons",
+      "title": "Library icon",
+      "description": "Library, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/library.css",
+        "icons/library.tsx",
+        {
+          "path": "icons/library.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-notebook",
+      "type": "icons",
+      "title": "Notebook icon",
+      "description": "Notebook, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/notebook.css",
+        "icons/notebook.tsx",
+        {
+          "path": "icons/notebook.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-clipboard",
+      "type": "icons",
+      "title": "Clipboard icon",
+      "description": "Clipboard, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/clipboard.css",
+        "icons/clipboard.tsx",
+        {
+          "path": "icons/clipboard.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-lightbulb",
+      "type": "icons",
+      "title": "Lightbulb icon",
+      "description": "Lightbulb, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/lightbulb.css",
+        "icons/lightbulb.tsx",
+        {
+          "path": "icons/lightbulb.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-calculator",
+      "type": "icons",
+      "title": "Calculator icon",
+      "description": "Calculator, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/calculator.css",
+        "icons/calculator.tsx",
+        {
+          "path": "icons/calculator.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-microscope",
+      "type": "icons",
+      "title": "Microscope icon",
+      "description": "Microscope, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/microscope.css",
+        "icons/microscope.tsx",
+        {
+          "path": "icons/microscope.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-key",
+      "type": "icons",
+      "title": "Key icon",
+      "description": "Key, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/key.css",
+        "icons/key.tsx",
+        {
+          "path": "icons/key.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-fingerprint",
+      "type": "icons",
+      "title": "Fingerprint icon",
+      "description": "Fingerprint, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/fingerprint.css",
+        "icons/fingerprint.tsx",
+        {
+          "path": "icons/fingerprint.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shield",
+      "type": "icons",
+      "title": "Shield icon",
+      "description": "Shield, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shield.css",
+        "icons/shield.tsx",
+        {
+          "path": "icons/shield.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shield-alert",
+      "type": "icons",
+      "title": "Shield alert icon",
+      "description": "Shield alert, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shield-alert.css",
+        "icons/shield-alert.tsx",
+        {
+          "path": "icons/shield-alert.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shield-check",
+      "type": "icons",
+      "title": "Shield check icon",
+      "description": "Shield check, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shield-check.css",
+        "icons/shield-check.tsx",
+        {
+          "path": "icons/shield-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-scan-eye",
+      "type": "icons",
+      "title": "Scan eye icon",
+      "description": "Scan eye, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/scan-eye.css",
+        "icons/scan-eye.tsx",
+        {
+          "path": "icons/scan-eye.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-lock-keyhole",
+      "type": "icons",
+      "title": "Lock keyhole icon",
+      "description": "Lock keyhole, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/lock-keyhole.css",
+        "icons/lock-keyhole.tsx",
+        {
+          "path": "icons/lock-keyhole.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-lock",
+      "type": "icons",
+      "title": "File lock icon",
+      "description": "File lock, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-lock.css",
+        "icons/file-lock.tsx",
+        {
+          "path": "icons/file-lock.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-check",
+      "type": "icons",
+      "title": "User check icon",
+      "description": "User check, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-check.css",
+        "icons/user-check.tsx",
+        {
+          "path": "icons/user-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-badge-check",
+      "type": "icons",
+      "title": "Badge check icon",
+      "description": "Badge check, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/badge-check.css",
+        "icons/badge-check.tsx",
+        {
+          "path": "icons/badge-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-layout-dashboard",
+      "type": "icons",
+      "title": "Dashboard icon",
+      "description": "Dashboard, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/layout-dashboard.css",
+        "icons/layout-dashboard.tsx",
+        {
+          "path": "icons/layout-dashboard.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-layout-grid",
+      "type": "icons",
+      "title": "Layout grid icon",
+      "description": "Layout grid, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/layout-grid.css",
+        "icons/layout-grid.tsx",
+        {
+          "path": "icons/layout-grid.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-layout-list",
+      "type": "icons",
+      "title": "Layout list icon",
+      "description": "Layout list, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/layout-list.css",
+        "icons/layout-list.tsx",
+        {
+          "path": "icons/layout-list.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sidebar",
+      "type": "icons",
+      "title": "Sidebar icon",
+      "description": "Sidebar, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sidebar.css",
+        "icons/sidebar.tsx",
+        {
+          "path": "icons/sidebar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-maximize",
+      "type": "icons",
+      "title": "Maximize icon",
+      "description": "Maximize, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/maximize.css",
+        "icons/maximize.tsx",
+        {
+          "path": "icons/maximize.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-minimize",
+      "type": "icons",
+      "title": "Minimize icon",
+      "description": "Minimize, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/minimize.css",
+        "icons/minimize.tsx",
+        {
+          "path": "icons/minimize.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-expand",
+      "type": "icons",
+      "title": "Expand icon",
+      "description": "Expand, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/expand.css",
+        "icons/expand.tsx",
+        {
+          "path": "icons/expand.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-external-link",
+      "type": "icons",
+      "title": "External link icon",
+      "description": "External link, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/external-link.css",
+        "icons/external-link.tsx",
+        {
+          "path": "icons/external-link.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-thumbs-up",
+      "type": "icons",
+      "title": "Thumbs up icon",
+      "description": "Thumbs up, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/thumbs-up.css",
+        "icons/thumbs-up.tsx",
+        {
+          "path": "icons/thumbs-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-thumbs-down",
+      "type": "icons",
+      "title": "Thumbs down icon",
+      "description": "Thumbs down, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/thumbs-down.css",
+        "icons/thumbs-down.tsx",
+        {
+          "path": "icons/thumbs-down.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-message-square-plus",
+      "type": "icons",
+      "title": "Message square plus icon",
+      "description": "Message square plus, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/message-square-plus.css",
+        "icons/message-square-plus.tsx",
+        {
+          "path": "icons/message-square-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-flag",
+      "type": "icons",
+      "title": "Flag icon",
+      "description": "Flag, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/flag.css",
+        "icons/flag.tsx",
+        {
+          "path": "icons/flag.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pin",
+      "type": "icons",
+      "title": "Pin icon",
+      "description": "Pin, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pin.css",
+        "icons/pin.tsx",
+        {
+          "path": "icons/pin.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sparkles",
+      "type": "icons",
+      "title": "Sparkles icon",
+      "description": "Sparkles, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sparkles.css",
+        "icons/sparkles.tsx",
+        {
+          "path": "icons/sparkles.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-smile",
+      "type": "icons",
+      "title": "Smile icon",
+      "description": "Smile, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/smile.css",
+        "icons/smile.tsx",
+        {
+          "path": "icons/smile.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-frown",
+      "type": "icons",
+      "title": "Frown icon",
+      "description": "Frown, animated, in 3 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/frown.css",
+        "icons/frown.tsx",
+        {
+          "path": "icons/frown.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-crown",
+      "type": "icons",
+      "title": "Crown icon",
+      "description": "Crown, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/crown.css",
+        "icons/crown.tsx",
+        {
+          "path": "icons/crown.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rocket",
+      "type": "icons",
+      "title": "Rocket icon",
+      "description": "Rocket, animated, in 2 designs.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rocket.css",
+        "icons/rocket.tsx",
+        {
+          "path": "icons/rocket.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-terminal",
+      "type": "icons",
+      "title": "Terminal icon",
+      "description": "Terminal, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/terminal.css",
+        "icons/terminal.tsx",
+        {
+          "path": "icons/terminal.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-code",
+      "type": "icons",
+      "title": "Code icon",
+      "description": "Code, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/code.css",
+        "icons/code.tsx",
+        {
+          "path": "icons/code.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-database",
+      "type": "icons",
+      "title": "Database icon",
+      "description": "Database, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/database.css",
+        "icons/database.tsx",
+        {
+          "path": "icons/database.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-server",
+      "type": "icons",
+      "title": "Server icon",
+      "description": "Server, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/server.css",
+        "icons/server.tsx",
+        {
+          "path": "icons/server.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-laptop",
+      "type": "icons",
+      "title": "Laptop icon",
+      "description": "Laptop, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/laptop.css",
+        "icons/laptop.tsx",
+        {
+          "path": "icons/laptop.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-git-branch",
+      "type": "icons",
+      "title": "Git branch icon",
+      "description": "Git branch, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/git-branch.css",
+        "icons/git-branch.tsx",
+        {
+          "path": "icons/git-branch.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bug",
+      "type": "icons",
+      "title": "Bug icon",
+      "description": "Bug, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bug.css",
+        "icons/bug.tsx",
+        {
+          "path": "icons/bug.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mouse-pointer",
+      "type": "icons",
+      "title": "Mouse pointer icon",
+      "description": "Mouse pointer, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mouse-pointer.css",
+        "icons/mouse-pointer.tsx",
+        {
+          "path": "icons/mouse-pointer.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-trophy",
+      "type": "icons",
+      "title": "Trophy icon",
+      "description": "Trophy, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/trophy.css",
+        "icons/trophy.tsx",
+        {
+          "path": "icons/trophy.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-gamepad",
+      "type": "icons",
+      "title": "Gamepad icon",
+      "description": "Gamepad, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/gamepad.css",
+        "icons/gamepad.tsx",
+        {
+          "path": "icons/gamepad.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-music",
+      "type": "icons",
+      "title": "Music icon",
+      "description": "Music, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/music.css",
+        "icons/music.tsx",
+        {
+          "path": "icons/music.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-headphones",
+      "type": "icons",
+      "title": "Headphones icon",
+      "description": "Headphones, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/headphones.css",
+        "icons/headphones.tsx",
+        {
+          "path": "icons/headphones.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-dice",
+      "type": "icons",
+      "title": "Dice icon",
+      "description": "Dice, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/dice.css",
+        "icons/dice.tsx",
+        {
+          "path": "icons/dice.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-puzzle",
+      "type": "icons",
+      "title": "Puzzle icon",
+      "description": "Puzzle, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/puzzle.css",
+        "icons/puzzle.tsx",
+        {
+          "path": "icons/puzzle.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-anchor",
+      "type": "icons",
+      "title": "Anchor icon",
+      "description": "Anchor, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/anchor.css",
+        "icons/anchor.tsx",
+        {
+          "path": "icons/anchor.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-github",
+      "type": "icons",
+      "title": "GitHub icon",
+      "description": "GitHub, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/github.css",
+        "icons/github.tsx",
+        {
+          "path": "icons/github.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-gitlab",
+      "type": "icons",
+      "title": "GitLab icon",
+      "description": "GitLab, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/gitlab.css",
+        "icons/gitlab.tsx",
+        {
+          "path": "icons/gitlab.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-leetcode",
+      "type": "icons",
+      "title": "LeetCode icon",
+      "description": "LeetCode, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/leetcode.css",
+        "icons/leetcode.tsx",
+        {
+          "path": "icons/leetcode.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-stackoverflow",
+      "type": "icons",
+      "title": "Stack Overflow icon",
+      "description": "Stack Overflow, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/stackoverflow.css",
+        "icons/stackoverflow.tsx",
+        {
+          "path": "icons/stackoverflow.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-linkedin",
+      "type": "icons",
+      "title": "LinkedIn icon",
+      "description": "LinkedIn, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/linkedin.css",
+        "icons/linkedin.tsx",
+        {
+          "path": "icons/linkedin.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-instagram",
+      "type": "icons",
+      "title": "Instagram icon",
+      "description": "Instagram, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/instagram.css",
+        "icons/instagram.tsx",
+        {
+          "path": "icons/instagram.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-facebook",
+      "type": "icons",
+      "title": "Facebook icon",
+      "description": "Facebook, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/facebook.css",
+        "icons/facebook.tsx",
+        {
+          "path": "icons/facebook.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-meta",
+      "type": "icons",
+      "title": "Meta icon",
+      "description": "Meta, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/meta.css",
+        "icons/meta.tsx",
+        {
+          "path": "icons/meta.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-twitter-x",
+      "type": "icons",
+      "title": "X (Twitter) icon",
+      "description": "X (Twitter), animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/twitter-x.css",
+        "icons/twitter-x.tsx",
+        {
+          "path": "icons/twitter-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-youtube",
+      "type": "icons",
+      "title": "YouTube icon",
+      "description": "YouTube, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/youtube.css",
+        "icons/youtube.tsx",
+        {
+          "path": "icons/youtube.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tiktok",
+      "type": "icons",
+      "title": "TikTok icon",
+      "description": "TikTok, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tiktok.css",
+        "icons/tiktok.tsx",
+        {
+          "path": "icons/tiktok.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-reddit",
+      "type": "icons",
+      "title": "Reddit icon",
+      "description": "Reddit, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/reddit.css",
+        "icons/reddit.tsx",
+        {
+          "path": "icons/reddit.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pinterest",
+      "type": "icons",
+      "title": "Pinterest icon",
+      "description": "Pinterest, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pinterest.css",
+        "icons/pinterest.tsx",
+        {
+          "path": "icons/pinterest.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-discord",
+      "type": "icons",
+      "title": "Discord icon",
+      "description": "Discord, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/discord.css",
+        "icons/discord.tsx",
+        {
+          "path": "icons/discord.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-slack",
+      "type": "icons",
+      "title": "Slack icon",
+      "description": "Slack, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/slack.css",
+        "icons/slack.tsx",
+        {
+          "path": "icons/slack.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-whatsapp",
+      "type": "icons",
+      "title": "WhatsApp icon",
+      "description": "WhatsApp, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/whatsapp.css",
+        "icons/whatsapp.tsx",
+        {
+          "path": "icons/whatsapp.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-spotify",
+      "type": "icons",
+      "title": "Spotify icon",
+      "description": "Spotify, animated, in one design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/spotify.css",
+        "icons/spotify.tsx",
+        {
+          "path": "icons/spotify.ts",
+          "framework": "html"
+        }
+      ]
     }
   ]
 }

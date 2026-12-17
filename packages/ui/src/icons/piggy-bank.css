@@ -1,0 +1,257 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Piggy bank. */
+  .cz-ani-piggy-bank [data-part="pig"] {
+    transform-origin: 11px 20.5px;
+  }
+  .cz-ani-piggy-bank [data-part="tail"] {
+    transform-origin: 3.5px 12.5px;
+  }
+  .cz-ani-piggy-bank [data-part="clink"] {
+    transform-origin: 11px 8px;
+  }
+  .cz-ani-piggy-bank [data-part="clink"] {
+    opacity: 0;
+  }
+  .cz-ani-piggy-bank :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-piggy-bank-coin {
+    0% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    14% {
+      transform: translate(0px, -1.6px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    28% {
+      transform: translate(0px, 5px);
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    32% {
+      transform: translate(0px, 6.6px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70% {
+      transform: translate(0px, -4px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    84% {
+      transform: translate(0px, 0.4px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    92% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-piggy-bank-pig {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    28% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    36% {
+      transform: translate(0px, 0px) scale(1.1, 0.86);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    48% {
+      transform: translate(0px, -2.4px) scale(0.95, 1.07);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    60% {
+      transform: translate(0px, 0px) scale(1.07, 0.92);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    70% {
+      transform: translate(0px, 0px) scale(0.98, 1.03);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-piggy-bank-tail {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    36% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    43.71% {
+      transform: rotate(30deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    51.43% {
+      transform: rotate(-23.242deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    59.14% {
+      transform: rotate(17.006deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    66.86% {
+      transform: rotate(-11.368deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    74.57% {
+      transform: rotate(6.444deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    82.29% {
+      transform: rotate(-2.442deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    90% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-piggy-bank-clink {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    29.9% {
+      transform: scale(0.5, 0.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    30% {
+      transform: scale(0.5, 0.5);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    43.2% {
+      transform: scale(1.231, 1.231);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    54% {
+      transform: scale(1.35, 1.35);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.35, 1.35);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-piggy-bank[data-playing] [data-part="coin"],
+    .cz-ani-piggy-bank[data-trigger="loop"] [data-part="coin"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="coin"] {
+      animation: cz-ani-piggy-bank-coin calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-playing] [data-part="pig"],
+    .cz-ani-piggy-bank[data-trigger="loop"] [data-part="pig"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="pig"] {
+      animation: cz-ani-piggy-bank-pig calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-playing] [data-part="tail"],
+    .cz-ani-piggy-bank[data-trigger="loop"] [data-part="tail"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="tail"] {
+      animation: cz-ani-piggy-bank-tail calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-playing] [data-part="clink"],
+    .cz-ani-piggy-bank[data-trigger="loop"] [data-part="clink"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="clink"] {
+      animation: cz-ani-piggy-bank-clink calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-piggy-bank[data-trigger="hover"]:hover [data-part="coin"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="coin"] {
+      animation: cz-ani-piggy-bank-coin calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-trigger="hover"]:hover [data-part="pig"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="pig"] {
+      animation: cz-ani-piggy-bank-pig calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-trigger="hover"]:hover [data-part="tail"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="tail"] {
+      animation: cz-ani-piggy-bank-tail calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-trigger="hover"]:hover [data-part="clink"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="clink"] {
+      animation: cz-ani-piggy-bank-clink calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-piggy-bank[data-trigger="hover"]:active [data-part="coin"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="coin"] {
+      animation: cz-ani-piggy-bank-coin calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-trigger="hover"]:active [data-part="pig"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="pig"] {
+      animation: cz-ani-piggy-bank-pig calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-trigger="hover"]:active [data-part="tail"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="tail"] {
+      animation: cz-ani-piggy-bank-tail calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-piggy-bank[data-trigger="hover"]:active [data-part="clink"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-piggy-bank[data-trigger="hover"]
+      [data-part="clink"] {
+      animation: cz-ani-piggy-bank-clink calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

@@ -49,9 +49,14 @@ function markPlace(target: URL): void {
     const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href]')].filter(
       (link) => link.origin === target.origin,
     );
+    // A bar of sections (the top bar, the tab bar) marks the section a page lies under; a list of pages (a side nav,
+    // a data-cz-peers list) marks only the page itself, and stays as it is for a page it does not list.
+    const sections = nav.closest('[data-cz-persist="header"], [data-cz-persist="footer"]') !== null;
     const owner =
       links.find((link) => address(new URL(link.href)) === address(target)) ??
-      links.filter((link) => owns(link, target.pathname)).sort((a, b) => b.pathname.length - a.pathname.length)[0];
+      (sections
+        ? links.filter((link) => owns(link, target.pathname)).sort((a, b) => b.pathname.length - a.pathname.length)[0]
+        : undefined);
     if (!owner) continue;
     const place = address(new URL(owner.href));
     for (const link of links) {

@@ -1,0 +1,206 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* WhatsApp. */
+  .cz-ani-whatsapp [data-part="bubble"] {
+    transform-origin: 2.6px 21.4px;
+  }
+  .cz-ani-whatsapp [data-part="buzz"] {
+    opacity: 0;
+  }
+  .cz-ani-whatsapp :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-whatsapp-bubble {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    14% {
+      transform: scale(0.88, 0.88);
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    30% {
+      transform: scale(1.05, 1.05);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    42% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-whatsapp-handset {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    28% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    35.33% {
+      transform: rotate(22deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    42.67% {
+      transform: rotate(-18.249deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      transform: rotate(14.706deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    57.33% {
+      transform: rotate(-11.393deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    64.67% {
+      transform: rotate(8.336deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    72% {
+      transform: rotate(-5.573deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    79.33% {
+      transform: rotate(3.159deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86.67% {
+      transform: rotate(-1.197deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    94% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-whatsapp-buzz {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    35.9% {
+      transform: scale(0.92, 0.92);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    36% {
+      transform: scale(0.92, 0.92);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    45.9% {
+      transform: scale(1.032, 1.032);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    54% {
+      transform: scale(1.05, 1.05);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    59.9% {
+      transform: scale(0.92, 0.92);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    60% {
+      transform: scale(0.92, 0.92);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    71% {
+      transform: scale(1.04, 1.04);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    80% {
+      transform: scale(1.06, 1.06);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.06, 1.06);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-whatsapp[data-playing] [data-part="bubble"],
+    .cz-ani-whatsapp[data-trigger="loop"] [data-part="bubble"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="bubble"] {
+      animation: cz-ani-whatsapp-bubble calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-whatsapp[data-playing] [data-part="handset"],
+    .cz-ani-whatsapp[data-trigger="loop"] [data-part="handset"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="handset"] {
+      animation: cz-ani-whatsapp-handset calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-whatsapp[data-playing] [data-part="buzz"],
+    .cz-ani-whatsapp[data-trigger="loop"] [data-part="buzz"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="buzz"] {
+      animation: cz-ani-whatsapp-buzz calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-whatsapp[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-whatsapp[data-trigger="hover"]:hover [data-part="bubble"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="bubble"] {
+      animation: cz-ani-whatsapp-bubble calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-whatsapp[data-trigger="hover"]:hover [data-part="handset"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="handset"] {
+      animation: cz-ani-whatsapp-handset calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-whatsapp[data-trigger="hover"]:hover [data-part="buzz"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="buzz"] {
+      animation: cz-ani-whatsapp-buzz calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-whatsapp[data-trigger="hover"]:active [data-part="bubble"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="bubble"] {
+      animation: cz-ani-whatsapp-bubble calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-whatsapp[data-trigger="hover"]:active [data-part="handset"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="handset"] {
+      animation: cz-ani-whatsapp-handset calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-whatsapp[data-trigger="hover"]:active [data-part="buzz"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-whatsapp[data-trigger="hover"]
+      [data-part="buzz"] {
+      animation: cz-ani-whatsapp-buzz calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

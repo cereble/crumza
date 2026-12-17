@@ -1,0 +1,180 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* LinkedIn. */
+  .cz-ani-linkedin [data-part="tile"] {
+    transform-origin: 12px 21.5px;
+  }
+  .cz-ani-linkedin :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-linkedin-i-dot {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    6% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    20% {
+      transform: translate(0px, -3.4px);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    32% {
+      transform: translate(0px, 0.5px);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    40% {
+      transform: translate(0px, -1.1px);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    48% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  @keyframes cz-ani-linkedin-n {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    23.9% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    24% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    32% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+      animation-timing-function: linear;
+    }
+    32.1% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    64% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes cz-ani-linkedin-tile {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    62% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70.25% {
+      transform: scale(1.09, 0.91);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    78.5% {
+      transform: scale(0.949, 1.051);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86.75% {
+      transform: scale(1.019, 0.981);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    95% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-linkedin[data-playing] [data-part="i-dot"],
+    .cz-ani-linkedin[data-trigger="loop"] [data-part="i-dot"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="i-dot"] {
+      animation: cz-ani-linkedin-i-dot calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-linkedin[data-playing] [data-part="n"],
+    .cz-ani-linkedin[data-trigger="loop"] [data-part="n"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="n"] {
+      animation: cz-ani-linkedin-n calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-linkedin[data-playing] [data-part="tile"],
+    .cz-ani-linkedin[data-trigger="loop"] [data-part="tile"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="tile"] {
+      animation: cz-ani-linkedin-tile calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-linkedin[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-linkedin[data-trigger="hover"]:hover [data-part="i-dot"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="i-dot"] {
+      animation: cz-ani-linkedin-i-dot calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-linkedin[data-trigger="hover"]:hover [data-part="n"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="n"] {
+      animation: cz-ani-linkedin-n calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-linkedin[data-trigger="hover"]:hover [data-part="tile"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="tile"] {
+      animation: cz-ani-linkedin-tile calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-linkedin[data-trigger="hover"]:active [data-part="i-dot"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="i-dot"] {
+      animation: cz-ani-linkedin-i-dot calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-linkedin[data-trigger="hover"]:active [data-part="n"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="n"] {
+      animation: cz-ani-linkedin-n calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+      stroke-dasharray: 1;
+    }
+    .cz-ani-linkedin[data-trigger="hover"]:active [data-part="tile"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-linkedin[data-trigger="hover"]
+      [data-part="tile"] {
+      animation: cz-ani-linkedin-tile calc(1400ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

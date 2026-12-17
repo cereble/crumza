@@ -425,15 +425,22 @@
   font-weight: var(--cz-w-text);
 }
 
-/* On this page: the sections, the one in view in ink. */
+/* On this page: the sections, the one in view in ink. A long list scrolls on its own, as the side column does. */
 .docs-toc {
   --_glide: var(--cz-primary-3);
   position: sticky;
   top: calc(var(--cz-bar) + 28px);
   align-self: start;
   display: grid;
+  align-content: start;
   gap: 2px;
-  padding-top: 0;
+  box-sizing: border-box;
+  max-height: calc(100svh - var(--cz-bar) - 28px);
+  padding-block: 0 48px;
+  padding-inline-end: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .docs-toc-heading {
   margin: 0 10px 6px;

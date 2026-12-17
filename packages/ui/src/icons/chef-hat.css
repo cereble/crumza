@@ -1,0 +1,736 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Chef hat. */
+  .cz-ani-chef-hat [data-part="crown"] {
+    transform-origin: 12px 16.5px;
+  }
+  .cz-ani-chef-hat [data-part="hat"] {
+    transform-origin: 12px 20.5px;
+  }
+  .cz-ani-chef-hat [data-part="burst"] {
+    transform-origin: 12px 9px;
+  }
+  .cz-ani-chef-hat [data-part="burst"] {
+    opacity: 0;
+  }
+  .cz-ani-chef-hat :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-chef-hat-crown {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    20% {
+      transform: scale(1.12, 0.55);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    27% {
+      transform: scale(1.14, 0.5);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    44% {
+      transform: scale(0.9, 1.34);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    56% {
+      transform: scale(1.1, 0.84);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    68% {
+      transform: scale(0.95, 1.12);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: scale(1.03, 0.96);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    90% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-hat {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    24% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1.08, 0.86);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    44% {
+      transform: translate(0px, -3.5px) rotate(-7deg) scale(0.96, 1.05);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    60% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1.07, 0.9);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    72% {
+      transform: translate(0px, 0px) rotate(0deg) scale(0.98, 1.03);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    84% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-burst {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    37.9% {
+      transform: scale(0.6, 0.6);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    38% {
+      transform: scale(0.6, 0.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    52.3% {
+      transform: scale(1.073, 1.073);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    64% {
+      transform: scale(1.15, 1.15);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.15, 1.15);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-chef-hat[data-playing] [data-part="crown"],
+    .cz-ani-chef-hat[data-trigger="loop"] [data-part="crown"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="crown"] {
+      animation: cz-ani-chef-hat-crown calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat[data-playing] [data-part="hat"],
+    .cz-ani-chef-hat[data-trigger="loop"] [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-hat calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat[data-playing] [data-part="burst"],
+    .cz-ani-chef-hat[data-trigger="loop"] [data-part="burst"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="burst"] {
+      animation: cz-ani-chef-hat-burst calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-chef-hat[data-trigger="hover"]:hover [data-part="crown"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="crown"] {
+      animation: cz-ani-chef-hat-crown calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat[data-trigger="hover"]:hover [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-hat calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat[data-trigger="hover"]:hover [data-part="burst"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="burst"] {
+      animation: cz-ani-chef-hat-burst calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-chef-hat[data-trigger="hover"]:active [data-part="crown"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="crown"] {
+      animation: cz-ani-chef-hat-crown calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat[data-trigger="hover"]:active [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-hat calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat[data-trigger="hover"]:active [data-part="burst"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat[data-trigger="hover"]
+      [data-part="burst"] {
+      animation: cz-ani-chef-hat-burst calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Chef hat 2. */
+  .cz-ani-chef-hat-2 [data-part="hat"] {
+    transform-origin: 12px 13px;
+  }
+  .cz-ani-chef-hat-2 [data-part="face"] {
+    transform-origin: 12px 21.5px;
+  }
+  .cz-ani-chef-hat-2 [data-part="eyes"] {
+    transform-origin: 12px 15.4px;
+  }
+  .cz-ani-chef-hat-2 [data-part="tache"] {
+    transform-origin: 12px 17.7px;
+  }
+  .cz-ani-chef-hat-2 [data-part="spark"] {
+    opacity: 0;
+  }
+  .cz-ani-chef-hat-2 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-chef-hat-2-hat {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    14% {
+      transform: translate(0px, 0.8px) rotate(0deg) scale(1.1, 0.82);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    36% {
+      transform: translate(0px, -5.5px) rotate(-14deg) scale(0.95, 1.08);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    48% {
+      transform: translate(0px, -5px) rotate(10deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    60% {
+      transform: translate(0px, 0.6px) rotate(0deg) scale(1.14, 0.8);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    70% {
+      transform: translate(0px, -0.6px) rotate(0deg) scale(0.96, 1.06);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-2-face {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    14% {
+      transform: scale(1.05, 0.93);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    30% {
+      transform: scale(0.97, 1.04);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    60% {
+      transform: scale(1.09, 0.9);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    72% {
+      transform: scale(0.98, 1.03);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    82% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-2-eyes {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    14% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    30% {
+      transform: translate(0px, -1px) scale(1, 1.3);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: translate(0px, -1px) scale(1, 1.3);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    60% {
+      transform: translate(0px, 0px) scale(1, 0.1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    68% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    85% {
+      transform: translate(0px, 0px) scale(1, 0.1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    90% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-2-tache {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    30% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    39.29% {
+      transform: rotate(22deg) scale(1.265, 1.265);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    44% {
+      transform: rotate(2.184deg) scale(1.4, 1.4);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    48.57% {
+      transform: rotate(-17.044deg) scale(1.33, 1.33);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    57.86% {
+      transform: rotate(12.471deg) scale(1.187, 1.187);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    67.14% {
+      transform: rotate(-8.336deg) scale(1.044, 1.044);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70% {
+      transform: rotate(-4.315deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    76.43% {
+      transform: rotate(4.726deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    85.71% {
+      transform: rotate(-1.791deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    95% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-2-spark {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    35.9% {
+      transform: rotate(0deg) scale(0.5, 0.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    36% {
+      transform: rotate(0deg) scale(0.5, 0.5);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    51.4% {
+      transform: rotate(38.7deg) scale(1.102, 1.102);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    64% {
+      transform: rotate(45deg) scale(1.2, 1.2);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: rotate(45deg) scale(1.2, 1.2);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-chef-hat-2[data-playing] [data-part="hat"],
+    .cz-ani-chef-hat-2[data-trigger="loop"] [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-2-hat calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-playing] [data-part="face"],
+    .cz-ani-chef-hat-2[data-trigger="loop"] [data-part="face"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="face"] {
+      animation: cz-ani-chef-hat-2-face calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-playing] [data-part="eyes"],
+    .cz-ani-chef-hat-2[data-trigger="loop"] [data-part="eyes"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="eyes"] {
+      animation: cz-ani-chef-hat-2-eyes calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-playing] [data-part="tache"],
+    .cz-ani-chef-hat-2[data-trigger="loop"] [data-part="tache"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="tache"] {
+      animation: cz-ani-chef-hat-2-tache calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-playing] [data-part="spark"],
+    .cz-ani-chef-hat-2[data-trigger="loop"] [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-chef-hat-2-spark calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-chef-hat-2[data-trigger="hover"]:hover [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-2-hat calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:hover [data-part="face"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="face"] {
+      animation: cz-ani-chef-hat-2-face calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:hover [data-part="eyes"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="eyes"] {
+      animation: cz-ani-chef-hat-2-eyes calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:hover [data-part="tache"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="tache"] {
+      animation: cz-ani-chef-hat-2-tache calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:hover [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-chef-hat-2-spark calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-chef-hat-2[data-trigger="hover"]:active [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-2-hat calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:active [data-part="face"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="face"] {
+      animation: cz-ani-chef-hat-2-face calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:active [data-part="eyes"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="eyes"] {
+      animation: cz-ani-chef-hat-2-eyes calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:active [data-part="tache"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="tache"] {
+      animation: cz-ani-chef-hat-2-tache calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-2[data-trigger="hover"]:active [data-part="spark"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-2[data-trigger="hover"]
+      [data-part="spark"] {
+      animation: cz-ani-chef-hat-2-spark calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Chef hat 3. */
+  .cz-ani-chef-hat-3 [data-part="hat"] {
+    transform-origin: 12px 13px;
+  }
+  .cz-ani-chef-hat-3 [data-part="echo"] {
+    opacity: 0;
+  }
+  .cz-ani-chef-hat-3 [data-part="glint"] {
+    opacity: 0;
+  }
+  .cz-ani-chef-hat-3 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-chef-hat-3-ring {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    5% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    11.6% {
+      transform: scale(1.049, 0.92);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    28.1% {
+      transform: scale(-1.06, 1.06);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    44.6% {
+      transform: scale(1.12, 1.12);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52.3% {
+      transform: scale(0.95, 0.95);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    60% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-3-hat {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    64% {
+      transform: rotate(-16deg) scale(1.35, 1.35);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    74% {
+      transform: rotate(11deg) scale(0.88, 0.88);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    84% {
+      transform: rotate(-4deg) scale(1.08, 1.08);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    93% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-chef-hat-3-echo {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    55.9% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    56% {
+      transform: scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    71.4% {
+      transform: scale(1.344, 1.344);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    84% {
+      transform: scale(1.4, 1.4);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.4, 1.4);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-chef-hat-3-glint {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    59.9% {
+      transform: rotate(0deg) scale(0.5, 0.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    60% {
+      transform: rotate(0deg) scale(0.5, 0.5);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    75.4% {
+      transform: rotate(38.7deg) scale(1.102, 1.102);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    88% {
+      transform: rotate(45deg) scale(1.2, 1.2);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: rotate(45deg) scale(1.2, 1.2);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-chef-hat-3[data-playing] [data-part="ring"],
+    .cz-ani-chef-hat-3[data-trigger="loop"] [data-part="ring"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="ring"] {
+      animation: cz-ani-chef-hat-3-ring calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-playing] [data-part="hat"],
+    .cz-ani-chef-hat-3[data-trigger="loop"] [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-3-hat calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-playing] [data-part="echo"],
+    .cz-ani-chef-hat-3[data-trigger="loop"] [data-part="echo"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="echo"] {
+      animation: cz-ani-chef-hat-3-echo calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-playing] [data-part="glint"],
+    .cz-ani-chef-hat-3[data-trigger="loop"] [data-part="glint"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="glint"] {
+      animation: cz-ani-chef-hat-3-glint calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-chef-hat-3[data-trigger="hover"]:hover [data-part="ring"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="ring"] {
+      animation: cz-ani-chef-hat-3-ring calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-trigger="hover"]:hover [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-3-hat calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-trigger="hover"]:hover [data-part="echo"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="echo"] {
+      animation: cz-ani-chef-hat-3-echo calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-trigger="hover"]:hover [data-part="glint"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="glint"] {
+      animation: cz-ani-chef-hat-3-glint calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-chef-hat-3[data-trigger="hover"]:active [data-part="ring"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="ring"] {
+      animation: cz-ani-chef-hat-3-ring calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-trigger="hover"]:active [data-part="hat"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="hat"] {
+      animation: cz-ani-chef-hat-3-hat calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-trigger="hover"]:active [data-part="echo"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="echo"] {
+      animation: cz-ani-chef-hat-3-echo calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-chef-hat-3[data-trigger="hover"]:active [data-part="glint"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-chef-hat-3[data-trigger="hover"]
+      [data-part="glint"] {
+      animation: cz-ani-chef-hat-3-glint calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

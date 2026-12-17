@@ -1,0 +1,892 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Phone. */
+  .cz-ani-phone [data-part="wave-1"] {
+    transform-origin: 15px 7px;
+  }
+  .cz-ani-phone [data-part="wave-2"] {
+    transform-origin: 15px 3.5px;
+  }
+  .cz-ani-phone [data-part="wave-1"] {
+    opacity: 0;
+  }
+  .cz-ani-phone [data-part="wave-2"] {
+    opacity: 0;
+  }
+  .cz-ani-phone :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-phone-phone {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+    2.76% {
+      transform: translate(0px, 0px) rotate(-14deg) scale(1, 1);
+    }
+    5.86% {
+      transform: translate(0px, 0px) rotate(14deg) scale(1, 1);
+    }
+    8.97% {
+      transform: translate(0px, 0px) rotate(-14deg) scale(1, 1);
+    }
+    12.07% {
+      transform: translate(0px, 0px) rotate(14deg) scale(1, 1);
+    }
+    15.17% {
+      transform: translate(0px, 0px) rotate(-12deg) scale(1, 1);
+    }
+    18.28% {
+      transform: translate(0px, 0px) rotate(12deg) scale(1, 1);
+    }
+    21.38% {
+      transform: translate(0px, 0px) rotate(-8deg) scale(1, 1);
+    }
+    24.48% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+    38.62% {
+      transform: translate(0px, 0px) rotate(-14deg) scale(1, 1);
+    }
+    41.72% {
+      transform: translate(0px, 0px) rotate(14deg) scale(1, 1);
+    }
+    44.83% {
+      transform: translate(0px, 0px) rotate(-14deg) scale(1, 1);
+    }
+    47.93% {
+      transform: translate(0px, 0px) rotate(12deg) scale(1, 1);
+    }
+    51.03% {
+      transform: translate(0px, 0px) rotate(-8deg) scale(1, 1);
+    }
+    54.14% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    67.59% {
+      transform: translate(0px, -2.5px) rotate(-20deg) scale(1.12, 1.12);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    78.62% {
+      transform: translate(0px, 0px) rotate(4deg) scale(0.96, 0.96);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86.9% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-phone-wave-1 {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+    }
+    4.07% {
+      transform: scale(1, 1);
+      opacity: 0;
+    }
+    4.14% {
+      transform: scale(0.4, 0.4);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    15.17% {
+      transform: scale(1.2, 1.2);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    23.45% {
+      transform: scale(1.32, 1.32);
+      opacity: 0;
+    }
+    39.93% {
+      transform: scale(1.32, 1.32);
+      opacity: 0;
+    }
+    40% {
+      transform: scale(0.4, 0.4);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    51.03% {
+      transform: scale(1.2, 1.2);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    59.31% {
+      transform: scale(1.32, 1.32);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.32, 1.32);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-phone-wave-2 {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+    }
+    10.97% {
+      transform: scale(1, 1);
+      opacity: 0;
+    }
+    11.03% {
+      transform: scale(0.4, 0.4);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    22.07% {
+      transform: scale(1.15, 1.15);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    30.34% {
+      transform: scale(1.265, 1.265);
+      opacity: 0;
+    }
+    46.83% {
+      transform: scale(1.265, 1.265);
+      opacity: 0;
+    }
+    46.9% {
+      transform: scale(0.4, 0.4);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    57.93% {
+      transform: scale(1.15, 1.15);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    66.21% {
+      transform: scale(1.265, 1.265);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.265, 1.265);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-phone[data-playing] [data-part="phone"],
+    .cz-ani-phone[data-trigger="loop"] [data-part="phone"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="phone"] {
+      animation: cz-ani-phone-phone calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone[data-playing] [data-part="wave-1"],
+    .cz-ani-phone[data-trigger="loop"] [data-part="wave-1"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="wave-1"] {
+      animation: cz-ani-phone-wave-1 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone[data-playing] [data-part="wave-2"],
+    .cz-ani-phone[data-trigger="loop"] [data-part="wave-2"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="wave-2"] {
+      animation: cz-ani-phone-wave-2 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-phone[data-trigger="hover"]:hover [data-part="phone"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="phone"] {
+      animation: cz-ani-phone-phone calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone[data-trigger="hover"]:hover [data-part="wave-1"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="wave-1"] {
+      animation: cz-ani-phone-wave-1 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone[data-trigger="hover"]:hover [data-part="wave-2"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="wave-2"] {
+      animation: cz-ani-phone-wave-2 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-phone[data-trigger="hover"]:active [data-part="phone"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="phone"] {
+      animation: cz-ani-phone-phone calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone[data-trigger="hover"]:active [data-part="wave-1"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="wave-1"] {
+      animation: cz-ani-phone-wave-1 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone[data-trigger="hover"]:active [data-part="wave-2"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone[data-trigger="hover"]
+      [data-part="wave-2"] {
+      animation: cz-ani-phone-wave-2 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Phone 2. */
+  .cz-ani-phone-2 [data-part="jump"] {
+    transform-origin: 12px 21.5px;
+  }
+  .cz-ani-phone-2 [data-part="buzz-l"] {
+    transform-origin: 3.6px 12px;
+  }
+  .cz-ani-phone-2 [data-part="buzz-r"] {
+    transform-origin: 20.4px 12px;
+  }
+  .cz-ani-phone-2 [data-part="buzz-l"] {
+    opacity: 0;
+  }
+  .cz-ani-phone-2 [data-part="buzz-r"] {
+    opacity: 0;
+  }
+  .cz-ani-phone-2 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-phone-2-jump {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    3% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    12.12% {
+      transform: translate(0px, 1.1px) scale(1.2, 0.8);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    31.5% {
+      transform: translate(0px, -7px) scale(0.9, 1.12);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    45.18% {
+      transform: translate(0px, 1px) scale(1.22, 0.78);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    53.16% {
+      transform: translate(0px, -0.7px) scale(0.95, 1.05);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    60% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    62% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    65.4% {
+      transform: translate(1.8px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    68.8% {
+      transform: translate(-1.526px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    72.2% {
+      transform: translate(1.266px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    75.6% {
+      transform: translate(-1.02px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    79% {
+      transform: translate(0.79px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    82.4% {
+      transform: translate(-0.578px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    85.8% {
+      transform: translate(0.387px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    89.2% {
+      transform: translate(-0.219px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    92.6% {
+      transform: translate(0.083px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    96% {
+      transform: translate(0px, 0px) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-phone-2-phone {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    13% {
+      transform: rotate(-12deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    46% {
+      transform: rotate(360deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    62% {
+      transform: rotate(360deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    66% {
+      transform: rotate(368deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70% {
+      transform: rotate(352deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    74% {
+      transform: rotate(367deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    78% {
+      transform: rotate(354deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    82% {
+      transform: rotate(365deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86% {
+      transform: rotate(357deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    90% {
+      transform: rotate(362deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    95% {
+      transform: rotate(360deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes cz-ani-phone-2-buzz-l {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    63.9% {
+      transform: translate(1.5px, 0px) scale(0.6, 0.6);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    64% {
+      transform: translate(1.5px, 0px) scale(0.6, 0.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    71.7% {
+      transform: translate(-1.08px, 0px) scale(1.116, 1.116);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    78% {
+      transform: translate(-1.5px, 0px) scale(1.2, 1.2);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    79.9% {
+      transform: translate(1.5px, 0px) scale(0.6, 0.6);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    80% {
+      transform: translate(1.5px, 0px) scale(0.6, 0.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    87.7% {
+      transform: translate(-1.08px, 0px) scale(1.116, 1.116);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    94% {
+      transform: translate(-1.5px, 0px) scale(1.2, 1.2);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: translate(-1.5px, 0px) scale(1.2, 1.2);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-phone-2-buzz-r {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    67.9% {
+      transform: translate(-1.5px, 0px) scale(0.6, 0.6);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    68% {
+      transform: translate(-1.5px, 0px) scale(0.6, 0.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    75.7% {
+      transform: translate(1.08px, 0px) scale(1.116, 1.116);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    82% {
+      transform: translate(1.5px, 0px) scale(1.2, 1.2);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    83.9% {
+      transform: translate(-1.5px, 0px) scale(0.6, 0.6);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    84% {
+      transform: translate(-1.5px, 0px) scale(0.6, 0.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    91.7% {
+      transform: translate(1.08px, 0px) scale(1.116, 1.116);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    98% {
+      transform: translate(1.5px, 0px) scale(1.2, 1.2);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: translate(1.5px, 0px) scale(1.2, 1.2);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-phone-2[data-playing] [data-part="jump"],
+    .cz-ani-phone-2[data-trigger="loop"] [data-part="jump"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="jump"] {
+      animation: cz-ani-phone-2-jump calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-playing] [data-part="phone"],
+    .cz-ani-phone-2[data-trigger="loop"] [data-part="phone"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="phone"] {
+      animation: cz-ani-phone-2-phone calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-playing] [data-part="buzz-l"],
+    .cz-ani-phone-2[data-trigger="loop"] [data-part="buzz-l"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="buzz-l"] {
+      animation: cz-ani-phone-2-buzz-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-playing] [data-part="buzz-r"],
+    .cz-ani-phone-2[data-trigger="loop"] [data-part="buzz-r"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="buzz-r"] {
+      animation: cz-ani-phone-2-buzz-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-phone-2[data-trigger="hover"]:hover [data-part="jump"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="jump"] {
+      animation: cz-ani-phone-2-jump calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-trigger="hover"]:hover [data-part="phone"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="phone"] {
+      animation: cz-ani-phone-2-phone calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-trigger="hover"]:hover [data-part="buzz-l"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="buzz-l"] {
+      animation: cz-ani-phone-2-buzz-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-trigger="hover"]:hover [data-part="buzz-r"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="buzz-r"] {
+      animation: cz-ani-phone-2-buzz-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-phone-2[data-trigger="hover"]:active [data-part="jump"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="jump"] {
+      animation: cz-ani-phone-2-jump calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-trigger="hover"]:active [data-part="phone"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="phone"] {
+      animation: cz-ani-phone-2-phone calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-trigger="hover"]:active [data-part="buzz-l"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="buzz-l"] {
+      animation: cz-ani-phone-2-buzz-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-2[data-trigger="hover"]:active [data-part="buzz-r"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-2[data-trigger="hover"]
+      [data-part="buzz-r"] {
+      animation: cz-ani-phone-2-buzz-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+
+  /* Phone 3. */
+  .cz-ani-phone-3 [data-part="wave-1"] {
+    opacity: 0;
+  }
+  .cz-ani-phone-3 [data-part="wave-2"] {
+    opacity: 0;
+  }
+  .cz-ani-phone-3 :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-phone-3-handset {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    3% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    9.11% {
+      transform: rotate(42deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    15.22% {
+      transform: rotate(-34.839deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    21.33% {
+      transform: rotate(28.076deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    27.44% {
+      transform: rotate(-21.751deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    33.56% {
+      transform: rotate(15.915deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    39.67% {
+      transform: rotate(-10.639deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    45.78% {
+      transform: rotate(6.031deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    51.89% {
+      transform: rotate(-2.285deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    58% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    60% {
+      transform: rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    74% {
+      transform: rotate(202.462deg) scale(1.3, 1.3);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86% {
+      transform: rotate(376deg) scale(1.05, 1.05);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    94% {
+      transform: rotate(360deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(360deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-phone-3-coin {
+    0% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    10.29% {
+      transform: scale(1.1, 1.1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    16.57% {
+      transform: scale(0.923, 0.923);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    22.86% {
+      transform: scale(1.057, 1.057);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    29.14% {
+      transform: scale(0.962, 0.962);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    35.43% {
+      transform: scale(1.021, 1.021);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    41.71% {
+      transform: scale(0.992, 0.992);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    48% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    50% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    55.04% {
+      transform: scale(1.049, 0.92);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    67.64% {
+      transform: scale(-1.06, 1.06);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    80.24% {
+      transform: scale(1.1, 1.1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86.12% {
+      transform: scale(0.95, 0.95);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    92% {
+      transform: scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-phone-3-wave-1 {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    5.9% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    6% {
+      transform: scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    22.5% {
+      transform: scale(1.43, 1.43);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    36% {
+      transform: scale(1.5, 1.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    83.9% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    84% {
+      transform: scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    92.25% {
+      transform: scale(1.344, 1.344);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    99% {
+      transform: scale(1.4, 1.4);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.4, 1.4);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-phone-3-wave-2 {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    23.9% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    24% {
+      transform: scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    40.5% {
+      transform: scale(1.43, 1.43);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    54% {
+      transform: scale(1.5, 1.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.5, 1.5);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-phone-3[data-playing] [data-part="handset"],
+    .cz-ani-phone-3[data-trigger="loop"] [data-part="handset"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="handset"] {
+      animation: cz-ani-phone-3-handset calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-playing] [data-part="coin"],
+    .cz-ani-phone-3[data-trigger="loop"] [data-part="coin"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="coin"] {
+      animation: cz-ani-phone-3-coin calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-playing] [data-part="wave-1"],
+    .cz-ani-phone-3[data-trigger="loop"] [data-part="wave-1"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="wave-1"] {
+      animation: cz-ani-phone-3-wave-1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-playing] [data-part="wave-2"],
+    .cz-ani-phone-3[data-trigger="loop"] [data-part="wave-2"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="wave-2"] {
+      animation: cz-ani-phone-3-wave-2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-phone-3[data-trigger="hover"]:hover [data-part="handset"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="handset"] {
+      animation: cz-ani-phone-3-handset calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-trigger="hover"]:hover [data-part="coin"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="coin"] {
+      animation: cz-ani-phone-3-coin calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-trigger="hover"]:hover [data-part="wave-1"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="wave-1"] {
+      animation: cz-ani-phone-3-wave-1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-trigger="hover"]:hover [data-part="wave-2"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="wave-2"] {
+      animation: cz-ani-phone-3-wave-2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-phone-3[data-trigger="hover"]:active [data-part="handset"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="handset"] {
+      animation: cz-ani-phone-3-handset calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-trigger="hover"]:active [data-part="coin"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="coin"] {
+      animation: cz-ani-phone-3-coin calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-trigger="hover"]:active [data-part="wave-1"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="wave-1"] {
+      animation: cz-ani-phone-3-wave-1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-phone-3[data-trigger="hover"]:active [data-part="wave-2"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-phone-3[data-trigger="hover"]
+      [data-part="wave-2"] {
+      animation: cz-ani-phone-3-wave-2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

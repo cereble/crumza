@@ -1,6 +1,7 @@
 import { enhance } from './crumza/enhance';
 import { glide } from './crumza/lib/motion';
 import { docs, docsBefore } from './docs/client';
+import { icons } from './docs/icons/client';
 import { arrive } from './motion/arrive';
 import { desk } from './motion/desk';
 import { look } from './motion/look';
@@ -18,6 +19,7 @@ if (nav) {
   new MutationObserver(() => plate.select()).observe(nav, { subtree: true, attributeFilter: ['aria-current'] });
 }
 docs();
+icons();
 desk();
 springLabs();
 arrive();

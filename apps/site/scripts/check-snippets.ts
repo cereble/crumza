@@ -4,6 +4,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { COMPONENTS } from '../src/docs/components/index.ts';
 import { GUIDES } from '../src/docs/guides/index.ts';
+import { iconExamples } from '../src/docs/icons/examples.ts';
+import { ICONS } from '../src/docs/icons/index.ts';
 import { dedent } from '../src/docs/render.ts';
 import type { ComponentDoc } from '../src/docs/types.ts';
 
@@ -27,6 +29,10 @@ for (const file of files) {
 const snippets: [string, string][] = [
   ...(files.length > 0 ? docs : COMPONENTS).flatMap((doc) =>
     doc.examples.map((example, i) => [`${doc.slug}-${i}`, example.react] as [string, string]),
+  ),
+  // The icon pages' examples are written from each icon's designs, so every icon is checked the same way.
+  ...(files.length > 0 ? [] : ICONS).flatMap((doc) =>
+    iconExamples(doc).map((example, i) => [`icon-${doc.slug}-${i}`, example.react] as [string, string]),
   ),
   ...(files.length > 0 ? [] : GUIDES).flatMap((guide) =>
     (guide.snippets ?? []).map((source, i) => [`guide-${guide.slug}-${i}`, source] as [string, string]),

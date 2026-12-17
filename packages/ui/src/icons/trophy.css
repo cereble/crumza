@@ -1,0 +1,257 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Trophy. */
+  .cz-ani-trophy [data-part="trophy"] {
+    transform-origin: 12px 20.5px;
+  }
+  .cz-ani-trophy [data-part="twinkle-l"] {
+    transform-origin: 2.5px 15px;
+  }
+  .cz-ani-trophy [data-part="twinkle-r"] {
+    transform-origin: 21.5px 14px;
+  }
+  .cz-ani-trophy [data-part="shine"] {
+    transform-origin: 12px 8px;
+  }
+  .cz-ani-trophy [data-part="twinkle-l"] {
+    opacity: 0;
+  }
+  .cz-ani-trophy [data-part="twinkle-r"] {
+    opacity: 0;
+  }
+  .cz-ani-trophy [data-part="shine"] {
+    opacity: 0;
+  }
+  .cz-ani-trophy :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-trophy-trophy {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    14.88% {
+      transform: translate(0px, 1.1px) rotate(-4.945deg) scale(1.14, 0.86);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    26% {
+      transform: translate(0px, -1.161px) rotate(-10deg) scale(1.039, 0.968);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    38% {
+      transform: translate(0px, -3.6px) rotate(6.286deg) scale(0.93, 1.084);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    40% {
+      transform: translate(0px, -3.036px) rotate(9deg) scale(0.957, 1.055);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    52% {
+      transform: translate(0px, 0.346px) rotate(-4deg) scale(1.122, 0.88);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    54.32% {
+      transform: translate(0px, 1px) rotate(-2.84deg) scale(1.154, 0.846);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    60% {
+      transform: translate(0px, 0.189px) rotate(0deg) scale(1.041, 0.959);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    63.84% {
+      transform: translate(0px, -0.36px) rotate(0deg) scale(0.965, 1.035);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    72% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+    }
+  }
+  @keyframes cz-ani-trophy-twinkle-l {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    23.9% {
+      transform: rotate(0deg) scale(0.3, 0.3);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    24% {
+      transform: rotate(0deg) scale(0.3, 0.3);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    37.2% {
+      transform: rotate(-77.4deg) scale(1.16, 1.16);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    48% {
+      transform: rotate(-90deg) scale(1.3, 1.3);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: rotate(-90deg) scale(1.3, 1.3);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-trophy-twinkle-r {
+    0% {
+      transform: rotate(0deg) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    37.9% {
+      transform: rotate(0deg) scale(0.3, 0.3);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    38% {
+      transform: rotate(0deg) scale(0.3, 0.3);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    51.2% {
+      transform: rotate(77.4deg) scale(1.16, 1.16);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    62% {
+      transform: rotate(90deg) scale(1.3, 1.3);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: rotate(90deg) scale(1.3, 1.3);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-trophy-shine {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    55.9% {
+      transform: scale(0.75, 0.75);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    56% {
+      transform: scale(0.75, 0.75);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    71.4% {
+      transform: scale(1.068, 1.068);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    84% {
+      transform: scale(1.12, 1.12);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.12, 1.12);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-trophy[data-playing] [data-part="trophy"],
+    .cz-ani-trophy[data-trigger="loop"] [data-part="trophy"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="trophy"] {
+      animation: cz-ani-trophy-trophy calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-playing] [data-part="twinkle-l"],
+    .cz-ani-trophy[data-trigger="loop"] [data-part="twinkle-l"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="twinkle-l"] {
+      animation: cz-ani-trophy-twinkle-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-playing] [data-part="twinkle-r"],
+    .cz-ani-trophy[data-trigger="loop"] [data-part="twinkle-r"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="twinkle-r"] {
+      animation: cz-ani-trophy-twinkle-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-playing] [data-part="shine"],
+    .cz-ani-trophy[data-trigger="loop"] [data-part="shine"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="shine"] {
+      animation: cz-ani-trophy-shine calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-trophy[data-trigger="hover"]:hover [data-part="trophy"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="trophy"] {
+      animation: cz-ani-trophy-trophy calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-trigger="hover"]:hover [data-part="twinkle-l"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="twinkle-l"] {
+      animation: cz-ani-trophy-twinkle-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-trigger="hover"]:hover [data-part="twinkle-r"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="twinkle-r"] {
+      animation: cz-ani-trophy-twinkle-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-trigger="hover"]:hover [data-part="shine"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="shine"] {
+      animation: cz-ani-trophy-shine calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-trophy[data-trigger="hover"]:active [data-part="trophy"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="trophy"] {
+      animation: cz-ani-trophy-trophy calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-trigger="hover"]:active [data-part="twinkle-l"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="twinkle-l"] {
+      animation: cz-ani-trophy-twinkle-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-trigger="hover"]:active [data-part="twinkle-r"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="twinkle-r"] {
+      animation: cz-ani-trophy-twinkle-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-trophy[data-trigger="hover"]:active [data-part="shine"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-trophy[data-trigger="hover"]
+      [data-part="shine"] {
+      animation: cz-ani-trophy-shine calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}

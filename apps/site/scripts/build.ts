@@ -27,6 +27,17 @@ crumza('init', '--yes', '--force', '--framework', 'html', '--typescript', '--bra
 crumza('add', '--all', '--yes');
 crumza('add', 'brand', '--yes');
 
+// Every icon's motion is a stylesheet of its own, and there are hundreds. The site's pages load the kit without
+// them; the icon pages add them in a second stylesheet, so no other page carries their weight.
+const kit = readFileSync(join(root, 'src/crumza/crumza.css'), 'utf8').split('\n');
+const isIcon = (line: string): boolean =>
+  line.startsWith('@import "./icons/') && line !== '@import "./icons/icon.css";';
+writeFileSync(join(root, 'src/crumza/site-kit.css'), kit.filter((line) => !isIcon(line)).join('\n'));
+writeFileSync(
+  join(root, 'src/crumza/site-icons.css'),
+  ['@layer crumza.tokens, crumza.base, crumza.components;', ...kit.filter(isIcon), ''].join('\n'),
+);
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
@@ -57,6 +68,7 @@ await Promise.all([
       playground: join(root, 'src/pages/playground.css'),
       gallery: join(root, 'src/docs/miniatures.css'),
       showcase: join(root, 'src/pages/showcase.css'),
+      icons: join(root, 'src/crumza/site-icons.css'),
     },
     bundle: true,
     minify: true,
@@ -190,6 +202,7 @@ for (const doc of docs) {
       crumbs: [[NAME, '/'], ...doc.crumbs],
       body: doc.body,
       sprite,
+      styles: doc.styles ?? [],
     }),
   );
 }
@@ -246,6 +259,7 @@ Package: ${NPM} - Source: ${GITHUB}
 - [Home](${url('/')}): what Crumza is, live.
 - [Docs](${url('/docs/')}): introduction, installation, Tailwind, theming, dark mode, the CLI.
 - [Components](${url('/docs/components/')}): every component, with examples in React and HTML and its props.
+- [Icons](${url('/docs/icons/')}): animated icons, with their designs, examples in React and HTML and their props.
 - [Crumza and shadcn/ui](${url('/compare/shadcn-ui/')}): how they differ and when to pick each.
 - [Showcase](${url('/showcase/')}): a tour of eleven app screens.
 - [Desktop playground](${url('/showcase/desktop/')}): sixteen plain HTML components in five apps.

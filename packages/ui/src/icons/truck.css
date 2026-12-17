@@ -1,0 +1,263 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Truck. */
+  .cz-ani-truck [data-part="cab"] {
+    transform-origin: 17.5px 19.5px;
+  }
+  .cz-ani-truck [data-part="skid"] {
+    transform-origin: 20.5px 20px;
+  }
+  .cz-ani-truck [data-part="wind"] {
+    opacity: 0;
+  }
+  .cz-ani-truck [data-part="skid"] {
+    opacity: 0;
+  }
+  .cz-ani-truck :not(g):not([pathLength]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  }
+  @keyframes cz-ani-truck-truck {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    4% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    16.16% {
+      transform: translate(-2.72px, 0px) scale(0.84, 1.1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    34.4% {
+      transform: translate(17px, 0px) scale(1.2, 0.86);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    34.55% {
+      transform: translate(-17px, 0px) scale(1.2, 0.86);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    58.72% {
+      transform: translate(1.53px, 0px) scale(0.84, 1.1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    70.12% {
+      transform: translate(-0.51px, 0px) scale(1.03, 1.03);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-truck-cab {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    54% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    66% {
+      transform: rotate(5deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    76% {
+      transform: rotate(-2.5deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    86% {
+      transform: rotate(1deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    93% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-truck-wind {
+    0% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    17.9% {
+      transform: translate(3px, 0px) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    18% {
+      transform: translate(3px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    32% {
+      transform: translate(-1.3px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    38% {
+      transform: translate(-2px, 0px) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    43.9% {
+      transform: translate(3px, 0px) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    44% {
+      transform: translate(3px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    58% {
+      transform: translate(-1.3px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    64% {
+      transform: translate(-2px, 0px) scale(1, 1);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: translate(-2px, 0px) scale(1, 1);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-truck-skid {
+    0% {
+      transform: scale(1, 1);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    59.9% {
+      transform: scale(0.5, 0.5);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    60% {
+      transform: scale(0.5, 0.5);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    72.1% {
+      transform: scale(1.188, 1.188);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    82% {
+      transform: scale(1.3, 1.3);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    100% {
+      transform: scale(1.3, 1.3);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani-truck[data-playing] [data-part="truck"],
+    .cz-ani-truck[data-trigger="loop"] [data-part="truck"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="truck"] {
+      animation: cz-ani-truck-truck calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-playing] [data-part="cab"],
+    .cz-ani-truck[data-trigger="loop"] [data-part="cab"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="cab"] {
+      animation: cz-ani-truck-cab calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-playing] [data-part="wind"],
+    .cz-ani-truck[data-trigger="loop"] [data-part="wind"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="wind"] {
+      animation: cz-ani-truck-wind calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-playing] [data-part="skid"],
+    .cz-ani-truck[data-trigger="loop"] [data-part="skid"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="skid"] {
+      animation: cz-ani-truck-skid calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-trigger="loop"] [data-part] {
+      animation-iteration-count: infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cz-ani-truck[data-trigger="hover"]:hover [data-part="truck"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="truck"] {
+      animation: cz-ani-truck-truck calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-trigger="hover"]:hover [data-part="cab"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="cab"] {
+      animation: cz-ani-truck-cab calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-trigger="hover"]:hover [data-part="wind"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="wind"] {
+      animation: cz-ani-truck-wind calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-trigger="hover"]:hover [data-part="skid"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="skid"] {
+      animation: cz-ani-truck-skid calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .cz-ani-truck[data-trigger="hover"]:active [data-part="truck"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="truck"] {
+      animation: cz-ani-truck-truck calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-trigger="hover"]:active [data-part="cab"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="cab"] {
+      animation: cz-ani-truck-cab calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-trigger="hover"]:active [data-part="wind"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="wind"] {
+      animation: cz-ani-truck-wind calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+    .cz-ani-truck[data-trigger="hover"]:active [data-part="skid"],
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
+      .cz-ani-truck[data-trigger="hover"]
+      [data-part="skid"] {
+      animation: cz-ani-truck-skid calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    }
+  }
+}
