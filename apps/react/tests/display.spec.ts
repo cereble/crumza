@@ -73,7 +73,14 @@ test('table: a sort button sorts the rows and says which way; pressing it again 
   const amount = table.getByRole('columnheader', { name: 'Amount' });
   const customer = table.getByRole('columnheader', { name: 'Customer' });
   const first = table.locator('tbody tr').first();
-  await expect(table.locator(':scope > .cz-glide')).toHaveCount(1);
+  const plate = table.locator(':scope > .cz-glide');
+  await expect(plate).toHaveCount(1);
+  // Rows of data alone do nothing, so they neither light up under the pointer nor press like buttons.
+  await first.hover();
+  await page.mouse.down();
+  await expect(plate).not.toHaveAttribute('data-shown', '');
+  await expect(plate).not.toHaveAttribute('data-pressed', '');
+  await page.mouse.up();
 
   await amount.getByRole('button').click();
   await expect(amount).toHaveAttribute('aria-sort', 'ascending');

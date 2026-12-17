@@ -4,13 +4,26 @@ import type { Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { reorder } from '../lib/motion/layout.ts';
 
+// Only a row that acts reacts: one holding a link, a button or a field, or one marked data-interactive. A row of data
+// stays still under the pointer and under a press, so it never reads as something to click.
+const ACTING = 'tbody tr:is([data-interactive], :has(a[href], button, [role="button"], input, select, textarea))';
+
 /**
- * A table in `.cz-table-scroll`: one wash glides over the row under the pointer. A `.cz-table-sort` button in a
+ * A table in `.cz-table-scroll`: one wash glides over a row that acts, under the pointer. A `.cz-table-sort` button in a
  * header sorts by that column (as numbers when the header has `data-num`), and the rows slide to their new places.
  */
 export function table(root: HTMLElement): Disposer {
-  const plate = glide(root, { items: 'tbody tr', className: 'cz-glide-over' });
+  const plate = glide(root, { items: ACTING, className: 'cz-glide-over' });
   const controller = new AbortController();
+  // Over a row of data the wash leaves, rather than staying on the last row that acts.
+  root.addEventListener(
+    'pointerover',
+    (event) => {
+      const row = closest(event.target, 'tbody tr');
+      if (event.pointerType !== 'touch' && row && !row.matches(ACTING)) plate.hide();
+    },
+    { signal: controller.signal },
+  );
   root.addEventListener(
     'click',
     (event) => {
