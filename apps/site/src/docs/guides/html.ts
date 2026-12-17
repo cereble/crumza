@@ -47,7 +47,7 @@ ${code(PAGE, 'html', 'index.html')}`,
     {
       title: 'enhance()',
       body: `<p><code>enhance()</code> finds every Crumza component in the page and wires it: motion, keys, focus and ARIA. It returns one function that undoes it all. The CLI writes <code>enhance</code> from the behaviours in your folder and rewrites it whenever you add or remove a component, so it only holds what you use.</p>
-<p>For markup that arrives later, wire just that part with <code>enhance(root)</code>:</p>
+<p>One call at start wires every part, now and later: what a router, htmx or your own script adds is wired as it lands, and undone when it leaves. To turn that off, call <code>enhance(document, { watch: false })</code> and wire later markup yourself with <code>enhance(root)</code>:</p>
 ${code(LATER, 'tsx')}`,
     },
     {
