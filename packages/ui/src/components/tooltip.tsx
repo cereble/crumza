@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type RefObject, useEffect, useRef } from 'react';
 import { tooltips } from '../lib/motion/tooltips.ts';
 import { useMergedRef } from '../lib/react.ts';

@@ -269,7 +269,11 @@ describe('a plain HTML project in JavaScript', () => {
     assert.match(read(dir, 'crumza/components/button.js'), /from '\.\.\/lib\/util\.js'/);
     assert.ok(!existsSync(join(dir, 'crumza/components/button.tsx')));
     assert.match(read(dir, 'crumza/enhance.js'), /import \{ behavior as button \} from '\.\/components\/button\.js';/);
-    assert.match(read(dir, 'crumza/enhance.js'), /enhanceWith\(\[button\], root\)/);
+    // Its options reach enhanceWith, so `{ watch: false }` turns the watching off.
+    assert.match(
+      read(dir, 'crumza/enhance.js'),
+      /function enhance\(root, options\) \{\s+return enhanceWith\(\[button\], root, options\);/,
+    );
   });
 });
 

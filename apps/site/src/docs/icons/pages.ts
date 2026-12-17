@@ -2,10 +2,11 @@ import { GITHUB } from '../../site.ts';
 import { docsPage, iconHref } from '../layout.ts';
 import type { DocsPage } from '../pages.ts';
 import { code, example, icon, list, propsTable, slugify } from '../render.ts';
-import type { IconDesign, IconDoc, Prop } from '../types.ts';
+import type { IconDesign, IconDoc } from '../types.ts';
 import { htmlName, iconDuration, iconSvg, importPath, reactName, sourceFiles } from './assets.ts';
 import { iconExamples } from './examples.ts';
 import { ICON_GROUPS, ICONS } from './index.ts';
+import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS } from './shared.ts';
 
 /** Every icon's motion, in a stylesheet the icon pages alone load. */
 const STYLES = ['/icons.css'] as const;
@@ -31,37 +32,11 @@ function motionTable(doc: IconDoc): string {
 </table></div>`;
 }
 
-/** The props every animated icon takes, each beside the attribute that does the same in plain HTML. */
-const PROPS: readonly Prop[] = [
-  {
-    name: 'trigger',
-    html: 'data-trigger',
-    values: 'hover, loop, none',
-    fallback: 'hover',
-    description:
-      'A hover is of the icon, or of the button, link or label around it. In HTML, leave the attribute out for none.',
-  },
-  {
-    name: 'playing',
-    html: 'data-playing',
-    values: 'true, false',
-    fallback: 'false',
-    description:
-      'Plays it once from the start each time it turns true. In HTML, <code>play(icon)</code> sets the attribute afresh.',
-  },
-  { name: 'variant', html: 'data-variant', values: 'line, fill', fallback: 'line' },
-  { name: 'size', html: '--cz-ani-size', values: 'A number of pixels, or any CSS length', fallback: '24px' },
-];
-
-/** The custom properties every icon reads, set on it or on anything around it. */
+/** The custom properties every icon reads, as a table. */
 const PROPERTIES_TABLE = `<div class="cz-table-scroll docs-table"><table class="cz-table">
   <thead><tr><th scope="col">Property</th><th scope="col">What it does</th><th scope="col">Default</th></tr></thead>
   <tbody>
-    <tr><td class="docs-prop"><code>color</code></td><td>Icons draw in <code>currentColor</code>, so they take the colour of the text around them.</td><td>inherited</td></tr>
-    <tr><td class="docs-prop"><code>--cz-ani-size</code></td><td>Width and height. Size an icon through this or <code>size</code>, so its stroke follows.</td><td><code>24px</code></td></tr>
-    <tr><td class="docs-prop"><code>--cz-ani-stroke</code></td><td>Stroke width, in the units of the 24 by 24 drawing.</td><td><code>1.5</code></td></tr>
-    <tr><td class="docs-prop"><code>--cz-ani-speed</code></td><td>How fast it plays: <code>2</code> is twice as fast, <code>0.5</code> half as fast.</td><td><code>1</code></td></tr>
-    <tr><td class="docs-prop"><code>--cz-ani-cutout</code></td><td>In the fill style, the colour of details cut out of filled shapes. Set it to the colour behind the icon.</td><td>the page</td></tr>
+${ICON_PROPERTIES.map(([name, what, fallback]) => `    <tr><td class="docs-prop"><code>${name}</code></td><td>${what}</td><td>${fallback}</td></tr>`).join('\n')}
   </tbody>
 </table></div>`;
 
@@ -89,7 +64,7 @@ function iconPage(doc: IconDoc): DocsPage {
   add(
     'API reference',
     `<p>Props for the React components, beside the attribute that does the same in plain HTML.</p>
-${propsTable(PROPS)}
+${propsTable(ICON_PROPS)}
 <p>The custom properties an icon reads, set on it or on anything around it:</p>
 ${PROPERTIES_TABLE}`,
   );
@@ -98,18 +73,10 @@ ${PROPERTIES_TABLE}`,
     list([
       'The markup is the whole icon: with its stylesheet it plays on a hover or in a loop, with no script.',
       `Each design also comes as a string, such as <code>${first ? htmlName(doc, first) : ''}</code> from <code>${importPath(doc).replace('./crumza/', '')}</code>, to put in the page from a script.`,
-      '<code>play(icon)</code> from <code>icons/icon</code> plays an icon once from the start, even while it is playing, and <code>stop(icon)</code> returns it to rest.',
-      'A hover plays it from the icon itself, or from the <code>button</code>, <code>a</code>, <code>summary</code>, <code>label</code> or <code>[role="button"]</code> around it. Give any other element <code>data-ani-trigger</code> to do the same.',
+      ...ICON_HTML,
     ]),
   );
-  add(
-    'Accessibility',
-    list([
-      'Every icon is drawn with <code>aria-hidden="true"</code> and <code>focusable="false"</code>: it stands beside a label, never for one. A button with only an icon needs its own <code>aria-label</code>.',
-      'A hover play also starts when the keyboard focuses the control around the icon, and on a press on touch screens. It plays while the pointer, the focus or the finger stays, and settles back to rest when it leaves.',
-      'With less motion asked for, by the system or by <code>data-motion="reduce"</code>, icons stay in their resting pose.',
-    ]),
-  );
+  add('Accessibility', list(ICON_ACCESSIBILITY));
   if (doc.notes && doc.notes.length > 0) add('Notes', doc.notes.map((paragraph) => `<p>${paragraph}</p>`).join('\n'));
   add(
     'Source',

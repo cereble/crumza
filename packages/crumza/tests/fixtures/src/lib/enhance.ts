@@ -5,8 +5,16 @@ export interface Behavior {
   attach(element: HTMLElement): Disposer;
 }
 
-/** Wires each behaviour to every element its selector finds. */
-export function enhanceWith(behaviors: readonly Behavior[], root: ParentNode = document): Disposer {
+export interface EnhanceOptions {
+  readonly watch?: boolean;
+}
+
+/** Wires each behaviour to every element its selector finds. The real one also watches, unless `watch` is false. */
+export function enhanceWith(
+  behaviors: readonly Behavior[],
+  root: ParentNode = document,
+  _options: EnhanceOptions = {},
+): Disposer {
   const undo: Disposer[] = [];
   for (const behavior of behaviors) {
     for (const element of root.querySelectorAll<HTMLElement>(behavior.selector ?? ':root'))

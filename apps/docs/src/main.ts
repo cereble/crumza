@@ -1,4 +1,3 @@
-import { alert as dismissible } from './crumza/components/alert';
 import { setButtonState } from './crumza/components/button';
 import { setCodeState } from './crumza/components/code-input';
 import { setInvalid } from './crumza/components/field';
@@ -232,7 +231,7 @@ const setUnread = (value: number): void => {
 $('#inbox-add')?.addEventListener('click', () => setUnread(unread + 1));
 $('#inbox-read')?.addEventListener('click', () => unread > 0 && setUnread(0));
 
-// Alert: dismissed alerts can come back.
+// Alert: dismissed alerts can come back, and enhance() wires them as they do.
 const alerts = $('#alerts');
 const alertCopies = alerts ? $$('.cz-alert', alerts).map((alert) => alert.cloneNode(true) as HTMLElement) : [];
 $('#alerts-back')?.addEventListener('click', () => {
@@ -244,7 +243,6 @@ $('#alerts-back')?.addEventListener('click', () => {
     const fresh = copy.cloneNode(true) as HTMLElement;
     const next = present.find((element) => alertCopies.findIndex((c) => titleOf(c) === titleOf(element)) > index);
     alerts.insertBefore(fresh, next ?? null);
-    dismissible(fresh);
     void expand(fresh);
   });
 });

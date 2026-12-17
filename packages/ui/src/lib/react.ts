@@ -10,11 +10,7 @@ import {
   useState,
 } from 'react';
 
-/** Joins class names, leaving out the empty ones. */
-export function cx(...names: readonly (string | false | null | undefined)[]): string | undefined {
-  const joined = names.filter(Boolean).join(' ');
-  return joined === '' ? undefined : joined;
-}
+export { cx } from './cx.ts';
 
 /** A ref that always holds the latest value, for handlers that must see new props without re-running effects. */
 export function useLatest<T>(value: T): { readonly current: T } {

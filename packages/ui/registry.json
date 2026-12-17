@@ -77,6 +77,10 @@
       "description": "Class names, refs and values a parent may control, shared by the React components.",
       "files": [
         {
+          "path": "lib/cx.ts",
+          "framework": "react"
+        },
+        {
           "path": "lib/react.ts",
           "framework": "react"
         }

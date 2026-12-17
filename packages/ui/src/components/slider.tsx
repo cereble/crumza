@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type CSSProperties, type ReactElement, useEffect, useRef, useState } from 'react';
 import { slideRange } from '../lib/motion/env.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';

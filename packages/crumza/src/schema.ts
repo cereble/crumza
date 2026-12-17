@@ -29,7 +29,7 @@ export interface Item {
   /** npm packages the item's code imports, besides React. */
   readonly dependencies?: readonly string[];
   readonly files: readonly ItemFile[];
-  /** A note printed after the item is added. */
+  /** How to use the item, in Markdown: what it is for, its props and keys, an example. `crumza view` prints it first. */
   readonly docs?: string;
 }
 

@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { cx } from '../lib/react.ts';
+import { cx } from '../lib/cx.ts';
 
 export interface EmptyProps extends Omit<ComponentProps<'div'>, 'title'> {
   /** A picture of what is missing, usually an icon. */

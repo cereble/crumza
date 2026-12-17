@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type MouseEvent, useEffect, useLayoutEffect, useRef } from 'react';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useMergedRef } from '../lib/react.ts';

@@ -3,10 +3,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import pkg from '../package.json' with { type: 'json' };
+import { agentFiles, agentsSection, writeAgents } from './agents.ts';
 import { buildRegistry } from './build.ts';
 import { unifiedDiff } from './diff.ts';
 import { applies, apply, installed, type Planned, plan, removeFiles, state } from './install.ts';
 import { INDEX_CSS, writeManaged } from './managed.ts';
+import { serve } from './mcp.ts';
 import { CONFIG_FILE, detect, installCommand, posix, readProject, specifier, wireCss, writeConfig } from './project.ts';
 import {
   type Address,
@@ -31,9 +33,10 @@ ${accent('Commands')}
   add <items...>          add components, blocks or icons, with what they need
   remove <items...>       take items out again
   list                    what you can add, and what is added
-  view <item>             what an item holds
+  view <item>             how to use an item, then what it holds
   diff [items...]         your changes against the registry's copy
   info                    the project as Crumza sees it
+  mcp                     a server that lets coding agents search, view and add
   build [registry.json]   build a registry others can add from
 
 ${accent('Options')}
@@ -45,7 +48,7 @@ ${accent('Options')}
   -v, --version           the version
 
 ${accent('init')}   --framework react|html   --dir <path>   --brand <#hex|plain>   --typescript | --javascript
-         --tailwind (also give your brand to Tailwind)   --force
+         --tailwind (also give your brand to Tailwind)   --no-agents (leave AGENTS.md alone)   --force
 ${accent('add')}    --all   --overwrite
 ${accent('remove')} --force
 ${accent('list')}   --registry <@namespace>
@@ -66,6 +69,8 @@ interface Flags {
   readonly brand?: string | undefined;
   readonly typescript?: boolean | undefined;
   readonly tailwind?: boolean | undefined;
+  /** Whether init writes its section into AGENTS.md. */
+  readonly agents: boolean;
   readonly registry?: string | undefined;
   readonly out?: string | undefined;
 }
@@ -98,6 +103,14 @@ async function init(flags: Flags, io: Output): Promise<void> {
     `Crumza for ${config.framework === 'react' ? 'React' : 'plain HTML'}, in ${config.typescript ? 'TypeScript' : 'JavaScript'}, ` +
       `in ${accent(config.dir)}.`,
   );
+  const tailwind = flags.tailwind === true;
+  // How to use Crumza here, for coding agents, in AGENTS.md (and CLAUDE.md, when there is one).
+  const section = agentsSection(config, tailwind || existsSync(join(root, config.dir, 'tailwind.css')));
+  if (flags.dryRun) {
+    io.log(`Would write ${CONFIG_FILE}, the core and your brand in ${config.dir}/theme.css.`);
+    if (flags.agents) io.log(`And this, in ${(await agentFiles(root)).join(' and ')}:\n\n${section}`);
+    return;
+  }
   if (!flags.yes && !(await confirm('Set it up here?', true))) return;
 
   await writeConfig(root, config);
@@ -116,7 +129,6 @@ async function init(flags: Flags, io: Output): Promise<void> {
   const entryText = detected.cssEntry ? await readFile(join(root, detected.cssEntry), 'utf8') : '';
   const hasTailwind =
     (detected.tailwind !== undefined && detected.tailwind >= 4) || /@import\s+["']tailwindcss["']/.test(entryText);
-  const tailwind = flags.tailwind === true;
   const tailwindPath = join(dir, 'tailwind.css');
   if (tailwind && (!existsSync(tailwindPath) || flags.force)) await writeFile(tailwindPath, tailwindCss());
   await writeManaged(dir, config);
@@ -148,6 +160,10 @@ async function init(flags: Flags, io: Output): Promise<void> {
     io.log(
       `Then wire the behaviours: ${dim(`import { enhance } from './${config.dir}/enhance${config.typescript ? '' : '.js'}'; enhance();`)}`,
     );
+  }
+  if (flags.agents) {
+    const files = await writeAgents(root, section);
+    io.log(`${files.join(' and ')} ${files.length === 1 ? 'tells' : 'tell'} coding agents how to use Crumza here.`);
   }
   io.log(`Next: ${accent('npx crumza add button')}, or see everything with ${accent('npx crumza list')}.`);
 }
@@ -216,6 +232,7 @@ async function add(names: readonly string[], flags: Flags, io: Output): Promise<
       ? `Already added: ${added.join(', ')}.`
       : `${green('Added')} ${added.join(', ')}: ${plural(written.length, 'file')} written.`,
   );
+  if (!flags.all) for (const file of written) io.log(dim(`  ${posix(join(config.dir, file.path))}`));
   if (kept.length > 0) {
     io.warn(`Kept your changes in ${kept.map((f) => f.path).join(', ')}. Use --overwrite to replace them.`);
   }
@@ -224,8 +241,16 @@ async function add(names: readonly string[], flags: Flags, io: Output): Promise<
   const missing = needed.filter((dep) => !(dep.replace(/(?<=.)@.*$/, '') in detected.dependencies));
   if (config.framework === 'react' && !('react' in detected.dependencies)) missing.unshift('react', 'react-dom');
   if (missing.length > 0) io.warn(`Install what these need: ${installCommand(detected.packageManager, missing)}`);
-  for (const { item } of resolved)
-    if (item.docs && added.includes(item.name)) io.log(`${accent(item.name)}: ${item.docs}`);
+  const documented = flags.all
+    ? []
+    : resolved
+        .filter(({ address, item }) => item.docs && asked.has(addressKey(address)))
+        .map(({ address }) => addressLabel(address));
+  if (documented.length > 0) {
+    io.log(
+      `How to use ${documented.length === 1 ? 'it' : 'them'}: ${accent(`npx crumza view ${documented.join(' ')}`)}`,
+    );
+  }
 }
 
 /** Every Crumza item, loaded, with whether it is in the project. */
@@ -335,12 +360,13 @@ async function view(names: readonly string[], flags: Flags, io: Output): Promise
       io.log(JSON.stringify(item, null, 2));
       continue;
     }
+    // How to use it first, in Markdown, then what it holds.
+    if (item.docs) io.log(`${item.docs.trimEnd()}\n`);
     io.log(`${accent(item.title ?? item.name)} ${dim(`(${item.type})`)}`);
     if (item.description) io.log(item.description);
     if (item.registryDependencies?.length) io.log(`Needs: ${item.registryDependencies.join(', ')}`);
     if (item.dependencies?.length) io.log(`npm: ${item.dependencies.join(', ')}`);
     for (const file of item.files) io.log(`  ${file.path}${file.framework ? dim(` (${file.framework})`) : ''}`);
-    if (item.docs) io.log(item.docs);
   }
 }
 
@@ -457,6 +483,7 @@ export async function main(argv: readonly string[], io: Output = out): Promise<n
     brand: values.brand,
     typescript: values.typescript ? true : values.javascript ? false : undefined,
     tailwind: values.tailwind ? true : values['no-tailwind'] ? false : undefined,
+    agents: !values['no-agents'],
     registry: values.registry,
     out: values.out,
   };
@@ -468,6 +495,16 @@ export async function main(argv: readonly string[], io: Output = out): Promise<n
     view: () => view(rest, flags, io),
     diff: () => diff(rest, flags, io),
     info: () => info(flags, io),
+    // Stdout carries the protocol alone, so the server's own lines go to stderr.
+    mcp: () =>
+      serve({
+        input: process.stdin,
+        output: process.stdout,
+        cwd: flags.cwd,
+        version: VERSION,
+        run: main,
+        log: (line) => process.stderr.write(`${line}\n`),
+      }),
     build: () => build(rest, flags, io),
   };
   const run = commands[command];
@@ -507,6 +544,7 @@ const OPTIONS = {
   javascript: { type: 'boolean' },
   tailwind: { type: 'boolean' },
   'no-tailwind': { type: 'boolean' },
+  'no-agents': { type: 'boolean' },
   registry: { type: 'string' },
   out: { type: 'string' },
 } as const;

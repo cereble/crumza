@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, useEffect, useRef } from 'react';
 import { glide } from '../lib/motion/glide.ts';
 import { cx, useMergedRef } from '../lib/react.ts';

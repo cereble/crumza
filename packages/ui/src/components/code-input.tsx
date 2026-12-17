@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type CSSProperties, useEffect, useRef, useState } from 'react';
 import { shake } from '../lib/motion/effects.ts';
 import { useFormReset, useLatest, useMergedRef } from '../lib/react.ts';

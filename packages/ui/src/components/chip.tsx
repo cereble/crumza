@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentProps, MouseEvent, PointerEvent } from 'react';
 import { cx, useControllable } from '../lib/react.ts';
 

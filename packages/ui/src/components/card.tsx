@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentProps, ElementType, ReactElement, Ref } from 'react';
 import { spotlight } from '../lib/motion/effects.ts';
 import { cx, useMergedRef } from '../lib/react.ts';

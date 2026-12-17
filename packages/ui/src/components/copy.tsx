@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type MouseEvent, useEffect, useRef, useState } from 'react';
 import { toClipboard } from '../lib/dom.ts';
 import { cx } from '../lib/react.ts';

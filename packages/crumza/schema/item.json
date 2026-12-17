@@ -47,7 +47,7 @@
     },
     "docs": {
       "type": "string",
-      "description": "A note printed after the item is added."
+      "description": "How to use the item, in Markdown: what it is for, its props and keys, an example. `crumza view` prints it first."
     },
     "files": {
       "type": "array",

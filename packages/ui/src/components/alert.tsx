@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type ReactElement, type ReactNode, useRef, useState } from 'react';
 import { calm } from '../lib/motion/env.ts';
 import { collapse } from '../lib/motion/layout.ts';

@@ -179,7 +179,8 @@ function overflow(root: HTMLElement): Disposer {
   };
   const rebuild = (hidden: HTMLElement[]): void => {
     mirrors.clear();
-    list.replaceChildren();
+    // The menu's own plate stays; only the rows are made again.
+    list.replaceChildren(...list.querySelectorAll(':scope > .cz-glide'));
     for (const item of hidden) {
       if (item.matches('.cz-toolbar-sep')) {
         if (list.lastElementChild && !list.lastElementChild.matches('.cz-menu-sep')) {

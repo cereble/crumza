@@ -2,6 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
+import { COMPONENTS } from '../src/docs/components/index.ts';
+import { ICONS } from '../src/docs/icons/index.ts';
+import { componentMarkdown, iconMarkdown } from '../src/docs/markdown.ts';
 import { docsPages } from '../src/docs/pages.ts';
 import { page } from '../src/layout.ts';
 import { about } from '../src/pages/about.ts';
@@ -24,7 +27,20 @@ const crumza = (...args: string[]): void => {
   execFileSync(process.execPath, [cli, ...args], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 };
 rmSync(join(root, 'src/crumza'), { recursive: true, force: true });
-crumza('init', '--yes', '--force', '--framework', 'html', '--typescript', '--brand', 'plain', '--dir', 'src/crumza');
+// --no-agents: this repository keeps its own AGENTS.md, so the site gets no Crumza section of its own.
+crumza(
+  'init',
+  '--yes',
+  '--force',
+  '--framework',
+  'html',
+  '--typescript',
+  '--brand',
+  'plain',
+  '--dir',
+  'src/crumza',
+  '--no-agents',
+);
 crumza('add', '--all', '--yes');
 crumza('add', 'brand', '--yes');
 
@@ -272,10 +288,9 @@ ${sitemapPages.map(({ path, sources }) => `  <url><loc>${url(path)}</loc><lastmo
 );
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${url('/sitemap.xml')}\n`);
 
-// For coding agents that read it: what Crumza is and where its pages are.
-writeFileSync(
-  join(out, 'llms.txt'),
-  `# ${NAME}
+// For coding agents that read them: what Crumza is and where its pages are, then the same with every component's docs
+// in full, in the Markdown `npx crumza view` prints.
+const intro = `# ${NAME}
 
 > ${ONE_LINER}
 
@@ -284,10 +299,15 @@ Package: ${NPM} - Source: ${GITHUB}
 
 ## Start
 
-- \`npx crumza init\`: sets up crumza.json, the core styles and the brand in theme.css.
+- \`npx crumza init\`: sets up crumza.json, the core styles and the brand in theme.css, and a Crumza section in AGENTS.md.
 - \`npx crumza add <names>\`: copies components into src/crumza, with what they need.
-- \`npx crumza list\`, \`view <name>\`, \`diff\`, \`info --json\`: for people and agents.
-
+- \`npx crumza view <name>\`: a component's docs, with its props, HTML attributes, keys and an example.
+- \`npx crumza list\`, \`diff\`, \`info --json\`: for people and agents.
+- \`npx crumza mcp\`: an MCP server, so coding agents can search, view and add.
+`;
+writeFileSync(
+  join(out, 'llms.txt'),
+  `${intro}
 ## Pages
 
 - [Home](${url('/')}): what Crumza is, live.
@@ -295,13 +315,18 @@ Package: ${NPM} - Source: ${GITHUB}
 - [Components](${url('/docs/components/')}): every component, with examples in React and HTML and its props.
 - [Icons](${url('/icons/')}): every animated icon in one field that plays as you pass, each open on a stage with its code.
 - [Icon docs](${url('/docs/icons/')}): animated icons, with their designs, examples in React and HTML and their props.
+- [Every component's docs in one file](${url('/llms-full.txt')}): props, HTML attributes, keys and an example each.
 - [Crumza and shadcn/ui](${url('/compare/shadcn-ui/')}): how they differ and when to pick each.
 - [Showcase](${url('/showcase/')}): a tour of eleven app screens.
 - [Desktop playground](${url('/showcase/desktop/')}): sixteen plain HTML components in five apps.
 - [About](${url('/about/')}): what it is, what it promises, questions.
 `,
 );
+writeFileSync(
+  join(out, 'llms-full.txt'),
+  `${[intro.trimEnd(), ...COMPONENTS.map(componentMarkdown), iconMarkdown(ICONS)].join('\n\n')}\n`,
+);
 
 console.log(
-  `site: ${pages.length} pages and ${docs.length} docs pages, sitemap, robots.txt and llms.txt in apps/site/dist`,
+  `site: ${pages.length} pages and ${docs.length} docs pages, sitemap, robots.txt, llms.txt and llms-full.txt in apps/site/dist`,
 );

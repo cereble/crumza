@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactElement } from 'react';
-import { cx } from '../lib/react.ts';
+import { cx } from '../lib/cx.ts';
 
 export interface SpinnerProps extends ComponentProps<'svg'> {
   /** md 16 or lg 24 px. Default: md. */
