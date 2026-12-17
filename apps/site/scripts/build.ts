@@ -11,6 +11,7 @@ import { about } from '../src/pages/about.ts';
 import { compareShadcn } from '../src/pages/compare.ts';
 import { desktop, desktopFrames } from '../src/pages/desktop.ts';
 import { home } from '../src/pages/home.ts';
+import { iconShowcase, iconStageData, restingIconStyles } from '../src/pages/icon-showcase.ts';
 import { notFound } from '../src/pages/not-found.ts';
 import { showcase } from '../src/pages/showcase.ts';
 import { DEFINITION, GITHUB, NAME, NPM, ONE_LINER, url, VERSION } from '../src/site.ts';
@@ -53,6 +54,8 @@ writeFileSync(
   join(root, 'src/crumza/site-icons.css'),
   ['@layer crumza.tokens, crumza.base, crumza.components;', ...kit.filter(isIcon), ''].join('\n'),
 );
+// The icon showcase draws its field before that motion arrives, so its own stylesheet carries how the icons rest.
+writeFileSync(join(root, 'src/crumza/site-icons-rest.css'), restingIconStyles());
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -60,14 +63,15 @@ mkdirSync(out, { recursive: true });
 const target = ['chrome123', 'edge123', 'safari17.5', 'firefox128'];
 await Promise.all([
   build({
-    // Every page loads site.js; the home page adds home.js (the sculpture, the playground and the player), and the
-    // showcase showcase.js, so no other page carries their code.
+    // Every page loads site.js; the home page adds home.js (the sculpture, the playground and the player), the
+    // showcase showcase.js and the icon showcase icon-showcase.js, so no other page carries their code.
     entryPoints: {
       desktop: join(root, 'src/desktop.ts'),
       site: join(root, 'src/main.ts'),
       home: join(root, 'src/home.ts'),
       transitions: join(root, 'src/transitions.ts'),
       showcase: join(root, 'src/showcase.ts'),
+      'icon-showcase': join(root, 'src/icon-showcase.ts'),
     },
     bundle: true,
     format: 'iife',
@@ -84,6 +88,7 @@ await Promise.all([
       playground: join(root, 'src/pages/playground.css'),
       gallery: join(root, 'src/docs/miniatures.css'),
       showcase: join(root, 'src/pages/showcase.css'),
+      'icon-showcase': join(root, 'src/pages/icon-showcase.css'),
       icons: join(root, 'src/crumza/site-icons.css'),
     },
     bundle: true,
@@ -144,6 +149,30 @@ const pages: Page[] = [
     sources: ['apps/site/src/pages/showcase.ts', 'apps/site/src/pages/board.ts'],
   },
   {
+    path: '/icons/',
+    file: 'icons/index.html',
+    html: page({
+      path: '/icons/',
+      title: 'Animated icons',
+      description:
+        'Every animated icon in Crumza in one field that plays as you pass. Search them, open one large, tune its size, stroke, colour and speed, and see its parts move.',
+      crumbs: [
+        [NAME, '/'],
+        ['Icons', '/icons/'],
+      ],
+      body: iconShowcase(),
+      sprite,
+    }),
+    sources: [
+      'apps/site/src/pages/icon-showcase.ts',
+      'apps/site/src/pages/icon-showcase.css',
+      'apps/site/src/pages/icon-code.ts',
+      'apps/site/src/motion/icon-field.ts',
+      'apps/site/src/motion/icon-stage.ts',
+      'apps/site/src/docs/icons/index.ts',
+    ],
+  },
+  {
     path: '/showcase/desktop/',
     file: 'showcase/desktop/index.html',
     html: page({
@@ -199,6 +228,11 @@ for (const { file, html } of pages) {
   writeFileSync(join(out, file), html);
 }
 for (const { file, html } of desktopFrames(sprite)) writeFileSync(join(out, 'showcase/desktop', file), html);
+// What the icon showcase's stage shows of each icon, a small file apiece, fetched once someone shows interest in it.
+for (const [href, json] of iconStageData()) {
+  mkdirSync(dirname(join(out, href)), { recursive: true });
+  writeFileSync(join(out, href), json);
+}
 writeFileSync(
   join(out, '404.html'),
   page({ path: '/404.html', title: 'Page not found', noindex: true, body: notFound, sprite }),
@@ -279,7 +313,8 @@ writeFileSync(
 - [Home](${url('/')}): what Crumza is, live.
 - [Docs](${url('/docs/')}): introduction, installation, Tailwind, theming, dark mode, the CLI.
 - [Components](${url('/docs/components/')}): every component, with examples in React and HTML and its props.
-- [Icons](${url('/docs/icons/')}): animated icons, with their designs, examples in React and HTML and their props.
+- [Icons](${url('/icons/')}): every animated icon in one field that plays as you pass, each open on a stage with its code.
+- [Icon docs](${url('/docs/icons/')}): animated icons, with their designs, examples in React and HTML and their props.
 - [Every component's docs in one file](${url('/llms-full.txt')}): props, HTML attributes, keys and an example each.
 - [Crumza and shadcn/ui](${url('/compare/shadcn-ui/')}): how they differ and when to pick each.
 - [Showcase](${url('/showcase/')}): a tour of eleven app screens.

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { desktopParts } from '../src/desktop-parts.ts';
 import { COMPONENTS } from '../src/docs/components/index.ts';
+import { ICONS } from '../src/docs/icons/index.ts';
 import { renderPrint } from '../src/prints.ts';
 
 // Every component the docs list, and every desktop part, has one tile in the gallery.
@@ -142,6 +143,36 @@ test('without WebGL the instrument has a rendered poster and hides its unavailab
   await expect(poster).toBeVisible();
   expect(await poster.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('[data-instrument]')).toBeHidden();
+});
+
+test('the icon field narrows to a search, opens an icon on its stage and gives the focus back', async ({ page }) => {
+  await page.goto('/icons/');
+  const icons = page.getByRole('group', { name: 'Icons' }).getByRole('button');
+  await expect(icons).toHaveCount(ICONS.length);
+  // An icon is found by its name, its tags and its designs' names, and the search lives in the address.
+  const found = ICONS.filter((doc) =>
+    [doc.name, ...doc.tags, ...doc.designs.map((design) => design.label)].join(' ').toLowerCase().includes('arrow'),
+  );
+  const search = page.getByRole('searchbox', { name: 'Search icons' });
+  await search.fill('arrow');
+  await expect(icons).toHaveCount(found.length);
+  await page.reload();
+  await expect(search).toHaveValue('arrow');
+  await expect(icons).toHaveCount(found.length);
+  // The field is one tab stop that the arrows move; Enter opens the focused icon, and Escape hands the focus back.
+  const chosen = found[1];
+  if (!chosen) throw new Error('The search needs two icons');
+  await icons.first().focus();
+  await page.keyboard.press('ArrowRight');
+  const icon = icons.nth(1);
+  await expect(icon).toBeFocused();
+  await page.keyboard.press('Enter');
+  const stage = page.getByRole('dialog', { name: chosen.name });
+  await expect(stage).toBeVisible();
+  await expect(stage.locator('.cz-copy code')).toHaveText(`npx crumza add icon-${chosen.slug}`);
+  await page.keyboard.press('Escape');
+  await expect(stage).toBeHidden();
+  await expect(icon).toBeFocused();
 });
 
 test('a desktop tile opens its app and selecting a component switches the running demo', async ({ page }) => {

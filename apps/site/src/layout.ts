@@ -32,14 +32,14 @@ const PLACES: readonly (readonly [string, string, string])[] = [
   ['Home', '/', 'i-home'],
   ['Docs', '/docs/', 'i-book'],
   ['Components', '/docs/components/', 'i-basics'],
-  ['Icons', '/docs/icons/', 'i-shapes'],
+  ['Icons', '/icons/', 'i-shapes'],
   ['Showcase', '/showcase/', 'i-layers'],
   ['Compare', '/compare/shadcn-ui/', 'i-columns'],
 ];
 
-// Five tabs fit a phone with every label whole. Icons stays in the bar on wider screens and in the search; on a phone
-// its pages sit under Docs, as a press in the tab bar marks them.
-const TABS = PLACES.filter(([, href]) => href !== '/docs/icons/');
+// Five tabs fit a phone with every label whole. Icons stays in the bar on wider screens and in the foot; on a phone its
+// docs pages sit under Docs, as a press in the tab bar marks them.
+const TABS = PLACES.filter(([, href]) => href !== '/icons/');
 
 // The place a page belongs to is the longest one its path starts with, so a component page is under Components alone.
 const current = (path: string, href: string, places: typeof PLACES = PLACES): string => {
@@ -91,6 +91,7 @@ ${head(options)}
 ${path === '/' ? '<link rel="stylesheet" href="/playground.css">' : ''}
 ${path === '/docs/components/' ? '<link rel="stylesheet" href="/gallery.css">' : ''}
 ${path === '/showcase/' ? '<link rel="stylesheet" href="/showcase.css">' : ''}
+${path === '/icons/' ? '<link rel="stylesheet" href="/icon-showcase.css">' : ''}
 ${styles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
 <script src="/transitions.js" defer blocking="render"></script>
 <script src="/site.js" defer></script>
@@ -126,6 +127,7 @@ ${body}
       <nav aria-label="Resources"><strong>Resources</strong>
         <a href="/docs/">Documentation</a>
         <a href="/docs/components/">Components</a>
+        <a href="/icons/">Icons</a>
         <a href="/docs/motion/">Motion</a>
         <a href="/showcase/">Showcase</a>
         <a href="/showcase/desktop/">Desktop playground</a>
@@ -142,6 +144,7 @@ ${body}
 </div>
 <ol class="cz-toaster" aria-live="polite"></ol>
 ${path === '/showcase/' ? '<script src="/showcase.js" defer></script>' : ''}
+${path === '/icons/' ? '<script src="/icon-showcase.js" defer></script>' : ''}
 </body>
 </html>
 `;

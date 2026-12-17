@@ -1,0 +1,710 @@
+/* The parts each icon hides until it plays, so the field rests right before the icons' motion has loaded. */
+@import "../crumza/site-icons-rest.css";
+
+/*
+ * The icon showcase: a headline, the search and the categories, a calm field of every icon, and the stage that opens
+ * one. Three sizes: the headline's, the text's, and the small labels of segmented controls. Nothing draws a line or a
+ * shadow; layers part by tone, and focus shows the way hover does.
+ */
+.icon-showcase {
+  --icon-cell: 56px;
+}
+
+/* The headline and its lede, side by side on wide screens. */
+.icon-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: end;
+  gap: 8%;
+  padding-block: clamp(40px, 6.5vw, 96px) clamp(28px, 3.2vw, 48px);
+}
+.icon-head h1 {
+  font:
+    var(--cz-w-label) var(--site-headline) / 1.04 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  /* The italic word takes this face's x-height, so the headline reads at its one size. */
+  font-size-adjust: from-font;
+}
+.icon-head em {
+  font:
+    italic 400 1em / 1 Georgia,
+    serif;
+  font-size-adjust: inherit;
+  color: var(--cz-primary-9);
+}
+:root:not([data-look-name="cobalt"]) .icon-head em {
+  color: var(--cz-primary-11);
+}
+.icon-head p {
+  max-width: 470px;
+  color: var(--quiet);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/*
+ * Browsing: the search, the count and Play all over the field, and on wide screens the categories in a list beside it,
+ * which stays in view as the field scrolls. Narrower screens choose the category with a select beside the search.
+ */
+.icon-browse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.icon-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-block-end: clamp(16px, 2vw, 28px);
+}
+.icon-search {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+.icon-category {
+  flex: 0 1 220px;
+  min-width: 0;
+}
+.icon-category .cz-input {
+  height: 40px;
+  border-radius: var(--cz-radius-lg);
+  background: var(--surface);
+}
+.icon-search .cz-input {
+  height: 40px;
+  padding-inline-start: 36px;
+  border-radius: var(--cz-radius-lg);
+  background: var(--surface);
+}
+.icon-search > .cz-ani {
+  inset-inline-start: 13px;
+  color: var(--quiet);
+}
+.icon-search:focus-within > .cz-ani {
+  color: var(--cz-primary-11);
+}
+.icon-search .cz-input::-webkit-search-cancel-button,
+.icon-search .cz-input::-webkit-search-decoration {
+  /* The kit's clear button clears it; the browser's own would be a second one. */
+  appearance: none;
+}
+.icon-search .cz-input:focus {
+  background: color-mix(in oklab, var(--surface) 55%, var(--cz-page));
+}
+@media (hover: hover) {
+  .icon-search .cz-input:hover:not(:focus) {
+    background: color-mix(in oklab, var(--surface) 82%, var(--cz-ink));
+  }
+}
+/* The categories beside the field: a calm list whose plate glides to the one chosen, each with its count. */
+.icon-rail {
+  display: none;
+  --_glide: var(--cz-primary-3);
+  --_glide-radius: var(--cz-radius-md);
+}
+.icon-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: max(32px, var(--cz-touch-row));
+  padding-inline: 12px;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  color: var(--quiet);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-lively);
+}
+.icon-rail-item > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.icon-rail-count {
+  color: var(--cz-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.icon-rail-item:has(:checked) {
+  color: var(--cz-primary-11);
+}
+.icon-rail-item:has(:checked) .icon-rail-count {
+  color: inherit;
+}
+/* Until its plate is wired, the chosen category carries its own. */
+.icon-rail:not([data-glide]) .icon-rail-item:has(:checked) {
+  background: var(--cz-primary-3);
+}
+/* A category the search leaves empty steps back. */
+.icon-rail-item[data-empty]:not(:has(:checked)) {
+  color: var(--cz-ink-3);
+}
+.icon-rail-item:has(:focus-visible) {
+  color: var(--cz-ink);
+}
+.icon-rail-item:has(:checked:focus-visible) {
+  color: var(--cz-primary-12);
+}
+@media (hover: hover) {
+  .icon-rail-item:hover:not(:has(:checked)) {
+    color: var(--cz-ink);
+  }
+}
+.icon-rail-item:active {
+  scale: var(--cz-press);
+  transition:
+    color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-press-in) var(--cz-ease);
+}
+.icon-tally {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-inline-start: auto;
+}
+.icon-count {
+  color: var(--quiet);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.icon-count [data-icon-count] {
+  color: var(--cz-ink);
+}
+.icon-wave {
+  --cz-ani-size: 16px;
+}
+/* Play all is for motion; where motion is turned down, it is not offered. */
+:root[data-motion="reduce"] .icon-wave {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-wave {
+    display: none;
+  }
+}
+
+/*
+ * The field: every icon in one calm grid, in the quiet ink until it plays. One plate glides under a mouse or a pen, and
+ * under keyboard focus; a finger presses the icon itself.
+ */
+.icon-field {
+  position: relative;
+  display: grid;
+  /* Wider than its column by a cell less an icon, so the first and last icons line up with the column's edges. */
+  margin-inline: calc((24px - var(--icon-cell)) / 2);
+  grid-template-columns: repeat(auto-fill, minmax(var(--icon-cell), 1fr));
+  align-content: start;
+  /* A sideways drag is the field's, for a trail of playing icons; up and down still scroll the page. */
+  touch-action: pan-y;
+  --_glide: var(--surface);
+  --_glide-radius: var(--cz-radius-lg);
+}
+.icon-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  background: transparent;
+  color: var(--quiet);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 480ms var(--cz-ease),
+    scale var(--cz-lively);
+}
+.icon-cell .cz-ani {
+  --cz-ani-size: 24px;
+}
+.icon-cell:has(> [data-playing]) {
+  color: var(--cz-ink);
+}
+/* Struck by a ripple or a wave: the brand's colour for a moment, fading to the ink of the play. */
+.icon-cell[data-struck] {
+  color: var(--cz-primary-9);
+  transition-duration: 70ms, var(--cz-lively);
+}
+.icon-cell:focus-visible {
+  outline: none;
+  color: var(--cz-ink);
+}
+@media (hover: hover) {
+  .icon-cell:hover {
+    color: var(--cz-ink);
+  }
+}
+.icon-cell:active {
+  scale: var(--cz-press);
+  transition:
+    color 90ms var(--cz-ease),
+    scale var(--cz-press-in) var(--cz-ease);
+}
+/* Its name is for screen readers and for a page without script, where each icon is a link to its page. */
+.icon-name {
+  display: none;
+}
+:root:not(.js) .icon-field {
+  margin-inline: 0;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+:root:not(.js) .icon-cell {
+  aspect-ratio: auto;
+  gap: 10px;
+  padding-block: 22px 16px;
+  background: var(--surface);
+  color: var(--cz-ink);
+}
+:root:not(.js) .icon-name {
+  display: block;
+}
+:root:not(.js) :is(.icon-tools, .icon-rail) {
+  display: none;
+}
+.icon-empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding-block: 8px 40px;
+  color: var(--quiet);
+}
+
+/*
+ * The stage, as a dialog: one card whose surface grows out of the icon's place in the field, the icon large on its well
+ * beside its name, the controls, the install command and the code. Tablets give the last two the card's whole width.
+ */
+.icon-stage {
+  color: var(--cz-ink);
+}
+/* It takes the focus itself when it opens, so a screen reader hears its name and Tab reaches Close first. */
+.icon-stage:focus-visible {
+  outline: none;
+}
+/* As a dialog the stage is a frame for its surface, which draws the card; as a sheet the kit's sheet draws it. */
+.icon-stage:not(.cz-sheet) {
+  box-sizing: border-box;
+  width: min(1000px, 100vw - 64px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+}
+.icon-stage:not(.cz-sheet)::backdrop {
+  background: var(--cz-scrim);
+  opacity: var(--stage-open, 1);
+}
+/* A modal locks the page's scroll and keeps its scrollbar's room, as the kit's own dialogs do. */
+html:has(.icon-stage[open]:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.icon-stage-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-dialog);
+}
+.icon-stage .cz-sheet-grabber {
+  display: none;
+}
+.icon-stage-body {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-areas:
+    "show head"
+    "show summary"
+    "show controls"
+    "show install"
+    "show code";
+  gap: 0 clamp(24px, 3.4vw, 40px);
+  max-height: calc(100dvh - 48px);
+  padding: clamp(20px, 2.6vw, 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.icon-stage-head {
+  grid-area: head;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: -4px 6px;
+}
+.icon-stage-head h2 {
+  font:
+    var(--cz-w-label) var(--site-headline) / 1.04 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-size-adjust: from-font;
+  color: var(--cz-ink);
+  overflow-wrap: anywhere;
+}
+.icon-stage-close {
+  --cz-ani-size: 18px;
+  --_icon: 18px;
+  flex: none;
+  /* Level with the name's first line, however many lines the name takes. */
+  margin-block-start: calc((var(--site-headline) * 1.04 - var(--_h)) / 2);
+  margin-inline-end: -6px;
+}
+.icon-stage-summary {
+  grid-area: summary;
+  color: var(--quiet);
+  line-height: 1.6;
+}
+.icon-stage-show {
+  grid-area: show;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.icon-controls {
+  grid-area: controls;
+  display: grid;
+  gap: 6px;
+  margin-block: 24px 20px;
+}
+.icon-install {
+  grid-area: install;
+  align-self: end;
+  margin-block-end: 4px;
+}
+.icon-stage-code {
+  grid-area: code;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  margin-block-start: 20px;
+}
+
+/* The well: the icon large in the stage's ink, a button that plays it. */
+.icon-well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--surface);
+  color: var(--stage-ink, var(--cz-ink));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-lively);
+}
+.icon-well:focus-visible {
+  outline: none;
+  background: color-mix(in oklab, var(--surface) 94%, var(--cz-ink));
+}
+/* A press sinks it a little, less than a button: it is a large surface. */
+.icon-well:not([data-xray]):active {
+  scale: calc(1 - 0.018 * var(--cz-travel));
+  transition:
+    background-color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-press-in) var(--cz-ease);
+}
+.icon-well[data-xray] {
+  cursor: default;
+}
+.icon-well-glyph {
+  display: grid;
+  place-items: center;
+}
+.icon-show-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+.icon-designs > label {
+  padding-inline: 12px;
+}
+.icon-xray-switch {
+  margin-inline-start: auto;
+}
+.icon-design-glyph {
+  display: grid;
+  place-items: center;
+}
+.icon-motion {
+  min-height: calc(var(--cz-leading) * 2);
+  color: var(--quiet);
+  line-height: var(--cz-leading);
+}
+
+/* X-ray: the parts, each a faint whole with its own part in ink, named the way the markup names it. */
+.icon-xray {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), auto);
+  place-content: center;
+  gap: 14px 12px;
+  padding: 20px;
+}
+.icon-part {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.icon-part svg {
+  color: color-mix(in oklab, var(--stage-ink, var(--cz-ink)) 16%, transparent);
+  transform-origin: 0 0;
+  transition: color 280ms var(--cz-ease);
+}
+.icon-part [data-xray-on] {
+  color: var(--stage-ink, var(--cz-ink));
+}
+.icon-part code {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: var(--cz-text);
+  font-size-adjust: 0.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* The names settle in once their parts have nearly landed. */
+  transition: opacity 260ms var(--cz-ease) 180ms;
+}
+.icon-xray[data-stacked] .icon-part svg {
+  color: transparent;
+  transition-duration: 0s;
+}
+.icon-xray[data-stacked] .icon-part code {
+  opacity: 0;
+  transition: none;
+}
+
+/* The controls: an inspector's rows, each a name, its control and its value. */
+.icon-control {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+.icon-control > .cz-segmented,
+.icon-control > .swatches {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+.icon-control-label {
+  color: var(--quiet);
+}
+.icon-control-value {
+  color: var(--cz-ink);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.icon-swatches {
+  gap: 0;
+  margin-inline-start: -6px;
+}
+.icon-swatches [data-look="ink"] .site-swatch {
+  background: var(--cz-ink);
+  color: var(--cz-page);
+}
+
+/* The install command, as the home page offers its own. */
+.icon-install .cz-copy {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--cz-radius-lg);
+  background: var(--surface);
+  font-size: var(--cz-text);
+  line-height: 20px;
+}
+.icon-install .cz-copy-icon {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 18px;
+  color: var(--quiet);
+}
+.icon-stage-code .docs-code {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.icon-stage-code .docs-pre {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.icon-docs-link .cz-ani {
+  --cz-ani-size: 19px;
+  margin-inline-start: 6px;
+}
+@media (pointer: coarse) {
+  .icon-docs-link {
+    position: relative;
+  }
+  .icon-docs-link::after {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+}
+
+/* The icon in flight between the field and the stage, above everything, the pointer passing through it. */
+.icon-flyer {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--stage-ink, var(--cz-ink));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.icon-flyer > svg {
+  display: block;
+}
+
+/* Wide screens: the categories in their list beside the field, kept in view, and no select. */
+@media (min-width: 960px) {
+  .icon-browse {
+    grid-template-columns: 168px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "rail tools"
+      "rail field"
+      "rail empty";
+    column-gap: clamp(32px, 3.4vw, 56px);
+  }
+  :root.js .icon-rail {
+    grid-area: rail;
+    position: sticky;
+    top: calc(var(--cz-bar) + 16px);
+    display: grid;
+    gap: 2px;
+    max-height: calc(100dvh - var(--cz-bar) - 32px);
+    margin-inline-start: -12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .icon-tools {
+    grid-area: tools;
+  }
+  .icon-field {
+    grid-area: field;
+  }
+  .icon-empty {
+    grid-area: empty;
+  }
+  .icon-category {
+    display: none;
+  }
+}
+
+/* Tablets: the stage's install command and code take its whole width, under the well and the controls. */
+@media (max-width: 959.98px) {
+  .icon-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .icon-stage-body {
+    grid-template-rows: auto auto auto 1fr auto auto;
+    grid-template-areas:
+      "show head"
+      "show summary"
+      "show controls"
+      "show ."
+      "install install"
+      "code code";
+  }
+  .icon-install {
+    margin-block-start: 8px;
+  }
+}
+
+/* Phones: the field tighter, the tools stacked, and the stage a bottom sheet in one column. */
+@media (max-width: 719.98px) {
+  .icon-showcase {
+    --icon-cell: 48px;
+  }
+  .icon-head {
+    padding-block: 28px 24px;
+  }
+  .icon-tools {
+    gap: 10px 12px;
+  }
+  .icon-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .icon-category {
+    flex: 1 1 0;
+  }
+  .icon-stage.cz-sheet {
+    width: min(560px, 100%);
+    padding: 8px 20px 28px;
+  }
+  .icon-stage.cz-sheet .cz-sheet-grabber {
+    display: block;
+  }
+  .icon-stage.cz-sheet .icon-stage-surface {
+    display: none;
+  }
+  .icon-stage.cz-sheet .icon-stage-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "summary"
+      "show"
+      "controls"
+      "install"
+      "code";
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+  }
+  .icon-stage.cz-sheet .icon-stage-summary {
+    margin-block-end: 16px;
+  }
+  .icon-stage.cz-sheet .icon-well {
+    aspect-ratio: 1.25;
+  }
+  .icon-stage.cz-sheet .icon-controls {
+    margin-block: 12px 16px;
+  }
+}
+@media (max-width: 719.98px) and (pointer: coarse) {
+  :is(.icon-search, .icon-category) .cz-input {
+    height: 44px;
+  }
+}
