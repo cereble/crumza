@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type ReactElement, useLayoutEffect, useRef } from 'react';
 import { roll } from '../lib/motion/effects.ts';
 import { cx, useMergedRef } from '../lib/react.ts';

@@ -78,11 +78,11 @@ ${frameworks(USE_BUTTON, HTML_PAGE)}
       title: 'Fonts and icons',
       body: `<p>Crumza sets its type in Inter and its code in Geist Mono, falling back to the system's faces. Load them as you like, or give your own in <code>theme.css</code>:</p>
 ${code(':root {\n  --cz-font: "Your Sans", ui-sans-serif, system-ui, sans-serif;\n  --cz-mono: "Your Mono", ui-monospace, monospace;\n}', 'css')}
-<p>Crumza ships no icons. Any 24 by 24 stroke icon with the class <code>cz-icon</code> fits, Lucide's included: it takes the text colour and the right size inside every component.</p>`,
+<p>Crumza has its own animated icons: <code>npx crumza add icon-settings</code> adds one, and the <a href="/docs/icons/">icons</a> page shows them all. Any other 24 by 24 stroke icon with the class <code>cz-icon</code> fits too, Lucide's included: it takes the text colour and the right size inside every component.</p>`,
     },
     {
       title: 'Next.js',
-      body: `<p>In the App Router, <code>init</code> imports <code>crumza.css</code> into <code>app/globals.css</code>. Crumza's React components use hooks, so use them from client components: put <code>'use client'</code> at the top of the file that renders them, or of the component files themselves.</p>`,
+      body: `<p>In the App Router, <code>init</code> imports <code>crumza.css</code> into <code>app/globals.css</code>. Use the components anywhere, server components included: each one that keeps state starts with <code>'use client'</code>, and the ones that only draw markup stay on the server and send no script.</p>`,
     },
   ],
 };

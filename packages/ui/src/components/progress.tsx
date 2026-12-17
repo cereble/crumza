@@ -1,5 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactElement } from 'react';
-import { cx } from '../lib/react.ts';
+import { cx } from '../lib/cx.ts';
 
 export interface ProgressProps extends ComponentProps<'div'> {
   /** How far along, from 0 to 100. Leave it out while the end is unknown. */

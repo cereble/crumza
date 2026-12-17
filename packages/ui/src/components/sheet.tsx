@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { rtl } from '../lib/dom.ts';
 import { calm, capture } from '../lib/motion/env.ts';

@@ -1,5 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactElement } from 'react';
-import { cx } from '../lib/react.ts';
+import { cx } from '../lib/cx.ts';
 
 export interface IconProps extends ComponentProps<'svg'> {
   /**

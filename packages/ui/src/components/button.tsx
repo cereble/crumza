@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type MouseEvent, useEffect, useLayoutEffect, useRef } from 'react';
 import { animate, cancelAnimations } from '../lib/motion/animate.ts';
 import { trackInput } from '../lib/motion/env.ts';

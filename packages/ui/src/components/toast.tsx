@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, type ReactNode, use, useCallback, useLayoutEffect, useRef } from 'react';
 import { useLatest } from '../lib/react.ts';
 import { type Toast, type Toaster, type ToasterOptions, type ToastOptions, toaster } from './toaster.ts';

@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type ReactElement, useRef } from 'react';
 import { cx, useControllable, useFormReset, useMergedRef } from '../lib/react.ts';
 

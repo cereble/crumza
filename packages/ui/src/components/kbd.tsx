@@ -1,3 +1,5 @@
+'use client';
+
 import { type ComponentProps, type ReactElement, useEffect, useState } from 'react';
 import { cx } from '../lib/react.ts';
 
