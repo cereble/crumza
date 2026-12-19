@@ -99,6 +99,24 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     return size;
   };
 
+  // An item still sliding in, its translate running a transition or an animation as a list's options do while it
+  // opens, is measured where it comes to rest, so the plate lands on its row. One moved by hand, as in a drag, is
+  // measured where it is, so the plate follows it.
+  const settling = (item: Element): readonly [x: number, y: number] => {
+    if (typeof item.getAnimations !== 'function') return [0, 0];
+    const sliding = item.getAnimations().some((animation) => {
+      if (animation.playState !== 'running') return false;
+      if (typeof CSSTransition !== 'undefined' && animation instanceof CSSTransition) {
+        return animation.transitionProperty === 'translate';
+      }
+      const effect = animation.effect;
+      return effect instanceof KeyframeEffect && effect.getKeyframes().some((frame) => 'translate' in frame);
+    });
+    if (!sliding) return [0, 0];
+    const [x = '0', y = '0'] = getComputedStyle(item).translate.split(' ');
+    return [Number.parseFloat(x) || 0, Number.parseFloat(y) || 0];
+  };
+
   // Boxes are measured in the host's own layout space, so a host that is still scaling in (a menu opening) gives
   // the size its items will have, not the size they have on this frame.
   const measure = (item: Element): Box => {
@@ -110,8 +128,9 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     };
     const sx = ratio(outer.width, host.offsetWidth);
     const sy = ratio(outer.height, host.offsetHeight);
-    const left = (inner.left - outer.left) / sx - host.clientLeft + host.scrollLeft;
-    const top = (inner.top - outer.top) / sy - host.clientTop + host.scrollTop;
+    const [slideX, slideY] = settling(item);
+    const left = (inner.left - outer.left) / sx - host.clientLeft + host.scrollLeft - slideX;
+    const top = (inner.top - outer.top) / sy - host.clientTop + host.scrollTop - slideY;
     return { left, top, right: left + inner.width / sx, bottom: top + inner.height / sy };
   };
   const show = (): void => {
