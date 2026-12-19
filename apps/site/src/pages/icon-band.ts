@@ -1,7 +1,7 @@
 import { iconDuration, iconSvg } from '../docs/icons/assets.ts';
 import { ICONS } from '../docs/icons/index.ts';
-import { svg } from '../docs/icons.ts';
 import type { IconDoc } from '../docs/types.ts';
+import { chapter } from './chapter.ts';
 import { copy } from './parts.ts';
 
 /**
@@ -74,23 +74,23 @@ const cell = (doc: IconDoc, i: number): string => {
 
 const [first] = WALL.map(named);
 
-export const iconBand = `<section class="band wrap" id="icons" aria-labelledby="icons-title" data-icon-band>
-  <div class="section-copy">
-    <h2 class="display" id="icons-title"><span aria-hidden="true" data-icon-count>${ICONS.length}</span><span class="cz-sr">${ICONS.length}</span> icons.<br>All of them move.</h2>
-    <p>Plain SVG with motion of its own, in a line and a solid style. Pass over them, or pick one to see it up close.</p>
-    <a class="more" href="/icons/">Browse every icon${svg('arrow')}</a>
-  </div>
-  <div class="icon-wall">
-    <div class="wall-head">
-      <div class="wall-spot" data-spot>
-        <span class="spot-glyph" data-spot-glyph>${first ? drawing(first, 64) : ''}</span>
-        <span class="spot-text"><span class="spot-name" data-spot-name>${first?.name ?? ''}</span>${copy(`npx crumza add icon-${first?.slug ?? ''}`)}</span>
-      </div>
+export const iconBand: string = chapter({
+  id: 'icons',
+  title: `<span aria-hidden="true" data-icon-count>${ICONS.length}</span><span class="cz-sr">${ICONS.length}</span> icons.<br>All of them move.`,
+  lede: 'Plain SVG with motion of its own, in a line and a solid style. Pass over them, or pick one to see it up close.',
+  href: '/icons/',
+  link: 'Browse every icon',
+  attributes: 'data-icon-band',
+  stage: `<div class="chapter-stage icon-wall">
+    <div class="wall-spot" data-spot>
+      <span class="spot-glyph" data-spot-glyph>${first ? drawing(first, 72) : ''}</span>
+      <span class="spot-name" data-spot-name>${first?.name ?? ''}</span>
+      ${copy(`npx crumza add icon-${first?.slug ?? ''}`)}
       <div class="cz-segmented" role="radiogroup" aria-label="Icon style">
         <label><input type="radio" name="icon-style" value="line" checked>Line</label>
         <label><input type="radio" name="icon-style" value="fill">Solid</label>
       </div>
     </div>
     <div class="wall-grid" role="group" aria-label="Icons" data-wall data-motion-href="/icons/home.css">${WALL.map(named).map(cell).join('')}</div>
-  </div>
-</section>`;
+  </div>`,
+});

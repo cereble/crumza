@@ -1,0 +1,189 @@
+/*
+ * The motion chapter: a stage in its own dark mode, so it stands apart on a light page and still reads on a dark one.
+ * The controls, then a track as wide as the stage with a puck that springs along it, then the line it draws. The rests
+ * sit in from the track's ends by --room, which the script sets: the room each spring needs to overshoot.
+ */
+.spring-stage {
+  --puck: 64px;
+  --inset: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 2.6vw, 32px);
+}
+/* It takes focus from a press, so Space launches from there; it is not a control, so focus shows nothing. */
+.spring-stage:focus {
+  outline: none;
+}
+.spring-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px clamp(20px, 3vw, 40px);
+}
+/* The bar keeps one height: the segmented control grows to the launch button's, its corners and label with it. */
+.spring-bar .cz-segmented {
+  height: var(--cz-h-lg);
+  padding: 4px;
+  border-radius: var(--cz-radius-lg);
+}
+.spring-bar .cz-segmented > .cz-glide {
+  --_glide-radius: var(--cz-radius-md);
+}
+.spring-bar .cz-segmented > label {
+  height: calc(var(--cz-h-lg) - 8px);
+  padding-inline: calc(var(--cz-h-lg) - 8px - var(--cz-leading));
+  border-radius: var(--cz-radius-md);
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+}
+/* The numbers take the room beside the button, and fold onto two lines where one is too narrow for both. */
+.spring-values {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 2.4vw, 32px);
+  margin: 0;
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+}
+.spring-values div {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+.spring-values dt {
+  color: var(--quiet);
+}
+.spring-values dd {
+  margin: 0;
+  color: var(--cz-ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-spring-launch] {
+  margin-inline-start: auto;
+}
+/* The arrow points where the next launch goes. */
+[data-spring-launch][data-back] svg {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  [data-spring-launch][data-back]:hover svg:last-child {
+    translate: calc(-4px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+}
+
+/* The segmented control's tone, tinted like the stage. A tap anywhere launches, so it answers a press at once. */
+.spring-track {
+  position: relative;
+  block-size: calc(var(--puck) + 2 * var(--inset));
+  background: color-mix(in oklab, var(--cz-fill-2) 60%, var(--cz-primary-2));
+  /* Concentric with the puck inside it, and sharp when the corners are. */
+  border-radius: calc(var(--cz-radius-xl) * 1.4);
+  corner-shape: var(--cz-shape);
+  touch-action: manipulation;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--cz-hover) var(--cz-ease);
+}
+.spring-track:active {
+  background: color-mix(in oklab, var(--cz-fill-3) 60%, var(--cz-primary-2));
+  transition-duration: var(--cz-press-in);
+}
+.spring-rest,
+.spring-puck {
+  position: absolute;
+  inset-block-start: var(--inset);
+  inset-inline-start: var(--room, 20%);
+  inline-size: var(--puck);
+  block-size: var(--puck);
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+}
+.spring-rest {
+  background: var(--cz-primary-3);
+}
+.spring-rest + .spring-rest {
+  inset-inline: auto var(--room, 20%);
+}
+/* A sideways drag in a page that scrolls: the page keeps the vertical. */
+.spring-puck {
+  background: var(--cz-primary-9);
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  transition: scale var(--cz-lively);
+}
+.spring-puck:active {
+  scale: var(--cz-press);
+  transition-duration: var(--cz-press-in);
+}
+[data-dragging] .spring-puck {
+  cursor: grabbing;
+}
+
+/* The line it draws: time across, progress from the end it left upward, in the graph's own units. */
+.spring-graph {
+  display: block;
+  inline-size: 100%;
+  block-size: 180px;
+  overflow: hidden;
+}
+.spring-graph:dir(rtl) {
+  scale: -1 1;
+}
+.spring-graph path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.spring-guide {
+  stroke: var(--cz-fill-2);
+  stroke-width: 1px;
+}
+.spring-reference {
+  stroke: var(--cz-fill-4);
+  stroke-width: 1.5px;
+  transition: stroke var(--cz-smooth);
+}
+.spring-reference[data-active] {
+  stroke: var(--cz-ink-3);
+}
+/* Faded by stroke-opacity, which paints in place: opacity would draw the line through a surface in the graph's units. */
+.spring-line {
+  stroke: var(--cz-primary-9);
+  stroke-width: 2.5px;
+  transition:
+    stroke-opacity var(--cz-smooth),
+    stroke-width var(--cz-smooth);
+}
+.spring-line[data-role="live"] {
+  transition: none;
+}
+.spring-line[data-role="ghost"] {
+  stroke-opacity: 0.32;
+  stroke-width: 2px;
+}
+.spring-line[data-role="gone"] {
+  stroke-opacity: 0;
+}
+
+/* Without script nothing here works, so only the puck at rest shows. */
+:root:not(.js) :is(.spring-bar, .spring-graph) {
+  display: none;
+}
+
+@media (max-width: 769.98px) {
+  .spring-stage {
+    --inset: 10px;
+  }
+  .spring-bar .cz-segmented {
+    display: flex;
+    flex: 1 1 100%;
+  }
+  .spring-bar .cz-segmented > label {
+    flex: 1;
+  }
+  .spring-graph {
+    block-size: 150px;
+  }
+}

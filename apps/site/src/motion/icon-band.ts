@@ -226,7 +226,7 @@ export function iconBand(): void {
     const drawing = cell.glyph.cloneNode(true) as SVGSVGElement;
     drawing.removeAttribute('style');
     drawing.removeAttribute('data-playing');
-    drawing.style.setProperty('--cz-ani-size', '64px');
+    drawing.style.setProperty('--cz-ani-size', '72px');
     if (solid) drawing.setAttribute('data-variant', 'fill');
     else drawing.removeAttribute('data-variant');
     spotGlyph.replaceChildren(drawing);

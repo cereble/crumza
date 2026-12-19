@@ -1,0 +1,204 @@
+/*
+ * Every part: a bento of live components on a twelve-column grid, each in a tile of the page's own tone under its name.
+ * Six columns on a tablet, one on a phone. The components keep the kit's own looks; a tile only places them.
+ */
+.parts-stage {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(152px, auto));
+  grid-template-areas:
+    "stat stat stat stat tabs tabs tabs tabs tabs select select select"
+    "stat stat stat stat segmented segmented segmented segmented switch switch switch switch"
+    "chips chips chips chips chips slider slider slider toast toast toast toast"
+    "checkbox checkbox checkbox button button progress progress progress toast toast toast toast";
+  gap: 12px;
+}
+.parts-tile {
+  --pad: 20px;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--pad);
+  padding-block-start: calc(var(--pad) - 4px);
+  color: var(--cz-ink);
+  background: var(--cz-page);
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+}
+.parts-tile[data-tile="stat"] {
+  grid-area: stat;
+}
+.parts-tile[data-tile="tabs"] {
+  grid-area: tabs;
+}
+.parts-tile[data-tile="select"] {
+  grid-area: select;
+}
+.parts-tile[data-tile="segmented"] {
+  grid-area: segmented;
+}
+.parts-tile[data-tile="switch"] {
+  grid-area: switch;
+}
+.parts-tile[data-tile="chips"] {
+  grid-area: chips;
+}
+.parts-tile[data-tile="slider"] {
+  grid-area: slider;
+}
+.parts-tile[data-tile="toast"] {
+  grid-area: toast;
+}
+.parts-tile[data-tile="checkbox"] {
+  grid-area: checkbox;
+}
+.parts-tile[data-tile="button"] {
+  grid-area: button;
+}
+.parts-tile[data-tile="progress"] {
+  grid-area: progress;
+}
+
+/* The name: quiet until it is pointed at or focused, then in ink and underlined, as the chapter links are. */
+.parts-tile figcaption {
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+}
+.parts-name {
+  position: relative;
+  display: inline-block;
+  color: var(--quiet);
+  text-decoration: none;
+  transition: color var(--cz-hover) var(--cz-ease);
+}
+.parts-name:focus-visible {
+  color: var(--cz-ink);
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .parts-name:hover {
+    color: var(--cz-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+/* A finger gets a 44 px target around the name, unseen, so the name keeps its size. */
+@media (pointer: coarse) {
+  .parts-name::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}
+
+.parts-body {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+/* A field takes the tile's width up to a comfortable measure. */
+.parts-body > .cz-field {
+  inline-size: min(100%, 260px);
+}
+/* Tabs are as wide as their list, and every panel wraps to it, so changing tab never moves the list sideways. */
+.parts-body > div:has(> .cz-tabs-list) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+.parts-tile .cz-tabs-panel {
+  contain: inline-size;
+  min-block-size: calc(2 * var(--cz-leading));
+  text-wrap: pretty;
+}
+.parts-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* The stat is the whole tile: its number at the page's display size, its line running out to the tile's edges. */
+.parts-tile[data-tile="stat"] {
+  overflow: clip;
+}
+.parts-tile[data-tile="stat"] .parts-body {
+  place-items: stretch;
+}
+.parts-tile .cz-stat {
+  grid-template-rows: auto auto minmax(88px, 1fr);
+  padding: 0;
+  background: none;
+}
+.parts-tile .cz-stat-value {
+  font-size: var(--site-headline);
+  line-height: 1.1;
+}
+.parts-tile .cz-spark {
+  align-self: stretch;
+  inline-size: calc(100% + 2 * var(--pad));
+  block-size: auto;
+  margin-block: 12px calc(-1 * var(--pad));
+  margin-inline: calc(-1 * var(--pad));
+}
+
+/* Toasts rise from the tile's own lower edge, where its toaster lives, instead of the page's corner. */
+.parts-tile[data-tile="toast"] {
+  overflow: clip;
+}
+.parts-tile .cz-toaster {
+  position: absolute;
+  inset-inline: 16px;
+  inset-block-end: 16px;
+  z-index: 1;
+  inline-size: auto;
+}
+
+.parts-progress {
+  display: grid;
+  gap: 10px;
+  inline-size: min(100%, 300px);
+}
+.parts-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+}
+.parts-progress-head > :first-child {
+  color: var(--quiet);
+}
+[data-parts-percent] {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1099.98px) {
+  .parts-stage {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(152px, auto)) minmax(216px, auto) minmax(152px, auto);
+    grid-template-areas:
+      "tabs tabs tabs tabs select select"
+      "stat stat stat segmented segmented segmented"
+      "stat stat stat switch switch switch"
+      "chips chips chips chips slider slider"
+      "toast toast toast checkbox checkbox checkbox"
+      "button button progress progress progress progress";
+  }
+}
+@media (max-width: 769.98px) {
+  .parts-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 248px repeat(6, minmax(124px, auto)) 232px repeat(3, minmax(124px, auto));
+    grid-template-areas: "stat" "tabs" "select" "segmented" "switch" "chips" "slider" "toast" "checkbox" "button" "progress";
+    gap: 10px;
+  }
+  .parts-tile {
+    --pad: 16px;
+  }
+}

@@ -9,7 +9,7 @@ test('picking an icon puts it in the spotlight with its own add command, and Sol
   const band = page.locator('[data-icon-band]');
   await band.scrollIntoViewIfNeeded();
   // Its motion arrives once the wall is near, in one small stylesheet of its own.
-  await expect(page.locator('link[href^="/icons/home.css"]')).toHaveCount(1);
+  await expect(page.locator('link[href^="/assets/icons/home-"]')).toHaveCount(1);
 
   const rocket = band.locator('.wall-cell[data-slug="rocket"]');
   await rocket.click();

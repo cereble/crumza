@@ -158,9 +158,12 @@ const player = `<div class="demo-surface sound" data-track="0" role="group" aria
 </div>`;
 
 export const playground = `<section class="wrap playground" aria-labelledby="play-title" id="playground">
-  <div class="section-head">
-    <h2 id="play-title">Playground</h2>
-    <a class="more" href="/docs/components/">All ${COMPONENTS.length + desktopParts.length} components${svg('arrow')}</a>
+  <div class="chapter-head">
+    <h2 class="display" id="play-title">Real screens.<br>All Crumza.</h2>
+    <div class="chapter-lede">
+      <p>Three small apps built from the kit alone. Twist the print, scrub the chart, swipe the record.</p>
+      <a class="more" href="/docs/components/">All ${COMPONENTS.length + desktopParts.length} components${svg('arrow')}</a>
+    </div>
   </div>
   <div class="samples">
     ${block('segmented', 'Desktop app', 'Drag the print to twist it, or click a value and type a calculation like 180/2.', gallery)}

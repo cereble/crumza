@@ -30,7 +30,8 @@
   color: var(--cz-primary-9);
 }
 .intro p,
-.section-copy p {
+.section-copy p,
+.chapter-lede p {
   color: var(--quiet);
   max-width: 435px;
   font-size: var(--cz-text);
@@ -53,7 +54,8 @@
   gap: 14px;
 }
 .intro-actions .cz-copy,
-[data-theme-code] .cz-copy {
+[data-theme-code] .cz-copy,
+.closing-actions .cz-copy {
   border-radius: var(--cz-radius-lg);
   padding: 0 16px;
   height: 46px;
@@ -233,7 +235,37 @@
 .section-copy .more {
   color: var(--cz-primary-11);
 }
-.brand-studio,
+/* Chapters below the hero: the title beside a short lede and a link, then a stage as wide as the page. */
+.chapter {
+  margin-block-start: var(--site-band);
+}
+.chapter-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: end;
+  gap: 20px 8%;
+  margin-block-end: clamp(24px, 3.2vw, 44px);
+}
+.chapter-head h2 {
+  font-size: var(--site-headline);
+  line-height: 1.04;
+}
+.chapter-lede {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.chapter-lede .more {
+  color: var(--cz-primary-11);
+}
+.chapter-stage {
+  position: relative;
+  min-width: 0;
+  padding: clamp(20px, 3.6vw, 52px);
+  background: var(--surface);
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+}
 .spring-lab {
   display: grid;
   /* One column as wide as the card, so a long line inside scrolls or wraps instead of widening it. */
@@ -245,22 +277,98 @@
   corner-shape: var(--cz-shape);
   min-width: 0;
 }
-.palettes {
+/* Theming: the controls in one bar, then the same screen in light and in dark, each over its own twelve steps. */
+.theme-stage {
+  display: grid;
+  gap: clamp(20px, 2.6vw, 32px);
+}
+.theme-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+.theme-controls .appearance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+}
+.theme-controls .brand-actions {
+  flex: 0 1 540px;
+}
+.theme-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.theme-half {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
   overflow: hidden;
+  color: var(--cz-ink);
+  background: var(--cz-page);
   border-radius: var(--cz-radius-lg);
   corner-shape: var(--cz-shape);
 }
-.palettes > div {
+.theme-screen {
+  box-sizing: border-box;
+  display: grid;
+  gap: 18px;
+  align-content: center;
+  width: min(100%, 380px);
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 44px) 20px;
+}
+.theme-screen-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.theme-screen-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.theme-quiet {
+  color: var(--cz-ink-2);
+}
+.theme-screen .cz-segmented {
   display: flex;
 }
-.palettes span {
+.theme-screen .cz-segmented label {
   flex: 1;
-  block-size: 52px;
+}
+.theme-screen-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.theme-screen-progress .cz-progress {
+  grid-column: 1 / -1;
+}
+.theme-screen-chips,
+.theme-screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.theme-screen-actions {
+  justify-content: flex-end;
+}
+/* The twelve steps of the brand in this half's own mode, along its bottom edge. */
+.theme-ribbon {
+  display: flex;
+}
+.theme-ribbon span {
+  flex: 1;
+  block-size: 14px;
   background: var(--step);
   transition: flex var(--cz-lively);
 }
 @media (hover: hover) {
-  .palettes span:hover {
+  .theme-ribbon span:hover {
     flex: calc(1 + 1.2 * var(--cz-travel));
   }
 }
@@ -321,50 +429,33 @@
   inset-inline-start: calc((100% - 56px) * var(--position, 0));
   rotate: calc(var(--position, 0) * 180deg * var(--cz-dir) * var(--cz-travel));
 }
-/* The icon wall: the spotlight and the style switch above, a few dozen icons below that play as a pointer passes. */
+/* The icon wall: a spotlight on the icon in hand beside a few dozen icons that play as a pointer passes. */
 .icon-wall {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  padding: clamp(20px, 4vw, 56px);
-  background: var(--surface);
-  border-radius: var(--cz-radius-xl);
-  corner-shape: var(--cz-shape);
-  min-width: 0;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
   /* A solid icon's cut-out details take the colour of what is behind it: the card, or a plate. */
   --cz-ani-cutout: var(--surface);
 }
-.wall-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
 .wall-spot {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
   min-width: 0;
 }
 .spot-glyph {
   display: grid;
   place-items: center;
-  flex: none;
-  inline-size: 96px;
-  block-size: 96px;
+  inline-size: 128px;
+  block-size: 128px;
+  margin-block-end: 4px;
   /* The spotlight wears the brand, so it follows the colour picked above. */
   color: var(--cz-on-primary);
   background: var(--cz-primary-9);
-  border-radius: var(--cz-radius-lg);
+  border-radius: var(--cz-radius-xl);
   corner-shape: var(--cz-shape);
   --cz-ani-cutout: var(--cz-primary-9);
-}
-.spot-text {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-  min-width: 0;
 }
 .spot-name {
   font-size: var(--cz-text);
@@ -373,7 +464,7 @@
 .wall-grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
 }
 .wall-cell {
   display: grid;
@@ -411,6 +502,57 @@
   .wall-cell[aria-pressed="true"]:hover {
     color: var(--cz-primary-11);
   }
+}
+/* The close: one command and the way in, on the brand's own colour. */
+.closing {
+  margin-block-start: var(--site-band);
+}
+.closing-inner {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-block: clamp(56px, 8vw, 112px);
+  text-align: center;
+  color: var(--cz-on-primary);
+  background: var(--cz-primary-9);
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+}
+.closing h2 {
+  font-size: var(--site-headline);
+  line-height: 1.04;
+}
+.closing p {
+  max-width: 440px;
+  font-size: var(--cz-text);
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--cz-on-primary) 80%, var(--cz-primary-9));
+}
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-block-start: 12px;
+}
+/* On the brand's colour the command sits a step deeper, so its words keep their contrast. */
+.closing-actions .cz-copy {
+  color: var(--cz-on-primary);
+  background: var(--cz-primary-10);
+}
+.closing-actions .cz-copy:focus-visible {
+  background: var(--cz-primary-11);
+}
+@media (hover: hover) {
+  .closing-actions .cz-copy:hover {
+    background: var(--cz-primary-11);
+  }
+}
+.closing-actions .cz-copy-icon {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 18px;
+  vertical-align: -3px;
 }
 .lab-controls output {
   color: var(--quiet);
@@ -456,9 +598,8 @@
   .band {
     gap: 4%;
   }
-  .brand-studio,
   .spring-lab,
-  .icon-wall {
+  .chapter-stage {
     padding: 18px;
   }
 }
@@ -510,12 +651,24 @@
     width: 24px;
     height: 24px;
   }
+  .chapter-head,
+  .icon-wall,
+  .theme-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .wall-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+  .wall-spot {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+  }
   .spot-glyph {
-    inline-size: 72px;
-    block-size: 72px;
+    grid-row: span 3;
+    inline-size: 96px;
+    block-size: 96px;
+    margin: 0;
   }
   #start .docs-pre {
     white-space: pre-wrap;
@@ -534,9 +687,8 @@
     height: 36px;
     padding-inline: 8px;
   }
-  .brand-studio,
   .spring-lab,
-  .icon-wall {
+  .chapter-stage {
     padding: 14px;
   }
 }
