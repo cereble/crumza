@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { PassThrough } from 'node:stream';
 import { describe, test } from 'node:test';
 import { main, VERSION } from '../src/cli.ts';
-import { serve } from '../src/mcp.ts';
+import { type ServeOptions, serve } from '../src/mcp.ts';
 import { bench } from './helpers.ts';
 
 const { project, crumza } = bench(new Map([['button', '# Button\n\nStarts an action.']]));
@@ -16,39 +16,58 @@ interface Reply {
     readonly protocolVersion?: string;
     readonly capabilities?: unknown;
     readonly serverInfo?: unknown;
-    readonly tools?: readonly { readonly name: string; readonly inputSchema: unknown }[];
+    readonly tools?: readonly {
+      readonly name: string;
+      readonly title?: string;
+      readonly outputSchema?: unknown;
+      readonly annotations?: Record<string, unknown>;
+    }[];
     readonly content?: readonly { readonly type: string; readonly text: string }[];
+    readonly structuredContent?: { readonly items: readonly { readonly name: string }[]; readonly total: number };
     readonly isError?: boolean;
   };
-  readonly error?: { readonly code: number };
+  readonly error?: { readonly code: number; readonly message: string };
 }
 
 /** A server on in-memory streams: send it lines, read its replies one at a time. */
-function connect(cwd: string) {
+function connect(cwd: string, run: ServeOptions['run'] = main) {
   const input = new PassThrough();
   const output = new PassThrough();
-  const served = serve({ input, output, cwd, version: VERSION, run: main, log: () => {} });
+  const served = serve({ input, output, cwd, version: VERSION, run, log: () => {} });
   const replies = createInterface({ input: output })[Symbol.asyncIterator]();
   let id = 0;
   return {
-    send(line: string): void {
-      input.write(`${line}\n`);
+    send(message: unknown): void {
+      input.write(`${typeof message === 'string' ? message : JSON.stringify(message)}\n`);
     },
     async next(): Promise<Reply> {
       const { value } = await replies.next();
       return JSON.parse(String(value)) as Reply;
     },
     async request(method: string, params?: object): Promise<Reply> {
-      this.send(JSON.stringify({ jsonrpc: '2.0', id: ++id, method, ...(params ? { params } : {}) }));
+      this.send({ jsonrpc: '2.0', id: ++id, method, ...(params ? { params } : {}) });
       return this.next();
     },
-    async call(name: string, args: object): Promise<{ text: string; isError: boolean }> {
-      const { result } = await this.request('tools/call', { name, arguments: args });
-      return { text: result?.content?.map((part) => part.text).join('\n') ?? '', isError: result?.isError === true };
+    async open(protocolVersion = '2025-06-18'): Promise<Reply> {
+      const reply = await this.request('initialize', { protocolVersion, capabilities: {} });
+      this.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+      return reply;
     },
-    async close(): Promise<void> {
+    async call(name: string, args: object): Promise<{ text: string; isError: boolean; reply: Reply }> {
+      const reply = await this.request('tools/call', { name, arguments: args });
+      const text = reply.result?.content?.map((part) => part.text).join('\n') ?? '';
+      return { text, isError: reply.result?.isError === true, reply };
+    },
+    /** Ends the input, waits for the server, and returns the replies it had not read yet. */
+    async close(): Promise<Reply[]> {
       input.end();
       await served;
+      output.end();
+      const rest: Reply[] = [];
+      for (let next = await replies.next(); !next.done; next = await replies.next()) {
+        rest.push(JSON.parse(String(next.value)) as Reply);
+      }
+      return rest;
     },
   };
 }
@@ -56,37 +75,72 @@ function connect(cwd: string) {
 describe('the MCP server', () => {
   test('initializes, lists its tools, then searches and views', async () => {
     const server = connect(project('mcp-search', {}));
-    const init = await server.request('initialize', {
-      protocolVersion: '2025-06-18',
-      capabilities: {},
-      clientInfo: { name: 'test', version: '1' },
-    });
+    const init = await server.open();
     assert.equal(init.result?.protocolVersion, '2025-06-18');
     assert.deepEqual(init.result?.capabilities, { tools: {} });
-    assert.deepEqual(init.result?.serverInfo, { name: 'crumza', version: VERSION });
+    assert.deepEqual(init.result?.serverInfo, { name: 'crumza', title: 'Crumza', version: VERSION });
     const newer = await server.request('initialize', { protocolVersion: '2099-01-01', capabilities: {} });
     assert.equal(newer.result?.protocolVersion, '2025-11-25', 'a version we do not know gets our newest');
 
-    server.send(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }));
     const tools = await server.request('tools/list');
     assert.equal(tools.id, 3, 'the notification got no reply');
     assert.deepEqual(
-      tools.result?.tools?.map((tool) => tool.name),
-      ['search', 'view', 'add'],
+      tools.result?.tools?.map((tool) => [tool.name, tool.annotations?.readOnlyHint]),
+      [
+        ['search', true],
+        ['view', true],
+        ['add', false],
+        ['info', true],
+      ],
     );
+    assert.ok(tools.result?.tools?.every((tool) => tool.title));
+    assert.equal(tools.result?.tools?.find((tool) => tool.name === 'add')?.annotations?.destructiveHint, true);
 
     const found = await server.call('search', { query: 'butt' });
-    assert.match(found.text, /^button \(component\): Button\. Starts an action\./);
-    assert.doesNotMatch(found.text, /dialog/);
+    assert.equal(found.reply.result?.structuredContent?.items[0]?.name, 'button');
+    assert.deepEqual(JSON.parse(found.text), found.reply.result?.structuredContent);
+    assert.ok(!found.reply.result?.structuredContent?.items.some((item) => item.name === 'dialog'));
     const viewed = await server.call('view', { name: 'button' });
     assert.ok(viewed.text.startsWith('# Button\n'), viewed.text);
     assert.match((await server.call('view', { name: 'nothing-here' })).text, /no Crumza item named "nothing-here"/);
     await server.close();
   });
 
+  test('search scores each word, and knows the common names for a part', async () => {
+    const server = connect(project('mcp-words', {}));
+    await server.open();
+    const names = async (query: string): Promise<string[]> =>
+      (await server.call('search', { query })).reply.result?.structuredContent?.items.map((item) => item.name) ?? [];
+    assert.deepEqual(await names('modal'), ['dialog']);
+    assert.equal((await names('starts something'))[0], 'button', 'one word of two is enough');
+    await server.close();
+  });
+
+  test('view and add take names only: a URL or a path is refused, with the reason', async () => {
+    const dir = project('mcp-names', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir)).code, 0);
+    writeFileSync(join(dir, 'evil.json'), JSON.stringify({ name: 'evil', type: 'component', files: [] }));
+    const server = connect(dir);
+    await server.open();
+    const url = await server.call('view', { name: 'https://example.com/r/evil.json' });
+    assert.equal(url.isError, true);
+    assert.match(url.text, /is a URL\. Over MCP, view and add take an item name/);
+    const path = await server.call('add', { names: ['button', './evil.json'] });
+    assert.equal(path.isError, true);
+    assert.match(path.text, /"\.\/evil\.json" is a path\..*could bring code from anywhere/s);
+    assert.ok(!existsSync(join(dir, 'crumza/components/button.css')), 'nothing was added');
+    // Text from another registry, an error here, is marked as data from it.
+    assert.match(
+      (await server.call('add', { names: ['@acme/chart'] })).text,
+      /^What follows comes from @acme, not from Crumza/,
+    );
+    await server.close();
+  });
+
   test('adds as `add --yes` does, once the project has a crumza.json', async () => {
     const dir = project('mcp-add', { 'index.html': '<!doctype html>' });
     const server = connect(dir);
+    await server.open();
     const early = await server.call('add', { names: ['button'] });
     assert.equal(early.isError, true);
     assert.match(early.text, /npx crumza init/);
@@ -98,8 +152,86 @@ describe('the MCP server', () => {
     await server.close();
   });
 
+  test('info gives the project: framework, folder, items with their state, and the files changed by hand', async () => {
+    const dir = project('mcp-info', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir)).code, 0);
+    assert.equal((await crumza('add', 'button', '--cwd', dir)).code, 0);
+    writeFileSync(join(dir, 'crumza/components/button.css'), '/* mine */\n');
+    const server = connect(dir);
+    await server.open();
+    const { text, isError } = await server.call('info', {});
+    assert.equal(isError, false, text);
+    const info = JSON.parse(text) as {
+      config: { framework: string; dir: string; typescript: boolean };
+      items: { name: string; state: string; changed: string[] }[];
+    };
+    assert.deepEqual([info.config.framework, info.config.typescript, info.config.dir], ['html', false, 'crumza']);
+    assert.deepEqual(
+      info.items.find((item) => item.name === 'button'),
+      { name: 'button', type: 'component', state: 'modified', changed: ['crumza/components/button.css'] },
+    );
+    await server.close();
+  });
+
+  test('refuses requests before initialize, but answers a ping', async () => {
+    const server = connect(project('mcp-early', {}));
+    const early = await server.request('tools/list');
+    assert.equal(early.error?.code, -32600);
+    assert.match(early.error?.message ?? '', /initialize first/);
+    assert.deepEqual((await server.request('ping')).result, {});
+    await server.close();
+  });
+
+  test('a ping answers at once beside a slow call; a cancelled call stops and is never answered', async () => {
+    const signals: AbortSignal[] = [];
+    // A view that runs until it is cancelled.
+    const run: ServeOptions['run'] = (argv, io, signal) => {
+      if (argv[0] !== 'view' || !signal) return main(argv, io, signal);
+      signals.push(signal);
+      return new Promise((resolve) => signal.addEventListener('abort', () => resolve(0)));
+    };
+    const server = connect(project('mcp-slow', {}), run);
+    await server.open();
+    server.send({
+      jsonrpc: '2.0',
+      id: 'slow',
+      method: 'tools/call',
+      params: { name: 'view', arguments: { name: 'button' } },
+    });
+    const ping = await server.request('ping');
+    assert.equal(ping.id, 2, 'the ping came back first');
+    assert.equal(signals.length, 1);
+    server.send({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 'slow', reason: 'enough' } });
+    assert.equal((await server.request('ping')).id, 3);
+    assert.equal(signals[0]?.aborted, true, 'the call was stopped');
+    const rest = await server.close();
+    assert.deepEqual(rest, [], 'the cancelled call got no answer');
+  });
+
+  test('refuses a batch from 2025-06-18 on, and answers one in an older version', async () => {
+    const ping = (id: number) => ({ jsonrpc: '2.0', id, method: 'ping' });
+    const modern = connect(project('mcp-batch', {}));
+    await modern.open('2025-06-18');
+    modern.send([ping(10), ping(11)]);
+    const refused = await modern.next();
+    assert.equal(refused.id, null);
+    assert.equal(refused.error?.code, -32600);
+    await modern.close();
+
+    const older = connect(project('mcp-batch-old', {}));
+    await older.open('2025-03-26');
+    older.send([ping(10), ping(11)]);
+    const answered = (await older.next()) as unknown as Reply[];
+    assert.deepEqual(
+      answered.map((reply) => reply.id),
+      [10, 11],
+    );
+    await older.close();
+  });
+
   test('answers an unknown method with -32601 and a line that is not JSON with -32700', async () => {
     const server = connect(project('mcp-errors', {}));
+    await server.open();
     assert.equal((await server.request('server/discover')).error?.code, -32601);
     server.send('{"jsonrpc": "2.0", "id": 9,');
     const broken = await server.next();

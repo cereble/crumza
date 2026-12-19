@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { crumzaFolder } from './fs-safe.ts';
 import { type Config, type Framework, parseConfig } from './schema.ts';
 import { CliError } from './ui.ts';
 
@@ -33,7 +34,7 @@ export async function readProject(cwd: string): Promise<Project> {
     throw new CliError(`${path} is not valid JSON.`);
   }
   const config = parseConfig(json, CONFIG_FILE);
-  return { root, config, dir: join(root, config.dir) };
+  return { root, config, dir: await crumzaFolder(root, config.dir) };
 }
 
 export async function writeConfig(root: string, config: Config): Promise<void> {

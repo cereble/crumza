@@ -4,9 +4,9 @@
 export type Framework = 'react' | 'html';
 export const FRAMEWORKS: readonly Framework[] = ['react', 'html'];
 
-/** core: the tokens and base every component needs. lib: shared code. icons: an icon set. */
-export type ItemType = 'core' | 'lib' | 'component' | 'block' | 'icons';
-export const ITEM_TYPES: readonly ItemType[] = ['core', 'lib', 'component', 'block', 'icons'];
+/** core: the tokens and base every component needs. lib: shared code. icons: an icon set. guide: docs, no files. */
+export type ItemType = 'core' | 'lib' | 'component' | 'block' | 'icons' | 'guide';
+export const ITEM_TYPES: readonly ItemType[] = ['core', 'lib', 'component', 'block', 'icons', 'guide'];
 
 export interface ItemFile {
   /** Where the file goes, inside the project's crumza folder, for example `components/button.tsx`. */
@@ -40,9 +40,14 @@ export interface Catalog {
   readonly version?: string;
   readonly homepage?: string;
   readonly items: readonly CatalogEntry[];
+  /** Other names for items, such as docs page slugs: `text-field` for `field`, `theming` for `guide-theming`. */
+  readonly aliases?: Readonly<Record<string, string>>;
 }
 
-/** A registry's address: a URL with `{name}`, or one with headers and query values. `${VAR}` reads the environment. */
+/**
+ * A registry's address: a URL with `{name}`, or one with headers and query values. `${VAR}` fills header and query
+ * values only, from the project's .env files or shell variables that start with CRUMZA_.
+ */
 export type RegistryConfig =
   | string
   | {
@@ -77,6 +82,9 @@ export interface Manifest {
   readonly items: readonly ManifestItem[];
 }
 
+/** The extensions an item's files may have: every file Crumza ships, and the twins it writes for JavaScript. */
+export const EXTENSIONS: readonly string[] = ['css', 'ts', 'tsx', 'js', 'jsx', 'svg'];
+
 export class SchemaError extends Error {
   override name = 'SchemaError';
 }
@@ -110,36 +118,76 @@ const stringsAt = (value: unknown, where: string): readonly string[] | undefined
 const recordAt = (value: unknown, where: string): Readonly<Record<string, string>> | undefined => {
   if (value === undefined) return undefined;
   const object = objectAt(value, where);
-  for (const [key, entry] of Object.entries(object)) stringAt(entry, `${where}.${key}`);
+  for (const [key, entry] of Object.entries(object)) stringAt(entry, `${where}[${quoted(key)}]`);
   return object as Record<string, string>;
 };
 
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], where: string): T =>
   allowed.includes(value as T) ? (value as T) : fail(where, `expected one of ${allowed.join(', ')}`);
 
-/** A path inside the crumza folder: relative, forward slashes, no `..`, nothing hidden. */
+/** Text shown inside a message, quoted, with control and direction characters written as escapes. */
+export const quoted = (text: string): string =>
+  JSON.stringify(text).replace(
+    /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+
+// One segment of an item's path: lowercase, so no two paths can name one file on a disk that ignores case.
+const SEGMENT = /^[a-z0-9][a-z0-9._-]*$/;
+// Names Windows keeps for devices, whatever the extension.
+const DEVICE = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/;
+
+/**
+ * A path inside the crumza folder: relative, lowercase segments of letters, digits, dots, dashes and underscores,
+ * ending in an extension Crumza writes. Config files (`vite.config.js`) are refused: tools run them.
+ */
 export function safePath(path: string, where: string): string {
-  const bad =
-    path === '' ||
-    path.startsWith('/') ||
-    path.includes('\\') ||
-    path.includes('\0') ||
-    /^[a-z]:/i.test(path) ||
-    path.split('/').some((part) => part === '' || part === '.' || part === '..' || part.startsWith('.'));
-  if (bad) fail(where, `"${path}" must be a relative path inside the crumza folder`);
+  const parts = path.split('/');
+  if (path.length > 200 || !parts.every((part) => SEGMENT.test(part) && !DEVICE.test(part))) {
+    fail(where, `${quoted(path)} must be lowercase letters, digits, dots, dashes and underscores, in folders`);
+  }
+  const ext = /\.([a-z]+)$/.exec(path)?.[1];
+  if (!ext || !EXTENSIONS.includes(ext)) {
+    fail(where, `${quoted(path)} must end in .${EXTENSIONS.join(', .')}`);
+  }
+  if (parts.some((part) => /\.config\./.test(part)))
+    fail(where, `${quoted(path)} is a config file, which Crumza never writes`);
   return path;
 }
+
+// One segment of a folder in a project: any case, no control characters, nothing a shell or Windows reads specially.
+const FOLDER = /^[A-Za-z0-9_@+-](?:[A-Za-z0-9 ._@+-]*[A-Za-z0-9_@+-])?$/;
+
+/** A folder inside the project, relative to its root: never the root itself (`.`), never above it. */
+export function safeDir(dir: string, where: string): string {
+  if (dir === '.' || dir === '') fail(where, 'Crumza needs a folder of its own, such as "src/crumza"');
+  if (dir.length > 200 || !dir.split('/').every((part) => FOLDER.test(part) && !DEVICE.test(part.toLowerCase()))) {
+    fail(where, `${quoted(dir)} must be a folder inside the project, such as "src/crumza"`);
+  }
+  return dir;
+}
+
+/**
+ * A dependency between items: a bare name (a Crumza item) or `@namespace/name`. Never a URL or a path, so an item
+ * from one place cannot make the CLI read files on this computer or reach another site.
+ */
+export const DEPENDENCY: RegExp = /^(@[a-z0-9][a-z0-9-]*\/)?[a-z0-9][a-z0-9-]*$/;
+
+export const dependencyError = (dep: string): string => `${quoted(dep)} must be a name or @namespace/name`;
+
+/**
+ * An npm package an item's code imports: a name or @scope/name, with an optional version or tag, and nothing else.
+ * The CLI prints these inside an install command, so no space, no shell character and no control character.
+ */
+export const NPM_SPEC: RegExp = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*(@[A-Za-z0-9._^~+-]+)?$/;
 
 // Shared by items, catalog entries and manifest items.
 function common(json: Json, where: string): Omit<Item, 'files' | 'docs'> {
   const name = stringAt(json.name, `${where}.name`);
-  if (!NAME.test(name)) fail(`${where}.name`, `"${name}" must be lowercase letters, digits and dashes`);
+  if (!NAME.test(name)) fail(`${where}.name`, `${quoted(name)} must be lowercase letters, digits and dashes`);
   const deps = stringsAt(json.registryDependencies, `${where}.registryDependencies`);
   for (const dep of deps ?? []) {
-    const [, namespace, depName] = /^(@[^/]+\/)?(.*)$/.exec(dep) ?? [];
-    if ((namespace && !NAMESPACE.test(namespace.slice(0, -1))) || !NAME.test(depName ?? '')) {
-      fail(`${where}.registryDependencies`, `"${dep}" must be a name or @namespace/name`);
-    }
+    if (!DEPENDENCY.test(dep)) fail(`${where}.registryDependencies`, dependencyError(dep));
   }
   const item: { -readonly [K in keyof Item]?: Item[K] } = {
     name,
@@ -149,6 +197,11 @@ function common(json: Json, where: string): Omit<Item, 'files' | 'docs'> {
   const description = optionalString(json.description, `${where}.description`);
   const categories = stringsAt(json.categories, `${where}.categories`);
   const dependencies = stringsAt(json.dependencies, `${where}.dependencies`);
+  for (const dep of dependencies ?? []) {
+    if (dep.length > 214 || !NPM_SPEC.test(dep)) {
+      fail(`${where}.dependencies`, `${quoted(dep)} must be an npm package, such as "motion" or "@scope/name@^1.2.0"`);
+    }
+  }
   if (title !== undefined) item.title = title;
   if (description !== undefined) item.description = description;
   if (categories) item.categories = categories;
@@ -157,9 +210,19 @@ function common(json: Json, where: string): Omit<Item, 'files' | 'docs'> {
   return item as Omit<Item, 'files' | 'docs'>;
 }
 
+/** A guide is docs alone: `add` writes nothing for it, so it may hold no files, and must hold the docs. */
+function guideFiles(json: Json, where: string): unknown[] {
+  const docs = json.docs;
+  if (typeof docs !== 'string' || docs.trim() === '') fail(`${where}.docs`, 'a guide needs its docs');
+  if (json.files !== undefined && (!Array.isArray(json.files) || json.files.length > 0)) {
+    fail(`${where}.files`, 'a guide holds docs only, no files');
+  }
+  return [];
+}
+
 export function parseItem(value: unknown, source: string): Item {
   const json = objectAt(value, source);
-  const files = json.files;
+  const files = json.type === 'guide' ? guideFiles(json, source) : json.files;
   if (!Array.isArray(files)) fail(`${source}.files`, 'expected a list of files');
   const parsed = (files as unknown[]).map((entry, i): ItemFile => {
     const where = `${source}.files[${i}]`;
@@ -197,7 +260,23 @@ export function parseCatalog(value: unknown, source: string): Catalog {
   const homepage = optionalString(json.homepage, `${source}.homepage`);
   if (version !== undefined) catalog.version = version;
   if (homepage !== undefined) catalog.homepage = homepage;
+  const aliases = recordAt(json.aliases, `${source}.aliases`);
+  if (aliases) catalog.aliases = checkAliases(aliases, new Set(items.map((item) => item.name)), `${source}.aliases`);
   return catalog as Catalog;
+}
+
+/** Each alias is a name no item has, for an item the catalog has. */
+export function checkAliases(
+  aliases: Readonly<Record<string, string>>,
+  names: ReadonlySet<string>,
+  where: string,
+): Readonly<Record<string, string>> {
+  for (const [alias, name] of Object.entries(aliases)) {
+    if (!NAME.test(alias)) fail(where, `${quoted(alias)} must be lowercase letters, digits and dashes`);
+    if (names.has(alias)) fail(where, `${quoted(alias)} is an item's own name`);
+    if (!names.has(name)) fail(where, `${quoted(alias)} stands for ${quoted(name)}, which is not an item`);
+  }
+  return aliases;
 }
 
 function parseRegistryConfig(value: unknown, where: string): RegistryConfig {
@@ -218,10 +297,9 @@ function parseRegistryConfig(value: unknown, where: string): RegistryConfig {
 export function parseConfig(value: unknown, source: string): Config {
   const json = objectAt(value, source);
   const known = new Set(['$schema', 'framework', 'typescript', 'dir', 'registries']);
-  for (const key of Object.keys(json)) if (!known.has(key)) fail(source, `unknown setting "${key}"`);
+  for (const key of Object.keys(json)) if (!known.has(key)) fail(source, `unknown setting ${quoted(key)}`);
   if (typeof json.typescript !== 'boolean') fail(`${source}.typescript`, 'expected true or false');
-  const dir = stringAt(json.dir, `${source}.dir`);
-  if (dir !== '.') safePath(dir, `${source}.dir`);
+  const dir = safeDir(stringAt(json.dir, `${source}.dir`), `${source}.dir`);
   const config: { -readonly [K in keyof Config]?: Config[K] } = {
     framework: oneOf(json.framework, FRAMEWORKS, `${source}.framework`),
     typescript: json.typescript as boolean,
@@ -232,7 +310,7 @@ export function parseConfig(value: unknown, source: string): Config {
   if (json.registries !== undefined) {
     const registries: Record<string, RegistryConfig> = {};
     for (const [name, entry] of Object.entries(objectAt(json.registries, `${source}.registries`))) {
-      if (!NAMESPACE.test(name)) fail(`${source}.registries`, `"${name}" must look like @name`);
+      if (!NAMESPACE.test(name)) fail(`${source}.registries`, `${quoted(name)} must look like @name`);
       registries[name] = parseRegistryConfig(entry, `${source}.registries.${name}`);
     }
     config.registries = registries;
@@ -246,8 +324,13 @@ export function parseManifest(value: unknown, source: string): Manifest {
   const items = (json.items as unknown[]).map((entry, i): ManifestItem => {
     const where = `${source}.items[${i}]`;
     const object = objectAt(entry, where);
-    if (!Array.isArray(object.files)) fail(`${where}.files`, 'expected a list of files');
-    const files = (object.files as unknown[]).map((file, j): ManifestFile => {
+    // A guide's docs may come from the build's docs rather than the manifest, so only its files are checked here.
+    const listed = object.type === 'guide' && object.files === undefined ? [] : object.files;
+    if (!Array.isArray(listed)) fail(`${where}.files`, 'expected a list of files');
+    if (object.type === 'guide' && (listed as unknown[]).length > 0) {
+      fail(`${where}.files`, 'a guide holds docs only, no files');
+    }
+    const files = (listed as unknown[]).map((file, j): ManifestFile => {
       const at = `${where}.files[${j}]`;
       if (typeof file === 'string') return safePath(file, at);
       const f = objectAt(file, at);
@@ -268,7 +351,7 @@ export function parseManifest(value: unknown, source: string): Manifest {
   const version = optionalString(json.version, `${source}.version`);
   const homepage = optionalString(json.homepage, `${source}.homepage`);
   const dir = optionalString(json.dir, `${source}.dir`);
-  if (dir !== undefined && dir !== '.') safePath(dir, `${source}.dir`);
+  if (dir !== undefined && dir !== '.') safeDir(dir, `${source}.dir`);
   if (namespace !== undefined) manifest.namespace = namespace;
   if (version !== undefined) manifest.version = version;
   if (homepage !== undefined) manifest.homepage = homepage;

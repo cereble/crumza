@@ -1,4 +1,4 @@
-/** Crumza's own primary, the Mochi green the whole default look comes from. */
+/** Crumza's own primary, the sage green the whole default look comes from. */
 export const DEFAULT_PRIMARY = '#66736c';
 
 /** Plain black and white: black fills on a white page, and white fills on a near-black page in dark mode. */
@@ -92,8 +92,8 @@ export function tailwindCss(): string {
   return `/*
  * Crumza in Tailwind: your brand as Tailwind colours, corners and fonts. Use bg-primary and text-on-primary for a
  * filled part, bg-page, bg-fill-1 to bg-fill-4 and text-ink to text-ink-3 for surfaces and text, and any scale by step,
- * like bg-primary-3. Crumza's sizes are Tailwind's own: text-xs is 12 px, text-sm 14 px and text-xl 20 px.
- * Written once by crumza init; yours to change.
+ * like bg-primary-3. Type sizes stay Tailwind's: Crumza's own are var(--cz-text) and var(--cz-small), 13 and 11 px on
+ * desktop and 14 and 12 px with data-cz-density="comfortable". Written once by crumza init; yours to change.
  */
 @theme inline {
 ${lines.join('\n').trimEnd()}

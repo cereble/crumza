@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../src/build.ts';
 import { main } from '../src/cli.ts';
 import type { Output } from '../src/ui.ts';
 
-const fixtures = new URL('./fixtures/', import.meta.url).pathname;
+const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'crumza-test-'));
 const registryDir = join(scratch, 'registry');
 after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -339,5 +340,63 @@ describe('a registry that needs a key', () => {
       (await crumza('add', '@crumza-pro/pricing', '--cwd', keyed('pro', undefined))).text,
       /Crumza Pro is not open yet/,
     );
+  });
+});
+
+describe('init', () => {
+  test('--dir is checked before anything is written, and the project root itself is refused', async () => {
+    const dir = project('dir-checked', { 'index.html': '<!doctype html>' });
+    for (const bad of ['../escaped', '.', 'src/..', '/tmp/crumza']) {
+      const { code, text } = await crumza('init', '--yes', '--dir', bad, '--cwd', dir);
+      assert.equal(code, 2, `${bad}: ${text}`);
+    }
+    // A link on the way to the folder is refused too, with its own code.
+    symlinkSync(tmpdir(), join(dir, 'linked'));
+    assert.equal(
+      JSON.parse((await crumza('init', '--yes', '--json', '--dir', 'linked/ui', '--cwd', dir)).text).code,
+      'link',
+    );
+    assert.ok(!existsSync(join(dir, 'crumza.json')));
+    assert.ok(!existsSync(join(dir, '../escaped')));
+    assert.equal((await crumza('init', '--yes', '--dir', './ui/', '--cwd', dir)).code, 0);
+    assert.equal(json(join(dir, 'crumza.json')).dir, 'ui');
+  });
+
+  test('runs again quietly when crumza.json already matches the flags, and refuses when it does not', async () => {
+    const dir = project('init-twice', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir)).code, 0);
+    const again = await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir);
+    assert.equal(again.code, 0, again.text);
+    assert.match(again.text, /Already set up/);
+    const other = await crumza('init', '--yes', '--framework', 'react', '--json', '--cwd', dir);
+    assert.equal(other.code, 1);
+    assert.equal(JSON.parse(other.text).code, 'exists');
+  });
+
+  test("warns about the template's unlayered page colours and fonts, names them in AGENTS.md, and keeps them", async () => {
+    const css =
+      ':root {\n  font-family: system-ui;\n  color: rgba(255, 255, 255, 0.87);\n  background-color: #242424;\n}\n' +
+      '@layer base {\n  body { color: red; }\n}\nbody {\n  margin: 0;\n}\n';
+    const dir = project('template-css', { 'index.html': '<!doctype html>', 'src/style.css': css });
+    const { code, text } = await crumza('init', '--yes', '--framework', 'html', '--cwd', dir);
+    assert.equal(code, 0, text);
+    assert.match(
+      text,
+      /src\/style\.css sets the page's colours or font outside any layer.*:root \{ font-family, color, background-color \}/,
+    );
+    assert.doesNotMatch(text, /body \{/, 'layered rules and margins are fine');
+    assert.match(read(dir, 'AGENTS.md'), /`src\/style\.css` sets the page's colours or font outside any layer/);
+    assert.ok(read(dir, 'src/style.css').includes(css), 'the rules are still there');
+  });
+
+  test('prints the enhance import relative to the entry script', async () => {
+    const dir = project('vite-html', {
+      'index.html': '<!doctype html><script type="module" src="/src/main.ts"></script>',
+      'src/main.ts': "import './style.css';\n",
+      'tsconfig.json': '{}',
+    });
+    const { code, text } = await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir);
+    assert.equal(code, 0, text);
+    assert.match(text, /in src\/main\.ts: import \{ enhance \} from '\.\/crumza\/enhance'; enhance\(\);/);
   });
 });

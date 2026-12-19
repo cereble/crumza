@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { readInside, writeInside } from './fs-safe.ts';
 import { posix } from './project.ts';
 import type { Config } from './schema.ts';
 
@@ -25,7 +26,8 @@ async function walk(dir: string, base = ''): Promise<string[]> {
   if (!existsSync(dir)) return [];
   const out: string[] = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    // A link is never followed: what it points at is not the folder's own.
+    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.isSymbolicLink()) continue;
     const path = base ? `${base}/${entry.name}` : entry.name;
     if (entry.isDirectory()) out.push(...(await walk(join(dir, entry.name), path)));
     else out.push(path);
@@ -95,10 +97,8 @@ export async function writeManaged(dir: string, config: Config): Promise<string[
   const files = (await walk(dir)).map(posix);
   const changed: string[] = [];
   const put = async (name: string, text: string): Promise<void> => {
-    const path = join(dir, name);
-    const before = existsSync(path) ? await readFile(path, 'utf8') : undefined;
-    if (before !== text) {
-      await writeFile(path, text);
+    if ((await readInside(dir, name)) !== text) {
+      await writeInside(dir, name, text);
       changed.push(name);
     }
   };
@@ -108,7 +108,7 @@ export async function writeManaged(dir: string, config: Config): Promise<string[
     const candidates = files.filter((file) => /^(components|blocks)\//.test(file) && file.endsWith(ext));
     const behaviors: string[] = [];
     for (const file of candidates) {
-      if (BEHAVIOR.test(await readFile(join(dir, file), 'utf8'))) behaviors.push(file);
+      if (BEHAVIOR.test((await readInside(dir, file)) ?? '')) behaviors.push(file);
     }
     await put(enhanceFile(config), enhanceSource(behaviors, config.typescript));
   }

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { COMPONENTS } from '../../../apps/site/src/docs/components/index.ts';
 import { ICONS } from '../../../apps/site/src/docs/icons/index.ts';
@@ -7,7 +8,8 @@ import { itemDocs } from '../../../apps/site/src/docs/markdown.ts';
 import { buildRegistry, findBin } from '../src/build.ts';
 
 const root = new URL('../', import.meta.url);
-const path = (relative: string): string => new URL(relative, root).pathname;
+// fileURLToPath, not URL.pathname: a pathname keeps %20 for a space and a leading slash before a Windows drive.
+const path = (relative: string): string => fileURLToPath(new URL(relative, root));
 
 // The twins are formatted the way the repo formats its own code.
 const biome = findBin('biome', path('.'));

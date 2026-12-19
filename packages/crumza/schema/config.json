@@ -20,11 +20,12 @@
     },
     "dir": {
       "type": "string",
-      "description": "The folder Crumza lives in, relative to the project root."
+      "description": "The folder Crumza lives in, relative to the project root: a folder of its own inside the project, never \".\".",
+      "pattern": "^[A-Za-z0-9_@+-]([A-Za-z0-9 ._@+-]*[A-Za-z0-9_@+-])?(/[A-Za-z0-9_@+-]([A-Za-z0-9 ._@+-]*[A-Za-z0-9_@+-])?)*$"
     },
     "registries": {
       "type": "object",
-      "description": "More registries by namespace, such as \"@acme\". `${VAR}` reads the environment or .env.local.",
+      "description": "More registries by namespace, such as \"@acme\". Each URL is https (plain http only for localhost) and has {name} in its path or query. ${VAR} fills header and query values only, from .env or .env.local in the project or from shell variables that start with CRUMZA_.",
       "propertyNames": {
         "pattern": "^@[a-z0-9][a-z0-9-]*$"
       },
@@ -32,7 +33,8 @@
         "oneOf": [
           {
             "type": "string",
-            "description": "A URL with {name}, such as https://example.com/r/{name}.json"
+            "description": "A URL with {name}, such as https://example.com/r/{name}.json",
+            "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1|\\[::1\\])[:/])[^$]*\\{name\\}[^$]*$"
           },
           {
             "type": "object",
@@ -40,19 +42,23 @@
             "required": ["url"],
             "properties": {
               "url": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1|\\[::1\\])[:/])[^$]*\\{name\\}[^$]*$",
+                "description": "An https URL with {name} in its path or query. No ${VAR} here: put keys in headers or params."
               },
               "headers": {
                 "type": "object",
                 "additionalProperties": {
                   "type": "string"
-                }
+                },
+                "description": "Sent with every request to this registry. ${VAR} fills values from .env, .env.local or CRUMZA_ shell variables."
               },
               "params": {
                 "type": "object",
                 "additionalProperties": {
                   "type": "string"
-                }
+                },
+                "description": "Added to the URL's query. ${VAR} fills values from .env, .env.local or CRUMZA_ shell variables; a missing one leaves the parameter out."
               }
             }
           }
