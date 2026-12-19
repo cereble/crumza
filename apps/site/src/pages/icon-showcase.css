@@ -7,7 +7,7 @@
  * shadow; layers part by tone, and focus shows the way hover does.
  */
 .icon-showcase {
-  --icon-cell: 102px;
+  --icon-pad: 5px;
 }
 
 /* The headline and its lede, side by side on wide screens. */
@@ -285,7 +285,9 @@
   position: relative;
   display: grid;
   gap: 9px;
-  grid-template-columns: repeat(auto-fill, minmax(var(--icon-cell), 1fr));
+  /* Leave room for the longest single words, including Thermometer in Linux fonts. */
+  --icon-cell: calc(7.1 * var(--cz-text) + 2 * var(--icon-pad));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--icon-cell)), 1fr));
   align-content: start;
   /* A sideways drag is the field's, for a trail of playing icons; up and down still scroll the page. */
   touch-action: pan-y;
@@ -300,7 +302,7 @@
   gap: 10px;
   min-height: 98px;
   min-width: 0;
-  padding: 14px 5px;
+  padding: 14px var(--icon-pad);
   border: 0;
   border-radius: var(--cz-radius-lg);
   corner-shape: var(--cz-shape);
@@ -901,7 +903,7 @@ html:has(.icon-stage[open]:modal) {
 /* Phones: the field tighter, the tools stacked, and the stage a bottom sheet in one column. */
 @media (max-width: 719.98px) {
   .icon-showcase {
-    --icon-cell: 84px;
+    --icon-pad: 1px;
   }
   .icon-field {
     gap: 7px;
