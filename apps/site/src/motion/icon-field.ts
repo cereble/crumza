@@ -1,7 +1,7 @@
 import { reveal } from '../crumza/lib/dom';
 import { animate, byKeyboard, calm, EASE_OUT, glide, roll, SPRING, Spring } from '../crumza/lib/motion';
 import { swallowClick } from '../crumza/lib/motion/env';
-import { matchesIcon, searchTerms } from '../icon-search';
+import { tally as countFound, inSet, queryWords } from '../icon-search';
 import type { StageIcon } from '../pages/icon-showcase';
 
 /** An icon in the field, as the stage takes it. */
@@ -346,14 +346,18 @@ export function iconField(
       if (pointer) ripple(...pointer);
     });
   };
+  // A pointer resting on an icon asks for what the stage shows of it, in case it is chosen next.
+  let resting = 0;
   field.addEventListener('pointerover', (event) => {
-    if (event.pointerType === 'touch' || calm()) return;
+    window.clearTimeout(resting);
+    if (event.pointerType === 'touch') return;
     const cell = cellAt(event.target);
+    if (cell) resting = window.setTimeout(() => stage.interest(cell.slug), 140);
+    if (calm()) return;
     // Keep a quick pass playing to the end even after the pointer leaves the tile.
     if (cell && cell !== cellAt(event.relatedTarget)) schedule(cell, performance.now(), 'hover');
     follow(event);
   });
-  field.addEventListener('pointermove', follow);
   field.addEventListener('pointerleave', (event) => {
     if (event.pointerType !== 'touch') rearm();
   });
@@ -380,7 +384,10 @@ export function iconField(
       schedule(cell, now + distance / SPREAD, 'trail', 1 - (distance / reach) * 0.5);
     }
   };
+  // A press asks for what the stage shows of the icon at once; a finger also starts a tap or a trail.
   field.addEventListener('pointerdown', (event) => {
+    const cell = cellAt(event.target);
+    if (cell) stage.interest(cell.slug);
     if (event.pointerType !== 'touch' || !event.isPrimary) return;
     const at = local(event);
     touch = {
@@ -394,7 +401,11 @@ export function iconField(
     trailed.clear();
   });
   field.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'touch' || !touch || event.pointerId !== touch.id) return;
+    if (event.pointerType !== 'touch') {
+      follow(event);
+      return;
+    }
+    if (!touch || event.pointerId !== touch.id) return;
     const dx = event.clientX - touch.x;
     const dy = event.clientY - touch.y;
     if (!touch.sideways) {
@@ -429,20 +440,10 @@ export function iconField(
   });
 
   // Choosing an icon: a click, a tap, or Enter and Space on the focused one. What the stage shows of it is asked for
-  // as soon as it may be chosen: a pointer resting on it, focus, or a press.
+  // as soon as it may be chosen: a pointer resting on it (above), focus, or a press (above).
   field.addEventListener('click', (event) => {
     const cell = cellAt(event.target);
     if (cell?.shown) stage.open(cell);
-  });
-  let resting = 0;
-  field.addEventListener('pointerover', (event) => {
-    window.clearTimeout(resting);
-    const cell = cellAt(event.target);
-    if (cell && event.pointerType !== 'touch') resting = window.setTimeout(() => stage.interest(cell.slug), 140);
-  });
-  field.addEventListener('pointerdown', (event) => {
-    const cell = cellAt(event.target);
-    if (cell) stage.interest(cell.slug);
   });
 
   // One tab stop for the whole field; the arrows move it across the grid, Home and End along a row.
@@ -494,8 +495,6 @@ export function iconField(
   // The set: a search by name and tags, a category, both kept in the address.
   let category = 'all';
   let words: string[] = [];
-  const matches = (cell: Cell): boolean =>
-    (category === 'all' || cell.group === category) && matchesIcon(cell.keywords, words);
   // Its size comes measured, read before the search writes anything, so pinning a cell forces no layout.
   const pin = (cell: Cell, x: number, y: number, width: number, height: number): void => {
     Object.assign(cell.button.style, {
@@ -558,7 +557,7 @@ export function iconField(
   };
 
   const rearrange = (moving: boolean): void => {
-    const next = new Set(cells.filter(matches));
+    const next = new Set(cells.filter((cell) => inSet(cell, words, category)));
     const typed = words.join(' ');
     const score = new Map<Cell, number>();
     // Where each cell is drawn now, flying cells included, before anything moves.
@@ -689,7 +688,7 @@ export function iconField(
     history.replaceState(history.state, '', url);
   };
   const choose = (moving: boolean): void => {
-    words = searchTerms(query.value.trim().replace(/^icon-/i, ''));
+    words = queryWords(query.value);
     if (loaded && field.getBoundingClientRect().top < 0) {
       root.querySelector('[data-icon-tools]')?.parentElement?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
@@ -737,12 +736,7 @@ export function iconField(
     ]),
   );
   function counts(instant: boolean): void {
-    const found = new Map<string, number>([['all', 0]]);
-    for (const cell of cells) {
-      if (!matchesIcon(cell.keywords, words)) continue;
-      found.set('all', (found.get('all') ?? 0) + 1);
-      found.set(cell.group, (found.get(cell.group) ?? 0) + 1);
-    }
+    const found = countFound(cells, words);
     for (const [group, element] of tallies) {
       const total = found.get(group) ?? 0;
       element.closest('label')?.toggleAttribute('data-empty', total === 0);

@@ -2,7 +2,7 @@ import { svg } from './docs/icons.ts';
 export const palette = [
   ['cobalt', '#304bff'],
   ['plain', '#171717'],
-  ['mochi', '#66736c'],
+  ['sage', '#66736c'],
   ['coral', '#ff6027'],
   ['ocean', '#147cbf'],
   ['grape', '#8343ee'],

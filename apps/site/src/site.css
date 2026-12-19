@@ -3,6 +3,9 @@
 @import "./docs/docs.css";
 @import "./docs/icons/icons.css";
 @import "./pages/home.css";
+@import "./pages/home-motion.css";
+@import "./pages/home-parts.css";
+@import "./pages/home-source.css";
 @import "./pages/desktop.css";
 @import "./pages/compare.css";
 

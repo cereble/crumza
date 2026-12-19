@@ -95,7 +95,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
   const prepare = (slug: string): Promise<StageIcon | null> => {
     const already = asked.get(slug);
     if (already) return already;
-    const request = fetch(`${where}${slug}.json${revision ? `?v=${revision}` : ''}`)
+    const request = fetch(`${where}${slug}.json`)
       .then((response) => (response.ok ? (response.json() as Promise<StageIcon>) : null))
       .catch(() => null)
       .then((arrived) => {

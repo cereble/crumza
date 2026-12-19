@@ -1,6 +1,6 @@
 import pkg from '../../../packages/crumza/package.json' with { type: 'json' };
 
-/** The canonical address. The site is built for it, though for now it only runs locally. */
+/** The canonical address: crumza.com, where the site is served. */
 export const SITE = 'https://crumza.com';
 export const NAME = 'Crumza';
 export const VERSION: string = pkg.version;

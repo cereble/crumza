@@ -1,6 +1,8 @@
 import { appearance, palette } from './appearance.ts';
-import { search, searchButton } from './docs/layout.ts';
+import { searchButton, searchShell } from './docs/layout.ts';
+import { icon } from './docs/render.ts';
 import { type HeadOptions, head } from './head.ts';
+import { MARK_PATH } from './pages/parts.ts';
 import { GITHUB, NAME, NPM, VERSION } from './site.ts';
 
 export interface PageOptions extends HeadOptions {
@@ -11,7 +13,7 @@ export interface PageOptions extends HeadOptions {
   readonly styles?: readonly string[];
 }
 
-export const MARK = `<svg class="site-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h12a7 7 0 0 0 7 7v12a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z"/></svg>`;
+export const MARK = `<svg class="site-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="${MARK_PATH}"/></svg>`;
 
 // Only ever put validated colours and known preferences into the first paint.
 export const BOOT = `document.documentElement.classList.add('js');try{
@@ -25,8 +27,6 @@ if(s.getItem('crumza-motion')==='reduce')d.dataset.motion='reduce';
 var hex=L[l]||l;
 if(/^#[0-9a-f]{6}$/i.test(hex)){d.dataset.lookName=l;d.style.setProperty('--cz-brand-primary',hex)}
 }catch(e){}`;
-
-const icon = (name: string): string => `<svg class="cz-icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 
 const PLACES: readonly (readonly [string, string, string])[] = [
   ['Home', '/', 'i-home'],
@@ -68,9 +68,13 @@ const THEME_TOGGLE = `<button class="cz-button cz-theme-toggle" data-variant="gh
   </span>
 </button>`;
 
-/** One page: the head, a slim bar with the mark, the page itself, a tab bar on phones, and a compact foot. */
+/**
+ * One page: the head, a slim bar with the mark, the page itself, a tab bar on phones, and a compact foot. "Skip to
+ * content" lands on the page's article when it has one (a docs page, past its side navigation), else on the main.
+ */
 export function page(options: PageOptions): string {
   const { body, sprite, path, styles = [] } = options;
+  const skip = /<article\b[^>]*\bid="content"/.test(body) ? 'content' : 'main';
   const nav = PLACES.slice(1)
     .map(([label, href]) => `<a class="site-nav-link" href="${href}"${current(path, href)}>${label}</a>`)
     .join('');
@@ -93,14 +97,14 @@ ${path === '/showcase/' ? '<link rel="stylesheet" href="/showcase.css">' : ''}
 ${path === '/docs/icons/' ? '<link rel="stylesheet" href="/icons/rest.css">' : ''}
 ${path === '/icons/' ? '<link rel="stylesheet" href="/icon-showcase.css">' : ''}
 ${styles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
-<script src="/transitions.js" defer blocking="render"></script>
+<script src="/transitions.js" async blocking="render"></script>
 <script src="/site.js" defer></script>
 ${path === '/' ? '<script src="/home.js" defer></script>' : ''}
 </head>
 <body>
 ${sprite}
-<a href="#main" class="site-skip">Skip to content</a>
-${search()}
+<a href="#${skip}" class="site-skip">Skip to content</a>
+${searchShell()}
 <div class="cz-app site">
   <header class="cz-topbar site-bar" data-cz-persist="header">
     <a class="site-brand" href="/" aria-label="${NAME}, home">${MARK}<span>${NAME}</span></a>

@@ -64,6 +64,3 @@ export function iconDuration(doc: IconDoc, design: IconDesign): number {
   if (!found) throw new Error(`No duration for ${design.id} in packages/ui/src/icons/${doc.slug}.css`);
   return Number(found);
 }
-
-/** Whether the fill style draws the design differently. */
-export const hasFill = (doc: IconDoc, design: IconDesign): boolean => iconSvg(doc, design).includes('data-fill=');

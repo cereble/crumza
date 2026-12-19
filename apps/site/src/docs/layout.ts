@@ -3,7 +3,7 @@ import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
 import { ICON_GROUPS, ICONS, iconGroupLabel } from './icons/index.ts';
 import { svg } from './icons.ts';
-import { icon } from './render.ts';
+import { icon, wrappable } from './render.ts';
 
 /** Every docs page in reading order: the guides, then the components group by group. */
 export interface DocLink {
@@ -89,7 +89,7 @@ const groupsOf = (
   return [...groups];
 };
 
-/** The navigation of the page's section, the docs or the icons, used in the side column and in the phone's sheet. */
+/** The navigation of the page's section, the docs or the icons: in the side column, and moved into the phone's sheet. */
 function navigation(path: string, label: string): string {
   return `<nav class="docs-nav" aria-label="${label}">
   ${groupsOf(linksFor(path))
@@ -106,40 +106,64 @@ function navigation(path: string, label: string): string {
 export const searchButton = (extra = ''): string =>
   `<button type="button" class="cz-button docs-search-button${extra}" data-variant="soft" data-tone="neutral" aria-label="Search docs" commandfor="docs-search" command="show-modal">${icon('i-search')}<span>Search docs</span><span class="docs-search-keys"><kbd class="cz-kbd" data-key="Meta">⌘</kbd><kbd class="cz-kbd" data-key="k">K</kbd></span></button>`;
 
+const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
 // A page is found by its title and the first sentence of its summary, so a word every summary mentions in passing
 // does not bury the page it is about.
 const keywords = (link: DocLink): string =>
-  (link.summary.replace(/<[^>]+>/g, '').split('. ')[0] ?? '').replace(/"/g, '&quot;');
+  (link.summary.replace(/<[^>]+>/g, '').split('. ')[0] ?? '').replace(
+    /&(amp|lt|gt|quot|apos);/g,
+    (_, name: string) => ENTITIES[name] ?? '',
+  );
 
-/** The search: every page, filtered as you type, opened with ⌘K or Ctrl+K anywhere in the docs. */
-export function search(): string {
-  return `<dialog class="cz-command docs-command" id="docs-search" aria-label="Search the docs">
+/** A page in the search: its title, where it is, and the words it is also found by. */
+export interface SearchPage {
+  readonly title: string;
+  readonly href: string;
+  readonly keywords: string;
+}
+
+/** The search's pages group by group, each group with the icon its pages show. */
+export interface SearchIndex {
+  readonly groups: readonly { readonly name: string; readonly icon: string; readonly pages: readonly SearchPage[] }[];
+}
+
+/**
+ * Every page for the search, which /search.json serves: the search opened with ⌘K or Ctrl+K anywhere on the site
+ * fetches it the first time, so no page carries the whole list (src/search.ts draws it).
+ */
+export function searchIndex(): SearchIndex {
+  return {
+    groups: groupsOf(LINKS, (link) => link.searchGroup ?? link.group).map(([name, links]) => {
+      const icons = new Set(
+        links.map((link) => (name === 'Getting started' ? 'i-book' : inIcons(link.href) ? 'i-shapes' : 'i-file')),
+      );
+      const [glyph] = icons;
+      if (icons.size !== 1 || !glyph) throw new Error(`The search group ${name} mixes icons and other pages`);
+      return {
+        name,
+        icon: glyph,
+        pages: links.map((link) => ({ title: link.title, href: link.href, keywords: keywords(link) })),
+      };
+    }),
+  };
+}
+
+/**
+ * The search's empty palette, in a template so that nothing wires it and no page carries its list: src/search.ts
+ * fills it from /search.json and puts it in the page the first time someone may want it.
+ */
+export function searchShell(): string {
+  return `<template data-search="docs-search"><dialog class="cz-command docs-command" id="docs-search" aria-label="Search the docs">
   <div class="cz-command-search">
     ${icon('i-search')}
     <input type="text" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off">
     <kbd class="cz-kbd">Esc</kbd>
   </div>
   <div class="cz-command-list" role="listbox" aria-label="Pages">
-    ${groupsOf(LINKS, (link) => link.searchGroup ?? link.group)
-      .map(
-        (
-          [group, links],
-          i,
-        ) => `<!-- biome-ignore lint/a11y/useSemanticElements: a group of options inside a listbox, which a fieldset cannot be -->
-    <div class="cz-command-group" role="group" aria-labelledby="docs-search-${i}">
-      <div class="cz-command-heading" id="docs-search-${i}">${group}</div>
-      ${links
-        .map(
-          (link) =>
-            `<div class="cz-command-item" data-value="${link.href}" data-keywords="${keywords(link)}">${icon(group === 'Getting started' ? 'i-book' : inIcons(link.href) ? 'i-shapes' : 'i-file')}${link.title}</div>`,
-        )
-        .join('\n      ')}
-    </div>`,
-      )
-      .join('\n    ')}
     <p class="cz-command-empty">No page matches.</p>
   </div>
-</dialog>`;
+</dialog></template>`;
 }
 
 export interface DocsPageOptions {
@@ -176,19 +200,21 @@ export function docsPage(options: DocsPageOptions): string {
       : '';
   const trail = index ? `${index}${svg('chevron-right')}${group}` : (group ?? 'Getting started');
 
+  // The side navigation is drawn once: on narrower screens the page's script moves it into the menu sheet, which
+  // is empty until then. "Skip to content" lands on the article, past it.
   return `<div class="docs">
   <aside class="docs-side" data-cz-persist="side">
     ${navigation(path, section)}
   </aside>
-  <article class="docs-article">
+  <article class="docs-article" id="content">
     <div class="docs-mobile-bar">
       <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" commandfor="docs-menu" command="show-modal">${icon('i-sidebar')}Menu</button>
       <span>${group ?? section}</span>
     </div>
     <div class="docs-trail">${trail}</div>
     <h1 class="display docs-title">${title}</h1>
-    <p class="docs-lede">${summary}</p>
-    ${content}
+    <p class="docs-lede">${wrappable(summary)}</p>
+    ${wrappable(content)}
     ${pager}
   </article>
   <aside class="docs-toc" aria-label="On this page">
@@ -197,6 +223,6 @@ export function docsPage(options: DocsPageOptions): string {
 </div>
 <dialog class="cz-sheet docs-menu" id="docs-menu" aria-label="${section} menu">
   <span class="cz-sheet-grabber" aria-hidden="true"></span>
-  <div class="cz-sheet-body" data-cz-peers>${navigation(path, `${section} menu`)}</div>
+  <div class="cz-sheet-body" data-cz-peers></div>
 </dialog>`;
 }

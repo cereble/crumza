@@ -69,7 +69,10 @@ export function code(source: string, lang: Lang, label?: string): string {
   return `<div class="docs-code">${label ? `<p class="docs-code-label">${label}</p>` : ''}${copyButton()}${pre(source, lang)}</div>`;
 }
 
-/** React and HTML for the same thing, with the visitor's choice of the two remembered across the whole site. */
+/**
+ * React and HTML for the same thing, with the visitor's choice of the two remembered across the whole site. Without
+ * script nothing can make that choice, so both show, each under its name (docs.css).
+ */
 export function frameworks(react: string, html: string): string {
   const name = `docs-fw-${++groups}`;
   return `<div class="docs-code docs-frameworks">
@@ -85,8 +88,11 @@ export function frameworks(react: string, html: string): string {
 </div>`;
 }
 
-/** An example: the live preview, then its code in React and HTML. */
-export function example(item: Example, id?: string): string {
+/**
+ * An example: the live preview, then its code in React and HTML. `detail` names the page a preview shares its
+ * picture with as the page opens (data-cz-detail): a component page's lead example, from the components index.
+ */
+export function example(item: Example, id?: string, detail?: string): string {
   const head = item.title
     ? `<h3 class="docs-h3"${id ? ` id="${id}"` : ''}>${item.title}</h3>${item.description ? `<p>${item.description}</p>` : ''}`
     : item.description
@@ -104,12 +110,12 @@ export function example(item: Example, id?: string): string {
       <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-icon data-invert aria-label="Invert preview theme" aria-pressed="false" title="Invert preview theme"><svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path fill="currentColor" d="M12 4a8 8 0 0 0 0 16Z"/></svg></button>
       <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-expand aria-controls="${name}-source" aria-expanded="${!id}">${icon('i-code')}<span>${id ? 'Show' : 'Hide'} code</span></button>
     </div>
-    <div class="docs-preview" data-layout="${item.layout ?? 'row'}" data-cz-density="comfortable">
+    <div class="docs-preview" data-layout="${item.layout ?? 'row'}" data-cz-density="comfortable"${detail ? ` data-cz-detail="${detail}"` : ''}>
       <div class="docs-preview-inner">
 ${dedent(item.html)}
       </div>
     </div>
-    <div class="preview-source" id="${name}-source">${frameworks(item.react, item.html)}</div>
+    <div class="preview-source" id="${name}-source">${frameworks(item.react, item.code ?? item.html)}</div>
   </div>
 </div>`;
 }
@@ -184,6 +190,27 @@ export const list = (items: readonly string[]): string =>
 
 /** A quiet aside on a tinted panel. */
 export const note = (html: string): string => `<div class="docs-note">${html}</div>`;
+
+/**
+ * Code in a sentence, such as a whole inline script, given places to wrap: after the punctuation that ends a step
+ * (`.`, `,`, `;`, an opening bracket, `=`) and after a closing `>`. A line then turns where code reads naturally
+ * rather than spilling out of the page or splitting a name. Blocks of code (<pre>) scroll instead and stay as they are.
+ */
+export function wrappable(html: string): string {
+  return html
+    .split(/(<pre\b[\s\S]*?<\/pre>)/)
+    .map((part) =>
+      part.startsWith('<pre')
+        ? part
+        : part.replace(/<code>([^<]*)<\/code>/g, (_, text: string) => {
+            const marked = text.replace(/(&gt;|&[#\w]+;|[.,;([{=])/g, (mark: string) =>
+              mark === '&gt;' || mark.length === 1 ? `${mark}<wbr>` : mark,
+            );
+            return `<code>${marked.replace(/(?:<wbr>)+$/, '')}</code>`;
+          }),
+    )
+    .join('');
+}
 
 /** An address-safe id from a title. */
 export const slugify = (text: string): string =>

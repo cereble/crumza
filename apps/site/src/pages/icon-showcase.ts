@@ -6,7 +6,7 @@ import { svg } from '../docs/icons.ts';
 import { iconHref } from '../docs/layout.ts';
 import { frameworks, slugify } from '../docs/render.ts';
 import type { IconDoc } from '../docs/types.ts';
-import { matchesIcon, searchTerms } from '../icon-search.ts';
+import { searchTerms } from '../icon-search.ts';
 import { type DesignSource, htmlCode, reactCode, STAGE_LOOK } from './icon-code.ts';
 import { copy } from './parts.ts';
 
@@ -64,9 +64,6 @@ function cell(doc: IconDoc): string {
   return `<a class="icon-cell" href="${iconHref(doc.slug)}" data-slug="${doc.slug}" data-name="${doc.name}" data-group="${slugify(doc.group)}" data-variants="${doc.designs.map((d) => searchTerms(d.label).join(' ')).join('|')}" data-labels="${doc.designs.map((d) => d.label.replaceAll('"', '&quot;').replaceAll('|', ' ')).join('|')}" data-designs="${doc.designs.map((d) => d.id).join('|')}" ${highlights.includes(doc) ? '' : `data-motion-sheet="${iconSheet(doc)}"`} data-keywords="${keywords(doc)}" data-ms="${iconDuration(doc, first)}">${compact(iconSvg(doc, first))}<span class="icon-name">${doc.name}</span></a>`;
 }
 
-/** A link restores its style, search and category before the first paint, so a shared set never flashes the whole field. */
-const RESTORE = `<script>(()=>{const a=new URLSearchParams(location.search),q=(a.get('q')||'').trim(),c=a.get('category')||'all';if(a.get('style')==='solid'){for(const v of document.querySelectorAll('[data-icon-style][value="fill"]'))v.checked=true;for(const v of document.querySelectorAll('.icon-field .cz-ani,.icon-print .cz-ani'))v.dataset.variant='fill'}if(!q&&c==='all')return;const w=(${searchTerms.toString()})(q.replace(/^icon-/i,"")),r=document.querySelector('[data-icon-groups] input[value="'+CSS.escape(c)+'"]'),g=r?c:'all',f=document.querySelector('[data-icon-query]'),s=document.querySelector('[data-icon-group-select]'),n={all:0};if(f)f.value=q;if(r)r.checked=true;if(s)s.value=g;for(const e of document.querySelectorAll('[data-icon-field] [data-slug]')){const k=e.dataset.keywords||'',p=e.dataset.group||'',m=(${matchesIcon.toString()})(k,w);if(m){n.all++;n[p]=(n[p]||0)+1}e.hidden=!(m&&(g==='all'||p===g))}for(const t of document.querySelectorAll('[data-icon-group-count]'))t.textContent=String(n[t.dataset.iconGroupCount||'']||0);const t=document.querySelector('[data-icon-count]');if(t)t.textContent=String(n[g]||0)})()</script>`;
-
 /** A slider in the stage: its name, the range and the value as it reads. */
 const slider = (name: string, label: string, range: readonly [number, number, number], value: number, shown: string) =>
   `<div class="icon-control">
@@ -89,7 +86,7 @@ function styles(name: string): string {
    <label><input type="radio" data-icon-style name="${name}" value="fill">${glyph('circle', 16).replace('<svg ', '<svg data-variant="fill" ')}Solid</label>
  </div>`;
 }
-function stage(doc: IconDoc): string {
+function stage(doc: IconDoc, revision: string): string {
   const [first] = doc.designs;
   if (!first) throw new Error(`${doc.slug} has no design`);
   const source: DesignSource = {
@@ -98,7 +95,7 @@ function stage(doc: IconDoc): string {
     component: reactName(doc, first),
     markup: iconSvg(doc, first),
   };
-  return `<dialog class="icon-stage" aria-labelledby="icon-stage-name" aria-describedby="icon-stage-summary" data-icon-stage data-icon-data="${STAGE_DATA}" tabindex="-1" autofocus>
+  return `<dialog class="icon-stage" aria-labelledby="icon-stage-name" aria-describedby="icon-stage-summary" data-icon-stage data-icon-revision="${revision}" data-icon-data="${STAGE_DATA}" tabindex="-1" autofocus>
   <span class="icon-stage-surface" aria-hidden="true"></span>
   <span class="cz-sheet-grabber" aria-hidden="true"></span>
   <div class="icon-stage-body">
@@ -202,8 +199,12 @@ const highlights = [
   'lock',
 ].map(named);
 
-/** The page's body. */
-export function iconShowcase(): string {
+/**
+ * The page's body. `restore` is the bundled src/icon-restore.ts, inlined right after the field: a link restores its
+ * style, search and category before the first paint, so a shared set never flashes the whole field. `revision` names
+ * the build of the stage's data, so an old tab that meets newer data keeps its own drawing and offers a reload.
+ */
+export function iconShowcase({ restore, revision }: { readonly restore: string; readonly revision: string }): string {
   const gallery = [...highlights, ...ICONS.filter((doc) => !highlights.includes(doc))];
   const [lead] = ICONS;
   if (!lead) throw new Error('No icons');
@@ -254,14 +255,14 @@ export function iconShowcase(): string {
       ${categories.map(([value, name, count], i) => `<label class="icon-rail-item"><input type="radio" name="icon-group" value="${value}"${i === 0 ? ' checked' : ''}><span class="icon-rail-name">${name}</span><span class="icon-rail-count"><span data-icon-group-count="${value}">${count}</span><span class="cz-sr"> icons</span></span></label>`).join('')}
     </div>
     <div class="icon-field" role="group" aria-label="Icons" data-icon-field>${gallery.map(cell).join('')}</div>
-    ${RESTORE}
+    <script>${restore}</script>
     <div class="icon-empty" data-icon-empty hidden>
       <p data-icon-empty-words>No icon matches that search.</p>
       <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" data-icon-reset>Show every icon</button>
     </div>
   </div>
 </section>
-${stage(lead)}`;
+${stage(lead, revision)}`;
 }
 
 /** One design, as the stage draws it and writes its code. */

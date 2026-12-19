@@ -1,6 +1,6 @@
 import { svg } from '../docs/icons.ts';
 
-export const springLab = `<div class="spring-lab" data-lab>
+export const springLab: string = `<div class="spring-lab" data-lab>
   <div class="cz-segmented" role="radiogroup" aria-label="Spring">
     ${['Snappy', 'Smooth', 'Lively', 'Pop'].map((name, i) => `<label><input type="radio" name="preset" value="${name.toLowerCase()}"${i === 2 ? ' checked' : ''}>${name}</label>`).join('')}
   </div>

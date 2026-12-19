@@ -55,6 +55,6 @@ export const liveApp = (
   title: string,
 ) => `<div class="tour-stage live-app" data-featured="${app}">
   <div class="tour-scroll">
-    <iframe loading="lazy" title="${title}" src="/showcase/desktop/${app}.html" data-tour-frame></iframe>
+    <iframe loading="lazy" title="${title}" src="/showcase/desktop/${app}" data-tour-frame></iframe>
   </div>
 </div>`;

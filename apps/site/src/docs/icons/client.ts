@@ -1,7 +1,7 @@
 import { play, stop } from '../../crumza/icons/icon';
 import { animate, byKeyboard, calm, reorder, SPRING, springEasing } from '../../crumza/lib/motion';
 import { loadIconMotion } from '../../icon-motion';
-import { matchesIcon, searchTerms } from '../../icon-search';
+import { matchesIcon, nameRank, queryWords, searchTerms } from '../../icon-search';
 
 const choice = (host: HTMLElement): string =>
   host.querySelector<HTMLInputElement>('[data-icons-style]:checked')?.value ?? 'line';
@@ -119,12 +119,12 @@ function catalogue(all: HTMLElement, tools: HTMLElement, params: URLSearchParams
   for (const tile of tiles) if (tile.svg) observer.observe(tile.svg);
   const filter = (input: boolean): void => {
     const raw = search.value.trim();
-    const words = searchTerms(raw.replace(/^icon-/i, ''));
+    const words = queryWords(raw);
     const key = words.join(' ');
-    const rank = (names: string[]): number =>
-      names.includes(key) ? 0 : names.some((name) => name.startsWith(key)) ? 1 : 2;
     const matches = key
-      ? tiles.filter((tile) => matchesIcon(tile.keywords, words)).sort((a, b) => rank(a.names) - rank(b.names))
+      ? tiles
+          .filter((tile) => matchesIcon(tile.keywords, words))
+          .sort((a, b) => nameRank(a.names, words) - nameRank(b.names, words))
       : tiles;
     const arrange = (): void => {
       if (key) results.replaceChildren(...matches.map((tile) => tile.link));

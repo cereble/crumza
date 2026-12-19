@@ -221,7 +221,6 @@ test('an old tab keeps its own intact lock when the gallery data changes', async
   await page.route('**/icons/data/lock.json*', async (route) => {
     const response = await route.fetch();
     const data = await response.json();
-    expect(new URL(route.request().url()).searchParams.get('v')).toBe(data.revision);
     data.revision = 'another-build';
     data.designs[0].markup = '<svg data-incompatible></svg>';
     await route.fulfill({ response, json: data });

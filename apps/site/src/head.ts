@@ -1,4 +1,4 @@
-import { DEFINITION, GITHUB, NAME, NPM, ONE_LINER, SITE, url, VERSION } from './site.ts';
+import { DEFINITION, GITHUB, NAME, NPM, ONE_LINER, url, VERSION } from './site.ts';
 
 export interface HeadOptions {
   /** The page's path, such as `/` or `/about/`. */
@@ -8,7 +8,10 @@ export interface HeadOptions {
   readonly description?: string;
   /** Breadcrumb trail for pages below the home page, as name and path pairs. */
   readonly crumbs?: readonly (readonly [string, string])[];
+  /** A page engines should not file, such as the 404: it names no canonical address, so it never stands for one. */
   readonly noindex?: boolean;
+  /** The address of the page's Markdown copy, for coding agents, when it has one. */
+  readonly markdown?: string;
 }
 
 const HOME_TITLE = `${NAME} | Motion design system for web, desktop and mobile`;
@@ -72,7 +75,7 @@ const source = {
 
 /** Everything in <head>: what the page is, how it shows when shared, and how engines file it. */
 export function head(options: HeadOptions): string {
-  const { path, title, description = ONE_LINER, crumbs, noindex = false } = options;
+  const { path, title, description = ONE_LINER, crumbs, noindex = false, markdown } = options;
   const full = title ? `${title} | ${NAME}` : HOME_TITLE;
   const canonical = url(path);
   const graphs: object[] = [website];
@@ -90,7 +93,8 @@ export function head(options: HeadOptions): string {
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
     `<title>${attr(full)}</title>`,
     `<meta name="description" content="${attr(description)}">`,
-    `<link rel="canonical" href="${canonical}">`,
+    noindex ? '' : `<link rel="canonical" href="${canonical}">`,
+    markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">` : '',
     `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow'}">`,
     '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">',
     '<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">',
@@ -101,7 +105,7 @@ export function head(options: HeadOptions): string {
     `<meta property="og:title" content="${attr(full)}">`,
     `<meta property="og:description" content="${attr(description)}">`,
     '<meta property="og:type" content="website">',
-    `<meta property="og:url" content="${canonical}">`,
+    noindex ? '' : `<meta property="og:url" content="${canonical}">`,
     `<meta property="og:image" content="${image}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
@@ -114,7 +118,7 @@ export function head(options: HeadOptions): string {
     `<meta name="twitter:description" content="${attr(description)}">`,
     `<meta name="twitter:image" content="${image}">`,
     ...graphs.map(ld),
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
-
-export { SITE };

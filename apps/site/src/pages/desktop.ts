@@ -17,7 +17,8 @@ const renderers: Record<Workspace, (id: string) => string> = {
   slides: slidesApp,
 };
 
-// Give each desktop example its own viewport, keyboard shortcuts and focus.
+// Give each desktop example its own viewport, keyboard shortcuts and focus. Each is editor.html and so on, which
+// Cloudflare serves at /showcase/desktop/editor: the pages link that address, never the file, which redirects.
 export function desktopFrames(sprite: string) {
   return Object.entries(renderers).map(([key, render]) => ({
     file: `${key}.html`,
@@ -43,7 +44,7 @@ export const desktop = `<section class="wrap desk" data-desk>
     ${Object.entries(workspaces)
       .map(
         ([key, name]) => `<section class="desk-static">
-      <h2><a href="/showcase/desktop/${key}.html" class="cz-link">${name}</a></h2>
+      <h2><a href="/showcase/desktop/${key}" class="cz-link">${name}</a></h2>
       ${desktopParts
         .filter((part) => part.app === key)
         .map(
@@ -69,7 +70,7 @@ export const desktop = `<section class="wrap desk" data-desk>
     </select>${svg('chevron')}</label>
     ${copy('npx crumza add menubar')}
     <button class="cz-button" data-variant="soft" data-tone="neutral" data-zoom aria-pressed="false" type="button">Full layout</button>
-    <a class="cz-button" data-tone="neutral" data-open-demo aria-label="Open demo in a new tab" title="Open demo in a new tab" target="_blank" rel="noopener" href="/showcase/desktop/editor.html"><span>Open demo</span> ${svg('arrow')}</a>
+    <a class="cz-button" data-tone="neutral" data-open-demo aria-label="Open demo in a new tab" title="Open demo in a new tab" target="_blank" rel="noopener" href="/showcase/desktop/editor"><span>Open demo</span> ${svg('arrow')}</a>
   </div>
   <p class="desk-hint" role="status"></p>
   <div class="desk-backdrop">

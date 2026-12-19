@@ -1,6 +1,6 @@
 /** Small pieces of markup the pages share. */
 
-export const icon = (name: string): string => `<svg class="cz-icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+export { icon } from '../docs/render.ts';
 
 /** The mark's outline: a rounded square with a bite out of its corner, a crumb. */
 export const MARK_PATH = 'M9 4h12a7 7 0 0 0 7 7v12a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z';

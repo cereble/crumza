@@ -118,7 +118,7 @@ export function desk(): void {
     command.closest('button')?.setAttribute('aria-label', `Copy ${command.textContent}`);
     hint.textContent = option.dataset.hint ?? '';
     frame.title = `${option.label} demo`;
-    open.href = `/showcase/desktop/${option.dataset.app}.html`;
+    open.href = `/showcase/desktop/${option.dataset.app}`;
     if (loaded !== open.href) {
       // The outer page already records the component choice in the URL.
       // Keep one Back step per choice, even when the demo changes apps.

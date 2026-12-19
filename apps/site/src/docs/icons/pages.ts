@@ -1,9 +1,10 @@
 import { searchTerms } from '../../icon-search.ts';
-import { GITHUB } from '../../site.ts';
+import { GITHUB, url } from '../../site.ts';
 import { svg } from '../icons.ts';
 import { docsPage, iconHref } from '../layout.ts';
+import { iconMarkdown, inline } from '../markdown.ts';
 import type { DocsPage } from '../pages.ts';
-import { code, example, frameworks, icon, list, propsTable, slugify } from '../render.ts';
+import { code, dedent, example, frameworks, icon, list, propsTable, slugify } from '../render.ts';
 import type { IconDesign, IconDoc } from '../types.ts';
 import { htmlName, iconDuration, iconSheet, iconSvg, importPath, reactName, sourceFiles } from './assets.ts';
 import { iconExamples, iconSample } from './examples.ts';
@@ -38,6 +39,34 @@ const PROPERTIES_TABLE = `<div class="cz-table-scroll docs-table"><table class="
 ${ICON_PROPERTIES.map(([name, what, fallback]) => `    <tr><td class="docs-prop"><code>${name}</code></td><td>${what}</td><td>${fallback}</td></tr>`).join('\n')}
   </tbody>
 </table></div>`;
+
+/** A Markdown table cell: one line, its bars escaped. */
+const cell = (text: string): string => text.replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|');
+
+/**
+ * The page as Markdown, for coding agents: the icon, the command that adds it, its designs with what moves in each,
+ * and its lead example in HTML and React. How every icon works is on the icons index's own Markdown copy.
+ */
+function iconMarkdownPage(doc: IconDoc): string {
+  const [lead] = iconExamples(doc);
+  const fence = (source: string, lang: string): string => `\`\`\`${lang}\n${dedent(source)}\n\`\`\``;
+  return [
+    `# ${doc.name} icon`,
+    inline(doc.summary),
+    fence(`npx crumza add icon-${doc.slug}`, 'sh'),
+    '## Designs',
+    [
+      '| Design | In React | What moves | One play |',
+      '| --- | --- | --- | --- |',
+      ...doc.designs.map(
+        (design) =>
+          `| ${cell(design.label)} | \`${reactName(doc, design)}\` | ${cell(inline(design.motion))} | ${(iconDuration(doc, design) / 1000).toFixed(2)} s |`,
+      ),
+    ].join('\n'),
+    ...(lead ? ['## Example', fence(lead.html, 'html'), fence(lead.react, 'tsx')] : []),
+    `Every icon's props, custom properties and use in plain HTML: ${url('/docs/icons/index.md')}`,
+  ].join('\n\n');
+}
 
 function iconPage(doc: IconDoc): DocsPage {
   const path = iconHref(doc.slug);
@@ -104,6 +133,7 @@ ${PROPERTIES_TABLE}`,
     body: docsPage({ path, title: doc.name, summary: doc.summary, content, toc }),
     sources: [`apps/site/src/docs/icons/${doc.slug}.ts`],
     styles: [iconSheet(doc)],
+    markdown: iconMarkdownPage(doc),
   };
 }
 
@@ -142,6 +172,11 @@ ${groups.join('\n')}
     body: docsPage({ path, title: 'Icons', summary, content, toc }),
     sources: ['apps/site/src/docs/icons/index.ts'],
     styles: [],
+    markdown: [
+      iconMarkdown(ICONS),
+      '## Every icon',
+      ICONS.map((doc) => `- [${doc.name}](${url(`${iconHref(doc.slug)}index.md`)}): ${inline(doc.summary)}`).join('\n'),
+    ].join('\n\n'),
   };
 }
 

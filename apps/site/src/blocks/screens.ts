@@ -15,7 +15,7 @@ export const signIn = `
   <div class="auth-body">
     <div class="blk-lines">
       <p class="blk-title">Check your email</p>
-      <p class="blk-soft">Enter the six digits we sent to asha@harbor.co. The code works for ten minutes.</p>
+      <p class="blk-soft">Enter the six digits we sent to asha@example.com. The code works for ten minutes.</p>
     </div>
     <div class="cz-code auth-code" data-loop="code">
       <input inputmode="numeric" autocomplete="one-time-code" aria-label="Code">
