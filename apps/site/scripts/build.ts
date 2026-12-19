@@ -13,6 +13,7 @@ import { about } from '../src/pages/about.ts';
 import { compareShadcn } from '../src/pages/compare.ts';
 import { desktop, desktopFrames } from '../src/pages/desktop.ts';
 import { home } from '../src/pages/home.ts';
+import { WALL } from '../src/pages/icon-band.ts';
 import { iconShowcase, iconStageData, restingIconStyles } from '../src/pages/icon-showcase.ts';
 import { notFound } from '../src/pages/not-found.ts';
 import { showcase } from '../src/pages/showcase.ts';
@@ -65,6 +66,16 @@ for (const [name, entries] of groups) {
   writeFileSync(file, ['@layer crumza.tokens, crumza.base, crumza.components;', ...entries, ''].join('\n'));
   motionSheets[name] = file;
 }
+// The home page's icon wall loads the motion of its own few icons alone.
+const homeIcons = join(root, 'src/crumza/site-home-icons.css');
+writeFileSync(
+  homeIcons,
+  [
+    '@layer crumza.tokens, crumza.base, crumza.components;',
+    ...WALL.map((slug) => `@import "./icons/${slug}.css";`),
+    '',
+  ].join('\n'),
+);
 // The icon showcase draws its field before that motion arrives, so its own stylesheet carries how the icons rest.
 writeFileSync(join(root, 'src/crumza/site-icons-rest.css'), restingIconStyles());
 
@@ -101,6 +112,7 @@ await Promise.all([
       showcase: join(root, 'src/pages/showcase.css'),
       'icon-showcase': join(root, 'src/pages/icon-showcase.css'),
       'icons/rest': join(root, 'src/crumza/site-icons-rest.css'),
+      'icons/home': homeIcons,
       ...motionSheets,
     },
     bundle: true,
@@ -121,6 +133,7 @@ for (const name of [
   'icon-showcase.css',
   'icon-showcase.js',
   'icons/rest.css',
+  'icons/home.css',
   ...Object.keys(motionSheets)
     .sort()
     .map((key) => `${key}.css`),
@@ -132,7 +145,7 @@ const revision = digest.digest('hex').slice(0, 16);
 const versioned = (text: string): string =>
   text
     .replace(
-      /"(\/(?:site\.(?:css|js)|icon-showcase\.(?:css|js)|icons\/(?:rest|motion\/[\w-]+)\.css))"/g,
+      /"(\/(?:site\.(?:css|js)|icon-showcase\.(?:css|js)|icons\/(?:rest|home|motion\/[\w-]+)\.css))"/g,
       `"$1?v=${revision}"`,
     )
     .replace('data-icon-stage data-icon-data=', `data-icon-stage data-icon-revision="${revision}" data-icon-data=`);
