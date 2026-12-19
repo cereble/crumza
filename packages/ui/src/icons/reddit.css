@@ -13,7 +13,7 @@
   }
   .cz-ani-reddit :not(g):not([pathLength]) {
     vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+    stroke-width: calc(1.7 * var(--cz-ani-size, 24px) / 24);
   }
   @keyframes cz-ani-reddit-snoo {
     0% {

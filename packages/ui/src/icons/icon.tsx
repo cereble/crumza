@@ -35,8 +35,11 @@ export function AnimatedIcon({
     size === undefined
       ? style
       : ({ '--cz-ani-size': typeof size === 'number' ? `${size}px` : size, ...style } as CSSProperties);
+  // A new drawing each time it turns true, so its tracks start from the beginning even after a hover or keyboard
+  // focus has run them. A key needs no hook, so the icon stays a server component.
   return (
     <svg
+      key={playing ? 'playing' : 'resting'}
       aria-hidden="true"
       focusable="false"
       {...props}

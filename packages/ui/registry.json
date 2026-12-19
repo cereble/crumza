@@ -977,7 +977,7 @@
       "name": "icon",
       "type": "icons",
       "title": "Animated icon",
-      "description": "What every animated icon shares: the drawing, the line and fill styles, and play() for plain HTML.",
+      "description": "What every animated icon shares: the drawing, the line and solid styles, and play() for plain HTML.",
       "categories": ["icons"],
       "registryDependencies": ["core"],
       "files": [

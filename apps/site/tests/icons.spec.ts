@@ -136,6 +136,27 @@ test('Solid keeps its keyhole with only the icon styles on a bare page', async (
   }
 });
 
+test('Line paints a sheet in front only on a surface that names its colour, so a solid button shows its icon', async ({
+  page,
+}) => {
+  const css = readFileSync(new URL('../../../packages/ui/src/icons/icon.css', import.meta.url), 'utf8');
+  // Mail fills its envelope as a sheet; Camera carries the fill on its body as an attribute.
+  const drawings = ['mail', 'camera'].map((slug) => {
+    const doc = ICONS.find((icon) => icon.slug === slug);
+    if (!doc?.designs[0]) throw new Error(`Missing ${slug}`);
+    return iconSvg(doc, doc.designs[0], { size: 48 });
+  });
+  await page.setContent(
+    `<style>${css}</style><div id="button" style="background:rgb(40,80,240);color:#fff">${drawings.join('')}</div>`,
+  );
+  const sheets = page.locator('svg [data-fill="paper"], svg [fill*="--cz-ani-cutout"]');
+  expect(await sheets.count()).toBeGreaterThan(1);
+  for (const sheet of await sheets.all()) await expect(sheet).toHaveCSS('fill', 'none');
+  // Named, the surface's colour hides what passes behind the sheet.
+  await page.locator('#button').evaluate((el) => el.style.setProperty('--cz-ani-cutout', 'rgb(40, 80, 240)'));
+  for (const sheet of await sheets.all()) await expect(sheet).toHaveCSS('fill', 'rgb(40, 80, 240)');
+});
+
 test('an unoutlined Solid cutout keeps its size before its motion sheet loads', async ({ page }) => {
   const crown = ICONS.find((doc) => doc.slug === 'crown');
   if (!crown?.designs[0]) throw new Error('Missing Crown');

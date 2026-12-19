@@ -58,7 +58,7 @@ export function iconExamples(doc: IconDoc): Example[] {
       description:
         'Use <code>fill</code> to switch to Solid. For details cut out of a shape, match <code>--cz-ani-cutout</code> to the background.',
       html: [iconSvg(doc, first, { size: 48 }), iconSvg(doc, first, { size: 48, variant: 'fill' })].join('\n'),
-      react: react(doc, [name], fragment([jsx(name, { size: 48 }), jsx(name, { size: 48, variant: 'fill' })])),
+      react: react(doc, [name], fragment([jsx(name, { size: 48 }), jsx(name, { size: 48, variant: 'solid' })])),
     },
     {
       title: 'Sizes',

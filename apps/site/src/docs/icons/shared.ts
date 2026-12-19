@@ -46,7 +46,11 @@ export const ICON_PROPERTIES: readonly (readonly [name: string, what: string, fa
     'Controls playback speed. Use <code>2</code> for double speed or <code>0.5</code> for half speed.',
     '<code>1</code>',
   ],
-  ['--cz-ani-cutout', 'Sets the colour of cutouts in Solid. Match it to the surface behind the icon.', 'the page'],
+  [
+    '--cz-ani-cutout',
+    'The colour behind the icon. Solid draws its cutouts in it, and Line uses it so a sheet in front hides what passes behind; without it, Line draws every outline. Match it to the surface.',
+    'the page in Solid, none in Line',
+  ],
 ];
 
 /** How every icon plays in plain HTML, after what is particular to one icon. */

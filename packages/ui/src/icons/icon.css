@@ -30,10 +30,17 @@
    * The fill style fills the icon's shapes. Details cut out of them take --cz-ani-cutout, the colour behind the icon:
    * the page unless told otherwise.
    */
-  /* An overlapping sheet occludes what passes behind it in either style. */
-  .cz-ani [data-fill="paper"],
-  .cz-ani:not([data-variant="fill"], [data-variant="solid"]) [data-fill="surface"] {
+  /*
+   * A sheet in front hides what passes behind it. Solid paints it in --cz-ani-cutout, the page unless told otherwise.
+   * Line paints it only on a surface that names its colour there: no stylesheet can read the colour behind an icon,
+   * and the page's colour on a button or a tinted row would blot the drawing out. Without it, Line draws every outline.
+   */
+  .cz-ani:is([data-variant="fill"], [data-variant="solid"]) [data-fill="paper"] {
     fill: var(--cz-ani-cutout, var(--cz-page, Canvas));
+  }
+  .cz-ani:not([data-variant="fill"], [data-variant="solid"])
+    :is([data-fill="paper"], [data-fill="surface"], [fill*="--cz-ani-cutout"]) {
+    fill: var(--cz-ani-cutout, none);
   }
   .cz-ani:is([data-variant="fill"], [data-variant="solid"]) :is([data-fill="solid"], [data-fill="surface"]) {
     fill: currentColor;
