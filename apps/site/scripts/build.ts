@@ -355,7 +355,7 @@ const intro = `# ${NAME}
 
 > ${ONE_LINER}
 
-${DEFINITION} Version ${VERSION} (alpha), open source under the MIT licence.
+${DEFINITION} Version ${VERSION} (beta), open source under the MIT licence.
 Package: ${NPM} - Source: ${GITHUB}
 
 ## Start

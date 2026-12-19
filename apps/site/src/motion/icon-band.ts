@@ -191,9 +191,25 @@ export function iconBand(): void {
     flying.style.translate = still ? '' : `${flight.x}px ${flight.y}px`;
     flying.style.scale = still ? '' : String(flight.scale);
   };
-  const fx = new Spring(0, { onUpdate: (value) => ((flight.x = value), paintFlight()) });
-  const fy = new Spring(0, { onUpdate: (value) => ((flight.y = value), paintFlight()) });
-  const fs = new Spring(1, { precision: 0.001, onUpdate: (value) => ((flight.scale = value), paintFlight()) });
+  const fx = new Spring(0, {
+    onUpdate: (value) => {
+      flight.x = value;
+      paintFlight();
+    },
+  });
+  const fy = new Spring(0, {
+    onUpdate: (value) => {
+      flight.y = value;
+      paintFlight();
+    },
+  });
+  const fs = new Spring(1, {
+    precision: 0.001,
+    onUpdate: (value) => {
+      flight.scale = value;
+      paintFlight();
+    },
+  });
   const plate = new Spring(1, {
     precision: 0.001,
     onUpdate: (value) => {

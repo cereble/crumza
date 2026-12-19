@@ -1,6 +1,6 @@
 {
   "name": "crumza",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-beta.0",
   "description": "A motion design system for websites, desktop apps and mobile apps. Copy spring-powered components into your project as plain HTML and CSS or React.",
   "license": "MIT",
   "type": "module",
