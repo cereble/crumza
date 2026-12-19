@@ -1,0 +1,41 @@
+name: Bug
+description: Something in Crumza does not work as its docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For a security problem, report it privately instead, as SECURITY.md says.
+  - type: input
+    id: item
+    attributes:
+      label: Component or command
+      description: The item name (`button`, `icon-search`) or the CLI command.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: The smallest markup, code or commands that show it. A link to a repository or a sandbox helps most.
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options: [React, Plain HTML, Not about one framework]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "`npx crumza --version`, Node, and the browser and system where it fails."
+    validations:
+      required: true

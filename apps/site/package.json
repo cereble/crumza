@@ -5,11 +5,15 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "serve": "node scripts/serve.ts",
+    "test": "node --test tests/*.unit.ts",
     "typecheck": "tsc -p tsconfig.json && node scripts/check-snippets.ts",
     "e2e": "playwright test",
     "deploy": "node scripts/deploy.ts"
   },
   "dependencies": {
     "crumza": "workspace:*"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
   }
 }

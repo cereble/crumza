@@ -1,17 +1,72 @@
 # Crumza
 
-A motion design system for websites, desktop apps and mobile apps built with web technologies.
-Spring animations follow your gestures and keep their momentum when you change direction.
-Use plain HTML and CSS or React. One brand colour sets the palette for light and dark mode.
+Crumza is a motion design system for websites, desktop apps and mobile apps, in plain HTML and CSS or React. The
+`crumza` command copies each component into your project as source you own, with springs that follow the pointer and
+one brand colour that sets the palette for light and dark mode.
 
-The `crumza` command copies components into your project as source you own, for React or plain HTML:
+Docs, every component live, and the icons: [crumza.com](https://crumza.com).
+
+> Crumza is in beta. Names and markup can still change before 1.0.
+
+## Quick start
+
+Node 22.18 or later. In your project:
 
 ```sh
 npx crumza init
 npx crumza add button tabs dialog
 ```
 
-How to use it, the commands and the brand variables: [packages/crumza/README.md](packages/crumza/README.md).
+`init` reads `package.json` to choose React or plain HTML and TypeScript or JavaScript, writes `crumza.json`, copies the
+core into `src/crumza` (or `crumza` when there is no `src`) and imports `crumza.css` into your stylesheet when it finds
+one. `add` brings what each item needs along with it.
+
+### React
+
+```tsx
+import { Button } from './crumza/components/button';
+
+export function Save() {
+  return <Button variant="solid">Save changes</Button>;
+}
+```
+
+### Plain HTML
+
+```sh
+npx crumza init --framework html
+npx crumza add button
+```
+
+```html
+<link rel="stylesheet" href="crumza/crumza.css">
+
+<button class="cz-button" data-variant="solid" type="button">Save changes</button>
+
+<script type="module">
+  import { enhance } from './crumza/enhance.js';
+  enhance();
+</script>
+```
+
+The markup works on its own; `enhance()` adds the motion and the keyboard handling. Installation in more detail:
+[crumza.com/docs/installation](https://crumza.com/docs/installation/). Every command and option:
+[packages/crumza/README.md](packages/crumza/README.md).
+
+## For AI coding agents
+
+- `npx crumza view <name>` prints an item's docs: what it is for, an example in your framework, its props, keys and
+  accessibility notes. `--json` gives the same for scripts.
+- `npx crumza mcp` is an MCP server with `search`, `view` and `add`. In Claude Code:
+  `claude mcp add crumza -- npx crumza mcp`.
+- `init` writes a short Crumza section into your `AGENTS.md` (and `CLAUDE.md` when you have one), between markers, so
+  a later `init` rewrites only that part. `--no-agents` leaves both files alone.
+- [crumza.com/llms.txt](https://crumza.com/llms.txt) indexes the docs for language models.
+
+## Browser support
+
+Chrome and Edge 123, Safari 17.5 and Firefox 128 or later. Newer features are used where they exist and replaced where
+they do not: squircle corners fall back to round ones, and anchor positioning falls back to script.
 
 ## This repository
 
@@ -19,32 +74,18 @@ How to use it, the commands and the brand variables: [packages/crumza/README.md]
 | ------------------------------------ | -------------------------------------------------------------------------------------------- |
 | [`packages/crumza`](packages/crumza) | The `crumza` command, published to npm. It carries the registry built from `packages/ui`.    |
 | [`packages/ui`](packages/ui)         | Every component, laid out the way it lands in a project: `core/`, `lib/`, `components/`.     |
-| [`apps/docs`](apps/docs)             | The component documentation, a plain HTML project that takes Crumza through the CLI.         |
+| [`apps/docs`](apps/docs)             | Every component on one plain HTML page, the bed for the browser tests.                       |
 | [`apps/react`](apps/react)           | A React project that takes Crumza through the CLI, with the React components' browser tests. |
 | [`apps/site`](apps/site)             | crumza.com: the home page, the gallery, the showcase and the docs, built as static pages.    |
-
-`packages/ui/registry.json` lists every item and its files. `crumza build` checks that each file's imports stay inside
-its item and the items it needs, writes a JavaScript twin of every TypeScript file, and puts the registry in
-`packages/crumza/registry`.
-
-## Development
-
-Node 22.18 or later and pnpm.
 
 ```sh
 pnpm install
 pnpm validate   # Biome, build, types, unit tests, then the browser tests in Chromium and WebKit
-pnpm build      # the generated core files, the registry and the CLI, then the docs, React and site projects
 ```
 
-Releasing: publish `crumza` to npm first, then `pnpm --filter @crumza/site run deploy` (`run`, since pnpm has a `deploy`
-command of its own). The deploy refuses while the site's registry differs from the one npm serves, so crumza.com never
-documents what `npx crumza` cannot add.
+How to set up, the house rules and how to add a component or an icon: [CONTRIBUTING.md](CONTRIBUTING.md). Releases:
+[RELEASING.md](RELEASING.md) and [CHANGELOG.md](CHANGELOG.md). Security reports: [SECURITY.md](SECURITY.md).
 
-Open `apps/docs/index.html` in a browser after a build. The browser tests in `apps/docs/tests` hold every component to
-the house rules (no borders, shadows or focus rings, type on the scale, readable contrast, visible focus); those in
-`apps/react/tests` check the React components.
+## Licence
 
-## Status
-
-`0.1.0-beta.0`. MIT licensed.
+[MIT](LICENSE).

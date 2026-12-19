@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # The workflows' actions, pinned to commit SHAs: Dependabot moves the SHA and the version comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The workspace's development dependencies, in one lockfile. The CLI itself has no runtime dependencies.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # pnpm refuses versions younger than a day (minimumReleaseAge), so a fresh release would fail the install.
+    cooldown:
+      default-days: 3
+    groups:
+      dependencies:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # Types for the oldest Node we support, so code that needs a newer Node does not typecheck.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

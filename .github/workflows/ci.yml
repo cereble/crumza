@@ -5,19 +5,26 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its run. Every run on main finishes, so each commit there keeps its result.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  validate:
+  lint:
+    name: Lint and types
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # pnpm first, so setup-node can find it for the cache.
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
@@ -26,6 +33,112 @@ jobs:
       # Both test apps take Crumza through the CLI and typecheck what it copies in, so build first.
       - run: pnpm build
       - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm e2e
+
+  unit:
+    name: Unit tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: every package
+            os: ubuntu-latest
+            node: "24"
+            test: pnpm test
+          # The CLI runs in people's projects: on the oldest Node it supports, and on Windows paths.
+          - name: CLI on Node 22.18
+            os: ubuntu-latest
+            node: "22.18"
+            test: pnpm --filter crumza test
+          - name: CLI on Windows
+            os: windows-latest
+            node: "24"
+            test: pnpm --filter crumza test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: ${{ matrix.test }}
+
+  e2e:
+    name: Browser tests (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The docs suite also runs its alignment check in Firefox.
+          - suite: docs
+            package: "@crumza/docs"
+            browsers: chromium webkit firefox
+          - suite: react
+            package: "@crumza/react-check"
+            browsers: chromium webkit
+          - suite: site
+            package: "@crumza/site"
+            browsers: chromium webkit
+    env:
+      BROWSERS: ${{ matrix.browsers }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | cut -d ' ' -f 2)" >>"$GITHUB_OUTPUT"
+      - name: Cache the browsers
+        id: browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.suite }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: |
+          # shellcheck disable=SC2086 # one word per browser
+          pnpm exec playwright install --with-deps $BROWSERS
+      # The browsers came from the cache, but the system libraries they need did not.
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: |
+          # shellcheck disable=SC2086 # one word per browser
+          pnpm exec playwright install-deps $BROWSERS
+      - run: pnpm --filter "${{ matrix.package }}" e2e --trace retain-on-failure
+      - name: Upload the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-${{ matrix.suite }}
+          path: apps/${{ matrix.suite }}/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  pack:
+    name: Packed CLI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # npm pack runs the package's prepack, which builds the kit, the registry and the CLI first.
+      - run: bash .github/scripts/pack-smoke.sh

@@ -1,0 +1,86 @@
+name: Release
+
+# Publishes crumza to npm, with provenance, when a version tag is pushed. Only a tag on main publishes; nothing here
+# runs for a pull request. RELEASING.md has the steps.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# One release at a time, and never cancelled halfway through a publish.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # The npm trusted publisher names this environment, so only this job can publish.
+    environment: npm
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # No dependency cache here: a release installs from the lockfile alone.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Check the tag, the version and the changelog
+        run: |
+          version="$(node -p "require('./packages/crumza/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match crumza's version $version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME points at a commit that is not on main."
+            exit 1
+          fi
+          node .github/scripts/release-notes.ts "$version" >"$RUNNER_TEMP/notes.md"
+          echo "VERSION=$version" >>"$GITHUB_ENV"
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit firefox
+      - run: pnpm validate
+      - name: Build what ships
+        run: pnpm --filter @crumza/ui build && pnpm --filter crumza build
+      - name: Pack and smoke-test the CLI
+        id: pack
+        run: bash .github/scripts/pack-smoke.sh
+
+      # A stable version goes out as latest. A prerelease goes out under its own name (alpha, beta, rc), except while
+      # npm has no stable version yet: then it is latest too, so `npx crumza` runs the newest release.
+      - name: Publish to npm
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          tag=latest
+          if [[ "$VERSION" == *-* ]]; then
+            stable="$(npm view crumza versions --json | node -e "const v = JSON.parse(require('fs').readFileSync(0, 'utf8')); console.log([].concat(v).some((x) => !x.includes('-')))")"
+            if [ "$stable" = true ]; then
+              tag="${VERSION#*-}"
+              tag="${tag%%.*}"
+            fi
+          fi
+          echo "Publishing crumza@$VERSION as $tag"
+          npm publish "$TARBALL" --provenance --access public --tag "$tag"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=()
+          if [[ "$VERSION" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Crumza $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${prerelease[@]}"

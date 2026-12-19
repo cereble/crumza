@@ -13,8 +13,7 @@
       "!**/test-results",
       "!**/playwright-report",
       "!packages/ui/src/core/brand.css",
-      "!packages/ui/src/core/springs.css",
-      "!apps/brand-lab"
+      "!packages/ui/src/core/springs.css"
     ]
   },
   "formatter": {
