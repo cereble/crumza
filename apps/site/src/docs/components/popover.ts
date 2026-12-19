@@ -125,6 +125,7 @@ export function Example() {
     '<code>enhance()</code> wires every <code>.cz-popover</code>. <code>popover(panel)</code> wires one and returns a function that undoes it.',
     'While the panel is open its trigger carries <code>data-open</code>, so a <code>.cz-chevron</code> icon in the button turns.',
     'Where CSS anchor positioning is missing, the behaviour places the panel below its trigger by script.',
+    '<code>data-at</code> on the panel, with no value, says your own script places it, as a <a href="/docs/components/context-menu/">context menu</a> does at the pointer: the behaviour then sets neither the corner it grows from nor its place below the trigger.',
   ],
   keyboard: [
     ['Enter or Space', 'On the trigger, opens or closes the popover.'],

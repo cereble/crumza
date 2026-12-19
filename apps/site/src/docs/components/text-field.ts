@@ -202,4 +202,11 @@ export function Example() {
     'A field holds one control. Besides an input, it takes a <a href="/docs/components/select/">select</a>, a <a href="/docs/components/slider/">slider</a>, or a plain input, select or textarea, and hands each the same id, description and invalid state.',
     'With less motion, the input does not shake.',
   ],
+  mistakes: [
+    "In plain HTML, a <code>.cz-field-label</code> sits beside the input, not around it, so without a <code>for</code> that names the input's <code>id</code> it names nothing; write both, or use React's <code>Field</code>, which ties them.",
+    'In React, <code>Field</code> hands its id, description and invalid state to its one child, so with two children, a fragment, or a component of your own that does not pass <code>id</code>, <code>aria-describedby</code> and <code>aria-invalid</code> on to its input, the label points at nothing; keep one control in each field and pass those props through.',
+    'An <code>Input</code> with <code>value</code> and no <code>onChange</code> that sets it cannot be typed in, as React puts the old value back after each key; keep the value in state, or use <code>defaultValue</code>.',
+    'A <code>.cz-field-error</code> written straight into the field always shows; wrap it in a <code>.cz-field-reveal</code>, which opens only while the control has <code>aria-invalid="true"</code>.',
+    "In plain HTML, a <code>.cz-input-clear</code> button empties nothing until <code>enhance()</code> runs, and only the input in its own <code>.cz-input-group</code>; in React, an <code>InputClear</code> works only as an <code>Input</code>'s <code>trailing</code> part.",
+  ],
 };

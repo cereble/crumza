@@ -51,6 +51,11 @@ ${code(PAGE, 'html', 'index.html')}`,
 ${code(LATER, 'tsx')}`,
     },
     {
+      title: 'Imports without a bundler',
+      body: `<p>A browser that loads modules straight from your files needs each file's full name, extension included. Import the libraries the same way: <code>./crumza/lib/theme.js</code>, <code>./crumza/lib/motion/index.js</code>, <code>./crumza/components/toaster.js</code>. With a bundler such as Vite, the short paths of the React examples work too: <code>./crumza/lib/motion</code>.</p>
+${code("import { setMode } from './crumza/lib/theme.js';\nimport { toaster } from './crumza/components/toaster.js';", 'tsx')}`,
+    },
+    {
       title: 'Attributes, not classes, for state',
       body: `<p>Components read their options from <code>data-</code> attributes, so markup stays readable and a framework that owns <code>class</code> cannot wipe them: <code>data-variant</code>, <code>data-tone</code>, <code>data-size</code>. Native elements do the rest: <code>&lt;dialog&gt;</code> for dialogs, <code>popover</code> for menus, <code>&lt;details&gt;</code> for accordions, <code>&lt;input type="range"&gt;</code> for sliders.</p>
 ${code('<button type="button" class="cz-button" commandfor="confirm" command="show-modal">Delete project</button>\n<dialog class="cz-dialog" id="confirm">...</dialog>', 'html')}`,

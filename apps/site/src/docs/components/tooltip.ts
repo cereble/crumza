@@ -118,6 +118,7 @@ export function Example() {
   ],
   html: [
     `Put <code>data-tips</code> on the element that holds the items, such as a toolbar or a row of buttons, and <code>data-tip</code> on each item. <code>enhance()</code> wires every <code>[data-tips]</code>, so one tip moves between that group's items.`,
+    '<code>data-tips="end"</code> puts the tip beside each item, on its inline end, for a rail at the edge of a window; any other value puts it above.',
     'To wire a group by hand, <code>tooltips(host, options)</code> from the motion helpers takes <code>selector</code> (the items, <code>[data-tip]</code> by default), <code>delay</code>, <code>grace</code> (how long the tip stays once the pointer leaves), <code>skip</code> (within this long after hiding, the next tip shows at once), <code>side</code> (<code>top</code>, or <code>end</code> beside the item), <code>describe</code> (whether the item points to the tip with <code>aria-describedby</code>, on by default) and <code>text</code> (the words for an item). It returns <code>show(item)</code>, <code>hide()</code> and <code>destroy()</code>.',
   ],
   keyboard: [
@@ -132,5 +133,12 @@ export function Example() {
   notes: [
     'The tip is one inverted label above its item, placed inside the group. It waits 450 ms on the first hover, then glides on a spring from item to item and resizes to each name. It hides 140 ms after the pointer leaves, and within 300 ms of hiding the next tip shows at once. A press in the group hides it.',
     'In React, <code>TooltipGroup</code> is a <code>&lt;div&gt;</code> with <code>data-tips</code>. <code>useTooltips(ref, delay)</code> gives an element of your own the same tip.',
+  ],
+  mistakes: [
+    'A <code>data-tip</code> outside a group shows nothing; put its items in a <code>TooltipGroup</code> or a <code>Toolbar</code>, or in plain HTML inside an element with <code>data-tips</code>.',
+    'The tip describes its item but never names it, so an icon-only button with only a <code>data-tip</code> has no name; give it an <code>aria-label</code> too.',
+    'From the keyboard, a tip shows only on an item that takes focus, so a disabled button or a <code>&lt;span&gt;</code> never shows its tip to a keyboard user; for a button that is off, use <code>aria-disabled="true"</code>, which looks the same and keeps focus, and ignore its presses yourself.',
+    "A <code>title</code> on an item brings the browser's own tooltip over this one; leave it out.",
+    'Calling <code>tooltips(host)</code> on an element with <code>data-tips</code> while <code>enhance()</code> runs makes two tips; use one or the other.',
   ],
 };

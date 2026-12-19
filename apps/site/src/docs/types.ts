@@ -9,6 +9,11 @@ export interface Example {
   /** Markup that renders the example. It is the preview and the HTML code, so it must stand on its own. */
   readonly html: string;
   /**
+   * The HTML code to show and to give agents, when the preview needs the site's own wiring and the code must work as
+   * written in a project, such as a toast button with the script that makes its stack. The preview stays `html`.
+   */
+  readonly code?: string;
+  /**
    * The same example in React: a whole module, imports from './crumza/components/<name>' first, then one exported
    * function component named Example. Checked against the real components by scripts/check-snippets.ts.
    */
@@ -52,6 +57,11 @@ export interface ComponentDoc {
   readonly accessibility?: readonly string[];
   /** Anything else worth knowing, as paragraphs of HTML. */
   readonly notes?: readonly string[];
+  /**
+   * What goes wrong when the component is written by hand, each with its fix in the same sentence: "A button with only
+   * an icon and no <code>aria-label</code> has no name; give it one." Agents read these before they write code.
+   */
+  readonly mistakes?: readonly string[];
 }
 
 /** A guide: Introduction, Installation, Theming and the rest. */

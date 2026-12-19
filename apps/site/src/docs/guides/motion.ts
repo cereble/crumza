@@ -47,8 +47,9 @@ ${code('.panel {\n  transition: translate var(--cz-smooth);\n}', 'css')}`,
     },
     {
       title: 'In script',
-      body: `<p><code>lib/motion</code> holds the springs and what the components build on them. <code>Spring</code> moves one number; all springs share one animation frame that stops when they rest.</p>
+      body: `<p><code>lib/motion</code> holds the springs and what the components build on them. Components that move bring it; on its own, add it with <code>npx crumza add motion</code>. <code>Spring</code> moves one number; all springs share one animation frame that stops when they rest.</p>
 ${code(SPRING_CODE, 'tsx')}
+<p>Import from <code>./crumza/lib/motion</code> with a bundler or TypeScript. A plain page that loads its scripts as modules, with no bundler, names the file: <code>./crumza/lib/motion/index.js</code>. <code>npx crumza view motion</code> lists every export with its signature.</p>
 <p>Beside it: <code>glide()</code> for a plate that follows the choice, <code>reveal()</code> for a change that spreads as a circle, <code>roll()</code> and <code>countTo()</code> for numbers, <code>shake()</code> for a wrong value, and <code>expand()</code>, <code>collapse()</code> and <code>resize()</code> for layout.</p>`,
     },
     {

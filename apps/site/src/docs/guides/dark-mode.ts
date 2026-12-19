@@ -30,14 +30,15 @@ ${code(TOGGLE, 'tsx')}
     },
     {
       title: 'From script',
-      body: `<p><code>lib/theme</code> has what the toggle uses:</p>
+      body: `<p><code>lib/theme</code> has what the toggle uses. The toggle brings it; on its own, add it with <code>npx crumza add theme</code>.</p>
 <ul class="docs-list">
   <li><code>currentMode()</code> returns <code>'light'</code> or <code>'dark'</code>: the mode set on the page, or the system's.</li>
   <li><code>setMode(mode, { x, y })</code> switches the page, revealed as a circle from a point, or at once with <code>{ instant: true }</code>, and remembers it.</li>
   <li><code>themeScript</code> is a one-line script for the head of your page. It sets the remembered mode and corners before the first paint, so the page never flashes the wrong theme.</li>
 </ul>
 ${code("import { currentMode, setMode } from './crumza/lib/theme';\n\nawait setMode(currentMode() === 'dark' ? 'light' : 'dark', { instant: true });", 'tsx')}
-${note('<p>Put <code>themeScript</code> in an inline <code>&lt;script&gt;</code> in <code>&lt;head&gt;</code>, before your stylesheet. In React, render it with <code>dangerouslySetInnerHTML</code>.</p>')}`,
+${note('<p>Put <code>themeScript</code> in an inline <code>&lt;script&gt;</code> in <code>&lt;head&gt;</code>, before your stylesheet. In React, render it with <code>dangerouslySetInnerHTML</code>, and put <code>suppressHydrationWarning</code> on <code>&lt;html&gt;</code>, whose attributes it changes before React loads.</p>')}
+<p>In a plain HTML page without a bundler, import from the file itself: <code>./crumza/lib/theme.js</code>.</p>`,
     },
     {
       title: 'Part of a page',

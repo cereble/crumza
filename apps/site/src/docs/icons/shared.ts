@@ -55,7 +55,7 @@ export const ICON_PROPERTIES: readonly (readonly [name: string, what: string, fa
 
 /** How every icon plays in plain HTML, after what is particular to one icon. */
 export const ICON_HTML: readonly string[] = [
-  '<code>play(icon)</code> from <code>icons/icon</code> plays an icon once from the start, even while it is playing, and <code>stop(icon)</code> returns it to rest.',
+  '<code>play(icon)</code> from <code>./crumza/icons/icon.js</code> plays an icon once from the start, even while it is playing, and <code>stop(icon)</code> returns it to rest.',
   'A hover plays it from the icon itself, or from the <code>button</code>, <code>a</code>, <code>summary</code>, <code>label</code> or <code>[role="button"]</code> around it. Give any other element <code>data-ani-trigger</code> to do the same.',
 ];
 

@@ -142,6 +142,7 @@ export function Example() {
     'Start a bottom sheet with an empty <code>span.cz-sheet-grabber</code> marked <code>aria-hidden="true"</code>: the handle that drags it. React draws it for you.',
     "Escape and the backdrop leave <code>cancel</code> as the dialog's <code>returnValue</code>, and a drag leaves <code>drag</code>.",
     '<code>sheet(root)</code> wires one sheet and returns a function that undoes it. <code>enhance()</code> calls it for every <code>dialog.cz-sheet</code>.',
+    'A press that starts in an element with <code>data-cz-slide</code>, which takes no value, is left to that element and never drags the sheet, as in a link, a button, a field, a label, editable text or anything with a <code>tabindex</code> other than -1. A <a href="/docs/components/slider/">slider</a> puts it on its <code>.cz-slider-wrap</code> while it is wired; put it on a part of your own that takes drags. The React sheet reads it the same way.',
   ],
   keyboard: [
     ['Escape', 'Slides it out and closes it. In React, only while it is dismissable.'],

@@ -36,7 +36,7 @@ export const installation: Guide = {
     {
       title: 'Requirements',
       body: `<ul class="docs-list">
-  <li>Node 22 or later, to run the CLI.</li>
+  <li>Node 22.18 or later, to run the CLI.</li>
   <li>For React: React 19, since the components take <code>ref</code> as a prop.</li>
   <li>A current browser. Crumza uses cascade layers, <code>light-dark()</code> and relative colours. It is tested in Chromium and WebKit, and builds here target Chrome and Edge 123, Safari 17.5 and Firefox 128.</li>
 </ul>`,
@@ -60,7 +60,9 @@ ${code('npx crumza init', 'sh')}
 </ul>
 <p>Start in plain black and white with <code>--brand plain</code>, or with your colour:</p>
 ${code('npx crumza init --brand plain\nnpx crumza init --brand "#2a78d6"', 'sh')}
-${note(`<p>Every option of <code>init</code> is in <a href="/docs/cli/">CLI</a>: the framework, the folder, TypeScript or JavaScript, and Tailwind.</p>`)}`,
+${note(`<p>Every option of <code>init</code> is in <a href="/docs/cli/">CLI</a>: the framework, the folder, TypeScript or JavaScript, and Tailwind.</p>`)}
+<p>Crumza's styles sit in cascade layers, so any CSS outside a layer beats them, whatever order the files load in. A starter template's <code>body { color: ... }</code> or an unlayered reset would override Crumza's colours and fonts, dark mode included: remove those rules, or put them in a layer named before <code>crumza</code>, as <code>init</code> does for Tailwind 4:</p>
+${code('@layer reset, crumza;\n\n@layer reset {\n  body {\n    margin: 0;\n  }\n}', 'css')}`,
     },
     {
       title: 'Add a component',
@@ -82,7 +84,7 @@ ${code(':root {\n  --cz-font: "Your Sans", ui-sans-serif, system-ui, sans-serif;
     },
     {
       title: 'Next.js',
-      body: `<p>In the App Router, <code>init</code> imports <code>crumza.css</code> into <code>app/globals.css</code>. Use the components anywhere, server components included: each one that keeps state starts with <code>'use client'</code>, and the ones that only draw markup stay on the server and send no script.</p>`,
+      body: `<p>In the App Router, <code>init</code> imports <code>crumza.css</code> into <code>app/globals.css</code>. Use the components anywhere, server components included: each one that keeps state starts with <code>'use client'</code>, and the ones that only draw markup stay on the server and send no script. <a href="/docs/react/#next-js-app-router">React</a> shows the root layout and which props need a client component.</p>`,
     },
   ],
 };

@@ -175,6 +175,7 @@ export function Example() {
     "Every change fires <code>cz:change</code> on the <code>.cz-chip-input</code>, bubbling, with every chip's value, in order, as <code>detail.value</code>.",
     'Wrong chips carry <code>data-invalid</code>, and the input <code>aria-invalid="true"</code> while there is one.',
     '<code>chipInput(root, options)</code> wires one chip input, such as one added after <code>enhance()</code> ran, and returns a function that undoes it. <code>options.validate</code> checks each value with your own function.',
+    '<code>isEmail(value)</code>, from <code>./crumza/components/chip-list.js</code>, is the check <code>data-validate="email"</code> runs, for the script that sends the form.',
   ],
   keyboard: [
     ['Comma, semicolon or Space', 'Makes a chip of the text before it; anything after it keeps typing.'],

@@ -1,5 +1,14 @@
 import { jsx, svg } from '../icons.ts';
+import { stringConstant } from '../reference.ts';
 import type { ComponentDoc } from '../types.ts';
+
+// The script as lib/theme exports it, read from its source, so the line to paste can never drift from it.
+const themeScript = stringConstant('lib/theme.ts', 'themeScript');
+if (!themeScript) throw new Error('lib/theme.ts no longer writes themeScript as a plain string.');
+const HEAD_SCRIPT = `<script>${themeScript}</script>`
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
 
 /** The toggle's markup, every line indented by `pad`, with `extra` attributes on the button. */
 const toggle = (pad = '', extra = ''): string =>
@@ -101,6 +110,7 @@ export function Example() {
   html: [
     "The toggle follows the page's mode, the root's <code>data-mode</code> or the system's when none is set, and keeps <code>aria-pressed</code> in step however the mode changes: another toggle, a script or the system.",
     '<code>themeToggle(button)</code> wires one toggle and returns a function that undoes it; <code>enhance()</code> does this for every <code>.cz-theme-toggle</code>.',
+    `Paste this into the page's <code>&lt;head&gt;</code>, before the stylesheets: <code>${HEAD_SCRIPT}</code>. It sets the remembered mode and corners on <code>&lt;html&gt;</code> before the first paint. Without it, a visitor who chose dark sees the light page flash until the toggle's script runs. It is <code>themeScript</code> from <code>lib/theme</code>.`,
   ],
   keyboard: [
     ['Enter or Space', 'Switches between light and dark.'],

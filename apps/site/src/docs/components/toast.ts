@@ -10,6 +10,17 @@ export const toast: ComponentDoc = {
     {
       html: `
 <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" data-toast="Changes saved">Show a toast</button>`,
+      code: `
+<button type="button" class="cz-button" data-variant="soft" data-tone="neutral" id="save">Show a toast</button>
+<ol class="cz-toaster"></ol>
+
+<script type="module">
+  import { toaster } from './crumza/components/toaster.js';
+
+  // Make the stack once and keep it: add() is a method on what toaster() returns.
+  const toasts = toaster(document.querySelector('.cz-toaster'));
+  document.querySelector('#save').addEventListener('click', () => toasts.add('Changes saved'));
+</script>`,
       react: `
 import { Button } from './crumza/components/button';
 import { ToastProvider, useToast } from './crumza/components/toast';
@@ -37,6 +48,18 @@ export function Example() {
         "One button on the toast, such as Undo. Pressing it runs <code>onAction</code>, and the toast leaves. Inside the app's <code>ToastProvider</code>, <code>useToast()</code> works from any component.",
       html: `
 <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" data-toast="Message archived" data-toast-action="Undo">Archive</button>`,
+      code: `
+<button type="button" class="cz-button" data-variant="soft" data-tone="neutral" id="archive">Archive</button>
+<ol class="cz-toaster"></ol>
+
+<script type="module">
+  import { toaster } from './crumza/components/toaster.js';
+
+  const toasts = toaster(document.querySelector('.cz-toaster'));
+  document.querySelector('#archive').addEventListener('click', () => {
+    toasts.add('Message archived', { action: 'Undo', onAction: () => toasts.add('Restored') });
+  });
+</script>`,
       react: `
 import { Button } from './crumza/components/button';
 import { useToast } from './crumza/components/toast';
@@ -110,9 +133,8 @@ export function Example() {
     },
   ],
   html: [
-    'Put an empty <code>&lt;ol class="cz-toaster"&gt;&lt;/ol&gt;</code> at the end of the body and make its stack once with <code>toaster(list, options)</code>, which takes the options above. <code>enhance()</code> does not do this for you.',
-    '<code>add(message, options)</code> raises a toast and returns it as <code>{ element, dismiss() }</code>, so it can be taken away early. <code>destroy()</code> takes every toast away and stops the stack.',
-    'The buttons on this page carry <code>data-toast</code> and <code>data-toast-action</code>, which the site passes to <code>add()</code> in its own script. Crumza does not read them.',
+    'Put an empty <code>&lt;ol class="cz-toaster"&gt;&lt;/ol&gt;</code> at the end of the body and make its stack once with <code>toaster(list, options)</code>, imported from <code>./crumza/components/toaster.js</code>; it takes the options above. <code>enhance()</code> does not do this for you.',
+    '<code>toaster()</code> returns the stack: <code>toasts.add(message, options)</code> raises a toast and returns it as <code>{ element, dismiss() }</code>, so it can be taken away early. <code>toasts.destroy()</code> takes every toast away and stops the stack.',
   ],
   keyboard: [
     ['Tab', "Reaches a toast's action. While focus is in the stack, it fans out and every toast waits."],
@@ -129,5 +151,12 @@ export function Example() {
   notes: [
     'In React, <code>ToastProvider</code> makes the list at the end of the page itself and runs the same toaster as plain pages. Put one around the app; <code>useToast()</code> throws outside it. The function it returns is <code>toast(message, options)</code>, which takes the same options as <code>add()</code>.',
     'Swipe a toast toward the inline end to throw it away: the right, or the left on a right-to-left page. The stack keeps at most two more toasts than it draws; older ones leave.',
+  ],
+  mistakes: [
+    '<code>useToast()</code> throws outside a <code>ToastProvider</code>, and also in the component that renders the provider, since it reads the provider above it; call it in a child, as <code>SaveButton</code> does.',
+    'In plain HTML, no toast shows until you make the stack with <code>toaster(list)</code>, from <code>./crumza/components/toaster.js</code>; <code>enhance()</code> does not make it, and no attribute on a button raises a toast: call <code>add()</code> on the stack from your own click handler.',
+    'Calling <code>toaster()</code> on every click makes another stack on the same list; make it once and keep what it returns for <code>add()</code>.',
+    'An <code>onAction</code> without an <code>action</code> draws no button, so it never runs; give the button its words in <code>action</code>.',
+    "A toast's message is set as text, so HTML in it shows as written and React takes only a string; pass plain words.",
   ],
 };

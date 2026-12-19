@@ -295,8 +295,12 @@ export function Example() {
   ],
   keyboard: [
     ['Enter, Space, Arrow Down or Arrow Up', 'Opens the list on the chosen option.'],
-    ['Home or End', 'Opens the list on the first or the last option; in an open list, moves there.'],
+    [
+      'Home or End',
+      'Opens the list on the first or the last option; in an open list, moves there. In the search field, they move through the text.',
+    ],
     ['Arrow Down or Arrow Up', 'In an open list, moves to the next or the previous option, stopping at either end.'],
+    ['Alt+Arrow Up', 'In an open list, chooses the option in hand and closes the list.'],
     ['Page Down or Page Up', 'Moves ten options at a time.'],
     [
       'Letters',
@@ -318,5 +322,12 @@ export function Example() {
     'With less motion, the list fades in place, the sheet appears and leaves at once, and the plate and the words land at once. A choice made with the keys always lands at once.',
     `For the system's own picker, use the <a href="/docs/components/native-select/">native select</a>; to choose many, the <a href="/docs/components/multi-select/">multi select</a>.`,
     'Every other prop, such as <code>id</code>, <code>aria-describedby</code> or <code>aria-invalid</code>, goes to the trigger; <code>className</code> and <code>style</code> go to the <code>.cz-select</code>. The examples put it in a <a href="/docs/components/text-field/">field</a>, for its label: <code>npx crumza add field</code>.',
+  ],
+  mistakes: [
+    'A <code>Select</code> with <code>value</code> and no <code>onValueChange</code> that sets it closes on a choice and changes nothing; keep the value in state, or use <code>defaultValue</code>.',
+    "Listening for <code>change</code> hears nothing, since the plain HTML behaviour sets the hidden input from script, which fires no event, and React's <code>Select</code> takes no <code>onChange</code>; follow <code>cz:change</code> on the <code>.cz-select</code>, or <code>onValueChange</code>, which gets the value.",
+    'A select with no <code>&lt;label for&gt;</code> pointing at its trigger, no field, and no <code>aria-labelledby</code> or <code>aria-label</code> is named only by the option it shows; give it a label.',
+    'In plain HTML, the select does nothing until <code>enhance()</code> runs, and <code>select(root)</code> finds the trigger, the hidden input and the popup only as direct children of the <code>.cz-select</code>; keep them there, as the examples do.',
+    '<code>required</code> on the hidden input asks for nothing, as browsers never check hidden inputs; write <code>aria-required="true"</code> on the trigger, which makes the field the form checks.',
   ],
 };

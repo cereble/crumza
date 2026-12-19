@@ -134,4 +134,11 @@ export function Example() {
     '<code>Tabs</code> holds the choice. <code>TabsList</code> holds the <code>Tab</code> buttons, and each <code>TabsPanel</code> matches a <code>Tab</code> by its value.',
     'A narrow panel moves a few pixels in the direction of the selected tab, mirrored on a right-to-left page. A wide panel settles vertically to keep columns aligned. Keyboard selection and reduced motion show the panel immediately.',
   ],
+  mistakes: [
+    "<code>Tabs</code> with neither <code>value</code> nor <code>defaultValue</code> choose no tab, so every panel is hidden and no tab is a Tab stop; set <code>defaultValue</code> to the first tab's value.",
+    '<code>Tabs</code> with <code>value</code> and no <code>onValueChange</code> that sets it never change tab; keep the value in state, or use <code>defaultValue</code>.',
+    'A <code>TabsPanel</code> shows only while the chosen <code>Tab</code> has its <code>value</code>, so a panel whose value no tab shares never shows; give each tab and its panel the same value.',
+    'In plain HTML, the behaviour does not set the first state: a tab that is not chosen needs <code>tabindex="-1"</code> and its panel <code>hidden</code> in the markup, or every tab is a Tab stop and every panel shows until the first choice.',
+    'In plain HTML, a tab switches nothing until <code>enhance()</code> runs, and then only the panel whose <code>id</code> its <code>aria-controls</code> names; check each pair of ids.',
+  ],
 };
