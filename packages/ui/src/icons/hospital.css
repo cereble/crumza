@@ -1,0 +1,168 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Hospital. */
+  .cz-ani-hospital {
+    --cz-ani-span: 1870ms;
+  }
+  /* Overlap the moving roofs with straight walls so the corners keep their radius. */
+  .cz-ani-hospital [data-part="tower"] {
+    --cz-ani-track: cz-ani-hospital-tower;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-hospital-tower {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+    11% {
+      transform: translateY(1.63px);
+    }
+    27% {
+      transform: translateY(-0.96px);
+    }
+    38% {
+      transform: translateY(0.18px);
+    }
+    47% {
+      transform: translateY(-0.11px);
+    }
+    61% {
+      transform: translateY(0px);
+    }
+    78% {
+      transform: translateY(0.59px);
+    }
+    90% {
+      transform: translateY(-0.12px);
+    }
+  }
+  .cz-ani-hospital [data-part="west"] {
+    --cz-ani-track: cz-ani-hospital-west;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-hospital-west {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+    12% {
+      transform: translateY(1px);
+    }
+    32% {
+      transform: translateY(-3.22px);
+    }
+    46% {
+      transform: translateY(-2.48px);
+    }
+    55% {
+      transform: translateY(-2.7px);
+    }
+    66% {
+      transform: translateY(-2.6px);
+    }
+    82% {
+      transform: translateY(0.52px);
+    }
+    91% {
+      transform: translateY(-0.12px);
+    }
+  }
+  .cz-ani-hospital [data-part="east"] {
+    --cz-ani-track: cz-ani-hospital-east;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-hospital-east {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+    15% {
+      transform: translateY(0.95px);
+    }
+    38% {
+      transform: translateY(-3.18px);
+    }
+    51% {
+      transform: translateY(-2.46px);
+    }
+    59% {
+      transform: translateY(-2.7px);
+    }
+    69% {
+      transform: translateY(-2.6px);
+    }
+    85% {
+      transform: translateY(0.43px);
+    }
+    93% {
+      transform: translateY(-0.08px);
+    }
+  }
+  .cz-ani-hospital [data-part="entry"] {
+    --cz-ani-track: cz-ani-hospital-entry;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-hospital-entry {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateX(0px);
+    }
+    32% {
+      transform: translateX(0px);
+    }
+    51% {
+      transform: translateX(-0.87px);
+    }
+    61% {
+      transform: translateX(-0.78px);
+    }
+    69% {
+      transform: translateX(-0.82px);
+    }
+    82% {
+      transform: translateX(0.04px);
+    }
+    91% {
+      transform: translateX(-0.07px);
+    }
+  }
+  .cz-ani-hospital [data-part="exit"] {
+    --cz-ani-track: cz-ani-hospital-exit;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-hospital-exit {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateX(0px);
+    }
+    32% {
+      transform: translateX(0px);
+    }
+    51% {
+      transform: translateX(0.87px);
+    }
+    61% {
+      transform: translateX(0.78px);
+    }
+    69% {
+      transform: translateX(0.82px);
+    }
+    82% {
+      transform: translateX(-0.04px);
+    }
+    91% {
+      transform: translateX(0.07px);
+    }
+  }
+}

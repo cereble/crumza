@@ -3,21 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const mountain: IconDoc = {
   slug: 'mountain',
   name: 'Mountain',
-  group: 'Nature and weather',
-  summary:
-    'The mountain icon, in 3 designs. Also found as mountain, peak, hill, landscape, trail, climb, hike, sunrise, valley, range.',
+  group: 'Nature',
+  summary: 'Marks a peak or a hiking trail.',
   tags: ['mountain', 'peak', 'hill', 'landscape', 'trail', 'climb', 'hike', 'sunrise', 'valley', 'range'],
   designs: [
     {
       id: 'mountain',
       label: 'Mountain',
-      motion: 'Its 4 parts slide, stretch, fade and draw themselves, each in its turn.',
+      motion: 'The mountain rises and the snow cap spreads down both slopes.',
     },
     {
       id: 'mountain-2',
-      label: 'Mountain 2',
-      motion: 'Its 3 parts turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Summit trail',
+      motion: 'The view follows the winding trail up to a flag on the summit.',
     },
-    { id: 'mountain-3', label: 'Mountain 3', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'mountain-3',
+      label: 'Sunset peaks',
+      motion: 'The peaks glide past as sunset gives way to a crescent moon.',
+    },
   ],
 };

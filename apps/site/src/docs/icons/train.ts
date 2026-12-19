@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const train: IconDoc = {
   slug: 'train',
   name: 'Train',
-  group: 'Transportation and travel',
-  summary:
-    'The train icon, in 3 designs. Also found as train, rail, railway, metro, transit, steam, locomotive, engine, wagon, coupling, carriage.',
+  group: 'Travel',
+  summary: 'Finds a train or metro connection.',
   tags: [
     'train',
     'rail',
@@ -20,8 +19,20 @@ export const train: IconDoc = {
     'carriage',
   ],
   designs: [
-    { id: 'train', label: 'Train', motion: 'Its 5 parts turn, stretch and fade, each in its turn.' },
-    { id: 'train-2', label: 'Train 2', motion: 'Its 5 parts slide, stretch and fade, each in its turn.' },
-    { id: 'train-3', label: 'Train 3', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'train',
+      label: 'Train',
+      motion: 'The train banks through a bend as the rails turn underneath.',
+    },
+    {
+      id: 'train-2',
+      label: 'Steam train',
+      motion: 'The locomotive rolls forward as steam curls back over the cab.',
+    },
+    {
+      id: 'train-3',
+      label: 'Railway',
+      motion: 'The roof arm lifts as the engine pulls the carriage forward.',
+    },
   ],
 };

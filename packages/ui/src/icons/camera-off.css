@@ -1,0 +1,72 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Camera off. The top slides in local coordinates so it tracks the tilting slash. */
+  .cz-ani-camera-off {
+    --cz-ani-span: 900ms;
+  }
+  .cz-ani-camera-off [data-part="housing"] {
+    --cz-ani-track: cz-ani-camera-off-housing;
+  }
+  @keyframes cz-ani-camera-off-housing {
+    0%,
+    14% {
+      transform: rotate(0deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    25% {
+      transform: rotate(-3.2deg) translate(-0.19px, 0.11px);
+      animation-timing-function: cubic-bezier(0.24, 0, 0.19, 1);
+    }
+    43% {
+      transform: rotate(6.1deg) translate(0.05px, -0.12px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    60% {
+      transform: rotate(-2.2deg) translate(0px, 0.05px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    74% {
+      transform: rotate(0.84deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    92%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+  }
+  .cz-ani-camera-off [data-part="slide"] {
+    --cz-ani-track: cz-ani-camera-off-slide;
+  }
+  @keyframes cz-ani-camera-off-slide {
+    0%,
+    1% {
+      transform: rotate(0deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    14% {
+      transform: rotate(0deg) translate(0.69px, 0.69px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    25% {
+      transform: rotate(-3.2deg) translate(0.86px, 1.16px);
+      animation-timing-function: cubic-bezier(0.24, 0, 0.19, 1);
+    }
+    43% {
+      transform: rotate(6.1deg) translate(-1px, -1.17px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    60% {
+      transform: rotate(-2.2deg) translate(0.4px, 0.45px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    74% {
+      transform: rotate(0.84deg) translate(-0.17px, -0.17px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+    }
+    92%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+  }
+}

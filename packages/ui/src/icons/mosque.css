@@ -1,0 +1,135 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Mosque. The sky ends just above the dome so the rising crescent stays clear of the roof. The balconies stay on their shafts. */
+  .cz-ani-mosque {
+    --cz-ani-span: 1750ms;
+  }
+  .cz-ani-mosque [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.33, 1);
+  }
+  .cz-ani-mosque [data-part="moon"] {
+    --cz-ani-track: cz-ani-mosque-moon, cz-ani-mosque-tilt;
+    transform-origin: 12px 14px;
+  }
+  .cz-ani-mosque [data-part="west"] {
+    --cz-ani-track: cz-ani-mosque-west;
+  }
+  .cz-ani-mosque [data-part="east"] {
+    --cz-ani-track: cz-ani-mosque-east;
+  }
+  @keyframes cz-ani-mosque-moon {
+    0% {
+      translate: 0px 0px;
+      animation-timing-function: cubic-bezier(0.46, 0, 0.68, 0.5);
+    }
+    10% {
+      translate: -2.84px -4.1px;
+      animation-timing-function: cubic-bezier(0.24, 0.34, 0.53, 0.88);
+    }
+    23% {
+      translate: -3.73px -9.54px;
+      animation-timing-function: linear;
+    }
+    30% {
+      translate: -3.14px -10.17px;
+      animation-timing-function: linear;
+    }
+    40% {
+      translate: -1.72px -10.53px;
+      animation-timing-function: linear;
+    }
+    50% {
+      translate: 0px -10.68px;
+      animation-timing-function: linear;
+    }
+    60% {
+      translate: 1.72px -10.53px;
+      animation-timing-function: linear;
+    }
+    70% {
+      translate: 3.14px -10.17px;
+      animation-timing-function: linear;
+    }
+    77% {
+      translate: 3.73px -9.54px;
+      animation-timing-function: cubic-bezier(0.47, 0.12, 0.76, 0.66);
+    }
+    90% {
+      translate: 2.84px -4.1px;
+      animation-timing-function: cubic-bezier(0.32, 0.5, 0.54, 1);
+    }
+    100% {
+      translate: 0px 0px;
+    }
+  }
+  @keyframes cz-ani-mosque-tilt {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    23% {
+      rotate: -8deg;
+      animation-timing-function: linear;
+    }
+    66% {
+      rotate: 12deg;
+      animation-timing-function: cubic-bezier(0.33, 0.11, 0.64, 1);
+    }
+    85% {
+      rotate: 57deg;
+    }
+    92% {
+      rotate: 49deg;
+    }
+  }
+  @keyframes cz-ani-mosque-west {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    9% {
+      translate: 0px 1.51px;
+    }
+    28% {
+      translate: 0px -2.28px;
+    }
+    43% {
+      translate: 0px -1.48px;
+    }
+    54% {
+      translate: 0px -1.77px;
+    }
+    75% {
+      translate: 0px 0.58px;
+    }
+    89% {
+      translate: 0px -0.14px;
+    }
+  }
+  @keyframes cz-ani-mosque-east {
+    0%,
+    13%,
+    100% {
+      translate: 0px 0px;
+    }
+    23% {
+      translate: 0px 1.42px;
+    }
+    44% {
+      translate: 0px -2.28px;
+    }
+    58% {
+      translate: 0px -1.37px;
+    }
+    67% {
+      translate: 0px -1.71px;
+    }
+    84% {
+      translate: 0px 0.47px;
+    }
+    94% {
+      translate: 0px -0.12px;
+    }
+  }
+}

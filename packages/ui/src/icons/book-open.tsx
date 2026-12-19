@@ -1,88 +1,108 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Book open, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Book open. */
 export function BookOpenIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="book-open">
-      <g data-part="puff-l">
-        <path d="M.5 7.5H-1M.5 11.5H-1.5M.5 15.5H-1" />
-      </g>
-      <g data-part="puff-r">
-        <path d="M23.5 7.5H25M23.5 11.5h2M23.5 15.5H25" />
-      </g>
       <g data-part="spread">
-        <path data-fill="knockout" d="M12 7v14a3 3 0 0 0-3-3H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4z" />
-        <path data-fill="knockout" d="M12 7v14a3 3 0 0 1 3-3h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4z" />
-        <g data-part="leaf-c">
-          <path data-fill="knockout" d="M12 7v14a3 3 0 0 1 3-3h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4z" />
+        <g data-part="binding">
+          <path d="M2.73 18.98c3.42 0 6.32.44 9.27 2.39 2.95-1.95 5.85-2.39 9.27-2.39" />
         </g>
-        <g data-part="leaf-b">
-          <path data-fill="knockout" d="M12 7v14a3 3 0 0 1 3-3h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4z" />
+        <path
+          data-fill="solid"
+          d="M12 5.07c-2-1.52-4.15-2.15-6.84-2.15-2.21 0-3.04.84-3.04 3.06v6.86c0 2.21.83 3.05 3.04 3.05 2.69 0 4.84.63 6.84 2.15Z"
+        />
+        <path
+          data-fill="solid"
+          d="M12 5.07c2-1.52 4.15-2.15 6.84-2.15 2.21 0 3.04.84 3.04 3.06v6.86c0 2.21-.83 3.05-3.04 3.05-2.69 0-4.84.63-6.84 2.15Z"
+        />
+        <g data-part="leaf" opacity="0">
+          <path
+            data-fill="solid"
+            fill="var(--cz-ani-cutout, var(--cz-page, Canvas))"
+            d="M12 5.07c2-1.52 4.15-2.15 6.84-2.15 2.21 0 3.04.84 3.04 3.06v6.86c0 2.21-.83 3.05-3.04 3.05-2.69 0-4.84.63-6.84 2.15Z"
+          />
+          <path data-fill="cutout" stroke="none" d="M21.41 6.71v6.13c0 1.93-.72 2.58-2.57 2.58q-1.48 0-2.6.29" />
         </g>
-        <g data-part="leaf-a">
-          <path data-fill="knockout" d="M12 7v14a3 3 0 0 1 3-3h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4z" />
+        <path data-fill="cutout" stroke="none" d="M12 3.3v12.04" />
+        <g data-part="tip" opacity="0">
+          <path d="M12 2.05v1.25" />
+          <path
+            data-fill="solid"
+            stroke="none"
+            d="M12 2.18q-.39 1.04-1.31 1.69v.68q1.31-.73 2.62 0v-.68Q12.39 3.22 12 2.18Z"
+          />
         </g>
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Book open 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Flying pages. */
 export function BookOpenIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="book-open-2">
-      <g data-part="glint">
-        <path d="M15.11 1.89L16.38 0.62" />
-        <path d="M15.11 8.11L16.38 9.38" />
-        <path d="M8.89 8.11L7.62 9.38" />
-        <path d="M8.89 1.89L7.62 0.62" />
+      <g data-part="spine">
+        <g data-part="left">
+          <path
+            data-fill="solid"
+            d="M12 12.69Q9.13 10.33 5.04 10.33c-2.12 0-2.89.8-2.89 2.93v3.14c0 2.13.77 2.93 2.89 2.93c3.56 0 4.96 2.27 6.96 2.27"
+          />
+        </g>
+        <g data-part="right">
+          <path
+            data-fill="solid"
+            d="M12 12.69q2.87-2.36 6.96-2.36c2.12 0 2.89.8 2.89 2.93v3.14c0 2.13-.77 2.93-2.89 2.93c-3.56 0-4.96 2.27-6.96 2.27"
+          />
+        </g>
+        <path d="M12 12.69v8.52" />
+        <path data-fill="cutout" stroke="none" d="M12 9.72v9.51" />
       </g>
       <g data-part="star">
-        <path data-fill="solid" d="M12 2Q12.66 4.34 15 5Q12.66 5.66 12 8Q11.34 5.66 9 5Q11.34 4.34 12 2z" />
-      </g>
-      <g data-part="fly">
-        <g data-part="wing-l">
-          <path data-fill="solid" d="M12 12C9.5 9.5 6 9 2.5 10v8c3.5-1 7-.5 9.5 2z" />
-        </g>
-        <g data-part="wing-r">
-          <path data-fill="solid" d="M12 12c2.5-2.5 6-3 9.5-2v8c-3.5-1-7-.5-9.5 2z" />
-        </g>
-        <path data-fill="cutout" d="M12 12v8" />
+        <path
+          data-fill="solid"
+          d="M12 2.17c.76 1.66 1.57 2.35 3.52 3.09-1.95.74-2.76 1.43-3.52 3.09-.76-1.66-1.57-2.35-3.52-3.09 1.95-.74 2.76-1.43 3.52-3.09Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Book open 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Reading. */
 export function BookOpenIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="book-open-3">
-      <g data-part="burst">
-        <path d="M18.1 0.43L19.1 -1.3" />
-        <path d="M24.2 11L26.2 11" />
-        <path d="M18.1 21.57L19.1 23.3" />
-        <path d="M5.9 21.57L4.9 23.3" />
-        <path d="M-0.2 11L-2.2 11" />
-        <path d="M5.9 0.43L4.9 -1.3" />
-      </g>
       <g data-part="book">
-        <g data-part="ribbon">
-          <path d="M12 18.5v3.5" />
+        <path
+          data-fill="solid"
+          d="M12 5.19c-1.87-1.27-4.1-1.98-6.74-1.98-2.37 0-3.1.82-3.1 3.18v9.34c0 2.28.73 3.11 3.1 3.11 2.64 0 4.87.71 6.74 1.98 1.87-1.27 4.1-1.98 6.74-1.98 2.37 0 3.1-.83 3.1-3.11V6.39c0-2.36-.73-3.18-3.1-3.18-2.64 0-4.87.71-6.74 1.98Z"
+        />
+        <path d="M12 18.45v2.37" />
+        <path data-fill="cutout" d="M12 5.19v13.26" />
+        <path data-fill="cutout" stroke="none" d="M12 3.8v2.36" />
+        <g data-part="title">
+          <path data-fill="cutout" d="M5.3 6.95c1.46 0 2.53.16 3.61.54" />
         </g>
-        <g data-part="page-l">
-          <path data-fill="solid" d="M12 3.5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8z" />
-          <path data-fill="cutout" data-part="l1" pathLength="1" d="M5.5 7.5H9" />
-          <path data-fill="cutout" data-part="l2" pathLength="1" d="M5.5 11H9" />
-          <path data-fill="cutout" data-part="l3" pathLength="1" d="M5.5 14.5H7" />
+        <g data-part="middle">
+          <path data-fill="cutout" d="M5.3 10.91c1.46 0 2.53.16 3.61.54" />
         </g>
-        <g data-part="page-r">
-          <path data-fill="solid" d="M12 3.5h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8z" />
-          <path data-fill="cutout" data-part="l4" pathLength="1" d="M15 7.5h3.5" />
-          <path data-fill="cutout" data-part="l5" pathLength="1" d="M15 11h3.5" />
-          <path data-fill="cutout" data-part="l6" pathLength="1" d="M15 14.5h1.5" />
+        <g data-part="end">
+          <path data-fill="cutout" d="M5.3 14.87q1.19 0 2.06.16" />
         </g>
-        <path data-fill="cutout" d="M12 3.5v15" />
+        <g data-part="opening">
+          <path data-fill="cutout" d="M15.09 7.49c1.08-.38 2.15-.54 3.61-.54" />
+        </g>
+        <g data-part="line">
+          <path data-fill="cutout" d="M15.09 11.45c1.08-.38 2.15-.54 3.61-.54" />
+        </g>
+        <g data-part="last">
+          <path data-fill="cutout" d="M15.09 15.41q.97-.34 2.1-.46" />
+        </g>
+        <g data-part="bookmark" opacity="0">
+          <path data-fill="hole" d="M15.09 3.72v7.53l1.8-1.46 1.81 1.38V3.21q-1.96 0-3.61.51Z" />
+          <path data-fill="cutout" stroke="none" d="M18.7 2.78q-1.95 0-3.61.51" />
+        </g>
       </g>
     </AnimatedIcon>
   );

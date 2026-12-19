@@ -1,0 +1,66 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Phone plus. */
+  .cz-ani-phone-plus {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-phone-plus [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.48, 1);
+  }
+  .cz-ani-phone-plus [data-part="handset"] {
+    --cz-ani-track: cz-ani-phone-plus-handset;
+    transform-origin: 12px 10px;
+  }
+  .cz-ani-phone-plus [data-part="caller"] {
+    --cz-ani-track: cz-ani-phone-plus-caller;
+  }
+  @keyframes cz-ani-phone-plus-handset {
+    0%,
+    1%,
+    96%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(-0.12px, 0.17px) rotate(-5deg);
+    }
+    39% {
+      transform: translate(-1.32px, 0.58px) rotate(47deg);
+    }
+    48% {
+      transform: translate(-1.4px, 0.56px) rotate(44deg);
+    }
+    57%,
+    61% {
+      transform: translate(-1.25px, 0.58px) rotate(45deg);
+    }
+    86% {
+      transform: translate(-0.1px, 0.22px) rotate(-3deg);
+    }
+  }
+  @keyframes cz-ani-phone-plus-caller {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    11% {
+      transform: translate(0.28px, -0.38px);
+    }
+    39% {
+      transform: translate(-0.42px, 5.37px);
+    }
+    48% {
+      transform: translate(-2.22px, 5.72px);
+    }
+    57%,
+    61% {
+      transform: translate(-1.4px, 5.72px);
+    }
+    86% {
+      transform: translate(0.18px, -0.28px);
+    }
+  }
+}

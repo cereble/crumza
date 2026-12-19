@@ -1,0 +1,95 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Crosshair. */
+  .cz-ani-crosshair {
+    --cz-ani-span: 1480ms;
+  }
+  .cz-ani-crosshair [data-part="north"] {
+    --cz-ani-x: 0px;
+    --cz-ani-y: -1px;
+    --cz-ani-track: cz-ani-crosshair-iris;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.29, 1);
+  }
+  .cz-ani-crosshair [data-part="east"] {
+    --cz-ani-x: 1px;
+    --cz-ani-y: 0px;
+    --cz-ani-track: cz-ani-crosshair-iris;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.29, 1);
+  }
+  .cz-ani-crosshair [data-part="south"] {
+    --cz-ani-x: 0px;
+    --cz-ani-y: 1px;
+    --cz-ani-track: cz-ani-crosshair-iris;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.29, 1);
+  }
+  .cz-ani-crosshair [data-part="west"] {
+    --cz-ani-x: -1px;
+    --cz-ani-y: 0px;
+    --cz-ani-track: cz-ani-crosshair-iris;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-crosshair-iris {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg) translate(0, 0);
+    }
+    11% {
+      transform: rotate(-13deg) translate(calc(-0.5 * var(--cz-ani-x)), calc(-0.5 * var(--cz-ani-y)));
+    }
+    30% {
+      transform: rotate(49deg) translate(calc(1.43 * var(--cz-ani-x)), calc(1.43 * var(--cz-ani-y)));
+    }
+    39% {
+      transform: rotate(43deg) translate(calc(1.06 * var(--cz-ani-x)), calc(1.06 * var(--cz-ani-y)));
+    }
+    45% {
+      transform: rotate(45deg) translate(calc(1.16 * var(--cz-ani-x)), calc(1.16 * var(--cz-ani-y)));
+    }
+    61% {
+      transform: rotate(-6deg) translate(calc(-1.22 * var(--cz-ani-x)), calc(-1.22 * var(--cz-ani-y)));
+    }
+    71% {
+      transform: rotate(2.5deg) translate(calc(-0.86 * var(--cz-ani-x)), calc(-0.86 * var(--cz-ani-y)));
+    }
+    78%,
+    83% {
+      transform: rotate(0deg) translate(calc(-1 * var(--cz-ani-x)), calc(-1 * var(--cz-ani-y)));
+    }
+    93% {
+      transform: rotate(0deg) translate(calc(0.08 * var(--cz-ani-x)), calc(0.08 * var(--cz-ani-y)));
+    }
+  }
+  .cz-ani-crosshair [data-part="point"] {
+    --cz-ani-track: cz-ani-crosshair-point;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.33, 1);
+  }
+  @keyframes cz-ani-crosshair-point {
+    0%,
+    3%,
+    98%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    14% {
+      transform: rotate(11deg) scale(0.86);
+    }
+    34% {
+      transform: rotate(-46deg) scale(2.08);
+    }
+    43% {
+      transform: rotate(-45deg) scale(1.88);
+    }
+    60% {
+      transform: rotate(9deg) scale(0.83);
+    }
+    70% {
+      transform: rotate(-4deg) scale(1.05);
+    }
+    80% {
+      transform: rotate(0deg) scale(0.94);
+    }
+  }
+}

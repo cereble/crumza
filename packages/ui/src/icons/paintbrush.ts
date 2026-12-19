@@ -1,21 +1,36 @@
-// Paintbrush, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Paintbrush. */
 export const paintbrushIcon: string = `<svg class="cz-ani cz-ani-paintbrush" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="spatter"><path d="M2.5 7h.01"/><path d="M5.5 3.5h.01"/><path d="M8 8.5h.01"/></g>
-  <g data-part="brush"><path data-fill="solid" d="M10 11.5 17.5 4a1.77 1.77 0 0 1 2.5 2.5L12.5 14"/><g data-part="tip"><path data-fill="solid" d="M10 11.5C7.5 12 6 13.8 6 16c0 1.6-.8 3-2.5 4 3 .6 6-.2 7.6-1.8 1.4-1.4 1.8-3 1.4-4.2z"/></g><path data-fill="cutout" d="M10 11.5l2.5 2.5"/></g>
+  <path data-part="streak" opacity="0" data-fill="ink" d="M3.1 21.55H10.46"/>
+  <g data-part="painter">
+    <path data-fill="solid" d="M3.71 19.49C5.2 17.84 5.21 16.68 5.64 14.97C6.17 12.95 7.18 11.94 9.07 11.53C11.53 8.48 13.82 6.38 16.66 4.39C18.53 3.26 20.35 5.03 19.13 6.87C17.65 9.22 14.91 12.04 12 14.46C11.16 18.69 7.89 19.81 3.71 19.49Z"/>
+    <path data-fill="cutout" d="M9.07 11.53L12 14.46"/>
+    <path stroke="none" data-fill="cutout" stroke-linecap="butt" d="M7.76 10.22L9.22 11.68M11.85 14.31L13.31 15.77"/>
+  </g>
+  <circle data-part="bead" opacity="0" fill="currentColor" data-fill="always" stroke="none" cx="18.54" cy="19.12" r="1.13"/>
 </svg>`;
 
-/** Paintbrush 2. */
+/** Brushstroke. */
 export const paintbrushIcon2: string = `<svg class="cz-ani cz-ani-paintbrush-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="stroke" pathLength="1" d="M2.5 20.5c2.5-1.8 4.5-1.8 6.5-.3s4 1.5 6.5-.2"/>
-  <g data-part="brush"><rect data-fill="solid" x="14.6" y="1.5" width="2.8" height="6.5" rx="1.4"/><rect data-fill="solid" x="11.5" y="8" width="9" height="3" rx="0.8"/><path data-fill="solid" d="M12 11h8v3a2.5 2.5 0 0 1-2.5 2.5h-3A2.5 2.5 0 0 1 12 14z"/><path data-fill="cutout" d="M14.5 12.5v2M17.5 12.5v2"/></g>
-  <g data-part="drops"><path d="M21.5 18h.01"/><path d="M22.5 15h.01"/></g>
+  <g data-part="flat">
+    <path data-fill="surface" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M12.25 7.91V4.8C12.25 3.05 12.86 2.51 14.42 2.51S16.59 3.05 16.59 4.8V7.91H17.32C19.95 7.91 20.7 8.8 20.7 11.15V13.32C20.7 15.92 19.93 16.71 17.32 16.71H11.52C8.91 16.71 8.14 15.92 8.14 13.32V11.15C8.14 8.8 8.89 7.91 11.52 7.91Z"/>
+    <path data-fill="cutout" d="M8.14 11.15C10.42 11.36 18.42 11.36 20.7 11.15M12.32 14.25V16.71M16.52 14.68V16.71"/>
+    <path data-fill="cutout" stroke="none" stroke-linecap="butt" d="M6.92 11.038L8.5 11.183M20.3 11.187L21.91 11.039M12.32 16.2V17.69M16.52 16.2V17.69"/>
+  </g>
+  <path data-part="ribbon" data-fill="ink" d="M3.25 20.6C7.68 17.49 10.75 23.6 15.4 20.32"/>
 </svg>`;
 
-/** Paintbrush 3. */
+/** Round brush. */
 export const paintbrushIcon3: string = `<svg class="cz-ani cz-ani-paintbrush-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="ring" pathLength="1" d="M15.78 16.18A6.5 6.5 0 1 1 14.1 9.9"/>
-  <g data-part="glint"><path d="M19.5 10.2v2.6M18.2 11.5h2.6"/></g>
-  <g data-part="orbit"><g data-part="level"><g data-part="brush"><path d="M16.6 7.4 21 3"/><path data-fill="solid" d="M17.6 8.4Q16.1 10 14.1 9.9Q14 7.9 15.6 6.4z"/></g></g></g>
+  <path data-fill="ink" d="M8.776 20.743A7.05 7.05 0 0 1 8.776 6.857"/>
+  <g data-part="sweep">
+    <path data-fill="ink" d="M16.981 14.781A7.05 7.05 0 0 1 8.414 20.669"/>
+    <g data-part="press">
+      <g data-part="brush" data-fill="ink">
+        <path d="M17.53 6.96Q18.94 5.32 20.8 3.25"/>
+        <path data-fill="surface" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M14.72 6.98c1.96-1.65 4.44.78 2.82 2.79-1.08 1.34-3.1 1.68-5.33 1.91 1.44-1.2 1.33-3.71 2.51-4.7Z"/>
+      </g>
+    </g>
+  </g>
+  <path data-part="flick" opacity="0" d="M20.48 11.25l.62-.71"/>
+  <circle data-part="drop" opacity="0" data-fill="always" stroke="none" fill="currentColor" cx="20.91" cy="15.98" r="1"/>
 </svg>`;

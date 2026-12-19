@@ -1,23 +1,55 @@
-// Library, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Library. */
 export const libraryIcon: string = `<svg class="cz-ani cz-ani-library" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="puff"><path d="M7.28 8.12L5.41 7.44"/><path d="M8.12 7.28L7.44 5.41"/><path d="M9.3 7.39L10.3 5.66"/></g>
-  <g data-part="dust"><path d="M2 21.5H0M22.5 21.5h2"/></g>
-  <g data-part="a"><rect data-fill="knockout" x="3.5" y="4" width="4.5" height="16.5" rx="1.2"/><path data-fill="cutout" d="M3.5 8H8"/></g>
-  <g data-part="c"><path data-fill="knockout" d="M13.96 6.23L15.69 5.73Q16.84 5.4 17.17 6.56L20.51 18.19Q20.84 19.34 19.68 19.67L17.95 20.17Q16.8 20.5 16.47 19.35L13.13 7.72Q12.8 6.56 13.96 6.23z"/><path data-fill="cutout" d="M13.91 10.41L17.94 9.25"/></g>
-  <g data-part="b"><rect data-fill="knockout" x="8" y="7" width="4.5" height="13.5" rx="1.2"/><path data-fill="cutout" d="M8 16.5h4.5"/></g>
+  <g data-part="first">
+    <path data-fill="solid" d="M3.67 3.92H3.77C5.01 3.92 5.45 4.36 5.45 5.6V19C5.45 20.24 5.01 20.68 3.77 20.68H3.67C2.43 20.68 2 20.24 2 19V5.6C2 4.36 2.43 3.92 3.67 3.92Z"/>
+    <path data-fill="cutout" d="M3.12 8.33H4.33"/>
+  </g>
+  <g data-part="second">
+    <path data-fill="solid" d="M10.99 5.48H11.19C12.34 5.48 12.74 5.89 12.74 7.04V19.12C12.74 20.27 12.34 20.68 11.19 20.68H10.99C9.84 20.68 9.44 20.27 9.44 19.12V7.04C9.44 5.89 9.84 5.48 10.99 5.48Z"/>
+  </g>
+  <g data-part="last">
+    <path data-fill="solid" d="M17.66 7.45L17.94 7.4C19.14 7.18 19.64 7.53 19.85 8.73L21.65 18.66C21.87 19.86 21.52 20.36 20.32 20.58L20.04 20.62C18.84 20.84 18.34 20.5 18.13 19.29L16.33 9.37C16.11 8.16 16.46 7.67 17.66 7.45Z"/>
+    <path data-fill="cutout" d="M18.7 16.35L20.08 16.1"/>
+  </g>
 </svg>`;
 
-/** Library 2. */
+/** Bookshelf. */
 export const libraryIcon2: string = `<svg class="cz-ani cz-ani-library-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="dust-l"><path d="M1.5 22h-2M2 19.5H.5"/></g>
-  <g data-part="dust-r"><path d="M22.5 22h2M22 19.5h1.5"/></g>
-  <g data-part="tip-r"><g data-part="tip-l"><rect data-fill="solid" x="3" y="2.5" width="18" height="19" rx="2"/><path data-fill="cutout" d="M3 12h18"/><g data-part="u1"><path data-fill="cutout" d="M6.5 12V6.5"/></g><g data-part="u2"><path data-fill="cutout" d="M9.5 12V7.5"/></g><g data-part="u3"><path data-fill="cutout" d="M12.5 12V6.5"/></g><g data-part="u4"><path data-fill="cutout" d="M17.5 12 15 7"/></g><g data-part="d1"><path data-fill="cutout" d="M6.5 21.5l2.5-5"/></g><g data-part="d2"><path data-fill="cutout" d="M11.5 21.5V16"/></g><g data-part="d3"><path data-fill="cutout" d="M14.5 21.5V17"/></g><g data-part="d4"><path data-fill="cutout" d="M17.5 21.5V16"/></g></g></g>
+  <g data-part="upper-volume">
+    <path data-fill="solid" d="M3.79 8.74V4.66C3.79 3.29 4.26 2.82 5.63 2.82H5.99C7.36 2.82 7.83 3.29 7.83 4.66V8.74C7.83 9.98 7.42 10.39 6.18 10.39H5.44C4.2 10.39 3.79 9.98 3.79 8.74Z"/>
+  </g>
+  <g data-part="upper-spine">
+    <path data-fill="ink" d="M11.97 10.18V4.54"/>
+  </g>
+  <g data-part="upper-lean">
+    <path data-fill="ink" d="M19.31 10.18L16.17 3.19"/>
+  </g>
+  <g data-part="lower-volume">
+    <path data-fill="solid" d="M16.17 19.72V16.7C16.17 15.33 16.64 14.86 18.01 14.86H18.37C19.74 14.86 20.21 15.33 20.21 16.7V19.72C20.21 20.96 19.8 21.37 18.56 21.37H17.82C16.58 21.37 16.17 20.96 16.17 19.72Z"/>
+  </g>
+  <g data-part="lower-spine">
+    <path data-fill="ink" d="M12.03 21.16V16.03"/>
+  </g>
+  <g data-part="lower-lean">
+    <path data-fill="ink" d="M4.83 21.16L7.68 15.43"/>
+  </g>
+  <path data-fill="ink" d="M2.53 10.48H21.47M2.53 21.46H21.47"/>
 </svg>`;
 
-/** Library 3. */
+/** Public library. */
 export const libraryIcon3: string = `<svg class="cz-ani cz-ani-library-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="clank"><path d="M1.5 7 0 5.5M22.5 7 24 5.5M12 .5v-2"/></g>
-  <g data-part="hall"><path data-fill="solid" d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><g data-part="emblem"><g data-part="pg-l"><path data-fill="knockout" d="M12 13.5c-1.4-1-3.2-1.2-5-.7v5c1.8-.5 3.6-.3 5 .7z"/></g><g data-part="pg-r"><path data-fill="knockout" d="M12 13.5c1.4-1 3.2-1.2 5-.7v5c-1.8-.5-3.6-.3-5 .7z"/></g></g><g data-part="roof"><path data-fill="knockout" d="M12 3 21.5 9h-19z"/></g></g>
+  <g data-part="book">
+    <path data-fill="solid" d="M12 3.94C10.36 3.12 8.15 2.65 5.42 2.65C3.83 2.65 3.18 3.17 3.18 4.44V6.15C3.18 7.43 3.83 7.95 5.42 7.95C8.15 7.95 10.36 8.42 12 9.23C13.64 8.42 15.85 7.95 18.58 7.95C20.17 7.95 20.82 7.43 20.82 6.15V4.44C20.82 3.17 20.17 2.65 18.58 2.65C15.85 2.65 13.64 3.12 12 3.94Z"/>
+    <path data-fill="cutout" d="M12 3.76V9.33"/>
+  </g>
+  <g data-part="left-column">
+    <path data-fill="ink" d="M5.08 12.51V16.44"/>
+  </g>
+  <g data-part="center-column">
+    <path data-fill="ink" d="M12 13.52V16.44"/>
+  </g>
+  <g data-part="right-column">
+    <path data-fill="ink" d="M18.92 12.51V16.44"/>
+  </g>
+  <path data-fill="ink" d="M2.95 21.48H21.05"/>
 </svg>`;

@@ -1,0 +1,93 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Corner down right. */
+  .cz-ani-corner-down-right {
+    --cz-ani-span: 1190ms;
+  }
+  .cz-ani-corner-down-right [data-part="elbow"] {
+    --cz-ani-track: cz-ani-corner-down-right-elbow;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-corner-down-right-elbow {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    17% {
+      transform: translate(-0.08px, -0.65px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    38% {
+      transform: translate(-0.85px, 1.14px);
+    }
+    51% {
+      transform: translate(-0.12px, 1.27px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    69% {
+      transform: translate(1.31px, 0.18px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    86% {
+      transform: translate(-0.17px, -0.11px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-corner-down-right [data-part="tail"] {
+    --cz-ani-track: cz-ani-corner-down-right-tail;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-corner-down-right-tail {
+    0% {
+      transform: translateY(0px);
+    }
+    12% {
+      transform: translateY(-0.62px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    31% {
+      transform: translateY(1.97px);
+      animation-timing-function: cubic-bezier(0.39, 0.22, 0.56, 1);
+    }
+    61% {
+      transform: translateY(-0.41px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    80% {
+      transform: translateY(0.15px);
+    }
+    96%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+  .cz-ani-corner-down-right [data-part="head"] {
+    --cz-ani-track: cz-ani-corner-down-right-head;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-corner-down-right-head {
+    0% {
+      transform: translateX(0px);
+    }
+    34% {
+      transform: translateX(-2.53px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    57% {
+      transform: translateX(1.73px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    77% {
+      transform: translateX(-0.62px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    90% {
+      transform: translateX(0.12px);
+    }
+    100% {
+      transform: translateX(0px);
+    }
+  }
+}

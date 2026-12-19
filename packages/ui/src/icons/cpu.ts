@@ -1,34 +1,47 @@
-// CPU, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** CPU. */
 export const cpuIcon: string = `<svg class="cz-ani cz-ani-cpu" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="flash"><path d="M19.5 4.5L20.91 3.09"/><path d="M19.5 19.5L20.91 20.91"/><path d="M4.5 19.5L3.09 20.91"/><path d="M4.5 4.5L3.09 3.09"/></g>
-  <g data-part="chip"><g data-part="pt"><path d="M9 5V2M15 5V2"/></g><g data-part="pr"><path d="M19 9h3M19 15h3"/></g><g data-part="pb"><path d="M9 19v3M15 19v3"/></g><g data-part="pl"><path d="M5 9H2M5 15H2"/></g><rect data-fill="solid" x="5" y="5" width="14" height="14" rx="2.5"/><g data-part="core"><rect data-fill="hole" x="9" y="9" width="6" height="6" rx="1.5"/></g></g>
+  <path data-part="west" data-fill="ink" d="M2.52 9.05H3.9M2.52 14.95H3.9"/>
+  <path data-part="north" data-fill="ink" d="M9.05 2.52V3.9M14.95 2.52V3.9"/>
+  <path data-part="east" data-fill="ink" d="M21.48 9.05H20.1M21.48 14.95H20.1"/>
+  <path data-part="south" data-fill="ink" d="M9.05 21.48V20.1M14.95 21.48V20.1"/>
+  <path data-part="housing" data-fill="solid" d="M8.75 5H15.25C18.044 5 19 5.956 19 8.75V15.25C19 18.044 18.044 19 15.25 19H8.75C5.956 19 5 18.044 5 15.25V8.75C5 5.956 5.956 5 8.75 5Z"/>
+  <path data-part="die" data-fill="hole" d="M11.2 9.55h1.6q1.65 0 1.65 1.65v1.6q0 1.65-1.65 1.65h-1.6q-1.65 0-1.65-1.65v-1.6q0-1.65 1.65-1.65Z"/>
 </svg>`;
 
-/** CPU 2. */
+/** Processor. */
 export const cpuIcon2: string = `<svg class="cz-ani cz-ani-cpu-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="steam-1"><path d="M9.5 4c-1-1 1-2 0-3"/></g>
-  <g data-part="steam-2"><path d="M14.5 4c1-1-1-2 0-3"/></g>
-  <g data-part="dust"><path d="M2 19.5H0M22 19.5h2"/></g>
-  <g data-part="chip"><g data-part="legs-t"><path d="M7 8V5M12 8V5M17 8V5"/></g><g data-part="legs-b"><path d="M7 16v3M12 16v3M17 16v3"/></g><rect data-fill="solid" x="3" y="8" width="18" height="8" rx="2"/><path data-fill="cutout" d="M3 10.5a1.5 1.5 0 0 1 0 3"/><path data-fill="cutout" d="M8 12h4.5"/><g data-part="led"><path data-fill="cutout" d="M16.5 12h.01"/></g></g>
+  <g data-part="package">
+    <path data-fill="ink" d="M6.7 3.8V6.55M12 3.8V6.55M17.3 3.8V6.55M6.7 17.45V20.2M12 17.45V20.2M17.3 17.45V20.2"/>
+    <path data-fill="solid" d="M6.25 6.9H17.75C20.25 6.9 21 7.85 21 10.35V13.65C21 16.15 20.25 17.1 17.75 17.1H6.25C4 17.1 3 16.22 3 14.55C3 13.79 3.4 13.73 3.95 13.44Q4.85 12.97 4.85 12T3.95 10.56C3.4 10.27 3 10.21 3 9.45C3 7.78 4 6.9 6.25 6.9Z"/>
+  </g>
+  <path data-part="bar" data-fill="cutout" d="M8.4 12h3.7"/>
+  <path data-part="bit" data-fill="hole" stroke="none" fill="currentColor" d="M15.525 12a1.225 1.225 0 1 0 2.45 0a1.225 1.225 0 1 0-2.45 0Z"/>
 </svg>`;
 
-/** CPU 3. */
+/** Chip pins. */
 export const cpuIcon3: string = `<svg class="cz-ani cz-ani-cpu-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="echo"><rect x="7.5" y="7.5" width="9" height="9" rx="2"/></g>
-  <path d="M12 7.5V5M12 16.5V19M16.5 10h3V6.5M16.5 14h3v3.5M7.5 10h-3V6.5M7.5 14h-3v3.5"/>
-  <g data-part="n-t"><circle data-fill="solid" cx="12" cy="3.5" r="1.5"/></g>
-  <g data-part="s-t"><circle data-fill="solid" cx="12" cy="5" r="1"/></g>
-  <g data-part="n-ru"><circle data-fill="solid" cx="19.5" cy="5" r="1.5"/></g>
-  <g data-part="s-ru"><circle data-fill="solid" cx="19.5" cy="6.5" r="1"/></g>
-  <g data-part="n-rd"><circle data-fill="solid" cx="19.5" cy="19" r="1.5"/></g>
-  <g data-part="s-rd"><circle data-fill="solid" cx="19.5" cy="17.5" r="1"/></g>
-  <g data-part="n-b"><circle data-fill="solid" cx="12" cy="20.5" r="1.5"/></g>
-  <g data-part="s-b"><circle data-fill="solid" cx="12" cy="19" r="1"/></g>
-  <g data-part="n-ld"><circle data-fill="solid" cx="4.5" cy="19" r="1.5"/></g>
-  <g data-part="s-ld"><circle data-fill="solid" cx="4.5" cy="17.5" r="1"/></g>
-  <g data-part="n-lu"><circle data-fill="solid" cx="4.5" cy="5" r="1.5"/></g>
-  <g data-part="s-lu"><circle data-fill="solid" cx="4.5" cy="6.5" r="1"/></g>
-  <g data-part="chip"><rect data-fill="solid" x="7.5" y="7.5" width="9" height="9" rx="2"/><g data-part="core"><rect data-fill="hole" x="10.5" y="10.5" width="3" height="3" rx="0.75"/></g></g>
+  <path d="M6.68 10.08H4.79Q3.85 10.08 3.85 9.14V7.32M6.68 13.92H4.79Q3.85 13.92 3.85 14.86V16.68M17.32 10.08H19.21Q20.15 10.08 20.15 9.14V7.32M17.32 13.92H19.21Q20.15 13.92 20.15 14.86V16.68"/>
+  <g data-part="north-west">
+    <path d="M3.85 6.19V8.07"/>
+    <path data-fill="solid" d="M3.6 3.05h.5q1.32 0 1.32 1.32v.5q0 1.32-1.32 1.32h-.5q-1.32 0-1.32-1.32v-.5q0-1.32 1.32-1.32Z"/>
+  </g>
+  <g data-part="south-west">
+    <path d="M3.85 17.81V15.93"/>
+    <path data-fill="solid" d="M3.6 17.81h.5q1.32 0 1.32 1.32v.5q0 1.32-1.32 1.32h-.5q-1.32 0-1.32-1.32v-.5q0-1.32 1.32-1.32Z"/>
+  </g>
+  <g data-part="north-east">
+    <path d="M20.15 6.19V8.07"/>
+    <path data-fill="solid" d="M19.9 3.05h.5q1.32 0 1.32 1.32v.5q0 1.32-1.32 1.32h-.5q-1.32 0-1.32-1.32v-.5q0-1.32 1.32-1.32Z"/>
+  </g>
+  <g data-part="south-east">
+    <path d="M20.15 17.81V15.93"/>
+    <path data-fill="solid" d="M19.9 17.81h.5q1.32 0 1.32 1.32v.5q0 1.32-1.32 1.32h-.5q-1.32 0-1.32-1.32v-.5q0-1.32 1.32-1.32Z"/>
+  </g>
+  <g data-part="contacts">
+    <path d="M12 5.32V7.8M12 18.68V16.2"/>
+    <path data-fill="solid" d="M11.75 2.18h.5q1.32 0 1.32 1.32v.5q0 1.32-1.32 1.32h-.5q-1.32 0-1.32-1.32v-.5q0-1.32 1.32-1.32Z"/>
+    <path data-fill="solid" d="M11.75 18.68h.5q1.32 0 1.32 1.32v.5q0 1.32-1.32 1.32h-.5q-1.32 0-1.32-1.32v-.5q0-1.32 1.32-1.32Z"/>
+  </g>
+  <path data-fill="solid" d="M9.8 7.95H14.2C16.3 7.95 17 8.65 17 10.75V13.25C17 15.35 16.3 16.05 14.2 16.05H9.8C7.7 16.05 7 15.35 7 13.25V10.75C7 8.65 7.7 7.95 9.8 7.95Z"/>
+  <path data-part="die" data-fill="hole" stroke="none" fill="currentColor" d="M11.45 10.45h1.1q1 0 1 1v1.1q0 1-1 1h-1.1q-1 0-1-1v-1.1q0-1 1-1Z"/>
 </svg>`;

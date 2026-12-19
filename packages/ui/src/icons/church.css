@@ -1,0 +1,151 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Church. */
+  .cz-ani-church {
+    --cz-ani-span: 1380ms;
+  }
+  .cz-ani-church [data-part] {
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  .cz-ani-church [data-part="chapel"] {
+    --cz-ani-track: cz-ani-church-chapel;
+  }
+  @keyframes cz-ani-church-chapel {
+    0% {
+      transform: translateY(0px);
+    }
+    14% {
+      transform: translateY(0.85px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    29% {
+      transform: translateY(-0.26px);
+    }
+    49% {
+      transform: translateY(0.63px);
+    }
+    65% {
+      transform: translateY(-0.32px);
+    }
+    78% {
+      transform: translateY(0.14px);
+    }
+    89% {
+      transform: translateY(-0.07px);
+    }
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+  .cz-ani-church [data-part="steeple"] {
+    --cz-ani-track: cz-ani-church-steeple;
+  }
+  @keyframes cz-ani-church-steeple {
+    0% {
+      transform: translateY(0px);
+    }
+    14% {
+      transform: translateY(1.16px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    30% {
+      transform: translateY(-0.82px);
+    }
+    48% {
+      transform: translateY(-1.33px);
+    }
+    69% {
+      transform: translateY(0.46px);
+    }
+    82% {
+      transform: translateY(-0.14px);
+    }
+    97%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+  .cz-ani-church [data-part="west"] {
+    --cz-ani-track: cz-ani-church-west;
+  }
+  @keyframes cz-ani-church-west {
+    0% {
+      transform: translateY(0px);
+    }
+    16% {
+      transform: translateY(0.68px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    39% {
+      transform: translateY(-1.31px);
+    }
+    51% {
+      transform: translateY(-0.95px);
+    }
+    70% {
+      transform: translateY(0.49px);
+    }
+    83% {
+      transform: translateY(-0.14px);
+    }
+    96%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+  .cz-ani-church [data-part="east"] {
+    --cz-ani-track: cz-ani-church-east;
+  }
+  @keyframes cz-ani-church-east {
+    0% {
+      transform: translateY(0px);
+    }
+    18% {
+      transform: translateY(0.68px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    44% {
+      transform: translateY(-1.31px);
+    }
+    56% {
+      transform: translateY(-0.95px);
+    }
+    74% {
+      transform: translateY(0.49px);
+    }
+    86% {
+      transform: translateY(-0.14px);
+    }
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+  .cz-ani-church [data-part="door"] {
+    --cz-ani-track: cz-ani-church-door;
+  }
+  @keyframes cz-ani-church-door {
+    0% {
+      transform: translateY(0px);
+    }
+    21% {
+      transform: translateY(0.77px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    52% {
+      transform: translateY(-1.74px);
+    }
+    73% {
+      transform: translateY(0.49px);
+    }
+    86% {
+      transform: translateY(-0.2px);
+    }
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+}

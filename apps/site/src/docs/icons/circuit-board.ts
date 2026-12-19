@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const circuitBoard: IconDoc = {
   slug: 'circuit-board',
   name: 'Circuit board',
-  group: 'Technology and AI',
-  summary:
-    'The circuit board icon, in 3 designs. Also found as circuit board, circuit, pcb, electronics, hardware, card, module, memory, traces, solder, wiring.',
+  group: 'Development',
+  summary: 'Shows an electronic circuit.',
   tags: [
     'circuit board',
     'circuit',
@@ -23,17 +22,17 @@ export const circuitBoard: IconDoc = {
     {
       id: 'circuit-board',
       label: 'Circuit board',
-      motion: 'Its 6 parts turn, stretch, fade and draw themselves, each in its turn.',
+      motion: 'A switch closes the circuit and lights both contacts before it springs open.',
     },
     {
       id: 'circuit-board-2',
-      label: 'Circuit board 2',
-      motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Chip card',
+      motion: 'The dash unfolds into a checkmark as the card connects.',
     },
     {
       id: 'circuit-board-3',
-      label: 'Circuit board 3',
-      motion: 'Its 7 parts slide, stretch and fade, each in its turn.',
+      label: 'Circuit traces',
+      motion: 'Signals race up the traces. Each terminal lifts as its signal arrives.',
     },
   ],
 };

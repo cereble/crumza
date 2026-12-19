@@ -1,0 +1,157 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Egg. */
+  .cz-ani-egg {
+    --cz-ani-span: 1690ms;
+  }
+  .cz-ani-egg [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.39, 1);
+  }
+  .cz-ani-egg [data-part="cap"] {
+    --cz-ani-track: cz-ani-egg-lift;
+  }
+  .cz-ani-egg [data-part="cup"] {
+    --cz-ani-track: cz-ani-egg-drop;
+  }
+  /* The lower edge comes into view as the two sides of the crack pull apart. */
+  .cz-ani-egg [data-part="lip"] {
+    --cz-ani-track: cz-ani-egg-drop, cz-ani-egg-reveal;
+  }
+  @keyframes cz-ani-egg-reveal {
+    0%,
+    34.1%,
+    63.5%,
+    100% {
+      opacity: 0;
+    }
+    39.25%,
+    56.75% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-egg-lift {
+    0%,
+    1%,
+    99%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: -1.6px 0px;
+      rotate: -17deg;
+      animation-timing-function: cubic-bezier(0.34, 0, 0.61, 1);
+    }
+    28% {
+      translate: 1.59px 0px;
+      rotate: 19deg;
+      animation-timing-function: cubic-bezier(0.34, 0, 0.65, 0.43);
+    }
+    31% {
+      translate: 1.4px 0px;
+      rotate: 16.3deg;
+      animation-timing-function: cubic-bezier(0.33, 0.16, 0.65, 0.53);
+    }
+    36% {
+      translate: 0.52px -1.18px;
+      rotate: 4deg;
+      animation-timing-function: cubic-bezier(0.35, 0.39, 0.68, 0.85);
+    }
+    42% {
+      translate: -1.5px -1.88px;
+      rotate: -13.9deg;
+      animation-timing-function: cubic-bezier(0.35, 0.59, 0.68, 1);
+    }
+    46% {
+      translate: -1.85px -1.82px;
+      rotate: -17deg;
+      animation-timing-function: cubic-bezier(0.31, 0, 0.63, 0.7);
+    }
+    56% {
+      translate: 0.51px -1.77px;
+      rotate: 5.5deg;
+      animation-timing-function: cubic-bezier(0.34, 0.41, 0.65, 0.89);
+    }
+    60% {
+      translate: 0.97px -1.2px;
+      rotate: 11deg;
+      animation-timing-function: cubic-bezier(0.33, 0.2, 0.68, 0.54);
+    }
+    65% {
+      translate: 0.49px 0px;
+      rotate: 7deg;
+      animation-timing-function: cubic-bezier(0.35, 0.32, 0.62, 1);
+    }
+    74% {
+      translate: -0.52px 0px;
+      rotate: -6.5deg;
+    }
+    86% {
+      translate: 0.22px 0px;
+      rotate: 3deg;
+    }
+  }
+  @keyframes cz-ani-egg-drop {
+    0%,
+    1%,
+    99%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: -1.6px 0px;
+      rotate: -17deg;
+      animation-timing-function: cubic-bezier(0.34, 0, 0.61, 1);
+    }
+    28% {
+      translate: 1.59px 0px;
+      rotate: 19deg;
+      animation-timing-function: cubic-bezier(0.34, 0, 0.65, 0.43);
+    }
+    31% {
+      translate: 1.4px 0px;
+      rotate: 16.3deg;
+      animation-timing-function: cubic-bezier(0.33, 0.16, 0.65, 0.53);
+    }
+    36% {
+      translate: 0.36px 1.18px;
+      rotate: 4deg;
+      animation-timing-function: cubic-bezier(0.35, 0.39, 0.68, 0.85);
+    }
+    42% {
+      translate: -0.56px 1.88px;
+      rotate: -13.9deg;
+      animation-timing-function: cubic-bezier(0.35, 0.59, 0.68, 1);
+    }
+    46% {
+      translate: -0.73px 1.82px;
+      rotate: -17deg;
+      animation-timing-function: cubic-bezier(0.31, 0, 0.63, 0.7);
+    }
+    56% {
+      translate: 0.17px 1.77px;
+      rotate: 5.5deg;
+      animation-timing-function: cubic-bezier(0.34, 0.41, 0.65, 0.89);
+    }
+    60% {
+      translate: 0.51px 1.2px;
+      rotate: 11deg;
+      animation-timing-function: cubic-bezier(0.33, 0.2, 0.68, 0.54);
+    }
+    65% {
+      translate: 0.49px 0px;
+      rotate: 7deg;
+      animation-timing-function: cubic-bezier(0.35, 0.32, 0.62, 1);
+    }
+    74% {
+      translate: -0.52px 0px;
+      rotate: -6.5deg;
+    }
+    86% {
+      translate: 0.22px 0px;
+      rotate: 3deg;
+    }
+  }
+}

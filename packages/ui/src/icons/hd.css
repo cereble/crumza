@@ -1,0 +1,129 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The selected screen lifts off its underline. The letters settle in reading order. */
+  .cz-ani-hd {
+    --cz-ani-span: 1460ms;
+  }
+  .cz-ani-hd [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.34, 1);
+  }
+  .cz-ani-hd [data-part="panel"] {
+    --cz-ani-track: cz-ani-hd-panel;
+  }
+  .cz-ani-hd [data-part="letter-h"] {
+    --cz-ani-track: cz-ani-hd-letter-h;
+  }
+  .cz-ani-hd [data-part="letter-d"] {
+    --cz-ani-track: cz-ani-hd-letter-d;
+  }
+  .cz-ani-hd [data-part="underline"] {
+    --cz-ani-track: cz-ani-hd-underline;
+  }
+  @keyframes cz-ani-hd-panel {
+    0%,
+    98%,
+    100% {
+      transform: translateY(0);
+    }
+    10% {
+      transform: translateY(0.36px);
+    }
+    36% {
+      transform: translateY(-2.25px);
+    }
+    45% {
+      transform: translateY(-1.74px);
+    }
+    53%,
+    63% {
+      transform: translateY(-1.92px);
+    }
+    85% {
+      transform: translateY(0.35px);
+    }
+    92% {
+      transform: translateY(-0.13px);
+    }
+  }
+  @keyframes cz-ani-hd-letter-h {
+    0%,
+    97%,
+    100% {
+      transform: translateY(0);
+    }
+    8% {
+      transform: translateY(0.49px);
+    }
+    33% {
+      transform: translateY(-2.76px);
+    }
+    42% {
+      transform: translateY(-1.66px);
+    }
+    51%,
+    64% {
+      transform: translateY(-1.92px);
+    }
+    86% {
+      transform: translateY(0.65px);
+    }
+    92% {
+      transform: translateY(-0.18px);
+    }
+  }
+  @keyframes cz-ani-hd-letter-d {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    12% {
+      transform: translateY(0.52px);
+    }
+    39% {
+      transform: translateY(-2.67px);
+    }
+    48% {
+      transform: translateY(-1.68px);
+    }
+    56%,
+    66% {
+      transform: translateY(-1.92px);
+    }
+    88% {
+      transform: translateY(0.61px);
+    }
+    94% {
+      transform: translateY(-0.14px);
+    }
+  }
+  @keyframes cz-ani-hd-underline {
+    0%,
+    100% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    19% {
+      transform: translateX(-4px);
+      opacity: 0;
+    }
+    28%,
+    65% {
+      opacity: 1;
+    }
+    39% {
+      transform: translateX(0.66px);
+    }
+    48% {
+      transform: translateX(-0.2px);
+    }
+    55%,
+    58% {
+      transform: translateX(0);
+    }
+    72% {
+      transform: translateX(4px);
+      opacity: 0;
+    }
+  }
+}

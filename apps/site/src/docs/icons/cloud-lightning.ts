@@ -3,25 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const cloudLightning: IconDoc = {
   slug: 'cloud-lightning',
   name: 'Cloud lightning',
-  group: 'Nature and weather',
-  summary:
-    'The cloud lightning icon, in 3 designs. Also found as cloud, lightning, storm, thunder, weather, thunderstorm, clash, bolt, strike, electric.',
+  group: 'Weather',
+  summary: 'Warns of lightning in the forecast.',
   tags: ['cloud', 'lightning', 'storm', 'thunder', 'weather', 'thunderstorm', 'clash', 'bolt', 'strike', 'electric'],
   designs: [
     {
       id: 'cloud-lightning',
       label: 'Cloud lightning',
-      motion: 'Its 5 parts slide, stretch, fade and draw themselves, each in its turn.',
+      motion: 'The cloud rocks as lightning strikes left, then right.',
     },
     {
       id: 'cloud-lightning-2',
-      label: 'Cloud lightning 2',
-      motion: 'Its 6 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Thundercloud',
+      motion: 'Two clouds trade places as lightning strikes and rain falls.',
     },
     {
       id: 'cloud-lightning-3',
-      label: 'Cloud lightning 3',
-      motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Electric cloud',
+      motion: 'A bolt splits the cloud and two smaller strikes follow.',
     },
   ],
 };

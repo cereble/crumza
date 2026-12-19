@@ -1,0 +1,70 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Warning. */
+  .cz-ani-warning {
+    --cz-ani-span: 1340ms;
+  }
+  .cz-ani-warning [data-part="sign"] {
+    --cz-ani-track: cz-ani-warning-sign;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-warning-sign {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(0px, -1.15px) rotate(10.87deg);
+    }
+    29% {
+      transform: translate(0px, -1.73px) rotate(-11.1deg);
+    }
+    46% {
+      transform: translate(0px, -0.91px) rotate(7.52deg);
+    }
+    62% {
+      transform: translate(0px, -0.34px) rotate(-3.65deg);
+    }
+    78% {
+      transform: translate(0px, -0.11px) rotate(1.2deg);
+    }
+    94%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-warning [data-part="clapper"] {
+    --cz-ani-track: cz-ani-warning-clapper;
+    transform-origin: 12px 8.55px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-warning-clapper {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(-8.6deg);
+    }
+    23% {
+      transform: rotate(30.8deg);
+    }
+    40% {
+      transform: rotate(-31.2deg);
+    }
+    56% {
+      transform: rotate(21.2deg);
+    }
+    72% {
+      transform: rotate(-9.4deg);
+    }
+    86% {
+      transform: rotate(3.3deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

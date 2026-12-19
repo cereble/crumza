@@ -977,7 +977,7 @@
       "name": "icon",
       "type": "icons",
       "title": "Animated icon",
-      "description": "What every animated icon shares: the drawing, the line and fill styles, and play() for plain HTML.",
+      "description": "What every animated icon shares: the drawing, the line and solid styles, and play() for plain HTML.",
       "categories": ["icons"],
       "registryDependencies": ["core"],
       "files": [
@@ -4105,6 +4105,5590 @@
         "icons/spotify.tsx",
         {
           "path": "icons/spotify.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-info",
+      "type": "icons",
+      "title": "Info icon",
+      "description": "Opens a short explanation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/info.css",
+        "icons/info.tsx",
+        {
+          "path": "icons/info.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-right",
+      "type": "icons",
+      "title": "Chevron right icon",
+      "description": "Advances to the next item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chevron-right.css",
+        "icons/chevron-right.tsx",
+        {
+          "path": "icons/chevron-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-left",
+      "type": "icons",
+      "title": "Chevron left icon",
+      "description": "Returns to the previous item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chevron-left.css",
+        "icons/chevron-left.tsx",
+        {
+          "path": "icons/chevron-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-warning",
+      "type": "icons",
+      "title": "Warning icon",
+      "description": "Flags a risk before a consequential action.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/warning.css",
+        "icons/warning.tsx",
+        {
+          "path": "icons/warning.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-text",
+      "type": "icons",
+      "title": "File text icon",
+      "description": "Opens a text document.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-text.css",
+        "icons/file-text.tsx",
+        {
+          "path": "icons/file-text.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-question-mark",
+      "type": "icons",
+      "title": "Question mark icon",
+      "description": "Opens contextual help.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/question-mark.css",
+        "icons/question-mark.tsx",
+        {
+          "path": "icons/question-mark.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-ellipsis-vertical",
+      "type": "icons",
+      "title": "Ellipsis vertical icon",
+      "description": "Opens more actions for the selected item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/ellipsis-vertical.css",
+        "icons/ellipsis-vertical.tsx",
+        {
+          "path": "icons/ellipsis-vertical.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-list",
+      "type": "icons",
+      "title": "List icon",
+      "description": "Formats a bulleted list.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/list.css",
+        "icons/list.tsx",
+        {
+          "path": "icons/list.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-down",
+      "type": "icons",
+      "title": "Arrow down icon",
+      "description": "Moves down to the next section.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-down.css",
+        "icons/arrow-down.tsx",
+        {
+          "path": "icons/arrow-down.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-lock-open",
+      "type": "icons",
+      "title": "Lock open icon",
+      "description": "Indicates that access is unlocked.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/lock-open.css",
+        "icons/lock-open.tsx",
+        {
+          "path": "icons/lock-open.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-up",
+      "type": "icons",
+      "title": "Chevron up icon",
+      "description": "Collapses an expanded section.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chevron-up.css",
+        "icons/chevron-up.tsx",
+        {
+          "path": "icons/chevron-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-archive",
+      "type": "icons",
+      "title": "Archive icon",
+      "description": "Stores an item out of the active view.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/archive.css",
+        "icons/archive.tsx",
+        {
+          "path": "icons/archive.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-exclamation",
+      "type": "icons",
+      "title": "Exclamation icon",
+      "description": "Draws attention to an important message.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/exclamation.css",
+        "icons/exclamation.tsx",
+        {
+          "path": "icons/exclamation.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-ban",
+      "type": "icons",
+      "title": "Ban icon",
+      "description": "Marks a restricted action.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/ban.css",
+        "icons/ban.tsx",
+        {
+          "path": "icons/ban.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-double-right",
+      "type": "icons",
+      "title": "Chevron double right icon",
+      "description": "Skips ahead several items.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chevron-double-right.css",
+        "icons/chevron-double-right.tsx",
+        {
+          "path": "icons/chevron-double-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-plus",
+      "type": "icons",
+      "title": "File plus icon",
+      "description": "Creates a file.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-plus.css",
+        "icons/file-plus.tsx",
+        {
+          "path": "icons/file-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-table",
+      "type": "icons",
+      "title": "Table icon",
+      "description": "Presents data in rows and columns.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/table.css",
+        "icons/table.tsx",
+        {
+          "path": "icons/table.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-double-left",
+      "type": "icons",
+      "title": "Chevron double left icon",
+      "description": "Jumps back several items.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chevron-double-left.css",
+        "icons/chevron-double-left.tsx",
+        {
+          "path": "icons/chevron-double-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-up-right",
+      "type": "icons",
+      "title": "Arrow up right icon",
+      "description": "Opens a destination outside the current view.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-up-right.css",
+        "icons/arrow-up-right.tsx",
+        {
+          "path": "icons/arrow-up-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-italic",
+      "type": "icons",
+      "title": "Italic icon",
+      "description": "Emphasises selected text with italic type.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/italic.css",
+        "icons/italic.tsx",
+        {
+          "path": "icons/italic.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-columns",
+      "type": "icons",
+      "title": "Columns icon",
+      "description": "Splits a layout into columns.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/columns.css",
+        "icons/columns.tsx",
+        {
+          "path": "icons/columns.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-underline",
+      "type": "icons",
+      "title": "Underline icon",
+      "description": "Adds an underline beneath selected text.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/underline.css",
+        "icons/underline.tsx",
+        {
+          "path": "icons/underline.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-collapse",
+      "type": "icons",
+      "title": "Collapse icon",
+      "description": "Returns a view to its compact size.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/collapse.css",
+        "icons/collapse.tsx",
+        {
+          "path": "icons/collapse.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-plus",
+      "type": "icons",
+      "title": "Folder plus icon",
+      "description": "Creates a folder.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/folder-plus.css",
+        "icons/folder-plus.tsx",
+        {
+          "path": "icons/folder-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-double-up",
+      "type": "icons",
+      "title": "Chevron double up icon",
+      "description": "Returns to the top of a long list.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chevron-double-up.css",
+        "icons/chevron-double-up.tsx",
+        {
+          "path": "icons/chevron-double-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bold",
+      "type": "icons",
+      "title": "Bold icon",
+      "description": "Gives selected text more emphasis.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bold.css",
+        "icons/bold.tsx",
+        {
+          "path": "icons/bold.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-align-left",
+      "type": "icons",
+      "title": "Align left icon",
+      "description": "Lines text up with the left margin.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/align-left.css",
+        "icons/align-left.tsx",
+        {
+          "path": "icons/align-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-align-center",
+      "type": "icons",
+      "title": "Align center icon",
+      "description": "Centres each line of text.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/align-center.css",
+        "icons/align-center.tsx",
+        {
+          "path": "icons/align-center.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-align-right",
+      "type": "icons",
+      "title": "Align right icon",
+      "description": "Lines text up with the right margin.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/align-right.css",
+        "icons/align-right.tsx",
+        {
+          "path": "icons/align-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-down-right",
+      "type": "icons",
+      "title": "Arrow down right icon",
+      "description": "Points to a lower value or a descending direction.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-down-right.css",
+        "icons/arrow-down-right.tsx",
+        {
+          "path": "icons/arrow-down-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-up-left",
+      "type": "icons",
+      "title": "Arrow up left icon",
+      "description": "Returns to a parent view.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-up-left.css",
+        "icons/arrow-up-left.tsx",
+        {
+          "path": "icons/arrow-up-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-down-left",
+      "type": "icons",
+      "title": "Arrow down left icon",
+      "description": "Marks an incoming transfer.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-down-left.css",
+        "icons/arrow-down-left.tsx",
+        {
+          "path": "icons/arrow-down-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-strikethrough",
+      "type": "icons",
+      "title": "Strikethrough icon",
+      "description": "Crosses out selected text.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/strikethrough.css",
+        "icons/strikethrough.tsx",
+        {
+          "path": "icons/strikethrough.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrows-up-down",
+      "type": "icons",
+      "title": "Arrows up down icon",
+      "description": "Switches between ascending and descending order.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrows-up-down.css",
+        "icons/arrows-up-down.tsx",
+        {
+          "path": "icons/arrows-up-down.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-open",
+      "type": "icons",
+      "title": "Folder open icon",
+      "description": "Shows the contents of a folder.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/folder-open.css",
+        "icons/folder-open.tsx",
+        {
+          "path": "icons/folder-open.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-newspaper",
+      "type": "icons",
+      "title": "Newspaper icon",
+      "description": "Opens the latest news or a publication.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/newspaper.css",
+        "icons/newspaper.tsx",
+        {
+          "path": "icons/newspaper.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-quote",
+      "type": "icons",
+      "title": "Quote icon",
+      "description": "Sets a passage apart as a quotation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/quote.css",
+        "icons/quote.tsx",
+        {
+          "path": "icons/quote.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-text-align-justify",
+      "type": "icons",
+      "title": "Text align justify icon",
+      "description": "Aligns text to both margins.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/text-align-justify.css",
+        "icons/text-align-justify.tsx",
+        {
+          "path": "icons/text-align-justify.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-git-commit",
+      "type": "icons",
+      "title": "Git commit icon",
+      "description": "Marks a saved change in revision history.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/git-commit.css",
+        "icons/git-commit.tsx",
+        {
+          "path": "icons/git-commit.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-history",
+      "type": "icons",
+      "title": "History icon",
+      "description": "Reviews earlier activity or restores a version.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/history.css",
+        "icons/history.tsx",
+        {
+          "path": "icons/history.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-star-half",
+      "type": "icons",
+      "title": "Star half icon",
+      "description": "Displays a half point in a rating.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/star-half.css",
+        "icons/star-half.tsx",
+        {
+          "path": "icons/star-half.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-list-ordered",
+      "type": "icons",
+      "title": "List ordered icon",
+      "description": "Numbers the items in a list.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/list-ordered.css",
+        "icons/list-ordered.tsx",
+        {
+          "path": "icons/list-ordered.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-git-merge",
+      "type": "icons",
+      "title": "Git merge icon",
+      "description": "Combines changes from separate branches.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/git-merge.css",
+        "icons/git-merge.tsx",
+        {
+          "path": "icons/git-merge.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-caret-down",
+      "type": "icons",
+      "title": "Caret down icon",
+      "description": "Opens a list of options.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/caret-down.css",
+        "icons/caret-down.tsx",
+        {
+          "path": "icons/caret-down.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-timer",
+      "type": "icons",
+      "title": "Timer icon",
+      "description": "Starts or checks a countdown.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/timer.css",
+        "icons/timer.tsx",
+        {
+          "path": "icons/timer.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-caret-right",
+      "type": "icons",
+      "title": "Caret right icon",
+      "description": "Reveals a nested section.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/caret-right.css",
+        "icons/caret-right.tsx",
+        {
+          "path": "icons/caret-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-list-check",
+      "type": "icons",
+      "title": "List check icon",
+      "description": "Tracks the completion of list items.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/list-check.css",
+        "icons/list-check.tsx",
+        {
+          "path": "icons/list-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-caret-up",
+      "type": "icons",
+      "title": "Caret up icon",
+      "description": "Closes a list of options.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/caret-up.css",
+        "icons/caret-up.tsx",
+        {
+          "path": "icons/caret-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-caret-left",
+      "type": "icons",
+      "title": "Caret left icon",
+      "description": "Steps backward through a sequence.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/caret-left.css",
+        "icons/caret-left.tsx",
+        {
+          "path": "icons/caret-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-calendar-x",
+      "type": "icons",
+      "title": "Calendar x icon",
+      "description": "Cancels an event.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/calendar-x.css",
+        "icons/calendar-x.tsx",
+        {
+          "path": "icons/calendar-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-asterisk",
+      "type": "icons",
+      "title": "Asterisk icon",
+      "description": "Marks a required field or a footnote.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/asterisk.css",
+        "icons/asterisk.tsx",
+        {
+          "path": "icons/asterisk.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-superscript",
+      "type": "icons",
+      "title": "Superscript icon",
+      "description": "Raises a character above the baseline.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/superscript.css",
+        "icons/superscript.tsx",
+        {
+          "path": "icons/superscript.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-subscript",
+      "type": "icons",
+      "title": "Subscript icon",
+      "description": "Lowers a character below the baseline.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/subscript.css",
+        "icons/subscript.tsx",
+        {
+          "path": "icons/subscript.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-left-right",
+      "type": "icons",
+      "title": "Arrow left right icon",
+      "description": "Swaps the order of two items.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/arrow-left-right.css",
+        "icons/arrow-left-right.tsx",
+        {
+          "path": "icons/arrow-left-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-minus",
+      "type": "icons",
+      "title": "File minus icon",
+      "description": "Removes a file from a collection.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-minus.css",
+        "icons/file-minus.tsx",
+        {
+          "path": "icons/file-minus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-git-pull-request",
+      "type": "icons",
+      "title": "Git pull request icon",
+      "description": "Proposes changes to another branch.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/git-pull-request.css",
+        "icons/git-pull-request.tsx",
+        {
+          "path": "icons/git-pull-request.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-text",
+      "type": "icons",
+      "title": "Text icon",
+      "description": "Inserts a block of text.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/text.css",
+        "icons/text.tsx",
+        {
+          "path": "icons/text.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-selector",
+      "type": "icons",
+      "title": "Selector icon",
+      "description": "Steps through available values.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/selector.css",
+        "icons/selector.tsx",
+        {
+          "path": "icons/selector.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-heart-broken",
+      "type": "icons",
+      "title": "Heart broken icon",
+      "description": "Expresses disappointment or a lost favourite.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/heart-broken.css",
+        "icons/heart-broken.tsx",
+        {
+          "path": "icons/heart-broken.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-heading",
+      "type": "icons",
+      "title": "Heading icon",
+      "description": "Formats a title or section heading.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/heading.css",
+        "icons/heading.tsx",
+        {
+          "path": "icons/heading.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-x",
+      "type": "icons",
+      "title": "File x icon",
+      "description": "Discards a file.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-x.css",
+        "icons/file-x.tsx",
+        {
+          "path": "icons/file-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-minus",
+      "type": "icons",
+      "title": "Folder minus icon",
+      "description": "Removes a folder from a group.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/folder-minus.css",
+        "icons/folder-minus.tsx",
+        {
+          "path": "icons/folder-minus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cloud-check",
+      "type": "icons",
+      "title": "Cloud check icon",
+      "description": "Confirms that changes have synced.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cloud-check.css",
+        "icons/cloud-check.tsx",
+        {
+          "path": "icons/cloud-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-braces",
+      "type": "icons",
+      "title": "Braces icon",
+      "description": "Opens a structured data or code view.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/braces.css",
+        "icons/braces.tsx",
+        {
+          "path": "icons/braces.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rows",
+      "type": "icons",
+      "title": "Rows icon",
+      "description": "Splits a layout into rows.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rows.css",
+        "icons/rows.tsx",
+        {
+          "path": "icons/rows.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-search",
+      "type": "icons",
+      "title": "File search icon",
+      "description": "Finds a file or searches within it.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-search.css",
+        "icons/file-search.tsx",
+        {
+          "path": "icons/file-search.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-text-wrap",
+      "type": "icons",
+      "title": "Text wrap icon",
+      "description": "Wraps long lines onto the next line.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/text-wrap.css",
+        "icons/text-wrap.tsx",
+        {
+          "path": "icons/text-wrap.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-border-bottom",
+      "type": "icons",
+      "title": "Border bottom icon",
+      "description": "Adds a rule along the bottom edge.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/border-bottom.css",
+        "icons/border-bottom.tsx",
+        {
+          "path": "icons/border-bottom.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-border-left",
+      "type": "icons",
+      "title": "Border left icon",
+      "description": "Adds a rule along the left edge.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/border-left.css",
+        "icons/border-left.tsx",
+        {
+          "path": "icons/border-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-border-top",
+      "type": "icons",
+      "title": "Border top icon",
+      "description": "Adds a rule along the top edge.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/border-top.css",
+        "icons/border-top.tsx",
+        {
+          "path": "icons/border-top.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-border-right",
+      "type": "icons",
+      "title": "Border right icon",
+      "description": "Adds a rule along the right edge.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/border-right.css",
+        "icons/border-right.tsx",
+        {
+          "path": "icons/border-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-divide",
+      "type": "icons",
+      "title": "Divide icon",
+      "description": "Divides one value by another.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/divide.css",
+        "icons/divide.tsx",
+        {
+          "path": "icons/divide.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-check",
+      "type": "icons",
+      "title": "File check icon",
+      "description": "Marks a document as approved.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-check.css",
+        "icons/file-check.tsx",
+        {
+          "path": "icons/file-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-code",
+      "type": "icons",
+      "title": "File code icon",
+      "description": "Opens a source file.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-code.css",
+        "icons/file-code.tsx",
+        {
+          "path": "icons/file-code.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-paragraph",
+      "type": "icons",
+      "title": "Paragraph icon",
+      "description": "Shows paragraph breaks and formatting marks.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/paragraph.css",
+        "icons/paragraph.tsx",
+        {
+          "path": "icons/paragraph.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-alert-octagon",
+      "type": "icons",
+      "title": "Alert octagon icon",
+      "description": "Signals an error that blocks progress.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/alert-octagon.css",
+        "icons/alert-octagon.tsx",
+        {
+          "path": "icons/alert-octagon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shield-x",
+      "type": "icons",
+      "title": "Shield x icon",
+      "description": "Shows that a security check failed.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shield-x.css",
+        "icons/shield-x.tsx",
+        {
+          "path": "icons/shield-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-calendar-clock",
+      "type": "icons",
+      "title": "Calendar clock icon",
+      "description": "Sets an appointment time.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/calendar-clock.css",
+        "icons/calendar-clock.tsx",
+        {
+          "path": "icons/calendar-clock.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-edit-off",
+      "type": "icons",
+      "title": "Edit off icon",
+      "description": "Indicates that editing is disabled.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/edit-off.css",
+        "icons/edit-off.tsx",
+        {
+          "path": "icons/edit-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-video",
+      "type": "icons",
+      "title": "File video icon",
+      "description": "Plays a video file.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-video.css",
+        "icons/file-video.tsx",
+        {
+          "path": "icons/file-video.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-function",
+      "type": "icons",
+      "title": "Function icon",
+      "description": "Inserts a mathematical expression.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/function.css",
+        "icons/function.tsx",
+        {
+          "path": "icons/function.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-signature",
+      "type": "icons",
+      "title": "Signature icon",
+      "description": "Captures a handwritten signature.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/signature.css",
+        "icons/signature.tsx",
+        {
+          "path": "icons/signature.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-border-all",
+      "type": "icons",
+      "title": "Border all icon",
+      "description": "Outlines every cell in the selection.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/border-all.css",
+        "icons/border-all.tsx",
+        {
+          "path": "icons/border-all.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-funnel-x",
+      "type": "icons",
+      "title": "Funnel x icon",
+      "description": "Clears the active filter.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/funnel-x.css",
+        "icons/funnel-x.tsx",
+        {
+          "path": "icons/funnel-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-calendar-minus",
+      "type": "icons",
+      "title": "Calendar minus icon",
+      "description": "Removes a date from the selection.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/calendar-minus.css",
+        "icons/calendar-minus.tsx",
+        {
+          "path": "icons/calendar-minus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-image",
+      "type": "icons",
+      "title": "File image icon",
+      "description": "Previews an image file.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-image.css",
+        "icons/file-image.tsx",
+        {
+          "path": "icons/file-image.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-pdf",
+      "type": "icons",
+      "title": "PDF file icon",
+      "description": "Opens a PDF document.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-pdf.css",
+        "icons/file-pdf.tsx",
+        {
+          "path": "icons/file-pdf.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-infinity",
+      "type": "icons",
+      "title": "Infinity icon",
+      "description": "Marks an unlimited value or a repeating cycle.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/infinity.css",
+        "icons/infinity.tsx",
+        {
+          "path": "icons/infinity.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-slash",
+      "type": "icons",
+      "title": "Slash icon",
+      "description": "Separates two choices or marks an unavailable value.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/slash.css",
+        "icons/slash.tsx",
+        {
+          "path": "icons/slash.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-hash",
+      "type": "icons",
+      "title": "Hash icon",
+      "description": "Marks a topic, number or in-page link.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/hash.css",
+        "icons/hash.tsx",
+        {
+          "path": "icons/hash.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-window",
+      "type": "icons",
+      "title": "Window icon",
+      "description": "Opens a separate window.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/window.css",
+        "icons/window.tsx",
+        {
+          "path": "icons/window.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shield-lock",
+      "type": "icons",
+      "title": "Shield lock icon",
+      "description": "Protects a private resource.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shield-lock.css",
+        "icons/shield-lock.tsx",
+        {
+          "path": "icons/shield-lock.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-database-search",
+      "type": "icons",
+      "title": "Database search icon",
+      "description": "Finds a record in a database.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/database-search.css",
+        "icons/database-search.tsx",
+        {
+          "path": "icons/database-search.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-equal",
+      "type": "icons",
+      "title": "Equal icon",
+      "description": "Indicates that two values match.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/equal.css",
+        "icons/equal.tsx",
+        {
+          "path": "icons/equal.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-align-vertical-center",
+      "type": "icons",
+      "title": "Align vertical center icon",
+      "description": "Lines up objects at their vertical midpoints.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/align-vertical-center.css",
+        "icons/align-vertical-center.tsx",
+        {
+          "path": "icons/align-vertical-center.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-align-horizontal-center",
+      "type": "icons",
+      "title": "Align horizontal center icon",
+      "description": "Lines up objects at their horizontal midpoints.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/align-horizontal-center.css",
+        "icons/align-horizontal-center.tsx",
+        {
+          "path": "icons/align-horizontal-center.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-border-style",
+      "type": "icons",
+      "title": "Border style icon",
+      "description": "Chooses a solid, dashed or dotted rule.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/border-style.css",
+        "icons/border-style.tsx",
+        {
+          "path": "icons/border-style.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-check",
+      "type": "icons",
+      "title": "Folder check icon",
+      "description": "Marks a folder as complete.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/folder-check.css",
+        "icons/folder-check.tsx",
+        {
+          "path": "icons/folder-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-markdown",
+      "type": "icons",
+      "title": "Markdown icon",
+      "description": "Switches to Markdown formatting.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/markdown.css",
+        "icons/markdown.tsx",
+        {
+          "path": "icons/markdown.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-move",
+      "type": "icons",
+      "title": "Move icon",
+      "description": "Drags an object in any direction.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/move.css",
+        "icons/move.tsx",
+        {
+          "path": "icons/move.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-align-bottom",
+      "type": "icons",
+      "title": "Align bottom icon",
+      "description": "Aligns the bottom edges of selected objects.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/align-bottom.css",
+        "icons/align-bottom.tsx",
+        {
+          "path": "icons/align-bottom.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-align-top",
+      "type": "icons",
+      "title": "Align top icon",
+      "description": "Aligns the top edges of selected objects.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/align-top.css",
+        "icons/align-top.tsx",
+        {
+          "path": "icons/align-top.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-border-none",
+      "type": "icons",
+      "title": "Border none icon",
+      "description": "Clears cell borders.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/border-none.css",
+        "icons/border-none.tsx",
+        {
+          "path": "icons/border-none.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-command",
+      "type": "icons",
+      "title": "Command icon",
+      "description": "Represents the Command key in a shortcut.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/command.css",
+        "icons/command.tsx",
+        {
+          "path": "icons/command.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-corner-down-left",
+      "type": "icons",
+      "title": "Corner down left icon",
+      "description": "Turns down and then left.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/corner-down-left.css",
+        "icons/corner-down-left.tsx",
+        {
+          "path": "icons/corner-down-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-corner-down-right",
+      "type": "icons",
+      "title": "Corner down right icon",
+      "description": "Turns down and then right.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/corner-down-right.css",
+        "icons/corner-down-right.tsx",
+        {
+          "path": "icons/corner-down-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-corner-left-up",
+      "type": "icons",
+      "title": "Corner left up icon",
+      "description": "Turns left and then up.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/corner-left-up.css",
+        "icons/corner-left-up.tsx",
+        {
+          "path": "icons/corner-left-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-corner-right-up",
+      "type": "icons",
+      "title": "Corner right up icon",
+      "description": "Turns right and then up.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/corner-right-up.css",
+        "icons/corner-right-up.tsx",
+        {
+          "path": "icons/corner-right-up.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cursor-text",
+      "type": "icons",
+      "title": "Cursor text icon",
+      "description": "Places the insertion point within text.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cursor-text.css",
+        "icons/cursor-text.tsx",
+        {
+          "path": "icons/cursor-text.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-database-check",
+      "type": "icons",
+      "title": "Database check icon",
+      "description": "Confirms a successful database operation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/database-check.css",
+        "icons/database-check.tsx",
+        {
+          "path": "icons/database-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-database-settings",
+      "type": "icons",
+      "title": "Database settings icon",
+      "description": "Adjusts database preferences.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/database-settings.css",
+        "icons/database-settings.tsx",
+        {
+          "path": "icons/database-settings.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-excel",
+      "type": "icons",
+      "title": "Excel document icon",
+      "description": "Opens a spreadsheet workbook.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-excel.css",
+        "icons/file-excel.tsx",
+        {
+          "path": "icons/file-excel.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-file-word",
+      "type": "icons",
+      "title": "Word document icon",
+      "description": "Opens a word processing document.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/file-word.css",
+        "icons/file-word.tsx",
+        {
+          "path": "icons/file-word.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-user",
+      "type": "icons",
+      "title": "Folder user icon",
+      "description": "Opens a personal folder.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/folder-user.css",
+        "icons/folder-user.tsx",
+        {
+          "path": "icons/folder-user.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-x",
+      "type": "icons",
+      "title": "Folder x icon",
+      "description": "Discards a folder.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/folder-x.css",
+        "icons/folder-x.tsx",
+        {
+          "path": "icons/folder-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-git-fork",
+      "type": "icons",
+      "title": "Git fork icon",
+      "description": "Splits a project into an independent copy.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/git-fork.css",
+        "icons/git-fork.tsx",
+        {
+          "path": "icons/git-fork.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-h",
+      "type": "icons",
+      "title": "H icon",
+      "description": "Inserts a capital H.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/h.css",
+        "icons/h.tsx",
+        {
+          "path": "icons/h.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-language",
+      "type": "icons",
+      "title": "Language icon",
+      "description": "Chooses the interface language.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/language.css",
+        "icons/language.tsx",
+        {
+          "path": "icons/language.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-omega",
+      "type": "icons",
+      "title": "Omega icon",
+      "description": "Opens the special characters menu.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/omega.css",
+        "icons/omega.tsx",
+        {
+          "path": "icons/omega.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-plus-minus",
+      "type": "icons",
+      "title": "Plus minus icon",
+      "description": "Sets a positive or negative adjustment.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/plus-minus.css",
+        "icons/plus-minus.tsx",
+        {
+          "path": "icons/plus-minus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-square-off",
+      "type": "icons",
+      "title": "Square off icon",
+      "description": "Disables a square selection or bounding box.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/square-off.css",
+        "icons/square-off.tsx",
+        {
+          "path": "icons/square-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-monitor",
+      "type": "icons",
+      "title": "Monitor icon",
+      "description": "Switches to a desktop display.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/monitor.css",
+        "icons/monitor.tsx",
+        {
+          "path": "icons/monitor.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pause",
+      "type": "icons",
+      "title": "Pause icon",
+      "description": "Pauses playback without losing your place.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pause.css",
+        "icons/pause.tsx",
+        {
+          "path": "icons/pause.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-volume-off",
+      "type": "icons",
+      "title": "Volume off icon",
+      "description": "Turns audio output off.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/volume-off.css",
+        "icons/volume-off.tsx",
+        {
+          "path": "icons/volume-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-credit-card",
+      "type": "icons",
+      "title": "Credit card icon",
+      "description": "Chooses a payment card.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/credit-card.css",
+        "icons/credit-card.tsx",
+        {
+          "path": "icons/credit-card.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tag",
+      "type": "icons",
+      "title": "Tag icon",
+      "description": "Applies a label to an item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tag.css",
+        "icons/tag.tsx",
+        {
+          "path": "icons/tag.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-printer",
+      "type": "icons",
+      "title": "Printer icon",
+      "description": "Sends a document to print.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/printer.css",
+        "icons/printer.tsx",
+        {
+          "path": "icons/printer.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-skip-forward",
+      "type": "icons",
+      "title": "Skip forward icon",
+      "description": "Advances to the next track.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/skip-forward.css",
+        "icons/skip-forward.tsx",
+        {
+          "path": "icons/skip-forward.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-stop",
+      "type": "icons",
+      "title": "Stop icon",
+      "description": "Ends playback or recording.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/stop.css",
+        "icons/stop.tsx",
+        {
+          "path": "icons/stop.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-skip-back",
+      "type": "icons",
+      "title": "Skip back icon",
+      "description": "Returns to the previous track.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/skip-back.css",
+        "icons/skip-back.tsx",
+        {
+          "path": "icons/skip-back.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-repeat",
+      "type": "icons",
+      "title": "Repeat icon",
+      "description": "Cycles through the queue again.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/repeat.css",
+        "icons/repeat.tsx",
+        {
+          "path": "icons/repeat.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shuffle",
+      "type": "icons",
+      "title": "Shuffle icon",
+      "description": "Plays tracks in a random order.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shuffle.css",
+        "icons/shuffle.tsx",
+        {
+          "path": "icons/shuffle.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bell-off",
+      "type": "icons",
+      "title": "Bell off icon",
+      "description": "Silences notifications.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bell-off.css",
+        "icons/bell-off.tsx",
+        {
+          "path": "icons/bell-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-volume-down",
+      "type": "icons",
+      "title": "Volume down icon",
+      "description": "Lowers the listening level.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/volume-down.css",
+        "icons/volume-down.tsx",
+        {
+          "path": "icons/volume-down.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-video-off",
+      "type": "icons",
+      "title": "Video off icon",
+      "description": "Disables the video feed.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/video-off.css",
+        "icons/video-off.tsx",
+        {
+          "path": "icons/video-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cash",
+      "type": "icons",
+      "title": "Cash icon",
+      "description": "Pays with cash.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cash.css",
+        "icons/cash.tsx",
+        {
+          "path": "icons/cash.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-currency-dollar",
+      "type": "icons",
+      "title": "Currency dollar icon",
+      "description": "Displays a price in dollars.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/currency-dollar.css",
+        "icons/currency-dollar.tsx",
+        {
+          "path": "icons/currency-dollar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-id-card",
+      "type": "icons",
+      "title": "ID card icon",
+      "description": "Shows identification details.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/id-card.css",
+        "icons/id-card.tsx",
+        {
+          "path": "icons/id-card.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-wallet",
+      "type": "icons",
+      "title": "Wallet icon",
+      "description": "Opens saved payment methods.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/wallet.css",
+        "icons/wallet.tsx",
+        {
+          "path": "icons/wallet.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-at",
+      "type": "icons",
+      "title": "At icon",
+      "description": "Mentions someone by name.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/at.css",
+        "icons/at.tsx",
+        {
+          "path": "icons/at.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tv",
+      "type": "icons",
+      "title": "TV icon",
+      "description": "Opens television channels and live shows.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tv.css",
+        "icons/tv.tsx",
+        {
+          "path": "icons/tv.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-minus",
+      "type": "icons",
+      "title": "User minus icon",
+      "description": "Removes someone from a group.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-minus.css",
+        "icons/user-minus.tsx",
+        {
+          "path": "icons/user-minus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-inbox",
+      "type": "icons",
+      "title": "Inbox icon",
+      "description": "Opens incoming messages.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/inbox.css",
+        "icons/inbox.tsx",
+        {
+          "path": "icons/inbox.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-envelope-open",
+      "type": "icons",
+      "title": "Envelope open icon",
+      "description": "Shows an opened email.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/envelope-open.css",
+        "icons/envelope-open.tsx",
+        {
+          "path": "icons/envelope-open.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mic-off",
+      "type": "icons",
+      "title": "Mic off icon",
+      "description": "Stops sending audio from the microphone.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mic-off.css",
+        "icons/mic-off.tsx",
+        {
+          "path": "icons/mic-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tablet",
+      "type": "icons",
+      "title": "Tablet icon",
+      "description": "Previews a layout at tablet size.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tablet.css",
+        "icons/tablet.tsx",
+        {
+          "path": "icons/tablet.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-activity",
+      "type": "icons",
+      "title": "Activity icon",
+      "description": "Shows a live signal or recent activity.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/activity.css",
+        "icons/activity.tsx",
+        {
+          "path": "icons/activity.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bank",
+      "type": "icons",
+      "title": "Bank icon",
+      "description": "Links a bank account.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bank.css",
+        "icons/bank.tsx",
+        {
+          "path": "icons/bank.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-reply",
+      "type": "icons",
+      "title": "Reply icon",
+      "description": "Replies to the sender.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/reply.css",
+        "icons/reply.tsx",
+        {
+          "path": "icons/reply.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-fast-forward",
+      "type": "icons",
+      "title": "Fast forward icon",
+      "description": "Scans forward through the current track.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/fast-forward.css",
+        "icons/fast-forward.tsx",
+        {
+          "path": "icons/fast-forward.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-headset",
+      "type": "icons",
+      "title": "Headset icon",
+      "description": "Starts a voice support session.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/headset.css",
+        "icons/headset.tsx",
+        {
+          "path": "icons/headset.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rewind",
+      "type": "icons",
+      "title": "Rewind icon",
+      "description": "Scans backward through the current track.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rewind.css",
+        "icons/rewind.tsx",
+        {
+          "path": "icons/rewind.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-forum",
+      "type": "icons",
+      "title": "Forum icon",
+      "description": "Opens a discussion with multiple replies.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/forum.css",
+        "icons/forum.tsx",
+        {
+          "path": "icons/forum.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-receipt",
+      "type": "icons",
+      "title": "Receipt icon",
+      "description": "Shows a record of a payment.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/receipt.css",
+        "icons/receipt.tsx",
+        {
+          "path": "icons/receipt.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-diamond",
+      "type": "icons",
+      "title": "Diamond icon",
+      "description": "Shows a premium benefit.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/diamond.css",
+        "icons/diamond.tsx",
+        {
+          "path": "icons/diamond.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-keyboard",
+      "type": "icons",
+      "title": "Keyboard icon",
+      "description": "Opens the on-screen keyboard.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/keyboard.css",
+        "icons/keyboard.tsx",
+        {
+          "path": "icons/keyboard.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-wifi-off",
+      "type": "icons",
+      "title": "Wi-Fi off icon",
+      "description": "Indicates that wireless networking is off.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/wifi-off.css",
+        "icons/wifi-off.tsx",
+        {
+          "path": "icons/wifi-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bluetooth",
+      "type": "icons",
+      "title": "Bluetooth icon",
+      "description": "Connects a wireless accessory.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bluetooth.css",
+        "icons/bluetooth.tsx",
+        {
+          "path": "icons/bluetooth.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-plug",
+      "type": "icons",
+      "title": "Plug icon",
+      "description": "Connects a power source.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/plug.css",
+        "icons/plug.tsx",
+        {
+          "path": "icons/plug.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-radio",
+      "type": "icons",
+      "title": "Radio icon",
+      "description": "Tunes to a radio station.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/radio.css",
+        "icons/radio.tsx",
+        {
+          "path": "icons/radio.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rss",
+      "type": "icons",
+      "title": "RSS icon",
+      "description": "Subscribes to updates from a feed.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rss.css",
+        "icons/rss.tsx",
+        {
+          "path": "icons/rss.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-settings",
+      "type": "icons",
+      "title": "User settings icon",
+      "description": "Opens profile settings.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-settings.css",
+        "icons/user-settings.tsx",
+        {
+          "path": "icons/user-settings.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-qr-code",
+      "type": "icons",
+      "title": "QR code icon",
+      "description": "Shows a code for scanning.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/qr-code.css",
+        "icons/qr-code.tsx",
+        {
+          "path": "icons/qr-code.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-face-neutral",
+      "type": "icons",
+      "title": "Face neutral icon",
+      "description": "Expresses a neutral reaction.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/face-neutral.css",
+        "icons/face-neutral.tsx",
+        {
+          "path": "icons/face-neutral.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-barcode",
+      "type": "icons",
+      "title": "Barcode icon",
+      "description": "Scans an item identifier.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/barcode.css",
+        "icons/barcode.tsx",
+        {
+          "path": "icons/barcode.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-volume-mute",
+      "type": "icons",
+      "title": "Volume mute icon",
+      "description": "Mutes audio while keeping the volume setting.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/volume-mute.css",
+        "icons/volume-mute.tsx",
+        {
+          "path": "icons/volume-mute.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-usb",
+      "type": "icons",
+      "title": "USB icon",
+      "description": "Manages a USB connection.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/usb.css",
+        "icons/usb.tsx",
+        {
+          "path": "icons/usb.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-phone-off",
+      "type": "icons",
+      "title": "Phone off icon",
+      "description": "Silences incoming calls.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/phone-off.css",
+        "icons/phone-off.tsx",
+        {
+          "path": "icons/phone-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-x",
+      "type": "icons",
+      "title": "User x icon",
+      "description": "Revokes access for an account.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-x.css",
+        "icons/user-x.tsx",
+        {
+          "path": "icons/user-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-disc",
+      "type": "icons",
+      "title": "Disc icon",
+      "description": "Shows an album or optical disc.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/disc.css",
+        "icons/disc.tsx",
+        {
+          "path": "icons/disc.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sitemap",
+      "type": "icons",
+      "title": "Sitemap icon",
+      "description": "Shows how pages are organised.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sitemap.css",
+        "icons/sitemap.tsx",
+        {
+          "path": "icons/sitemap.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-forward",
+      "type": "icons",
+      "title": "Forward icon",
+      "description": "Forwards a message to another recipient.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/forward.css",
+        "icons/forward.tsx",
+        {
+          "path": "icons/forward.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-watch",
+      "type": "icons",
+      "title": "Watch icon",
+      "description": "Opens a watch face or wearable settings.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/watch.css",
+        "icons/watch.tsx",
+        {
+          "path": "icons/watch.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mouse",
+      "type": "icons",
+      "title": "Mouse icon",
+      "description": "Adjusts pointer and scrolling preferences.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mouse.css",
+        "icons/mouse.tsx",
+        {
+          "path": "icons/mouse.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-reply-all",
+      "type": "icons",
+      "title": "Reply all icon",
+      "description": "Replies to everyone in the conversation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/reply-all.css",
+        "icons/reply-all.tsx",
+        {
+          "path": "icons/reply-all.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-eject",
+      "type": "icons",
+      "title": "Eject icon",
+      "description": "Releases a mounted drive or disc.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/eject.css",
+        "icons/eject.tsx",
+        {
+          "path": "icons/eject.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-flash-off",
+      "type": "icons",
+      "title": "Flash off icon",
+      "description": "Disables the camera flash.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/flash-off.css",
+        "icons/flash-off.tsx",
+        {
+          "path": "icons/flash-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-voicemail",
+      "type": "icons",
+      "title": "Voicemail icon",
+      "description": "Plays messages left by callers.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/voicemail.css",
+        "icons/voicemail.tsx",
+        {
+          "path": "icons/voicemail.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chat-off",
+      "type": "icons",
+      "title": "Chat off icon",
+      "description": "Mutes a conversation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chat-off.css",
+        "icons/chat-off.tsx",
+        {
+          "path": "icons/chat-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-shield",
+      "type": "icons",
+      "title": "User shield icon",
+      "description": "Manages account permissions.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-shield.css",
+        "icons/user-shield.tsx",
+        {
+          "path": "icons/user-shield.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mail-check",
+      "type": "icons",
+      "title": "Mail check icon",
+      "description": "Marks an email as handled.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mail-check.css",
+        "icons/mail-check.tsx",
+        {
+          "path": "icons/mail-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-router",
+      "type": "icons",
+      "title": "Router icon",
+      "description": "Configures a wireless router.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/router.css",
+        "icons/router.tsx",
+        {
+          "path": "icons/router.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cast",
+      "type": "icons",
+      "title": "Cast icon",
+      "description": "Sends a stream to another screen.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cast.css",
+        "icons/cast.tsx",
+        {
+          "path": "icons/cast.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-camera-off",
+      "type": "icons",
+      "title": "Camera off icon",
+      "description": "Prevents taking photos.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/camera-off.css",
+        "icons/camera-off.tsx",
+        {
+          "path": "icons/camera-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-hard-drive",
+      "type": "icons",
+      "title": "Hard drive icon",
+      "description": "Shows local storage.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/hard-drive.css",
+        "icons/hard-drive.tsx",
+        {
+          "path": "icons/hard-drive.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chat-dots",
+      "type": "icons",
+      "title": "Chat dots icon",
+      "description": "Shows that someone is typing.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chat-dots.css",
+        "icons/chat-dots.tsx",
+        {
+          "path": "icons/chat-dots.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-address-book",
+      "type": "icons",
+      "title": "Address book icon",
+      "description": "Opens saved contacts.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/address-book.css",
+        "icons/address-book.tsx",
+        {
+          "path": "icons/address-book.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-record",
+      "type": "icons",
+      "title": "Record icon",
+      "description": "Starts an audio or video recording.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/record.css",
+        "icons/record.tsx",
+        {
+          "path": "icons/record.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-copyright",
+      "type": "icons",
+      "title": "Copyright icon",
+      "description": "Identifies the copyright holder.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/copyright.css",
+        "icons/copyright.tsx",
+        {
+          "path": "icons/copyright.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-backpack",
+      "type": "icons",
+      "title": "Backpack icon",
+      "description": "Opens your travel kit.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/backpack.css",
+        "icons/backpack.tsx",
+        {
+          "path": "icons/backpack.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-speaker",
+      "type": "icons",
+      "title": "Speaker icon",
+      "description": "Selects a speaker for audio output.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/speaker.css",
+        "icons/speaker.tsx",
+        {
+          "path": "icons/speaker.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-battery-low",
+      "type": "icons",
+      "title": "Battery low icon",
+      "description": "Warns when a device needs charging.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/battery-low.css",
+        "icons/battery-low.tsx",
+        {
+          "path": "icons/battery-low.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-picture-in-picture",
+      "type": "icons",
+      "title": "Picture in picture icon",
+      "description": "Keeps a video visible in a floating window.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/picture-in-picture.css",
+        "icons/picture-in-picture.tsx",
+        {
+          "path": "icons/picture-in-picture.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bluetooth-off",
+      "type": "icons",
+      "title": "Bluetooth off icon",
+      "description": "Disconnects Bluetooth accessories.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bluetooth-off.css",
+        "icons/bluetooth-off.tsx",
+        {
+          "path": "icons/bluetooth-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-person-exclamation",
+      "type": "icons",
+      "title": "Person exclamation icon",
+      "description": "Flags a profile that needs attention.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/person-exclamation.css",
+        "icons/person-exclamation.tsx",
+        {
+          "path": "icons/person-exclamation.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-person-heart",
+      "type": "icons",
+      "title": "Person heart icon",
+      "description": "Adds someone to your inner circle.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/person-heart.css",
+        "icons/person-heart.tsx",
+        {
+          "path": "icons/person-heart.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-airplay",
+      "type": "icons",
+      "title": "AirPlay icon",
+      "description": "Shares media with a nearby AirPlay device.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/airplay.css",
+        "icons/airplay.tsx",
+        {
+          "path": "icons/airplay.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-memory",
+      "type": "icons",
+      "title": "Memory icon",
+      "description": "Shows installed memory and usage.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/memory.css",
+        "icons/memory.tsx",
+        {
+          "path": "icons/memory.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-phone-x",
+      "type": "icons",
+      "title": "Phone x icon",
+      "description": "Declines a call.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/phone-x.css",
+        "icons/phone-x.tsx",
+        {
+          "path": "icons/phone-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-basket",
+      "type": "icons",
+      "title": "Basket icon",
+      "description": "Shows items in the basket.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/basket.css",
+        "icons/basket.tsx",
+        {
+          "path": "icons/basket.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-coins",
+      "type": "icons",
+      "title": "Coins icon",
+      "description": "Shows a balance or earned credit.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/coins.css",
+        "icons/coins.tsx",
+        {
+          "path": "icons/coins.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-message-text",
+      "type": "icons",
+      "title": "Message text icon",
+      "description": "Opens a text conversation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/message-text.css",
+        "icons/message-text.tsx",
+        {
+          "path": "icons/message-text.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shirt",
+      "type": "icons",
+      "title": "Shirt icon",
+      "description": "Browses clothing and apparel.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shirt.css",
+        "icons/shirt.tsx",
+        {
+          "path": "icons/shirt.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-message-question",
+      "type": "icons",
+      "title": "Message question icon",
+      "description": "Asks a question in chat.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/message-question.css",
+        "icons/message-question.tsx",
+        {
+          "path": "icons/message-question.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-search",
+      "type": "icons",
+      "title": "User search icon",
+      "description": "Finds someone in a directory.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-search.css",
+        "icons/user-search.tsx",
+        {
+          "path": "icons/user-search.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-image-add",
+      "type": "icons",
+      "title": "Image add icon",
+      "description": "Adds a picture from your library.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/image-add.css",
+        "icons/image-add.tsx",
+        {
+          "path": "icons/image-add.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-currency-rupee",
+      "type": "icons",
+      "title": "Currency rupee icon",
+      "description": "Displays a price in Indian rupees.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/currency-rupee.css",
+        "icons/currency-rupee.tsx",
+        {
+          "path": "icons/currency-rupee.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-person-off",
+      "type": "icons",
+      "title": "Person off icon",
+      "description": "Hides a person from a list.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/person-off.css",
+        "icons/person-off.tsx",
+        {
+          "path": "icons/person-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-aspect-ratio",
+      "type": "icons",
+      "title": "Aspect ratio icon",
+      "description": "Adjusts the proportions of a frame.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/aspect-ratio.css",
+        "icons/aspect-ratio.tsx",
+        {
+          "path": "icons/aspect-ratio.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-satellite",
+      "type": "icons",
+      "title": "Satellite icon",
+      "description": "Displays a satellite connection.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/satellite.css",
+        "icons/satellite.tsx",
+        {
+          "path": "icons/satellite.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-playlist",
+      "type": "icons",
+      "title": "Playlist icon",
+      "description": "Opens a list of tracks.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/playlist.css",
+        "icons/playlist.tsx",
+        {
+          "path": "icons/playlist.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-lock",
+      "type": "icons",
+      "title": "User lock icon",
+      "description": "Restricts access to an account.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-lock.css",
+        "icons/user-lock.tsx",
+        {
+          "path": "icons/user-lock.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chart-area",
+      "type": "icons",
+      "title": "Chart area icon",
+      "description": "Shows how a value changes over time.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chart-area.css",
+        "icons/chart-area.tsx",
+        {
+          "path": "icons/chart-area.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sim-card",
+      "type": "icons",
+      "title": "SIM card icon",
+      "description": "Manages a cellular plan.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sim-card.css",
+        "icons/sim-card.tsx",
+        {
+          "path": "icons/sim-card.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-gif",
+      "type": "icons",
+      "title": "GIF icon",
+      "description": "Chooses a short looping animation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/gif.css",
+        "icons/gif.tsx",
+        {
+          "path": "icons/gif.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-hd",
+      "type": "icons",
+      "title": "HD icon",
+      "description": "Selects high-definition playback.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/hd.css",
+        "icons/hd.tsx",
+        {
+          "path": "icons/hd.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sticker",
+      "type": "icons",
+      "title": "Sticker icon",
+      "description": "Adds a sticker to a message.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sticker.css",
+        "icons/sticker.tsx",
+        {
+          "path": "icons/sticker.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-message-alert",
+      "type": "icons",
+      "title": "Message alert icon",
+      "description": "Marks a message as important.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/message-alert.css",
+        "icons/message-alert.tsx",
+        {
+          "path": "icons/message-alert.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-keyboard-off",
+      "type": "icons",
+      "title": "Keyboard off icon",
+      "description": "Dismisses the on-screen keyboard.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/keyboard-off.css",
+        "icons/keyboard-off.tsx",
+        {
+          "path": "icons/keyboard-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-chat-quote",
+      "type": "icons",
+      "title": "Chat quote icon",
+      "description": "Quotes a previous message.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/chat-quote.css",
+        "icons/chat-quote.tsx",
+        {
+          "path": "icons/chat-quote.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mail-plus",
+      "type": "icons",
+      "title": "Mail plus icon",
+      "description": "Starts a new email.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mail-plus.css",
+        "icons/mail-plus.tsx",
+        {
+          "path": "icons/mail-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mail-x",
+      "type": "icons",
+      "title": "Mail x icon",
+      "description": "Rejects an incoming email.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mail-x.css",
+        "icons/mail-x.tsx",
+        {
+          "path": "icons/mail-x.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mailbox",
+      "type": "icons",
+      "title": "Mailbox icon",
+      "description": "Opens a postal mailbox.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mailbox.css",
+        "icons/mailbox.tsx",
+        {
+          "path": "icons/mailbox.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-message-check",
+      "type": "icons",
+      "title": "Message check icon",
+      "description": "Marks a message as read.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/message-check.css",
+        "icons/message-check.tsx",
+        {
+          "path": "icons/message-check.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-person",
+      "type": "icons",
+      "title": "Person icon",
+      "description": "Represents an individual.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/person.css",
+        "icons/person.tsx",
+        {
+          "path": "icons/person.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-phone-incoming",
+      "type": "icons",
+      "title": "Phone incoming icon",
+      "description": "Shows an incoming call.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/phone-incoming.css",
+        "icons/phone-incoming.tsx",
+        {
+          "path": "icons/phone-incoming.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-phone-outgoing",
+      "type": "icons",
+      "title": "Phone outgoing icon",
+      "description": "Shows a call you made.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/phone-outgoing.css",
+        "icons/phone-outgoing.tsx",
+        {
+          "path": "icons/phone-outgoing.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-phone-plus",
+      "type": "icons",
+      "title": "Phone plus icon",
+      "description": "Adds a caller to the conversation.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/phone-plus.css",
+        "icons/phone-plus.tsx",
+        {
+          "path": "icons/phone-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pointer",
+      "type": "icons",
+      "title": "Pointer icon",
+      "description": "Indicates something you can tap or click.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pointer.css",
+        "icons/pointer.tsx",
+        {
+          "path": "icons/pointer.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shopping-cart-minus",
+      "type": "icons",
+      "title": "Shopping cart minus icon",
+      "description": "Removes an item from the cart.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shopping-cart-minus.css",
+        "icons/shopping-cart-minus.tsx",
+        {
+          "path": "icons/shopping-cart-minus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-solar-panel",
+      "type": "icons",
+      "title": "Solar panel icon",
+      "description": "Shows energy produced by the sun.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/solar-panel.css",
+        "icons/solar-panel.tsx",
+        {
+          "path": "icons/solar-panel.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-timeline",
+      "type": "icons",
+      "title": "Timeline icon",
+      "description": "Arranges events in chronological order.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/timeline.css",
+        "icons/timeline.tsx",
+        {
+          "path": "icons/timeline.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-trademark",
+      "type": "icons",
+      "title": "Trademark icon",
+      "description": "Marks a name as a trademark.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/trademark.css",
+        "icons/trademark.tsx",
+        {
+          "path": "icons/trademark.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-user-star",
+      "type": "icons",
+      "title": "User star icon",
+      "description": "Marks a favourite contact.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/user-star.css",
+        "icons/user-star.tsx",
+        {
+          "path": "icons/user-star.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-scissors",
+      "type": "icons",
+      "title": "Scissors icon",
+      "description": "Cuts the selection to the clipboard.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/scissors.css",
+        "icons/scissors.tsx",
+        {
+          "path": "icons/scissors.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-zoom-out",
+      "type": "icons",
+      "title": "Zoom out icon",
+      "description": "Reduces the magnification of the current view.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/zoom-out.css",
+        "icons/zoom-out.tsx",
+        {
+          "path": "icons/zoom-out.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-square",
+      "type": "icons",
+      "title": "Square icon",
+      "description": "Draws a square with continuous corners.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/square.css",
+        "icons/square.tsx",
+        {
+          "path": "icons/square.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-circle",
+      "type": "icons",
+      "title": "Circle icon",
+      "description": "Inserts a circle on the canvas.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/circle.css",
+        "icons/circle.tsx",
+        {
+          "path": "icons/circle.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-save",
+      "type": "icons",
+      "title": "Save icon",
+      "description": "Saves your changes.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/save.css",
+        "icons/save.tsx",
+        {
+          "path": "icons/save.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-compass",
+      "type": "icons",
+      "title": "Compass icon",
+      "description": "Finds a bearing on the map.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/compass.css",
+        "icons/compass.tsx",
+        {
+          "path": "icons/compass.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-undo",
+      "type": "icons",
+      "title": "Undo icon",
+      "description": "Reverses the last change.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/undo.css",
+        "icons/undo.tsx",
+        {
+          "path": "icons/undo.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-flask",
+      "type": "icons",
+      "title": "Flask icon",
+      "description": "Opens experiments or laboratory results.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/flask.css",
+        "icons/flask.tsx",
+        {
+          "path": "icons/flask.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-layers",
+      "type": "icons",
+      "title": "Layers icon",
+      "description": "Lists the layers in the current document.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/layers.css",
+        "icons/layers.tsx",
+        {
+          "path": "icons/layers.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-link-off",
+      "type": "icons",
+      "title": "Link off icon",
+      "description": "Disconnects a linked item or removes a hyperlink.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/link-off.css",
+        "icons/link-off.tsx",
+        {
+          "path": "icons/link-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-thermometer",
+      "type": "icons",
+      "title": "Thermometer icon",
+      "description": "Shows the current temperature.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/thermometer.css",
+        "icons/thermometer.tsx",
+        {
+          "path": "icons/thermometer.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rotate-left",
+      "type": "icons",
+      "title": "Rotate left icon",
+      "description": "Turns the selection counterclockwise.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rotate-left.css",
+        "icons/rotate-left.tsx",
+        {
+          "path": "icons/rotate-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-award",
+      "type": "icons",
+      "title": "Award icon",
+      "description": "Recognises an achievement with a ribbon.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/award.css",
+        "icons/award.tsx",
+        {
+          "path": "icons/award.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-redo",
+      "type": "icons",
+      "title": "Redo icon",
+      "description": "Reapplies a change you just undid.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/redo.css",
+        "icons/redo.tsx",
+        {
+          "path": "icons/redo.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-snowflake",
+      "type": "icons",
+      "title": "Snowflake icon",
+      "description": "Indicates snow or freezing conditions.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/snowflake.css",
+        "icons/snowflake.tsx",
+        {
+          "path": "icons/snowflake.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rotate-right",
+      "type": "icons",
+      "title": "Rotate right icon",
+      "description": "Turns the selection clockwise.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rotate-right.css",
+        "icons/rotate-right.tsx",
+        {
+          "path": "icons/rotate-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-hexagon",
+      "type": "icons",
+      "title": "Hexagon icon",
+      "description": "Adds a six-sided shape.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/hexagon.css",
+        "icons/hexagon.tsx",
+        {
+          "path": "icons/hexagon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-triangle",
+      "type": "icons",
+      "title": "Triangle icon",
+      "description": "Adds a triangular shape.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/triangle.css",
+        "icons/triangle.tsx",
+        {
+          "path": "icons/triangle.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-wrench",
+      "type": "icons",
+      "title": "Wrench icon",
+      "description": "Opens repair or maintenance tools.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/wrench.css",
+        "icons/wrench.tsx",
+        {
+          "path": "icons/wrench.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pen",
+      "type": "icons",
+      "title": "Pen icon",
+      "description": "Switches to freehand drawing.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pen.css",
+        "icons/pen.tsx",
+        {
+          "path": "icons/pen.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cookie",
+      "type": "icons",
+      "title": "Cookie icon",
+      "description": "Opens cookie settings for this site.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cookie.css",
+        "icons/cookie.tsx",
+        {
+          "path": "icons/cookie.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tree",
+      "type": "icons",
+      "title": "Tree icon",
+      "description": "Marks a park or a wooded area.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tree.css",
+        "icons/tree.tsx",
+        {
+          "path": "icons/tree.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-contrast",
+      "type": "icons",
+      "title": "Contrast icon",
+      "description": "Balances light and dark tones.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/contrast.css",
+        "icons/contrast.tsx",
+        {
+          "path": "icons/contrast.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-box",
+      "type": "icons",
+      "title": "Box icon",
+      "description": "Stores items in a container.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/box.css",
+        "icons/box.tsx",
+        {
+          "path": "icons/box.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pentagon",
+      "type": "icons",
+      "title": "Pentagon icon",
+      "description": "Adds a five-sided shape.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pentagon.css",
+        "icons/pentagon.tsx",
+        {
+          "path": "icons/pentagon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-grip-vertical",
+      "type": "icons",
+      "title": "Grip vertical icon",
+      "description": "Drag this handle to reorder an item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/grip-vertical.css",
+        "icons/grip-vertical.tsx",
+        {
+          "path": "icons/grip-vertical.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-medal",
+      "type": "icons",
+      "title": "Medal icon",
+      "description": "Awards a medal for a result or personal best.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/medal.css",
+        "icons/medal.tsx",
+        {
+          "path": "icons/medal.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pill",
+      "type": "icons",
+      "title": "Pill icon",
+      "description": "Displays medication or a dose reminder.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pill.css",
+        "icons/pill.tsx",
+        {
+          "path": "icons/pill.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-hospital",
+      "type": "icons",
+      "title": "Hospital icon",
+      "description": "Marks a hospital or clinic.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/hospital.css",
+        "icons/hospital.tsx",
+        {
+          "path": "icons/hospital.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-paint-bucket",
+      "type": "icons",
+      "title": "Paint bucket icon",
+      "description": "Fills an area with the selected colour.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/paint-bucket.css",
+        "icons/paint-bucket.tsx",
+        {
+          "path": "icons/paint-bucket.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cube",
+      "type": "icons",
+      "title": "Cube icon",
+      "description": "Shows an object in three dimensions.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cube.css",
+        "icons/cube.tsx",
+        {
+          "path": "icons/cube.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-toggle-right",
+      "type": "icons",
+      "title": "Toggle right icon",
+      "description": "Shows a setting that is switched on.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/toggle-right.css",
+        "icons/toggle-right.tsx",
+        {
+          "path": "icons/toggle-right.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-toggle-left",
+      "type": "icons",
+      "title": "Toggle left icon",
+      "description": "Shows a setting that is switched off.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/toggle-left.css",
+        "icons/toggle-left.tsx",
+        {
+          "path": "icons/toggle-left.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-gps",
+      "type": "icons",
+      "title": "GPS icon",
+      "description": "Centres the map on your location.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/gps.css",
+        "icons/gps.tsx",
+        {
+          "path": "icons/gps.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tools",
+      "type": "icons",
+      "title": "Tools icon",
+      "description": "Opens the toolkit or maintenance panel.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tools.css",
+        "icons/tools.tsx",
+        {
+          "path": "icons/tools.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bed",
+      "type": "icons",
+      "title": "Bed icon",
+      "description": "Finds a room or a place to sleep.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bed.css",
+        "icons/bed.tsx",
+        {
+          "path": "icons/bed.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cloud-off",
+      "type": "icons",
+      "title": "Cloud off icon",
+      "description": "Shows that cloud storage is unavailable.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cloud-off.css",
+        "icons/cloud-off.tsx",
+        {
+          "path": "icons/cloud-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-egg",
+      "type": "icons",
+      "title": "Egg icon",
+      "description": "Adds an egg to a recipe or shopping list.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/egg.css",
+        "icons/egg.tsx",
+        {
+          "path": "icons/egg.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-stethoscope",
+      "type": "icons",
+      "title": "Stethoscope icon",
+      "description": "Opens an appointment or a medical checkup.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/stethoscope.css",
+        "icons/stethoscope.tsx",
+        {
+          "path": "icons/stethoscope.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-pin-off",
+      "type": "icons",
+      "title": "Pin off icon",
+      "description": "Removes an item from its pinned position.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/pin-off.css",
+        "icons/pin-off.tsx",
+        {
+          "path": "icons/pin-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-binoculars",
+      "type": "icons",
+      "title": "Binoculars icon",
+      "description": "Explores places or objects in the distance.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/binoculars.css",
+        "icons/binoculars.tsx",
+        {
+          "path": "icons/binoculars.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-crosshair",
+      "type": "icons",
+      "title": "Crosshair icon",
+      "description": "Positions a target precisely.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/crosshair.css",
+        "icons/crosshair.tsx",
+        {
+          "path": "icons/crosshair.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-eraser",
+      "type": "icons",
+      "title": "Eraser icon",
+      "description": "Removes part of a drawing.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/eraser.css",
+        "icons/eraser.tsx",
+        {
+          "path": "icons/eraser.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-hammer",
+      "type": "icons",
+      "title": "Hammer icon",
+      "description": "Builds or repairs an item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/hammer.css",
+        "icons/hammer.tsx",
+        {
+          "path": "icons/hammer.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-octagon",
+      "type": "icons",
+      "title": "Octagon icon",
+      "description": "Adds an eight-sided shape.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/octagon.css",
+        "icons/octagon.tsx",
+        {
+          "path": "icons/octagon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-recycle",
+      "type": "icons",
+      "title": "Recycle icon",
+      "description": "Marks a recyclable product or material.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/recycle.css",
+        "icons/recycle.tsx",
+        {
+          "path": "icons/recycle.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-translate",
+      "type": "icons",
+      "title": "Translate icon",
+      "description": "Switches between languages.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/translate.css",
+        "icons/translate.tsx",
+        {
+          "path": "icons/translate.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-first-aid-kit",
+      "type": "icons",
+      "title": "First aid kit icon",
+      "description": "Shows first aid supplies or emergency help.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/first-aid-kit.css",
+        "icons/first-aid-kit.tsx",
+        {
+          "path": "icons/first-aid-kit.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-syringe",
+      "type": "icons",
+      "title": "Syringe icon",
+      "description": "Records an injection or vaccination.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/syringe.css",
+        "icons/syringe.tsx",
+        {
+          "path": "icons/syringe.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-map-pin-plus",
+      "type": "icons",
+      "title": "Map pin plus icon",
+      "description": "Saves a new place on the map.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/map-pin-plus.css",
+        "icons/map-pin-plus.tsx",
+        {
+          "path": "icons/map-pin-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-package",
+      "type": "icons",
+      "title": "Package icon",
+      "description": "Tracks a parcel through delivery.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/package.css",
+        "icons/package.tsx",
+        {
+          "path": "icons/package.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-radar",
+      "type": "icons",
+      "title": "Radar icon",
+      "description": "Looks for devices or places nearby.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/radar.css",
+        "icons/radar.tsx",
+        {
+          "path": "icons/radar.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-skull",
+      "type": "icons",
+      "title": "Skull icon",
+      "description": "Marks a hazard or a lost life.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/skull.css",
+        "icons/skull.tsx",
+        {
+          "path": "icons/skull.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-elevator",
+      "type": "icons",
+      "title": "Elevator icon",
+      "description": "Locates a lift or selects a floor.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/elevator.css",
+        "icons/elevator.tsx",
+        {
+          "path": "icons/elevator.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tornado",
+      "type": "icons",
+      "title": "Tornado icon",
+      "description": "Warns of a tornado or high winds.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tornado.css",
+        "icons/tornado.tsx",
+        {
+          "path": "icons/tornado.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-scan",
+      "type": "icons",
+      "title": "Scan icon",
+      "description": "Frames a code or document for scanning.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/scan.css",
+        "icons/scan.tsx",
+        {
+          "path": "icons/scan.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-basketball",
+      "type": "icons",
+      "title": "Basketball icon",
+      "description": "Shows a basketball game or score.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/basketball.css",
+        "icons/basketball.tsx",
+        {
+          "path": "icons/basketball.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-dna",
+      "type": "icons",
+      "title": "DNA icon",
+      "description": "Identifies a genetic test or a biology topic.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/dna.css",
+        "icons/dna.tsx",
+        {
+          "path": "icons/dna.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-fish",
+      "type": "icons",
+      "title": "Fish icon",
+      "description": "Marks an aquarium or a fishing spot.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/fish.css",
+        "icons/fish.tsx",
+        {
+          "path": "icons/fish.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-magnet",
+      "type": "icons",
+      "title": "Magnet icon",
+      "description": "Snaps a selection to nearby guides.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/magnet.css",
+        "icons/magnet.tsx",
+        {
+          "path": "icons/magnet.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-apps",
+      "type": "icons",
+      "title": "Apps icon",
+      "description": "Opens the app switcher.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/apps.css",
+        "icons/apps.tsx",
+        {
+          "path": "icons/apps.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bell-ring",
+      "type": "icons",
+      "title": "Bell ring icon",
+      "description": "Turns on notifications for new activity.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bell-ring.css",
+        "icons/bell-ring.tsx",
+        {
+          "path": "icons/bell-ring.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-paw",
+      "type": "icons",
+      "title": "Paw icon",
+      "description": "Finds pet care or animal tracks.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/paw.css",
+        "icons/paw.tsx",
+        {
+          "path": "icons/paw.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-gavel",
+      "type": "icons",
+      "title": "Gavel icon",
+      "description": "Shows a ruling or a legal decision.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/gavel.css",
+        "icons/gavel.tsx",
+        {
+          "path": "icons/gavel.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-hamburger",
+      "type": "icons",
+      "title": "Hamburger icon",
+      "description": "Finds a burger or a quick meal.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/hamburger.css",
+        "icons/hamburger.tsx",
+        {
+          "path": "icons/hamburger.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bookmark-plus",
+      "type": "icons",
+      "title": "Bookmark plus icon",
+      "description": "Adds this page to your bookmarks.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bookmark-plus.css",
+        "icons/bookmark-plus.tsx",
+        {
+          "path": "icons/bookmark-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-accessibility",
+      "type": "icons",
+      "title": "Accessibility icon",
+      "description": "Opens options that make the interface easier to use.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/accessibility.css",
+        "icons/accessibility.tsx",
+        {
+          "path": "icons/accessibility.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-door-open",
+      "type": "icons",
+      "title": "Door open icon",
+      "description": "Shows an open doorway or an exit.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/door-open.css",
+        "icons/door-open.tsx",
+        {
+          "path": "icons/door-open.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-sailboat",
+      "type": "icons",
+      "title": "Sailboat icon",
+      "description": "Marks a marina or a sailing trip.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/sailboat.css",
+        "icons/sailboat.tsx",
+        {
+          "path": "icons/sailboat.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-scale",
+      "type": "icons",
+      "title": "Scale icon",
+      "description": "Compares the weight of two options.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/scale.css",
+        "icons/scale.tsx",
+        {
+          "path": "icons/scale.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-paint-roller",
+      "type": "icons",
+      "title": "Paint roller icon",
+      "description": "Applies a style to another element.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/paint-roller.css",
+        "icons/paint-roller.tsx",
+        {
+          "path": "icons/paint-roller.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-road",
+      "type": "icons",
+      "title": "Road icon",
+      "description": "Shows a route by road.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/road.css",
+        "icons/road.tsx",
+        {
+          "path": "icons/road.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-planet",
+      "type": "icons",
+      "title": "Planet icon",
+      "description": "Explores a world or a topic in astronomy.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/planet.css",
+        "icons/planet.tsx",
+        {
+          "path": "icons/planet.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-drone",
+      "type": "icons",
+      "title": "Drone icon",
+      "description": "Finds an aircraft or starts an aerial survey.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/drone.css",
+        "icons/drone.tsx",
+        {
+          "path": "icons/drone.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shadow",
+      "type": "icons",
+      "title": "Shadow icon",
+      "description": "Adds an offset shadow to a shape.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shadow.css",
+        "icons/shadow.tsx",
+        {
+          "path": "icons/shadow.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-scooter",
+      "type": "icons",
+      "title": "Scooter icon",
+      "description": "Finds a scooter or starts a ride.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/scooter.css",
+        "icons/scooter.tsx",
+        {
+          "path": "icons/scooter.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-atom",
+      "type": "icons",
+      "title": "Atom icon",
+      "description": "Opens a science topic or a physics experiment.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/atom.css",
+        "icons/atom.tsx",
+        {
+          "path": "icons/atom.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-balloon",
+      "type": "icons",
+      "title": "Balloon icon",
+      "description": "Celebrates a milestone or a special occasion.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/balloon.css",
+        "icons/balloon.tsx",
+        {
+          "path": "icons/balloon.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-checkbox",
+      "type": "icons",
+      "title": "Checkbox icon",
+      "description": "Selects an item or confirms an option.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/checkbox.css",
+        "icons/checkbox.tsx",
+        {
+          "path": "icons/checkbox.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-feather",
+      "type": "icons",
+      "title": "Feather icon",
+      "description": "Switches to a light writing or sketching tool.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/feather.css",
+        "icons/feather.tsx",
+        {
+          "path": "icons/feather.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-flower",
+      "type": "icons",
+      "title": "Flower icon",
+      "description": "Marks a garden or a floral design.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/flower.css",
+        "icons/flower.tsx",
+        {
+          "path": "icons/flower.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-football",
+      "type": "icons",
+      "title": "Football icon",
+      "description": "Shows an American football game or score.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/football.css",
+        "icons/football.tsx",
+        {
+          "path": "icons/football.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tent",
+      "type": "icons",
+      "title": "Tent icon",
+      "description": "Finds a campsite or outdoor stay.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tent.css",
+        "icons/tent.tsx",
+        {
+          "path": "icons/tent.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-virus",
+      "type": "icons",
+      "title": "Virus icon",
+      "description": "Identifies an infection or a harmful program.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/virus.css",
+        "icons/virus.tsx",
+        {
+          "path": "icons/virus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-heart-plus",
+      "type": "icons",
+      "title": "Heart plus icon",
+      "description": "Adds a health record or a favourite.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/heart-plus.css",
+        "icons/heart-plus.tsx",
+        {
+          "path": "icons/heart-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-church",
+      "type": "icons",
+      "title": "Church icon",
+      "description": "Marks a church or chapel on a map.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/church.css",
+        "icons/church.tsx",
+        {
+          "path": "icons/church.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-weight",
+      "type": "icons",
+      "title": "Weight icon",
+      "description": "Shows the weight of a package or a training load.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/weight.css",
+        "icons/weight.tsx",
+        {
+          "path": "icons/weight.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-opacity",
+      "type": "icons",
+      "title": "Opacity icon",
+      "description": "Adjusts how much of the layer below shows through.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/opacity.css",
+        "icons/opacity.tsx",
+        {
+          "path": "icons/opacity.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-stairs",
+      "type": "icons",
+      "title": "Stairs icon",
+      "description": "Shows the stairs between floors.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/stairs.css",
+        "icons/stairs.tsx",
+        {
+          "path": "icons/stairs.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-alarm-add",
+      "type": "icons",
+      "title": "Alarm add icon",
+      "description": "Sets a new alarm.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/alarm-add.css",
+        "icons/alarm-add.tsx",
+        {
+          "path": "icons/alarm-add.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rectangle",
+      "type": "icons",
+      "title": "Rectangle icon",
+      "description": "Draws a landscape rectangle.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rectangle.css",
+        "icons/rectangle.tsx",
+        {
+          "path": "icons/rectangle.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-mosque",
+      "type": "icons",
+      "title": "Mosque icon",
+      "description": "Marks a mosque on a map.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/mosque.css",
+        "icons/mosque.tsx",
+        {
+          "path": "icons/mosque.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-fire-extinguisher",
+      "type": "icons",
+      "title": "Fire extinguisher icon",
+      "description": "Marks a fire extinguisher or safety station.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/fire-extinguisher.css",
+        "icons/fire-extinguisher.tsx",
+        {
+          "path": "icons/fire-extinguisher.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-run",
+      "type": "icons",
+      "title": "Run icon",
+      "description": "Starts a run or shows a tracked workout.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/run.css",
+        "icons/run.tsx",
+        {
+          "path": "icons/run.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-home-plus",
+      "type": "icons",
+      "title": "Home plus icon",
+      "description": "Adds a home or a saved address.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/home-plus.css",
+        "icons/home-plus.tsx",
+        {
+          "path": "icons/home-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-desk",
+      "type": "icons",
+      "title": "Desk icon",
+      "description": "Shows a desk or a workspace.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/desk.css",
+        "icons/desk.tsx",
+        {
+          "path": "icons/desk.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-bomb",
+      "type": "icons",
+      "title": "Bomb icon",
+      "description": "Signals an explosive hazard in a game.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/bomb.css",
+        "icons/bomb.tsx",
+        {
+          "path": "icons/bomb.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-resize",
+      "type": "icons",
+      "title": "Resize icon",
+      "description": "Resizes an object from opposite corners.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/resize.css",
+        "icons/resize.tsx",
+        {
+          "path": "icons/resize.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-helicopter",
+      "type": "icons",
+      "title": "Helicopter icon",
+      "description": "Marks a helicopter or a helipad.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/helicopter.css",
+        "icons/helicopter.tsx",
+        {
+          "path": "icons/helicopter.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-baseball",
+      "type": "icons",
+      "title": "Baseball icon",
+      "description": "Shows a baseball game or score.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/baseball.css",
+        "icons/baseball.tsx",
+        {
+          "path": "icons/baseball.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cat",
+      "type": "icons",
+      "title": "Cat icon",
+      "description": "Opens a cat profile or pet category.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cat.css",
+        "icons/cat.tsx",
+        {
+          "path": "icons/cat.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-clover",
+      "type": "icons",
+      "title": "Clover icon",
+      "description": "Marks a lucky draw or a rare find.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/clover.css",
+        "icons/clover.tsx",
+        {
+          "path": "icons/clover.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-cross",
+      "type": "icons",
+      "title": "Cross icon",
+      "description": "Marks a Christian landmark or service.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/cross.css",
+        "icons/cross.tsx",
+        {
+          "path": "icons/cross.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-eye-closed",
+      "type": "icons",
+      "title": "Eye closed icon",
+      "description": "Hides sensitive content.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/eye-closed.css",
+        "icons/eye-closed.tsx",
+        {
+          "path": "icons/eye-closed.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-gauge",
+      "type": "icons",
+      "title": "Gauge icon",
+      "description": "Shows speed or progress towards a target.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/gauge.css",
+        "icons/gauge.tsx",
+        {
+          "path": "icons/gauge.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-ghost",
+      "type": "icons",
+      "title": "Ghost icon",
+      "description": "Represents a ghost or an invisible player.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/ghost.css",
+        "icons/ghost.tsx",
+        {
+          "path": "icons/ghost.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-grip-horizontal",
+      "type": "icons",
+      "title": "Grip horizontal icon",
+      "description": "Drag this handle to reorder an item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/grip-horizontal.css",
+        "icons/grip-horizontal.tsx",
+        {
+          "path": "icons/grip-horizontal.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-home-heart",
+      "type": "icons",
+      "title": "Home heart icon",
+      "description": "Marks a home as a favourite.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/home-heart.css",
+        "icons/home-heart.tsx",
+        {
+          "path": "icons/home-heart.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-ice-cream",
+      "type": "icons",
+      "title": "Ice cream icon",
+      "description": "Finds ice cream and frozen treats.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/ice-cream.css",
+        "icons/ice-cream.tsx",
+        {
+          "path": "icons/ice-cream.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-lamp",
+      "type": "icons",
+      "title": "Lamp icon",
+      "description": "Controls a room light.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/lamp.css",
+        "icons/lamp.tsx",
+        {
+          "path": "icons/lamp.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-lasso",
+      "type": "icons",
+      "title": "Lasso icon",
+      "description": "Draws a freehand selection around part of the canvas.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/lasso.css",
+        "icons/lasso.tsx",
+        {
+          "path": "icons/lasso.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-rainbow",
+      "type": "icons",
+      "title": "Rainbow icon",
+      "description": "Shows a rainbow or a range of colours.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/rainbow.css",
+        "icons/rainbow.tsx",
+        {
+          "path": "icons/rainbow.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shield-off",
+      "type": "icons",
+      "title": "Shield off icon",
+      "description": "Disables protection for this item.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shield-off.css",
+        "icons/shield-off.tsx",
+        {
+          "path": "icons/shield-off.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-shield-plus",
+      "type": "icons",
+      "title": "Shield plus icon",
+      "description": "Adds a layer of protection.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/shield-plus.css",
+        "icons/shield-plus.tsx",
+        {
+          "path": "icons/shield-plus.ts",
+          "framework": "html"
+        }
+      ]
+    },
+    {
+      "name": "icon-tennis-ball",
+      "type": "icons",
+      "title": "Tennis ball icon",
+      "description": "Shows a tennis match or score.",
+      "categories": ["icons"],
+      "registryDependencies": ["core", "icon"],
+      "files": [
+        "icons/tennis-ball.css",
+        "icons/tennis-ball.tsx",
+        {
+          "path": "icons/tennis-ball.ts",
           "framework": "html"
         }
       ]

@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const library: IconDoc = {
   slug: 'library',
   name: 'Library',
-  group: 'Education and knowledge',
-  summary:
-    'The library icon, in 3 designs. Also found as library, books, shelf, collection, read, bookcase, bookshelf, shelves, building, institution, archive.',
+  group: 'Education',
+  summary: 'Browses a saved collection of books or resources.',
   tags: [
     'library',
     'books',
@@ -20,8 +19,20 @@ export const library: IconDoc = {
     'archive',
   ],
   designs: [
-    { id: 'library', label: 'Library', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'library-2', label: 'Library 2', motion: 'Its 12 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'library-3', label: 'Library 3', motion: 'Its 6 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'library',
+      label: 'Library',
+      motion: 'The leaning book straightens and the others spring up in turn.',
+    },
+    {
+      id: 'library-2',
+      label: 'Bookshelf',
+      motion: 'The leaning books straighten as the rows slide in opposite directions.',
+    },
+    {
+      id: 'library-3',
+      label: 'Public library',
+      motion: 'The columns rise in turn, tipping the open book above them.',
+    },
   ],
 };

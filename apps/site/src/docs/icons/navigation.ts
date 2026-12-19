@@ -3,21 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const navigation: IconDoc = {
   slug: 'navigation',
   name: 'Navigation',
-  group: 'Transportation and travel',
-  summary:
-    'The navigation icon, in 3 designs. Also found as navigation, gps, pointer, heading, direction, compass, north, needle, route, path, trip.',
+  group: 'Places',
+  summary: 'Starts navigation in the direction you face.',
   tags: ['navigation', 'gps', 'pointer', 'heading', 'direction', 'compass', 'north', 'needle', 'route', 'path', 'trip'],
   designs: [
-    { id: 'navigation', label: 'Navigation', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'navigation',
+      label: 'Navigation',
+      motion: 'The pointer turns northeast and darts ahead, leaving a short trail.',
+    },
     {
       id: 'navigation-2',
-      label: 'Navigation 2',
-      motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Needle',
+      motion: 'The compass tilts as the needle swings west and finds northeast.',
     },
     {
       id: 'navigation-3',
-      label: 'Navigation 3',
-      motion: 'Its 5 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Route',
+      motion: 'The pointer backs up, rounds the bend and leaves a trail.',
     },
   ],
 };

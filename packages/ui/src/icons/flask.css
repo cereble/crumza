@@ -1,0 +1,134 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Flask. */
+  .cz-ani-flask {
+    --cz-ani-span: 1720ms;
+  }
+  .cz-ani-flask [data-part] {
+    animation-timing-function: cubic-bezier(0.41, 0, 0.27, 1);
+  }
+  .cz-ani-flask [data-part="glass"] {
+    --cz-ani-track: cz-ani-flask-glass;
+    transform-origin: 12px 13.7px;
+  }
+  .cz-ani-flask [data-part="wave"] {
+    --cz-ani-track: cz-ani-flask-wave;
+    transform-origin: 12px 13.7px;
+  }
+  .cz-ani-flask [data-part="bubble"] {
+    --cz-ani-track: cz-ani-flask-bubble;
+  }
+  .cz-ani-flask [data-part="pearl"] {
+    --cz-ani-track: cz-ani-flask-pearl;
+  }
+  /* Inset the cutout so the glass stays intact on both sides. */
+  .cz-ani-flask:is([data-variant="fill"], [data-variant="solid"]) [data-part="wave"] {
+    stroke-dasharray: 80 100;
+    stroke-dashoffset: -10;
+  }
+  @keyframes cz-ani-flask-glass {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-0.48px, 0.15px) rotate(-10deg);
+    }
+    34% {
+      transform: translate(0.84px, -0.6px) rotate(22deg);
+    }
+    54% {
+      transform: translate(-0.72px, -0.46px) rotate(-17deg);
+    }
+    72% {
+      transform: translate(0.34px, 0.21px) rotate(7deg);
+    }
+    86% {
+      transform: translate(-0.15px, 0.02px) rotate(-2deg);
+    }
+  }
+  @keyframes cz-ani-flask-wave {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(0.2px, -0.2px) rotate(4deg);
+    }
+    34% {
+      transform: translate(-0.02px, -1.61px) rotate(-1deg);
+    }
+    54% {
+      transform: translate(0.09px, -1.15px) rotate(2deg);
+    }
+    72% {
+      transform: translate(-0.21px, 0px) rotate(-4deg);
+    }
+    86% {
+      transform: translate(0.11px, -0.02px) rotate(3deg);
+    }
+  }
+  @keyframes cz-ani-flask-bubble {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    16% {
+      transform: translate(-0.91px, -0.44px);
+    }
+    39% {
+      transform: translate(5.1px, -0.9px);
+    }
+    60% {
+      transform: translate(-1.99px, -0.91px);
+    }
+    76% {
+      transform: translate(2.08px, -0.31px);
+    }
+    89% {
+      transform: translate(-0.58px, -0.45px);
+    }
+  }
+  @keyframes cz-ani-flask-pearl {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    13% {
+      transform: translate(-0.47px, 0.3px);
+    }
+    23% {
+      opacity: 0;
+    }
+    34% {
+      transform: translate(1.26px, -1.26px);
+    }
+    41% {
+      opacity: 1;
+    }
+    54% {
+      transform: translate(-2.67px, -2.19px);
+    }
+    63% {
+      opacity: 1;
+    }
+    72% {
+      transform: translate(0.64px, -2.96px);
+    }
+    79% {
+      opacity: 0;
+    }
+    86% {
+      transform: translate(-1px, -3.5px);
+    }
+  }
+}

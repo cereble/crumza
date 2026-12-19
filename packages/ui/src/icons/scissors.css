@@ -1,0 +1,70 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  .cz-ani-scissors {
+    --cz-ani-span: 1040ms;
+  }
+  /* Both blades travel on the same pin. The handles stay apart at full closure. */
+  .cz-ani-scissors [data-part] {
+    transform-origin: 10.25px 12px;
+    animation-timing-function: cubic-bezier(0.31, 0, 0.27, 1);
+  }
+  .cz-ani-scissors [data-part="lower-blade"] {
+    --cz-ani-track: cz-ani-scissors-lower-blade;
+  }
+  .cz-ani-scissors [data-part="upper-blade"] {
+    --cz-ani-track: cz-ani-scissors-upper-blade;
+  }
+  @keyframes cz-ani-scissors-lower-blade {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translateX(-1.15px) rotate(11deg);
+      animation-timing-function: cubic-bezier(0.56, 0, 0.63, 0.74);
+    }
+    26%,
+    29% {
+      transform: translate(0.55px, 0.15px) rotate(-18.5deg);
+    }
+    44% {
+      transform: translateX(-0.28px) rotate(5deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.65, 0.68);
+    }
+    56%,
+    61% {
+      transform: translate(0.9px, -0.15px) rotate(-25.5deg);
+    }
+    77% {
+      transform: translateX(-0.28px) rotate(5deg);
+    }
+  }
+  @keyframes cz-ani-scissors-upper-blade {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translateX(-1.15px) rotate(-9deg);
+      animation-timing-function: cubic-bezier(0.56, 0, 0.63, 0.74);
+    }
+    26%,
+    29% {
+      transform: translate(0.55px, 0.15px) rotate(26.5deg);
+    }
+    44% {
+      transform: translateX(-0.28px) rotate(-7deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.65, 0.68);
+    }
+    56%,
+    61% {
+      transform: translate(0.9px, -0.15px) rotate(19.5deg);
+    }
+    77% {
+      transform: translateX(-0.28px) rotate(-3deg);
+    }
+  }
+}

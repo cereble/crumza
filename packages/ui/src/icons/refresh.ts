@@ -1,12 +1,26 @@
-// Refresh, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Refresh. */
 export const refreshIcon: string = `<svg class="cz-ani cz-ani-refresh" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="smear"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path data-fill="solid" d="M17.7 2.3v4h-4"/></g>
-  <g data-part="arrow"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path data-fill="solid" d="M17.7 2.3v4h-4"/></g>
+  <g data-part="cycle">
+    <path data-part="tail" data-fill="ink" d="M19.0016 15.4149A7.79 7.79 0 0 1 4.2147 12.2719"/>
+    <path data-fill="ink" d="M4.5504 14.2776A7.79 7.79 0 0 1 19.1165 8.8315"/>
+    <path data-part="head" data-fill="ink" d="M14.81 9.03C15.95 9.22 17.2 9.32 18.22 9.26Q19.65 9.17 19.89 7.74C20.07 6.74 20.15 5.57 20.2 4.72"/>
+  </g>
 </svg>`;
 
-/** Refresh 2. */
+/** Sync. */
 export const refreshIcon2: string = `<svg class="cz-ani cz-ani-refresh-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="all"><path d="M3 11v-1a4 4 0 0 1 4-4h12"/><g data-part="th"><path d="M19 6h1.5M16.5 2.5L20.5 6l-4 3.5"/></g><path d="M21 13v1a4 4 0 0 1-4 4H5"/><g data-part="bh"><path d="M5 18H3.5M7.5 14.5L3.5 18l4 3.5"/></g></g>
+  <g data-part="send">
+    <path data-fill="ink" d="M3.72 10.73C3.72 7.88 4.62 7 7.65 7H12.68"/>
+    <g data-part="send-shaft">
+      <path data-fill="ink" d="M11.76 7H19.02"/>
+      <path data-part="send-tip" data-fill="ink" d="M15.64 3.56C16.72 4.39 17.83 5.23 18.58 5.99Q19.6 7 18.58 8.01C17.83 8.77 16.72 9.61 15.64 10.44"/>
+    </g>
+  </g>
+  <g data-part="return">
+    <path data-fill="ink" d="M20.28 13.27C20.28 16.12 19.38 17 16.35 17H11.32"/>
+    <g data-part="return-shaft">
+      <path data-fill="ink" d="M12.24 17H4.98"/>
+      <path data-part="return-tip" data-fill="ink" d="M8.36 20.44C7.28 19.61 6.17 18.77 5.42 18.01Q4.4 17 5.42 15.99C6.17 15.23 7.28 14.39 8.36 13.56"/>
+    </g>
+  </g>
 </svg>`;

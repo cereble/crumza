@@ -1,0 +1,203 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Asterisk. */
+  .cz-ani-asterisk {
+    --cz-ani-span: 1260ms;
+  }
+  .cz-ani-asterisk [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-asterisk [data-part="north"] {
+    --cz-ani-track: cz-ani-asterisk-north;
+  }
+  @keyframes cz-ani-asterisk-north {
+    0%,
+    3%,
+    96%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: rotate(-5deg);
+    }
+    27% {
+      transform: rotate(8.8deg);
+    }
+    34% {
+      transform: rotate(6.3deg);
+    }
+    51% {
+      transform: rotate(-5.5deg);
+    }
+    66% {
+      transform: rotate(2.8deg);
+    }
+    78% {
+      transform: rotate(-2.2deg);
+    }
+    88% {
+      transform: rotate(0.95deg);
+    }
+  }
+  .cz-ani-asterisk [data-part="upper-right"] {
+    --cz-ani-track: cz-ani-asterisk-upper-right;
+  }
+  @keyframes cz-ani-asterisk-upper-right {
+    0%,
+    3%,
+    96%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: rotate(9deg);
+    }
+    27% {
+      transform: rotate(-20.8deg);
+    }
+    34% {
+      transform: rotate(-20.3deg);
+    }
+    51% {
+      transform: rotate(22.5deg);
+    }
+    66% {
+      transform: rotate(-10.8deg);
+    }
+    78% {
+      transform: rotate(4.2deg);
+    }
+    88% {
+      transform: rotate(-1.95deg);
+    }
+  }
+  .cz-ani-asterisk [data-part="lower-right"] {
+    --cz-ani-track: cz-ani-asterisk-lower-right;
+  }
+  @keyframes cz-ani-asterisk-lower-right {
+    0%,
+    5%,
+    97%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: rotate(-5deg);
+    }
+    29% {
+      transform: rotate(8.8deg);
+    }
+    36% {
+      transform: rotate(6.3deg);
+    }
+    53% {
+      transform: rotate(-5.5deg);
+    }
+    68% {
+      transform: rotate(2.8deg);
+    }
+    80% {
+      transform: rotate(-2.2deg);
+    }
+    90% {
+      transform: rotate(0.95deg);
+    }
+  }
+  .cz-ani-asterisk [data-part="south"] {
+    --cz-ani-track: cz-ani-asterisk-south;
+  }
+  @keyframes cz-ani-asterisk-south {
+    0%,
+    5%,
+    97%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: rotate(9deg);
+    }
+    29% {
+      transform: rotate(-20.8deg);
+    }
+    36% {
+      transform: rotate(-20.3deg);
+    }
+    53% {
+      transform: rotate(22.5deg);
+    }
+    68% {
+      transform: rotate(-10.8deg);
+    }
+    80% {
+      transform: rotate(4.2deg);
+    }
+    90% {
+      transform: rotate(-1.95deg);
+    }
+  }
+  .cz-ani-asterisk [data-part="lower-left"] {
+    --cz-ani-track: cz-ani-asterisk-lower-left;
+  }
+  @keyframes cz-ani-asterisk-lower-left {
+    0%,
+    7%,
+    98%,
+    100% {
+      transform: none;
+    }
+    15% {
+      transform: rotate(-5deg);
+    }
+    31% {
+      transform: rotate(8.8deg);
+    }
+    38% {
+      transform: rotate(6.3deg);
+    }
+    55% {
+      transform: rotate(-5.5deg);
+    }
+    70% {
+      transform: rotate(2.8deg);
+    }
+    82% {
+      transform: rotate(-2.2deg);
+    }
+    92% {
+      transform: rotate(0.95deg);
+    }
+  }
+  .cz-ani-asterisk [data-part="upper-left"] {
+    --cz-ani-track: cz-ani-asterisk-upper-left;
+  }
+  @keyframes cz-ani-asterisk-upper-left {
+    0%,
+    7%,
+    98%,
+    100% {
+      transform: none;
+    }
+    15% {
+      transform: rotate(9deg);
+    }
+    31% {
+      transform: rotate(-20.8deg);
+    }
+    38% {
+      transform: rotate(-20.3deg);
+    }
+    55% {
+      transform: rotate(22.5deg);
+    }
+    70% {
+      transform: rotate(-10.8deg);
+    }
+    82% {
+      transform: rotate(4.2deg);
+    }
+    92% {
+      transform: rotate(-1.95deg);
+    }
+  }
+}

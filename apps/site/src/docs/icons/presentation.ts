@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const presentation: IconDoc = {
   slug: 'presentation',
   name: 'Presentation',
-  group: 'Business and analytics',
-  summary:
-    'The presentation icon, in 3 designs. Also found as presentation, slides, screen, chart, pitch, easel, bars, flipchart, presenter, speaker, webinar.',
+  group: 'Business',
+  summary: 'Presents a slide deck.',
   tags: [
     'presentation',
     'slides',
@@ -23,17 +22,17 @@ export const presentation: IconDoc = {
     {
       id: 'presentation',
       label: 'Presentation',
-      motion: 'Its 5 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      motion: 'The screen winds up, then drops and springs back as the legs spread to catch it.',
     },
     {
       id: 'presentation-2',
-      label: 'Presentation 2',
-      motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Easel',
+      motion: 'The bars turn into a bulleted list and back again.',
     },
     {
       id: 'presentation-3',
-      label: 'Presentation 3',
-      motion: 'Its 6 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Presenter',
+      motion: 'The presenter raises a hand and the two lines of text pivot into a bar chart.',
     },
   ],
 };

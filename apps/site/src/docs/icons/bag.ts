@@ -3,8 +3,14 @@ import type { IconDoc } from '../types.ts';
 export const bag: IconDoc = {
   slug: 'bag',
   name: 'Bag',
-  group: 'More',
-  summary: 'The bag icon, in one design. Also found as bag, shop, cart, buy, store.',
+  group: 'Shopping',
+  summary: 'Opens items saved in a shopping bag.',
   tags: ['bag', 'shop', 'cart', 'buy', 'store'],
-  designs: [{ id: 'bag', label: 'Bag', motion: 'Its 2 parts slide, turn, stretch and fade, each in its turn.' }],
+  designs: [
+    {
+      id: 'bag',
+      label: 'Bag',
+      motion: 'The handle pulls taut and the bag swings before settling back down.',
+    },
+  ],
 };

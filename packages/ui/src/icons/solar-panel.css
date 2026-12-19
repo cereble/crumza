@@ -1,0 +1,58 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The panel follows the sun on a fixed hinge. Its six Solid tiles have transparent gaps. */
+  .cz-ani-solar-panel {
+    --cz-ani-span: 1480ms;
+  }
+  .cz-ani-solar-panel:is([data-variant="solid"], [data-variant="fill"])
+    :is([data-part="array"], [data-part="daylight"])
+    [data-fill="cutout"] {
+    visibility: hidden;
+  }
+  .cz-ani-solar-panel [data-part] {
+    transform-origin: 12px 17.34px;
+    animation-timing-function: cubic-bezier(0.43, 0, 0.26, 1);
+  }
+  .cz-ani-solar-panel [data-part="daylight"] {
+    --cz-ani-track: cz-ani-solar-panel-day;
+  }
+  .cz-ani-solar-panel [data-part="array"] {
+    --cz-ani-track: cz-ani-solar-panel-follow;
+  }
+  @keyframes cz-ani-solar-panel-day {
+    0%,
+    92%,
+    100% {
+      transform: rotate(0deg);
+    }
+    19% {
+      transform: rotate(-10deg);
+      animation-timing-function: cubic-bezier(0.44, 0, 0.46, 1);
+    }
+    53% {
+      transform: rotate(10deg);
+    }
+    76% {
+      transform: rotate(-1.26deg);
+    }
+  }
+  @keyframes cz-ani-solar-panel-follow {
+    0%,
+    8%,
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+    28% {
+      transform: rotate(-9.8deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.48, 1);
+    }
+    62% {
+      transform: rotate(9.8deg);
+    }
+    82% {
+      transform: rotate(-1.6deg);
+    }
+  }
+}

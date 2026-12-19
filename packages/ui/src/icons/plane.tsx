@@ -1,70 +1,66 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Plane, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Plane. */
 export function PlaneIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="plane">
-      <g data-part="streaks">
-        <path d="M4 1v3.5M20 3.5V7M7.5 -2.5V0M18 15.5v3M5.5 18v3" />
-      </g>
-      <g data-part="fly">
-        <g data-part="vapour">
-          <path d="M10.4 24v3M13.6 24v3" />
-        </g>
-        <g data-part="roll">
-          <path
-            data-fill="solid"
-            d="M12 2.5c.9 0 1.6 1.3 1.6 3v3.7l7.9 4.6v2l-7.9-1.8v4l2.9 2.2v1.6L12 20.7l-4.5 1.1v-1.6l2.9-2.2v-4l-7.9 1.8v-2l7.9-4.6V5.5c0-1.7.7-3 1.6-3z"
-          />
-        </g>
+      <g data-part="jet">
+        <path
+          data-fill="solid"
+          d="M20.29 3.71C21.17 4.58 20.75 5.95 19.35 7.39L16.93 9.84C16.27 10.52 16.20 10.94 16.54 12.00L18.53 18.21C18.87 19.26 18.72 19.94 18.00 20.66C17.37 21.29 16.35 21.16 15.90 20.41L13.07 15.82C12.58 15.01 11.60 14.88 10.90 15.51L9.26 16.96C8.75 17.41 8.66 17.86 8.84 18.51L9.05 19.25C9.28 20.05 9.14 20.51 8.66 21.00C8.12 21.54 7.26 21.43 6.86 20.80L5.94 19.35C5.73 19.02 5.60 18.84 5.38 18.62C5.16 18.40 4.98 18.27 4.65 18.06L3.20 17.14C2.57 16.74 2.46 15.88 3.00 15.34C3.49 14.86 3.95 14.72 4.75 14.95L5.49 15.16C6.14 15.34 6.59 15.25 7.04 14.74L8.49 13.10C9.12 12.40 8.99 11.42 8.18 10.93L3.59 8.10C2.84 7.65 2.71 6.63 3.34 6.00C4.06 5.28 4.74 5.13 5.79 5.47L12.00 7.46C13.06 7.80 13.48 7.73 14.16 7.07L16.61 4.65C18.05 3.25 19.42 2.83 20.29 3.71Z"
+        />
+        <path data-fill="cutout" stroke="none" d="M17.11 5.78Q17.83 6.17 18.22 6.89" />
+        <path data-part="left" opacity="0" pathLength="1" d="M3.08 11.09Q1.90 11.97 1.24 12.98" />
+        <path data-part="right" opacity="0" pathLength="1" d="M12.91 20.92Q12.03 22.10 11.02 22.76" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Plane 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Takeoff. */
 export function PlaneIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="plane-2">
-      <path data-part="runway" pathLength="1" d="M3 20.5h18" />
-      <g data-part="dust">
-        <circle cx="6.5" cy="18.6" r="1" />
-        <circle cx="3.8" cy="17.6" r="0.8" />
-      </g>
+      <path data-part="runway" pathLength="1" d="M3 20.65H21" />
+      <path data-part="thrust" opacity="0" pathLength="1" d="M6.82 16.12Q4.64 16.94 2.32 17.02" />
       <g data-part="jet">
-        <path d="M13.29 9.06L10.46 6.83" />
         <path
           data-fill="solid"
-          d="M2.7 8.83L4.6 8.21L8.53 10.61L16.62 7.98C18.52 7.36 20.67 7.51 21.04 8.65C21.32 9.5 20.27 10.48 18.65 11L7.71 14.56L4.62 13.14z"
+          d="M2.13 9.53C1.38 8.26 2.38 7.51 3.60 8.10L6.88 9.69C7.87 10.18 8.19 10.22 9.23 9.84L10.03 9.55C11.16 9.14 11.39 8.40 10.42 7.61L9.73 7.06C8.98 6.45 9.15 5.51 10.04 5.18C10.57 4.99 11.09 5.15 11.81 5.49L14.93 6.98C15.66 7.33 16.11 7.34 16.86 7.06L17.82 6.71C19.53 6.09 21.18 6.43 21.47 7.23C21.80 8.13 20.98 8.95 19.40 9.52L16.17 10.70C15.12 11.08 14.89 11.42 14.36 12.40L12.48 15.94C12.12 16.63 11.78 16.93 11.08 17.19C10.13 17.54 9.42 16.74 9.56 15.81L9.68 15.13C9.91 13.73 9.32 13.19 8.11 13.63L8.02 13.67C6.61 14.18 4.81 13.86 3.84 12.47L2.13 9.53Z"
         />
-        <path data-fill="solid" d="M14.56 12.33L11.89 17.72L10.28 18.24L10.85 13.54" />
+        <path data-fill="cutout" stroke="none" d="M16.89 8.67L18.62 8.04" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Plane 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Landing. */
 export function PlaneIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="plane-3">
-      <g data-part="warp">
-        <path d="M12 2L12 -1" />
-        <path d="M21.09 7.25L23.69 5.75" />
-        <path d="M21.09 17.75L23.69 19.25" />
-        <path d="M12 23L12 26" />
-        <path d="M2.91 17.75L0.31 19.25" />
-        <path d="M2.91 7.25L0.31 5.75" />
+      <g data-part="ground" opacity="0">
+        <path pathLength="1" d="M7.85 21.12H3.53" />
+        <path pathLength="1" d="M16.15 21.12H20.47" />
       </g>
-      <g data-part="plane">
-        <path d="M12 9.3V4M8.8 6.5h6.4" />
-        <path d="M8.9 13.6 2 12.3M15.1 13.6 22 12.3" />
-        <circle data-fill="solid" cx="5.5" cy="15.2" r="1.4" />
-        <circle data-fill="solid" cx="18.5" cy="15.2" r="1.4" />
-        <g data-part="gear">
-          <path d="M12 15.7v3.8M10.5 19.5h3" />
+      <g data-part="aircraft">
+        <path d="M12 9.2V3.15M9.14 5.9L11.34 6.33Q12 6.46 12.66 6.33L14.86 5.9" />
+        <g data-part="left-wing">
+          <path d="M2.12 10.9C2.44 11.41 2.95 11.66 4.41 11.91L8.96 12.69" />
+          <circle data-fill="solid" cx="4.75" cy="14.06" r="1.5" />
         </g>
-        <circle data-fill="solid" cx="12" cy="12.5" r="3.2" />
+        <g data-part="right-wing">
+          <path d="M21.88 10.9C21.56 11.41 21.05 11.66 19.59 11.91L15.04 12.69" />
+          <circle data-fill="solid" cx="19.25" cy="14.06" r="1.5" />
+        </g>
+        <g data-part="gear">
+          <path d="M12 15V18.04M10.65 19.68V19.35C10.65 18.58 11.19 18.04 12 18.04S13.35 18.58 13.35 19.35V19.68" />
+        </g>
+        <path
+          data-fill="surface"
+          d="M12 8.83C14.05 8.83 15.18 10.11 15.18 12.09C15.18 14.11 14.04 15.45 12 15.45C9.96 15.45 8.82 14.11 8.82 12.09C8.82 10.11 9.95 8.83 12 8.83Z"
+        />
+        <path data-fill="cutout" stroke="none" d="M10.79 11.75Q12 11.45 13.21 11.75" />
       </g>
     </AnimatedIcon>
   );

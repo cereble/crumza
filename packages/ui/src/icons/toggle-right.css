@@ -1,0 +1,91 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Toggle right. */
+  .cz-ani-toggle-right {
+    --cz-ani-span: 1180ms;
+  }
+  .cz-ani-toggle-right [data-part] {
+    animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1);
+  }
+  .cz-ani-toggle-right [data-part="track"] {
+    --cz-ani-track: cz-ani-toggle-right-track;
+  }
+  .cz-ani-toggle-right [data-part="thumb"] {
+    --cz-ani-track: cz-ani-toggle-right-thumb;
+    transform-origin: 15.6px 12px;
+  }
+  /* The thumb turns over one corner. The track follows each landing a fraction later. */
+  @keyframes cz-ani-toggle-right-track {
+    0%,
+    45%,
+    55%,
+    94%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translateX(0.45px) rotate(2deg);
+    }
+    23% {
+      transform: translateX(0.6px) rotate(-1deg);
+    }
+    32% {
+      transform: translateX(-0.95px) rotate(-5deg);
+    }
+    39% {
+      transform: translateX(0.22px) rotate(1.2deg);
+    }
+    63% {
+      transform: translateX(-0.42px) rotate(-1.8deg);
+    }
+    71% {
+      transform: translateX(-0.54px) rotate(0.8deg);
+    }
+    79% {
+      transform: translateX(0.84px) rotate(4.2deg);
+    }
+    87% {
+      transform: translateX(-0.18px) rotate(-0.8deg);
+    }
+  }
+  @keyframes cz-ani-toggle-right-thumb {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(0.2px, 0) rotate(11deg);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.75, 0.63);
+    }
+    20% {
+      transform: translate(-3.6px, -0.22px) rotate(-46deg);
+      animation-timing-function: cubic-bezier(0.25, 0.37, 0.54, 1);
+    }
+    29% {
+      transform: translate(-7.48px, 0) rotate(-103deg);
+    }
+    36% {
+      transform: translate(-6.95px, 0) rotate(-83deg);
+    }
+    44%,
+    55% {
+      transform: translate(-7.2px, 0) rotate(-90deg);
+    }
+    62% {
+      transform: translate(-7.4px, 0) rotate(-99deg);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.75, 0.63);
+    }
+    69% {
+      transform: translate(-3.6px, -0.22px) rotate(-43deg);
+      animation-timing-function: cubic-bezier(0.25, 0.37, 0.54, 1);
+    }
+    76% {
+      transform: translate(0.28px, 0) rotate(13deg);
+    }
+    85% {
+      transform: translate(-0.16px, 0) rotate(-6deg);
+    }
+  }
+}

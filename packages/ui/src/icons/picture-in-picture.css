@@ -1,0 +1,59 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The inset lifts at its leading edge and settles against each corner. */
+  .cz-ani-picture-in-picture {
+    --cz-ani-span: 1560ms;
+  }
+  .cz-ani-picture-in-picture [data-part="inset"] {
+    --cz-ani-track: cz-ani-picture-in-picture-inset;
+    transform-origin: 14.64px 13.68px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.38, 1);
+  }
+  @keyframes cz-ani-picture-in-picture-inset {
+    0%,
+    2%,
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.54, 0, 0.72, 0.53);
+    }
+    13% {
+      transform: translate(-0.56px, -0.68px) rotate(3deg);
+      animation-timing-function: cubic-bezier(0.42, 0.23, 0.65, 0.4);
+    }
+    22% {
+      transform: translate(-1.98px, -1.72px) rotate(4.76deg);
+      animation-timing-function: linear;
+    }
+    28% {
+      transform: translate(-3.86px, -2.75px) rotate(2.9deg);
+      animation-timing-function: cubic-bezier(0.32, 0.53, 0.58, 1);
+    }
+    37% {
+      transform: translate(-5.55px, -3.54px) rotate(-1.7deg);
+    }
+    45% {
+      transform: translate(-5.08px, -3.24px) rotate(0.8deg);
+    }
+    53%,
+    60% {
+      transform: translate(-5.28px, -3.36px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0, 0.68, 0.36);
+    }
+    69% {
+      transform: translate(-3.66px, -2.52px) rotate(3.2deg);
+      animation-timing-function: linear;
+    }
+    74% {
+      transform: translate(-1.77px, -1.37px) rotate(3.56deg);
+      animation-timing-function: cubic-bezier(0.32, 0.6, 0.56, 1);
+    }
+    84% {
+      transform: translate(0.21px, 0.18px) rotate(-1.4deg);
+    }
+    91% {
+      transform: translate(-0.19px, -0.14px) rotate(0.72deg);
+    }
+  }
+}

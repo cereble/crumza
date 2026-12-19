@@ -1,0 +1,95 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Equal. The two rotations carry the hinge along an arc of radius 5 between the tips. Mirror the bars across y = 12. */
+  .cz-ani-equal {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-equal [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.26, 1);
+  }
+  .cz-ani-equal [data-part="upper"] {
+    --cz-ani-track: cz-ani-equal-upper;
+    transform-origin: 12px 8.375px;
+  }
+  @keyframes cz-ani-equal-upper {
+    0%,
+    1% {
+      transform: translate(-3px, 0px) rotate(-90deg) translateY(-5px) rotate(90deg) translateX(8px);
+    }
+    9% {
+      transform: translate(-3.37px, -0.19px) rotate(-90deg) translateY(-5px) rotate(92.65deg) translateX(8px);
+    }
+    22% {
+      transform: translate(-1.48px, 3.625px) rotate(-90deg) translateY(-5px) rotate(54.75deg) translateX(8px);
+    }
+    29% {
+      transform: translate(-2.03px, 3.625px) rotate(-90deg) translateY(-5px) rotate(61.6deg) translateX(8px);
+    }
+    35% {
+      transform: translate(-1.86px, 3.625px) rotate(-90deg) translateY(-5px) rotate(59.45deg) translateX(8px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.48, 1);
+    }
+    55% {
+      transform: translate(1.48px, 3.625px) rotate(90deg) translateY(-5px) rotate(-54.75deg) translateX(-8px);
+    }
+    62% {
+      transform: translate(2.03px, 3.625px) rotate(90deg) translateY(-5px) rotate(-61.6deg) translateX(-8px);
+    }
+    68% {
+      transform: translate(1.86px, 3.625px) rotate(90deg) translateY(-5px) rotate(-59.45deg) translateX(-8px);
+    }
+    81% {
+      transform: translate(3.35px, -0.62px) rotate(90deg) translateY(-5px) rotate(-93.75deg) translateX(-8px);
+    }
+    88% {
+      transform: translate(2.87px, 0.18px) rotate(90deg) translateY(-5px) rotate(-88.92deg) translateX(-8px);
+    }
+    94%,
+    100% {
+      transform: translate(3px, 0px) rotate(90deg) translateY(-5px) rotate(-90deg) translateX(-8px);
+    }
+  }
+  .cz-ani-equal [data-part="lower"] {
+    --cz-ani-track: cz-ani-equal-lower;
+    transform-origin: 12px 15.625px;
+  }
+  @keyframes cz-ani-equal-lower {
+    0%,
+    1% {
+      transform: translate(-3px, 0px) rotate(90deg) translateY(5px) rotate(-90deg) translateX(8px);
+    }
+    9% {
+      transform: translate(-3.37px, 0.19px) rotate(90deg) translateY(5px) rotate(-92.65deg) translateX(8px);
+    }
+    22% {
+      transform: translate(-1.48px, -3.625px) rotate(90deg) translateY(5px) rotate(-54.75deg) translateX(8px);
+    }
+    29% {
+      transform: translate(-2.03px, -3.625px) rotate(90deg) translateY(5px) rotate(-61.6deg) translateX(8px);
+    }
+    35% {
+      transform: translate(-1.86px, -3.625px) rotate(90deg) translateY(5px) rotate(-59.45deg) translateX(8px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.48, 1);
+    }
+    55% {
+      transform: translate(1.48px, -3.625px) rotate(-90deg) translateY(5px) rotate(54.75deg) translateX(-8px);
+    }
+    62% {
+      transform: translate(2.03px, -3.625px) rotate(-90deg) translateY(5px) rotate(61.6deg) translateX(-8px);
+    }
+    68% {
+      transform: translate(1.86px, -3.625px) rotate(-90deg) translateY(5px) rotate(59.45deg) translateX(-8px);
+    }
+    81% {
+      transform: translate(3.35px, 0.62px) rotate(-90deg) translateY(5px) rotate(93.75deg) translateX(-8px);
+    }
+    88% {
+      transform: translate(2.87px, -0.18px) rotate(-90deg) translateY(5px) rotate(88.92deg) translateX(-8px);
+    }
+    94%,
+    100% {
+      transform: translate(3px, 0px) rotate(-90deg) translateY(5px) rotate(90deg) translateX(-8px);
+    }
+  }
+}

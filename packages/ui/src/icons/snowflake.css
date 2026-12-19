@@ -1,0 +1,48 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Snowflake. */
+  .cz-ani-snowflake {
+    --cz-ani-span: 1780ms;
+  }
+  .cz-ani-snowflake [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.48, 1);
+  }
+  .cz-ani-snowflake [data-part="flake"] {
+    --cz-ani-track: cz-ani-snowflake-drift;
+  }
+  @keyframes cz-ani-snowflake-drift {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: 1.39px -0.57px;
+    }
+    27% {
+      translate: -0.07px -1.2px;
+      rotate: 21deg;
+    }
+    42% {
+      translate: -1.53px 0.18px;
+    }
+    58% {
+      translate: 0.02px 1.27px;
+      rotate: -24deg;
+    }
+    71% {
+      translate: 1.24px -0.11px;
+    }
+    81% {
+      rotate: 7.2deg;
+    }
+    85% {
+      translate: -0.54px -0.27px;
+    }
+    94% {
+      translate: 0.17px 0.09px;
+      rotate: -1.52deg;
+    }
+  }
+}

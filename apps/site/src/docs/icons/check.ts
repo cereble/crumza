@@ -3,21 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const check: IconDoc = {
   slug: 'check',
   name: 'Check',
-  group: 'Actions and editing',
-  summary:
-    'The check icon, in 3 designs. Also found as check, tick, done, success, confirm, circle, round, double, read, all.',
+  group: 'Actions',
+  summary: 'Marks an item as complete.',
   tags: ['check', 'tick', 'done', 'success', 'confirm', 'circle', 'round', 'double', 'read', 'all'],
   designs: [
-    { id: 'check', label: 'Check', motion: 'Its 4 parts turn, stretch, fade and draw themselves, each in its turn.' },
+    {
+      id: 'check',
+      label: 'Check',
+      motion: 'The check tucks in, presses down and flicks its long stroke upward.',
+    },
     {
       id: 'check-2',
-      label: 'Check 2',
-      motion: 'Its 4 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Check circle',
+      motion: 'The checkmark turns into a clock that ticks twice before snapping back.',
     },
     {
       id: 'check-3',
-      label: 'Check 3',
-      motion: 'Its 5 parts turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Checks',
+      motion: 'The two checkmarks dart forward in turn, each trailing two short lines.',
     },
   ],
 };

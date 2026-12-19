@@ -3,17 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const brush: IconDoc = {
   slug: 'brush',
   name: 'Brush',
-  group: 'Design and creativity',
-  summary:
-    'The brush icon, in 3 designs. Also found as brush, paint, decorate, wall, coat, roller, paint-roller, tin, bucket, can.',
+  group: 'Design',
+  summary: 'Applies a coat of paint or a texture.',
   tags: ['brush', 'paint', 'decorate', 'wall', 'coat', 'roller', 'paint-roller', 'tin', 'bucket', 'can'],
   designs: [
-    { id: 'brush', label: 'Brush', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'brush-2', label: 'Brush 2', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'brush',
+      label: 'Brush',
+      motion: 'The brush sweeps right and lifts, leaving a fresh swatch of paint.',
+    },
+    {
+      id: 'brush-2',
+      label: 'Roller',
+      motion: 'The handle swings as the roller lays down paint and a drop falls.',
+    },
     {
       id: 'brush-3',
-      label: 'Brush 3',
-      motion: 'Its 7 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Paint can',
+      motion: 'The handle rocks the can as paint rolls over the rim.',
     },
   ],
 };

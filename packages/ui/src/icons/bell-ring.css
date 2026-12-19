@@ -1,0 +1,160 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  .cz-ani-bell-ring {
+    --cz-ani-span: 1310ms;
+  }
+  /* The shell and clapper swing from one pin. The clapper catches up just after each reversal. */
+  .cz-ani-bell-ring [data-part] {
+    transform-origin: 12px 7.35px;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.61, 1);
+  }
+  .cz-ani-bell-ring [data-part="bell"] {
+    --cz-ani-track: cz-ani-bell-ring-bell;
+  }
+  .cz-ani-bell-ring [data-part="clapper"] {
+    --cz-ani-track: cz-ani-bell-ring-clapper;
+  }
+  .cz-ani-bell-ring [data-part="left-wave"] {
+    --cz-ani-track: cz-ani-bell-ring-left-wave;
+    transform-origin: 3.75px 6.5px;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1);
+  }
+  .cz-ani-bell-ring [data-part="right-wave"] {
+    --cz-ani-track: cz-ani-bell-ring-right-wave;
+    transform-origin: 20.25px 6.5px;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1);
+  }
+  @keyframes cz-ani-bell-ring-bell {
+    0%,
+    1%,
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(-12deg);
+    }
+    26% {
+      transform: rotate(25deg);
+    }
+    42% {
+      transform: rotate(-23deg);
+    }
+    57% {
+      transform: rotate(15deg);
+    }
+    70% {
+      transform: rotate(-8deg);
+    }
+    81% {
+      transform: rotate(4deg);
+    }
+    89% {
+      transform: rotate(-1.7deg);
+    }
+  }
+  @keyframes cz-ani-bell-ring-clapper {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    13.5% {
+      transform: rotate(-14deg);
+    }
+    28% {
+      transform: rotate(27deg);
+    }
+    44% {
+      transform: rotate(-25deg);
+    }
+    59.2% {
+      transform: rotate(17deg);
+    }
+    72% {
+      transform: rotate(-9.5deg);
+    }
+    83% {
+      transform: rotate(4.6deg);
+    }
+    91% {
+      transform: rotate(-1.7deg);
+    }
+  }
+  @keyframes cz-ani-bell-ring-left-wave {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      opacity: 1;
+    }
+    11% {
+      transform: translate(0.1px, 0.19px) rotate(4deg);
+      opacity: 0.46;
+    }
+    17% {
+      transform: translate(-0.04px, -0.13px) rotate(-4deg);
+      opacity: 0.23;
+    }
+    28% {
+      transform: translate(-0.15px, -1.05px) rotate(7deg);
+      opacity: 1;
+    }
+    38% {
+      transform: translate(-0.15px, -1.39px) rotate(10deg);
+      opacity: 0.17;
+    }
+    50% {
+      transform: translate(0.04px, -0.06px) rotate(-4deg);
+      opacity: 0.25;
+    }
+    61% {
+      transform: translate(-0.11px, -0.81px) rotate(6deg);
+      opacity: 1;
+    }
+    71% {
+      transform: translate(-0.18px, -1.02px) rotate(8deg);
+      opacity: 0.38;
+    }
+  }
+  @keyframes cz-ani-bell-ring-right-wave {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      opacity: 1;
+    }
+    13% {
+      transform: translate(0.13px, -0.61px) rotate(-6deg);
+      opacity: 1;
+    }
+    24% {
+      transform: translate(0.15px, -0.99px) rotate(-9deg);
+      opacity: 0.22;
+    }
+    34% {
+      transform: translate(-0.04px, -0.04px) rotate(5deg);
+      opacity: 0.25;
+    }
+    45% {
+      transform: translate(0.15px, -1.05px) rotate(-7deg);
+      opacity: 1;
+    }
+    56% {
+      transform: translate(0.1px, -1.3px) rotate(-11deg);
+      opacity: 0.17;
+    }
+    66% {
+      transform: translate(-0.04px, -0.07px) rotate(6deg);
+      opacity: 0.25;
+    }
+    75% {
+      transform: translate(0.11px, -0.59px) rotate(-6deg);
+      opacity: 1;
+    }
+  }
+}

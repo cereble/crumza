@@ -3,21 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const layoutList: IconDoc = {
   slug: 'layout-list',
   name: 'Layout list',
-  group: 'Interface and layout',
-  summary:
-    'The layout list icon, in 3 designs. Also found as layout, list, rows, items, feed, bullets, reorder, card, loading.',
-  tags: ['layout', 'list', 'rows', 'items', 'feed', 'bullets', 'reorder', 'card', 'loading'],
+  group: 'Layout',
+  summary: 'Arranges items in a list.',
+  tags: ['layout', 'list', 'rows', 'items', 'feed', 'bullets', 'reorder', 'card', 'chart', 'columns'],
   designs: [
-    { id: 'layout-list', label: 'Layout list', motion: 'Its 5 parts slide, stretch and fade, each in its turn.' },
+    {
+      id: 'layout-list',
+      label: 'Layout list',
+      motion: 'The squares hop over their lines, then return in reverse order.',
+    },
     {
       id: 'layout-list-2',
-      label: 'Layout list 2',
-      motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Rows',
+      motion: 'The rows split into six tiles, then snap back together.',
     },
     {
       id: 'layout-list-3',
-      label: 'Layout list 3',
-      motion: 'Its 8 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'List card',
+      motion: 'The bullets join into a baseline as the rows turn into chart columns.',
     },
   ],
 };

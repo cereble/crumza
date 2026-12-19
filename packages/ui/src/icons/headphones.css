@@ -1,404 +1,61 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Headphones. */
-  .cz-ani-headphones [data-part="cup-l"] {
-    transform-origin: 5.5px 17px;
+  /* All three parts rock together. After that turn, shift to each hinge to fold the cup inward. */
+  .cz-ani-headphones {
+    --cz-ani-span: 1180ms;
   }
-  .cz-ani-headphones [data-part="cup-r"] {
-    transform-origin: 18.5px 17px;
+  .cz-ani-headphones [data-part] {
+    --cz-ani-cup: 1;
+    --cz-ani-hinge: translateX(calc(var(--cz-ani-side) * 7.75px));
+    --cz-ani-back: translateX(calc(var(--cz-ani-side) * -7.75px));
+    animation-timing-function: cubic-bezier(0.38, 0, 0.28, 1);
   }
-  .cz-ani-headphones [data-part="wave-l"] {
-    transform-origin: 3.5px 17px;
+  .cz-ani-headphones [data-part="arch"] {
+    --cz-ani-track: cz-ani-headphones-beat;
+    --cz-ani-side: 0;
+    --cz-ani-cup: 0;
   }
-  .cz-ani-headphones [data-part="wave-r"] {
-    transform-origin: 20.5px 17px;
+  .cz-ani-headphones [data-part="left-cup"] {
+    --cz-ani-track: cz-ani-headphones-beat;
+    --cz-ani-side: -1;
   }
-  .cz-ani-headphones [data-part="wave-l"] {
-    opacity: 0;
+  .cz-ani-headphones [data-part="right-cup"] {
+    --cz-ani-track: cz-ani-headphones-beat;
+    --cz-ani-side: 1;
   }
-  .cz-ani-headphones [data-part="wave-r"] {
-    opacity: 0;
-  }
-  .cz-ani-headphones :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
-  }
-  @keyframes cz-ani-headphones-phones {
-    0% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  @keyframes cz-ani-headphones-beat {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg) var(--cz-ani-hinge) rotate(0deg) var(--cz-ani-back);
     }
-    4% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    10% {
+      transform: translate(0.18px, 0.52px) rotate(3deg) var(--cz-ani-hinge)
+        rotate(calc(var(--cz-ani-cup) * -3deg + var(--cz-ani-side) * 9deg)) var(--cz-ani-back);
     }
-    14% {
-      transform: translate(0px, 1.4px) rotate(-7deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    26% {
+      transform: translate(-0.81px, -0.91px) rotate(-12deg) var(--cz-ani-hinge)
+        rotate(calc(var(--cz-ani-cup) * 0.5deg + var(--cz-ani-side) * 4deg)) var(--cz-ani-back);
     }
-    24% {
-      transform: translate(0px, -0.7px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    36% {
-      transform: translate(0px, 1.4px) rotate(7deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    46% {
-      transform: translate(0px, -0.7px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    41% {
+      transform: translate(-0.08px, 0.46px) rotate(-1deg) var(--cz-ani-hinge)
+        rotate(calc(var(--cz-ani-cup) * 4deg + var(--cz-ani-side) * 16deg)) var(--cz-ani-back);
     }
     58% {
-      transform: translate(0px, 1.2px) rotate(-4deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translate(0.75px, -0.69px) rotate(11deg) var(--cz-ani-hinge)
+        rotate(calc(var(--cz-ani-cup) * -1deg + var(--cz-ani-side) * 3deg)) var(--cz-ani-back);
     }
-    70% {
-      transform: translate(0px, -0.4px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    72% {
+      transform: translate(0.08px, 0.34px) rotate(0.5deg) var(--cz-ani-hinge)
+        rotate(calc(var(--cz-ani-cup) * -3deg + var(--cz-ani-side) * 10deg)) var(--cz-ani-back);
     }
-    80% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    84% {
+      transform: translate(-0.14px, -0.14px) rotate(-2deg) var(--cz-ani-hinge)
+        rotate(calc(var(--cz-ani-cup) * 1deg + var(--cz-ani-side) * -2deg)) var(--cz-ani-back);
     }
+    96%,
     100% {
-      transform: translate(0px, 0px) rotate(0deg);
-    }
-  }
-  @keyframes cz-ani-headphones-cup-l {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    6% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    14% {
-      transform: scale(1.22, 1.22);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    24% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    28% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    36% {
-      transform: scale(1.22, 1.22);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    46% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    50% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    58% {
-      transform: scale(1.16, 1.16);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    70% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-headphones-cup-r {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    6% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    14% {
-      transform: scale(1.22, 1.22);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    24% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    28% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    36% {
-      transform: scale(1.22, 1.22);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    46% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    50% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    58% {
-      transform: scale(1.16, 1.16);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    70% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-headphones-wave-l {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    13.9% {
-      transform: translate(1.5px, 0px) scale(0.7, 0.7);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    14% {
-      transform: translate(1.5px, 0px) scale(0.7, 0.7);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    22.8% {
-      transform: translate(-0.22px, 0px) scale(1.087, 1.087);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    30% {
-      transform: translate(-0.5px, 0px) scale(1.15, 1.15);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    35.9% {
-      transform: translate(1.5px, 0px) scale(0.7, 0.7);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    36% {
-      transform: translate(1.5px, 0px) scale(0.7, 0.7);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    44.8% {
-      transform: translate(-0.22px, 0px) scale(1.087, 1.087);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    52% {
-      transform: translate(-0.5px, 0px) scale(1.15, 1.15);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    57.9% {
-      transform: translate(1.5px, 0px) scale(0.7, 0.7);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    58% {
-      transform: translate(1.5px, 0px) scale(0.7, 0.7);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    67.9% {
-      transform: translate(-0.22px, 0px) scale(1.13, 1.13);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    76% {
-      transform: translate(-0.5px, 0px) scale(1.2, 1.2);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    100% {
-      transform: translate(-0.5px, 0px) scale(1.2, 1.2);
-      opacity: 0;
-    }
-  }
-  @keyframes cz-ani-headphones-wave-r {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    13.9% {
-      transform: translate(-1.5px, 0px) scale(0.7, 0.7);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    14% {
-      transform: translate(-1.5px, 0px) scale(0.7, 0.7);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    22.8% {
-      transform: translate(0.22px, 0px) scale(1.087, 1.087);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    30% {
-      transform: translate(0.5px, 0px) scale(1.15, 1.15);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    35.9% {
-      transform: translate(-1.5px, 0px) scale(0.7, 0.7);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    36% {
-      transform: translate(-1.5px, 0px) scale(0.7, 0.7);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    44.8% {
-      transform: translate(0.22px, 0px) scale(1.087, 1.087);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    52% {
-      transform: translate(0.5px, 0px) scale(1.15, 1.15);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    57.9% {
-      transform: translate(-1.5px, 0px) scale(0.7, 0.7);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    58% {
-      transform: translate(-1.5px, 0px) scale(0.7, 0.7);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    67.9% {
-      transform: translate(0.22px, 0px) scale(1.13, 1.13);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    76% {
-      transform: translate(0.5px, 0px) scale(1.2, 1.2);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    100% {
-      transform: translate(0.5px, 0px) scale(1.2, 1.2);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-headphones[data-playing] [data-part="phones"],
-    .cz-ani-headphones[data-trigger="loop"] [data-part="phones"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="phones"] {
-      animation: cz-ani-headphones-phones calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-playing] [data-part="cup-l"],
-    .cz-ani-headphones[data-trigger="loop"] [data-part="cup-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="cup-l"] {
-      animation: cz-ani-headphones-cup-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-playing] [data-part="cup-r"],
-    .cz-ani-headphones[data-trigger="loop"] [data-part="cup-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="cup-r"] {
-      animation: cz-ani-headphones-cup-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-playing] [data-part="wave-l"],
-    .cz-ani-headphones[data-trigger="loop"] [data-part="wave-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="wave-l"] {
-      animation: cz-ani-headphones-wave-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-playing] [data-part="wave-r"],
-    .cz-ani-headphones[data-trigger="loop"] [data-part="wave-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="wave-r"] {
-      animation: cz-ani-headphones-wave-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-headphones[data-trigger="hover"]:hover [data-part="phones"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="phones"] {
-      animation: cz-ani-headphones-phones calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:hover [data-part="cup-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="cup-l"] {
-      animation: cz-ani-headphones-cup-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:hover [data-part="cup-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="cup-r"] {
-      animation: cz-ani-headphones-cup-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:hover [data-part="wave-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="wave-l"] {
-      animation: cz-ani-headphones-wave-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:hover [data-part="wave-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="wave-r"] {
-      animation: cz-ani-headphones-wave-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-headphones[data-trigger="hover"]:active [data-part="phones"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="phones"] {
-      animation: cz-ani-headphones-phones calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:active [data-part="cup-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="cup-l"] {
-      animation: cz-ani-headphones-cup-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:active [data-part="cup-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="cup-r"] {
-      animation: cz-ani-headphones-cup-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:active [data-part="wave-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="wave-l"] {
-      animation: cz-ani-headphones-wave-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-headphones[data-trigger="hover"]:active [data-part="wave-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-headphones[data-trigger="hover"]
-      [data-part="wave-r"] {
-      animation: cz-ani-headphones-wave-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+      transform: translate(0px, 0px) rotate(0deg) var(--cz-ani-hinge) rotate(0deg) var(--cz-ani-back);
     }
   }
 }

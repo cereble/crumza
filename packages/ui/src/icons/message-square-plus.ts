@@ -1,8 +1,7 @@
-// Message square plus, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Message square plus 3. */
 export const messageSquarePlusIcon3: string = `<svg class="cz-ani cz-ani-message-square-plus-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="burst"><path d="M21.19 15.81L22.18 14.82"/><path d="M21.19 21.19L22.18 22.18"/><path d="M15.81 21.19L14.82 22.18"/><path d="M15.81 15.81L14.82 14.82"/></g>
-  <g data-part="bubble"><path data-fill="solid" d="M13.5 18H8l-4.2 3.3a.5.5 0 0 1-.8-.4V6a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 6v6.5"/><path data-fill="cutout" data-part="l1" pathLength="1" d="M7 8.5h10"/><path data-fill="cutout" data-part="l2" pathLength="1" d="M7 12.5h5"/></g>
-  <g data-part="plus"><path d="M18.5 15.5v6M15.5 18.5h6"/></g>
-</svg>`;
+  <path data-part="bubble" data-fill="solid" d="M9 3H15C19.8 3 21 4.2 21 9V10.5Q21 12 19.5 12H16.25C13.25 12 12.25 13 12.25 16V17Q12.25 18.5 10.75 18.5H10Q9 18.5 8.1 19.1L5.3 21Q3 22.5 3 19.8V9C3 4.2 4.2 3 9 3Z"/>
+  <path data-part="first" data-fill="cutout" d="M6.75 8.25H16.5"/>
+  <path data-part="last" data-fill="cutout" d="M6.75 13.25H8.75"/>
+  <path data-part="insert" data-fill="cutout" opacity="0" d="M6.75 11H10.5"/>
+  <path data-part="add" data-fill="ink" d="M15.85 18.5H21.15M18.5 15.85V21.15"/></svg>`;

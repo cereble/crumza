@@ -3,13 +3,37 @@ import type { IconDoc } from '../types.ts';
 export const chefHat: IconDoc = {
   slug: 'chef-hat',
   name: 'Chef hat',
-  group: 'Food and lifestyle',
-  summary:
-    'The chef hat icon, in 3 designs. Also found as chef, hat, cook, kitchen, toque, face, moustache, badge, restaurant, circle.',
-  tags: ['chef', 'hat', 'cook', 'kitchen', 'toque', 'face', 'moustache', 'badge', 'restaurant', 'circle'],
+  group: 'Food',
+  summary: 'Opens cooking instructions or a chef profile.',
+  tags: [
+    'chef',
+    'hat',
+    'cook',
+    'kitchen',
+    'toque',
+    'face',
+    'moustache',
+    'badge',
+    'restaurant',
+    'circle',
+    'seal',
+    'checkmark',
+  ],
   designs: [
-    { id: 'chef-hat', label: 'Chef hat', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'chef-hat-2', label: 'Chef hat 2', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'chef-hat-3', label: 'Chef hat 3', motion: 'Its 4 parts turn, stretch and fade, each in its turn.' },
+    {
+      id: 'chef-hat',
+      label: 'Chef hat',
+      motion: 'The hat puffs up and its three pleats ripple across the crown.',
+    },
+    {
+      id: 'chef-hat-2',
+      label: 'Chef',
+      motion: 'The chef tilts their head, winks and twitches their moustache.',
+    },
+    {
+      id: 'chef-hat-3',
+      label: 'Chef badge',
+      motion: 'A checkmark appears in two strokes as the hat lifts.',
+    },
   ],
 };

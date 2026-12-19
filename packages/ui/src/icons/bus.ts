@@ -1,22 +1,54 @@
-// Bus, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Bus. */
 export const busIcon: string = `<svg class="cz-ani cz-ani-bus" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="bump"><path d="M10 20.5a2 2 0 0 1 4 0"/></g>
-  <g data-part="road"><path d="M2.5 22h3M10.5 22h3M18.5 22h3"/></g>
-  <g data-part="front-up"><g data-part="back-up"><g data-part="bus"><path data-fill="solid" d="M5 17.5H4.5A2.5 2.5 0 0 1 2 15V7.5A2.5 2.5 0 0 1 4.5 5H18a4 4 0 0 1 4 4v6a2.5 2.5 0 0 1-2.5 2.5H19"/><path d="M9 17.5h6"/><rect data-fill="hole" x="4.5" y="8" width="3" height="3.5" rx="0.8"/><rect data-fill="hole" x="10.5" y="8" width="3" height="3.5" rx="0.8"/><rect data-fill="hole" x="16.5" y="8" width="3" height="3.5" rx="0.8"/><circle data-fill="knockout" cx="7" cy="17.5" r="2"/><circle data-fill="knockout" cx="17" cy="17.5" r="2"/></g></g></g>
+  <path data-part="rise" opacity="0" d="M14.2 21.28Q17 18.68 19.8 21.28"/>
+  <g data-part="shuttle">
+    <path data-fill="solid" d="M3.15 9.27C3.15 6.24 4.24 5.14 7.35 5.14H14.39C17.57 5.14 18.7 5.99 19.46 9.06L20.62 13.51C21.07 15.24 20.39 16.1 18.5 16.1H5.85C3.86 16.1 3.15 15.33 3.15 13.47Z"/>
+    <path d="M3.15 10.81H19.87M8.49 5.21V10.81M14.01 5.21V10.81"/>
+    <path data-fill="hole" stroke="none" d="M4.46 9.26C4.46 7.1 5.1 6.49 6.92 6.49H7.18Q7.64 6.49 7.64 6.95V9.67Q7.64 10.15 7.16 10.15H4.94Q4.46 10.15 4.46 9.67ZM9.34 7.04Q9.34 6.49 9.89 6.49H12.61Q13.16 6.49 13.16 7.04V9.6Q13.16 10.15 12.61 10.15H9.89Q9.34 10.15 9.34 9.6ZM14.86 7.01Q14.86 6.49 15.33 6.49C17.01 6.49 17.61 7.21 18.11 9.48Q18.26 10.15 17.63 10.15H15.38Q14.86 10.15 14.86 9.63Z"/>
+    <circle data-fill="surface" cx="7" cy="16.4" r="2.05"/>
+    <circle data-fill="surface" cx="17" cy="16.4" r="2.05"/>
+    <path data-fill="hole" stroke="none" d="M5.78 16.4a1.22 1.22 0 1 0 2.44 0a1.22 1.22 0 1 0 -2.44 0M15.78 16.4a1.22 1.22 0 1 0 2.44 0a1.22 1.22 0 1 0 -2.44 0"/>
+  </g>
 </svg>`;
 
-/** Bus 2. */
+/** Double decker. */
 export const busIcon2: string = `<svg class="cz-ani cz-ani-bus-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="speed"><path d="M1.5 6h-3M2 13.5h-4"/></g>
-  <g data-part="skid"><path d="M19.98 19.18L20.66 17.31"/><path d="M20.65 19.7L22.29 18.55"/><path d="M20.9 20.5L22.9 20.5"/></g>
-  <g data-part="bus"><g data-part="lower"><path data-fill="solid" d="M5.5 18.5a2 2 0 0 1-2-2v-6h17v6a2 2 0 0 1-2 2"/><path d="M9.5 18.5h5"/><path data-fill="cutout" d="M6.5 14.2h11"/><circle data-fill="knockout" cx="7.5" cy="18.5" r="2"/><circle data-fill="knockout" cx="16.5" cy="18.5" r="2"/></g><g data-part="upper"><path data-fill="solid" d="M3.5 10.5V5A2.5 2.5 0 0 1 6 2.5h12A2.5 2.5 0 0 1 20.5 5v5.5z"/><path data-fill="cutout" d="M6.5 6.5h11"/></g></g>
+  <g data-part="chassis">
+    <g data-part="coach">
+      <path data-fill="solid" d="M3.27 7.64C3.27 4.09 4.17 3.12 7.61 3.12H14.29C18.23 3.12 18.52 4.45 19.23 8.06L20.76 15.44C21.03 16.74 19.82 17.61 17.88 17.61H6.28C4.16 17.61 3.27 17.31 3.27 15.44Z"/>
+      <path data-fill="solid" d="M3.56 9.83H19.61"/>
+      <path data-fill="cutout" d="M6.49 6.46H7.47M10.76 6.46H11.78M15.06 6.46H16.03"/>
+      <path data-fill="cutout" d="M6.48 12.99H6.92M17.06 12.99H17.51"/>
+      <g data-part="left">
+        <path data-fill="cutout" d="M10.65 16.24V12.89"/>
+      </g>
+      <g data-part="right">
+        <path data-fill="cutout" d="M13.35 16.24V12.89"/>
+      </g>
+    </g>
+    <circle cx="6.22" cy="19.37" r="2.02" data-fill="surface"/>
+    <circle cx="6.22" cy="19.37" r="1.15" data-fill="hole" stroke="none"/>
+    <circle cx="17.78" cy="19.37" r="2.02" data-fill="surface"/>
+    <circle cx="17.78" cy="19.37" r="1.15" data-fill="hole" stroke="none"/>
+  </g>
 </svg>`;
 
-/** Bus 3. */
+/** Bus front. */
 export const busIcon3: string = `<svg class="cz-ani cz-ani-bus-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="flash"><path d="M5 20.5 3 22.5M19 20.5l2 2M12 21.5v2"/></g>
-  <path d="M7.5 18.5V21M16.5 18.5V21"/>
-  <g data-part="bus"><g data-part="ear-l"><path d="M4.5 8.5H3.2a1 1 0 0 0-1 1V12"/></g><g data-part="ear-r"><path d="M19.5 8.5h1.3a1 1 0 0 1 1 1V12"/></g><rect data-fill="solid" x="4.5" y="3" width="15" height="15.5" rx="3"/><path data-fill="cutout" data-part="sign" pathLength="1" d="M9 5.6h6"/><rect data-fill="hole" x="7" y="8" width="10" height="5" rx="1.2"/><g data-part="lamp-l"><path data-fill="cutout" d="M7.6 15.8h.01"/></g><g data-part="lamp-r"><path data-fill="cutout" d="M16.4 15.8h.01"/></g></g>
+  <path data-fill="ink" d="M7.5 18.52V21.45M16.5 18.52V21.45"/>
+  <g data-part="cab">
+    <g data-part="left">
+      <path d="M4.82 8.54C2.55 8.54 2.11 8.76 2.11 10.8V11.94"/>
+    </g>
+    <g data-part="right">
+      <path d="M19.18 8.54C21.45 8.54 21.89 8.76 21.89 10.8V11.94"/>
+    </g>
+    <path data-fill="surface" d="M9.82 2.44H14.18C17.72 2.44 18.96 3.64 19.07 7.02L19.29 15.33C19.37 18.28 18.35 19.31 15.28 19.31H8.72C5.65 19.31 4.63 18.28 4.71 15.33L4.93 7.02C5.04 3.64 6.28 2.44 9.82 2.44Z"/>
+    <path data-fill="cutout" d="M9.37 5.11H14.63M7.71 16.66H9.01M14.99 16.66H16.29"/>
+    <path data-fill="solid" d="M4.94 8.14C7.88 7.52 16.12 7.52 19.06 8.14M4.88 13.37C7.3 14.09 16.7 14.09 19.12 13.37"/>
+    <path stroke="none" data-fill="hole" d="M9.91 7.71H14.09C16.01 7.71 17.32 8.18 17.32 9.95V11.65C17.32 13.51 16.05 13.91 14.09 13.91H9.91C7.95 13.91 6.68 13.51 6.68 11.65V9.95C6.68 8.18 7.99 7.71 9.91 7.71Z"/>
+    <g data-part="wiper">
+      <path d="M12 13.91C10.92 13.04 10.06 12.3 9.41 11.11"/>
+    </g>
+  </g>
 </svg>`;

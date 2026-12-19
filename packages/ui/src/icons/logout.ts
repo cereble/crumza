@@ -1,21 +1,36 @@
-// Log out, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Log out. */
 export const logoutIcon: string = `<svg class="cz-ani cz-ani-logout" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="door"><path d="M9.5 20.5H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h3.5"/></g>
-  <g data-part="dust"><path d="M9 15.5l-1.5 1M9 8.5 7.5 7.5"/></g>
-  <g data-part="arrow"><path d="M10 12h10.5"/><path data-fill="solid" d="M16.5 7.5 21 12l-4.5 4.5"/></g>
+  <g data-part="jamb" opacity="0"><path d="M10.46 5.22H12.14C13.91 5.22 14.26 5.65 14.26 7.56M10.46 18.78H12.14C13.91 18.78 14.26 18.35 14.26 16.44"/></g>
+  <g data-part="door">
+    <path data-fill="solid" d="M2.8 8.2C2.8 5.3 3.14 4.85 5.81 4L7.15 3.58C9.16 2.95 9.85 3.36 9.85 5.92V18.08C9.85 20.64 9.16 21.05 7.15 20.42L5.81 20C3.14 19.15 2.8 18.7 2.8 15.8Z"/>
+    <g data-part="handle"><path data-fill="cutout" d="M6.95 11.89L5.7 12.11"/></g>
+  </g>
+  <g data-part="arrow">
+    <g data-part="shaft"><path data-fill="ink" d="M13.3 12H20.42"/></g>
+    <path data-fill="solid" stroke="none" d="M17.145 8.345L17.48 9.685C17.68 10.485 17.43 10.775 16.7 10.775V13.225C17.43 13.225 17.68 13.515 17.48 14.315L17.145 15.655L21.32 12Z"/>
+    <path d="M17.97 8.14L20.51 10.85C21.45 11.85 21.45 12.15 20.51 13.15L17.97 15.86"/>
+  </g>
 </svg>`;
 
-/** Log out 2. */
+/** Power. */
 export const logoutIcon2: string = `<svg class="cz-ani cz-ani-logout-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="flash"><path d="M12 2L12 -0.5"/><path d="M19.42 5.08L21.19 3.31"/><path d="M22.5 12.5L25 12.5"/><path d="M19.42 19.92L21.19 21.69"/><path d="M12 23L12 25.5"/><path d="M4.58 19.92L2.81 21.69"/><path d="M1.5 12.5L-1 12.5"/><path d="M4.58 5.08L2.81 3.31"/></g>
-  <g data-part="pwr"><g data-part="arc"><path d="M7.4 6.4a8 8 0 1 0 9.2 0"/></g><g data-part="bar"><path d="M12 3v8.5"/></g></g>
+  <g data-part="rails" opacity="0"><path data-fill="ink" d="M11 4.18H13M11 20.98H13"/></g>
+  <g data-part="left"><path data-fill="ink" d="M7.182 5.6991A8.4 8.4 0 0 0 5.1191 17.398A8.4 8.4 0 0 0 16.818 19.4609"/></g>
+  <g data-part="right"><path data-fill="ink" d="M16.818 5.6991A8.4 8.4 0 0 1 18.8809 17.398A8.4 8.4 0 0 1 7.182 19.4609"/></g>
+  <g data-part="switch">
+    <g data-part="pin"><path data-fill="ink" d="M12 3.1V11.7"/></g>
+    <g data-part="knob"><path data-fill="ink" d="M12 3.1v.01"/></g>
+    <g data-part="foot"><path data-fill="ink" d="M12 11.7v-.01"/></g>
+  </g>
 </svg>`;
 
-/** Log out 3. */
+/** Exit circle. */
 export const logoutIcon3: string = `<svg class="cz-ani cz-ani-logout-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="wake"><path d="M-1.5 9.5h3M-2.5 12H1M-1.5 14.5h3"/></g>
-  <g data-part="ring"><path d="M15 5.07a8 8 0 1 0 0 13.86"/></g>
-  <g data-part="arrow"><path d="M10 12h11"/><path data-fill="solid" d="M17.5 8.5 21 12l-3.5 3.5"/></g>
+  <g data-part="upper"><path data-fill="ink" d="M15.622 4.9698A8.48 8.48 0 0 0 3.8498 7.258A8.48 8.48 0 0 0 6.138 19.0302"/></g>
+  <g data-part="lower"><path data-fill="ink" d="M15.622 19.0302A8.48 8.48 0 0 1 3.8498 16.742A8.48 8.48 0 0 1 6.138 4.9698"/></g>
+  <g data-part="arrow">
+    <g data-part="shaft"><path data-fill="ink" d="M10.26 12H19.7"/></g>
+    <path data-fill="solid" stroke="none" d="M16.07 8.08V9.66C16.07 10.5 15.78 10.78 14.94 10.78V13.22C15.78 13.22 16.07 13.5 16.07 14.34V15.92L20.6 12Z"/>
+    <path d="M16.92 8.08L19.92 10.88C20.83 11.73 20.83 12.27 19.92 13.12L16.92 15.92"/>
+  </g>
 </svg>`;

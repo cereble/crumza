@@ -8,7 +8,7 @@ Crumza is not a package you import from. The `crumza` command copies each compon
 its stylesheet, and its React component or, for plain HTML, its behaviour. From then on the code is yours to read and
 change, by hand or with an AI agent. Nothing it copies needs a runtime library besides React.
 
-> This is an alpha. Names and markup can still change between versions.
+> This is a beta. Names and markup can still change before 1.0.
 
 ## Start
 

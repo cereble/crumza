@@ -1,0 +1,100 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Desk. */
+  .cz-ani-desk {
+    --cz-ani-span: 1750ms;
+  }
+  .cz-ani-desk [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.32, 1);
+  }
+  /* The head turns about the end of the arm and the drawer carries its pull. */
+  .cz-ani-desk [data-part="arm"] {
+    --cz-ani-track: cz-ani-desk-arm;
+    transform-origin: 19.29px 12.91px;
+  }
+  .cz-ani-desk [data-part="lamp"] {
+    --cz-ani-track: cz-ani-desk-lamp;
+    transform-origin: 19.29px 12.91px;
+  }
+  .cz-ani-desk [data-part="drawer"] {
+    --cz-ani-track: cz-ani-desk-drawer;
+  }
+  @keyframes cz-ani-desk-arm {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(14deg);
+    }
+    31% {
+      transform: rotate(-14.25deg);
+    }
+    42% {
+      transform: rotate(-10deg);
+    }
+    55% {
+      transform: rotate(-12.25deg);
+    }
+    73% {
+      transform: rotate(21deg);
+    }
+    86% {
+      transform: rotate(-2deg);
+    }
+    93% {
+      transform: rotate(1deg);
+    }
+  }
+  @keyframes cz-ani-desk-lamp {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg) translate(-3.1px, -7.37px) rotate(0deg) translate(3.1px, 7.37px);
+    }
+    11% {
+      transform: rotate(14deg) translate(-3.1px, -7.37px) rotate(8deg) translate(3.1px, 7.37px);
+    }
+    31% {
+      transform: rotate(-14.25deg) translate(-3.1px, -7.37px) rotate(6.25deg) translate(3.1px, 7.37px);
+    }
+    42% {
+      transform: rotate(-10deg) translate(-3.1px, -7.37px) rotate(-5deg) translate(3.1px, 7.37px);
+    }
+    55% {
+      transform: rotate(-12.25deg) translate(-3.1px, -7.37px) rotate(5.75deg) translate(3.1px, 7.37px);
+    }
+    73% {
+      transform: rotate(21deg) translate(-3.1px, -7.37px) rotate(2deg) translate(3.1px, 7.37px);
+    }
+    86% {
+      transform: rotate(-2deg) translate(-3.1px, -7.37px) rotate(-3deg) translate(3.1px, 7.37px);
+    }
+    93% {
+      transform: rotate(1deg) translate(-3.1px, -7.37px) rotate(1deg) translate(3.1px, 7.37px);
+    }
+  }
+  @keyframes cz-ani-desk-drawer {
+    0%,
+    1%,
+    8%,
+    85%,
+    100% {
+      transform: translateY(0px);
+    }
+    27%,
+    51% {
+      transform: translateY(3.04px);
+    }
+    68% {
+      transform: translateY(0px);
+    }
+    75% {
+      transform: translateY(0.38px);
+    }
+  }
+}

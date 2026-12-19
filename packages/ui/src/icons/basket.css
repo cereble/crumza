@@ -1,0 +1,131 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Basket. */
+  .cz-ani-basket {
+    --cz-ani-span: 1510ms;
+  }
+  .cz-ani-basket [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.34, 1);
+  }
+  /* The body and handles share the same tilt. Shift the pivot six units for each hinge. */
+  .cz-ani-basket [data-part="body"],
+  .cz-ani-basket [data-part="left"],
+  .cz-ani-basket [data-part="right"] {
+    --cz-ani-track: cz-ani-basket-body;
+    --cz-ani-hinge: translateX(calc(6px * var(--cz-ani-side)));
+    --cz-ani-return: translateX(calc(-6px * var(--cz-ani-side)));
+    transform-origin: 12px 10.5px;
+  }
+  .cz-ani-basket [data-part="body"] {
+    --cz-ani-side: 0;
+  }
+  .cz-ani-basket [data-part="left"] {
+    --cz-ani-side: -1;
+  }
+  .cz-ani-basket [data-part="right"] {
+    --cz-ani-side: 1;
+  }
+  .cz-ani-basket [data-part="parcel"] {
+    --cz-ani-track: cz-ani-basket-parcel;
+    transform-origin: 12px 4.4px;
+  }
+  .cz-ani-basket [data-part="fruit"] {
+    --cz-ani-track: cz-ani-basket-fruit;
+  }
+  @keyframes cz-ani-basket-body {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) var(--cz-ani-hinge) rotate(calc(0deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    6% {
+      transform: translateY(0.34px) rotate(0deg) var(--cz-ani-hinge) rotate(calc(-2.5deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    19% {
+      transform: translateY(-0.34px) rotate(0deg) var(--cz-ani-hinge) rotate(calc(54deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    28% {
+      transform: translateY(-0.16px) rotate(0deg) var(--cz-ani-hinge) rotate(calc(50deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    39% {
+      transform: translateY(0.84px) rotate(6.5deg) var(--cz-ani-hinge) rotate(calc(53deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    48% {
+      transform: translateY(-0.18px) rotate(-1.6deg) var(--cz-ani-hinge) rotate(calc(54deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    55% {
+      transform: translateY(0px) rotate(0deg) var(--cz-ani-hinge) rotate(calc(51deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    66% {
+      transform: translateY(1px) rotate(-7deg) var(--cz-ani-hinge) rotate(calc(53deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    75% {
+      transform: translateY(-0.13px) rotate(3deg) var(--cz-ani-hinge) rotate(calc(50deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    87% {
+      transform: translateY(0.16px) rotate(-1deg) var(--cz-ani-hinge) rotate(calc(-3deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+    96% {
+      transform: translateY(0px) rotate(0deg) var(--cz-ani-hinge) rotate(calc(1.5deg * var(--cz-ani-side)))
+        var(--cz-ani-return);
+    }
+  }
+  @keyframes cz-ani-basket-parcel {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    15% {
+      transform: translate(1.33px, 0.33px) rotate(-24deg);
+      opacity: 0;
+    }
+    19% {
+      transform: translate(1.12px, 0px) rotate(-17deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.42, 0.01, 0.76, 0.41);
+    }
+    37% {
+      transform: translate(-0.2px, 11.8px) rotate(10deg);
+      opacity: 1;
+    }
+    38% {
+      transform: translate(-0.2px, 11.8px) rotate(10deg);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-basket-fruit {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    40% {
+      transform: translate(-1.7px, 0.25px);
+      opacity: 0;
+    }
+    44% {
+      transform: translate(-1.28px, -0.2px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.45, 0.01, 0.76, 0.41);
+    }
+    64% {
+      transform: translate(0.16px, 11.6px);
+      opacity: 1;
+    }
+    65% {
+      transform: translate(0.16px, 11.6px);
+      opacity: 0;
+    }
+  }
+}

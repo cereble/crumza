@@ -1,0 +1,93 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Wrench. */
+  .cz-ani-wrench {
+    --cz-ani-span: 1480ms;
+  }
+  .cz-ani-wrench [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.42, 1);
+  }
+  .cz-ani-wrench [data-part="tool"] {
+    --cz-ani-track: cz-ani-wrench-tool;
+    transform-origin: 15.94px 8.06px;
+  }
+  @keyframes cz-ani-wrench-tool {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+      translate: none;
+    }
+    12% {
+      transform: rotate(-11deg);
+      translate: 0.38px -0.38px;
+    }
+    17% {
+      transform: rotate(-15deg);
+      translate: 0.62px -0.62px;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.68, 0.78);
+    }
+    32% {
+      transform: rotate(15deg);
+      translate: 0.62px -0.62px;
+    }
+    42% {
+      translate: -0.29px 0.29px;
+    }
+    52% {
+      transform: rotate(-15deg);
+      translate: 0.62px -0.62px;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.68, 0.78);
+    }
+    67% {
+      transform: rotate(15deg);
+      translate: 0.62px -0.62px;
+    }
+    79% {
+      translate: -0.49px 0.49px;
+    }
+    83% {
+      transform: rotate(-4deg);
+    }
+    89% {
+      transform: rotate(1deg);
+      translate: 0.07px -0.07px;
+    }
+  }
+  .cz-ani-wrench [data-part="bolt"] {
+    --cz-ani-track: cz-ani-wrench-bolt;
+    transform-origin: 16.56px 7.44px;
+  }
+  @keyframes cz-ani-wrench-bolt {
+    0%,
+    4%,
+    97%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    17% {
+      transform: none;
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.68, 0.78);
+    }
+    32% {
+      transform: rotate(30deg);
+    }
+    52% {
+      transform: rotate(30deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.68, 0.78);
+    }
+    67%,
+    74% {
+      transform: rotate(60deg);
+      opacity: 1;
+    }
+    84% {
+      transform: rotate(60deg);
+      opacity: 0;
+    }
+  }
+}

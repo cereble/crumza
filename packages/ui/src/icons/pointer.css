@@ -1,0 +1,94 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The index rotates about the centre of its round tip. From 31% to 61% the
+     hand travels with the key, keeping a 0.18-unit overlap for antialiasing. */
+  .cz-ani-pointer {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-pointer [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.38, 1);
+  }
+  .cz-ani-pointer [data-part="hand"] {
+    --cz-ani-track: cz-ani-pointer-hand;
+    transform-origin: 10.47px 4.92px;
+  }
+  @keyframes cz-ani-pointer-hand {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(-1.53px, 0.69px) rotate(-9deg);
+      animation-timing-function: cubic-bezier(0.41, 0, 0.59, 0.76);
+    }
+    31% {
+      transform: translate(3.28px, -0.8px) rotate(19.5deg);
+      animation-timing-function: cubic-bezier(0.24, 0.25, 0.34, 1);
+    }
+    40% {
+      transform: translate(4.73px, -0.8px) rotate(27.8deg);
+    }
+    46% {
+      transform: translate(4.54px, -0.8px) rotate(26.2deg);
+    }
+    53% {
+      transform: translate(4.66px, -0.8px) rotate(26.8deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.68, 0.53);
+    }
+    61% {
+      transform: translate(3.28px, -0.8px) rotate(19.1deg);
+      animation-timing-function: cubic-bezier(0.32, 0.25, 0.51, 1);
+    }
+    77% {
+      transform: translate(-1.1px, 0.27px) rotate(-7deg);
+    }
+    86% {
+      transform: translate(0.47px, -0.09px) rotate(3deg);
+    }
+    94% {
+      transform: translate(-0.18px, 0.06px) rotate(-1deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-pointer [data-part="key"] {
+    --cz-ani-track: cz-ani-pointer-key;
+  }
+  @keyframes cz-ani-pointer-key {
+    0%,
+    31% {
+      transform: translateX(0px);
+      animation-timing-function: cubic-bezier(0.24, 0.25, 0.34, 1);
+    }
+    40% {
+      transform: translateX(1.45px);
+    }
+    46% {
+      transform: translateX(1.26px);
+    }
+    53% {
+      transform: translateX(1.38px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.68, 0.53);
+    }
+    61% {
+      transform: translateX(0px);
+      animation-timing-function: cubic-bezier(0.28, 0.53, 0.39, 1);
+    }
+    66% {
+      transform: translateX(-0.36px);
+    }
+    72% {
+      transform: translateX(0.16px);
+    }
+    79% {
+      transform: translateX(-0.07px);
+    }
+    86%,
+    100% {
+      transform: translateX(0px);
+    }
+  }
+}

@@ -1,0 +1,117 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* ID card. Both printed lines swing into a check at the same point on the moving card. */
+  .cz-ani-id-card {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-id-card [data-part] {
+    transform-origin: 12px 6.22px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.54, 1);
+  }
+  .cz-ani-id-card [data-part="holder"] {
+    --cz-ani-track: cz-ani-id-card-holder;
+  }
+  @keyframes cz-ani-id-card-holder {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-1.44px, -0.6px) rotate(-13deg);
+    }
+    28% {
+      transform: translate(2.25px, -0.68px) rotate(20deg);
+    }
+    44% {
+      transform: translate(-1.67px, -0.45px) rotate(-15deg);
+    }
+    56% {
+      transform: translate(0.9px, 0.03px) rotate(7deg);
+    }
+    65% {
+      transform: translate(-0.44px, 0.04px) rotate(-3deg);
+    }
+    72% {
+      transform: translate(0.3px, 0px) rotate(2deg);
+    }
+    81% {
+      transform: translate(-0.78px, -0.25px) rotate(-6deg);
+    }
+    93% {
+      transform: translate(0.34px, 0.03px) rotate(2deg);
+    }
+  }
+  .cz-ani-id-card [data-part="name"] {
+    --cz-ani-track: cz-ani-id-card-name;
+  }
+  @keyframes cz-ani-id-card-name {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translate(2px, 5.12px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-1.44px, -0.6px) rotate(-13deg) translate(2px, 5.12px) rotate(0deg);
+    }
+    28% {
+      transform: translate(2.25px, -0.68px) rotate(20deg) translate(4.86px, 7.24px) rotate(-68deg);
+    }
+    44% {
+      transform: translate(-1.67px, -0.45px) rotate(-15deg) translate(3.34px, 9.03px) rotate(-51deg);
+    }
+    56% {
+      transform: translate(0.9px, 0.03px) rotate(7deg) translate(3.34px, 9.03px) rotate(-51deg);
+    }
+    65% {
+      transform: translate(-0.44px, 0.04px) rotate(-3deg) translate(3.34px, 9.03px) rotate(-51deg);
+    }
+    72% {
+      transform: translate(0.3px, 0px) rotate(2deg) translate(3.34px, 9.03px) rotate(-51deg);
+    }
+    81% {
+      transform: translate(-0.78px, -0.25px) rotate(-6deg) translate(4.74px, 7.31px) rotate(-64deg);
+    }
+    93% {
+      transform: translate(0.34px, 0.03px) rotate(2deg) translate(2px, 5.12px) rotate(0deg);
+    }
+  }
+  .cz-ani-id-card [data-part="number"] {
+    --cz-ani-track: cz-ani-id-card-number;
+  }
+  @keyframes cz-ani-id-card-number {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translate(4.13px, 9.04px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-1.44px, -0.6px) rotate(-13deg) translate(4.13px, 9.04px) rotate(0deg);
+    }
+    28% {
+      transform: translate(2.25px, -0.68px) rotate(20deg) translate(3.21px, 9.24px) rotate(13deg);
+    }
+    44% {
+      transform: translate(-1.67px, -0.45px) rotate(-15deg) translate(3.34px, 9.03px) rotate(41deg);
+    }
+    56% {
+      transform: translate(0.9px, 0.03px) rotate(7deg) translate(3.34px, 9.03px) rotate(41deg);
+    }
+    65% {
+      transform: translate(-0.44px, 0.04px) rotate(-3deg) translate(3.34px, 9.03px) rotate(41deg);
+    }
+    72% {
+      transform: translate(0.3px, 0px) rotate(2deg) translate(3.34px, 9.03px) rotate(41deg);
+    }
+    81% {
+      transform: translate(-0.78px, -0.25px) rotate(-6deg) translate(3.36px, 9.11px) rotate(19deg);
+    }
+    93% {
+      transform: translate(0.34px, 0.03px) rotate(2deg) translate(4.13px, 9.04px) rotate(0deg);
+    }
+  }
+}

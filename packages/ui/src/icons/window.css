@@ -1,0 +1,81 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Window. */
+  .cz-ani-window {
+    --cz-ani-span: 1280ms;
+  }
+  .cz-ani-window [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.24, 1);
+  }
+  .cz-ani-window [data-part="back"] {
+    --cz-ani-track: cz-ani-window-back;
+  }
+  /* Both tracks carry the same window. Only the tab glides along its tilted title bar. */
+  .cz-ani-window [data-part="front"] {
+    --cz-ani-track: cz-ani-window-front;
+    --cz-window-slide: 0px;
+  }
+  .cz-ani-window [data-part="tab"] {
+    --cz-ani-track: cz-ani-window-front;
+    --cz-window-slide: 1px;
+  }
+  @keyframes cz-ani-window-front {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translateX(0px);
+    }
+    11% {
+      transform: translate(-0.57px, -0.61px) rotate(-6deg) translateX(calc(1.16 * var(--cz-window-slide)));
+    }
+    26% {
+      transform: translate(1.66px, 1.29px) rotate(6deg) translateX(calc(0.12 * var(--cz-window-slide)));
+    }
+    38% {
+      transform: translate(1.97px, 2.34px) rotate(-2deg) translateX(calc(6.97 * var(--cz-window-slide)));
+    }
+    46% {
+      transform: translate(1.8px, 1.96px) rotate(1deg) translateX(calc(6.21 * var(--cz-window-slide)));
+    }
+    53%,
+    60% {
+      transform: translate(1.89px, 2.2px) rotate(0deg) translateX(calc(6.54 * var(--cz-window-slide)));
+    }
+    70% {
+      transform: translate(1.75px, 1.62px) rotate(-4deg) translateX(calc(6.8 * var(--cz-window-slide)));
+    }
+    84% {
+      transform: translate(-0.41px, -0.51px) rotate(4deg) translateX(calc(-0.44 * var(--cz-window-slide)));
+    }
+    92% {
+      transform: translate(0.1px, 0.08px) rotate(-1.2deg) translateX(calc(0.19 * var(--cz-window-slide)));
+    }
+  }
+  @keyframes cz-ani-window-back {
+    0%,
+    24%,
+    100% {
+      transform: translate(-1.81px, -2.25px) rotate(3deg);
+      opacity: 0;
+    }
+    36% {
+      transform: translate(-1.84px, -2.34px) rotate(-1deg);
+      opacity: 1;
+    }
+    45%,
+    57% {
+      transform: translate(-1.73px, -2px) rotate(0deg);
+      opacity: 1;
+    }
+    65% {
+      transform: translate(-1.82px, -2.24px) rotate(2deg);
+      opacity: 1;
+    }
+    71% {
+      transform: translate(-1.81px, -2.25px) rotate(3deg);
+      opacity: 0;
+    }
+  }
+}

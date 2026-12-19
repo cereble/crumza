@@ -128,7 +128,7 @@
     margin: 4px 0;
     border-radius: var(--cz-radius-lg);
     corner-shape: var(--cz-shape);
-    background: var(--cz-overlay);
+    background: var(--cz-list);
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline;
     transform-origin: var(--cz-origin, top left);
@@ -276,7 +276,7 @@
     touch-action: pan-y;
   }
   .cz-select-list > .cz-glide {
-    --_glide: var(--cz-wash-2);
+    --_glide: var(--cz-list-plate);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-select-group {
@@ -312,7 +312,7 @@
   /* A finger gets no plate, so the option it presses takes the plate's tone itself, at once. */
   @media (any-pointer: coarse) {
     .cz-select-option:active:not([aria-disabled="true"]) {
-      background: var(--cz-wash-2);
+      background: var(--cz-list-plate);
     }
   }
   .cz-select-option[aria-selected="true"] {

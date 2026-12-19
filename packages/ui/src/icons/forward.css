@@ -1,0 +1,45 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  .cz-ani-forward {
+    --cz-ani-span: 740ms;
+  }
+  .cz-ani-forward [data-part="flight"] {
+    --cz-ani-track: cz-ani-forward-flight;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.45, 1);
+  }
+  /* Offset the pitch from the travel so the tip follows a continuous arc. */
+  @keyframes cz-ani-forward-flight {
+    0%,
+    1%,
+    92%,
+    100% {
+      translate: 0px 0px;
+      transform: rotate(0deg);
+    }
+    19% {
+      translate: -1.9px 1.05px;
+    }
+    24% {
+      transform: rotate(-9.4deg);
+    }
+    37% {
+      translate: 1.15px -1.35px;
+    }
+    44% {
+      transform: rotate(5.5deg);
+    }
+    60% {
+      translate: -0.38px 0.26px;
+    }
+    66% {
+      transform: rotate(-2deg);
+    }
+    76% {
+      translate: 0.12px -0.11px;
+    }
+    80% {
+      transform: rotate(0.6deg);
+    }
+  }
+}

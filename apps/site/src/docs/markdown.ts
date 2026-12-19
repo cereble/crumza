@@ -133,7 +133,7 @@ export function iconMarkdown(icons: readonly IconDoc[]): string {
   const example = iconExamples(sample).find((each) => each.title === 'In a button');
   return [
     '# Animated icons',
-    `${designs} animated icons, each plain SVG moved by CSS in a line and a fill style, for React and plain HTML. Each of the ${icons.length} icons is an item with all its designs, such as \`icon-${sample.slug}\`, and brings this one, \`icon\`, with what every icon shares: the drawing, the two styles, and \`play()\` for plain HTML.`,
+    `${designs} animated icons, each plain SVG moved by CSS in line and solid styles, for React and plain HTML. Each of the ${icons.length} icons is an item with all its designs, such as \`icon-${sample.slug}\`, and brings this one, \`icon\`, with what every icon shares: the drawing, the two styles, and \`play()\` for plain HTML.`,
     fence(`npx crumza add icon-${sample.slug}`, 'sh'),
     `\`npx crumza list\` shows them all under Icons. In React, each design is a component from the icon's file, such as ${series(names)} from \`icons/${sample.slug}\`. In plain HTML, the markup is the whole icon: with its stylesheet it plays on a hover or in a loop, with no script.`,
     ...section('Example', example ? exampleMarkdown(example).join('\n\n') : ''),

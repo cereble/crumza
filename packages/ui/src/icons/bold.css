@@ -1,0 +1,77 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bold. */
+  .cz-ani-bold {
+    --cz-ani-span: 1330ms;
+  }
+  .cz-ani-bold [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.36, 1);
+  }
+  .cz-ani-bold [data-part="letter"] {
+    --cz-ani-track: cz-ani-bold-letter;
+    transform-origin: 10.8px 13.8px;
+  }
+  @keyframes cz-ani-bold-letter {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(-0.67px, 0.45px) rotate(-8.2deg);
+    }
+    29% {
+      transform: translate(1.52px, -1.31px) rotate(8.2deg);
+    }
+    44% {
+      transform: translate(-0.46px, 1.51px) rotate(-1.4deg);
+    }
+    56% {
+      transform: translate(-0.81px, -0.56px) rotate(-5.3deg);
+    }
+    68% {
+      transform: translate(0.51px, 0.47px) rotate(3.1deg);
+    }
+    81% {
+      transform: translate(-0.24px, -0.23px) rotate(-1.6deg);
+    }
+    92% {
+      transform: translate(0.11px, 0.09px) rotate(0.58deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-bold [data-part="bowls"] {
+    --cz-ani-track: cz-ani-bold-bowls;
+    transform-origin: 10.8px 13.8px;
+  }
+  @keyframes cz-ani-bold-bowls {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) translateX(0px);
+    }
+    12% {
+      transform: translate(-0.67px, 0.45px) rotate(-8.2deg) translateX(0.82px);
+    }
+    29% {
+      transform: translate(1.52px, -1.31px) rotate(8.2deg) translateX(-2.04px);
+    }
+    44% {
+      transform: translate(-0.46px, 1.51px) rotate(-1.4deg) translateX(1.14px);
+    }
+    56% {
+      transform: translate(-0.81px, -0.56px) rotate(-5.3deg) translateX(0.68px);
+    }
+    68% {
+      transform: translate(0.51px, 0.47px) rotate(3.1deg) translateX(-0.42px);
+    }
+    81% {
+      transform: translate(-0.24px, -0.23px) rotate(-1.6deg) translateX(0.28px);
+    }
+    92% {
+      transform: translate(0.11px, 0.09px) rotate(0.58deg) translateX(-0.09px);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translateX(0px);
+    }
+  }
+}

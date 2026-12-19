@@ -1,73 +1,82 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Fingerprint, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Fingerprint. */
 export function FingerprintIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="fingerprint">
-      <g data-part="ripple">
-        <path d="M1.5 14v-3a10.5 10.5 0 0 1 21 0v3" />
-      </g>
+      <path data-part="edge" data-fill="ink" d="M2.54 11.08C2.67 9.4 3.16 7.9 4.37 6.14" />
+      <path
+        data-part="rim"
+        data-fill="ink"
+        d="M7.53 3.79C8.8 3.07 10.36 2.67 12.04 2.67C17.79 2.67 21.48 6.53 21.48 12.14"
+      />
       <g data-part="print">
-        <path data-part="core" pathLength="1" d="M12 11v3.5c0 2-.4 3.8-1.2 5.5" />
-        <path data-part="mid" pathLength="1" d="M8 16.5V11a4 4 0 0 1 8 0v3c0 2-.3 3.8-1 5.5" />
-        <path data-part="out-a" pathLength="1" d="M4 15.5V11a8 8 0 0 1 12-6.93" />
-        <path data-part="out-b" pathLength="1" d="M18.93 7A8 8 0 0 1 20 11v3.5c0 1.3-.1 2.5-.4 3.8" />
+        <path
+          data-fill="ink"
+          d="M4.17 17.02C7.54 13.84 4.92 6.47 12.03 6.47C15.94 6.47 17.63 8.99 17.67 12.38Q17.72 16.22 16.45 19.26"
+        />
+        <path
+          data-fill="ink"
+          d="M7.63 19.95C9.74 17.67 10.12 15.22 10.12 12.2C10.12 9.66 13.86 9.66 13.86 12.2Q13.86 17.29 11.93 20.86"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Fingerprint 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Fingerprint check. */
 export function FingerprintIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="fingerprint-2">
-      <g data-part="out">
-        <path d="M11 18.5A7.5 7.5 0 0 1 3.95 8.43" />
-        <path d="M5.98 5.43A7.5 7.5 0 0 1 18.5 11" />
+      <g data-part="press">
+        <g data-part="outer">
+          <path
+            data-fill="ink"
+            d="M2.34 13.36C2.9 11.61 2.33 9.69 3.65 7.15M6.37 4.19C7.7 3.17 9.34 2.68 11.28 2.68C16.77 2.68 19.62 5.98 19.62 11.02"
+          />
+        </g>
+        <g data-part="middle">
+          <path
+            data-fill="ink"
+            d="M4.33 17.8C7.18 14.79 5.69 10.95 7.53 8.31C8.33 7.16 9.57 6.65 11.24 6.65C14.36 6.65 15.7 8.72 15.7 11.63"
+          />
+        </g>
+        <g data-part="inner">
+          <path data-fill="ink" d="M7.66 20.73C10.87 17.24 9.82 12.79 11.06 10.77" />
+        </g>
       </g>
-      <g data-part="mid">
-        <path d="M10.31 14.94A4 4 0 1 1 14.98 11.35" />
-      </g>
-      <g data-part="core">
-        <path d="M11 9.8v2.4" />
-      </g>
-      <g data-part="burst">
-        <path d="M22.35 14.7L23.91 13.8" />
-        <path d="M23.05 18.23L24.84 18.47" />
-        <path d="M21.46 21.46L22.73 22.73" />
-        <path d="M18.23 23.05L18.47 24.84" />
-        <path d="M14.7 22.35L13.8 23.91" />
-      </g>
-      <g data-part="badge">
-        <circle data-fill="solid" cx="17.5" cy="17.5" r="4" />
-        <path data-fill="cutout" data-part="tick" pathLength="1" d="M15.7 17.6l1.3 1.3 2.4-2.6" />
+      <g data-part="match">
+        <g data-part="short">
+          <path data-fill="ink" d="M16.21 19.72L13.99 17.5" />
+        </g>
+        <g data-part="long">
+          <path data-fill="ink" d="M16.21 19.72L20.17 15.76" />
+        </g>
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Fingerprint 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Scan fingerprint. */
 export function FingerprintIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="fingerprint-3">
-      <g data-part="frame">
-        <path d="M2 6.5v-2A2.5 2.5 0 0 1 4.5 2h2" />
-        <path d="M17.5 2h2A2.5 2.5 0 0 1 22 4.5v2" />
-        <path d="M22 17.5v2a2.5 2.5 0 0 1-2.5 2.5h-2" />
-        <path d="M6.5 22h-2A2.5 2.5 0 0 1 2 19.5v-2" />
+      <path
+        data-part="top"
+        data-fill="ink"
+        d="M2.59 5.92V5.66C2.59 3.68 3.29 2.98 5.27 2.98H5.92M21.41 5.92V5.66C21.41 3.68 20.71 2.98 18.73 2.98H18.08"
+      />
+      <path
+        data-part="bottom"
+        data-fill="ink"
+        d="M2.59 18.08V18.34C2.59 20.32 3.29 21.02 5.27 21.02H5.92M21.41 18.08V18.34C21.41 20.32 20.71 21.02 18.73 21.02H18.08"
+      />
+      <g data-part="print">
+        <path data-fill="ink" d="M5.87 14.85C7.04 11.55 5.12 5.81 12 5.81C16.78 5.81 18.24 9.55 17.47 15.13" />
+        <path data-fill="ink" d="M8.94 17.47C11.44 14.18 8.47 9.69 12.05 9.69C14.92 9.69 13.96 14.52 13.03 18.09" />
       </g>
-      <g data-part="echo">
-        <path d="M6 12.5v-1a6 6 0 0 1 12 0v1a6 6 0 0 1-12 0z" />
-      </g>
-      <g data-part="tip">
-        <path data-fill="solid" d="M6 12.5v-1a6 6 0 0 1 12 0v1a6 6 0 0 1-12 0z" />
-        <path data-fill="cutout" data-part="arch" pathLength="1" d="M9 14.5v-3a3 3 0 0 1 6 0v3" />
-        <path data-fill="cutout" data-part="whorl" pathLength="1" d="M12 11.5v3.5" />
-      </g>
-      <g data-part="bar">
-        <path d="M3.5 12h17" />
-      </g>
+      <path data-part="read" opacity="0" d="M1.98 8.91H2.97M21.03 8.91H22.02" />
     </AnimatedIcon>
   );
 }

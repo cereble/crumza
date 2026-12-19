@@ -1,24 +1,33 @@
-// Thumbs up, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Thumbs up. */
 export const thumbsUpIcon: string = `<svg class="cz-ani cz-ani-thumbs-up" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="hand"><path data-fill="solid" d="M7 10.5l4-7.5a2 2 0 0 1 2.9 2.2L13 9.5h5.4a2 2 0 0 1 2 2.4l-1.3 6.6a2.5 2.5 0 0 1-2.5 2H4.5a1.5 1.5 0 0 1-1.5-1.5V12a1.5 1.5 0 0 1 1.5-1.5H7"/><path data-fill="cutout" d="M7 10.5v10"/></g>
-  <g data-part="s1"><path d="M4 2.7v2.6M2.7 4h2.6"/></g>
-  <g data-part="s2"><path d="M20.5 2.4v2.2M19.4 3.5h2.2"/></g>
-  <g data-part="ring"><circle cx="12" cy="12" r="9.5"/></g>
+  <g data-part="wrist">
+    <g data-part="thumb"><path data-fill="solid" d="M6.53 10.25c2.78-2.16 3.7-3.76 4.4-6.39.39-1.48 1.45-1.87 2.64-1.04 1.78 1.24 1.17 4.28-.09 7.66l-1.54 4.88H6.53Z"/></g>
+    <path data-fill="solid" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M13.07 10.03h4.81c2.79 0 4.14 1.09 3.58 3.91l-.73 3.63c-.55 2.74-1.57 3.37-5.13 3.37h-3.83c-2.12 0-3.62-.64-5.21-1.66v-8.33"/>
+    <g data-part="heart" opacity="0"><path data-fill="hole" d="M14.03 18.14c-.91-.55-3.12-2.06-3.12-3.56 0-1.67 1.77-2.29 3.12-.65 1.35-1.64 3.12-1.02 3.12.65 0 1.5-2.21 3.01-3.12 3.56Z"/></g>
+    <g data-part="cuff"><path data-fill="knockout" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M4.57 9.25c1.76 0 2.41.46 2.41 2.29v7.65c0 1.83-.65 2.29-2.41 2.29s-2.41-.46-2.41-2.29v-7.65c0-1.83.65-2.29 2.41-2.29Z"/></g>
+  </g>
 </svg>`;
 
-/** Thumbs up 2. */
+/** Like. */
 export const thumbsUpIcon2: string = `<svg class="cz-ani cz-ani-thumbs-up-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="s1"><path d="M20.8 2.9v2.6M19.5 4.2h2.6"/></g>
-  <g data-part="s2"><path d="M16.5 0.6v2M15.5 1.6h2"/></g>
-  <g data-part="cuff"><rect data-fill="solid" x="2.3" y="10.5" width="3.2" height="10" rx="1.2"/></g>
-  <g data-part="toss"><g data-part="hand"><path data-fill="solid" d="M7.6 11.5l3.6-6.9a1.9 1.9 0 0 1 3.5 1.3L14 9.5h4.9a2.2 2.2 0 0 1 2.2 2.7l-1.3 6a2.6 2.6 0 0 1-2.5 2.3H7.6z"/></g></g>
+  <g data-part="wrist">
+    <g data-part="cuff"><path data-fill="solid" d="M4 10.44c1.46 0 1.89.54 1.89 2.15v6.22c0 1.61-.43 2.15-1.89 2.15s-1.89-.54-1.89-2.15v-6.22c0-1.61.43-2.15 1.89-2.15Z"/></g>
+    <g data-part="hand"><path data-fill="solid" d="M8.96 13.67c0-2.12.48-3.07 1.51-4.46 1.31-1.78 2.03-3.36 2.37-5.5.4-2.53 3.85-1.04 3.72 1.96-.04.93-.31 1.75-.65 2.61-.26.66-.05.93.69.93h1.56c2.78 0 4.03 1.55 3.35 4.51l-.93 4.02c-.55 2.39-1.59 3.22-4.9 3.22h-2.55c-3.17 0-4.17-.93-4.17-3.99Z"/></g>
+  </g>
+  <g data-part="plus" opacity="0"><path d="M1.67 4.32h3.86M3.6 2.39v3.86"/></g>
+  <g data-part="one" opacity="0"><path d="M7.41 3.07l1.66-1.28v4.79"/></g>
 </svg>`;
 
-/** Thumbs up 3. */
+/** Like in circle. */
 export const thumbsUpIcon3: string = `<svg class="cz-ani cz-ani-thumbs-up-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="shadow"><path d="M8 22.2h8"/></g>
-  <g data-part="burst"><path d="M17.4 2.65L18.5 0.74"/><path d="M22.8 12L25 12"/><path d="M17.4 21.35L18.5 23.26"/><path d="M6.6 21.35L5.5 23.26"/><path d="M1.2 12L-1 12"/><path d="M6.6 2.65L5.5 0.74"/></g>
-  <g data-part="toss"><g data-part="coin"><circle data-fill="solid" cx="12" cy="12" r="9"/><g data-part="thumb"><path data-fill="cutout" d="M9 11.8l2.2-4.2a1.2 1.2 0 0 1 2.2.8l-.5 2.3h2.6a1.4 1.4 0 0 1 1.4 1.7l-.7 3.2a1.7 1.7 0 0 1-1.7 1.4H9z"/><path data-fill="cutout" d="M7.2 12v5"/></g></g></g>
+  <g data-part="left" opacity="0"><path data-fill="solid" d="M6.82 11.73c-.6 2.44-1.91 5.69-3.58 8.53l3.22-1.24 1.86 2.74c1.46-2.65 2.87-5.8 3.64-9.09Z"/></g>
+  <g data-part="right" opacity="0"><path data-fill="solid" d="M17.18 11.73c.6 2.44 1.91 5.69 3.58 8.53l-3.22-1.24-1.86 2.74c-1.46-2.65-2.87-5.8-3.64-9.09Z"/></g>
+  <g data-part="badge">
+    <g data-part="seam" opacity="0"><path data-fill="cutout" stroke="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M1.68 15.98a11.06 11.06 0 0 0 20.64 0"/></g>
+    <circle data-fill="solid" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" cx="12" cy="12" r="9.66"/>
+    <g data-part="thumb">
+      <path data-fill="hole" d="M9.42 12.57c0-1 .08-1.38.5-2.19l1.59-3.37c.75-1.61 3.07-.74 2.74 1.5l-.21 1.44c-.06.39.11.56.54.56h1.16c1.84 0 2.37.82 2.01 2.67l-.3 1.51c-.31 1.58-.96 2.02-2.67 2.02h-3.32c-1.54 0-2.04-.66-2.04-2.09Z"/>
+      <path data-fill="cutout" d="M6.21 11.48v3.89"/>
+    </g>
+  </g>
 </svg>`;

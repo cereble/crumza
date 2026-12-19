@@ -1,15 +1,14 @@
+import { searchTerms } from '../../icon-search.ts';
 import { GITHUB } from '../../site.ts';
+import { svg } from '../icons.ts';
 import { docsPage, iconHref } from '../layout.ts';
 import type { DocsPage } from '../pages.ts';
-import { code, example, icon, list, propsTable, slugify } from '../render.ts';
+import { code, example, frameworks, icon, list, propsTable, slugify } from '../render.ts';
 import type { IconDesign, IconDoc } from '../types.ts';
-import { htmlName, iconDuration, iconSvg, importPath, reactName, sourceFiles } from './assets.ts';
-import { iconExamples } from './examples.ts';
+import { htmlName, iconDuration, iconSheet, iconSvg, importPath, reactName, sourceFiles } from './assets.ts';
+import { iconExamples, iconSample } from './examples.ts';
 import { ICON_GROUPS, ICONS } from './index.ts';
 import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS } from './shared.ts';
-
-/** Every icon's motion, in a stylesheet the icon pages alone load. */
-const STYLES = ['/icons.css'] as const;
 
 const strip = (html: string): string =>
   html
@@ -52,7 +51,7 @@ function iconPage(doc: IconDoc): DocsPage {
   add(
     'Installation',
     `${code(`npx crumza add ${item}`, 'sh')}
-<p>The CLI copies it into your Crumza folder with everything it needs: the stylesheet with its motion, what every animated icon shares, and the React components or the markup for plain HTML. In plain HTML it is CSS alone: the markup needs no script.</p>`,
+<p>The CLI installs every design in this family, the shared icon styles and the motion CSS. Use the React component or copy the SVG into plain HTML. Hover and loop animations run entirely in CSS.</p>`,
   );
   if (rest.length > 0) {
     add(
@@ -60,18 +59,18 @@ function iconPage(doc: IconDoc): DocsPage {
       rest.map((each) => example(each, each.title ? `example-${slugify(each.title)}` : undefined)).join('\n'),
     );
   }
-  add('Motion', `<p>What moves in each design, and how long one play lasts.</p>\n${motionTable(doc)}`);
+  add('Motion', `<p>See how each design moves at its original speed.</p>\n${motionTable(doc)}`);
   add(
     'API reference',
-    `<p>Props for the React components, beside the attribute that does the same in plain HTML.</p>
+    `<p>Each React prop has an equivalent in HTML or CSS.</p>
 ${propsTable(ICON_PROPS)}
-<p>The custom properties an icon reads, set on it or on anything around it:</p>
+<p>Set these properties on the icon or its parent.</p>
 ${PROPERTIES_TABLE}`,
   );
   add(
     'In plain HTML',
     list([
-      'The markup is the whole icon: with its stylesheet it plays on a hover or in a loop, with no script.',
+      'Include the Crumza stylesheet once, then paste the SVG into your page.',
       `Each design also comes as a string, such as <code>${first ? htmlName(doc, first) : ''}</code> from <code>${importPath(doc).replace('./crumza/', '')}</code>, to put in the page from a script.`,
       ...ICON_HTML,
     ]),
@@ -80,13 +79,13 @@ ${PROPERTIES_TABLE}`,
   if (doc.notes && doc.notes.length > 0) add('Notes', doc.notes.map((paragraph) => `<p>${paragraph}</p>`).join('\n'));
   add(
     'Source',
-    `<p>The files this page installs, on GitHub: ${sourceFiles(doc)
+    `<p>View the source on GitHub for ${sourceFiles(doc)
       .map((file) => `<a href="${GITHUB}/blob/main/packages/ui/src/${file}">${file.replace('icons/', '')}</a>`)
       .join(', ')}.</p>`,
   );
   const toc = sections.map(([id, title]) => [id, title] as const);
   const content = [
-    lead ? `<div class="docs-lead">${example(lead)}</div>` : '',
+    lead ? preview(doc) : '',
     ...sections.map(
       ([id, title, body]) =>
         `<section class="docs-section"><h2 class="docs-h2" id="${id}">${title}</h2>\n${body}</section>`,
@@ -100,39 +99,13 @@ ${PROPERTIES_TABLE}`,
   return {
     path,
     title: `${doc.name} animated icon for React and HTML`,
-    description: strip(doc.summary),
+    description: `${strip(doc.summary)} Preview the animated ${doc.name} icon and copy the SVG or React code.`,
     crumbs,
     body: docsPage({ path, title: doc.name, summary: doc.summary, content, toc }),
     sources: [`apps/site/src/docs/icons/${doc.slug}.ts`],
-    styles: STYLES,
+    styles: [iconSheet(doc)],
   };
 }
-
-/** The tools over the grid: a search, the line or fill style, and the size and stroke every icon is drawn at. */
-const tools = (count: number): string => `<div class="icons-tools" data-icons-tools>
-  <label class="icons-search">
-    ${icon('i-search')}
-    <input class="cz-input" type="search" placeholder="Search ${count} icons" aria-label="Search icons" autocomplete="off" data-icons-search>
-  </label>
-  <div class="icons-options">
-    <div class="cz-segmented" role="radiogroup" aria-label="Style">
-      <label><input type="radio" name="icons-style" value="line" checked data-icons-style>Line</label>
-      <label><input type="radio" name="icons-style" value="fill" data-icons-style>Fill</label>
-    </div>
-    <div class="cz-field icons-option">
-      <label class="cz-field-label" for="icons-size">Size <span data-icons-value="size">32 px</span></label>
-      <span class="cz-slider-wrap"><input class="cz-slider" id="icons-size" type="range" min="16" max="48" step="4" value="32" data-icons-size></span>
-    </div>
-    <div class="cz-field icons-option">
-      <label class="cz-field-label" for="icons-stroke">Stroke <span data-icons-value="stroke">1.5</span></label>
-      <span class="cz-slider-wrap"><input class="cz-slider" id="icons-stroke" type="range" min="1" max="3" step="0.25" value="1.5" data-icons-stroke></span>
-    </div>
-  </div>
-</div>`;
-
-/** A tile: the icon over its name, as icon libraries show theirs. It plays when hovered and opens the icon's page. */
-const tile = (doc: IconDoc, design: IconDesign): string =>
-  `<a class="icons-tile" href="${iconHref(doc.slug)}" title="${reactName(doc, design)}" data-icons-tile data-keywords="${[design.label, design.id, reactName(doc, design), ...doc.tags].join(' ').toLowerCase()}">${iconSvg(doc, design)}<span class="icons-tile-name">${design.label}</span></a>`;
 
 /** All icons as a grid of tiles, group by group, every design a tile of its own, under the search and the tools. */
 function indexPage(): DocsPage {
@@ -142,7 +115,7 @@ function indexPage(): DocsPage {
     const docs = ICONS.filter((doc) => doc.group === group);
     if (docs.length === 0) return '';
     const id = slugify(group);
-    return `<section class="docs-section" data-icons-group><h2 class="docs-h2" id="${id}">${group}</h2>
+    return `<section class="docs-section" data-icons-group><h2 class="docs-h2" id="${id}">${group}<span class="icons-subtotal" aria-hidden="true">${docs.reduce((n, doc) => n + doc.designs.length, 0)}</span></h2>
 <div class="icons-grid">${docs.flatMap((doc) => doc.designs.map((design) => tile(doc, design))).join('')}</div></section>`;
   }).filter(Boolean);
   const toc = ICON_GROUPS.filter((group) => ICONS.some((doc) => doc.group === group)).map(
@@ -152,11 +125,14 @@ function indexPage(): DocsPage {
     ['Docs', '/docs/'],
     ['Icons', path],
   ] as const;
-  const summary = `${designs} animated icons, each plain SVG moved by CSS in a line and a fill style, for React and plain HTML. Hover an icon to play it, and open it for its code.`;
+  const summary = `${designs} animated designs in ${ICONS.length} families. Open a design for the SVG, React component and CSS animation.`;
   const content = `${tools(designs)}
 <div class="icons-all" data-icons-all>
+<div class="icons-grid" data-icons-results hidden></div>
+<div data-icons-categories>
 ${groups.join('\n')}
-<p class="icons-empty" data-icons-empty hidden>No icon matches.</p>
+</div>
+<div class="icons-empty" data-icons-empty hidden>No designs found. <button class="cz-button" data-variant="soft" type="button" data-icons-reset>Clear search</button></div>
 </div>`;
   return {
     path,
@@ -165,10 +141,81 @@ ${groups.join('\n')}
     crumbs,
     body: docsPage({ path, title: 'Icons', summary, content, toc }),
     sources: ['apps/site/src/docs/icons/index.ts'],
-    styles: STYLES,
+    styles: [],
   };
 }
 
 export function iconPages(): DocsPage[] {
   return [indexPage(), ...ICONS.map(iconPage)];
+}
+
+/** Both surfaces expose the same two silhouettes. Solid uses the public API's existing fill value. */
+const styles = `<div class="cz-segmented" role="radiogroup" aria-label="Style">
+  <label><input type="radio" name="icons-style" value="line" checked data-icons-style>Line</label>
+  <label><input type="radio" name="icons-style" value="fill" data-icons-style>Solid</label>
+</div>`;
+
+/** A reader can try each design at the top of the page. Each variant has its own matching HTML and React source. */
+function preview(doc: IconDoc): string {
+  const designs =
+    doc.designs.length < 2
+      ? ''
+      : `<div class="cz-segmented icons-choices" role="radiogroup" aria-label="Design">
+    ${doc.designs.map((design, index) => `<label title="${design.label}"><input type="radio" name="icons-design" value="${design.id}" aria-label="${design.label}"${index === 0 ? ' checked' : ''}>${iconSvg(doc, design, { size: 20 })}</label>`).join('')}
+  </div>`;
+  const samples = doc.designs.flatMap((design, index) =>
+    [false, true].map((solid) => {
+      const sample = iconSample(doc, design, solid);
+      const attrs = `data-sample="${design.id}-${solid ? 'fill' : 'line'}"${index || solid ? ' hidden' : ''}`;
+      return {
+        drawing: `<div ${attrs}>${sample.html}<span>${design.label}</span></div>`,
+        source: `<div ${attrs}>${frameworks(sample.react, sample.html)}</div>`,
+      };
+    }),
+  );
+  return `<div class="docs-lead docs-frame icons-demo" data-icon-demo="${doc.slug}" data-default-design="${doc.designs[0]?.id ?? doc.slug}">
+    <div class="preview-tools">
+      ${styles}
+      <button class="cz-button" data-variant="ghost" data-tone="neutral" type="button" data-icon-replay>Replay</button>
+      <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-icon data-invert aria-label="Invert preview theme" aria-pressed="false" title="Invert preview theme"><svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path fill="currentColor" d="M12 4a8 8 0 0 0 0 16Z"/></svg></button>
+    </div>
+    <div data-cz-detail="/docs/icons/">
+      <div class="docs-preview">
+        <div class="docs-preview-inner">${samples.map((sample) => sample.drawing).join('')}</div>
+      </div>
+    </div>
+    <div class="icons-explore">
+      ${designs}
+      <a class="cz-button" data-variant="ghost" href="/icons/?q=${doc.slug}" data-gallery-link>Open gallery ${svg('arrow')}</a>
+    </div>
+    <div class="preview-source">${samples.map((sample) => sample.source).join('')}</div>
+  </div>`;
+}
+
+const tools = (count: number): string => `<div class="icons-tools" data-icons-tools>
+  <label class="icons-search">
+    ${icon('i-search')}
+    <input class="cz-input" type="search" placeholder="Search ${count} designs" aria-label="Search icons" autocomplete="off" spellcheck="false" enterkeyhint="search" data-icons-search>
+  </label>
+  ${styles}
+  <label class="icons-size" for="icons-size">
+    <span class="cz-sr">Icon size</span>
+    <span class="cz-slider-wrap"><input class="cz-slider" id="icons-size" type="range" min="16" max="56" step="4" value="36" data-icons-size></span>
+    <span aria-hidden="true" data-icons-value="size">36 px</span>
+  </label>
+</div>
+<div class="icons-index-bar">
+  <span role="status" data-icons-status>${count} designs</span>
+  <a class="cz-button" data-variant="ghost" href="/icons/" data-gallery-link>Open gallery ${svg('arrow')}</a>
+</div>`;
+
+/** Every design remains a real link, including when scripting is disabled. */
+function tile(doc: IconDoc, design: IconDesign): string {
+  const component = reactName(doc, design);
+  const keywords = searchTerms([doc.slug, doc.name, design.id, design.label, component, ...doc.tags].join(' '));
+  const fragment = design.id === doc.slug ? '' : `#${design.id}`;
+  return `<a class="icons-tile" href="${iconHref(doc.slug)}${fragment}" title="${component}" data-cz-origin data-icons-tile="${design.id}" data-motion-sheet="${iconSheet(doc)}" data-keywords="${[...new Set(keywords)].join(' ')}">
+    <span class="icons-glyph" data-cz-preview>${iconSvg(doc, design)}</span>
+    <span class="icons-tile-name">${design.label}</span>
+  </a>`;
 }

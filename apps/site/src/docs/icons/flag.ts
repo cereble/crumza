@@ -3,17 +3,40 @@ import type { IconDoc } from '../types.ts';
 export const flag: IconDoc = {
   slug: 'flag',
   name: 'Flag',
-  group: 'Miscellaneous and engagement',
-  summary:
-    'The flag icon, in 3 designs. Also found as flag, report, goal, milestone, pennant, triangle, marker, banner, wave, hoist.',
-  tags: ['flag', 'report', 'goal', 'milestone', 'pennant', 'triangle', 'marker', 'banner', 'wave', 'hoist'],
+  group: 'Objects',
+  summary: 'Marks an item for follow-up.',
+  tags: [
+    'flag',
+    'report',
+    'follow up',
+    'goal',
+    'milestone',
+    'pennant',
+    'golf',
+    'hole',
+    'triangle',
+    'marker',
+    'banner',
+    'wave',
+    'hoist',
+    'summit',
+    'swallowtail',
+  ],
   designs: [
-    { id: 'flag', label: 'Flag', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'flag-2', label: 'Flag 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'flag',
+      label: 'Flag',
+      motion: 'The flag catches a gust. A check rides the crest and slips away on the next ripple.',
+    },
+    {
+      id: 'flag-2',
+      label: 'Pennant',
+      motion: 'A ball skips into the cup. The pennant whips back as the pole springs upright.',
+    },
     {
       id: 'flag-3',
-      label: 'Flag 3',
-      motion: 'Its 5 parts slide, stretch, fade and draw themselves, each in its turn.',
+      label: 'Waving flag',
+      motion: 'The flag leans into a gust on the ridge. Its forked tail lifts, dips and settles.',
     },
   ],
 };

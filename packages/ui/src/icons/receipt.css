@@ -1,0 +1,69 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Receipt. */
+  .cz-ani-receipt {
+    --cz-ani-span: 1120ms;
+    /* The slot starts 1.5 units down. Hide the paper above it as the roll winds back. */
+    clip-path: inset(6.25% 0 0);
+  }
+  .cz-ani-receipt [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.32, 1);
+  }
+  .cz-ani-receipt [data-part="slip"] {
+    --cz-ani-track: cz-ani-receipt-slip;
+  }
+  .cz-ani-receipt [data-part="first"] {
+    --cz-ani-track: cz-ani-receipt-slip, cz-ani-receipt-first;
+  }
+  .cz-ani-receipt [data-part="second"] {
+    --cz-ani-track: cz-ani-receipt-slip, cz-ani-receipt-second;
+  }
+  /* Each row clears the lip just before the next feed. The total stays on the paper. */
+  @keyframes cz-ani-receipt-first {
+    0%,
+    4%,
+    64%,
+    100% {
+      opacity: 1;
+    }
+    7%,
+    60% {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-receipt-second {
+    0%,
+    10%,
+    43%,
+    100% {
+      opacity: 1;
+    }
+    13%,
+    39% {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-receipt-slip {
+    0%,
+    1%,
+    92%,
+    100% {
+      transform: translateY(0);
+    }
+    24%,
+    34% {
+      transform: translateY(-8.52px);
+    }
+    48%,
+    55% {
+      transform: translateY(-4.26px);
+    }
+    70% {
+      transform: translateY(0.45px);
+    }
+    81% {
+      transform: translateY(-0.17px);
+    }
+  }
+}

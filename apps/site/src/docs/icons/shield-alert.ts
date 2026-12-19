@@ -3,21 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const shieldAlert: IconDoc = {
   slug: 'shield-alert',
   name: 'Shield alert',
-  group: 'Security and privacy',
-  summary:
-    'The shield alert icon, in 3 designs. Also found as shield, alert, warning, danger, risk, threat, breach, broken.',
+  group: 'Security',
+  summary: 'Reports a risk to your account.',
   tags: ['shield', 'alert', 'warning', 'danger', 'risk', 'threat', 'breach', 'broken'],
   designs: [
-    { id: 'shield-alert', label: 'Shield alert', motion: 'Its 6 parts slide, stretch and fade, each in its turn.' },
+    {
+      id: 'shield-alert',
+      label: 'Shield alert',
+      motion: 'The exclamation mark sweeps across a dial, then springs upright.',
+    },
     {
       id: 'shield-alert-2',
-      label: 'Shield alert 2',
-      motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Shield warning',
+      motion: 'The warning badge snaps into the shield and bounces back to the rim.',
     },
     {
       id: 'shield-alert-3',
-      label: 'Shield alert 3',
-      motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Broken shield',
+      motion: 'The broken corner snaps into place, then swings loose again.',
     },
   ],
 };

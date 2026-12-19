@@ -7,7 +7,9 @@ import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
 import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 import { useModal } from './dialog.tsx';
 
-const interactive = 'a, button, input, select, textarea, label, [contenteditable], [tabindex]:not([tabindex="-1"])';
+// A touch slider receives its pointer events on the wrapper, since the range itself leaves vertical scrolling free.
+const interactive =
+  'a, button, input, select, textarea, label, [data-cz-slide], [contenteditable], [tabindex]:not([tabindex="-1"])';
 
 /** How far the sheet travels to leave: its height, or its width when it comes from the side. */
 const sizeOf = (root: HTMLElement, horizontal: boolean): number => (horizontal ? root.offsetWidth : root.offsetHeight);

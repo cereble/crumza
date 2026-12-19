@@ -1,24 +1,37 @@
-// Coffee, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Coffee. */
 export const coffeeIcon: string = `<svg class="cz-ani cz-ani-coffee" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="steam-1"><path d="M8.5 6.5c-1-1 1-2 0-3.2"/></g>
-  <g data-part="steam-2"><path d="M11.5 6.5c-1-1 1-2 0-3.2"/></g>
-  <g data-part="steam-3"><path d="M14.5 6.5c-1-1 1-2 0-3.2"/></g>
-  <g data-part="heart"><path data-fill="solid" d="M12 4.3l-1.4-1.4a.9.9 0 0 1 1.4-1.1.9.9 0 0 1 1.4 1.1z"/></g>
-  <g data-part="cup"><path data-fill="solid" d="M5 9h11v6.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 15.5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/></g>
-  <g data-part="saucer"><path d="M3 21.5h15"/></g>
+  <path data-part="drop" opacity="0" fill="currentColor" stroke="none" d="M9.7 2.08C10.12 2.08 11.86 4.02 11.86 5.02C11.86 7.62 7.54 7.62 7.54 5.02C7.54 4.02 9.28 2.08 9.7 2.08Z"/>
+  <g data-part="cup">
+    <path data-fill="ink" d="M15.7 11H17.85C20.24 11 21.45 11.89 21.45 13.75C21.45 16.18 19.53 17.52 15.15 17.52"/>
+    <path data-fill="surface" d="M5 9.5H14.4C16.24 9.5 16.85 10.17 16.76 11.95L16.66 13.94C16.42 18.47 14.5 20.6 9.7 20.6S2.98 18.47 2.74 13.94L2.64 11.95C2.55 10.17 3.16 9.5 5 9.5Z"/>
+    <path data-fill="cutout" d="M6.3 13.45C6.37 15.43 6.82 16.32 8.45 16.76"/>
+  </g>
+  <path data-part="steam" d="M7.16 6.21C7.76 4.67 5.89 4.25 6.76 2.51"/>
+  <path data-part="curl" d="M12.56 6.21C13.16 4.67 11.29 4.25 12.16 2.51"/>
 </svg>`;
 
-/** Coffee 2. */
+/** Takeaway cup. */
 export const coffeeIcon2: string = `<svg class="cz-ani cz-ani-coffee-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="splash"><path d="M9 5.5 8 3.2M12 5V2.2M15 5.5l1-2.3"/></g>
-  <g data-part="cup"><path data-fill="solid" d="M7 7.5l1.1 12.1a1.6 1.6 0 0 0 1.6 1.4h4.6a1.6 1.6 0 0 0 1.6-1.4L17 7.5"/><path data-fill="cutout" d="M7.6 12h8.8M8 16h8"/><g data-part="lid"><path data-fill="solid" d="M7.5 7.5l.6-2.6a1 1 0 0 1 1-.8h5.8a1 1 0 0 1 1 .8l.6 2.6"/><path d="M5.8 7.5h12.4"/></g></g>
+  <g data-part="cup">
+    <path data-fill="solid" d="M5.05 7.25L6.55 18.16C6.85 20.36 7.85 21 10.1 21H13.9C16.15 21 17.15 20.36 17.45 18.16L18.95 7.25"/>
+    <path data-part="heart" data-fill="hole" fill="currentColor" stroke="none" d="M12 17.86C11.69 17.86 8.85 15.9 8.85 14.08C8.85 12.12 10.97 11.55 12 12.88C13.03 11.55 15.15 12.12 15.15 14.08C15.15 15.9 12.31 17.86 12 17.86Z"/>
+    <path data-fill="hole" stroke="none" d="M3.5 6.25H20.5L20.1 9.56H3.9Z"/>
+    <g data-part="lid">
+      <path data-fill="solid" d="M5.75 7.25L6.14 5.2C6.45 3.57 7.34 3.25 9.13 3.25H14.87C16.66 3.25 17.55 3.57 17.86 5.2L18.25 7.25Z"/>
+      <path d="M3.45 7.25H20.55"/>
+    </g>
+  </g>
 </svg>`;
 
-/** Coffee 3. */
+/** Coffee bean. */
 export const coffeeIcon3: string = `<svg class="cz-ani cz-ani-coffee-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="dust-l"><path d="M6.5 19.6c-1.2-.2-2 .3-2.4 1.1"/></g>
-  <g data-part="dust-r"><path d="M17.5 19.6c1.2-.2 2 .3 2.4 1.1"/></g>
-  <g data-part="jump"><g data-part="bean"><path data-fill="solid" d="M6.34 17.66A5.5 8 45 1 1 17.66 6.34 5.5 8 45 1 1 6.34 17.66z"/><path data-fill="cutout" data-part="crease" pathLength="1" d="M7.8 16.2C11.5 16 9.5 12.5 12 12s.5-4 4.2-4.2"/></g></g>
+  <g data-part="seed">
+    <g data-part="shoot" opacity="0">
+      <path d="M8.8 8.8Q7.38 7.49 6.38 6.5"/>
+      <path stroke="none" fill="currentColor" d="M6.67 6.75C5.58 8.54 3.15 8.84 0.9 7.52C0.36 7.2 0.37 6.92 0.75 6.54C2.56 4.72 5.13 4.95 6.64 6.24Q6.89 6.4 6.67 6.75Z"/>
+      <path data-part="leaf" stroke="none" fill="currentColor" d="M6.15 6.68C4.18 5.53 3.62 2.91 4.58 0.75C4.8 0.24 5.13 0.2 5.54 0.52C7.48 1.95 7.57 4.8 6.86 6.55Q6.67 6.99 6.15 6.68Z"/>
+    </g>
+    <path data-fill="surface" d="M5.81 19.04C3.01 16.23 3.86 11.36 7.57 7.57C8.87 6.24 9.41 5.42 10.54 4.72C13.27 3.02 15.9 2.67 18.19 4.96C20.99 7.77 20.14 12.64 16.43 16.43C15.13 17.76 14.59 18.58 13.46 19.28C10.73 20.98 8.1 21.33 5.81 19.04Z"/>
+    <path data-part="seam" data-fill="cutout" d="M7.62 16.1C10.36 15.95 11.91 14.67 12 12C12.09 9.33 13.64 8.05 16.38 7.9"/>
+  </g>
 </svg>`;

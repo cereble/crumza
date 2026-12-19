@@ -1,0 +1,151 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Voicemail. */
+  .cz-ani-voicemail {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-voicemail [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  /* All three parts travel together. Only the two spindles turn. */
+  .cz-ani-voicemail [data-part="feed"] {
+    transform-origin: 6.41px 12px;
+  }
+  .cz-ani-voicemail [data-part="take"] {
+    transform-origin: 17.59px 12px;
+  }
+  .cz-ani-voicemail [data-part="reels"] {
+    --cz-ani-reel-frame: none;
+  }
+  .cz-ani-voicemail [data-part="feed"],
+  .cz-ani-voicemail [data-part="take"],
+  .cz-ani-voicemail [data-part="reels"] {
+    --cz-ani-track: cz-ani-voicemail-reels;
+  }
+  @keyframes cz-ani-voicemail-reels {
+    0%,
+    2% {
+      translate: 0px 0px;
+      transform: var(--cz-ani-reel-frame, rotate(0deg));
+    }
+    12% {
+      translate: 0px -0.63px;
+    }
+    13% {
+      animation-timing-function: cubic-bezier(0.32, 0.04, 0.66, 0.98);
+      transform: var(--cz-ani-reel-frame, rotate(-20deg));
+    }
+    33% {
+      translate: 0px 4.34px;
+    }
+    46% {
+      translate: 0px 3.84px;
+    }
+    60% {
+      translate: 0px 4.19px;
+    }
+    68% {
+      translate: 0px 4px;
+    }
+    77% {
+      transform: var(--cz-ani-reel-frame, rotate(371deg));
+    }
+    86% {
+      translate: 0px -0.41px;
+    }
+    88% {
+      transform: var(--cz-ani-reel-frame, rotate(356deg));
+    }
+    94% {
+      translate: 0px 0.1px;
+    }
+    99%,
+    100% {
+      translate: 0px 0px;
+      transform: var(--cz-ani-reel-frame, rotate(360deg));
+    }
+  }
+
+  .cz-ani-voicemail [data-part="lead"] {
+    --cz-ani-track: cz-ani-voicemail-lead;
+  }
+  @keyframes cz-ani-voicemail-lead {
+    0%,
+    23% {
+      transform: translate(0px, 0.62px);
+      opacity: 0;
+    }
+    34% {
+      transform: translate(0px, -1.11px);
+      opacity: 1;
+    }
+    44% {
+      transform: translate(0px, 1.04px);
+      opacity: 1;
+    }
+    55% {
+      transform: translate(0px, -0.91px);
+      opacity: 1;
+    }
+    67%,
+    100% {
+      transform: translate(0px, 0.62px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-voicemail [data-part="voice"] {
+    --cz-ani-track: cz-ani-voicemail-voice;
+  }
+  @keyframes cz-ani-voicemail-voice {
+    0%,
+    25% {
+      transform: translate(0px, 1.4px);
+      opacity: 0;
+    }
+    38% {
+      transform: translate(0px, -1.2px);
+      opacity: 1;
+    }
+    51% {
+      transform: translate(0px, 1.52px);
+      opacity: 1;
+    }
+    62% {
+      transform: translate(0px, -1.12px);
+      opacity: 1;
+    }
+    73%,
+    100% {
+      transform: translate(0px, 1.4px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-voicemail [data-part="echo"] {
+    --cz-ani-track: cz-ani-voicemail-echo;
+  }
+  @keyframes cz-ani-voicemail-echo {
+    0%,
+    29% {
+      transform: translate(0px, 0.81px);
+      opacity: 0;
+    }
+    43% {
+      transform: translate(0px, -0.98px);
+      opacity: 1;
+    }
+    56% {
+      transform: translate(0px, 1.15px);
+      opacity: 1;
+    }
+    66% {
+      transform: translate(0px, -0.69px);
+      opacity: 1;
+    }
+    74%,
+    100% {
+      transform: translate(0px, 0.81px);
+      opacity: 0;
+    }
+  }
+}

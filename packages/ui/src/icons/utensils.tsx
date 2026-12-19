@@ -1,79 +1,98 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Utensils, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Utensils. */
 export function UtensilsIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="utensils">
-      <g data-part="spark">
-        <path d="M12.92 1.6L11.02 0.5" />
-        <path d="M14.18 0.54L13.43 -1.52" />
-        <path d="M15.82 0.54L16.57 -1.52" />
-        <path d="M17.08 1.6L18.98 0.5" />
-      </g>
       <g data-part="fork">
-        <path d="M4.5 2.5v5a3 3 0 0 0 6 0v-5" />
-        <path d="M7.5 2.5v19" />
+        <path
+          stroke="none"
+          data-fill="solid"
+          d="M3.58 8.17C4.07 11.95 9.11 11.95 9.6 8.17L9.19 8.17C9.14 9.55 7.44 9.55 7.44 8.17L5.74 8.17C5.74 9.55 4.04 9.55 3.99 8.17Z"
+        />
+        <path d="M2.97 3.4L3.13 7.7C3.21 10.28 4.07 11.36 6.59 11.36C9.11 11.36 9.97 10.28 10.05 7.7L10.21 3.4M6.59 3.05L6.59 11.36" />
+        <path
+          stroke="none"
+          data-fill="always"
+          d="M3.64 8.95C4.13 12 9.05 12 9.54 8.95L9.11 8.95C8.96 10.28 7.44 10.28 7.44 8.95L5.74 8.95C5.74 10.28 4.22 10.28 4.07 8.95ZM4.57 11.8C5.5 12.04 5.74 12.24 5.74 13.1C5.74 15.91 5.27 17.31 5.27 20.17C5.27 21.93 7.91 21.93 7.91 20.17C7.91 17.31 7.44 15.91 7.44 13.1C7.44 12.24 7.68 12.04 8.61 11.8L6.59 11Z"
+        />
       </g>
       <g data-part="knife">
-        <path data-fill="solid" d="M19.5 14V2.5c-2.5 1.5-4 4.5-4 8.5v3z" />
-        <path d="M19.5 14v7.5" />
+        <path
+          data-fill="solid"
+          d="M18.79 3.36C19.88 2.74 20.31 3.23 20.31 4.69L20.31 12.56C20.31 13.58 20.05 13.84 19.04 13.84L16.63 13.84C15.17 13.84 14.75 13.26 14.75 11.8C14.75 7.7 16.14 4.89 18.79 3.36Z"
+        />
+        <path
+          stroke="none"
+          data-fill="always"
+          d="M17.34 14.67C18.38 14.67 18.54 14.86 18.54 15.55C18.54 16.58 17.96 18.22 17.96 20.17C17.96 21.93 20.6 21.93 20.6 20.17C20.6 18.09 20.17 16.58 20.17 15.33C20.17 14.52 20.34 14.42 20.71 14.02L18.26 13.4Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Utensils 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Cutlery. */
 export function UtensilsIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="utensils-2">
-      <g data-part="glint">
-        <path d="M3.5 12.8v2.4M2.3 14h2.4" />
-        <path d="M20.5 11.9v2.2M19.4 13h2.2" />
+      <g data-part="spoon">
+        <path
+          data-fill="solid"
+          d="M3.47 3.79C4.82 2.43 7.39 3.3 8.92 4.83C10.47 6.38 10.42 7.74 8.92 9.24C7.42 10.74 6.06 10.79 4.51 9.24C2.98 7.71 2.11 5.14 3.47 3.79Z"
+        />
+        <path
+          stroke="none"
+          data-fill="always"
+          d="M14.28 15.74C15.97 17.43 16.89 18.99 18.43 20.54C19.66 21.76 21.44 19.98 20.22 18.75C18.67 17.21 17.11 16.29 15.42 14.6C14.62 13.8 13.48 14.94 14.28 15.74Z"
+        />
       </g>
-      <g data-part="dust">
-        <path d="M3.5 22h-2.3M20.5 22h2.3" />
-      </g>
-      <g data-part="toss">
-        <g data-part="pair">
-          <g data-part="spoon">
-            <path d="M9.6 9.6L19.78 19.78" />
-            <path data-fill="solid" d="M4.22 4.22A3 3.8 -45 0 1 9.6 9.6A3 3.8 -45 0 1 4.22 4.22z" />
-          </g>
-          <g data-part="fork">
-            <path d="M19.78 4.22L4.22 19.78" />
-            <path d="M17.8 2.24L14.62 5.42A2.8 2.8 0 0 0 18.58 9.38L21.76 6.2" />
-          </g>
-        </g>
+      <g data-part="fork">
+        <path
+          stroke="none"
+          data-fill="solid"
+          d="M15.15 4.95C12.98 7.47 16.85 11.34 19.37 9.17L19.06 8.86C18.26 9.56 17.11 8.41 17.86 7.66L16.66 6.46C15.91 7.21 14.76 6.06 15.46 5.26Z"
+        />
+        <path d="M16.82 2.55L15.15 4.42C13.59 6.2 13.29 7.62 14.99 9.33C16.7 11.03 18.12 10.73 19.9 9.17L21.77 7.5M19.59 4.73L14.99 9.33" />
+        <path
+          stroke="none"
+          data-fill="always"
+          d="M14.39 8.73L8.71 14.41C6.86 16.26 5.33 17.21 3.78 18.75C2.56 19.98 4.34 21.76 5.57 20.54C7.11 18.99 8.06 17.46 9.91 15.61L15.59 9.93Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Utensils 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Place setting. */
 export function UtensilsIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="utensils-3">
-      <g data-part="ring">
-        <circle cx="12" cy="12" r="5.25" />
-      </g>
-      <g data-part="tap-l">
-        <path d="M1.3 21.8.3 20.9M4.7 21.8l1-.9" />
-      </g>
-      <g data-part="tap-r">
-        <path d="M19.5 21.8l-1-.9M22.9 21.8l1-.9" />
-      </g>
       <g data-part="fork">
-        <path d="M1.75 4.5v3a1.25 1.25 0 0 0 2.5 0v-3" />
-        <path d="M3 8.75V19.5" />
-      </g>
-      <g data-part="knife">
-        <path data-fill="solid" d="M21.25 12.5v-8c-1.4 1.2-1.75 3-1.75 5.5v2.5z" />
-        <path d="M21.25 12.5v7" />
+        <path
+          stroke="none"
+          data-fill="always"
+          d="M.97 4.15C.97 3.02 2.67 3.02 2.67 4.15L2.71 7.75C2.72 8.42 2.84 8.71 3.34 8.71C3.84 8.71 3.96 8.42 3.97 7.75L4.01 4.15C4.01 3.02 5.71 3.02 5.71 4.15L5.67 7.75C5.65 9.16 5.22 9.97 4.48 10.23C4.25 10.31 4.19 10.45 4.19 10.83C4.19 14.17 4.43 16.88 4.43 19.44C4.43 20.9 2.25 20.9 2.25 19.44C2.25 16.88 2.49 14.17 2.49 10.83C2.49 10.45 2.43 10.31 2.2 10.23C1.46 9.97 1.03 9.16 1.01 7.75Z"
+        />
       </g>
       <g data-part="plate">
-        <circle data-fill="solid" cx="12" cy="12" r="5.25" />
-        <circle data-fill="cutout" cx="12" cy="12" r="2.75" />
+        <path
+          data-fill="solid"
+          d="M12.37 7.78C15.03 7.78 16.59 9.34 16.59 12C16.59 14.66 15.03 16.22 12.37 16.22C9.71 16.22 8.15 14.66 8.15 12C8.15 9.34 9.71 7.78 12.37 7.78Z"
+        />
+        <path
+          stroke="none"
+          data-fill="hole"
+          d="M9.88 11.79C9.94 10.48 10.88 9.55 12.18 9.47C13.07 9.42 13.2 10.69 12.31 10.82C11.59 10.92 11.32 11.21 11.22 11.92C11.1 12.76 9.84 12.66 9.88 11.79Z"
+        />
+      </g>
+      <g data-part="knife">
+        <path
+          stroke="none"
+          data-fill="always"
+          d="M22.68 4.35C22.68 3.07 22.01 2.93 21.23 3.83C20.03 5.24 19.59 7.9 19.59 11.17C19.59 12.4 19.86 12.81 20.48 12.86C20.79 12.89 20.92 13.03 20.92 13.35C20.92 16.52 20.61 17.57 20.61 19.44C20.61 20.9 22.79 20.9 22.79 19.44C22.79 17.57 22.68 15.98 22.68 12.56Z"
+        />
       </g>
     </AnimatedIcon>
   );

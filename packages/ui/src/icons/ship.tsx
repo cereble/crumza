@@ -1,83 +1,73 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Ship, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Ship. */
 export function ShipIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="ship">
-      <g data-part="puff-1">
-        <circle cx="11" cy="1.5" r="1.2" />
+      <g data-part="hull">
+        <path
+          data-fill="solid"
+          d="M9.75 6.64V4.88C9.75 3.63 10.19 3.19 11.44 3.19H12.56C13.81 3.19 14.25 3.63 14.25 4.88V6.64"
+        />
+        <path d="M6.16 11.46V9.71C6.16 7.42 7.04 6.64 9.35 6.64H14.65C16.96 6.64 17.84 7.42 17.84 9.71V11.46" />
+        <path
+          data-fill="solid"
+          d="M3.74 14.12C2.98 12.83 3.37 12.32 4.89 11.85L10.27 10.19Q12 9.63 13.73 10.19L19.11 11.85C20.63 12.32 21.02 12.83 20.26 14.12L18.99 16.24C18.34 17.37 17.81 17.62 16.42 17.33Q12 16.42 7.58 17.33C6.19 17.62 5.66 17.37 5.01 16.24Z"
+        />
+        <path d="M12 9.91V16.88" />
+        <rect data-fill="hole" stroke="none" x="11.15" y="10.98" width="1.7" height="4.98" rx=".85" />
       </g>
-      <g data-part="puff-2">
-        <circle cx="11" cy="1.5" r="1.2" />
-      </g>
-      <g data-part="puff-3">
-        <circle cx="11" cy="1.5" r="1.2" />
-      </g>
-      <g data-part="wake">
-        <path d="M1.5 12.5H-1M2.5 15.5H.5" />
-      </g>
-      <g data-part="boat">
-        <g data-part="funnel">
-          <path data-fill="solid" d="M9.5 7V3.5h3V7" />
-        </g>
-        <path d="M6.5 11V8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3" />
-        <path data-fill="solid" d="M2.5 11H22l-3 5.2a1.5 1.5 0 0 1-1.3.8H6.3a1.5 1.5 0 0 1-1.4-1z" />
-      </g>
-      <path
-        data-part="wave"
-        pathLength="1"
-        d="M2 21c1.7 0 1.7-1 3.3-1s1.7 1 3.4 1 1.6-1 3.3-1 1.7 1 3.3 1 1.7-1 3.4-1 1.6 1 3.3 1"
-      />
+      <path data-part="swell" d="M3.26 21.02C6.35 22.34 8.82 20.46 12 20.46S17.65 22.34 20.74 21.02" />
     </AnimatedIcon>
   );
 }
 
-/** Ship 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Sailing. */
 export function ShipIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="ship-2">
-      <g data-part="gust">
-        <path d="M1 5h4M-.5 8.5H3" />
-      </g>
-      <g data-part="swell">
-        <path d="M3 23.5c2.5-1.8 5.5-1.8 8 0s5.5 1.8 8 0" />
-      </g>
-      <g data-part="spray">
-        <path d="M22.25 17.2L23.3 15.38" />
-        <path d="M22.86 17.87L24.76 16.98" />
-        <path d="M22.98 18.76L25.05 19.13" />
+      <g data-part="wave" opacity="0">
+        <path d="M3.55 21.68c3.58 0 5.19-1.44 7.65-1.44 2.99 0 4.7 1.56 6.76 1.56q1.27 0 2.38-.5" />
       </g>
       <g data-part="boat">
-        <path d="M11 14v3" />
-        <g data-part="sail">
-          <path data-fill="solid" d="M11 2.5 20.5 14h-17z" />
-          <path data-fill="cutout" d="M11 3.5V14" />
+        <path d="M11.86 2.65V16.82" />
+        <g data-part="mainsail">
+          <path data-fill="solid" d="M11.74 2.66C8.14 3.92 5.24 7.05 3.87 12.14q-.44 1.68 1.31 1.49 2.89-.3 6.46.18" />
         </g>
-        <path data-fill="solid" d="M2.5 17h19c-.6 2.5-2.2 4-4.5 4H7c-2.3 0-3.9-1.5-4.5-4z" />
+        <g data-part="jib">
+          <path
+            data-fill="solid"
+            d="M14.95 4.67c3.55 1.72 5.22 4.49 5.86 7.1.24.98-.12 1.42-1.26 1.37q-2.32-.1-4.6.31Z"
+          />
+        </g>
+        <path
+          data-fill="solid"
+          d="M2.52 17h9.54c4.87 0 7.02-.41 9.48-.97-1.3 3.62-4.18 5.14-8.18 5.14H9.03q-5.45 0-6.51-4.17Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Ship 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Boat. */
 export function ShipIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="ship-3">
-      <g data-part="spray-l">
-        <path d="M4.5 18.5c-1.6-.4-2.7-1.4-3.2-3M3 21H.8" />
+      <g data-part="boat">
+        <path d="M9.57 5.86 7.64 2.63M7.29 5.86Q5.88 5.86 4.8 6.14" />
+        <path d="M5.56 11.605 7.29 5.86H10.14C12.29 5.86 13.48 6.373 15.02 7.91L17.24 10.126M10.14 5.86Q10.42 8.67 11.5 11.177" />
+        <path
+          data-fill="solid"
+          d="M4.16 11.62C10.6 11.62 15.41 10.69 19.6 9.51C20.96 9.13 21.29 9.61 20.73 10.89C18.9 15.05 16.22 17.03 11.57 17.03H7.58C5.27 17.03 4.66 16.62 3.9 14.83L3.24 13.33C2.7 12.1 2.86 11.62 4.16 11.62Z"
+        />
+        <path data-fill="cutout" d="M7.23 14.27h.61M10.98 14.04q1.47-.1 2.75-.33" />
       </g>
-      <g data-part="spray-r">
-        <path d="M19.5 18.5c1.6-.4 2.7-1.4 3.2-3M21 21h2.2" />
+      <g data-part="wake">
+        <path d="M3.1 21.21C4.8 21.21 5.61 20.07 7.55 20.07C9.28 20.07 9.92 21.21 11.18 21.21" />
       </g>
-      <g data-part="ship">
-        <path d="M12 4.5V2" />
-        <path d="M6.5 10.9V6A1.5 1.5 0 0 1 8 4.5h8A1.5 1.5 0 0 1 17.5 6v4.9" />
-        <path data-fill="solid" d="M12 8.5l8 3.5c0 2.4-.7 4.5-2 6.3H6c-1.3-1.8-2-3.900-2-6.3z" />
-        <path data-fill="cutout" d="M12 8.5V14" />
-      </g>
-      <g data-part="sea">
-        <path d="M3 22c1.5 0 1.5-.8 3-.8s1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8" />
+      <g data-part="crest">
+        <path d="M14.62 20.62C17.08 19.3 18.08 21.21 20.87 21.21" />
       </g>
     </AnimatedIcon>
   );

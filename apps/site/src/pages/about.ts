@@ -17,7 +17,7 @@ const questions = [
   ],
   [
     'How stable is the API?',
-    `Version ${VERSION} is an alpha. Names and markup may change between releases. Find the source on <a class="cz-link" href="${GITHUB}">GitHub</a> and the CLI on <a class="cz-link" href="${NPM}">npm</a>.`,
+    `Version ${VERSION} is a beta. Names and markup may change before 1.0. Find the source on <a class="cz-link" href="${GITHUB}">GitHub</a> and the CLI on <a class="cz-link" href="${NPM}">npm</a>.`,
   ],
 ];
 

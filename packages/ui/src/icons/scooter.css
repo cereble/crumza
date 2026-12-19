@@ -1,0 +1,59 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Scooter. */
+  .cz-ani-scooter {
+    --cz-ani-span: 1500ms;
+  }
+  .cz-ani-scooter [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.38, 1);
+  }
+  /* The rotations pivot on the rear and front axles, 12.08 apart. Switch when both tyres touch down. */
+  .cz-ani-scooter [data-part="ride"] {
+    --cz-ani-track: cz-ani-scooter-ride;
+    transform-origin: 6.44px 18.68px;
+  }
+  @keyframes cz-ani-scooter-ride {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateX(0px) rotate(0deg) translateX(12.08px) rotate(0deg) translateX(-12.08px);
+    }
+    8% {
+      transform: translateX(-0.77px) rotate(0deg) translateX(12.08px) rotate(6deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.72, 0.46);
+    }
+    14% {
+      transform: translateX(-1.09px) rotate(0deg) translateX(12.08px) rotate(0deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.27, 0.54, 0.53, 1);
+    }
+    32% {
+      transform: translateX(0.56px) rotate(-34deg) translateX(12.08px) rotate(0deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.72, 0.46);
+    }
+    50% {
+      transform: translateX(0.85px) rotate(0deg) translateX(12.08px) rotate(0deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.27, 0.54, 0.53, 1);
+    }
+    65% {
+      transform: translateX(0.23px) rotate(0deg) translateX(12.08px) rotate(25deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.72, 0.46);
+    }
+    79% {
+      transform: translateX(-0.38px) rotate(0deg) translateX(12.08px) rotate(0deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.27, 0.54, 0.53, 1);
+    }
+    85% {
+      transform: translateX(-0.17px) rotate(-6deg) translateX(12.08px) rotate(0deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.72, 0.46);
+    }
+    92% {
+      transform: translateX(-0.05px) rotate(0deg) translateX(12.08px) rotate(0deg) translateX(-12.08px);
+      animation-timing-function: cubic-bezier(0.27, 0.54, 0.53, 1);
+    }
+    95% {
+      transform: translateX(0.03px) rotate(0deg) translateX(12.08px) rotate(1.15deg) translateX(-12.08px);
+    }
+  }
+}

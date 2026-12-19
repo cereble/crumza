@@ -31,8 +31,14 @@
     --cz-field-hover: var(--cz-fill-3);
     --cz-field-focus: light-dark(var(--cz-primary-3), var(--cz-primary-4));
 
-    /* Floating layers: an opaque tint, never a shadow. */
-    --cz-overlay: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-page));
+    /* Floating layers: an opaque tint, never a shadow, in the brand-tinted ink the plates and washes use. */
+    --cz-overlay: light-dark(
+      color-mix(in oklab, var(--cz-wash-ink) 7%, var(--cz-page)),
+      color-mix(in oklab, var(--cz-wash-ink) 12%, var(--cz-page))
+    );
+    /* A list that grows out of a field is the open field's colour, a step quieter, with a plate in the brand. */
+    --cz-list: color-mix(in oklab, var(--cz-field-focus) 60%, var(--cz-page));
+    --cz-list-plate: color-mix(in oklab, var(--cz-primary-9) 14%, transparent);
     --cz-dialog: light-dark(var(--cz-page), color-mix(in oklab, var(--cz-ink) 7%, var(--cz-page)));
     --cz-scrim: light-dark(color-mix(in oklab, var(--cz-neutral-12) 28%, transparent), rgb(0 0 0 / 0.55));
     --cz-invert: var(--cz-ink);

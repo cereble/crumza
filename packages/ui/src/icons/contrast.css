@@ -1,0 +1,111 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Contrast. */
+  .cz-ani-contrast {
+    --cz-ani-span: 1470ms;
+  }
+  .cz-ani-contrast [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.36, 1);
+  }
+  .cz-ani-contrast [data-part="upper"] {
+    --cz-ani-track: cz-ani-contrast-upper;
+    transform-origin: 12px 12px;
+  }
+  @keyframes cz-ani-contrast-upper {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    10% {
+      transform: rotate(-8deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.58, 0.73);
+    }
+    24% {
+      transform: rotate(36deg);
+      animation-timing-function: cubic-bezier(0.3, 0.29, 0.69, 0.69);
+    }
+    31% {
+      transform: rotate(50deg);
+      animation-timing-function: cubic-bezier(0.41, 0.22, 0.61, 1);
+    }
+    43% {
+      transform: rotate(94deg);
+    }
+    49% {
+      transform: rotate(89deg);
+    }
+    53%,
+    58% {
+      transform: rotate(90deg);
+    }
+    62% {
+      transform: rotate(95deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.57, 0.75);
+    }
+    77% {
+      transform: rotate(28deg);
+      animation-timing-function: cubic-bezier(0.36, 0.34, 0.53, 1);
+    }
+    88% {
+      transform: rotate(-4deg);
+    }
+    94% {
+      transform: rotate(1.5deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-contrast [data-part="lower"] {
+    --cz-ani-track: cz-ani-contrast-lower;
+    transform-origin: 12px 12px;
+  }
+  @keyframes cz-ani-contrast-lower {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    10% {
+      transform: rotate(-8deg);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.59, 0.83);
+    }
+    24% {
+      transform: rotate(-46deg);
+      animation-timing-function: cubic-bezier(0.3, 0.29, 0.69, 0.69);
+    }
+    31% {
+      transform: rotate(-54deg);
+      animation-timing-function: cubic-bezier(0.41, 0.14, 0.61, 1);
+    }
+    43% {
+      transform: rotate(-94deg);
+    }
+    49% {
+      transform: rotate(-89deg);
+    }
+    53%,
+    58% {
+      transform: rotate(-90deg);
+    }
+    62% {
+      transform: rotate(-85deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.57, 0.67);
+    }
+    74% {
+      transform: rotate(-39deg);
+      animation-timing-function: cubic-bezier(0.36, 0.34, 0.53, 1);
+    }
+    88% {
+      transform: rotate(5deg);
+    }
+    94% {
+      transform: rotate(-1.5deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

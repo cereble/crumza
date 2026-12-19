@@ -1,0 +1,81 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Shopping cart minus. */
+  .cz-ani-shopping-cart-minus {
+    --cz-ani-span: 1120ms;
+  }
+  /* Rock both parts about the rear axle. Only the minus lifts past the rim. */
+  .cz-ani-shopping-cart-minus [data-part] {
+    transform-origin: 8.8px 20.55px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.4, 1);
+  }
+  .cz-ani-shopping-cart-minus [data-part="cart"] {
+    --cz-ani-track: cz-ani-shopping-cart-minus-roll, cz-ani-shopping-cart-minus-rock;
+  }
+  .cz-ani-shopping-cart-minus [data-part="minus"] {
+    --cz-ani-track: cz-ani-shopping-cart-minus-roll, cz-ani-shopping-cart-minus-rock, cz-ani-shopping-cart-minus-lift;
+  }
+  @keyframes cz-ani-shopping-cart-minus-roll {
+    0%,
+    1%,
+    95%,
+    100% {
+      translate: 0 0;
+    }
+    15% {
+      translate: 1.74px 0;
+      animation-timing-function: cubic-bezier(0.23, 0, 0.27, 1);
+    }
+    54% {
+      translate: -0.7px 0;
+    }
+    76% {
+      translate: 0.23px 0;
+    }
+  }
+  @keyframes cz-ani-shopping-cart-minus-rock {
+    0%,
+    1%,
+    25%,
+    39%,
+    70%,
+    85%,
+    100% {
+      rotate: 0deg;
+    }
+    15% {
+      rotate: -8.25deg;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.67, 0.34);
+    }
+    32% {
+      rotate: -1.38deg;
+    }
+    77% {
+      rotate: -1.83deg;
+    }
+  }
+  @keyframes cz-ani-shopping-cart-minus-lift {
+    0%,
+    15%,
+    93%,
+    100% {
+      transform: translateY(0);
+    }
+    25% {
+      transform: translateY(0.22px);
+      animation-timing-function: cubic-bezier(0.15, 0.46, 0.34, 1);
+    }
+    44%,
+    54% {
+      transform: translateY(-8.84px);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.72, 0.48);
+    }
+    70% {
+      transform: translateY(0.23px);
+    }
+    79% {
+      transform: translateY(-0.23px);
+    }
+  }
+}

@@ -3,12 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const logout: IconDoc = {
   slug: 'logout',
   name: 'Log out',
-  group: 'User and authentication',
-  summary: 'The log out icon, in 3 designs. Also found as logout, sign out, exit, leave, power, off, shutdown, circle.',
+  group: 'People',
+  summary: 'Ends the current session.',
   tags: ['logout', 'sign out', 'exit', 'leave', 'power', 'off', 'shutdown', 'circle'],
   designs: [
-    { id: 'logout', label: 'Log out', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'logout-2', label: 'Log out 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'logout-3', label: 'Log out 3', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'logout',
+      label: 'Log out',
+      motion: 'The handle dips and the door swings open. The arrow slips through before the door bounces shut.',
+    },
+    {
+      id: 'logout-2',
+      label: 'Power',
+      motion: 'The power button folds into a switch. The knob clicks off, then springs back into the upright stroke.',
+    },
+    {
+      id: 'logout-3',
+      label: 'Exit circle',
+      motion: 'The arrow draws back and the circle closes around it. The two arcs spring apart to let it out.',
+    },
   ],
 };

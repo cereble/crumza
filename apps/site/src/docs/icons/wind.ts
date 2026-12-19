@@ -3,17 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const wind: IconDoc = {
   slug: 'wind',
   name: 'Wind',
-  group: 'Nature and weather',
-  summary:
-    'The wind icon, in 3 designs. Also found as wind, windy, breeze, gust, air, leaf, swirl, autumn, windsock, airfield, direction.',
+  group: 'Weather',
+  summary: 'Shows a breeze or wind speed.',
   tags: ['wind', 'windy', 'breeze', 'gust', 'air', 'leaf', 'swirl', 'autumn', 'windsock', 'airfield', 'direction'],
   designs: [
-    { id: 'wind', label: 'Wind', motion: 'Its 7 parts slide, stretch, fade and draw themselves, each in its turn.' },
+    {
+      id: 'wind',
+      label: 'Wind',
+      motion: 'The long gust surges forward, pulling the outer curls along in its wake.',
+    },
     {
       id: 'wind-2',
-      label: 'Wind 2',
-      motion: 'Its 4 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Breeze',
+      motion: 'A leaf rides the curl of a breeze, tips back and flutters down.',
     },
-    { id: 'wind-3', label: 'Wind 3', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'wind-3',
+      label: 'Windsock',
+      motion: 'The wind lifts the collar first. A ripple travels down the stripes and flicks the tip.',
+    },
   ],
 };

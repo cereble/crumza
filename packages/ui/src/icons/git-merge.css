@@ -1,0 +1,162 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Git merge. */
+  .cz-ani-git-merge {
+    --cz-ani-span: 1500ms;
+  }
+  /* Both branches turn on the same junction. */
+  .cz-ani-git-merge [data-part="merge"] {
+    --cz-ani-track: cz-ani-git-merge-merge;
+  }
+  @keyframes cz-ani-git-merge-merge {
+    0%,
+    1% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    13% {
+      transform: translate(-0.48px, 0.35px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.38, 1);
+    }
+    37% {
+      transform: translate(4.42px, -0.29px);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    49% {
+      transform: translate(3.44px, 0.16px);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    60%,
+    65% {
+      transform: translate(3.81px, 0px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.38, 1);
+    }
+    83% {
+      transform: translate(-0.31px, 0.29px);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    92% {
+      transform: translate(0.13px, -0.08px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-git-merge [data-part="main"] {
+    --cz-ani-track: cz-ani-git-merge-main;
+    transform-origin: 7.3px 9.65px;
+  }
+  @keyframes cz-ani-git-merge-main {
+    0%,
+    1% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    11% {
+      transform: rotate(-6deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.38, 1);
+    }
+    37% {
+      transform: rotate(43deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    50% {
+      transform: rotate(34deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    62%,
+    66% {
+      transform: rotate(38deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.38, 1);
+    }
+    86% {
+      transform: rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    97%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-git-merge [data-part="branch"] {
+    --cz-ani-track: cz-ani-git-merge-branch;
+    transform-origin: 7.3px 9.65px;
+  }
+  @keyframes cz-ani-git-merge-branch {
+    0%,
+    1% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    14% {
+      transform: rotate(-6deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.38, 1);
+    }
+    37% {
+      transform: rotate(36deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    47% {
+      transform: rotate(30deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    58%,
+    64% {
+      transform: rotate(33deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.38, 1);
+    }
+    81% {
+      transform: rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    91% {
+      transform: rotate(1.3deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-git-merge [data-part="saved"] {
+    --cz-ani-track: cz-ani-git-merge-saved;
+  }
+  @keyframes cz-ani-git-merge-saved {
+    0%,
+    31% {
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    43%,
+    65% {
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    81%,
+    100% {
+      opacity: 0;
+    }
+  }
+  .cz-ani-git-merge [data-part="incoming"] {
+    --cz-ani-track: cz-ani-git-merge-incoming;
+  }
+  @keyframes cz-ani-git-merge-incoming {
+    0%,
+    3% {
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    15%,
+    23% {
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.38, 1);
+    }
+    34%,
+    100% {
+      opacity: 0;
+    }
+  }
+}

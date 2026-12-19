@@ -1,23 +1,29 @@
-// Arrow left, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Arrow left. */
 export const arrowLeftIcon: string = `<svg class="cz-ani cz-ani-arrow-left" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="trail"><path d="M17.5 8.5h4M19 15.5h3.5"/></g>
-  <g data-part="arrow"><path d="M19 12H5"/><path data-fill="solid" d="M12 19l-7-7 7-7"/></g>
+  <g data-part="flight"><path data-fill="ink" d="M4.84 12H19.45"/></g>
+  <g data-part="crest"><path data-fill="ink" d="M4.55 12C4.91 10.89 5.48 10.29 6.32 9.42Q8.65 7 11.18 5.02"/></g>
+  <g data-part="keel"><path data-fill="ink" d="M4.55 12C4.91 13.11 5.48 13.71 6.32 14.58Q8.65 17 11.18 18.98"/></g>
 </svg>`;
 
-/** Arrow left 2. */
+/** Back in circle. */
 export const arrowLeftIcon2: string = `<svg class="cz-ani cz-ani-arrow-left-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="echo"><circle cx="12" cy="12" r="9.5"/></g>
-  <g data-part="ring"><circle data-fill="solid" cx="12" cy="12" r="9.5"/></g>
-  <g data-part="arrow"><path data-fill="cutout" d="M16 12L8 12"/><path data-fill="cutout" d="M11.5 8.5L8 12L11.5 15.5"/></g>
-  <g data-part="sparks"><path d="M0.8 12L-1 12"/><path d="M2.1 7.1L0.5 6.2"/><path d="M2.1 16.9L0.5 17.8"/></g>
+  <g data-part="ring">
+    <circle data-fill="solid" cx="12" cy="12" r="9.25"/>
+    <g data-part="point">
+      <path data-fill="cutout" d="M11.66 8.24Q10.08 9.61 8.55 11.09C7.86 11.75 7.86 12.25 8.55 12.91Q10.08 14.39 11.66 15.76"/>
+      <g data-part="shaft"><path data-fill="cutout" d="M8.12 12H16.34"/></g>
+    </g>
+    <g data-part="tail" opacity="0">
+      <g data-part="upper"><path data-fill="cutout" d="M11.5 12C11.71 11.8 12.04 11.72 12.51 11.74Q14.64 11.81 16.72 12"/></g>
+      <g data-part="lower"><path data-fill="cutout" d="M11.5 12C11.71 12.2 12.04 12.28 12.51 12.26Q14.64 12.19 16.72 12"/></g>
+    </g>
+  </g>
 </svg>`;
 
-/** Arrow left 3. */
+/** Left from dot. */
 export const arrowLeftIcon3: string = `<svg class="cz-ani cz-ani-arrow-left-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="shock"><circle cx="19.5" cy="12" r="1.5"/></g>
-  <g data-part="sparks"><path d="M19.5 7.6L19.5 5.6"/><path d="M19.5 16.4L19.5 18.4"/><path d="M22.6 8.9L24 7.5"/><path d="M22.6 15.1L24 16.5"/></g>
-  <g data-part="dot"><circle data-fill="solid" cx="19.5" cy="12" r="1.5"/></g>
-  <g data-part="arrow"><path d="M15 12L4.5 12"/><path data-fill="solid" d="M10 6.5L4.5 12L10 17.5"/></g>
+  <g data-part="pin"><circle data-fill="solid" cx="19.31" cy="12" r="2.31"/></g>
+  <g data-part="dart">
+    <path data-fill="ink" d="M9.68 6.32Q7.21 8.18 5.13 10.31C3.79 11.68 3.79 12.32 5.13 13.69Q7.21 15.82 9.68 17.68M4.36 12H13.45"/>
+  </g>
 </svg>`;

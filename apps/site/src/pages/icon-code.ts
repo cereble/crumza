@@ -3,12 +3,11 @@
  * and scripts/check-snippets.ts compiles the React against the real icons.
  */
 
-/** How an icon is drawn: its size, stroke, speed, colour and what plays it. */
+/** How an icon is drawn: its size, style, speed, colour and what plays it. */
 export interface IconLook {
   /** Width and height in pixels. */
   readonly size: number;
-  /** Stroke width, in the units of the 24 by 24 drawing. */
-  readonly stroke: number;
+  readonly variant: 'line' | 'fill';
   /** 2 plays twice as fast, 0.5 half as fast. */
   readonly speed: number;
   /** A CSS colour, or null for the colour of the text around it. */
@@ -18,10 +17,10 @@ export interface IconLook {
 }
 
 /** What every animated icon is drawn with unless told otherwise, so the code leaves those out. */
-export const DEFAULTS: IconLook = { size: 24, stroke: 1.5, speed: 1, colour: null, plays: 'hover' };
+export const DEFAULTS: IconLook = { size: 24, variant: 'line', speed: 1, colour: null, plays: 'hover' };
 
 /** The stage's look when it first opens: large enough to see each part move. */
-export const STAGE_LOOK: IconLook = { ...DEFAULTS, size: 128 };
+export const STAGE_LOOK: IconLook = { ...DEFAULTS, size: 152 };
 
 /** One design of an icon, as the code names it. */
 export interface DesignSource {
@@ -40,7 +39,6 @@ const number = (value: number): string => String(Number(value.toFixed(2)));
 /** The custom properties and colour the look sets, beyond the size, as CSS property and value pairs. */
 function styling(look: IconLook): [string, string][] {
   const pairs: [string, string][] = [];
-  if (look.stroke !== DEFAULTS.stroke) pairs.push(['--cz-ani-stroke', number(look.stroke)]);
   if (look.speed !== DEFAULTS.speed) pairs.push(['--cz-ani-speed', number(look.speed)]);
   if (look.colour) pairs.push(['color', look.colour]);
   return pairs;
@@ -59,7 +57,10 @@ export function htmlCode(design: DesignSource, look: IconLook): string {
     ...styling(look).map(([property, value]) => `${property}: ${value}`),
   ].join('; ');
   const trigger = look.plays === 'press' ? '' : ` data-trigger="${look.plays}"`;
-  const svg = design.markup.replace(' data-trigger="hover"', `${trigger}${style ? ` style="${style}"` : ''}`);
+  const svg = design.markup.replace(
+    ' data-trigger="hover"',
+    `${trigger}${look.variant === 'fill' ? ' data-variant="fill"' : ''}${style ? ` style="${style}"` : ''}`,
+  );
   if (look.plays !== 'press') return svg;
   return `<button type="button" aria-label="${design.name}" data-play-on-press>
 ${indent(svg, '  ')}
@@ -67,8 +68,10 @@ ${indent(svg, '  ')}
 <script type="module">
   import { play } from './crumza/icons/icon.js';
 
-  const button = document.querySelector('[data-play-on-press]');
-  button.addEventListener('click', () => play(button.querySelector('.cz-ani')));
+  for (const button of document.querySelectorAll('[data-play-on-press]:not([data-wired])')) {
+    button.setAttribute('data-wired', '');
+    button.addEventListener('click', () => play(button.querySelector('.cz-ani')));
+  }
 </script>`;
 }
 
@@ -82,6 +85,7 @@ export function reactCode(design: DesignSource, look: IconLook): string {
   const press = look.plays === 'press';
   const props = [
     ...(press ? ['key={presses}', 'trigger="none"', 'playing={presses > 0}'] : []),
+    ...(look.variant === 'fill' ? ['variant="solid"'] : []),
     ...(look.plays === 'loop' ? ['trigger="loop"'] : []),
     ...(look.size === DEFAULTS.size ? [] : [`size={${number(look.size)}}`]),
     ...(style ? [`style=${style}`] : []),
@@ -106,7 +110,9 @@ export function Example() {
   return ${element.includes('\n') ? `(\n    ${element}\n  )` : element};
 }`;
   }
-  return `${imports}
+  return `'use client';
+
+${imports}
 
 export function Example() {
   const [presses, setPresses] = useState(0);

@@ -2,789 +2,203 @@
 
 @layer crumza.components {
   /* Globe. */
-  .cz-ani-globe [data-part="meridian-2"] {
-    opacity: 0;
+  .cz-ani-globe {
+    --cz-ani-span: 1670ms;
   }
-  .cz-ani-globe [data-part="orbit"] {
-    opacity: 0;
+  .cz-ani-globe [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
   }
-  .cz-ani-globe :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  /* The two satellite paths meet at the horizon. The front path shares the tilt of the equator. */
+  .cz-ani-globe [data-part="world"] {
+    --cz-ani-track: cz-ani-globe-world;
   }
-  @keyframes cz-ani-globe-globe {
-    0% {
-      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    10.34% {
-      transform: translate(0px, 0px) rotate(0deg) scale(1.1, 0.88);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    24.83% {
-      transform: translate(0px, -3px) rotate(-15deg) scale(0.95, 1.06);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    38.62% {
-      transform: translate(0px, 0px) rotate(0deg) scale(1.1, 0.9);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    48.28% {
-      transform: translate(0px, 0px) rotate(0deg) scale(0.97, 1.03);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    55.17% {
-      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    75.86% {
-      transform: translate(0px, 0px) rotate(0deg) scale(1.08, 1.08);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    86.21% {
-      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
-    }
-    100% {
-      transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
-    }
+  .cz-ani-globe [data-part="far"] {
+    --cz-ani-track: cz-ani-globe-far;
   }
-  @keyframes cz-ani-globe-meridian {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    13.79% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    31.03% {
-      transform: scale(-1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    48.28% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    62.07% {
-      transform: scale(-1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    75.86% {
-      transform: scale(1, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
+  .cz-ani-globe [data-part="near"] {
+    --cz-ani-track: cz-ani-globe-near;
   }
-  @keyframes cz-ani-globe-meridian-2 {
-    0% {
-      transform: scale(1, 1);
-      opacity: 0;
-    }
-    13.72% {
-      transform: scale(1, 1);
-      opacity: 0;
-    }
-    13.79% {
-      transform: scale(2.4, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    31.03% {
-      transform: scale(0.04, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    48.28% {
-      transform: scale(2.4, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    62.07% {
-      transform: scale(0.04, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    75.86% {
-      transform: scale(2.4, 1);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(2.4, 1);
-      opacity: 0;
-    }
-  }
-  @keyframes cz-ani-globe-orbit {
-    0% {
-      transform: rotate(0deg);
-      opacity: 0;
-    }
-    20.62% {
-      transform: rotate(0deg);
-      opacity: 0;
-    }
-    20.69% {
-      transform: rotate(0deg);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    75.86% {
-      transform: rotate(-540deg);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    81.38% {
-      transform: rotate(-540deg);
-      opacity: 0;
-    }
-    100% {
-      transform: rotate(-540deg);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-globe[data-playing] [data-part="globe"],
-    .cz-ani-globe[data-trigger="loop"] [data-part="globe"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="globe"] {
-      animation: cz-ani-globe-globe calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-playing] [data-part="meridian"],
-    .cz-ani-globe[data-trigger="loop"] [data-part="meridian"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="meridian"] {
-      animation: cz-ani-globe-meridian calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-playing] [data-part="meridian-2"],
-    .cz-ani-globe[data-trigger="loop"] [data-part="meridian-2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="meridian-2"] {
-      animation: cz-ani-globe-meridian-2 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-playing] [data-part="orbit"],
-    .cz-ani-globe[data-trigger="loop"] [data-part="orbit"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="orbit"] {
-      animation: cz-ani-globe-orbit calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-globe[data-trigger="hover"]:hover [data-part="globe"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="globe"] {
-      animation: cz-ani-globe-globe calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-trigger="hover"]:hover [data-part="meridian"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="meridian"] {
-      animation: cz-ani-globe-meridian calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-trigger="hover"]:hover [data-part="meridian-2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="meridian-2"] {
-      animation: cz-ani-globe-meridian-2 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-trigger="hover"]:hover [data-part="orbit"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="orbit"] {
-      animation: cz-ani-globe-orbit calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-globe[data-trigger="hover"]:active [data-part="globe"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="globe"] {
-      animation: cz-ani-globe-globe calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-trigger="hover"]:active [data-part="meridian"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="meridian"] {
-      animation: cz-ani-globe-meridian calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-trigger="hover"]:active [data-part="meridian-2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="meridian-2"] {
-      animation: cz-ani-globe-meridian-2 calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe[data-trigger="hover"]:active [data-part="orbit"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe[data-trigger="hover"]
-      [data-part="orbit"] {
-      animation: cz-ani-globe-orbit calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-
-  /* Globe 2. */
-  .cz-ani-globe-2 [data-part="tilt"] {
-    transform-origin: 12.5px 21.5px;
-  }
-  .cz-ani-globe-2 [data-part="mer"] {
-    transform-origin: 11px 10px;
-  }
-  .cz-ani-globe-2 [data-part="ball"] {
-    transform-origin: 11px 10px;
-  }
-  .cz-ani-globe-2 [data-part="stand"] {
-    transform-origin: 12.5px 21.5px;
-  }
-  .cz-ani-globe-2 [data-part="whoosh"] {
-    transform-origin: 3px 10px;
-  }
-  .cz-ani-globe-2 [data-part="whoosh"] {
-    opacity: 0;
-  }
-  .cz-ani-globe-2 :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
-  }
-  @keyframes cz-ani-globe-2-tilt {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    3% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    13% {
-      transform: rotate(-15deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    26% {
-      transform: rotate(11deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    40% {
-      transform: rotate(-4deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    52% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    64% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    69.67% {
-      transform: rotate(15deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    75.33% {
-      transform: rotate(-10.975deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    81% {
-      transform: rotate(7.337deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    86.67% {
-      transform: rotate(-4.159deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    92.33% {
-      transform: rotate(1.576deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    98% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  @keyframes cz-ani-globe-world {
+    0%,
+    1%,
+    99%,
     100% {
       transform: rotate(0deg);
-    }
-  }
-  @keyframes cz-ani-globe-2-mer {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    4% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    12.16% {
-      transform: scale(1.049, 0.92);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    18.96% {
-      transform: scale(-1.06, 1.06);
-      animation-timing-function: linear;
-    }
-    25.76% {
-      transform: scale(1.06, 1.06);
-      animation-timing-function: linear;
-    }
-    32.56% {
-      transform: scale(-1.06, 1.06);
-      animation-timing-function: linear;
-    }
-    39.36% {
-      transform: scale(1.06, 1.06);
-      animation-timing-function: linear;
-    }
-    46.16% {
-      transform: scale(-1.06, 1.06);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    52.96% {
-      transform: scale(1.1, 1.1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    62.48% {
-      transform: scale(0.95, 0.95);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    72% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-globe-2-ball {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    22% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    28% {
-      transform: translate(0px, 0.8px) scale(1.1, 0.9);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    46% {
-      transform: translate(-1.5px, -7px) scale(0.94, 1.06);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    64% {
-      transform: translate(0px, 0.6px) scale(1.16, 0.84);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    74% {
-      transform: translate(0px, -1.2px) scale(0.97, 1.03);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    84% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: translate(0px, 0px) scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-globe-2-stand {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    63% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    69% {
-      transform: scale(1.4, 1);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    79% {
-      transform: scale(0.86, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    89% {
-      transform: scale(1.06, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    96% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-globe-2-whoosh {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    7.9% {
-      transform: translate(2.5px, 0px) scale(0.4, 1);
-      opacity: 0;
-      animation-timing-function: linear;
     }
     8% {
-      transform: translate(2.5px, 0px) scale(0.4, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      transform: rotate(6deg);
     }
-    30% {
-      transform: translate(-1.37px, 0px) scale(1.26, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    22%,
+    25% {
+      transform: rotate(-45deg);
     }
-    48% {
-      transform: translate(-2px, 0px) scale(1.4, 1);
-      opacity: 0;
-      animation-timing-function: linear;
+    75%,
+    78% {
+      transform: rotate(45deg);
     }
+    92% {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes cz-ani-globe-far {
+    0%,
+    1%,
+    99%,
     100% {
-      transform: translate(-2px, 0px) scale(1.4, 1);
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+    8% {
+      transform: translate(-3px, 3px);
+      opacity: 1;
+    }
+    22%,
+    24% {
+      transform: translate(-8.8388px, 8.8388px);
+      opacity: 1;
+    }
+    25% {
+      transform: translate(-8.8388px, 8.8388px);
       opacity: 0;
     }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-globe-2[data-playing] [data-part="tilt"],
-    .cz-ani-globe-2[data-trigger="loop"] [data-part="tilt"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="tilt"] {
-      animation: cz-ani-globe-2-tilt calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    75% {
+      transform: translate(8.8388px, 8.8388px);
+      opacity: 0;
     }
-    .cz-ani-globe-2[data-playing] [data-part="mer"],
-    .cz-ani-globe-2[data-trigger="loop"] [data-part="mer"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="mer"] {
-      animation: cz-ani-globe-2-mer calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    76%,
+    78% {
+      transform: translate(8.8388px, 8.8388px);
+      opacity: 1;
     }
-    .cz-ani-globe-2[data-playing] [data-part="ball"],
-    .cz-ani-globe-2[data-trigger="loop"] [data-part="ball"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="ball"] {
-      animation: cz-ani-globe-2-ball calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-playing] [data-part="stand"],
-    .cz-ani-globe-2[data-trigger="loop"] [data-part="stand"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="stand"] {
-      animation: cz-ani-globe-2-stand calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-playing] [data-part="whoosh"],
-    .cz-ani-globe-2[data-trigger="loop"] [data-part="whoosh"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="whoosh"] {
-      animation: cz-ani-globe-2-whoosh calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
+    92% {
+      transform: translate(3px, 3px);
+      opacity: 1;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-globe-2[data-trigger="hover"]:hover [data-part="tilt"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="tilt"] {
-      animation: cz-ani-globe-2-tilt calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+  @keyframes cz-ani-globe-near {
+    0%,
+    1%,
+    22%,
+    99%,
+    100% {
+      transform: rotate(-45deg) translateX(-12.5px);
+      opacity: 0;
     }
-    .cz-ani-globe-2[data-trigger="hover"]:hover [data-part="mer"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="mer"] {
-      animation: cz-ani-globe-2-mer calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    23%,
+    25% {
+      transform: rotate(-45deg) translateX(-12.5px);
+      opacity: 1;
     }
-    .cz-ani-globe-2[data-trigger="hover"]:hover [data-part="ball"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="ball"] {
-      animation: cz-ani-globe-2-ball calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    75%,
+    77% {
+      transform: rotate(45deg) translateX(12.5px);
+      opacity: 1;
     }
-    .cz-ani-globe-2[data-trigger="hover"]:hover [data-part="stand"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="stand"] {
-      animation: cz-ani-globe-2-stand calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-trigger="hover"]:hover [data-part="whoosh"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="whoosh"] {
-      animation: cz-ani-globe-2-whoosh calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-globe-2[data-trigger="hover"]:active [data-part="tilt"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="tilt"] {
-      animation: cz-ani-globe-2-tilt calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-trigger="hover"]:active [data-part="mer"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="mer"] {
-      animation: cz-ani-globe-2-mer calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-trigger="hover"]:active [data-part="ball"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="ball"] {
-      animation: cz-ani-globe-2-ball calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-trigger="hover"]:active [data-part="stand"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="stand"] {
-      animation: cz-ani-globe-2-stand calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-2[data-trigger="hover"]:active [data-part="whoosh"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-2[data-trigger="hover"]
-      [data-part="whoosh"] {
-      animation: cz-ani-globe-2-whoosh calc(1600ms / var(--cz-ani-speed, 1)) linear 1 both;
+    78% {
+      transform: rotate(45deg) translateX(12.5px);
+      opacity: 0;
     }
   }
 
-  /* Globe 3. */
-  .cz-ani-globe-3 [data-part="moon"] {
-    opacity: 0;
+  /* Desk globe. */
+  .cz-ani-globe-2 {
+    --cz-ani-span: 1430ms;
   }
-  .cz-ani-globe-3 [data-part="stars"] {
-    opacity: 0;
+  .cz-ani-globe-2 [data-part] {
+    transform-origin: 15.67px 21.8px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.45, 1);
   }
-  .cz-ani-globe-3 :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  /* The right end of the foot stays planted. The inner rotation slides the cradle around the globe center. */
+  .cz-ani-globe-2 [data-part="post"] {
+    --cz-ani-track: cz-ani-globe-2-post;
   }
-  @keyframes cz-ani-globe-3-ring {
-    0% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    3% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    13% {
-      transform: rotate(-32deg) scale(0.9, 0.9);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    58% {
-      transform: rotate(746deg) scale(1.28, 1.28);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    70% {
-      transform: rotate(711deg) scale(0.95, 0.95);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    81% {
-      transform: rotate(724deg) scale(1.03, 1.03);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    90% {
-      transform: rotate(720deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  .cz-ani-globe-2 [data-part="cradle"] {
+    --cz-ani-track: cz-ani-globe-2-cradle;
+  }
+  @keyframes cz-ani-globe-2-post {
+    0%,
+    33%,
+    55%,
     100% {
-      transform: rotate(720deg) scale(1, 1);
+      transform: rotate(0deg);
+    }
+    43% {
+      transform: rotate(7.5deg);
     }
   }
-  @keyframes cz-ani-globe-3-planet {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    5% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    15% {
-      transform: scale(1.14, 0.9);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    32% {
-      transform: scale(0.5, 0.5);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    50% {
-      transform: scale(0.46, 0.46);
-      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    64% {
-      transform: scale(1.36, 1.36);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    76% {
-      transform: scale(0.92, 1.06);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    86% {
-      transform: scale(1.03, 0.98);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    94% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  @keyframes cz-ani-globe-2-cradle {
+    0%,
+    1%,
+    99%,
     100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-globe-3-moon {
-    0% {
-      transform: rotate(0deg);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    11.9% {
-      transform: rotate(0deg);
-      opacity: 0;
-      animation-timing-function: linear;
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(0deg) translate(4.4px, 11.44px);
     }
     12% {
-      transform: rotate(0deg);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(-14deg) translate(4.4px, 11.44px);
     }
-    56% {
-      transform: rotate(-540deg);
-      opacity: 1;
-      animation-timing-function: linear;
+    33% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(33deg) translate(4.4px, 11.44px);
     }
-    64% {
-      transform: rotate(-600deg);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    43% {
+      transform: rotate(7.5deg) translate(-4.4px, -11.44px) rotate(37deg) translate(4.4px, 11.44px);
     }
-    100% {
-      transform: rotate(-600deg);
-      opacity: 0;
+    55% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(17deg) translate(4.4px, 11.44px);
     }
-  }
-  @keyframes cz-ani-globe-3-stars {
-    0% {
-      transform: rotate(0deg) scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    68% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(-10deg) translate(4.4px, 11.44px);
     }
-    59.9% {
-      transform: rotate(0deg) scale(0.3, 0.3);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    60% {
-      transform: rotate(0deg) scale(0.3, 0.3);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    76.5% {
-      transform: rotate(51.6deg) scale(1.332, 1.332);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    79% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(4.5deg) translate(4.4px, 11.44px);
     }
     90% {
-      transform: rotate(60deg) scale(1.5, 1.5);
-      opacity: 0;
-      animation-timing-function: linear;
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(-1.5deg) translate(4.4px, 11.44px);
+    }
+  }
+
+  /* Orbiting planet. */
+  .cz-ani-globe-3 {
+    --cz-ani-span: 1875ms;
+  }
+  .cz-ani-globe-3 [data-part="planet"] {
+    --cz-ani-track: cz-ani-globe-3-planet;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  .cz-ani-globe-3 [data-part="moon"] {
+    --cz-ani-track: cz-ani-globe-3-moon;
+    animation-timing-function: cubic-bezier(0.8, 0.51, 0.2, 0.49);
+  }
+  @keyframes cz-ani-globe-3-planet {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(-44deg);
+    }
+    50% {
+      transform: rotate(9deg);
+    }
+    75% {
+      transform: rotate(-53deg);
+    }
+  }
+  /* The two inner turns round the orbit into the corners to clear both tips of the ring. */
+  @keyframes cz-ani-globe-3-moon {
+    0% {
+      transform: rotate(0deg) translateY(-11.2px) rotate(0deg) translateY(1.8px) rotate(0deg) translateY(9.4px);
+    }
+    25% {
+      transform: rotate(90deg) translateY(-11.2px) rotate(-360deg) translateY(1.8px) rotate(720deg) translateY(9.4px);
+    }
+    50% {
+      transform: rotate(180deg) translateY(-11.2px) rotate(-720deg) translateY(1.8px) rotate(1440deg) translateY(9.4px);
+    }
+    75% {
+      transform: rotate(270deg) translateY(-11.2px) rotate(-1080deg) translateY(1.8px) rotate(2160deg) translateY(9.4px);
     }
     100% {
-      transform: rotate(60deg) scale(1.5, 1.5);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-globe-3[data-playing] [data-part="ring"],
-    .cz-ani-globe-3[data-trigger="loop"] [data-part="ring"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="ring"] {
-      animation: cz-ani-globe-3-ring calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-playing] [data-part="planet"],
-    .cz-ani-globe-3[data-trigger="loop"] [data-part="planet"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="planet"] {
-      animation: cz-ani-globe-3-planet calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-playing] [data-part="moon"],
-    .cz-ani-globe-3[data-trigger="loop"] [data-part="moon"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="moon"] {
-      animation: cz-ani-globe-3-moon calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-playing] [data-part="stars"],
-    .cz-ani-globe-3[data-trigger="loop"] [data-part="stars"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="stars"] {
-      animation: cz-ani-globe-3-stars calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-globe-3[data-trigger="hover"]:hover [data-part="ring"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="ring"] {
-      animation: cz-ani-globe-3-ring calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-trigger="hover"]:hover [data-part="planet"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="planet"] {
-      animation: cz-ani-globe-3-planet calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-trigger="hover"]:hover [data-part="moon"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="moon"] {
-      animation: cz-ani-globe-3-moon calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-trigger="hover"]:hover [data-part="stars"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="stars"] {
-      animation: cz-ani-globe-3-stars calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-globe-3[data-trigger="hover"]:active [data-part="ring"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="ring"] {
-      animation: cz-ani-globe-3-ring calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-trigger="hover"]:active [data-part="planet"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="planet"] {
-      animation: cz-ani-globe-3-planet calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-trigger="hover"]:active [data-part="moon"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="moon"] {
-      animation: cz-ani-globe-3-moon calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-globe-3[data-trigger="hover"]:active [data-part="stars"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-globe-3[data-trigger="hover"]
-      [data-part="stars"] {
-      animation: cz-ani-globe-3-stars calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+      transform: rotate(360deg) translateY(-11.2px) rotate(-1440deg) translateY(1.8px) rotate(2880deg) translateY(9.4px);
     }
   }
 }

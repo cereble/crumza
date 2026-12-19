@@ -1,0 +1,174 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Folder user. */
+  .cz-ani-folder-user {
+    --cz-ani-span: 1300ms;
+  }
+  .cz-ani-folder-user [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-folder-user [data-part="sleeve"] {
+    --cz-ani-track: cz-ani-folder-user-sleeve;
+  }
+  @keyframes cz-ani-folder-user-sleeve {
+    0%,
+    4%,
+    98%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translate(0.43px, 0.71px) rotate(3.6deg);
+    }
+    28% {
+      transform: translate(-0.22px, -1.02px) rotate(-5.6deg);
+    }
+    41% {
+      transform: translate(0.16px, 0.25px) rotate(2.25deg);
+    }
+    52% {
+      transform: translate(-0.09px, -0.14px) rotate(-1deg);
+    }
+    62% {
+      transform: translate(-0.3px, 0.3px) rotate(-2.25deg);
+    }
+    76% {
+      transform: translate(0.42px, -0.92px) rotate(5.4deg);
+    }
+    85% {
+      transform: translate(-0.17px, 0.45px) rotate(-2deg);
+    }
+    92% {
+      transform: translate(0.04px, -0.14px) rotate(0.76deg);
+    }
+  }
+  .cz-ani-folder-user [data-part="head"] {
+    --cz-ani-track: cz-ani-folder-user-head;
+  }
+  @keyframes cz-ani-folder-user-head {
+    0%,
+    4%,
+    98%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translate(1.157px, 0.903px) rotate(9.6deg);
+    }
+    28% {
+      transform: translate(-3.634px, -1.549px) rotate(-15.6deg);
+    }
+    41% {
+      transform: translate(-2.411px, 0.188px) rotate(6.25deg);
+    }
+    52% {
+      transform: translate(-2.832px, -0.193px) rotate(1deg);
+    }
+    62% {
+      transform: translate(-3.46px, 0.062px) rotate(-7.25deg);
+    }
+    76% {
+      transform: translate(1.349px, -1.01px) rotate(14.4deg);
+    }
+    85% {
+      transform: translate(-0.566px, 0.502px) rotate(-7deg);
+    }
+    92% {
+      transform: translate(0.139px, -0.129px) rotate(2.76deg);
+    }
+  }
+  .cz-ani-folder-user [data-part="shoulders"] {
+    --cz-ani-track: cz-ani-folder-user-shoulders;
+  }
+  @keyframes cz-ani-folder-user-shoulders {
+    0%,
+    4%,
+    98%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translate(1.011px, 0.869px) rotate(5.6deg);
+    }
+    28% {
+      transform: translate(-3.147px, -0.956px) rotate(-9.6deg);
+    }
+    41% {
+      transform: translate(-2.35px, 0.194px) rotate(4.25deg);
+    }
+    52% {
+      transform: translate(-2.923px, -0.09px) rotate(-1.9deg);
+    }
+    62% {
+      transform: translate(-3.269px, 0.329px) rotate(-4.55deg);
+    }
+    76% {
+      transform: translate(1.267px, -0.989px) rotate(10.2deg);
+    }
+    85% {
+      transform: translate(-0.475px, 0.593px) rotate(-4deg);
+    }
+    92% {
+      transform: translate(0.16px, -0.138px) rotate(1.59deg);
+    }
+  }
+  .cz-ani-folder-user [data-part="name"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-folder-user-name;
+  }
+  @keyframes cz-ani-folder-user-name {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    20% {
+      transform: translate(-0.08px, -0.46px) rotate(-2.3deg);
+      opacity: 0;
+    }
+    28% {
+      transform: translate(-0.27px, -1.015px) rotate(-5.6deg);
+      opacity: 1;
+    }
+    41% {
+      transform: translate(0.16px, 0.25px) rotate(2.25deg);
+      opacity: 1;
+    }
+    52% {
+      transform: translate(-0.09px, -0.14px) rotate(-1deg);
+      opacity: 1;
+    }
+    62% {
+      transform: translate(-0.17px, 0.295px) rotate(-2.25deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-folder-user [data-part="details"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-folder-user-details;
+  }
+  @keyframes cz-ani-folder-user-details {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    28% {
+      transform: translate(0.825px, -1.122px) rotate(-5.6deg);
+      opacity: 0;
+    }
+    41% {
+      transform: translate(0.11px, 0.248px) rotate(2.25deg);
+      opacity: 1;
+    }
+    52% {
+      transform: translate(-0.09px, -0.14px) rotate(-1deg);
+      opacity: 1;
+    }
+    62% {
+      transform: translate(0.679px, 0.262px) rotate(-2.25deg);
+      opacity: 0;
+    }
+  }
+}

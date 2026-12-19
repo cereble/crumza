@@ -1,0 +1,117 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* File image. */
+  .cz-ani-file-image {
+    --cz-ani-span: 1460ms;
+  }
+  .cz-ani-file-image [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.36, 1);
+  }
+  .cz-ani-file-image [data-part="page"] {
+    --cz-ani-track: cz-ani-file-image-page;
+    transform-origin: 12px 12px;
+  }
+  @keyframes cz-ani-file-image-page {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(-0.97px, 0.67px) rotate(-6.15deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    30% {
+      transform: translate(1.12px, -0.42px) rotate(8.62deg);
+    }
+    44% {
+      transform: translate(-0.58px, 0.53px) rotate(-3.26deg);
+    }
+    55% {
+      transform: translate(0.19px, -0.19px) rotate(1.6deg);
+    }
+    68% {
+      transform: translate(-0.13px, -0.43px) rotate(3.52deg);
+    }
+    79% {
+      transform: translate(-0.71px, 0.89px) rotate(-5.09deg);
+    }
+    90% {
+      transform: translate(0.19px, -0.23px) rotate(1.69deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+
+  .cz-ani-file-image [data-part="landscape"] {
+    --cz-ani-track: cz-ani-file-image-landscape;
+    transform-origin: 12px 15.5px;
+  }
+  @keyframes cz-ani-file-image-landscape {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(-0.493px, 0.85px) rotate(1.25deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    30% {
+      transform: translate(0.505px, -0.332px) rotate(-1.31deg);
+    }
+    44% {
+      transform: translate(-0.3px, 0.54px) rotate(-5.94deg);
+    }
+    55% {
+      transform: translate(0.09px, -0.101px) rotate(9.77deg);
+    }
+    68% {
+      transform: translate(-0.468px, -0.234px) rotate(13.52deg);
+    }
+    79% {
+      transform: translate(-0.321px, 1.08px) rotate(-10.46deg);
+    }
+    90% {
+      transform: translate(0.006px, -0.214px) rotate(4.2deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+
+  .cz-ani-file-image [data-part="daylight"] {
+    --cz-ani-track: cz-ani-file-image-daylight;
+  }
+  @keyframes cz-ani-file-image-daylight {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    15% {
+      transform: translate(-0.84px, 2.39px);
+    }
+    31% {
+      transform: translate(1.97px, -3.43px);
+    }
+    43% {
+      transform: translate(-0.53px, -1.13px);
+    }
+    57% {
+      transform: translate(0.42px, -2.75px);
+    }
+    66% {
+      transform: translate(0.32px, -2.96px);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.53, 1);
+    }
+    78% {
+      transform: translate(-0.56px, 2.68px);
+    }
+    89% {
+      transform: translate(0.28px, -0.84px);
+    }
+    95% {
+      transform: translate(0.095px, 0.18px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+}

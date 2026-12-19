@@ -1,21 +1,12 @@
 import { reveal } from '../crumza/lib/dom';
-import {
-  animate,
-  byKeyboard,
-  calm,
-  EASE_OUT,
-  glide,
-  roll,
-  SPRING,
-  Spring,
-  type Tooltips,
-  tooltips,
-} from '../crumza/lib/motion';
+import { animate, byKeyboard, calm, EASE_OUT, glide, roll, SPRING, Spring } from '../crumza/lib/motion';
 import { swallowClick } from '../crumza/lib/motion/env';
+import { matchesIcon, searchTerms } from '../icon-search';
+import type { StageIcon } from '../pages/icon-showcase';
 
 /** An icon in the field, as the stage takes it. */
 export interface FieldIcon {
-  readonly button: HTMLButtonElement;
+  readonly button: HTMLElement;
   readonly glyph: SVGSVGElement;
   readonly slug: string;
   readonly name: string;
@@ -33,8 +24,6 @@ const REACH = 150;
 const SPREAD = 0.42;
 /** A tap reaches further: one touch stands for a whole pass. */
 const TAP_REACH = 230;
-/** How fast the stadium wave crosses the field, in pixels a millisecond. */
-const WAVE = 1.15;
 
 class Cell implements FieldIcon {
   readonly button: HTMLButtonElement;
@@ -44,7 +33,7 @@ class Cell implements FieldIcon {
   readonly group: string;
   readonly keywords: string;
   /** How long one play lasts. */
-  readonly ms: number;
+  ms: number;
   /** In the current set; a cell on its way out is not. */
   shown: boolean;
   /** Shrinking away, pinned where it was drawn, out of the grid. */
@@ -60,7 +49,6 @@ class Cell implements FieldIcon {
   // Where it is drawn against its place in the grid, as it flies to a new place; a wave lifts it; a ripple swells it.
   readonly dx: Spring;
   readonly dy: Spring;
-  readonly lift: Spring;
   readonly swell: Spring;
   /** 1 here, 0 gone: it scales the drawing and fades the cell. */
   readonly presence: Spring;
@@ -82,14 +70,13 @@ class Cell implements FieldIcon {
     const onUpdate = (): void => changed(this);
     this.dx = new Spring(0, { onUpdate });
     this.dy = new Spring(0, { onUpdate });
-    this.lift = new Spring(0, { onUpdate });
     this.swell = new Spring(1, { precision: 0.001, onUpdate });
     this.presence = new Spring(1, { precision: 0.001, onUpdate, onRest: () => gone(this) });
   }
 
   paint(): void {
     const x = this.dx.value;
-    const y = this.dy.value + this.lift.value;
+    const y = this.dy.value;
     this.button.style.translate = Math.abs(x) < 0.01 && Math.abs(y) < 0.01 ? '' : `${x}px ${y}px`;
     const presence = this.presence.value;
     const scale = Math.max(0, presence) * this.swell.value;
@@ -99,7 +86,7 @@ class Cell implements FieldIcon {
 
   /** Lands where it belongs, at rest. */
   settle(): void {
-    for (const spring of [this.dx, this.dy, this.lift]) spring.jump(0);
+    for (const spring of [this.dx, this.dy]) spring.jump(0);
     this.swell.jump(1);
     this.presence.jump(1);
   }
@@ -123,7 +110,7 @@ export function iconField(
     /** Opens the stage on an icon. */
     readonly open: (icon: FieldIcon) => void;
     /** Someone may open this icon soon: a pointer rests on it, it has focus, or it is pressed. */
-    readonly interest: (slug: string) => void;
+    readonly interest: (slug: string) => Promise<StageIcon | null>;
   },
 ): IconField | null {
   const field = root.querySelector<HTMLElement>('[data-icon-field]');
@@ -171,24 +158,61 @@ export function iconField(
     button.hidden = link.hidden;
     button.tabIndex = -1;
     button.setAttribute('aria-label', `${link.dataset.name ?? ''} icon`);
-    button.append(glyph);
+    button.append(...link.childNodes);
     link.replaceWith(button);
     cells.push(new Cell(button, glyph, changed, gone));
   }
-  const byButton = new Map(cells.map((cell) => [cell.button, cell]));
+  const originals = new WeakMap<Cell, SVGSVGElement>();
+  const preview = (cell: Cell, index: number) => {
+    if (cell.button.dataset.design === String(index)) return;
+    cell.button.dataset.design = String(index);
+    const original = originals.get(cell);
+    if (!index) {
+      cell.ms = Number(cell.button.dataset.ms) || 1500;
+      if (original) {
+        cell.glyph.innerHTML = original.innerHTML;
+        cell.glyph.setAttribute('class', original.getAttribute('class') ?? '');
+      }
+      return;
+    }
+    if (!original) originals.set(cell, cell.glyph.cloneNode(true) as SVGSVGElement);
+    void stage.interest(cell.slug).then((data) => {
+      const choice = data?.designs[index];
+      if (!choice || cell.button.dataset.design !== String(index)) return;
+      const holder = document.createElement('template');
+      holder.innerHTML = choice.markup;
+      const glyph = holder.content.querySelector('svg');
+      if (!glyph) return;
+      cell.ms = choice.duration;
+      cell.glyph.setAttribute('class', glyph.getAttribute('class') ?? '');
+      cell.glyph.replaceChildren(...glyph.childNodes);
+    });
+  };
+  const byButton = new Map<HTMLElement, Cell>(cells.map((cell) => [cell.button, cell]));
   const cellAt = (target: EventTarget | null): Cell | undefined => {
     const button = target instanceof Element ? target.closest<HTMLButtonElement>('.icon-cell') : null;
     return button ? byButton.get(button) : undefined;
   };
+  const originalOrder = new Map(cells.map((cell, index) => [cell, index]));
   const shown = (): Cell[] => cells.filter((cell) => cell.shown);
 
-  // One plate follows a mouse or a pen, and keyboard focus, from icon to icon; one tip names the icon under it.
+  // Hover and keyboard focus share the same moving surface.
   glide(field, { items: '.icon-cell', hover: true });
-  const tips: Tooltips = tooltips(field, {
-    selector: '.icon-cell',
-    describe: false,
-    text: (item) => item.dataset.name ?? '',
-  });
+
+  // The featured prints use the same detail stage and return to their own place.
+  for (const link of root.querySelectorAll<HTMLAnchorElement>('[data-feature]')) {
+    const glyph = link.querySelector<SVGSVGElement>('svg');
+    const cell = cells.find((item) => item.slug === link.dataset.feature);
+    if (!glyph || !cell) continue;
+    const target = { slug: cell.slug, name: cell.name, glyph, button: link };
+    link.addEventListener('pointerenter', () => stage.interest(cell.slug));
+    link.addEventListener('focus', () => stage.interest(cell.slug));
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      stage.open(target);
+    });
+  }
 
   // Where each cell's centre lies in the field, read from the layout once it has changed.
   let stale = true;
@@ -206,9 +230,25 @@ export function iconField(
   }).observe(field);
 
   // Plays come due on animation frames: a ripple's farther icons later, an entering icon in its turn.
-  type Kind = 'ripple' | 'wave' | 'trail' | 'enter';
+  type Kind = 'hover' | 'ripple' | 'wave' | 'trail' | 'enter';
   const due: { at: number; cell: Cell; kind: Kind; strength: number }[] = [];
   const playing = new Set<Cell>();
+  const visible = new Set<Cell>();
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const cell = byButton.get(entry.target as HTMLElement);
+      if (!cell) continue;
+      if (entry.isIntersecting) visible.add(cell);
+      else {
+        visible.delete(cell);
+        if (playing.delete(cell)) {
+          cell.glyph.removeAttribute('data-playing');
+          cell.playingUntil = 0;
+        }
+      }
+    }
+  });
+  for (const cell of cells) visibility.observe(cell.button);
   // The front of a ripple or a wave: the moment an icon is struck it takes the brand's colour, then the ink of a play.
   const struck = new Map<Cell, number>();
   let frame = 0;
@@ -223,18 +263,25 @@ export function iconField(
       cell.presence.to(1, SPRING.pop);
       return;
     }
-    if (!cell.shown || cell.lent) return;
-    if (now >= cell.playingUntil) {
+    if (!cell.shown || cell.lent || (kind === 'wave' && (!visible.has(cell) || calm()))) return;
+    // Keep the full gesture on the icon beneath the pointer. Its neighbours
+    // answer with a small lift so the actual action remains easy to follow.
+    if (kind !== 'ripple' && now >= cell.playingUntil) {
       cell.glyph.setAttribute('data-playing', '');
       cell.playingUntil = now + cell.ms;
       playing.add(cell);
     }
-    if (!calm()) {
+    if (kind !== 'ripple' && kind !== 'wave' && !calm()) {
       cell.button.setAttribute('data-struck', '');
       struck.set(cell, now + 200);
     }
-    strike(cell.swell, (kind === 'trail' ? 4.4 : 6) * strength);
-    if (kind === 'wave') strike(cell.lift, -330);
+    if (kind === 'wave') {
+      // A single transform on the tile leaves the SVG tracks independent.
+      cell.button.animate(
+        { transform: ['none', 'translateY(-7px) scale(1.08)', 'translateY(1px) scale(.99)', 'none'] },
+        { duration: 470, easing: 'ease-out' },
+      );
+    } else if (kind !== 'hover') strike(cell.swell, (kind === 'trail' ? 4.4 : 3.2) * strength ** 2);
   };
   const tick = (now: number): void => {
     for (let i = due.length - 1; i >= 0; i--) {
@@ -299,7 +346,13 @@ export function iconField(
       if (pointer) ripple(...pointer);
     });
   };
-  field.addEventListener('pointerover', follow);
+  field.addEventListener('pointerover', (event) => {
+    if (event.pointerType === 'touch' || calm()) return;
+    const cell = cellAt(event.target);
+    // Keep a quick pass playing to the end even after the pointer leaves the tile.
+    if (cell && cell !== cellAt(event.relatedTarget)) schedule(cell, performance.now(), 'hover');
+    follow(event);
+  });
   field.addEventListener('pointermove', follow);
   field.addEventListener('pointerleave', (event) => {
     if (event.pointerType !== 'touch') rearm();
@@ -427,21 +480,30 @@ export function iconField(
     event.preventDefault();
     const target = list[Math.max(0, Math.min(list.length - 1, next))];
     activate(target);
-    target?.button.focus();
+    if (!target) return;
+    target.button.focus({ preventScroll: true });
+    // The tools stick under the bar, so the icon is brought clear of them, not merely onto the screen.
+    const clear = (root.querySelector('.icon-tools')?.getBoundingClientRect().bottom ?? 0) + 8;
+    const box = target.button.getBoundingClientRect();
+    if (box.top < clear) window.scrollBy({ top: box.top - clear, behavior: 'instant' });
+    else if (box.bottom > window.innerHeight - 8) {
+      window.scrollBy({ top: box.bottom - window.innerHeight + 8, behavior: 'instant' });
+    }
   });
 
   // The set: a search by name and tags, a category, both kept in the address.
   let category = 'all';
   let words: string[] = [];
   const matches = (cell: Cell): boolean =>
-    (category === 'all' || cell.group === category) && words.every((word) => cell.keywords.includes(word));
-  const pin = (cell: Cell, x: number, y: number): void => {
+    (category === 'all' || cell.group === category) && matchesIcon(cell.keywords, words);
+  // Its size comes measured, read before the search writes anything, so pinning a cell forces no layout.
+  const pin = (cell: Cell, x: number, y: number, width: number, height: number): void => {
     Object.assign(cell.button.style, {
       position: 'absolute',
       left: `${x}px`,
       top: `${y}px`,
-      width: `${cell.button.offsetWidth}px`,
-      height: `${cell.button.offsetHeight}px`,
+      width: `${width}px`,
+      height: `${height}px`,
     });
     cell.button.inert = true;
   };
@@ -497,12 +559,15 @@ export function iconField(
 
   const rearrange = (moving: boolean): void => {
     const next = new Set(cells.filter(matches));
+    const typed = words.join(' ');
+    const score = new Map<Cell, number>();
     // Where each cell is drawn now, flying cells included, before anything moves.
-    const before = new Map<Cell, [number, number]>();
+    const before = new Map<Cell, [x: number, y: number, width: number, height: number]>();
     const from = field.getBoundingClientRect().height;
     for (const cell of cells) {
       if (cell.button.hidden) continue;
-      before.set(cell, [cell.button.offsetLeft + cell.dx.value, cell.button.offsetTop + cell.dy.value]);
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = cell.button;
+      before.set(cell, [offsetLeft + cell.dx.value, offsetTop + cell.dy.value, offsetWidth, offsetHeight]);
     }
     const box = field.getBoundingClientRect();
     const seen = (y: number): boolean => y > -box.top - 120 && y < innerHeight - box.top + 120;
@@ -512,6 +577,21 @@ export function iconField(
           cell.leaving = false;
           unpin(cell);
         }
+        const slug = cell.slug.replaceAll('-', ' ');
+        const labels = cell.button.dataset.variants?.split('|') ?? [];
+        // The search terms find a design; its own name, accents and all, is what the cell shows.
+        const names = cell.button.dataset.labels?.split('|') ?? labels;
+        const ids = cell.button.dataset.designs?.split('|') ?? [];
+        const id = ids.indexOf(words.join('-'));
+        const alt = id >= 0 ? id : labels.indexOf(typed);
+        const exact = typed === slug || typed === cell.name.toLowerCase();
+        preview(cell, Math.max(0, alt));
+        const named = alt > 0 ? `${names[alt]} icon` : `${cell.name} icon`;
+        if (cell.button.getAttribute('aria-label') !== named) cell.button.setAttribute('aria-label', named);
+        if (typed) score.set(cell, exact ? 0 : alt >= 0 ? 1 : slug.startsWith(typed) ? 2 : 3);
+        const label = cell.button.querySelector('.icon-name');
+        const text = alt > 0 ? (names[alt] ?? cell.name).replace(/^./, (c) => c.toUpperCase()) : cell.name;
+        if (label && label.textContent !== text) label.textContent = text;
         cell.shown = true;
         cell.button.hidden = false;
         continue;
@@ -531,11 +611,24 @@ export function iconField(
         cell.settle();
       }
     }
+    // Reorder the actual buttons so the visual, focus and reading orders stay together.
+    const sorted = [...cells].sort(
+      (a, b) => (score.get(a) ?? 3) - (score.get(b) ?? 3) || (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0),
+    );
+    if (sorted.some((cell, i) => cell !== cells[i])) {
+      cells.splice(0, cells.length, ...sorted);
+      let nextButton: HTMLElement | null = null;
+      for (let index = cells.length - 1; index >= 0; index--) {
+        const cell = cells[index];
+        if (!cell) continue;
+        if (cell.button.nextElementSibling !== nextButton) field.insertBefore(cell.button, nextButton);
+        nextButton = cell.button;
+      }
+    }
     stale = true;
     measure();
     const list = shown();
-    if (active && !active.shown) activate(list[0]);
-    else if (!active) activate(list[0]);
+    if (!active?.shown || document.activeElement === query) activate(list[0]);
     tally(list.length, !moving);
     counts(!moving);
     if (!moving) {
@@ -596,7 +689,10 @@ export function iconField(
     history.replaceState(history.state, '', url);
   };
   const choose = (moving: boolean): void => {
-    words = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    words = searchTerms(query.value.trim().replace(/^icon-/i, ''));
+    if (loaded && field.getBoundingClientRect().top < 0) {
+      root.querySelector('[data-icon-tools]')?.parentElement?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     rearrange(moving && !calm());
     remember();
   };
@@ -643,7 +739,7 @@ export function iconField(
   function counts(instant: boolean): void {
     const found = new Map<string, number>([['all', 0]]);
     for (const cell of cells) {
-      if (!words.every((word) => cell.keywords.includes(word))) continue;
+      if (!matchesIcon(cell.keywords, words)) continue;
       found.set('all', (found.get('all') ?? 0) + 1);
       found.set(cell.group, (found.get(cell.group) ?? 0) + 1);
     }
@@ -667,29 +763,39 @@ export function iconField(
   if (chosen) reveal(chosen, groups, { top: 8 });
   choose(false);
 
-  // Play everything: a stadium wave across the field, each icon rising, swelling and playing as it passes.
+  // Sweep just the viewport. A stagger caps simultaneous SVG work on phones
+  // and preserves the diagonal order at any scroll position.
   wave.addEventListener('click', () => {
-    if (calm()) return;
-    measure();
+    if (calm() || due.some((pending) => pending.kind === 'wave')) return;
     const now = performance.now();
-    const rtl = getComputedStyle(field).direction === 'rtl';
-    for (const cell of shown()) {
-      const inline = rtl ? field.offsetWidth - cell.x : cell.x;
-      schedule(cell, now + (inline + cell.y * 0.45) / WAVE, 'wave');
-    }
+    const direction = getComputedStyle(field).direction === 'rtl' ? -1 : 1;
+    const gap = matchMedia('(pointer: coarse)').matches ? 195 : 95;
+    const order = [...visible]
+      .filter((cell) => cell.shown && !cell.leaving)
+      .map((cell) => {
+        const rect = cell.button.getBoundingClientRect();
+        return { cell, distance: rect.left * direction + rect.top * 0.65 };
+      });
+    order.sort((a, b) => a.distance - b.distance);
+    for (const [index, { cell }] of order.entries()) schedule(cell, now + index * gap, 'wave');
   });
 
   return {
     lend: (icon) => {
       const cell = byButton.get(icon.button);
-      if (!cell) return;
-      tips.hide();
+      if (!cell) {
+        icon.glyph.style.visibility = 'hidden';
+        return;
+      }
       cell.lent = true;
       cell.glyph.style.visibility = 'hidden';
     },
     restore: (icon, pop) => {
       const cell = byButton.get(icon.button);
-      if (!cell) return;
+      if (!cell) {
+        icon.glyph.style.removeProperty('visibility');
+        return;
+      }
       cell.lent = false;
       cell.glyph.style.removeProperty('visibility');
       if (pop && !calm()) {

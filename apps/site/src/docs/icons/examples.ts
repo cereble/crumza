@@ -1,5 +1,5 @@
-import type { Example, IconDoc } from '../types.ts';
-import { type Drawn, hasFill, iconSvg, importPath, reactName } from './assets.ts';
+import type { Example, IconDesign, IconDoc } from '../types.ts';
+import { type Drawn, iconSvg, importPath, reactName } from './assets.ts';
 
 /** A React example: the icons it uses imported from the icon's own file, then one component named Example. */
 const react = (doc: IconDoc, names: readonly string[], body: string, extra = ''): string => `
@@ -18,7 +18,17 @@ ${lines.map((line) => `      ${line}`).join('\n')}
 
 /** A design in JSX with the props that match what `iconSvg` drew. */
 const jsx = (name: string, options: Drawn = {}): string =>
-  `<${name}${options.trigger && options.trigger !== 'hover' ? ` trigger="${options.trigger}"` : ''}${options.variant ? ` variant="${options.variant}"` : ''}${options.size ? ` size={${options.size}}` : ''} />`;
+  `<${name}${options.trigger && options.trigger !== 'hover' ? ` trigger="${options.trigger}"` : ''}${options.variant ? ' variant="solid"' : ''}${options.size ? ` size={${options.size}}` : ''} />`;
+
+/* Use the same size and drawing in the live stage and in the snippet it offers to copy. */
+export function iconSample(doc: IconDoc, design: IconDesign, solid = false): Example {
+  const name = reactName(doc, design);
+  const look: Drawn = solid ? { size: 96, variant: 'fill' } : { size: 96 };
+  return {
+    html: iconSvg(doc, design, look),
+    react: react(doc, [name], jsx(name, look)),
+  };
+}
 
 /**
  * An icon page's examples: the icon itself, then its designs, the two styles, sizes, triggers and its place in a
@@ -28,20 +38,12 @@ export function iconExamples(doc: IconDoc): Example[] {
   const [first] = doc.designs;
   if (!first) return [];
   const name = reactName(doc, first);
-  const filled = doc.designs.find((design) => hasFill(doc, design)) ?? first;
-  const filledName = reactName(doc, filled);
   const sizes = [16, 24, 32, 48];
-  const items: Example[] = [
-    {
-      description: 'Hover the icon to play it.',
-      html: iconSvg(doc, first, { size: 64 }),
-      react: react(doc, [name], jsx(name, { size: 64 })),
-    },
-  ];
+  const items: Example[] = [iconSample(doc, first)];
   if (doc.designs.length > 1) {
     items.push({
       title: 'Designs',
-      description: `${doc.name} comes in ${doc.designs.length} designs, each with a motion of its own: ${doc.designs.map((design) => design.label).join(', ')}.`,
+      description: `Compare the motion of all ${doc.designs.length} designs included in this family.`,
       html: doc.designs.map((design) => iconSvg(doc, design, { size: 48 })).join('\n'),
       react: react(
         doc,
@@ -52,33 +54,29 @@ export function iconExamples(doc: IconDoc): Example[] {
   }
   items.push(
     {
-      title: 'Line and fill',
-      description: `Every icon has a line and a fill style. The fill style fills its shapes; details cut out of them take <code>--cz-ani-cutout</code>, the colour behind the icon, which is the page unless you set it.${filled === first ? '' : ` Shown with ${filled.label}, the design with shapes to fill.`}`,
-      html: [iconSvg(doc, filled, { size: 48 }), iconSvg(doc, filled, { size: 48, variant: 'fill' })].join('\n'),
-      react: react(
-        doc,
-        [filledName],
-        fragment([jsx(filledName, { size: 48 }), jsx(filledName, { size: 48, variant: 'fill' })]),
-      ),
+      title: 'Line and solid',
+      description:
+        'Use <code>fill</code> to switch to Solid. For details cut out of a shape, match <code>--cz-ani-cutout</code> to the background.',
+      html: [iconSvg(doc, first, { size: 48 }), iconSvg(doc, first, { size: 48, variant: 'fill' })].join('\n'),
+      react: react(doc, [name], fragment([jsx(name, { size: 48 }), jsx(name, { size: 48, variant: 'fill' })])),
     },
     {
       title: 'Sizes',
       description:
-        'An icon is 24 px unless told otherwise. Size it with <code>size</code>, or with <code>--cz-ani-size</code> on it or on anything around it, so its stroke follows.',
+        'Icons default to 24 px. Set <code>size</code> in React or <code>--cz-ani-size</code> in CSS to scale the entire drawing.',
       html: sizes.map((size) => iconSvg(doc, first, { size })).join('\n'),
       react: react(doc, [name], fragment(sizes.map((size) => jsx(name, { size })))),
     },
     {
       title: 'Triggers',
-      description:
-        'A hover plays it once, and so do keyboard focus on the control around it and a press on touch screens. A loop plays it round and round.',
+      description: 'The first icon plays on hover or touch. The second repeats until you turn on reduced motion.',
       html: [iconSvg(doc, first, { size: 48 }), iconSvg(doc, first, { size: 48, trigger: 'loop' })].join('\n'),
       react: react(doc, [name], fragment([jsx(name, { size: 48 }), jsx(name, { size: 48, trigger: 'loop' })])),
     },
     {
       title: 'In a button',
       description:
-        'Inside a button, a link or a label, the whole control plays the icon, not only its own pixels. Here it sits in a <a href="/docs/components/button/">button</a>.',
+        'Hover or focus the <a href="/docs/components/button/">button</a> to play the icon. On touch screens, press anywhere on the button.',
       html: `<button class="cz-button" data-variant="soft" data-tone="neutral" type="button">
   ${iconSvg(doc, first, { size: 16 }).replace(/\n/g, '\n  ')}
   ${doc.name}

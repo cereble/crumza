@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const minimize: IconDoc = {
   slug: 'minimize',
   name: 'Minimize',
-  group: 'Interface and layout',
-  summary:
-    'The minimize icon, in 3 designs. Also found as minimize, shrink, exit fullscreen, reduce, collapse, window, taskbar, dock, pip, mini player, picture in picture.',
+  group: 'Layout',
+  summary: 'Restores a view to its previous size.',
   tags: [
     'minimize',
     'shrink',
@@ -20,8 +19,20 @@ export const minimize: IconDoc = {
     'picture in picture',
   ],
   designs: [
-    { id: 'minimize', label: 'Minimize', motion: 'Its 6 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'minimize-2', label: 'Minimize 2', motion: 'Its 3 parts stretch and fade, each in its turn.' },
-    { id: 'minimize-3', label: 'Minimize 3', motion: 'Its 4 parts slide, stretch and fade, each in its turn.' },
+    {
+      id: 'minimize',
+      label: 'Minimize',
+      motion: 'The four corners fold into a small window around a minus sign, then spring apart.',
+    },
+    {
+      id: 'minimize-2',
+      label: 'Small window',
+      motion: 'The minus bends down to fold the window, then points up to open it again.',
+    },
+    {
+      id: 'minimize-3',
+      label: 'Picture in picture',
+      motion: 'The mini player docks in two other corners. The arrow follows it home.',
+    },
   ],
 };

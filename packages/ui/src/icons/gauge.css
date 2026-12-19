@@ -1,0 +1,125 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Gauge. */
+  .cz-ani-gauge {
+    --cz-ani-span: 1670ms;
+  }
+  /* The five rim segments lift in sequence on the rising sweep. The hub stays fixed. */
+  .cz-ani-gauge [data-fill="ink"] {
+    animation-timing-function: cubic-bezier(0.29, 0, 0.34, 1);
+  }
+  .cz-ani-gauge [data-part="low"] {
+    --cz-ani-track: cz-ani-gauge-low;
+  }
+  @keyframes cz-ani-gauge-low {
+    0%,
+    17.5%,
+    37%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    23% {
+      transform: translate(-0.863px, 0.421px);
+    }
+    31.5% {
+      transform: translate(0.126px, -0.061px);
+    }
+  }
+  .cz-ani-gauge [data-part="climb"] {
+    --cz-ani-track: cz-ani-gauge-climb;
+  }
+  @keyframes cz-ani-gauge-climb {
+    0%,
+    28%,
+    47.5%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    33.5% {
+      transform: translate(-1.145px, -0.715px);
+    }
+    42% {
+      transform: translate(0.119px, 0.074px);
+    }
+  }
+  .cz-ani-gauge [data-part="cruise"] {
+    --cz-ani-track: cz-ani-gauge-cruise;
+  }
+  @keyframes cz-ani-gauge-cruise {
+    0%,
+    32.5%,
+    52%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    38% {
+      transform: translate(0px, -1.68px);
+    }
+    46.5% {
+      transform: translate(0px, 0.14px);
+    }
+  }
+  .cz-ani-gauge [data-part="rapid"] {
+    --cz-ani-track: cz-ani-gauge-rapid;
+  }
+  @keyframes cz-ani-gauge-rapid {
+    0%,
+    37%,
+    56.5%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    42.5% {
+      transform: translate(1.145px, -0.715px);
+    }
+    51% {
+      transform: translate(-0.119px, 0.074px);
+    }
+  }
+  .cz-ani-gauge [data-part="limit"] {
+    --cz-ani-track: cz-ani-gauge-limit;
+  }
+  @keyframes cz-ani-gauge-limit {
+    0%,
+    46%,
+    65.5%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    51.5% {
+      transform: translate(0.863px, 0.421px);
+    }
+    60% {
+      transform: translate(-0.126px, -0.061px);
+    }
+  }
+  .cz-ani-gauge [data-part="pointer"] {
+    --cz-ani-track: cz-ani-gauge-pointer;
+    transform-origin: 12px 13.16px;
+    animation-timing-function: cubic-bezier(0.41, 0, 0.54, 1);
+  }
+  @keyframes cz-ani-gauge-pointer {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: rotate(0deg);
+    }
+    22% {
+      transform: rotate(-159deg);
+    }
+    53% {
+      transform: rotate(72deg);
+    }
+    69% {
+      transform: rotate(-32deg);
+    }
+    81% {
+      transform: rotate(9deg);
+    }
+    89% {
+      transform: rotate(-2.5deg);
+    }
+  }
+}

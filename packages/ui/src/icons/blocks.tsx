@@ -1,79 +1,72 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Blocks, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Blocks. */
 export function BlocksIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="blocks">
-      <g data-part="click">
-        <path d="M11.5 1.5V-.5M9.6 1.8 8.6.2M22.5 12.5h2M22.2 14.4l1.6 1" />
-      </g>
-      <g data-part="base">
-        <path
-          data-fill="solid"
-          d="M3 4.5A1.5 1.5 0 0 1 4.5 3h4A1.5 1.5 0 0 1 10 4.5V14h9.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"
-        />
-        <path data-fill="cutout" d="M3 14h7v7" />
-      </g>
-      <g data-part="block">
-        <rect data-fill="solid" x="14" y="3" width="7" height="7" rx="1.5" />
-      </g>
+      <path
+        data-part="beam"
+        data-fill="solid"
+        d="M6.52 14.3H17.48C19.96 14.3 20.75 15.02 20.75 17.34S19.96 20.38 17.48 20.38H6.52C4.04 20.38 3.25 19.66 3.25 17.34S4.04 14.3 6.52 14.3Z"
+      />
+      <path
+        data-part="first"
+        data-fill="solid"
+        d="M6.4 3.74h.8c2.36 0 3.15 .79 3.15 3.15v.8c0 2.36-.79 3.15-3.15 3.15h-.8c-2.36 0-3.15-.79-3.15-3.15v-.8c0-2.36.79-3.15 3.15-3.15Z"
+      />
+      <path
+        data-part="second"
+        data-fill="solid"
+        d="M16.8 3.74h.8c2.36 0 3.15 .79 3.15 3.15v.8c0 2.36-.79 3.15-3.15 3.15h-.8c-2.36 0-3.15-.79-3.15-3.15v-.8c0-2.36.79-3.15 3.15-3.15Z"
+      />
     </AnimatedIcon>
   );
 }
 
-/** Blocks 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Brick. */
 export function BlocksIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="blocks-2">
-      <g data-part="thud">
-        <path d="M1.5 20.5H-.8M22.5 20.5h2.3" />
+      <g data-part="left">
+        <path data-fill="solid" d="M6.1 9.25V7.05C6.1 5.6 6.6 5.1 8.05 5.1H8.55C10 5.1 10.5 5.6 10.5 7.05V9.25" />
+        <path
+          data-fill="solid"
+          d="M6.1 9.25H13.5V12.45C13.5 13.55 13.1 13.95 12 13.95S10.5 14.35 10.5 15.45V18.65H6.1C4.54 18.65 4 18.11 4 16.55V11.35C4 9.79 4.54 9.25 6.1 9.25Z"
+        />
       </g>
-      <g data-part="pip-1">
-        <path d="M6.96 3.16L5.8 1.78" />
-        <path d="M8.5 2.6L8.5 0.8" />
-        <path d="M10.04 3.16L11.2 1.78" />
-      </g>
-      <g data-part="pip-2">
-        <path d="M13.96 3.16L12.8 1.78" />
-        <path d="M15.5 2.6L15.5 0.8" />
-        <path d="M17.04 3.16L18.2 1.78" />
-      </g>
-      <g data-part="brick">
-        <g data-part="s1">
-          <path data-fill="solid" d="M6 9V6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3" />
-        </g>
-        <g data-part="s2">
-          <path data-fill="solid" d="M13 9V6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3" />
-        </g>
-        <rect data-fill="solid" x="3" y="9" width="18" height="10.5" rx="2" />
+      <g data-part="right">
+        <path data-fill="solid" d="M13.5 9.25V7.05C13.5 5.6 14 5.1 15.45 5.1H15.95C17.4 5.1 17.9 5.6 17.9 7.05V9.25" />
+        <path
+          data-fill="solid"
+          d="M17.9 9.25C19.46 9.25 20 9.79 20 11.35V16.55C20 18.11 19.46 18.65 17.9 18.65H10.5V15.45C10.5 14.35 10.9 13.95 12 13.95S13.5 13.55 13.5 12.45V9.25Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Blocks 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Stack. */
 export function BlocksIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="blocks-3">
-      <g data-part="clack">
-        <path d="M11.31 12.52L10.05 10.71" />
-        <path d="M12 12.3L12 10.1" />
-        <path d="M12.69 12.52L13.95 10.71" />
+      <g data-part="peak">
+        <path
+          data-fill="solid"
+          d="M10.9 2.9h2.2c1.85 0 2.5 .65 2.5 2.5v2.2c0 1.85-.65 2.5-2.5 2.5h-2.2c-1.85 0-2.5-.65-2.5-2.5v-2.2c0-1.85.65-2.5 2.5-2.5Z"
+        />
       </g>
-      <g data-part="dust">
-        <path d="M6.5 10.5 4.6 9.3M17.5 10.5l1.9-1.2" />
+      <g data-part="left">
+        <path
+          data-fill="solid"
+          d="M5.4 13.9h2.2c1.85 0 2.5 .65 2.5 2.5v2.2c0 1.85-.65 2.5-2.5 2.5h-2.2c-1.85 0-2.5-.65-2.5-2.5v-2.2c0-1.85.65-2.5 2.5-2.5Z"
+        />
       </g>
-      <g data-part="b1">
-        <rect data-fill="solid" x="2.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
-      </g>
-      <g data-part="b2">
-        <rect data-fill="solid" x="14" y="13.5" width="7.5" height="7.5" rx="1.5" />
-      </g>
-      <g data-part="top">
-        <g data-part="twirl">
-          <rect data-fill="solid" x="8.25" y="2.5" width="7.5" height="7.5" rx="1.5" />
-        </g>
+      <g data-part="right">
+        <path
+          data-fill="solid"
+          d="M16.4 13.9h2.2c1.85 0 2.5 .65 2.5 2.5v2.2c0 1.85-.65 2.5-2.5 2.5h-2.2c-1.85 0-2.5-.65-2.5-2.5v-2.2c0-1.85.65-2.5 2.5-2.5Z"
+        />
       </g>
     </AnimatedIcon>
   );

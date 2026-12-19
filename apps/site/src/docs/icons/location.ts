@@ -3,13 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const location: IconDoc = {
   slug: 'location',
   name: 'Location',
-  group: 'More',
-  summary:
-    'The location icon, in 3 designs. Also found as location, pin, map, place, address, locate, crosshair, gps, marker, pushpin, spot.',
+  group: 'Places',
+  summary: 'Marks a place on a map.',
   tags: ['location', 'pin', 'map', 'place', 'address', 'locate', 'crosshair', 'gps', 'marker', 'pushpin', 'spot'],
   designs: [
-    { id: 'location', label: 'Location', motion: 'Its 4 parts slide, stretch and fade, each in its turn.' },
-    { id: 'location-2', label: 'Location 2', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'location-3', label: 'Location 3', motion: 'Its 6 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'location',
+      label: 'Location',
+      motion: 'The marker hops between stops, leaving a dotted trail.',
+    },
+    {
+      id: 'location-2',
+      label: 'Crosshairs',
+      motion: 'The crosshairs follow the point to three locations, then settle at the centre.',
+    },
+    {
+      id: 'location-3',
+      label: 'Pin on ground',
+      motion: 'The pin tilts back, lifts off and lands on a line that flexes beneath it.',
+    },
   ],
 };

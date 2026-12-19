@@ -59,6 +59,34 @@ test('a select opens on the chosen option; the pointer and the keys choose, and 
   expect(await page.evaluate(() => (window as unknown as { changes: string[] }).changes)).toEqual(['jp', 'ke']);
 });
 
+test('as a list opens, its plate lands on the option in hand, not where that option is still sliding in', async ({
+  page,
+}) => {
+  // The options slide in from a few pixels lower; the plate must aim where they come to rest.
+  const misses = async (trigger: string, list: string): Promise<number> => {
+    await page.locator(trigger).click();
+    await expect(page.locator(list)).toBeVisible();
+    await page.waitForTimeout(900);
+    const miss = await page.locator(list).evaluate((element) => {
+      const plate = element.querySelector(':scope > .cz-glide')?.getBoundingClientRect();
+      const row = document
+        .getElementById(
+          element
+            .closest('[popover]')
+            ?.parentElement?.querySelector('[aria-activedescendant]')
+            ?.getAttribute('aria-activedescendant') ?? '',
+        )
+        ?.getBoundingClientRect();
+      return plate && row ? Math.max(Math.abs(plate.top - row.top), Math.abs(plate.bottom - row.bottom)) : 99;
+    });
+    await page.keyboard.press('Escape');
+    return miss;
+  };
+  expect(await misses('#country-trigger', '#country-list')).toBeLessThan(0.75);
+  await page.locator('#multi-select').scrollIntoViewIfNeeded();
+  expect(await misses('#labels-trigger', '#labels-list')).toBeLessThan(0.75);
+});
+
 test('typing goes to the option it starts, and one letter over and over goes round', async ({ page }) => {
   const trigger = page.locator('#country-trigger');
   await trigger.focus();

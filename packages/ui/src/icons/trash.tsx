@@ -1,69 +1,77 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Trash, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Trash. */
 export function TrashIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="trash">
-      <g data-part="bit-1">
-        <path data-fill="solid" d="M10.2 9.2l1.2.9-.5 1.4-1.4-.2z" />
+      <g data-part="flight" opacity="0">
+        <path
+          data-part="scrap"
+          stroke="none"
+          data-fill="always"
+          d="M2.13 6.21Q2.04 5.89 2.31 5.79L3.01 5.55Q3.25 5.46 3.57 5.6L4.26 5.85Q4.47 5.95 4.69 5.84L4.96 5.75Q5.25 5.67 5.23 6.02L5.1 7.41Q5.09 7.6 4.89 7.67L4.37 7.87Q4.21 7.94 4 7.86L3.2 7.59Q3.02 7.52 2.81 7.59L2.67 7.63Q2.42 7.71 2.38 7.44Z"
+        />
       </g>
-      <g data-part="bit-2">
-        <path data-fill="solid" d="M13.6 9.6l1 .4-.2 1.2-1.1-.3z" />
-      </g>
-      <g data-part="lid">
-        <path d="M4.5 6.5h15" />
-        <path data-fill="solid" d="M9.5 6.5V5a1.25 1.25 0 0 1 1.25-1.25h2.5A1.25 1.25 0 0 1 14.5 5v1.5" />
-      </g>
-      <g data-part="can">
-        <path data-fill="solid" d="M6.25 6.5l.75 11.6a2.5 2.5 0 0 0 2.5 2.4h5a2.5 2.5 0 0 0 2.5-2.4l.75-11.6" />
-        <path data-fill="cutout" d="M10 10.5V16M14 10.5V16" />
+      <g data-part="bin">
+        <path
+          data-fill="surface"
+          d="M5.18 7.97H18.82L18.23 16.39C18.01 19.56 16.87 20.62 13.58 20.62H10.42C7.13 20.62 5.99 19.56 5.77 16.39Z"
+        />
+        <path data-fill="cutout" d="M9.62 11.52L9.88 16.98M14.38 11.52L14.12 16.98" />
+        <g data-part="lid">
+          <path d="M8.75 7.97V6.99C8.75 4.86 9.58 4.16 11.56 4.16H12.44C14.42 4.16 15.25 4.86 15.25 6.99V7.97" />
+          <path data-fill="ink" d="M3.4 7.97H20.6" />
+        </g>
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Trash 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Bin. */
 export function TrashIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="trash-2">
-      <g data-part="puff">
-        <path d="M10.71 5.47L9.04 3.48" />
-        <path d="M12 5L12 2.4" />
-        <path d="M13.29 5.47L14.96 3.48" />
-      </g>
-      <g data-part="bin">
-        <path data-fill="solid" d="M5 7.5h14l-1.5 11.2a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8z" />
-        <path data-fill="cutout" d="M9.5 11v6M12 11v6M14.5 11v6" />
-        <g data-part="rim">
-          <path d="M3.5 7.5h17" />
+      <g data-part="flight" opacity="0">
+        <g data-part="paper">
+          <path
+            data-fill="always"
+            stroke="none"
+            d="M19.06 2.29Q19.17 1.91 19.64 1.72L20.54 1.32Q21.14 1.06 21.67 1.52L22.37 2.14Q22.81 2.51 22.7 3.2L22.55 4.14Q22.45 4.74 21.66 4.93L20.83 5.1Q20.23 5.21 19.76 4.8L19.15 4.24Q18.67 3.82 18.82 3.2Z"
+          />
         </g>
       </g>
-      <g data-part="ball">
-        <circle data-fill="solid" cx="18" cy="4.5" r="1.6" />
+      <g data-part="bin">
+        <path
+          data-fill="surface"
+          d="M4.46 5.07L5.69 15.63C6.08 18.97 7.26 19.86 10.61 19.86H13.39C16.74 19.86 17.92 18.97 18.31 15.63L19.54 5.07"
+        />
+        <path d="M3.13 4.87C7.48 5.5 16.52 5.5 20.87 4.87" />
+        <path data-fill="cutout" d="M8.35 9.48L8.98 15.52M12 9.51V15.58M15.65 9.48L15.02 15.52" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Trash 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Delete forever. */
 export function TrashIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="trash-3">
-      <g data-part="dust">
-        <path d="M5.5 21l-2.4.9M18.5 21l2.4.9" />
-      </g>
-      <g data-part="jump">
-        <g data-part="can">
-          <path data-fill="solid" d="M6 8.5h12V18a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18z" />
-          <g data-part="cross">
-            <path data-fill="cutout" d="M10 12.3l4 4M14 12.3l-4 4" />
-          </g>
+      <g data-part="can">
+        <path
+          data-fill="solid"
+          d="M5.16 6.92H17.61Q18.84 6.92 18.76 8.14L18.25 16.52C18.06 19.63 16.68 20.96 13.17 20.96H10.83C7.32 20.96 5.94 19.63 5.75 16.52Z"
+        />
+        <g data-part="left">
+          <path data-fill="cutout" d="M9.78 11.38L14.22 15.82" />
         </g>
-      </g>
-      <g data-part="lid">
-        <path d="M4.5 5.5h15" />
-        <path data-fill="solid" d="M9.8 5.5V4.2A1.2 1.2 0 0 1 11 3h2a1.2 1.2 0 0 1 1.2 1.2v1.3" />
+        <g data-part="right">
+          <path data-fill="cutout" d="M14.22 11.38L9.78 15.82" />
+        </g>
+        <g data-part="lid">
+          <path d="M8.51 6.92V6.15C8.51 4.01 9.28 3.23 11.41 3.23H12.59C14.72 3.23 15.49 4.01 15.49 6.15V6.92" />
+          <path data-fill="ink" d="M3.35 6.92H20.65" />
+        </g>
       </g>
     </AnimatedIcon>
   );

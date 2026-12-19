@@ -3,11 +3,19 @@ import type { IconDoc } from '../types.ts';
 export const cloudSun: IconDoc = {
   slug: 'cloud-sun',
   name: 'Cloud sun',
-  group: 'Nature and weather',
-  summary: 'The cloud sun icon, in 2 designs. Also found as cloud, sun, partly, cloudy, weather, dawn, crown.',
+  group: 'Weather',
+  summary: 'Shows sunny intervals in the forecast.',
   tags: ['cloud', 'sun', 'partly', 'cloudy', 'weather', 'dawn', 'crown'],
   designs: [
-    { id: 'cloud-sun', label: 'Cloud sun', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'cloud-sun-2', label: 'Cloud sun 2', motion: 'Its 9 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'cloud-sun',
+      label: 'Cloud sun',
+      motion: 'The cloud drifts aside as the sun rises and its rays turn.',
+    },
+    {
+      id: 'cloud-sun-2',
+      label: 'Sun behind clouds',
+      motion: 'The rays fan out as the sun rises behind the clouds.',
+    },
   ],
 };

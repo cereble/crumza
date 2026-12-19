@@ -1,0 +1,63 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Infinity. */
+  .cz-ani-infinity {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-infinity [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.36, 1);
+  }
+  .cz-ani-infinity [data-part="west"] {
+    --cz-ani-track: cz-ani-infinity-west;
+  }
+  @keyframes cz-ani-infinity-west {
+    0% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(-11.6deg);
+    }
+    29% {
+      transform: rotate(31deg);
+    }
+    57% {
+      transform: rotate(-21.5deg);
+    }
+    76% {
+      transform: rotate(8.65deg);
+    }
+    89% {
+      transform: rotate(-2.84deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-infinity [data-part="east"] {
+    --cz-ani-track: cz-ani-infinity-east;
+  }
+  @keyframes cz-ani-infinity-east {
+    0% {
+      transform: rotate(0deg);
+    }
+    16% {
+      transform: rotate(-6.1deg);
+    }
+    37% {
+      transform: rotate(25.65deg);
+    }
+    62% {
+      transform: rotate(-31.5deg);
+    }
+    81% {
+      transform: rotate(10.2deg);
+    }
+    92% {
+      transform: rotate(-2.4deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

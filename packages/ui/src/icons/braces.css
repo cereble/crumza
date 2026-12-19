@@ -1,0 +1,122 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Braces. */
+  .cz-ani-braces {
+    --cz-ani-span: 1370ms;
+  }
+  .cz-ani-braces [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.33, 1);
+  }
+  .cz-ani-braces [data-part="opening-brace"] {
+    --cz-ani-track: cz-ani-braces-opening-brace;
+    transform-origin: 6px 12px;
+  }
+  @keyframes cz-ani-braces-opening-brace {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(0.59px, 0.29px) rotate(1.3deg);
+    }
+    26% {
+      transform: translate(-1.83px, -0.49px) rotate(-8.7deg);
+    }
+    40% {
+      transform: translate(-0.9px, 0.57px) rotate(5.9deg);
+    }
+    57% {
+      transform: translate(-1.3px, -0.65px) rotate(-3.9deg);
+    }
+    69% {
+      transform: translate(-1.61px, 0.16px) rotate(2.54deg);
+    }
+    82% {
+      transform: translate(0.46px, -0.14px) rotate(2.4deg);
+    }
+    92% {
+      transform: translate(-0.18px, 0.07px) rotate(-0.85deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-braces [data-part="closing-brace"] {
+    --cz-ani-track: cz-ani-braces-closing-brace;
+    transform-origin: 18px 12px;
+  }
+  @keyframes cz-ani-braces-closing-brace {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(-0.7px, -0.23px) rotate(-1.24deg);
+    }
+    30% {
+      transform: translate(1.53px, -0.32px) rotate(7.25deg);
+    }
+    43% {
+      transform: translate(0.54px, -0.49px) rotate(-6.54deg);
+    }
+    59% {
+      transform: translate(1.84px, 0.69px) rotate(7.6deg);
+    }
+    74% {
+      transform: translate(1.34px, 0.16px) rotate(-4.8deg);
+    }
+    85% {
+      transform: translate(-0.34px, -0.15px) rotate(-1.7deg);
+    }
+    94% {
+      transform: translate(0.13px, 0.06px) rotate(0.86deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-braces [data-part="cursor"] {
+    --cz-ani-track: cz-ani-braces-cursor;
+  }
+  @keyframes cz-ani-braces-cursor {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      opacity: 0;
+    }
+    19% {
+      transform: translate(-0.11px, -2.7px) rotate(-14deg);
+      opacity: 0;
+    }
+    30% {
+      transform: translate(-1.06px, 0.6px) rotate(5.2deg);
+      opacity: 1;
+    }
+    39% {
+      transform: translate(-1.06px, -0.22px) rotate(-1.7deg);
+      opacity: 1;
+    }
+    43% {
+      transform: translate(-1.04px, 0px) rotate(0deg);
+      opacity: 1;
+    }
+    50% {
+      transform: translate(-0.98px, 0px) rotate(0deg);
+      opacity: 0;
+    }
+    58% {
+      transform: translate(1.72px, -0.27px) rotate(3.6deg);
+      opacity: 1;
+    }
+    67% {
+      transform: translate(1.23px, 0.26px) rotate(-3.1deg);
+      opacity: 1;
+    }
+    76% {
+      transform: translate(0.48px, 2.55px) rotate(9deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      opacity: 0;
+    }
+  }
+}

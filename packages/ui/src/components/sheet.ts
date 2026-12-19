@@ -3,7 +3,9 @@ import type { Behavior } from '../lib/enhance.ts';
 import { calm, capture, type Disposer } from '../lib/motion/env.ts';
 import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
 
-const interactive = 'a, button, input, select, textarea, label, [contenteditable], [tabindex]:not([tabindex="-1"])';
+// A touch slider receives its pointer events on the wrapper, since the range itself leaves vertical scrolling free.
+const interactive =
+  'a, button, input, select, textarea, label, [data-cz-slide], [contenteditable], [tabindex]:not([tabindex="-1"])';
 
 /**
  * A sheet (`dialog.cz-sheet`, from the bottom or with `data-side="end"`) slides in on a spring. Drag it back to

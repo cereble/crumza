@@ -1,0 +1,70 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Shuffle. */
+  .cz-ani-shuffle {
+    --cz-ani-span: 960ms;
+  }
+  .cz-ani-shuffle [data-part="rising"] {
+    --cz-ani-track: cz-ani-shuffle-rising;
+    transform-origin: 11.3px 12px;
+  }
+  @keyframes cz-ani-shuffle-rising {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    16% {
+      transform: translate(-0.09px, 0.24px) rotate(10.9deg);
+      animation-timing-function: cubic-bezier(0.28, 0, 0.18, 1);
+    }
+    36% {
+      transform: translate(0.03px, -0.22px) rotate(-6.3deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    49% {
+      transform: translate(-0.17px, 0.18px) rotate(1.85deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    60% {
+      transform: translate(0.08px, -0.07px) rotate(-0.81deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    72%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-shuffle [data-part="falling"] {
+    --cz-ani-track: cz-ani-shuffle-falling;
+    transform-origin: 11.3px 12px;
+  }
+  @keyframes cz-ani-shuffle-falling {
+    0%,
+    21% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    38% {
+      transform: translate(-0.09px, -0.24px) rotate(-10.9deg);
+      animation-timing-function: cubic-bezier(0.28, 0, 0.18, 1);
+    }
+    59% {
+      transform: translate(0.03px, 0.22px) rotate(6.3deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    74% {
+      transform: translate(-0.2px, -0.18px) rotate(-1.7deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    85% {
+      transform: translate(0.08px, 0.08px) rotate(0.81deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+    }
+    97%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

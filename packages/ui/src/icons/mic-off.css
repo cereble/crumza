@@ -1,0 +1,60 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Both parts tilt on the stem. The slash also travels along its own diagonal. */
+  .cz-ani-mic-off {
+    --cz-ani-span: 1250ms;
+  }
+  .cz-ani-mic-off [data-part] {
+    transform-origin: 12px 18.33px;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.35, 1);
+  }
+  .cz-ani-mic-off [data-part="pickup"] {
+    --cz-ani-track: cz-ani-mic-off-pickup;
+  }
+  .cz-ani-mic-off [data-part="mute"] {
+    --cz-ani-track: cz-ani-mic-off-mute;
+  }
+  @keyframes cz-ani-mic-off-pickup {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: rotate(0deg);
+    }
+    13% {
+      transform: rotate(3deg);
+    }
+    37%,
+    48% {
+      transform: rotate(-13.5deg);
+    }
+    68% {
+      transform: rotate(3deg);
+    }
+    83% {
+      transform: rotate(-1deg);
+    }
+  }
+  @keyframes cz-ani-mic-off-mute {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+    13% {
+      transform: rotate(3deg) translate(-0.83px, -0.83px);
+    }
+    37%,
+    48% {
+      transform: rotate(-13.5deg) translate(1.55px, 1.55px);
+    }
+    68% {
+      transform: rotate(3deg) translate(-0.45px, -0.45px);
+    }
+    83% {
+      transform: rotate(-1deg) translate(0.21px, 0.21px);
+    }
+  }
+}

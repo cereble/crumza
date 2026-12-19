@@ -71,6 +71,7 @@
   /* The list also is a popover, so it names both classes to win over the popover's own padding and width. */
   .cz-popover.cz-listbox {
     display: none;
+    background: var(--cz-list);
     min-width: anchor-size(width);
     max-height: 264px;
     padding: 4px;
@@ -83,7 +84,7 @@
     align-content: start;
   }
   .cz-listbox > .cz-glide {
-    --_glide: var(--cz-wash-2);
+    --_glide: var(--cz-list-plate);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-option {
@@ -105,7 +106,7 @@
   }
   /* A finger gets no plate, so the option it presses takes the plate's tone itself. */
   .cz-listbox[data-cz-touch] > .cz-option:active {
-    background: var(--cz-wash-2);
+    background: var(--cz-list-plate);
   }
   .cz-option mark {
     border-radius: var(--cz-radius-xs);

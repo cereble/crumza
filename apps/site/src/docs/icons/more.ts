@@ -3,24 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const more: IconDoc = {
   slug: 'more',
   name: 'More',
-  group: 'Navigation and layout',
-  summary: 'Opens more actions. An overflow menu behind three dots: bare, in a circle or in a square.',
+  group: 'Navigation',
+  summary: 'Reveals more actions.',
   tags: ['more', 'ellipsis', 'options', 'dots', 'overflow'],
   designs: [
     {
       id: 'more',
       label: 'More',
-      motion: 'The three dots squash and jump one after another, a wave from left to right.',
+      motion: 'Three dots open into a menu, then settle back into a row.',
     },
     {
       id: 'more-2',
-      label: 'More 2',
-      motion: 'In a circle: the dots spin two turns and swell one by one while the ring flexes, then an echo spreads.',
+      label: 'More in circle',
+      motion: 'The dots rise into a three-by-three grid, then fold back down.',
     },
     {
       id: 'more-3',
-      label: 'More 3',
-      motion: 'In a square: the box flexes, then each dot dips and squashes in turn.',
+      label: 'More in square',
+      motion: 'Three dots become slider knobs, glide along their tracks and line up again.',
     },
   ],
 };

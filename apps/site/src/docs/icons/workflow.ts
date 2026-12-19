@@ -3,17 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const workflow: IconDoc = {
   slug: 'workflow',
   name: 'Workflow',
-  group: 'Technology and AI',
-  summary:
-    'The workflow icon, in 3 designs. Also found as workflow, flow, process, automation, decision, flowchart, branch, merge, pipeline, nodes.',
+  group: 'Development',
+  summary: 'Connects steps in an automated task.',
   tags: ['workflow', 'flow', 'process', 'automation', 'decision', 'flowchart', 'branch', 'merge', 'pipeline', 'nodes'],
   designs: [
     {
       id: 'workflow',
       label: 'Workflow',
-      motion: 'Its 4 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      motion: 'A pulse rounds the bend and the next step checks itself off.',
     },
-    { id: 'workflow-2', label: 'Workflow 2', motion: 'Its 4 parts turn, stretch and fade, each in its turn.' },
-    { id: 'workflow-3', label: 'Workflow 3', motion: 'Its 5 parts stretch and fade, each in its turn.' },
+    {
+      id: 'workflow-2',
+      label: 'Decision',
+      motion: 'The branches pivot, shifting the selection from square to circle.',
+    },
+    {
+      id: 'workflow-3',
+      label: 'Merge flow',
+      motion: 'Two inputs swing together as their dots combine into a diamond.',
+    },
   ],
 };

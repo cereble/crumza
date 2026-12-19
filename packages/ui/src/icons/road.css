@@ -1,0 +1,126 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Road. */
+  .cz-ani-road {
+    --cz-ani-span: 1220ms;
+  }
+  /* Bank the whole road about its centre. The dashes also follow an 18-unit arc around (29.3, 12). */
+  .cz-ani-road [data-part="bend"] {
+    --cz-ani-track: cz-ani-road-bend;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.37, 1);
+  }
+  @keyframes cz-ani-road-bend {
+    0%,
+    1%,
+    97%,
+    100% {
+      rotate: 0deg;
+    }
+    18% {
+      rotate: -7deg;
+    }
+    46% {
+      rotate: 10deg;
+    }
+    74% {
+      rotate: -4deg;
+    }
+    87% {
+      rotate: 1.4deg;
+    }
+  }
+  /* Split the same 45-degree eased pass at each fade. Each mark travels back only at zero opacity. */
+  .cz-ani-road [data-part="crest"] {
+    --cz-ani-track: cz-ani-road-crest, cz-ani-road-bend;
+    animation-timing-function: linear, cubic-bezier(0.37, 0, 0.37, 1);
+  }
+  @keyframes cz-ani-road-crest {
+    0% {
+      transform: translateX(17.3px) rotate(0deg) translateX(-17.3px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.5637);
+    }
+    61.304% {
+      transform: translateX(17.3px) rotate(-30deg) translateX(-17.3px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3333, 0.3397, 0.6667, 0.6737);
+    }
+    64.884% {
+      transform: translateX(17.3px) rotate(-32.25deg) translateX(-17.3px);
+      opacity: 0;
+    }
+    86.465% {
+      transform: translateX(17.3px) rotate(2.25deg) translateX(-17.3px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.3333, 0.6336, 0.6667, 1);
+    }
+    100% {
+      transform: translateX(17.3px) rotate(0deg) translateX(-17.3px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-road [data-part="lane"] {
+    --cz-ani-track: cz-ani-road-lane, cz-ani-road-bend;
+    animation-timing-function: linear, cubic-bezier(0.37, 0, 0.37, 1);
+  }
+  @keyframes cz-ani-road-lane {
+    0% {
+      transform: translateX(17.3px) rotate(0deg) translateX(-17.3px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.4492);
+    }
+    38.696% {
+      transform: translateX(17.3px) rotate(-15deg) translateX(-17.3px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3333, 0.3285, 0.6667, 0.6624);
+    }
+    42.158% {
+      transform: translateX(17.3px) rotate(-17.25deg) translateX(-17.3px);
+      opacity: 0;
+    }
+    57.842% {
+      transform: translateX(17.3px) rotate(17.25deg) translateX(-17.3px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.3333, 0.3376, 0.6667, 0.6715);
+    }
+    61.304% {
+      transform: translateX(17.3px) rotate(15deg) translateX(-17.3px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3333, 0.5508, 0.6667, 1);
+    }
+    100% {
+      transform: translateX(17.3px) rotate(0deg) translateX(-17.3px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-road [data-part="exit"] {
+    --cz-ani-track: cz-ani-road-exit, cz-ani-road-bend;
+    animation-timing-function: linear, cubic-bezier(0.37, 0, 0.37, 1);
+  }
+  @keyframes cz-ani-road-exit {
+    0% {
+      transform: translateX(17.3px) rotate(0deg) translateX(-17.3px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3664);
+    }
+    13.535% {
+      transform: translateX(17.3px) rotate(-2.25deg) translateX(-17.3px);
+      opacity: 0;
+    }
+    35.116% {
+      transform: translateX(17.3px) rotate(32.25deg) translateX(-17.3px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.3333, 0.3263, 0.6667, 0.6603);
+    }
+    38.696% {
+      transform: translateX(17.3px) rotate(30deg) translateX(-17.3px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3333, 0.4363, 0.6667, 1);
+    }
+    100% {
+      transform: translateX(17.3px) rotate(0deg) translateX(-17.3px);
+      opacity: 1;
+    }
+  }
+}

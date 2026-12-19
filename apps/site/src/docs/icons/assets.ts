@@ -46,8 +46,20 @@ export function iconSvg(doc: IconDoc, design: IconDesign, options: Drawn = {}): 
   return markup.replace(' data-trigger="hover"', attributes);
 }
 
+/** Small motion bundles follow the catalog sections and are shared by gallery and docs. */
+export const iconSheet = (doc: IconDoc): string =>
+  `/icons/motion/${doc.group.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.css`;
+
 /** How long one play lasts, in milliseconds, as the icon's stylesheet says. */
 export function iconDuration(doc: IconDoc, design: IconDesign): number {
+  const sheet = read(`${doc.slug}.css`);
+  const span = new RegExp(`\\.cz-ani-${design.id}\\s*\\{\\s*--cz-ani-span:\\s*(\\d+)ms`).exec(sheet)?.[1];
+  if (span) {
+    const delays = [
+      ...sheet.matchAll(new RegExp(`\\.cz-ani-${design.id}\\s+[^{}]+\\{[^}]*--cz-ani-lag:\\s*(\\d+)ms`, 'g')),
+    ];
+    return Number(span) + Math.max(0, ...delays.map((match) => Number(match[1])));
+  }
   const found = new RegExp(`cz-ani-${design.id}-[a-z][\\w-]* calc\\((\\d+)ms`).exec(read(`${doc.slug}.css`))?.[1];
   if (!found) throw new Error(`No duration for ${design.id} in packages/ui/src/icons/${doc.slug}.css`);
   return Number(found);

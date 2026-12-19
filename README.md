@@ -47,4 +47,4 @@ the house rules (no borders, shadows or focus rings, type on the scale, readable
 
 ## Status
 
-`0.1.0-alpha.2`. MIT licensed.
+`0.1.0-beta.0`. MIT licensed.

@@ -1,0 +1,210 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Arrow left right. */
+  .cz-ani-arrow-left-right {
+    --cz-ani-span: 1340ms;
+  }
+  .cz-ani-arrow-left-right [data-part] {
+    animation-timing-function: cubic-bezier(0.43, 0, 0.47, 1);
+  }
+  /* Each wing shares the tip of its shaft. The second arrow follows thirteen percent of a cycle later. */
+  .cz-ani-arrow-left-right [data-part="east-rail"] {
+    --cz-ani-track: cz-ani-arrow-left-right-east-rail;
+    transform-origin: 18.92px 7px;
+  }
+  @keyframes cz-ani-arrow-left-right-east-rail {
+    0%,
+    1%,
+    86%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    15% {
+      transform: translate(-1.77px, -0.11px) rotate(-2.2deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.26, 1);
+    }
+    31% {
+      transform: translate(2.72px, 0.91px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.27, 0, 0.4, 1);
+    }
+    44% {
+      transform: translate(1.32px, 0.07px) rotate(-1.6deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+    }
+    60% {
+      transform: translate(-0.77px, 0.11px) rotate(1.9deg);
+    }
+    73% {
+      transform: translate(0.32px, -0.04px) rotate(-0.8deg);
+    }
+    81% {
+      transform: translate(-0.11px, 0px) rotate(0.3deg);
+    }
+  }
+  .cz-ani-arrow-left-right [data-part="east-inner"] {
+    --cz-ani-track: cz-ani-arrow-left-right-east-inner;
+    transform-origin: 18.92px 7px;
+  }
+  @keyframes cz-ani-arrow-left-right-east-inner {
+    0%,
+    1%,
+    86%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    15% {
+      transform: translate(-1.77px, -0.11px) rotate(-9.7deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.26, 1);
+    }
+    31% {
+      transform: translate(2.72px, 0.91px) rotate(11.65deg);
+      animation-timing-function: cubic-bezier(0.27, 0, 0.4, 1);
+    }
+    44% {
+      transform: translate(1.32px, 0.07px) rotate(-9.1deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+    }
+    60% {
+      transform: translate(-0.77px, 0.11px) rotate(7.4deg);
+    }
+    73% {
+      transform: translate(0.32px, -0.04px) rotate(-3.4deg);
+    }
+    81% {
+      transform: translate(-0.11px, 0px) rotate(1.1deg);
+    }
+  }
+  .cz-ani-arrow-left-right [data-part="east-outer"] {
+    --cz-ani-track: cz-ani-arrow-left-right-east-outer;
+    transform-origin: 18.92px 7px;
+  }
+  @keyframes cz-ani-arrow-left-right-east-outer {
+    0%,
+    1%,
+    86%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    15% {
+      transform: translate(-1.77px, -0.11px) rotate(5.3deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.26, 1);
+    }
+    31% {
+      transform: translate(2.72px, 0.91px) rotate(-3.65deg);
+      animation-timing-function: cubic-bezier(0.27, 0, 0.4, 1);
+    }
+    44% {
+      transform: translate(1.32px, 0.07px) rotate(5.9deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+    }
+    60% {
+      transform: translate(-0.77px, 0.11px) rotate(-3.6deg);
+    }
+    73% {
+      transform: translate(0.32px, -0.04px) rotate(1.8deg);
+    }
+    81% {
+      transform: translate(-0.11px, 0px) rotate(-0.5deg);
+    }
+  }
+  .cz-ani-arrow-left-right [data-part="west-rail"] {
+    --cz-ani-track: cz-ani-arrow-left-right-west-rail;
+    transform-origin: 5.08px 17px;
+  }
+  @keyframes cz-ani-arrow-left-right-west-rail {
+    0%,
+    14%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    28% {
+      transform: translate(1.77px, 0.11px) rotate(-2.2deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.26, 1);
+    }
+    44% {
+      transform: translate(-2.72px, -0.91px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.27, 0, 0.4, 1);
+    }
+    57% {
+      transform: translate(-1.32px, -0.07px) rotate(-1.6deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+    }
+    73% {
+      transform: translate(0.77px, -0.11px) rotate(1.9deg);
+    }
+    86% {
+      transform: translate(-0.32px, 0.04px) rotate(-0.8deg);
+    }
+    94% {
+      transform: translate(0.11px, 0px) rotate(0.3deg);
+    }
+  }
+  .cz-ani-arrow-left-right [data-part="west-inner"] {
+    --cz-ani-track: cz-ani-arrow-left-right-west-inner;
+    transform-origin: 5.08px 17px;
+  }
+  @keyframes cz-ani-arrow-left-right-west-inner {
+    0%,
+    14%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    28% {
+      transform: translate(1.77px, 0.11px) rotate(-9.7deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.26, 1);
+    }
+    44% {
+      transform: translate(-2.72px, -0.91px) rotate(11.65deg);
+      animation-timing-function: cubic-bezier(0.27, 0, 0.4, 1);
+    }
+    57% {
+      transform: translate(-1.32px, -0.07px) rotate(-9.1deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+    }
+    73% {
+      transform: translate(0.77px, -0.11px) rotate(7.4deg);
+    }
+    86% {
+      transform: translate(-0.32px, 0.04px) rotate(-3.4deg);
+    }
+    94% {
+      transform: translate(0.11px, 0px) rotate(1.1deg);
+    }
+  }
+  .cz-ani-arrow-left-right [data-part="west-outer"] {
+    --cz-ani-track: cz-ani-arrow-left-right-west-outer;
+    transform-origin: 5.08px 17px;
+  }
+  @keyframes cz-ani-arrow-left-right-west-outer {
+    0%,
+    14%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    28% {
+      transform: translate(1.77px, 0.11px) rotate(5.3deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.26, 1);
+    }
+    44% {
+      transform: translate(-2.72px, -0.91px) rotate(-3.65deg);
+      animation-timing-function: cubic-bezier(0.27, 0, 0.4, 1);
+    }
+    57% {
+      transform: translate(-1.32px, -0.07px) rotate(5.9deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+    }
+    73% {
+      transform: translate(0.77px, -0.11px) rotate(-3.6deg);
+    }
+    86% {
+      transform: translate(-0.32px, 0.04px) rotate(1.8deg);
+    }
+    94% {
+      transform: translate(0.11px, 0px) rotate(-0.5deg);
+    }
+  }
+}

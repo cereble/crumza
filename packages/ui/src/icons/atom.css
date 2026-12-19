@@ -1,0 +1,67 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Atom. */
+  .cz-ani-atom {
+    --cz-ani-span: 2350ms;
+  }
+  .cz-ani-atom [data-part] {
+    animation-timing-function: cubic-bezier(0.34, 0, 0.57, 1);
+  }
+  /* The 5.2 and 1.6 offsets turn in opposite directions to trace the tilted ellipse. */
+  .cz-ani-atom [data-part="orbits"] {
+    --cz-ani-track: cz-ani-atom-orbits;
+  }
+  .cz-ani-atom [data-part="electron"] {
+    --cz-ani-track: cz-ani-atom-electron;
+    transform-origin: 18.8px 5.2px;
+  }
+  @keyframes cz-ani-atom-orbits {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    9% {
+      transform: rotate(-7deg);
+    }
+    50% {
+      transform: rotate(9deg);
+    }
+    89% {
+      transform: rotate(-6deg);
+    }
+    95% {
+      transform: rotate(1deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-atom-electron {
+    0%,
+    1% {
+      transform: translate(-6.8px, 6.8px) rotate(0deg) translate(5.2px, -5.2px) rotate(0deg) translate(1.6px, -1.6px);
+    }
+    9% {
+      transform: translate(-6.8px, 6.8px) rotate(-16deg) translate(5.2px, -5.2px) rotate(18deg) translate(1.6px, -1.6px);
+    }
+    50% {
+      transform: translate(-6.8px, 6.8px) rotate(189deg) translate(5.2px, -5.2px) rotate(-360deg)
+        translate(1.6px, -1.6px);
+    }
+    89% {
+      transform: translate(-6.8px, 6.8px) rotate(362deg) translate(5.2px, -5.2px) rotate(-736deg)
+        translate(1.6px, -1.6px);
+    }
+    95% {
+      transform: translate(-6.8px, 6.8px) rotate(360deg) translate(5.2px, -5.2px) rotate(-718deg)
+        translate(1.6px, -1.6px);
+    }
+    99%,
+    100% {
+      transform: translate(-6.8px, 6.8px) rotate(360deg) translate(5.2px, -5.2px) rotate(-720deg)
+        translate(1.6px, -1.6px);
+    }
+  }
+}

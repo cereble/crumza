@@ -3,15 +3,19 @@ import type { IconDoc } from '../types.ts';
 export const file: IconDoc = {
   slug: 'file',
   name: 'File',
-  group: 'Status, files and other',
-  summary: 'The file icon, in 2 designs. Also found as file, document, page, paper, dog-ear.',
+  group: 'Files',
+  summary: 'Represents a file.',
   tags: ['file', 'document', 'page', 'paper', 'dog-ear'],
   designs: [
-    { id: 'file', label: 'File', motion: 'Its 4 parts slide, turn, stretch and draw themselves, each in its turn.' },
+    {
+      id: 'file',
+      label: 'File',
+      motion: 'The page tilts as a heading and signature appear, then settles upright.',
+    },
     {
       id: 'file-2',
-      label: 'File 2',
-      motion: 'Its 6 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Document',
+      motion: 'Three lines of text swing upright into a chart, then settle back.',
     },
   ],
 };

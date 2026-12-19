@@ -1,27 +1,19 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Laptop, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Laptop. */
 export function LaptopIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="laptop">
-      <g data-part="glow">
-        <path d="M10.09 2.9L8.36 1.9" />
-        <path d="M10.9 2.09L9.9 0.36" />
-        <path d="M12 1.8L12 -0.2" />
-        <path d="M13.1 2.09L14.1 0.36" />
-        <path d="M13.91 2.9L15.64 1.9" />
+      <g data-part="case">
+        <path data-fill="solid" d="M4.53 15.8V8.42C4.53 5.02 5.51 4 8.95 4H15.05C18.49 4 19.47 5.02 19.47 8.42V15.8" />
+        <path
+          data-fill="ink"
+          d="M4.14 15.8H19.86C21.16 15.8 21.49 16.27 20.91 17.43C19.86 19.53 18.85 20.05 15.56 20.05H8.44C5.15 20.05 4.14 19.53 3.09 17.43C2.51 16.27 2.84 15.8 4.14 15.8Z"
+        />
       </g>
-      <g data-part="screen">
-        <path data-fill="solid" d="M4.5 16V6.5A1.5 1.5 0 0 1 6 5h12a1.5 1.5 0 0 1 1.5 1.5V16" />
-        <g data-part="text">
-          <path data-fill="cutout" d="M8.5 9.25h7M8.5 12.25h4" />
-        </g>
-      </g>
-      <g data-part="base">
-        <path data-fill="solid" d="M4.5 16h15l2 3.2a.55.55 0 0 1-.45.8H2.95a.55.55 0 0 1-.45-.8z" />
-        <path data-fill="cutout" d="M5.5 16h13" />
-      </g>
+      <path data-part="status-left" data-fill="cutout" d="M8.3 7.65H10.9" />
+      <path data-part="status-right" data-fill="cutout" d="M10.9 7.65H15.7" />
     </AnimatedIcon>
   );
 }

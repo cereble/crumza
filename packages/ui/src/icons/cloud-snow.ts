@@ -1,21 +1,40 @@
-// Cloud snow, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Cloud snow. */
 export const cloudSnowIcon: string = `<svg class="cz-ani cz-ani-cloud-snow" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="cloud"><path data-fill="solid" d="M16.13 12.5H9.75A5.25 5.25 0 1 1 14.78 5.75H16.13A3.38 3.38 0 1 1 16.13 12.5z"/></g>
-  <g data-part="flake-1"><path d="M8.5 14.8L8.5 19.2M6.59 15.9L10.41 18.1M10.41 15.9L6.59 18.1"/></g>
-  <g data-part="flake-2"><path d="M15.5 16.3L15.5 20.7M13.59 17.4L17.41 19.6M17.41 17.4L13.59 19.6"/></g>
+  <path data-part="canopy" data-fill="solid" d="M8.05 12.51C4.98 12.51 3.43 11.34 3.43 9.1C3.43 7.08 4.53 5.96 6.47 5.72C7.65 5.57 7.79 5.51 8.45 4.6C9.34 3.37 10.46 2.92 12.49 2.92C14.79 2.92 16.04 3.68 16.86 5.51C17.25 6.37 17.43 6.51 18.36 6.76C19.95 7.18 20.57 8.01 20.57 9.52C20.57 11.61 19.26 12.51 16.2 12.51Z"/>
+  <path data-part="star" d="M12 15.88V21.48M9.575 17.28L14.425 20.08M9.575 20.08L14.425 17.28"/>
+  <circle data-part="west" data-fill="always" stroke="none" cx="4.68" cy="17.38" r="1.21"/>
+  <circle data-part="east" data-fill="always" stroke="none" cx="19.32" cy="17.38" r="1.21"/>
 </svg>`;
 
-/** Cloud snow 2. */
+/** Snow showers. */
 export const cloudSnowIcon2: string = `<svg class="cz-ani cz-ani-cloud-snow-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="cloud"><path data-fill="solid" d="M16.13 12.5H9.75A5.25 5.25 0 1 1 14.78 5.75H16.13A3.38 3.38 0 1 1 16.13 12.5z"/></g>
-  <g data-part="snow"><path d="M8 15h.01"/><path d="M12 17h.01"/><path d="M16 15h.01"/></g>
-  <g data-part="drift"><path data-fill="solid" d="M3.5 21.5c1-2 3.5-2.8 5.5-1.6 2-2.4 5.8-2.6 8 -.4 1.4-.2 2.7.6 3.5 2z"/></g>
+  <path data-part="bank" data-fill="solid" d="M8.01 10.78C5.11 10.78 3.85 9.97 3.85 7.93C3.85 6.4 4.59 5.59 5.96 5.23C6.46 5.1 6.82 4.75 7.13 4.35C8.03 3.18 9.18 2.72 11.13 2.72C13.17 2.72 14.18 3.35 14.92 4.51C15.29 5.09 16.06 5.22 16.72 5.22C19.09 5.22 20.15 6.08 20.15 7.99C20.15 9.98 19.06 10.78 16.25 10.78Z"/>
+  <circle data-part="near" data-fill="always" stroke="none" cx="6.31" cy="15.72" r="1.29"/>
+  <circle data-part="middle" data-fill="always" stroke="none" cx="12" cy="16.69" r="1.29"/>
+  <circle data-part="far" data-fill="always" stroke="none" cx="17.69" cy="14.47" r="1.29"/>
+  <path data-part="powder" d="M3.42 21.81C4.89 20.96 6.42 20.54 8.05 20.54C11.33 20.54 12.32 21.82 15.14 21.82C17.33 21.82 18.59 21.38 20.58 20.66"/>
 </svg>`;
 
-/** Cloud snow 3. */
+/** Snow crystal. */
 export const cloudSnowIcon3: string = `<svg class="cz-ani cz-ani-cloud-snow-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="flake"><path d="M12 2.5L12 21.5M3.77 7.25L20.23 16.75M20.23 7.25L3.77 16.75"/><g data-part="tips"><path d="M14 4.6L12 7L10 4.6M19.41 10.03L16.33 9.5L17.41 6.57M17.41 17.43L16.33 14.5L19.41 13.97M10 19.4L12 17L14 19.4M4.59 13.97L7.67 14.5L6.59 17.43M6.59 6.57L7.67 9.5L4.59 10.03"/></g></g>
-  <g data-part="glints"><path d="M4 3.3v2.4M2.8 4.5h2.4"/><path d="M20 18.3v2.4M18.8 19.5h2.4"/><path d="M20.5 5h.01"/><path d="M3.5 19h.01"/></g>
+  <g data-part="crystal">
+    <path data-fill="solid" d="M11.08 8.92Q12 8.39 12.92 8.92L14.21 9.66Q15.13 10.2 15.13 11.26L15.13 12.74Q15.13 13.8 14.21 14.34L12.92 15.08Q12 15.61 11.08 15.08L9.79 14.34Q8.87 13.8 8.87 12.74L8.87 11.26Q8.87 10.2 9.79 9.66Z"/>
+    <path data-fill="ink" d="M12 8.56V6.09C12 5.54 10.36 4.54 9.02 3.5M12 6.09C12 5.54 13.64 4.54 14.98 3.5M14.98 10.28L17.12 9.04C17.59 8.77 17.64 6.85 17.87 5.17M17.12 9.04C17.59 8.77 19.28 9.69 20.85 10.33M14.98 13.72L17.12 14.96C17.59 15.23 19.28 14.31 20.85 13.67M17.12 14.96C17.59 15.23 17.64 17.15 17.87 18.83M12 15.44V17.91C12 18.46 13.64 19.46 14.98 20.5M12 17.91C12 18.46 10.36 19.46 9.02 20.5M9.02 13.72L6.88 14.96C6.41 15.23 6.36 17.15 6.13 18.83M6.88 14.96C6.41 15.23 4.72 14.31 3.15 13.67M9.02 10.28L6.88 9.04C6.41 8.77 4.72 9.69 3.15 10.33M6.88 9.04C6.41 8.77 6.36 6.85 6.13 5.17"/>
+    <path data-part="vertical" data-fill="ink" opacity="0" d="M12 8.66V5.53"/>
+    <g transform="rotate(60 12 12)">
+      <path data-part="northeast" data-fill="ink" opacity="0" d="M12 8.66V5.53"/>
+    </g>
+    <g transform="rotate(120 12 12)">
+      <path data-part="northwest" data-fill="ink" opacity="0" d="M12 8.66V5.53"/>
+    </g>
+    <g transform="rotate(180 12 12)">
+      <path data-part="vertical" data-fill="ink" opacity="0" d="M12 8.66V5.53"/>
+    </g>
+    <g transform="rotate(240 12 12)">
+      <path data-part="northeast" data-fill="ink" opacity="0" d="M12 8.66V5.53"/>
+    </g>
+    <g transform="rotate(300 12 12)">
+      <path data-part="northwest" data-fill="ink" opacity="0" d="M12 8.66V5.53"/>
+    </g>
+  </g>
 </svg>`;

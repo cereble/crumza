@@ -1,0 +1,42 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Reply. */
+  .cz-ani-reply {
+    --cz-ani-span: 960ms;
+  }
+  .cz-ani-reply [data-part="arrow"] {
+    --cz-ani-track: cz-ani-reply-arrow;
+  }
+  @keyframes cz-ani-reply-arrow {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.34, 1);
+    }
+    15% {
+      transform: translate(2.06px, 1.72px) rotate(7.5deg);
+      animation-timing-function: cubic-bezier(0.41, 0, 0.28, 1);
+    }
+    37% {
+      transform: translate(-1.35px, -1.4px) rotate(12deg);
+      animation-timing-function: cubic-bezier(0.32, 0, 0.33, 1);
+    }
+    55% {
+      transform: translate(-1.02px, -0.48px) rotate(-6.5deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.34, 1);
+    }
+    71% {
+      transform: translate(0.46px, 0.45px) rotate(2.9deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.34, 1);
+    }
+    85% {
+      transform: translate(-0.19px, -0.13px) rotate(-1.1deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.34, 1);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

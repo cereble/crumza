@@ -3,17 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const network: IconDoc = {
   slug: 'network',
   name: 'Network',
-  group: 'Technology and AI',
-  summary:
-    'The network icon, in 3 designs. Also found as network, nodes, topology, connection, lan, tree, servers, mesh, graph, routing.',
+  group: 'Development',
+  summary: 'Shows devices linked to a network.',
   tags: ['network', 'nodes', 'topology', 'connection', 'lan', 'tree', 'servers', 'mesh', 'graph', 'routing'],
   designs: [
     {
       id: 'network',
       label: 'Network',
-      motion: 'Its 9 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      motion: 'Each node lights up in turn as the branches swing.',
     },
-    { id: 'network-2', label: 'Network 2', motion: 'Its 9 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'network-3', label: 'Network 3', motion: 'Its 10 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'network-2',
+      label: 'Hierarchy',
+      motion: 'The hierarchy switches to a horizontal layout, keeping the nodes upright.',
+    },
+    {
+      id: 'network-3',
+      label: 'Mesh',
+      motion: 'The centre link switches between opposite pairs of nodes.',
+    },
   ],
 };

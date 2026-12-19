@@ -1,0 +1,126 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Cube. Each face carries its own rounded Solid inset as the seams open. */
+  .cz-ani-cube {
+    --cz-ani-span: 1350ms;
+  }
+  /* The insets make true gaps, even on a surface with more than one colour. */
+  .cz-ani-cube:is([data-variant="fill"], [data-variant="solid"]) [data-fill="cutout"] {
+    visibility: hidden;
+  }
+  .cz-ani-cube [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.23, 1);
+  }
+  .cz-ani-cube [data-part="lid"] {
+    --cz-ani-track: cz-ani-cube-lid;
+    transform-origin: 12px 8px;
+  }
+  @keyframes cz-ani-cube-lid {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(0px, 0.62px) rotate(0deg);
+    }
+    33% {
+      transform: translate(0px, -2.34px) rotate(-6deg);
+    }
+    47% {
+      transform: translate(0px, -1.86px) rotate(2.8deg);
+    }
+    68% {
+      transform: translate(0px, -2.24px) rotate(0deg);
+    }
+    78% {
+      transform: translate(0px, 0.52px) rotate(0deg);
+    }
+    87% {
+      transform: translate(0px, -0.18px) rotate(0deg);
+    }
+    96% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-cube [data-part="west"] {
+    --cz-ani-track: cz-ani-cube-west;
+    transform-origin: 8px 14px;
+  }
+  @keyframes cz-ani-cube-west {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(0px, 0.62px) rotate(0deg);
+    }
+    36% {
+      transform: translate(-2.12px, 1.52px) rotate(-6deg);
+    }
+    49% {
+      transform: translate(-2.19px, 1.27px) rotate(2.5deg);
+    }
+    55% {
+      transform: translate(-2.24px, 1.46px) rotate(0deg);
+    }
+    67% {
+      transform: translate(0px, 1.05px) rotate(0deg);
+    }
+    70% {
+      transform: translate(0px, 1.05px) rotate(0deg);
+    }
+    78% {
+      transform: translate(0px, 0.52px) rotate(0deg);
+    }
+    87% {
+      transform: translate(0px, -0.18px) rotate(0deg);
+    }
+    96% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-cube [data-part="east"] {
+    --cz-ani-track: cz-ani-cube-east;
+    transform-origin: 16px 14px;
+  }
+  @keyframes cz-ani-cube-east {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(0px, 0.62px) rotate(0deg);
+    }
+    40% {
+      transform: translate(2.12px, 1.52px) rotate(6deg);
+    }
+    51% {
+      transform: translate(2.19px, 1.27px) rotate(-2.5deg);
+    }
+    58% {
+      transform: translate(2.24px, 1.46px) rotate(0deg);
+    }
+    67% {
+      transform: translate(0px, 1.05px) rotate(0deg);
+    }
+    70% {
+      transform: translate(0px, 1.05px) rotate(0deg);
+    }
+    78% {
+      transform: translate(0px, 0.52px) rotate(0deg);
+    }
+    87% {
+      transform: translate(0px, -0.18px) rotate(0deg);
+    }
+    96% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

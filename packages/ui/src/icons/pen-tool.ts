@@ -1,15 +1,31 @@
-// Pen tool, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Pen tool. */
 export const penToolIcon: string = `<svg class="cz-ani cz-ani-pen-tool" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="pen"><g data-part="handle"><path d="M0.64 6.3L6.3 0.64"/><circle data-fill="solid" cx="-0.06" cy="7.01" r="1"/><circle data-fill="solid" cx="7.01" cy="-0.06" r="1"/></g><path data-fill="solid" d="M3.47 3.47L14.43 6.65L16.2 11.96L11.96 16.2L6.65 14.43z"/><path data-fill="cutout" d="M6.65 6.65L9.13 9.13"/><g data-part="eye"><circle data-fill="hole" cx="10.19" cy="10.19" r="1.5"/></g><g data-part="collar"><path data-fill="solid" d="M12.66 19.03L19.03 12.66L21.15 14.79L14.79 21.15z"/></g></g>
+  <path data-part="segment" opacity="0" stroke-linecap="butt" d="M3.08 5.5V18.05"/>
+  <path data-part="anchor" opacity="0" data-fill="solid" d="M3.53 2.08H4.07Q5.52 2.08 5.52 3.53V4.07Q5.52 5.52 4.07 5.52H3.53Q2.08 5.52 2.08 4.07V3.53Q2.08 2.08 3.53 2.08Z"/>
+  <g data-part="point">
+    <path data-fill="solid" d="M3.8 3.8C7.57 4.47 10.81 4.8 14.09 5.49C15.89 5.86 16.6 6.62 17.14 8.49L17.83 10.86L19.05 12.08C20.68 13.71 20.68 14.63 19.05 16.26L16.26 19.05C14.63 20.68 13.71 20.68 12.08 19.05L10.86 17.83L8.49 17.14C6.62 16.6 5.86 15.89 5.49 14.09C4.8 10.81 4.47 7.57 3.8 3.8Z"/>
+    <path d="M10.86 17.83L17.83 10.86"/>
+    <path data-fill="cutout" stroke="none" d="M9.15 19.54L19.54 9.15"/>
+    <path d="M3.8 3.8L5.16 5.16"/>
+    <path data-fill="cutout" d="M5.16 5.16L8.57 8.57"/>
+    <circle data-fill="hole" cx="10" cy="10" r="2.02"/>
+  </g>
 </svg>`;
 
-/** Pen tool 3. */
+/** Bézier handle. */
 export const penToolIcon3: string = `<svg class="cz-ani cz-ani-pen-tool-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="path" pathLength="1" d="M16.75 19.5C11 19.5 5 18.5 5 14"/>
-  <g data-part="node"><rect data-fill="solid" x="16.75" y="17.75" width="3.5" height="3.5" rx="0.75"/></g>
-  <g data-part="ring"><circle cx="5" cy="14" r="2"/></g>
-  <g data-part="spark"><path d="M2 7.8v2.4M0.8 9h2.4"/><path d="M9 19.5v2M8 20.5h2"/></g>
-  <g data-part="nib"><path data-fill="solid" d="M5 14L11.72 12.23L13.13 8.7L10.3 5.87L6.77 7.28z"/><path data-fill="cutout" d="M7.47 11.53L9.6 9.4"/><path data-fill="solid" d="M11.01 3.75L15.25 7.99L17.02 6.22L12.78 1.98z"/></g>
+  <path data-part="curve" d="M3.76 13.4C5.86 16.8 6.98 18.86 10.3 18.86H10.67"/>
+  <path data-part="tangent" stroke-linecap="butt" d="M10.3 18.86H16.88"/>
+  <path data-part="anchor" data-fill="solid" d="M18.7 16.55H19.66C20.96 16.55 21.49 17.08 21.49 18.38V19.34C21.49 20.64 20.96 21.17 19.66 21.17H18.7C17.4 21.17 16.87 20.64 16.87 19.34V18.38C16.87 17.08 17.4 16.55 18.7 16.55Z"/>
+  <g data-part="handle" opacity="0">
+    <path d="M8.76 13.4L5.61 8.3"/>
+    <circle data-fill="solid" cx="4.35" cy="6.26" r="2.12"/>
+  </g>
+  <g data-part="nib">
+    <path data-fill="solid" d="M3.76 13.4L5.17 7.26C5.35 6.48 5.78 6.02 6.55 5.73L9.38 4.63L10.67 3.34C11.68 2.33 12.46 2.33 13.47 3.34L13.82 3.69C14.83 4.7 14.83 5.48 13.82 6.49L12.53 7.78L11.43 10.61C11.14 11.38 10.68 11.81 9.9 11.99Z"/>
+    <path d="M9.38 4.63L12.53 7.78"/>
+    <path data-fill="hole" stroke="none" d="M7.3 3.75L13.41 9.86L14.61 8.66L8.5 2.55Z"/>
+    <path d="M3.76 13.4L6.35 10.81"/>
+    <path data-fill="cutout" d="M6.35 10.81L8.37 8.79"/>
+  </g>
 </svg>`;

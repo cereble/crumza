@@ -1,0 +1,81 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Tent. Both panels share the pole crossing. The left panel opens first. */
+  .cz-ani-tent {
+    --cz-ani-span: 1540ms;
+  }
+  .cz-ani-tent [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.39, 1);
+  }
+  .cz-ani-tent [data-part="left"] {
+    --cz-ani-track: cz-ani-tent-left;
+    transform-origin: 12px 6.12px;
+  }
+  .cz-ani-tent [data-part="right"] {
+    --cz-ani-track: cz-ani-tent-right;
+    transform-origin: 12px 6.12px;
+  }
+  @keyframes cz-ani-tent-left {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: -0.09px -0.5px;
+      rotate: -4.84deg;
+    }
+    32% {
+      translate: 0.56px 0.97px;
+      rotate: 10.41deg;
+    }
+    47% {
+      translate: -0.58px 0.7px;
+      rotate: 4.44deg;
+    }
+    64% {
+      translate: -0.12px -0.43px;
+      rotate: -4.23deg;
+    }
+    79% {
+      translate: 0.13px 0.23px;
+      rotate: 2.81deg;
+    }
+    91% {
+      translate: -0.06px -0.09px;
+      rotate: -1.04deg;
+    }
+  }
+  @keyframes cz-ani-tent-right {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: -0.09px -0.5px;
+      rotate: 4.12deg;
+    }
+    32% {
+      translate: 0.56px 0.97px;
+      rotate: -6.79deg;
+    }
+    47% {
+      translate: -0.58px 0.7px;
+      rotate: -8.41deg;
+    }
+    64% {
+      translate: -0.12px -0.43px;
+      rotate: 3.39deg;
+    }
+    79% {
+      translate: 0.13px 0.23px;
+      rotate: -1.85deg;
+    }
+    91% {
+      translate: -0.06px -0.09px;
+      rotate: 0.53deg;
+    }
+  }
+}

@@ -1,24 +1,53 @@
-// Plus, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Plus. */
 export const plusIcon: string = `<svg class="cz-ani cz-ani-plus" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="cross"><path d="M5 12h14"/><path d="M12 5v14"/></g>
-  <g data-part="burst"><path d="M5.5 5.5h.01M18.5 5.5h.01M5.5 18.5h.01M18.5 18.5h.01"/></g>
+  <g data-part="operator">
+    <path data-part="core" opacity="0" data-fill="ink" d="M7.6 12H16.4M12 7.6V16.4"/>
+    <path data-part="left" data-fill="ink" d="M12 12H4"/>
+    <path data-part="right" data-fill="ink" d="M12 12H20"/>
+    <path data-part="upper" data-fill="ink" d="M12 12V4"/>
+    <path data-part="lower" data-fill="ink" d="M12 12V20"/>
+  </g>
+  <g data-part="one" opacity="0">
+    <path data-fill="ink" d="M14.81 8.15C15.84 7.51 16.66 6.84 17.43 6.12C17.98 5.6 18.36 5.77 18.36 6.53V18.1"/>
+    <path data-fill="ink" d="M15.68 18.1H21.04"/>
+  </g>
 </svg>`;
 
-/** Plus 2. */
+/** Add in circle. */
 export const plusIcon2: string = `<svg class="cz-ani cz-ani-plus-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="echo"><circle cx="12" cy="12" r="9"/></g>
-  <g data-part="ring"><circle data-fill="solid" cx="12" cy="12" r="9"/></g>
-  <g data-part="h"><path data-fill="cutout" d="M8 12h8"/></g>
-  <g data-part="v"><path data-fill="cutout" d="M12 8v8"/></g>
-  <g data-part="zap-r"><path d="M22.39 11.2L24.03 9.72"/><path d="M22.7 12L24.9 12"/><path d="M22.39 12.8L24.03 14.28"/></g>
-  <g data-part="zap-b"><path d="M12.8 22.39L14.28 24.03"/><path d="M12 22.7L12 24.9"/><path d="M11.2 22.39L9.72 24.03"/></g>
+  <g data-part="button">
+    <circle data-fill="solid" cx="12" cy="12" r="9.25"/>
+    <g data-part="pair">
+      <g data-part="left">
+        <path data-fill="cutout" d="M12 12H7.6"/>
+        <path data-fill="cutout" data-part="upper" d="M12 12V7.6"/>
+      </g>
+      <g data-part="right">
+        <path data-fill="cutout" d="M12 12h4.4"/>
+        <path data-fill="cutout" data-part="lower" d="M12 12v4.4"/>
+      </g>
+    </g>
+  </g>
 </svg>`;
 
-/** Plus 3. */
+/** Add in square. */
 export const plusIcon3: string = `<svg class="cz-ani cz-ani-plus-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="skid"><path d="M0.5 19.5h3M-1 15.5h3M0.5 11.5h2.5"/></g>
-  <g data-part="roll"><g data-part="box"><rect data-fill="solid" x="3" y="3" width="18" height="18" rx="5"/><g data-part="cross"><path data-fill="cutout" d="M12 8v8M8 12h8"/></g></g></g>
-  <g data-part="stars"><path d="M21.5 1.2v2.6M20.2 2.5h2.6"/><path d="M2.5 2.5v2M1.5 3.5h2"/></g>
+  <g data-part="board">
+    <path data-fill="solid" d="M9 2.9h6c4.5 0 6.1 1.6 6.1 6.1v6c0 4.5-1.6 6.1-6.1 6.1H9c-4.5 0-6.1-1.6-6.1-6.1V9c0-4.5 1.6-6.1 6.1-6.1Z"/>
+    <g data-part="rows">
+      <path data-fill="cutout" data-part="first" d="M7.6 12h8.8"/>
+      <path data-fill="cutout" data-part="second" d="M12 7.6v8.8"/>
+      <g data-part="points" opacity="0">
+        <circle data-fill="hole" stroke="none" fill="currentColor" cx="6.25" cy="10.05" r="1"/>
+        <circle data-fill="hole" stroke="none" fill="currentColor" cx="6.25" cy="13.95" r="1"/>
+      </g>
+    </g>
+    <g data-part="addition" opacity="0">
+      <circle data-fill="hole" stroke="none" fill="currentColor" cx="6.25" cy="15.9" r="1"/>
+      <g data-part="writing" opacity="0">
+        <path data-fill="cutout" d="M9.2 15.9h4.4"/>
+        <path data-fill="cutout" data-part="tail" d="M13.6 15.9H18"/>
+      </g>
+    </g>
+  </g>
 </svg>`;

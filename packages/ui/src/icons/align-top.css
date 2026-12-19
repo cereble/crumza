@@ -1,0 +1,132 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Align top. */
+  .cz-ani-align-top {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-align-top [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.24, 1);
+  }
+  /* Tip the guide with the blocks. Both ends tuck towards the shapes. */
+  .cz-ani-align-top [data-part="rail"] {
+    --cz-ani-track: cz-ani-align-top-rail;
+    transform-origin: 12px 3px;
+  }
+  @keyframes cz-ani-align-top-rail {
+    0%,
+    1% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0px, 0.03px) rotate(-2deg);
+    }
+    24% {
+      transform: translate(0px, -0.04px) rotate(5.05deg);
+    }
+    36% {
+      transform: rotate(-1.8deg);
+    }
+    51% {
+      transform: rotate(0.85deg);
+    }
+    57% {
+      transform: translate(0px, -0.04px) rotate(-5.05deg);
+    }
+    68% {
+      transform: rotate(2.4deg);
+    }
+    77% {
+      transform: rotate(-1.1deg);
+    }
+    85% {
+      transform: rotate(0.45deg);
+    }
+    96%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-align-top [data-part="column"] {
+    --cz-ani-track: cz-ani-align-top-column;
+    transform-origin: 7.34px 10.3px;
+  }
+  @keyframes cz-ani-align-top-column {
+    0%,
+    1% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0.04px, 1.52px) rotate(8deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.81, 0.39);
+    }
+    23% {
+      transform: translate(-0.15px, -0.84px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.23, 0.61, 0.38, 1);
+    }
+    32% {
+      transform: translate(-0.78px, 0.59px) rotate(0.9deg);
+    }
+    46% {
+      transform: translate(-0.82px, 0px) rotate(1.25deg);
+    }
+    56% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.23, 0.61, 0.38, 1);
+    }
+    65% {
+      transform: translate(-0.25px, 1.34px) rotate(5.7deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.81, 0.39);
+    }
+    73% {
+      transform: translate(0px, -0.22px) rotate(0.6deg);
+    }
+    83% {
+      transform: translate(0px, 0.15px) rotate(-1.17deg);
+    }
+    96%,
+    100% {
+      transform: none;
+    }
+  }
+  /* Mirror the quarter turn in Align bottom. The short block stays rigid as the guide pulls it back. */
+  .cz-ani-align-top [data-part="block"] {
+    --cz-ani-track: cz-ani-align-top-block;
+    transform-origin: 16.66px 11.7px;
+  }
+  @keyframes cz-ani-align-top-block {
+    0%,
+    1% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0.14px, -0.42px) rotate(-2deg);
+    }
+    23% {
+      transform: translate(0.08px, 0.36px) rotate(5deg);
+      animation-timing-function: cubic-bezier(0.25, 0.35, 0.61, 1);
+    }
+    39% {
+      transform: translate(0.75px, 6.1px) rotate(-90deg);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.72, 0.59);
+    }
+    56% {
+      transform: translate(0.22px, -0.83px) rotate(-3.52deg);
+      animation-timing-function: cubic-bezier(0.24, 0.55, 0.46, 1);
+    }
+    66% {
+      transform: translate(0.05px, 1.12px) rotate(3.5deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.81, 0.39);
+    }
+    76% {
+      transform: translate(0px, -0.27px) rotate(-1.25deg);
+    }
+    85% {
+      transform: translate(0px, 0.14px) rotate(0.55deg);
+    }
+    96%,
+    100% {
+      transform: none;
+    }
+  }
+}

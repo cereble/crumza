@@ -1,6 +1,7 @@
 import { appearance } from '../appearance.ts';
 import { svg } from '../docs/icons.ts';
 import { code } from '../docs/render.ts';
+import { iconBand } from './icon-band.ts';
 import { copy, icon } from './parts.ts';
 import { playground } from './playground.ts';
 import { springLab } from './spring-lab.ts';
@@ -54,6 +55,7 @@ const workbench = `<section class="band wrap" aria-labelledby="brand-title">
   </div>
   ${springLab}
 </section>
+${iconBand}
 <section class="band wrap" id="start" aria-labelledby="start-title">
   <div class="section-copy">
     <h2 id="start-title" class="display">Take the source.</h2>

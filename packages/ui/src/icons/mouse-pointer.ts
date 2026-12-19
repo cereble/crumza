@@ -1,7 +1,4 @@
-// Mouse pointer, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Mouse pointer. */
 export const mousePointerIcon: string = `<svg class="cz-ani cz-ani-mouse-pointer" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="click"><path d="M3.1 6.78L1.17 7.29"/><path d="M3.28 4.73L1.47 3.89"/><path d="M4.73 3.28L3.89 1.47"/><path d="M6.78 3.1L7.29 1.17"/></g>
-  <g data-part="pointer"><path data-fill="solid" d="M6 6l4.5 13.5 2.3-6.3 6.7-2.7z"/><path d="M14 14l4.5 4.5"/></g>
+  <path data-part="cursor" data-fill="solid" d="M5.46 4.1L19.23 9.27C20.96 9.92 20.92 10.8 19.14 11.3L16.92 11.92C16.16 12.14 15.89 13.17 16.45 13.73L19.61 16.89C20.53 17.81 20.53 18.22 19.61 19.14L19.14 19.61C18.22 20.53 17.81 20.53 16.89 19.61L13.73 16.45C13.17 15.89 12.14 16.16 11.92 16.92L11.3 19.14C10.8 20.92 9.92 20.96 9.27 19.23L4.1 5.46C3.38 3.54 3.54 3.38 5.46 4.1Z"/>
 </svg>`;

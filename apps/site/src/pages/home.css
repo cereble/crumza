@@ -321,6 +321,97 @@
   inset-inline-start: calc((100% - 56px) * var(--position, 0));
   rotate: calc(var(--position, 0) * 180deg * var(--cz-dir) * var(--cz-travel));
 }
+/* The icon wall: the spotlight and the style switch above, a few dozen icons below that play as a pointer passes. */
+.icon-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: clamp(20px, 4vw, 56px);
+  background: var(--surface);
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  min-width: 0;
+  /* A solid icon's cut-out details take the colour of what is behind it: the card, or a plate. */
+  --cz-ani-cutout: var(--surface);
+}
+.wall-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.wall-spot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.spot-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 96px;
+  block-size: 96px;
+  /* The spotlight wears the brand, so it follows the colour picked above. */
+  color: var(--cz-on-primary);
+  background: var(--cz-primary-9);
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  --cz-ani-cutout: var(--cz-primary-9);
+}
+.spot-text {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-width: 0;
+}
+.spot-name {
+  font-size: var(--cz-text);
+  color: var(--cz-ink);
+}
+.wall-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.wall-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  cursor: pointer;
+  border-radius: var(--cz-radius-md);
+  corner-shape: var(--cz-shape);
+  transition:
+    color var(--cz-snappy),
+    background-color var(--cz-snappy);
+}
+.wall-cell svg {
+  --cz-ani-size: 28px;
+}
+.wall-cell[aria-pressed="true"],
+.wall-cell[data-struck] {
+  color: var(--cz-primary-11);
+}
+.wall-cell[aria-pressed="true"],
+.wall-cell:focus-visible {
+  background: var(--cz-plate);
+  outline: none;
+  --cz-ani-cutout: var(--cz-plate);
+}
+@media (hover: hover) {
+  .wall-cell:hover {
+    color: var(--cz-ink);
+  }
+  .wall-cell[aria-pressed="true"]:hover {
+    color: var(--cz-primary-11);
+  }
+}
 .lab-controls output {
   color: var(--quiet);
   font-variant-numeric: tabular-nums;
@@ -366,7 +457,8 @@
     gap: 4%;
   }
   .brand-studio,
-  .spring-lab {
+  .spring-lab,
+  .icon-wall {
     padding: 18px;
   }
 }
@@ -418,6 +510,13 @@
     width: 24px;
     height: 24px;
   }
+  .wall-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .spot-glyph {
+    inline-size: 72px;
+    block-size: 72px;
+  }
   #start .docs-pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -436,7 +535,8 @@
     padding-inline: 8px;
   }
   .brand-studio,
-  .spring-lab {
+  .spring-lab,
+  .icon-wall {
     padding: 14px;
   }
 }

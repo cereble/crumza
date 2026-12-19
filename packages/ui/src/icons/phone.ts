@@ -1,22 +1,25 @@
-// Phone, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Phone. */
 export const phoneIcon: string = `<svg class="cz-ani cz-ani-phone" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="phone"><path data-fill="solid" d="M7.2 3.5h2.3l1.6 4-2 1.3a10.5 10.5 0 0 0 6.1 6.1l1.3-2 4 1.6v2.3a2 2 0 0 1-2.2 2A15.8 15.8 0 0 1 5.2 5.7a2 2 0 0 1 2-2.2z"/></g>
-  <g data-part="wave-1"><path d="M15 7a2.5 2.5 0 0 1 2 2"/></g>
-  <g data-part="wave-2"><path d="M15 3.5a6 6 0 0 1 5.5 5.5"/></g>
+  <path data-part="receiver" data-fill="solid" d="M3.25 6.48C3.25 4.04 4.01 3.25 6.24 3.25H6.82C8.17 3.25 8.64 3.67 9.11 5.05L9.97 7.55Q10.39 8.78 9.3 9.68Q8.21 10.58 8.75 11.56C9.61 13.12 10.88 14.39 12.44 15.25Q13.42 15.79 14.32 14.7Q15.22 13.61 16.45 14.03L18.95 14.89C20.33 15.36 20.75 15.83 20.75 17.18V17.76C20.75 19.99 19.96 20.75 17.52 20.75C10 20.75 3.25 14 3.25 6.48Z"/>
+  <path data-part="tone" data-fill="ink" d="M14.26 7.71Q15.91 8.09 16.29 9.74"/>
+  <path data-part="echo" data-fill="ink" d="M14.16 3.23C17.79 3.62 20.38 6.21 20.77 9.84"/>
 </svg>`;
 
-/** Phone 2. */
+/** Mobile. */
 export const phoneIcon2: string = `<svg class="cz-ani cz-ani-phone-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="buzz-l"><path d="M3.6 8.5c-1 2.2-1 4.8 0 7"/></g>
-  <g data-part="buzz-r"><path d="M20.4 8.5c1 2.2 1 4.8 0 7"/></g>
-  <g data-part="jump"><g data-part="phone"><rect data-fill="solid" x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path data-fill="cutout" d="M10.5 5.5h3"/><path data-fill="cutout" d="M12 18.2h.01"/></g></g>
+  <g data-part="device">
+    <path data-fill="solid" d="M10.86 2.85H13.14C16.66 2.85 17.52 3.8 17.52 7.23V16.77C17.52 20.2 16.66 21.15 13.14 21.15H10.86C7.34 21.15 6.48 20.2 6.48 16.77V7.23C6.48 3.8 7.34 2.85 10.86 2.85Z"/>
+    <path data-fill="hole" fill="currentColor" d="M10.9 6.31h2.2a.22 .22 0 1 1 0 .44h-2.2a.22 .22 0 1 1 0 -.44Z"/>
+    <path data-fill="hole" fill="currentColor" d="M11.4 17.2a.6 .6 0 1 0 1.2 0 .6 .6 0 1 0 -1.2 0Z"/>
+  </g>
+  <path data-part="left" opacity="0" d="M2.88 9.3Q2.17 12 2.88 14.7"/>
+  <path data-part="right" opacity="0" d="M21.12 9.3Q21.83 12 21.12 14.7"/>
 </svg>`;
 
-/** Phone 3. */
+/** Call in circle. */
 export const phoneIcon3: string = `<svg class="cz-ani cz-ani-phone-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="wave-1"><circle cx="12" cy="12" r="9"/></g>
-  <g data-part="wave-2"><circle cx="12" cy="12" r="9"/></g>
-  <g data-part="coin"><circle data-fill="solid" cx="12" cy="12" r="9"/><g data-part="handset"><path data-fill="hole" d="M9.12 6.9h1.38l.96 2.4-1.2.78a6.3 6.3 0 0 0 3.66 3.66l.78-1.2 2.4.96v1.38a1.2 1.2 0 0 1-1.32 1.2A9.48 9.48 0 0 1 7.92 8.22a1.2 1.2 0 0 1 1.2-1.32z"/></g></g>
+  <circle data-part="dial" data-fill="solid" cx="12" cy="12" r="9.82"/>
+  <path data-part="call" data-fill="hole" stroke="none" fill="currentColor" d="M9.879 14.121C7.731 11.974 6.589 9.417 7.634 7.776C8.021 7.173 8.571 6.718 9.24 6.469Q10.272 6.086 10.716 7.025L11.371 8.415Q11.788 9.299 11.084 9.84Q10.339 10.409 10.87 11.125C11.428 11.881 12.119 12.572 12.875 13.13Q13.591 13.661 14.16 12.916Q14.701 12.212 15.585 12.629L16.975 13.284Q17.914 13.728 17.531 14.76C17.282 15.429 16.827 15.979 16.224 16.366C14.583 17.411 12.026 16.269 9.879 14.121Z"/>
+  <path data-part="voice" data-fill="cutout" opacity="0" d="M12.771 9.631Q14.128 9.872 14.369 11.229"/>
+  <path data-part="reply" data-fill="cutout" opacity="0" d="M13.655 6.216Q17.07 6.93 17.784 10.345"/>
 </svg>`;

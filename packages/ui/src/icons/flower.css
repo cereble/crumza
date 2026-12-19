@@ -1,0 +1,215 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Flower. Leaves hinge at the root, while the petals pivot atop the swaying stem. */
+  .cz-ani-flower {
+    --cz-ani-span: 1530ms;
+  }
+  .cz-ani-flower [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.33, 1);
+  }
+  .cz-ani-flower [data-part="stem"] {
+    --cz-ani-track: cz-ani-flower-stem;
+    transform-origin: 12px 20.99px;
+  }
+  @keyframes cz-ani-flower-stem {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    16% {
+      transform: rotate(-3.7deg);
+    }
+    30% {
+      transform: rotate(2.5deg);
+    }
+    45% {
+      transform: rotate(-2deg);
+    }
+    57% {
+      transform: rotate(2deg);
+    }
+    69% {
+      transform: rotate(-2deg);
+    }
+    82% {
+      transform: rotate(1deg);
+    }
+  }
+  .cz-ani-flower [data-part="left"] {
+    --cz-ani-track: cz-ani-flower-left;
+    transform-origin: 12px 20.99px;
+  }
+  @keyframes cz-ani-flower-left {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    14% {
+      transform: rotate(12deg);
+    }
+    35% {
+      transform: rotate(-9deg);
+    }
+    55% {
+      transform: rotate(0deg);
+    }
+    70% {
+      transform: rotate(-3deg);
+    }
+    84% {
+      transform: rotate(1deg);
+    }
+  }
+  .cz-ani-flower [data-part="right"] {
+    --cz-ani-track: cz-ani-flower-right;
+    transform-origin: 12px 20.99px;
+  }
+  @keyframes cz-ani-flower-right {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    18% {
+      transform: rotate(-10deg);
+    }
+    40% {
+      transform: rotate(11deg);
+    }
+    56% {
+      transform: rotate(-1deg);
+    }
+    73% {
+      transform: rotate(3deg);
+    }
+    89% {
+      transform: rotate(-1deg);
+    }
+  }
+  .cz-ani-flower [data-part="west"] {
+    --cz-ani-track: cz-ani-flower-west;
+    transform-origin: 12px 11.45px;
+  }
+  @keyframes cz-ani-flower-west {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    18% {
+      transform: rotate(12deg);
+    }
+    38% {
+      transform: rotate(-26deg);
+    }
+    51% {
+      transform: rotate(-16deg);
+    }
+    64% {
+      transform: rotate(-20deg);
+    }
+    84% {
+      transform: rotate(5deg);
+    }
+  }
+  .cz-ani-flower [data-part="east"] {
+    --cz-ani-track: cz-ani-flower-east;
+    transform-origin: 12px 11.45px;
+  }
+  @keyframes cz-ani-flower-east {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    20% {
+      transform: rotate(-12deg);
+    }
+    42% {
+      transform: rotate(26deg);
+    }
+    54% {
+      transform: rotate(15deg);
+    }
+    66% {
+      transform: rotate(21deg);
+    }
+    86% {
+      transform: rotate(-5deg);
+    }
+  }
+  .cz-ani-flower [data-part="petal"] {
+    --cz-ani-track: cz-ani-flower-petal;
+    transform-origin: 12px 11.45px;
+  }
+  @keyframes cz-ani-flower-petal {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    20% {
+      transform: rotate(1deg);
+    }
+    37% {
+      transform: rotate(-6deg);
+    }
+    52% {
+      transform: rotate(7deg);
+    }
+    63% {
+      transform: rotate(-4deg);
+    }
+    76% {
+      transform: rotate(2deg);
+    }
+    90% {
+      transform: rotate(-1deg);
+    }
+  }
+  .cz-ani-flower [data-part="pollen-l"] {
+    --cz-ani-track: cz-ani-flower-pollen-l;
+    animation-timing-function: linear;
+  }
+  @keyframes cz-ani-flower-pollen-l {
+    0%,
+    32% {
+      transform: translate(-0.91px, -1.31px);
+      opacity: 0;
+    }
+    39% {
+      transform: translate(-1.48px, -1.89px);
+      opacity: 1;
+    }
+    49% {
+      transform: translate(-2.7px, -3.1px);
+      opacity: 1;
+    }
+    62%,
+    100% {
+      transform: translate(-3.81px, -2.68px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-flower [data-part="pollen-r"] {
+    --cz-ani-track: cz-ani-flower-pollen-r;
+    animation-timing-function: linear;
+  }
+  @keyframes cz-ani-flower-pollen-r {
+    0%,
+    38% {
+      transform: translate(0.78px, -1.02px);
+      opacity: 0;
+    }
+    45% {
+      transform: translate(1.44px, -1.96px);
+      opacity: 1;
+    }
+    56% {
+      transform: translate(2.38px, -3.27px);
+      opacity: 1;
+    }
+    67%,
+    100% {
+      transform: translate(3.66px, -2.48px);
+      opacity: 0;
+    }
+  }
+}

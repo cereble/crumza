@@ -2,918 +2,486 @@
 
 @layer crumza.components {
   /* Wine. */
+  .cz-ani-wine {
+    --cz-ani-span: 1550ms;
+  }
+  .cz-ani-wine [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.58, 1);
+  }
+  .cz-ani-wine [data-part="orbit"] {
+    --cz-ani-track: cz-ani-wine-orbit;
+  }
+  .cz-ani-wine [data-part="rise"] {
+    --cz-ani-track: cz-ani-wine-rise;
+  }
   .cz-ani-wine [data-part="glass"] {
-    transform-origin: 12px 21.5px;
+    --cz-ani-track: cz-ani-wine-glass;
   }
-  .cz-ani-wine [data-part="wine"] {
-    transform-origin: 12px 9.5px;
+  .cz-ani-wine [data-part="swirl"] {
+    --cz-ani-track: cz-ani-wine-swirl;
+    transform-origin: 12px 8.17px;
   }
-  .cz-ani-wine [data-part="drops"] {
-    transform-origin: 12px 1px;
+  .cz-ani-wine [data-part="gleam"] {
+    --cz-ani-track: cz-ani-wine-gleam;
+    transform-origin: 12px 8.17px;
   }
-  .cz-ani-wine [data-part="drops"] {
-    opacity: 0;
+  /* In Solid, inset both ends of the wave so the cutout keeps the bowl intact. */
+  .cz-ani-wine:is([data-variant="fill"], [data-variant="solid"]) [data-part="swirl"] [pathLength] {
+    stroke-dasharray: 0.8 1;
+    stroke-dashoffset: -0.1;
   }
-  .cz-ani-wine :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
-  }
-  @keyframes cz-ani-wine-glass {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    4% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    14% {
-      transform: rotate(-14deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    28% {
-      transform: rotate(16deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    42% {
-      transform: rotate(-16deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    56% {
-      transform: rotate(12deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    68% {
-      transform: rotate(-6deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    78% {
-      transform: rotate(3deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    88% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  @keyframes cz-ani-wine-orbit {
+    0%,
     100% {
-      transform: rotate(0deg);
+      transform: none;
     }
-  }
-  @keyframes cz-ani-wine-wine {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    9% {
+      transform: translateX(-1.81px);
     }
-    6% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    23% {
+      transform: translateX(2.49px);
     }
-    17% {
-      transform: rotate(24deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    43% {
+      transform: translateX(-2.31px);
     }
-    31% {
-      transform: rotate(-28deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    62% {
+      transform: translateX(1.64px);
     }
-    45% {
-      transform: rotate(28deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    59% {
-      transform: rotate(-22deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    71% {
-      transform: rotate(12deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    81% {
-      transform: rotate(-6deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    76% {
+      transform: translateX(-0.67px);
     }
     90% {
-      transform: rotate(2deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    95% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(0deg);
+      transform: translateX(0.16px);
     }
   }
-  @keyframes cz-ani-wine-drops {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  @keyframes cz-ani-wine-rise {
+    0%,
+    100% {
+      transform: none;
     }
-    29.9% {
-      transform: translate(2.5px, 4px) scale(0.6, 0.6);
-      opacity: 0;
-      animation-timing-function: linear;
+    12% {
+      transform: translateY(0.42px);
     }
-    30% {
-      transform: translate(2.5px, 4px) scale(0.6, 0.6);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    35% {
+      transform: translateY(-0.39px);
     }
-    41% {
-      transform: translate(3.79px, -0.3px) scale(1.116, 1.116);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    57% {
+      transform: translateY(0.62px);
     }
-    43.9% {
-      transform: translate(-2.5px, 4px) scale(0.6, 0.6);
-      opacity: 0;
-      animation-timing-function: linear;
+    76% {
+      transform: translateY(-0.38px);
     }
-    44% {
-      transform: translate(-2.5px, 4px) scale(0.6, 0.6);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    91% {
+      transform: translateY(0.15px);
     }
-    50% {
-      transform: translate(4px, -1px) scale(1.2, 1.2);
-      opacity: 0;
-      animation-timing-function: linear;
+  }
+  @keyframes cz-ani-wine-glass {
+    0%,
+    100% {
+      transform: none;
     }
-    56.1% {
-      transform: translate(-4.22px, -0.73px) scale(1.202, 1.202);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    12% {
+      transform: rotate(-8deg);
+    }
+    28% {
+      transform: rotate(15deg);
+    }
+    46% {
+      transform: rotate(-15deg);
     }
     66% {
-      transform: translate(-4.5px, -1.5px) scale(1.3, 1.3);
-      opacity: 0;
-      animation-timing-function: linear;
+      transform: rotate(12deg);
     }
+    80% {
+      transform: rotate(-5deg);
+    }
+    92% {
+      transform: rotate(2deg);
+    }
+  }
+  @keyframes cz-ani-wine-swirl {
+    0%,
     100% {
-      transform: translate(-4.5px, -1.5px) scale(1.3, 1.3);
-      opacity: 0;
+      transform: none;
+    }
+    10% {
+      transform: rotate(18deg);
+    }
+    21% {
+      transform: rotate(-21deg);
+    }
+    34% {
+      transform: rotate(15deg);
+    }
+    42% {
+      transform: rotate(19deg);
+    }
+    53% {
+      transform: rotate(-16deg);
+    }
+    63% {
+      transform: rotate(-14deg);
+    }
+    73% {
+      transform: rotate(12deg);
+    }
+    87% {
+      transform: rotate(-5deg);
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-wine[data-playing] [data-part="glass"],
-    .cz-ani-wine[data-trigger="loop"] [data-part="glass"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="glass"] {
-      animation: cz-ani-wine-glass calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+  @keyframes cz-ani-wine-gleam {
+    0%,
+    100% {
+      transform: none;
     }
-    .cz-ani-wine[data-playing] [data-part="wine"],
-    .cz-ani-wine[data-trigger="loop"] [data-part="wine"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="wine"] {
-      animation: cz-ani-wine-wine calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    15% {
+      transform: rotate(-21deg);
     }
-    .cz-ani-wine[data-playing] [data-part="drops"],
-    .cz-ani-wine[data-trigger="loop"] [data-part="drops"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="drops"] {
-      animation: cz-ani-wine-drops calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    30% {
+      transform: rotate(-54deg);
     }
-    .cz-ani-wine[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
+    52% {
+      transform: rotate(4deg);
     }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-wine[data-trigger="hover"]:hover [data-part="glass"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="glass"] {
-      animation: cz-ani-wine-glass calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    68% {
+      transform: rotate(-37deg);
     }
-    .cz-ani-wine[data-trigger="hover"]:hover [data-part="wine"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="wine"] {
-      animation: cz-ani-wine-wine calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine[data-trigger="hover"]:hover [data-part="drops"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="drops"] {
-      animation: cz-ani-wine-drops calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-wine[data-trigger="hover"]:active [data-part="glass"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="glass"] {
-      animation: cz-ani-wine-glass calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine[data-trigger="hover"]:active [data-part="wine"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="wine"] {
-      animation: cz-ani-wine-wine calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine[data-trigger="hover"]:active [data-part="drops"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine[data-trigger="hover"]
-      [data-part="drops"] {
-      animation: cz-ani-wine-drops calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    81% {
+      transform: rotate(4deg);
     }
   }
 
-  /* Wine 2. */
+  /* Bottle. */
+  .cz-ani-wine-2 {
+    --cz-ani-span: 1530ms;
+  }
+  .cz-ani-wine-2 [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.24, 1);
+  }
+  .cz-ani-wine-2 [data-part="tilt"] {
+    --cz-ani-track: cz-ani-wine-2-tilt;
+  }
   .cz-ani-wine-2 [data-part="bottle"] {
-    transform-origin: 12px 21.5px;
+    --cz-ani-track: cz-ani-wine-2-bottle;
   }
   .cz-ani-wine-2 [data-part="cork"] {
-    transform-origin: 12px 2.75px;
+    --cz-ani-track: cz-ani-wine-2-cork;
+    transform-origin: 16.81px 4.86px;
   }
-  .cz-ani-wine-2 [data-part="label"] {
-    transform-origin: 12px 15.75px;
+  .cz-ani-wine-2 [data-part="spray"] {
+    --cz-ani-track: cz-ani-wine-2-spray;
+    stroke-dasharray: 1;
   }
-  .cz-ani-wine-2 [data-part="pop"] {
-    transform-origin: 12px 4px;
-  }
-  .cz-ani-wine-2 [data-part="fizz"] {
-    transform-origin: 12px 1px;
-  }
-  .cz-ani-wine-2 [data-part="pop"] {
-    opacity: 0;
+  .cz-ani-wine-2 [data-part="drop"] {
+    --cz-ani-track: cz-ani-wine-2-drop;
   }
   .cz-ani-wine-2 [data-part="fizz"] {
-    opacity: 0;
+    --cz-ani-track: cz-ani-wine-2-fizz;
+    stroke-dasharray: 1;
   }
-  .cz-ani-wine-2 :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  .cz-ani-wine-2:is([data-variant="fill"], [data-variant="solid"]) [data-fill="cutout"] {
+    stroke-dasharray: 0.67 1;
+    stroke-dashoffset: -0.16;
   }
-  @keyframes cz-ani-wine-2-bottle {
-    0% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  @keyframes cz-ani-wine-2-tilt {
+    0%,
+    100% {
+      transform: none;
     }
-    3% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    8% {
-      transform: rotate(-5deg) scale(1.01, 0.99);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    13% {
-      transform: rotate(5deg) scale(1.03, 0.97);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    11% {
+      transform: translate(0.48px, -0.18px) rotate(-13deg);
     }
     18% {
-      transform: rotate(-6deg) scale(1.05, 0.95);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      transform: translate(0.87px, -0.5px) rotate(8deg);
     }
-    23% {
-      transform: rotate(6deg) scale(1.07, 0.93);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    25% {
+      transform: translate(-0.41px, -0.28px) rotate(-7deg);
     }
-    29% {
-      transform: rotate(0deg) scale(1.1, 0.9);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    36% {
-      transform: rotate(0deg) scale(0.88, 1.12);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    46% {
-      transform: rotate(0deg) scale(1.06, 0.95);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    56% {
-      transform: rotate(0deg) scale(0.97, 1.03);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    66% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    78% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    30%,
+    76% {
+      transform: none;
     }
     82% {
-      transform: rotate(0deg) scale(1.05, 0.95);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      transform: translate(-0.67px, 0.13px) rotate(4deg);
     }
-    89% {
-      transform: rotate(0deg) scale(0.98, 1.02);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    90% {
+      transform: translate(0.35px, -0.14px) rotate(-2deg);
     }
-    95% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  }
+  @keyframes cz-ani-wine-2-bottle {
+    0%,
+    71%,
     100% {
-      transform: rotate(0deg) scale(1, 1);
+      transform: none;
+    }
+    29% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.09, 0.59, 0.21, 1);
+    }
+    37% {
+      transform: translate(-0.53px, 0.55px) rotate(10deg);
+    }
+    49% {
+      transform: translate(-0.57px, 0.25px) rotate(6deg);
+    }
+    59% {
+      transform: translate(-0.55px, 0.53px) rotate(10deg);
     }
   }
   @keyframes cz-ani-wine-2-cork {
-    0% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    25% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    30% {
-      transform: translate(0px, 0.5px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    52% {
-      transform: translate(4px, -6.5px) rotate(220deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    78% {
-      transform: translate(0px, 0.4px) rotate(360deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    85% {
-      transform: translate(0px, -1.2px) rotate(360deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    92% {
-      transform: translate(0px, 0px) rotate(360deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+    0%,
+    76%,
     100% {
-      transform: translate(0px, 0px) rotate(360deg);
-    }
-  }
-  @keyframes cz-ani-wine-2-label {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      transform: none;
     }
     29% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    38% {
-      transform: scale(1.3, 1.3);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    50% {
-      transform: scale(0.9, 0.9);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    62% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-wine-2-pop {
-    0% {
-      transform: scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    30.9% {
-      transform: scale(0.5, 0.5);
-      opacity: 0;
-      animation-timing-function: linear;
+      transform: none;
+      animation-timing-function: cubic-bezier(0.17, 0.52, 0.45, 0.82);
     }
     31% {
-      transform: scale(0.5, 0.5);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translate(1.17px, -1.08px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.17, 0.44, 0.5, 0.84);
     }
-    43.1% {
-      transform: scale(1.274, 1.274);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    37% {
+      transform: translate(2.47px, -1.17px) rotate(45deg);
+      animation-timing-function: cubic-bezier(0.3, 0.2, 0.51, 1);
     }
-    53% {
-      transform: scale(1.4, 1.4);
+    54% {
+      transform: translate(3.33px, -0.23px) rotate(106deg);
+    }
+    64% {
+      transform: translate(2.64px, -1.05px) rotate(47deg);
+    }
+    71% {
+      transform: translate(0.81px, -1.2px);
+      animation-timing-function: cubic-bezier(0.21, 0.39, 0.67, 0.83);
+    }
+  }
+  @keyframes cz-ani-wine-2-spray {
+    0%,
+    32% {
+      stroke-dashoffset: 1;
       opacity: 0;
+    }
+    41% {
+      stroke-dashoffset: 0.28;
+      opacity: 1;
       animation-timing-function: linear;
     }
+    49% {
+      stroke-dashoffset: -0.33;
+      opacity: 1;
+    }
+    61%,
     100% {
-      transform: scale(1.4, 1.4);
+      stroke-dashoffset: -1;
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-wine-2-drop {
+    0%,
+    46%,
+    100% {
+      transform: translate(0.09px, -0.01px);
+      opacity: 0;
+    }
+    53%,
+    58% {
+      opacity: 1;
+    }
+    66% {
+      transform: translate(-2.28px, 0.99px);
       opacity: 0;
     }
   }
   @keyframes cz-ani-wine-2-fizz {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
+    0%,
+    39% {
+      stroke-dashoffset: 1;
       opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
     }
-    39.9% {
-      transform: translate(0px, 3px) scale(0.6, 0.6);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    40% {
-      transform: translate(0px, 3px) scale(0.6, 0.6);
+    48% {
+      stroke-dashoffset: 0.28;
       opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    56.5% {
-      transform: translate(0px, -1.73px) scale(1.202, 1.202);
+    57% {
+      stroke-dashoffset: -0.44;
       opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     }
-    70% {
-      transform: translate(0px, -2.5px) scale(1.3, 1.3);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
+    68%,
     100% {
-      transform: translate(0px, -2.5px) scale(1.3, 1.3);
+      stroke-dashoffset: -1;
       opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-wine-2[data-playing] [data-part="bottle"],
-    .cz-ani-wine-2[data-trigger="loop"] [data-part="bottle"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="bottle"] {
-      animation: cz-ani-wine-2-bottle calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-playing] [data-part="cork"],
-    .cz-ani-wine-2[data-trigger="loop"] [data-part="cork"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="cork"] {
-      animation: cz-ani-wine-2-cork calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-playing] [data-part="label"],
-    .cz-ani-wine-2[data-trigger="loop"] [data-part="label"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="label"] {
-      animation: cz-ani-wine-2-label calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-playing] [data-part="pop"],
-    .cz-ani-wine-2[data-trigger="loop"] [data-part="pop"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="pop"] {
-      animation: cz-ani-wine-2-pop calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-playing] [data-part="fizz"],
-    .cz-ani-wine-2[data-trigger="loop"] [data-part="fizz"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="fizz"] {
-      animation: cz-ani-wine-2-fizz calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-wine-2[data-trigger="hover"]:hover [data-part="bottle"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="bottle"] {
-      animation: cz-ani-wine-2-bottle calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:hover [data-part="cork"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="cork"] {
-      animation: cz-ani-wine-2-cork calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:hover [data-part="label"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="label"] {
-      animation: cz-ani-wine-2-label calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:hover [data-part="pop"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="pop"] {
-      animation: cz-ani-wine-2-pop calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:hover [data-part="fizz"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="fizz"] {
-      animation: cz-ani-wine-2-fizz calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-wine-2[data-trigger="hover"]:active [data-part="bottle"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="bottle"] {
-      animation: cz-ani-wine-2-bottle calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:active [data-part="cork"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="cork"] {
-      animation: cz-ani-wine-2-cork calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:active [data-part="label"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="label"] {
-      animation: cz-ani-wine-2-label calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:active [data-part="pop"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="pop"] {
-      animation: cz-ani-wine-2-pop calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-2[data-trigger="hover"]:active [data-part="fizz"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-2[data-trigger="hover"]
-      [data-part="fizz"] {
-      animation: cz-ani-wine-2-fizz calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
     }
   }
 
-  /* Wine 3. */
+  /* Toast. */
+  .cz-ani-wine-3 {
+    --cz-ani-span: 1380ms;
+  }
+  .cz-ani-wine-3 [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.25, 1);
+  }
   .cz-ani-wine-3 [data-part="left"] {
-    transform-origin: 4px 21px;
+    --cz-ani-track: cz-ani-wine-3-left;
+    transform-origin: 6.31px 9.61px;
+  }
+  .cz-ani-wine-3 [data-part="left-level"] {
+    --cz-ani-track: cz-ani-wine-3-left-level;
+    transform-origin: 6.31px 9.61px;
   }
   .cz-ani-wine-3 [data-part="right"] {
-    transform-origin: 20px 21px;
+    --cz-ani-track: cz-ani-wine-3-right;
+    transform-origin: 17.69px 9.61px;
   }
-  .cz-ani-wine-3 [data-part="wine-l"] {
-    transform-origin: 6.17px 8.69px;
+  .cz-ani-wine-3 [data-part="right-level"] {
+    --cz-ani-track: cz-ani-wine-3-right-level;
+    transform-origin: 17.69px 9.61px;
   }
-  .cz-ani-wine-3 [data-part="wine-r"] {
-    transform-origin: 17.83px 8.69px;
-  }
-  .cz-ani-wine-3 [data-part="clink"] {
-    transform-origin: 12px 3px;
-  }
-  .cz-ani-wine-3 [data-part="ting"] {
-    transform-origin: 12px 2px;
-  }
-  .cz-ani-wine-3 [data-part="clink"] {
-    opacity: 0;
-  }
-  .cz-ani-wine-3 [data-part="ting"] {
-    opacity: 0;
-  }
-  .cz-ani-wine-3 :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  .cz-ani-wine-3 [data-part="chime"] {
+    --cz-ani-track: cz-ani-wine-3-chime;
+    transform-origin: 12px 3.36px;
   }
   @keyframes cz-ani-wine-3-left {
-    0% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    0%,
+    100% {
+      transform: none;
     }
-    4% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    14% {
+      transform: translate(0.47px, -1.67px) rotate(-14deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.69, 0.48);
     }
-    17% {
-      transform: translate(0px, 0px) rotate(-15deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    33%,
+    36% {
+      transform: translate(0.69px, 0.87px) rotate(9deg);
     }
-    31% {
-      transform: translate(0px, -2px) rotate(7.5deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    44% {
+      transform: translate(-0.2px, 0.55px) rotate(-1deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.62, 0.42);
     }
-    42% {
-      transform: translate(0px, -1px) rotate(-4deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    56%,
+    58% {
+      transform: translate(0.81px, 1.13px) rotate(6.8deg);
     }
-    53% {
-      transform: translate(0px, -2.5px) rotate(7.5deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    74% {
+      transform: translate(0.16px, -1.48px) rotate(-9deg);
     }
-    67% {
-      transform: translate(0px, 0px) rotate(-5deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    79% {
-      transform: translate(0px, 0px) rotate(2deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    84% {
+      transform: translate(0.1px, 0.09px) rotate(0.25deg);
     }
     90% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      transform: translateY(-0.23px) rotate(-2deg);
     }
+  }
+  @keyframes cz-ani-wine-3-left-level {
+    0%,
     100% {
-      transform: translate(0px, 0px) rotate(0deg);
+      transform: none;
+    }
+    17% {
+      transform: rotate(19deg);
+    }
+    30% {
+      transform: translateY(0.13px) rotate(-18deg);
+    }
+    40% {
+      transform: translateY(-0.32px) rotate(21deg);
+    }
+    54% {
+      transform: translateY(0.13px) rotate(-18deg);
+    }
+    64% {
+      transform: translateY(-0.14px) rotate(19deg);
+    }
+    77% {
+      transform: rotate(-7deg);
+    }
+    90% {
+      transform: rotate(2deg);
     }
   }
   @keyframes cz-ani-wine-3-right {
-    0% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    0%,
+    100% {
+      transform: none;
     }
-    4% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    18% {
+      transform: translate(-0.47px, -1.14px) rotate(15deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.69, 0.48);
     }
-    17% {
-      transform: translate(0px, 0px) rotate(15deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    33%,
+    36% {
+      transform: translate(-0.69px, 0.87px) rotate(-9deg);
     }
-    31% {
-      transform: translate(0px, -2px) rotate(-7.5deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    47% {
+      transform: translate(0.2px, 0.81px) rotate(3deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.62, 0.42);
     }
-    42% {
-      transform: translate(0px, -1px) rotate(4deg);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    56%,
+    58% {
+      transform: translate(-0.81px, 1.13px) rotate(-6.8deg);
     }
-    53% {
-      transform: translate(0px, -2.5px) rotate(-7.5deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    76% {
+      transform: translate(-0.16px, -1.04px) rotate(11deg);
     }
-    67% {
-      transform: translate(0px, 0px) rotate(5deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    79% {
-      transform: translate(0px, 0px) rotate(-2deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    84% {
+      transform: translate(-0.1px, 0.09px) rotate(-0.25deg);
     }
     90% {
-      transform: translate(0px, 0px) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: translate(0px, 0px) rotate(0deg);
+      transform: translateY(-0.23px) rotate(2deg);
     }
   }
-  @keyframes cz-ani-wine-3-wine-l {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    5% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    19% {
-      transform: rotate(20deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    34% {
-      transform: rotate(-20deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    45% {
-      transform: rotate(10deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    56% {
-      transform: rotate(-18deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    70% {
-      transform: rotate(12deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    82% {
-      transform: rotate(-5deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    95% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  @keyframes cz-ani-wine-3-right-level {
+    0%,
     100% {
-      transform: rotate(0deg);
+      transform: none;
     }
-  }
-  @keyframes cz-ani-wine-3-wine-r {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    20% {
+      transform: rotate(-19deg);
     }
-    5% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    19% {
-      transform: rotate(-20deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    34% {
-      transform: rotate(20deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    45% {
-      transform: rotate(-10deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    56% {
-      transform: rotate(18deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    70% {
-      transform: rotate(-12deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    82% {
-      transform: rotate(5deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    95% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
-  }
-  @keyframes cz-ani-wine-3-clink {
-    0% {
-      transform: rotate(0deg) scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    30.9% {
-      transform: rotate(0deg) scale(0.5, 0.5);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    31% {
-      transform: rotate(0deg) scale(0.5, 0.5);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    30% {
+      transform: translateY(0.13px) rotate(18deg);
     }
     42% {
-      transform: rotate(38.7deg) scale(1.188, 1.188);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(-0.32px) rotate(-21deg);
     }
-    51% {
-      transform: rotate(45deg) scale(1.3, 1.3);
-      opacity: 0;
-      animation-timing-function: linear;
+    54% {
+      transform: translateY(0.13px) rotate(18deg);
     }
+    66% {
+      transform: translateY(-0.14px) rotate(-19deg);
+    }
+    80% {
+      transform: rotate(7deg);
+    }
+    90% {
+      transform: rotate(-2deg);
+    }
+  }
+  @keyframes cz-ani-wine-3-chime {
+    0%,
+    32.5%,
     100% {
-      transform: rotate(45deg) scale(1.3, 1.3);
       opacity: 0;
+      transform: translateY(0.3px) rotate(-21deg);
     }
-  }
-  @keyframes cz-ani-wine-3-ting {
-    0% {
-      transform: scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    52.9% {
-      transform: scale(0.5, 0.5);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    53% {
-      transform: scale(0.5, 0.5);
+    35%,
+    40%,
+    57.5%,
+    59% {
       opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    66.2% {
-      transform: scale(1.36, 1.36);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    77% {
-      transform: scale(1.5, 1.5);
+    48% {
       opacity: 0;
-      animation-timing-function: linear;
+      transform: translateY(-0.14px) rotate(15deg);
     }
-    100% {
-      transform: scale(1.5, 1.5);
+    55% {
       opacity: 0;
+      transform: translateY(0.29px) rotate(-23deg);
     }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-wine-3[data-playing] [data-part="left"],
-    .cz-ani-wine-3[data-trigger="loop"] [data-part="left"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="left"] {
-      animation: cz-ani-wine-3-left calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-playing] [data-part="right"],
-    .cz-ani-wine-3[data-trigger="loop"] [data-part="right"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="right"] {
-      animation: cz-ani-wine-3-right calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-playing] [data-part="wine-l"],
-    .cz-ani-wine-3[data-trigger="loop"] [data-part="wine-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="wine-l"] {
-      animation: cz-ani-wine-3-wine-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-playing] [data-part="wine-r"],
-    .cz-ani-wine-3[data-trigger="loop"] [data-part="wine-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="wine-r"] {
-      animation: cz-ani-wine-3-wine-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-playing] [data-part="clink"],
-    .cz-ani-wine-3[data-trigger="loop"] [data-part="clink"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="clink"] {
-      animation: cz-ani-wine-3-clink calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-playing] [data-part="ting"],
-    .cz-ani-wine-3[data-trigger="loop"] [data-part="ting"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="ting"] {
-      animation: cz-ani-wine-3-ting calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-wine-3[data-trigger="hover"]:hover [data-part="left"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="left"] {
-      animation: cz-ani-wine-3-left calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:hover [data-part="right"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="right"] {
-      animation: cz-ani-wine-3-right calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:hover [data-part="wine-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="wine-l"] {
-      animation: cz-ani-wine-3-wine-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:hover [data-part="wine-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="wine-r"] {
-      animation: cz-ani-wine-3-wine-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:hover [data-part="clink"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="clink"] {
-      animation: cz-ani-wine-3-clink calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:hover [data-part="ting"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="ting"] {
-      animation: cz-ani-wine-3-ting calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-wine-3[data-trigger="hover"]:active [data-part="left"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="left"] {
-      animation: cz-ani-wine-3-left calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:active [data-part="right"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="right"] {
-      animation: cz-ani-wine-3-right calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:active [data-part="wine-l"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="wine-l"] {
-      animation: cz-ani-wine-3-wine-l calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:active [data-part="wine-r"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="wine-r"] {
-      animation: cz-ani-wine-3-wine-r calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:active [data-part="clink"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="clink"] {
-      animation: cz-ani-wine-3-clink calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-wine-3[data-trigger="hover"]:active [data-part="ting"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-wine-3[data-trigger="hover"]
-      [data-part="ting"] {
-      animation: cz-ani-wine-3-ting calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
+    62.5% {
+      opacity: 0;
+      transform: translateY(-0.13px) rotate(32deg);
     }
   }
 }

@@ -1,0 +1,172 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Box. */
+  .cz-ani-box {
+    --cz-ani-span: 1780ms;
+  }
+  /* Rotate about the rim corners. The flaps follow the front edge through the landing. */
+  .cz-ani-box [data-part="first"] {
+    --cz-ani-track: cz-ani-box-first;
+    transform-origin: 4.15px 10.85px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.37, 1);
+  }
+  @keyframes cz-ani-box-first {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    12% {
+      transform: translateY(0.55px) rotate(0deg);
+    }
+    24% {
+      transform: translateY(0.08px) rotate(-19deg);
+    }
+    35% {
+      transform: translateY(0.27px) rotate(-48deg);
+    }
+    44% {
+      transform: translateY(0.32px) rotate(-48deg);
+    }
+    57% {
+      transform: translateY(0.29px) rotate(-46deg);
+    }
+    67% {
+      transform: translateY(0.41px) rotate(-17deg);
+    }
+    74% {
+      transform: translateY(0.5px) rotate(0deg);
+    }
+    78% {
+      transform: translateY(0.59px) rotate(-3deg);
+    }
+    85% {
+      transform: translateY(-0.2px) rotate(0deg);
+    }
+    90% {
+      transform: translateY(0.07px) rotate(0deg);
+    }
+  }
+  .cz-ani-box [data-part="second"] {
+    --cz-ani-track: cz-ani-box-second;
+    transform-origin: 19.85px 10.85px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.37, 1);
+  }
+  @keyframes cz-ani-box-second {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    12% {
+      transform: translateY(0.55px) rotate(0deg);
+    }
+    24% {
+      transform: translateY(0.08px) rotate(10deg);
+    }
+    35% {
+      transform: translateY(0.27px) rotate(46deg);
+    }
+    44% {
+      transform: translateY(0.32px) rotate(48deg);
+    }
+    57% {
+      transform: translateY(0.29px) rotate(45deg);
+    }
+    67% {
+      transform: translateY(0.41px) rotate(23deg);
+    }
+    74% {
+      transform: translateY(0.5px) rotate(7deg);
+    }
+    78% {
+      transform: translateY(0.59px) rotate(0deg);
+    }
+    85% {
+      transform: translateY(-0.2px) rotate(3deg);
+    }
+    90% {
+      transform: translateY(0.07px) rotate(0deg);
+    }
+  }
+  .cz-ani-box [data-part="bin"] {
+    --cz-ani-track: cz-ani-box-bin;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.37, 1);
+  }
+  @keyframes cz-ani-box-bin {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+    12% {
+      transform: translateY(0.55px);
+    }
+    24% {
+      transform: translateY(0.08px);
+    }
+    35% {
+      transform: translateY(0.27px);
+    }
+    44% {
+      transform: translateY(0.32px);
+    }
+    57% {
+      transform: translateY(0.29px);
+    }
+    67% {
+      transform: translateY(0.41px);
+    }
+    74% {
+      transform: translateY(0.5px);
+    }
+    78% {
+      transform: translateY(0.59px);
+    }
+    85% {
+      transform: translateY(-0.2px);
+    }
+    90% {
+      transform: translateY(0.07px);
+    }
+  }
+  .cz-ani-box [data-part="light"] {
+    --cz-ani-track: cz-ani-box-light;
+    transform-origin: 12px 6.4px;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-box-light {
+    0%,
+    1%,
+    26%,
+    99%,
+    100% {
+      transform: translateY(2.35px) rotate(0deg) scale(0.1);
+      opacity: 0;
+    }
+    34% {
+      transform: translateY(1.34px) rotate(-13deg) scale(0.48);
+      opacity: 1;
+    }
+    44% {
+      transform: translateY(-0.83px) rotate(7deg) scale(0.74);
+      opacity: 1;
+    }
+    52% {
+      transform: translateY(-1.5px) rotate(4deg) scale(0.67);
+      opacity: 1;
+    }
+    59% {
+      transform: translateY(-2px) rotate(-6deg) scale(0.31);
+      opacity: 0.62;
+    }
+    65% {
+      transform: translateY(-2.3px) rotate(-7deg) scale(0.1);
+      opacity: 0;
+    }
+  }
+}

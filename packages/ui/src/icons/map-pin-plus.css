@@ -1,0 +1,87 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Map pin plus. */
+  .cz-ani-map-pin-plus {
+    --cz-ani-span: 1270ms;
+  }
+  .cz-ani-map-pin-plus [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.4, 1);
+  }
+  .cz-ani-map-pin-plus [data-part="pin"] {
+    --cz-ani-track: cz-ani-map-pin-plus-pin;
+    transform-origin: 12px 19.72px;
+  }
+  @keyframes cz-ani-map-pin-plus-pin {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(0.16px, 0.47px) rotate(7deg);
+    }
+    32% {
+      transform: translate(-0.1px, -1.22px) rotate(-13.5deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.67, 0.31);
+    }
+    50% {
+      transform: translate(0px, 1.27px) rotate(2deg);
+    }
+    64% {
+      transform: translate(0px, -0.29px) rotate(-5deg);
+    }
+    76% {
+      transform: translate(0px, 0.15px) rotate(2deg);
+    }
+    86% {
+      transform: translate(0px, 0px) rotate(-0.7deg);
+    }
+  }
+  .cz-ani-map-pin-plus [data-part="plus"] {
+    --cz-ani-track: cz-ani-map-pin-plus-plus;
+  }
+  @keyframes cz-ani-map-pin-plus-plus {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    12% {
+      transform: translate(1.48px, 0.63px);
+    }
+    32% {
+      transform: translate(-2.53px, -1.11px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.67, 0.28);
+    }
+    51% {
+      transform: translate(0.51px, 1.53px);
+    }
+    65% {
+      transform: translate(-0.87px, -0.44px);
+    }
+    78% {
+      transform: translate(0.44px, 0.3px);
+    }
+    88% {
+      transform: translate(0px, -0.08px);
+    }
+  }
+  .cz-ani-map-pin-plus [data-part="spot"] {
+    --cz-ani-track: cz-ani-map-pin-plus-spot;
+  }
+  @keyframes cz-ani-map-pin-plus-spot {
+    0%,
+    28%,
+    80%,
+    100% {
+      opacity: 0;
+    }
+    45%,
+    60% {
+      opacity: 1;
+    }
+  }
+}

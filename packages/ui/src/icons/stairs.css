@@ -1,0 +1,196 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Stairs. */
+  .cz-ani-stairs {
+    --cz-ani-span: 1640ms;
+  }
+  /* Keep the ball tangent to the thicker tread in Solid. */
+  .cz-ani-stairs:is([data-variant="solid"], [data-variant="fill"]) circle {
+    transform: translateY(-0.375px);
+  }
+  .cz-ani-stairs [data-part="bottom"] {
+    --cz-ani-track: cz-ani-stairs-bottom;
+  }
+  @keyframes cz-ani-stairs-bottom {
+    0%,
+    14%,
+    100% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.2, 0.66, 0.5, 1);
+    }
+    19% {
+      transform: translateY(0.94px);
+      animation-timing-function: cubic-bezier(0.53, 0, 0.82, 0.42);
+    }
+    22% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.12, 0.87, 0.3, 1);
+    }
+    25% {
+      transform: translateY(-0.34px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.38, 1);
+    }
+    32% {
+      transform: none;
+    }
+  }
+  .cz-ani-stairs [data-part="middle"] {
+    --cz-ani-track: cz-ani-stairs-middle;
+  }
+  @keyframes cz-ani-stairs-middle {
+    0%,
+    44%,
+    100% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.2, 0.66, 0.5, 1);
+    }
+    49% {
+      transform: translateY(0.81px);
+      animation-timing-function: cubic-bezier(0.53, 0, 0.82, 0.42);
+    }
+    52% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.12, 0.87, 0.3, 1);
+    }
+    55% {
+      transform: translateY(-0.34px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.38, 1);
+    }
+    62% {
+      transform: none;
+    }
+  }
+  .cz-ani-stairs [data-part="top"] {
+    --cz-ani-track: cz-ani-stairs-top;
+  }
+  @keyframes cz-ani-stairs-top {
+    0%,
+    74%,
+    100% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.2, 0.66, 0.5, 1);
+    }
+    79% {
+      transform: translateY(0.72px);
+      animation-timing-function: cubic-bezier(0.53, 0, 0.82, 0.42);
+    }
+    82% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.18, 0.76, 0.37, 1);
+    }
+    85% {
+      transform: translateY(-0.34px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.38, 1);
+    }
+    92% {
+      transform: none;
+    }
+  }
+  .cz-ani-stairs [data-part="ball"] {
+    --cz-ani-track: cz-ani-stairs-ball, cz-ani-stairs-travel, cz-ani-stairs-visibility;
+  }
+  @keyframes cz-ani-stairs-ball {
+    0%,
+    2% {
+      transform: translateY(-8px);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    14% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.2, 0.66, 0.5, 1);
+    }
+    19% {
+      transform: translateY(0.94px);
+      animation-timing-function: cubic-bezier(0.53, 0, 0.82, 0.42);
+    }
+    22% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    36% {
+      transform: translateY(-8.167px);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    44% {
+      transform: translateY(-5.5px);
+      animation-timing-function: cubic-bezier(0.2, 0.66, 0.5, 1);
+    }
+    49% {
+      transform: translateY(-4.69px);
+      animation-timing-function: cubic-bezier(0.53, 0, 0.82, 0.42);
+    }
+    52% {
+      transform: translateY(-5.5px);
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    66% {
+      transform: translateY(-13.667px);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    74% {
+      transform: translateY(-11px);
+      animation-timing-function: cubic-bezier(0.2, 0.66, 0.5, 1);
+    }
+    79% {
+      transform: translateY(-10.28px);
+      animation-timing-function: cubic-bezier(0.53, 0, 0.82, 0.42);
+    }
+    82% {
+      transform: translateY(-11px);
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    93% {
+      transform: translateY(-14px);
+    }
+    98%,
+    100% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes cz-ani-stairs-travel {
+    0%,
+    2% {
+      translate: none;
+    }
+    14% {
+      translate: 0.28px;
+    }
+    22% {
+      translate: 0.5px;
+      animation-timing-function: cubic-bezier(0.36, 0.05, 0.64, 0.91);
+    }
+    44% {
+      translate: 6.74px;
+    }
+    52% {
+      translate: 6.93px;
+      animation-timing-function: cubic-bezier(0.36, 0.05, 0.64, 0.91);
+    }
+    74% {
+      translate: 13.26px;
+    }
+    82% {
+      translate: 13.45px;
+    }
+    93% {
+      translate: 13.9px;
+    }
+    98%,
+    100% {
+      translate: none;
+    }
+  }
+  @keyframes cz-ani-stairs-visibility {
+    0%,
+    2%,
+    93%,
+    100% {
+      opacity: 0;
+    }
+    9%,
+    86% {
+      opacity: 1;
+    }
+  }
+}

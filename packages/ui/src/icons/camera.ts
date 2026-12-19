@@ -1,22 +1,72 @@
-// Camera, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Camera. */
 export const cameraIcon: string = `<svg class="cz-ani cz-ani-camera" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="flash"><path d="M2.99 8.00L1.09 6.90"/><path d="M8.44 3.43L7.69 1.36"/><path d="M15.56 3.43L16.31 1.36"/><path d="M21.01 8.00L22.91 6.90"/></g>
-  <g data-part="body"><path data-fill="solid" d="M3 9.5A2.5 2.5 0 0 1 5.5 7h1.6a1.5 1.5 0 0 0 1.25-.67l.65-.98a1.5 1.5 0 0 1 1.25-.67h3.5a1.5 1.5 0 0 1 1.25.67l.65.98A1.5 1.5 0 0 0 16.9 7h1.6A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><g data-part="lens"><circle data-fill="cutout" cx="12" cy="13.2" r="3.6"/></g></g>
+  <g data-part="print" opacity="0">
+    <path data-fill="paper" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M5.48 8.34C5.48 5.51 6.25 4.53 9.31 4.53H14.69C17.75 4.53 18.52 5.51 18.52 8.34V16.46C18.52 19.29 17.75 20.27 14.69 20.27H9.31C6.25 20.27 5.48 19.29 5.48 16.46Z"/>
+    <path d="M5.72 16.6H18.28"/>
+    <g data-part="hills"><path d="M5.77 14.23C7.08 13.12 7.53 11.4 9.96 13.09L11.78 11.38C14.21 8.99 15.12 11.93 18.29 13.49"/></g>
+    <g data-part="sun"><path data-fill="ink" d="M9.61 8.56h.04"/></g>
+  </g>
+  <g data-part="body">
+    <path data-fill="solid" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M10.63 3.44H13.37C16.14 3.44 15.12 5.95 17.62 6.17C20.64 6.44 21.67 7.97 21.67 11.76V14.69C21.67 19.18 20.11 20.53 15.69 20.53H8.31C3.89 20.53 2.33 19.18 2.33 14.69V11.76C2.33 7.97 3.36 6.44 6.38 6.17C8.88 5.95 7.86 3.44 10.63 3.44Z"/>
+    <g data-part="lens"><circle data-fill="hole" cx="12" cy="13" r="3.78"/></g>
+    <g data-part="indicator"><path data-fill="cutout" d="M17.69 9.64h.62"/></g>
+  </g>
 </svg>`;
 
-/** Camera 2. */
+/** Instant camera. */
 export const cameraIcon2: string = `<svg class="cz-ani cz-ani-camera-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="flash"><path d="M2.47 4L0.31 2.75"/><path d="M5.53 0.6L4.06 -1.42"/><path d="M9.71 -1.26L9.19 -3.7"/><path d="M14.29 -1.26L14.81 -3.7"/><path d="M18.47 0.6L19.94 -1.42"/><path d="M21.53 4L23.69 2.75"/></g>
-  <g data-part="photo"><path d="M6.5 15v4.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5V15"/></g>
-  <g data-part="body"><rect data-fill="solid" x="3.5" y="3.5" width="17" height="12.5" rx="3"/><path data-fill="cutout" d="M16.6 6.4h1"/><g data-part="lens"><circle data-fill="hole" cx="12" cy="9.75" r="3.2"/></g></g>
+  <g data-part="photo">
+    <path d="M6.08 10.24V18.68C6.08 21.03 6.81 21.78 9.18 21.78H14.82C17.19 21.78 17.92 21.03 17.92 18.68V10.24"/>
+    <g data-part="heart" opacity="0"><path data-fill="solid" d="M12 15.72C10.79 13.31 8.58 14.28 8.58 16.03C8.58 17.25 9.83 18.26 11.48 19.23C11.86 19.45 12.14 19.45 12.52 19.23C14.17 18.26 15.42 17.25 15.42 16.03C15.42 14.28 13.21 13.31 12 15.72Z"/></g>
+  </g>
+  <g data-part="body">
+    <g data-part="shutter"><path data-fill="always" d="M5.74 5.3V3.68C5.74 2.5 6.1 2.14 7.3 2.14H8.08C9.28 2.14 9.64 2.5 9.64 3.68V5.3Z"/></g>
+    <path data-fill="solid" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M7.46 3.92H16.54C20.29 3.92 21.64 5.14 21.64 8.98V11.59C21.64 15.43 20.29 16.65 16.54 16.65H7.46C3.71 16.65 2.36 15.43 2.36 11.59V8.98C2.36 5.14 3.71 3.92 7.46 3.92Z"/>
+    <g data-part="lens"><circle data-fill="hole" cx="12" cy="10.28" r="3.34"/></g>
+    <g data-part="lamp"><path data-fill="cutout" d="M17.67 7.58h.78"/></g>
+  </g>
 </svg>`;
 
-/** Camera 3. */
+/** Aperture. */
 export const cameraIcon3: string = `<svg class="cz-ani cz-ani-camera-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="flash"><path d="M16.21 1.84L17.17 -0.47"/><path d="M22.16 7.79L24.47 6.83"/><path d="M22.16 16.21L24.47 17.17"/><path d="M16.21 22.16L17.17 24.47"/><path d="M7.79 22.16L6.83 24.47"/><path d="M1.84 16.21L-0.47 17.17"/><path d="M1.84 7.79L-0.47 6.83"/><path d="M7.79 1.84L6.83 -0.47"/></g>
-  <g data-part="ghost"><circle cx="12" cy="12" r="9"/></g>
-  <g data-part="ring"><circle data-fill="solid" cx="12" cy="12" r="9"/></g>
-  <g data-part="iris"><path data-fill="cutout" d="M14.08 8.40L19.25 17.35"/><path data-fill="cutout" d="M16.16 12.00L10.99 20.95"/><path data-fill="cutout" d="M14.08 15.60L3.74 15.60"/><path data-fill="cutout" d="M9.92 15.60L4.75 6.65"/><path data-fill="cutout" d="M7.84 12.00L13.01 3.05"/><path data-fill="cutout" d="M9.92 8.40L20.26 8.40"/></g>
+  <g data-part="barrel">
+    <circle data-fill="solid" cx="12" cy="12" r="9.78"/>
+    <g transform="rotate(0 12 12)">
+      <g data-part="blade" stroke-dasharray="1">
+        <path pathLength="1" d="M20.61 12l0.955 -0.775"/>
+        <path data-fill="cutout" pathLength="1" d="M20.61 12A19.4 19.4 0 0 1 10.759 16.192"/>
+      </g>
+    </g>
+    <g transform="rotate(60 12 12)">
+      <g data-part="blade" stroke-dasharray="1">
+        <path pathLength="1" d="M20.61 12l0.955 -0.775"/>
+        <path data-fill="cutout" pathLength="1" d="M20.61 12A19.4 19.4 0 0 1 10.759 16.192"/>
+      </g>
+    </g>
+    <g transform="rotate(120 12 12)">
+      <g data-part="blade" stroke-dasharray="1">
+        <path pathLength="1" d="M20.61 12l0.955 -0.775"/>
+        <path data-fill="cutout" pathLength="1" d="M20.61 12A19.4 19.4 0 0 1 10.759 16.192"/>
+      </g>
+    </g>
+    <g transform="rotate(180 12 12)">
+      <g data-part="blade" stroke-dasharray="1">
+        <path pathLength="1" d="M20.61 12l0.955 -0.775"/>
+        <path data-fill="cutout" pathLength="1" d="M20.61 12A19.4 19.4 0 0 1 10.759 16.192"/>
+      </g>
+    </g>
+    <g transform="rotate(240 12 12)">
+      <g data-part="blade" stroke-dasharray="1">
+        <path pathLength="1" d="M20.61 12l0.955 -0.775"/>
+        <path data-fill="cutout" pathLength="1" d="M20.61 12A19.4 19.4 0 0 1 10.759 16.192"/>
+      </g>
+    </g>
+    <g transform="rotate(300 12 12)">
+      <g data-part="blade" stroke-dasharray="1">
+        <path pathLength="1" d="M20.61 12l0.955 -0.775"/>
+        <path data-fill="cutout" pathLength="1" d="M20.61 12A19.4 19.4 0 0 1 10.759 16.192"/>
+      </g>
+    </g>
+    <g data-part="pupil"><circle data-fill="hole" cx="12" cy="12" r="3.8"/></g>
+  </g>
 </svg>`;

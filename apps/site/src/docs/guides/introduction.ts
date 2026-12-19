@@ -16,7 +16,7 @@ ${code('npm i crumza', 'sh')}
 <p>Initialise Crumza and choose your first components.</p>
 ${code('npx crumza init\nnpx crumza add button tabs dialog', 'sh')}
 <p>Explore the <a href="/docs/components/">component gallery</a> to try more controls and copy the commands for your package manager.</p>
-<p>Crumza is an alpha. Names and markup can still change between versions.</p>`,
+<p>Crumza is a beta. Names and markup can still change before 1.0.</p>`,
     },
     {
       title: 'Black and white, or your brand',

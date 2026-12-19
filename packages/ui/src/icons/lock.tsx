@@ -1,21 +1,21 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Lock, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Lock. */
 export function LockIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="lock">
-      <g data-part="shackle">
-        <path d="M8 10.25V7.5a4 4 0 0 1 8 0v2.75" />
-      </g>
-      <g data-part="body">
-        <rect data-fill="solid" x="4.5" y="10.25" width="15" height="10.25" rx="3" />
-        <g data-part="keyhole">
-          <path data-fill="cutout" d="M12 14v2.75" />
+      <g data-part="case">
+        <g data-part="shackle">
+          <path data-fill="ink" d="M7.48 9.42V7.51C7.48 4.47 9.04 2.88 12 2.88S16.52 4.47 16.52 7.51V9.42" />
         </g>
-      </g>
-      <g data-part="click">
-        <path d="M5.4 7.2 3.9 5.7M18.6 7.2l1.5-1.5M12 3V1.2" />
+        <path
+          data-fill="solid"
+          d="M9.1 9.72H14.9C18.5 9.72 19.8 11.02 19.8 14.62V16.31C19.8 19.91 18.5 21.21 14.9 21.21H9.1C5.5 21.21 4.2 19.91 4.2 16.31V14.62C4.2 11.02 5.5 9.72 9.1 9.72Z"
+        />
+        <g data-part="keyhole">
+          <path data-fill="cutout" d="M12 13.99V16.94" />
+        </g>
       </g>
     </AnimatedIcon>
   );

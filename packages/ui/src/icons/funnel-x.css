@@ -1,0 +1,217 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Funnel x. */
+  .cz-ani-funnel-x {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-funnel-x [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-funnel-x [data-part="funnel"] {
+    --cz-ani-track: cz-ani-funnel-x-funnel;
+    transform-origin: 10.58px 15.28px;
+  }
+  .cz-ani-funnel-x [data-part="cross"] {
+    --cz-ani-track: cz-ani-funnel-x-cross;
+    transform-origin: 18.8px 17.8px;
+  }
+  .cz-ani-funnel-x [data-part="down"] {
+    --cz-ani-track: cz-ani-funnel-x-down;
+    transform-origin: 18.8px 17.8px;
+  }
+  .cz-ani-funnel-x [data-part="up"] {
+    --cz-ani-track: cz-ani-funnel-x-up;
+    transform-origin: 18.8px 17.8px;
+  }
+  .cz-ani-funnel-x [data-part="rise"] {
+    --cz-ani-track: cz-ani-funnel-x-rise;
+    opacity: 0;
+  }
+  .cz-ani-funnel-x [data-part="left"] {
+    --cz-ani-track: cz-ani-funnel-x-left;
+    opacity: 0;
+  }
+  .cz-ani-funnel-x [data-part="middle"] {
+    --cz-ani-track: cz-ani-funnel-x-middle;
+    opacity: 0;
+  }
+  .cz-ani-funnel-x [data-part="right"] {
+    --cz-ani-track: cz-ani-funnel-x-right;
+    opacity: 0;
+  }
+  @keyframes cz-ani-funnel-x-funnel {
+    0%,
+    95%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.24px, 0.89px) rotate(-3deg);
+    }
+    23% {
+      transform: translateY(-2.39px) rotate(0.7deg);
+    }
+    30% {
+      transform: translateY(-1.49px) rotate(-1deg);
+    }
+    37% {
+      transform: translateY(-2.32px) rotate(1deg);
+    }
+    50% {
+      transform: translateY(2.08px) rotate(-1.2deg);
+    }
+    61% {
+      transform: translateY(1.35px) rotate(2.3deg);
+    }
+    73% {
+      transform: translateY(-0.72px) rotate(-3deg);
+    }
+    84% {
+      transform: translateY(0.26px) rotate(0.9deg);
+    }
+  }
+  @keyframes cz-ani-funnel-x-cross {
+    0%,
+    82%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(0.74px, -0.48px) rotate(7deg);
+    }
+    19% {
+      transform: translate(-0.35px, 3.06px);
+    }
+    28% {
+      transform: translate(-8.25px, 3.54px) rotate(-12deg);
+    }
+    33% {
+      transform: translate(-8.12px, 3.74px) rotate(-14deg);
+    }
+    40% {
+      transform: translate(-0.03px, 3.08px);
+    }
+    52% {
+      transform: translate(0.38px, -0.14px) rotate(8deg);
+    }
+    61% {
+      transform: translateY(0.64px) rotate(-4deg);
+    }
+    70% {
+      transform: translateY(-0.2px) rotate(1.6deg);
+    }
+  }
+  @keyframes cz-ani-funnel-x-down {
+    0%,
+    8%,
+    66%,
+    100% {
+      transform: none;
+    }
+    18%,
+    40% {
+      transform: rotate(-45deg);
+    }
+    54% {
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes cz-ani-funnel-x-up {
+    0%,
+    8%,
+    66%,
+    100% {
+      transform: none;
+    }
+    18%,
+    40% {
+      transform: rotate(45deg);
+    }
+    54% {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes cz-ani-funnel-x-rise {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    30% {
+      opacity: 0;
+      transform: translateY(0.7px);
+    }
+    36% {
+      opacity: 1;
+      transform: translateY(-2.26px);
+      animation-timing-function: linear;
+    }
+    41% {
+      opacity: 1;
+      transform: translate(0.62px, -3.12px);
+      animation-timing-function: linear;
+    }
+    45% {
+      opacity: 0;
+      transform: translate(0.96px, -3.35px);
+    }
+  }
+  @keyframes cz-ani-funnel-x-left {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    47% {
+      opacity: 0;
+      transform: translate(1.44px, 1.26px);
+    }
+    55% {
+      opacity: 1;
+      transform: none;
+    }
+    64% {
+      opacity: 0;
+      transform: translate(-2.36px, 0.66px);
+    }
+  }
+  @keyframes cz-ani-funnel-x-middle {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    44% {
+      opacity: 0;
+      transform: translateY(1.74px);
+    }
+    53% {
+      opacity: 1;
+      transform: none;
+    }
+    61% {
+      opacity: 0;
+      transform: translateY(0.52px);
+    }
+  }
+  @keyframes cz-ani-funnel-x-right {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    49% {
+      opacity: 0;
+      transform: translate(-1.44px, 1.26px);
+    }
+    57% {
+      opacity: 1;
+      transform: none;
+    }
+    66% {
+      opacity: 0;
+      transform: translate(2.36px, 0.66px);
+    }
+  }
+}

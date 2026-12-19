@@ -1,0 +1,101 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The bar stays upright as the case turns around it. */
+  .cz-ani-battery-low {
+    --cz-ani-span: 1680ms;
+  }
+  .cz-ani-battery-low [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.29, 1);
+  }
+  .cz-ani-battery-low [data-part="body"] {
+    --cz-ani-track: cz-ani-battery-low-body;
+    transform-origin: 10.46px 12px;
+  }
+  .cz-ani-battery-low [data-part="bar"] {
+    --cz-ani-track: cz-ani-battery-low-bar;
+  }
+  .cz-ani-battery-low [data-part="dot"] {
+    --cz-ani-track: cz-ani-battery-low-dot;
+  }
+  @keyframes cz-ani-battery-low-body {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(0.04px, -0.11px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+    }
+    39% {
+      transform: translate(1.65px, 1.5px) rotate(-94deg);
+    }
+    49%,
+    60% {
+      transform: translate(1.54px, 1.54px) rotate(-90deg);
+    }
+    66% {
+      transform: translate(1.62px, 1.51px) rotate(-93deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+    }
+    92% {
+      transform: translate(0.03px, -0.08px) rotate(3deg);
+    }
+  }
+  @keyframes cz-ani-battery-low-bar {
+    0%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    11% {
+      transform: translate(-0.19px, 0.14px);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.39, 1);
+    }
+    30% {
+      transform: translate(5.84px, 0.14px);
+    }
+    39% {
+      transform: translate(5.84px, -0.87px);
+    }
+    49%,
+    60% {
+      transform: translate(5.84px, -0.45px);
+    }
+    66% {
+      transform: translate(5.84px, -0.68px);
+    }
+    74% {
+      transform: translate(5.84px, 0.14px);
+      animation-timing-function: cubic-bezier(0.61, 0, 0.61, 1);
+    }
+    92% {
+      transform: translate(-0.12px, 0.14px);
+    }
+  }
+  @keyframes cz-ani-battery-low-dot {
+    0%,
+    32%,
+    69%,
+    100% {
+      transform: translateY(-0.24px);
+      opacity: 0;
+    }
+    39% {
+      transform: translateY(0.58px);
+      opacity: 1;
+    }
+    45% {
+      transform: translateY(-0.25px);
+      opacity: 1;
+    }
+    51%,
+    60% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+    64% {
+      transform: translateY(0.22px);
+      opacity: 1;
+    }
+  }
+}

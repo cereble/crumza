@@ -1,9 +1,25 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { iconPaths, browserPaths as paths } from './site-pages.ts';
 
-// Every page the sitemap lists, read from the build, so a new page is checked without being named here.
-const sitemap = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
-const paths = [...sitemap.matchAll(/<loc>https:\/\/crumza\.com([^<]*)<\/loc>/g)].map((match) => match[1] ?? '/');
+const dist = new URL('../dist/', import.meta.url);
+
+// Every icon page, read from the build without a browser: the browser below loads only a sample of them.
+test('every icon page has its title, description, canonical address, one h1 and links that lead somewhere', () => {
+  const faults: string[] = [];
+  for (const path of iconPaths) {
+    const html = readFileSync(new URL(`.${path}index.html`, dist), 'utf8');
+    if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) faults.push(`${path}: not one h1`);
+    if ((/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '').length <= 5) faults.push(`${path}: no title`);
+    if (!/<meta name="description" content="[^"]{40,}"/.test(html)) faults.push(`${path}: no description`);
+    if (!html.includes(`<link rel="canonical" href="https://crumza.com${path}"`)) faults.push(`${path}: no canonical`);
+    for (const [, href = ''] of html.matchAll(/href="(\/[^"#?]*)/g)) {
+      const file = href.endsWith('/') ? `.${href}index.html` : `.${href}`;
+      if (!existsSync(new URL(file, dist))) faults.push(`${path}: ${href} leads nowhere`);
+    }
+  }
+  expect(faults).toEqual([]);
+});
 
 // Each link is asked for once in a run, however many pages carry it, so the suite grows with the pages, not with
 // pages times links.

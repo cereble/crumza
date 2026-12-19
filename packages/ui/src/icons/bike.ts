@@ -1,21 +1,48 @@
-// Bike, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Bike. */
 export const bikeIcon: string = `<svg class="cz-ani cz-ani-bike" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="dust"><path d="M17.2 18.75L15.47 17.75"/><path d="M18.5 18L18.5 16"/><path d="M19.8 18.75L21.53 17.75"/></g>
-  <g data-part="bike"><circle cx="5.5" cy="15.5" r="3.5"/><g data-part="wheel"><circle cx="18.5" cy="15.5" r="3.5"/><g data-part="whirl"><path d="M18.5 14.8L18.5 13.3M19.2 15.5L20.7 15.5M18.5 16.2L18.5 17.7M17.8 15.5L16.3 15.5"/></g></g><path d="M5.5 15.5 9.5 8.5M5.5 15.5h6"/><path data-fill="solid" d="M9.5 8.5 11.5 15.5 16 8.5z"/><path d="M16 8.5l2.5 7"/><path d="M16 8.5 15.2 6h2.3"/><path d="M9.5 8.5 9 6.5M7.5 6.5h3.5"/></g>
+  <g data-part="rear">
+    <path data-fill="ink" d="M6.012 19.613A3.18 3.18 0 1 0 2.872 17.943"/>
+    <path data-fill="ink" opacity="0.54" d="M6.012 19.613A3.18 3.18 0 0 1 2.872 17.943"/>
+  </g>
+  <g data-part="front">
+    <path data-fill="ink" d="M21.431 15.789A3.18 3.18 0 1 0 20.098 19.086"/>
+    <path data-fill="ink" opacity="0.54" d="M21.431 15.789A3.18 3.18 0 0 1 20.098 19.086"/>
+  </g>
+  <g data-part="bike">
+    <path d="M5.68 16.45 8.71 9.67M7.32 6.49 11.15 15.25Q12 17.17 12.84 15.25L15.386 9.52H8.66M5.92 6.49H9.03M18.32 16.45 14.48 7.38Q13.993 6.23 15.34 6.23H17.76"/>
+  </g>
+  <path data-part="bump" opacity="0" d="M9.12 21.58C10.51 21.58 10.37 20.28 12 20.28S13.49 21.58 14.88 21.58"/>
 </svg>`;
 
-/** Bike 2. */
+/** Cyclist. */
 export const bikeIcon2: string = `<svg class="cz-ani cz-ani-bike-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="wind"><path d="M4 5h-3.5M3 9h-4"/></g>
-  <g data-part="skid"><path d="M21.2 19.29L22.2 17.56"/><path d="M21.77 19.91L23.58 19.06"/><path d="M21.88 20.74L23.85 21.09"/></g>
-  <g data-part="ride"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><g data-part="whirl-a"><path d="M5.5 16.3L5.5 14.8M6.2 17L7.7 17M5.5 17.7L5.5 19.2M4.8 17L3.3 17"/></g><g data-part="whirl-b"><path d="M18.5 16.3L18.5 14.8M19.2 17L20.7 17M18.5 17.7L18.5 19.2M17.8 17L16.3 17"/></g><g data-part="rider"><path d="M12 17v-3.5L8.5 10.5l4-3.3 2.2 3.3h2.8"/><g data-part="head"><circle data-fill="solid" cx="15" cy="4.5" r="1.5"/></g></g></g>
+  <g data-part="ride">
+    <g data-part="rear">
+      <path data-fill="ink" d="M2.648 17.249A2.88 2.88 0 1 0 5.099 14.798"/>
+      <path data-fill="ink" opacity="0.42" d="M2.648 17.249A2.88 2.88 0 0 1 5.099 14.798"/>
+    </g>
+    <g data-part="front">
+      <path data-fill="ink" d="M15.934 16.343A2.88 2.88 0 1 0 19.05 14.823"/>
+      <path data-fill="ink" opacity="0.42" d="M15.934 16.343A2.88 2.88 0 0 1 19.05 14.823"/>
+    </g>
+    <g data-part="rider">
+      <path data-fill="ink" d="M9.08 10.33L11.62 7.86Q12.42 7.07 13.18 7.79L15.21 9.64C16.12 10.47 16.91 10.4 18.46 10.4"/>
+      <circle data-part="head" cx="15.69" cy="4.51" r="2.02" fill="currentColor" stroke="none"/>
+      <g data-part="thigh">
+        <path data-fill="ink" d="M9.08 10.33C9.92 11.19 11.27 12.35 11.77 13.44"/>
+        <path data-part="shin" data-fill="ink" d="M11.77 13.44Q11.98 14.91 12 16.77"/>
+      </g>
+    </g>
+  </g>
 </svg>`;
 
-/** Bike 3. */
+/** Wheel. */
 export const bikeIcon3: string = `<svg class="cz-ani cz-ani-bike-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="bang"><path d="M22.24 18.02L21.89 16.05"/><path d="M23.46 18.35L24.75 16.82"/><path d="M24 19.5L26 19.5"/></g>
-  <g data-part="dust"><path d="M5.68 19.32L3.99 18.71"/><path d="M7 18.4L7 16.6"/><path d="M8.32 19.32L10.01 18.71"/></g>
-  <g data-part="roll"><path d="M14.5 6.5v-3h3"/><path d="M14.5 3.5C8.5 3.5 4.5 8 4.5 15.5"/><g data-part="tail"><circle data-fill="solid" cx="4.5" cy="17.5" r="2"/></g><circle data-fill="solid" cx="14.5" cy="13" r="6.5"/><g data-part="spokes"><path data-fill="cutout" d="M14.5 11.4L14.5 8.8M15.89 12.2L18.14 10.9M15.89 13.8L18.14 15.1M14.5 14.6L14.5 17.2M13.11 13.8L10.86 15.1M13.11 12.2L10.86 10.9"/></g></g>
+  <g data-part="frame">
+    <path d="M4.48 16.65C4.04 9.55 7.44 5.08 14.7 5.08M8.08 3.49Q9.19 3.23 10.46 3.28M8.9 3.343 9.76 5.97"/>
+    <path d="M14.7 7.79V5.08C14.7 3.54 15.11 3.08 16.44 3.08H17.52"/>
+    <circle data-fill="solid" cx="4.48" cy="18.59" r="1.94"/>
+    <circle data-fill="solid" cx="14.7" cy="14.16" r="6.37"/>
+  </g>
+  <g data-part="spokes"><path data-fill="cutout" d="M14.7 14.16Q15.177 12.094 16.160 10.880M14.7 14.16Q16.250 15.606 16.810 17.064M14.7 14.16Q12.673 14.780 11.130 14.535"/></g>
 </svg>`;

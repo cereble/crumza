@@ -1,0 +1,104 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Hard drive. */
+  .cz-ani-hard-drive {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-hard-drive [data-part] {
+    animation-timing-function: cubic-bezier(0.405, 0, 0.405, 1);
+  }
+  .cz-ani-hard-drive [data-part="case"] {
+    --cz-ani-track: cz-ani-hard-drive-case;
+  }
+  @keyframes cz-ani-hard-drive-case {
+    0%,
+    6% {
+      transform: none;
+    }
+    14% {
+      transform: translate(0px, 0.19px);
+    }
+    34% {
+      transform: translate(0px, -2.23px);
+    }
+    43% {
+      transform: translate(0px, -2.08px);
+    }
+    52% {
+      transform: translate(0px, -2.18px);
+    }
+    70% {
+      transform: translate(0px, 0.16px);
+    }
+    82% {
+      transform: translate(0px, -0.055px);
+    }
+    94%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-hard-drive [data-part="bay"] {
+    --cz-ani-track: cz-ani-hard-drive-bay;
+  }
+  @keyframes cz-ani-hard-drive-bay {
+    0%,
+    3% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0px, -0.5px);
+    }
+    28% {
+      transform: translate(0px, 2.35px);
+    }
+    36% {
+      transform: translate(0px, 2.16px);
+    }
+    51% {
+      transform: translate(0px, 2.26px);
+    }
+    69% {
+      transform: translate(0px, -0.43px);
+    }
+    80% {
+      transform: translate(0px, 0.035px);
+    }
+    93%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-hard-drive [data-part="read"] {
+    --cz-ani-track: cz-ani-hard-drive-read;
+  }
+  @keyframes cz-ani-hard-drive-read {
+    0%,
+    3% {
+      transform: none;
+    }
+    12% {
+      transform: translate(-2.6px, -0.5px);
+    }
+    28% {
+      transform: translate(-3.12px, 2.35px);
+    }
+    36% {
+      transform: translate(-2.93px, 2.16px);
+    }
+    51% {
+      transform: translate(0.21px, 2.26px);
+    }
+    69% {
+      transform: translate(-0.37px, -0.43px);
+    }
+    80% {
+      transform: translate(0.17px, 0.035px);
+    }
+    93%,
+    100% {
+      transform: none;
+    }
+  }
+}

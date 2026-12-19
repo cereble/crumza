@@ -1,0 +1,61 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Animate across the panels and along the antenna using the satellite’s 45° axes. */
+  .cz-ani-satellite {
+    --cz-ani-span: 1180ms;
+  }
+  .cz-ani-satellite [data-part="craft"],
+  .cz-ani-satellite [data-part="near"],
+  .cz-ani-satellite [data-part="far"] {
+    --cz-ani-track: cz-ani-satellite-lock;
+    transform-origin: 11.3px 12.7px;
+  }
+  .cz-ani-satellite [data-part="near"] {
+    --cz-ani-charge: 0.25px;
+    --cz-ani-near-opacity: 0.57;
+  }
+  .cz-ani-satellite [data-part="near"],
+  .cz-ani-satellite [data-part="far"] {
+    --cz-ani-lift: -0.55px;
+  }
+  .cz-ani-satellite [data-part="far"] {
+    --cz-ani-send: -1.08px;
+    --cz-ani-far-opacity: 0.56;
+  }
+  @keyframes cz-ani-satellite-lock {
+    0% {
+      transform: rotate(45deg) translateX(0px) rotate(0deg) translateY(0px) rotate(-45deg);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.23, 1);
+    }
+    22% {
+      transform: rotate(45deg) translateX(1.05px) rotate(-12deg) translateY(0px) rotate(-45deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.24, 1);
+    }
+    42% {
+      transform: rotate(45deg) translateX(-0.9px) rotate(9deg) translateY(0px) rotate(-45deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.22, 1);
+    }
+    58% {
+      transform: rotate(45deg) translateX(0.19px) rotate(-2.2deg) translateY(var(--cz-ani-charge, 0px)) rotate(-45deg);
+      opacity: var(--cz-ani-near-opacity, 1);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.21, 1);
+    }
+    68% {
+      transform: rotate(45deg) translateX(0px) rotate(0deg) translateY(var(--cz-ani-lift, 0px)) rotate(-45deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.31, 0, 0.28, 1);
+    }
+    79% {
+      transform: rotate(45deg) translateX(0px) rotate(0deg) translateY(var(--cz-ani-send, 0px)) rotate(-45deg);
+      opacity: var(--cz-ani-far-opacity, 1);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.25, 1);
+    }
+    96%,
+    100% {
+      transform: rotate(45deg) translateX(0px) rotate(0deg) translateY(0px) rotate(-45deg);
+      opacity: 1;
+    }
+  }
+}

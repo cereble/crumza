@@ -1,25 +1,22 @@
-// Play, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Play. */
 export const playIcon: string = `<svg class="cz-ani cz-ani-play" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="echo"><circle cx="12" cy="12" r="9"/></g>
-  <g data-part="ring"><circle data-fill="solid" cx="12" cy="12" r="9"/></g>
-  <g data-part="wind"><path d="M1.5 9.5h3M0.5 12h3.5M1.5 14.5h3"/></g>
-  <g data-part="tri"><path data-fill="hole" d="M10 8.4v7.2a.6.6 0 0 0 .9.52l6-3.6a.6.6 0 0 0 0-1.04l-6-3.6a.6.6 0 0 0-.9.52z"/></g>
+  <circle data-fill="solid" cx="12" cy="12" r="9.25"/>
+  <path data-part="cue" data-fill="hole" d="M9.6 9.18C9.6 8 10.08 7.72 11.1 8.31L15.84 11.05C16.93 11.68 16.93 12.32 15.84 12.95L11.1 15.69C10.08 16.28 9.6 16 9.6 14.82Z"/>
+  <path data-part="back" data-fill="cutout" opacity="0" d="M9.6 8.35V15.65"/>
+  <path data-part="front" data-fill="cutout" opacity="0" d="M14.4 8.35V15.65"/>
 </svg>`;
 
-/** Play 2. */
+/** Play square. */
 export const playIcon2: string = `<svg class="cz-ani cz-ani-play-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="ghost-1"><path d="M10 8.3v7.4a.6.6 0 0 0 .9.5l6-3.7a.6.6 0 0 0 0-1l-6-3.7a.6.6 0 0 0-.9.5z"/></g>
-  <g data-part="ghost-2"><path d="M10 8.3v7.4a.6.6 0 0 0 .9.5l6-3.7a.6.6 0 0 0 0-1l-6-3.7a.6.6 0 0 0-.9.5z"/></g>
-  <g data-part="box"><rect data-fill="solid" x="3" y="3" width="18" height="18" rx="5"/><g data-part="dash"><g data-part="tri"><path data-fill="hole" d="M10 8.3v7.4a.6.6 0 0 0 .9.5l6-3.7a.6.6 0 0 0 0-1l-6-3.7a.6.6 0 0 0-.9.5z"/></g></g></g>
+  <path data-fill="solid" d="M9.6 2.75H14.4C19.5 2.75 21.25 4.5 21.25 9.6V14.4C21.25 19.5 19.5 21.25 14.4 21.25H9.6C4.5 21.25 2.75 19.5 2.75 14.4V9.6C2.75 4.5 4.5 2.75 9.6 2.75Z"/>
+  <path data-part="cue" data-fill="hole" d="M9.6 9.18C9.6 8 10.08 7.72 11.1 8.31L15.84 11.05C16.93 11.68 16.93 12.32 15.84 12.95L11.1 15.69C10.08 16.28 9.6 16 9.6 14.82Z"/>
+  <path data-part="rail" data-fill="cutout" opacity="0" d="M7.7 17.38H16.3"/>
+  <path data-part="head" data-fill="cutout" opacity="0" d="M7.7 17.38H11.3"/>
 </svg>`;
 
-/** Play 3. */
+/** Play pause. */
 export const playIcon3: string = `<svg class="cz-ani cz-ani-play-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="beat"><path d="M18.2 18.45L16.21 17.3"/><path d="M19.5 17.7L19.5 15.4"/><path d="M20.8 18.45L22.79 17.3"/></g>
-  <g data-part="thud"><path d="M13.8 19.8h-1.6M22.7 19.8h1.6"/></g>
-  <g data-part="tri"><g data-part="tri-roll"><path data-fill="solid" d="M4 6.3v11.4a.7.7 0 0 0 1.1.6l8-5.7a.7.7 0 0 0 0-1.2l-8-5.7a.7.7 0 0 0-1.1.6z"/></g></g>
-  <g data-part="bar-1"><path d="M16.5 6v12"/></g>
-  <g data-part="bar-2"><path d="M20 6v12"/></g>
+  <path data-part="play" data-fill="solid" d="M2.74 8.44C2.74 5.91 4.01 5.6 6.07 6.97L11.04 10.15C12.92 11.4 12.92 12.6 11.04 13.85L6.07 17.03C4.01 18.4 2.74 18.09 2.74 15.56Z"/>
+  <path data-part="upper" data-fill="ink" d="M16.45 6.8V17.2"/>
+  <path data-part="lower" data-fill="ink" d="M20.88 6.8V17.2"/>
 </svg>`;

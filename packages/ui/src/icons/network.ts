@@ -1,18 +1,49 @@
-// Network, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Network. */
 export const networkIcon: string = `<svg class="cz-ani cz-ani-network" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="ripple"><circle cx="12" cy="13" r="3"/></g>
-  <g data-part="net"><path data-part="l1" pathLength="1" d="M12 10V6"/><path data-part="l2" pathLength="1" d="M9.65 14.9 6.05 17.75"/><path data-part="l3" pathLength="1" d="M14.35 14.9 17.95 17.75"/><g data-part="s1"><circle data-fill="solid" cx="12" cy="4" r="2"/></g><g data-part="s2"><circle data-fill="solid" cx="4.5" cy="19" r="2"/></g><g data-part="s3"><circle data-fill="solid" cx="19.5" cy="19" r="2"/></g><g data-part="hub"><circle data-fill="solid" cx="12" cy="13" r="3"/></g></g>
+  <g data-part="node">
+    <path data-fill="ink" d="M12 12.25V8.8"/>
+    <path data-fill="solid" d="M12 2.58c2.14 0 3.07.93 3.07 3.07s-.93 3.07-3.07 3.07-3.07-.93-3.07-3.07.93-3.07 3.07-3.07Z"/>
+    <g data-part="relay" opacity="0"><circle data-fill="hole" fill="currentColor" stroke="none" cx="12" cy="5.65" r="1.18"/></g>
+  </g>
+  <g data-part="left">
+    <path data-fill="ink" d="M12 12.25c-.79 1.46-2.39 1.77-3.51 2.91"/>
+    <path data-fill="solid" d="M6.25 14.55c2.01 0 2.85.84 2.85 2.85s-.84 2.85-2.85 2.85-2.85-.84-2.85-2.85 .84-2.85 2.85-2.85Z"/>
+    <g data-part="source" opacity="0"><circle data-fill="hole" fill="currentColor" stroke="none" cx="6.25" cy="17.4" r="1.11"/></g>
+  </g>
+  <g data-part="right">
+    <path data-fill="ink" d="M12 12.25c.79 1.46 2.39 1.77 3.51 2.91"/>
+    <path data-fill="solid" d="M17.75 14.55c2.01 0 2.85.84 2.85 2.85s-.84 2.85-2.85 2.85-2.85-.84-2.85-2.85 .84-2.85 2.85-2.85Z"/>
+    <g data-part="target" opacity="0"><circle data-fill="hole" fill="currentColor" stroke="none" cx="17.75" cy="17.4" r="1.11"/></g>
+  </g>
 </svg>`;
 
-/** Network 2. */
+/** Hierarchy. */
 export const networkIcon2: string = `<svg class="cz-ani cz-ani-network-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="jolt"><path d="M6 4.5H4M6 7H4.5M18 4.5h2M18 7h1.5"/></g>
-  <g data-part="tree"><g data-part="hang"><path d="M12 8.5V12"/><path d="M5.5 15.5V14a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.5"/><g data-part="box-l"><rect data-fill="solid" x="2.5" y="15.5" width="6" height="6" rx="1.5"/><g data-part="led-l"><path data-fill="cutout" d="M5.5 18.5h.01"/></g></g><g data-part="box-r"><rect data-fill="solid" x="15.5" y="15.5" width="6" height="6" rx="1.5"/><g data-part="led-r"><path data-fill="cutout" d="M18.5 18.5h.01"/></g></g></g><g data-part="top"><rect data-fill="solid" x="8.5" y="2.5" width="7" height="6" rx="1.5"/><g data-part="led-t"><path data-fill="cutout" d="M11 5.5h2"/></g></g></g>
+  <g data-part="branch">
+    <path data-fill="ink" d="M12 9.22V12M6.55 15V14.48C6.55 12.66 7.21 12 9.03 12H14.97C16.79 12 17.45 12.66 17.45 14.48V15"/>
+    <g data-part="root">
+      <path data-fill="solid" d="M12 2.34C14.95 2.34 15.7 3.11 15.7 5.34S14.95 8.34 12 8.34S8.3 7.57 8.3 5.34S9.05 2.34 12 2.34Z"/>
+      <path data-fill="cutout" d="M11.35 5.34H12.65"/>
+    </g>
+    <g data-part="left">
+      <path data-fill="solid" d="M6.55 15.36c2.02 0 2.8.78 2.8 2.8s-.78 2.8-2.8 2.8-2.8-.78-2.8-2.8.78-2.8 2.8-2.8Z"/>
+    </g>
+    <g data-part="right">
+      <path data-fill="solid" d="M17.45 15.36c2.02 0 2.8.78 2.8 2.8s-.78 2.8-2.8 2.8-2.8-.78-2.8-2.8.78-2.8 2.8-2.8Z"/>
+    </g>
+  </g>
 </svg>`;
 
-/** Network 3. */
+/** Mesh. */
 export const networkIcon3: string = `<svg class="cz-ani cz-ani-network-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="mesh"><g data-part="ring-b"><circle cx="18" cy="4.5" r="2"/></g><g data-part="ring-c"><circle cx="19" cy="16.5" r="2.5"/></g><g data-part="ring-d"><circle cx="8" cy="19.5" r="2"/></g><g data-part="ring-a"><circle cx="5.5" cy="7" r="3"/></g><path d="M8.44 6.41L16.04 4.89M18.17 6.49L18.79 14.01M16.59 17.16L9.93 18.97M7.61 17.54L6.09 9.94M7.95 8.73L16.96 15.06"/><g data-part="a"><circle data-fill="solid" cx="5.5" cy="7" r="3"/></g><g data-part="b"><circle data-fill="solid" cx="18" cy="4.5" r="2"/></g><g data-part="c"><circle data-fill="solid" cx="19" cy="16.5" r="2.5"/></g><g data-part="d"><circle data-fill="solid" cx="8" cy="19.5" r="2"/></g><g data-part="packet"><circle data-fill="hole" cx="5.5" cy="7" r="1"/></g></g>
+  <g data-part="rim">
+    <path d="M16.589 17.565L9.123 18.615M6.435 16.589L5.385 9.123M7.411 6.435L14.877 5.385M17.565 7.411L18.615 14.877"/>
+    <circle data-fill="solid" cx="18.946" cy="17.234" r="2.38"/>
+    <circle data-fill="solid" cx="6.766" cy="18.946" r="2.38"/>
+    <circle data-fill="solid" cx="5.054" cy="6.766" r="2.38"/>
+    <circle data-fill="solid" cx="17.234" cy="5.054" r="2.38"/>
+    <circle data-fill="always" stroke="none" cx="12" cy="12" r="1.82"/>
+  </g>
+  <path data-part="east" d="M13.549 13.168L17.045 15.802"/>
+  <path data-part="west" d="M10.451 10.832L6.955 8.198"/>
 </svg>`;

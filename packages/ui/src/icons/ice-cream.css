@@ -1,0 +1,105 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Ice cream. */
+  .cz-ani-ice-cream {
+    --cz-ani-span: 1740ms;
+  }
+  .cz-ani-ice-cream [data-part] {
+    transform-origin: 12px 12.64px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.62, 1);
+  }
+  /* The rim and scoop share a pivot while the melting drop falls freely. */
+  .cz-ani-ice-cream [data-part="cone"] {
+    --cz-ani-track: cz-ani-ice-cream-cone;
+  }
+  .cz-ani-ice-cream [data-part="scoop"] {
+    --cz-ani-track: cz-ani-ice-cream-cone, cz-ani-ice-cream-scoop;
+  }
+  .cz-ani-ice-cream [data-part="drop"] {
+    --cz-ani-track: cz-ani-ice-cream-drop;
+  }
+  @keyframes cz-ani-ice-cream-cone {
+    0%,
+    1%,
+    99%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    13% {
+      translate: -1.06px -0.13px;
+      rotate: -7deg;
+    }
+    36% {
+      translate: 1.39px 0.23px;
+      rotate: 10deg;
+    }
+    47% {
+      translate: 1.17px 0.38px;
+      rotate: 8.4deg;
+    }
+    63% {
+      translate: -0.83px -0.07px;
+      rotate: -5.5deg;
+    }
+    80% {
+      translate: 0.43px 0.09px;
+      rotate: 2.8deg;
+    }
+    92% {
+      translate: -0.14px 0px;
+      rotate: -0.9deg;
+    }
+  }
+  @keyframes cz-ani-ice-cream-scoop {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    18% {
+      transform: rotate(-2.3deg);
+    }
+    42% {
+      transform: rotate(3.4deg);
+    }
+    65% {
+      transform: rotate(-2deg);
+    }
+    83% {
+      transform: rotate(1.3deg);
+    }
+  }
+  @keyframes cz-ani-ice-cream-drop {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+    27% {
+      transform: translate(1px, -0.41px);
+      opacity: 0;
+    }
+    33% {
+      transform: translate(1.57px, 0.12px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.333, 0.25, 0.667, 0.76);
+    }
+    48% {
+      transform: translate(1.86px, 2.88px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.333, 0.19, 0.667, 0.4);
+    }
+    61% {
+      opacity: 1;
+    }
+    72% {
+      transform: translate(1.03px, 8.46px);
+      opacity: 0;
+    }
+  }
+}

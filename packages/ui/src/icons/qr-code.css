@@ -1,0 +1,102 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Open each pair of markers as the reader passes through. */
+  .cz-ani-qr-code {
+    --cz-ani-span: 1100ms;
+  }
+  .cz-ani-qr-code [data-part="start"],
+  .cz-ani-qr-code [data-part="lower"] {
+    --cz-ani-track: cz-ani-qr-code-enter;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.26, 1);
+  }
+  .cz-ani-qr-code [data-part="end"],
+  .cz-ani-qr-code [data-part="modules"] {
+    --cz-ani-track: cz-ani-qr-code-exit;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.26, 1);
+  }
+  .cz-ani-qr-code [data-part="start"],
+  .cz-ani-qr-code [data-part="end"] {
+    --cz-ani-side: -1;
+  }
+  .cz-ani-qr-code [data-part="lower"],
+  .cz-ani-qr-code [data-part="modules"] {
+    --cz-ani-side: 1;
+  }
+  .cz-ani-qr-code [data-part="reader"] {
+    --cz-ani-track: cz-ani-qr-code-read;
+  }
+  @keyframes cz-ani-qr-code-enter {
+    0%,
+    1% {
+      transform: translate(0px, 0px);
+    }
+    9% {
+      transform: translate(0.58px, calc(-0.38px * var(--cz-ani-side)));
+    }
+    22% {
+      transform: translate(-1.1px, calc(1.09px * var(--cz-ani-side)));
+    }
+    49% {
+      transform: translate(-0.68px, calc(1.09px * var(--cz-ani-side)));
+    }
+    65% {
+      transform: translate(0.18px, calc(-0.25px * var(--cz-ani-side)));
+    }
+    71% {
+      transform: translate(-0.07px, calc(0.07px * var(--cz-ani-side)));
+    }
+    81%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  @keyframes cz-ani-qr-code-exit {
+    0%,
+    15% {
+      transform: translate(0px, 0px);
+    }
+    23% {
+      transform: translate(-0.58px, calc(-0.38px * var(--cz-ani-side)));
+    }
+    36% {
+      transform: translate(0.68px, calc(1.09px * var(--cz-ani-side)));
+    }
+    63% {
+      transform: translate(1.1px, calc(1.09px * var(--cz-ani-side)));
+    }
+    79% {
+      transform: translate(-0.18px, calc(-0.25px * var(--cz-ani-side)));
+    }
+    85% {
+      transform: translate(0.07px, calc(0.07px * var(--cz-ani-side)));
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  @keyframes cz-ani-qr-code-read {
+    0%,
+    1%,
+    95%,
+    100% {
+      opacity: 0;
+      transform: translateX(0px);
+    }
+    18% {
+      transform: translateX(-6.1px);
+      opacity: 0;
+    }
+    24% {
+      opacity: 1;
+    }
+    61% {
+      opacity: 1;
+    }
+    67% {
+      transform: translateX(6.1px);
+      opacity: 0;
+    }
+  }
+}

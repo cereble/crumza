@@ -3,13 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const webhook: IconDoc = {
   slug: 'webhook',
   name: 'Webhook',
-  group: 'Technology and AI',
-  summary:
-    'The webhook icon, in 3 designs. Also found as webhook, hook, event, api, callback, signal, trigger, catch, route, relay, nodes.',
+  group: 'Development',
+  summary: 'Sends an event to another service.',
   tags: ['webhook', 'hook', 'event', 'api', 'callback', 'signal', 'trigger', 'catch', 'route', 'relay', 'nodes'],
   designs: [
-    { id: 'webhook', label: 'Webhook', motion: 'Its 8 parts turn, stretch and fade, each in its turn.' },
-    { id: 'webhook-2', label: 'Webhook 2', motion: 'Its 5 parts turn, stretch and fade, each in its turn.' },
-    { id: 'webhook-3', label: 'Webhook 3', motion: 'Its 7 parts stretch, fade and draw themselves, each in its turn.' },
+    {
+      id: 'webhook',
+      label: 'Webhook',
+      motion: 'Three hooks meet and pass a signal from one loop to the next.',
+    },
+    {
+      id: 'webhook-2',
+      label: 'Hook',
+      motion: 'The hook pulls back and swings up, sending two waves from its tip.',
+    },
+    {
+      id: 'webhook-3',
+      label: 'Nodes',
+      motion: 'The top node pushes right, the middle slides left and the last springs forward.',
+    },
   ],
 };

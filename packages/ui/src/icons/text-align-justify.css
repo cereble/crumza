@@ -1,0 +1,210 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Both margins open together. Shorten each line only along its length to preserve stroke weight. */
+  .cz-ani-text-align-justify {
+    --cz-ani-span: 1390ms;
+  }
+  .cz-ani-text-align-justify [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.24, 1);
+    transform-origin: 12px 12px;
+  }
+  .cz-ani-text-align-justify [data-part="lead"] {
+    --cz-ani-track: cz-ani-text-align-justify-lead;
+  }
+  @keyframes cz-ani-text-align-justify-lead {
+    0%,
+    1% {
+      transform: translateX(0px) scaleX(1);
+    }
+    8% {
+      transform: translateX(0.35px) scaleX(1.06);
+    }
+    21% {
+      transform: translateX(-1.45px) scaleX(0.596);
+    }
+    30% {
+      transform: translateX(0.13px) scaleX(0.622);
+    }
+    39% {
+      transform: translateX(0px) scaleX(0.61);
+    }
+    56% {
+      transform: translateX(0px) scaleX(0.61);
+    }
+    63% {
+      transform: translateX(0.41px) scaleX(0.575);
+      animation-timing-function: cubic-bezier(0.46, 0.01, 0.3, 1);
+    }
+    75% {
+      transform: translateX(-0.36px) scaleX(1.066);
+    }
+    82% {
+      transform: translateX(0.16px) scaleX(0.978);
+    }
+    88% {
+      transform: translateX(-0.04px) scaleX(1.009);
+    }
+    99%,
+    100% {
+      transform: translateX(0px) scaleX(1);
+    }
+  }
+  .cz-ani-text-align-justify [data-part="body"] {
+    --cz-ani-track: cz-ani-text-align-justify-body;
+  }
+  @keyframes cz-ani-text-align-justify-body {
+    0%,
+    1% {
+      transform: translateX(0px) scaleX(1);
+    }
+    12% {
+      transform: translateX(-0.35px) scaleX(1.06);
+    }
+    25% {
+      transform: translateX(1.45px) scaleX(0.596);
+    }
+    34% {
+      transform: translateX(-0.13px) scaleX(0.622);
+    }
+    43% {
+      transform: translateX(0px) scaleX(0.61);
+    }
+    60% {
+      transform: translateX(0px) scaleX(0.61);
+    }
+    67% {
+      transform: translateX(-0.41px) scaleX(0.575);
+      animation-timing-function: cubic-bezier(0.46, 0.01, 0.3, 1);
+    }
+    79% {
+      transform: translateX(0.36px) scaleX(1.066);
+    }
+    86% {
+      transform: translateX(-0.16px) scaleX(0.978);
+    }
+    92% {
+      transform: translateX(0.04px) scaleX(1.009);
+    }
+    99%,
+    100% {
+      transform: translateX(0px) scaleX(1);
+    }
+  }
+  .cz-ani-text-align-justify [data-part="line"] {
+    --cz-ani-track: cz-ani-text-align-justify-line;
+  }
+  @keyframes cz-ani-text-align-justify-line {
+    0%,
+    1% {
+      transform: translateX(0px) scaleX(1);
+    }
+    16% {
+      transform: translateX(0.35px) scaleX(1.06);
+    }
+    29% {
+      transform: translateX(-1.45px) scaleX(0.596);
+    }
+    38% {
+      transform: translateX(0.13px) scaleX(0.622);
+    }
+    47% {
+      transform: translateX(0px) scaleX(0.61);
+    }
+    64% {
+      transform: translateX(0px) scaleX(0.61);
+    }
+    71% {
+      transform: translateX(0.41px) scaleX(0.575);
+      animation-timing-function: cubic-bezier(0.46, 0.01, 0.3, 1);
+    }
+    83% {
+      transform: translateX(-0.36px) scaleX(1.066);
+    }
+    90% {
+      transform: translateX(0.16px) scaleX(0.978);
+    }
+    96% {
+      transform: translateX(-0.04px) scaleX(1.009);
+    }
+    99%,
+    100% {
+      transform: translateX(0px) scaleX(1);
+    }
+  }
+  .cz-ani-text-align-justify [data-part="tail"] {
+    --cz-ani-track: cz-ani-text-align-justify-tail;
+  }
+  @keyframes cz-ani-text-align-justify-tail {
+    0%,
+    1%,
+    11% {
+      transform: translateX(0px) scaleX(1);
+    }
+    20% {
+      transform: translateX(-0.32px) scaleX(1.048);
+    }
+    33% {
+      transform: translateX(3.41px) scaleX(0.799);
+    }
+    41% {
+      transform: translateX(1.878px) scaleX(0.828);
+    }
+    49% {
+      transform: translateX(1.982px) scaleX(0.82);
+    }
+    67% {
+      transform: translateX(1.982px) scaleX(0.82);
+    }
+    74% {
+      transform: translateX(2.342px) scaleX(0.778);
+      animation-timing-function: cubic-bezier(0.46, 0.01, 0.3, 1);
+    }
+    87% {
+      transform: translateX(-0.35px) scaleX(1.039);
+    }
+    93% {
+      transform: translateX(0.14px) scaleX(0.99);
+    }
+    99%,
+    100% {
+      transform: translateX(0px) scaleX(1);
+    }
+  }
+  .cz-ani-text-align-justify [data-part="margins"] {
+    --cz-ani-track: cz-ani-text-align-justify-margins;
+  }
+  @keyframes cz-ani-text-align-justify-margins {
+    0%,
+    1% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+    34% {
+      transform: scaleY(0.48);
+      opacity: 0;
+    }
+    42% {
+      transform: scaleY(1.042);
+      opacity: 1;
+    }
+    48% {
+      transform: scaleY(0.982);
+      opacity: 1;
+    }
+    54%,
+    57% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    64% {
+      transform: scaleY(0.58);
+      opacity: 0;
+    }
+    99%,
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+}

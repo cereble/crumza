@@ -3,17 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const cloudRain: IconDoc = {
   slug: 'cloud-rain',
   name: 'Cloud rain',
-  group: 'Nature and weather',
-  summary:
-    'The cloud rain icon, in 3 designs. Also found as cloud, rain, rainy, weather, shower, drop, drizzle, drip, puddle, downpour, wet.',
+  group: 'Weather',
+  summary: 'Shows rain in the forecast.',
   tags: ['cloud', 'rain', 'rainy', 'weather', 'shower', 'drop', 'drizzle', 'drip', 'puddle', 'downpour', 'wet'],
   designs: [
-    { id: 'cloud-rain', label: 'Cloud rain', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'cloud-rain-2', label: 'Cloud rain 2', motion: 'Its 6 parts slide, stretch and fade, each in its turn.' },
+    {
+      id: 'cloud-rain',
+      label: 'Cloud rain',
+      motion: 'A gust bends the rain and curls away as the shower returns.',
+    },
+    {
+      id: 'cloud-rain-2',
+      label: 'Raindrop',
+      motion: 'The drop splashes into ripples and springs back into shape.',
+    },
     {
       id: 'cloud-rain-3',
-      label: 'Cloud rain 3',
-      motion: 'Its 8 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Showers',
+      motion: 'Raindrops skip across the waves as the cloud rocks overhead.',
     },
   ],
 };

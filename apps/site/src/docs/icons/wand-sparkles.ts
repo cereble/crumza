@@ -3,21 +3,38 @@ import type { IconDoc } from '../types.ts';
 export const wandSparkles: IconDoc = {
   slug: 'wand-sparkles',
   name: 'Wand sparkles',
-  group: 'Design and creativity',
-  summary:
-    'The wand sparkles icon, in 3 designs. Also found as wand, sparkles, magic, wizard, effects, star, fairy, spell, hat, trick, magician.',
-  tags: ['wand', 'sparkles', 'magic', 'wizard', 'effects', 'star', 'fairy', 'spell', 'hat', 'trick', 'magician'],
+  group: 'Design',
+  summary: 'Applies a suggested effect or an automatic enhancement.',
+  tags: [
+    'wand',
+    'sparkles',
+    'magic',
+    'wizard',
+    'effects',
+    'star',
+    'fairy',
+    'spell',
+    'hat',
+    'trick',
+    'magician',
+    'rabbit',
+    'bunny',
+  ],
   designs: [
-    { id: 'wand-sparkles', label: 'Wand sparkles', motion: 'Its 6 parts turn, stretch and fade, each in its turn.' },
+    {
+      id: 'wand-sparkles',
+      label: 'Wand sparkles',
+      motion: 'Two glints gather at the wand’s tip, then spring apart as it flicks.',
+    },
     {
       id: 'wand-sparkles-2',
-      label: 'Wand sparkles 2',
-      motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Magic stick',
+      motion: 'The wand sweeps down and the two glints swing around it.',
     },
     {
       id: 'wand-sparkles-3',
-      label: 'Wand sparkles 3',
-      motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Magician’s hat',
+      motion: 'A star drops into the hat. Two rabbit ears pop up, twitch and duck back inside.',
     },
   ],
 };

@@ -1,15 +1,32 @@
-// Bell, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Bell. */
 export const bellIcon: string = `<svg class="cz-ani cz-ani-bell" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="wave-l"><path d="M3.7 7.6c-1 1.8-1 4.2 0 6"/></g>
-  <g data-part="wave-r"><path d="M20.3 7.6c1 1.8 1 4.2 0 6"/></g>
-  <g data-part="bell"><path d="M12 3.25v1.5"/><path data-fill="solid" d="M6.5 16.25V11a5.5 5.5 0 0 1 11 0v5.25l1.4 1.9a.4.4 0 0 1-.3.6H5.4a.4.4 0 0 1-.3-.6z"/><g data-part="clapper"><path data-fill="solid" d="M10 20.4a2.1 2.1 0 0 0 4 0"/></g></g>
+  <g data-part="suspension">
+    <path d="M12 2.52V4"/>
+    <g data-part="dome">
+      <path data-fill="solid" d="M12 4.16C8.23 4.16 5.9 6.49 5.68 10.15C5.49 13.2 3.46 13.24 3.46 15.18C3.46 16.86 5.12 17.28 12 17.28S20.54 16.86 20.54 15.18C20.54 13.24 18.51 13.2 18.32 10.15C18.1 6.49 15.77 4.16 12 4.16Z"/>
+      <g data-part="reflection"><path data-fill="cutout" d="M8.94 9.52C9.14 8.38 9.93 7.62 11.05 7.39"/></g>
+      <g data-part="clapper"><path data-fill="ink" d="M9.64 20.4C10.57 22.17 13.43 22.17 14.36 20.4"/></g>
+    </g>
+  </g>
 </svg>`;
 
-/** Bell 2. */
+/** Concierge bell. */
 export const bellIcon2: string = `<svg class="cz-ani cz-ani-bell-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="ding"><path d="M3.77 6.25L1.61 5"/><path d="M7.25 2.77L6 0.61"/><path d="M12 1.5L12 -1"/><path d="M16.75 2.77L18 0.61"/><path d="M20.23 6.25L22.39 5"/></g>
-  <g data-part="bell"><g data-part="btn"><path d="M12 9V6.4"/><path d="M10.2 6h3.6"/></g><g data-part="dome"><path data-fill="solid" d="M4 17a8 8 0 0 1 16 0z"/></g></g>
-  <g data-part="base"><path d="M3 20.5h18"/></g>
+  <g data-part="left" opacity="0"><path d="M3.03 7.62C3.74 6.25 4.61 5.43 5.78 4.86"/></g>
+  <g data-part="right" opacity="0"><path d="M20.97 7.62C20.26 6.25 19.39 5.43 18.22 4.86"/></g>
+  <g data-part="bell">
+    <path d="M12 5.41V8.01"/>
+    <g data-part="button">
+      <path d="M9.38 3.12H14.62M12 3.12V6.02"/>
+    </g>
+    <g data-part="dome">
+      <path data-fill="solid" d="M12 8.01C7.42 8.01 4.32 10.7 3.93 14.49C3.82 15.55 4.2 16.04 5.39 16.04H18.61C19.8 16.04 20.18 15.55 20.07 14.49C19.68 10.7 16.58 8.01 12 8.01Z"/>
+      <g data-part="polish">
+        <path data-fill="cutout" d="M9.76 12.35C10.42 12.01 11.27 11.84 11.88 11.84"/>
+      </g>
+    </g>
+  </g>
+  <g data-part="base">
+    <path data-fill="ink" d="M2.53 20.84H21.47"/>
+  </g>
 </svg>`;

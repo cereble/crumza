@@ -1,54 +1,46 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Menu, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Menu. */
 export function MenuIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="menu">
-      <g data-part="top">
-        <path d="M4 6h16" />
+      <g data-part="north">
+        <path data-fill="ink" d="M3.35 6H15.85" />
       </g>
-      <g data-part="mid">
-        <path d="M4 12h16" />
+      <g data-part="spine">
+        <path data-fill="ink" d="M3.35 12H20.65" />
       </g>
-      <g data-part="bot">
-        <path d="M4 18h16" />
+      <g data-part="south">
+        <path data-fill="ink" d="M8.15 18H20.65" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Menu 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Staggered menu. */
 export function MenuIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="menu-2">
-      <g data-part="top">
-        <path d="M4 6L20 6" />
-      </g>
-      <g data-part="mid">
-        <path d="M4 12L15 12" />
-      </g>
-      <g data-part="bot">
-        <path d="M4 18L10 18" />
-      </g>
+      <path data-part="rail" data-fill="ink" d="M3.5 6.85C8.6 6.63 15.4 6.63 20.5 6.85" />
+      <path data-part="page" data-fill="ink" d="M3.5 12.85C7 12.69 11.5 12.69 15 12.85" />
+      <path data-part="link" data-fill="ink" d="M3.5 18.85C5.42 18.73 7.9 18.73 10 18.85" />
     </AnimatedIcon>
   );
 }
 
-/** Menu 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Compact menu. */
 export function MenuIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="menu-3">
-      <g data-part="crumbs">
-        <path d="M21.4 12L23.4 12" />
-        <path d="M20.8 9.6L22.4 8.4" />
-        <path d="M20.8 14.4L22.4 15.6" />
+      <g data-part="bar">
+        <path data-fill="ink" d="M4.4 8.19Q12 7.74 19.6 8.19" />
       </g>
-      <g data-part="top">
-        <path d="M4 8.5L20 8.5" />
+      <g data-part="heel">
+        <path data-fill="ink" d="M4.4 15.965Q7.45 15.82 10.5 15.82" />
       </g>
-      <g data-part="bot">
-        <path d="M4 15.5L14 15.5" />
+      <g data-part="point">
+        <path data-fill="ink" d="M10.5 15.82Q13.55 15.82 16.6 15.965" />
       </g>
     </AnimatedIcon>
   );

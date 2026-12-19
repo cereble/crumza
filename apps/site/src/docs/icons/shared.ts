@@ -12,7 +12,7 @@ export const ICON_PROPS: readonly Prop[] = [
     values: 'hover, loop, none',
     fallback: 'hover',
     description:
-      'A hover is of the icon, or of the button, link or label around it. In HTML, leave the attribute out for none.',
+      'Hover the icon or its control to play it once. Use loop to repeat. Omit the attribute in HTML to turn off automatic playback.',
   },
   {
     name: 'playing',
@@ -20,30 +20,36 @@ export const ICON_PROPS: readonly Prop[] = [
     values: 'true, false',
     fallback: 'false',
     description:
-      'Plays it once from the start each time it turns true. In HTML, <code>play(icon)</code> sets the attribute afresh.',
+      'Set <code>playing</code> to true or call <code>play(icon)</code> in HTML to play once. After playback, set it back to false or call <code>stop(icon)</code> to release the animation and restore sharp edges.',
   },
-  { name: 'variant', html: 'data-variant', values: 'line, fill', fallback: 'line' },
+  {
+    name: 'variant',
+    html: 'data-variant',
+    values: 'line, solid, fill',
+    fallback: 'line',
+    description:
+      'Use <code>solid</code> or its alias <code>fill</code> for a filled shape. Each style has a fixed stroke.',
+  },
   { name: 'size', html: '--cz-ani-size', values: 'A number of pixels, or any CSS length', fallback: '24px' },
 ];
 
 /** The custom properties every icon reads, set on it or on anything around it: name, what it does, default. */
 export const ICON_PROPERTIES: readonly (readonly [name: string, what: string, fallback: string])[] = [
-  ['color', 'Icons draw in <code>currentColor</code>, so they take the colour of the text around them.', 'inherited'],
   [
-    '--cz-ani-size',
-    'Width and height. Size an icon through this or <code>size</code>, so its stroke follows.',
-    '<code>24px</code>',
+    'color',
+    'Icons inherit the text colour through <code>currentColor</code>. To fade an icon evenly where strokes meet, use an opaque colour and set <code>opacity</code> on the SVG.',
+    'inherited',
   ],
-  ['--cz-ani-stroke', 'Stroke width, in the units of the 24 by 24 drawing.', '<code>1.5</code>'],
+  ['--cz-ani-size', 'Sets the width and height together. The stroke scales with the drawing.', '<code>24px</code>'],
   [
     '--cz-ani-speed',
-    'How fast it plays: <code>2</code> is twice as fast, <code>0.5</code> half as fast.',
+    'Controls playback speed. Use <code>2</code> for double speed or <code>0.5</code> for half speed.',
     '<code>1</code>',
   ],
   [
     '--cz-ani-cutout',
-    'In the fill style, the colour of details cut out of filled shapes. Set it to the colour behind the icon.',
-    'the page',
+    'The colour behind the icon. Solid draws its cutouts in it, and Line uses it so a sheet in front hides what passes behind; without it, Line draws every outline. Match it to the surface.',
+    'the page in Solid, none in Line',
   ],
 ];
 
@@ -55,7 +61,7 @@ export const ICON_HTML: readonly string[] = [
 
 /** What every icon does for assistive technology and for less motion. */
 export const ICON_ACCESSIBILITY: readonly string[] = [
-  'Every icon is drawn with <code>aria-hidden="true"</code> and <code>focusable="false"</code>: it stands beside a label, never for one. A button with only an icon needs its own <code>aria-label</code>.',
+  'Each icon uses <code>aria-hidden="true"</code> and <code>focusable="false"</code>. Give its control a text label. A button with only an icon needs its own <code>aria-label</code>.',
   'A hover play also starts when the keyboard focuses the control around the icon, and on a press on touch screens. It plays while the pointer, the focus or the finger stays, and settles back to rest when it leaves.',
   'With less motion asked for, by the system or by <code>data-motion="reduce"</code>, icons stay in their resting pose.',
 ];

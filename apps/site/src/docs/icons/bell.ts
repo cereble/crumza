@@ -3,19 +3,19 @@ import type { IconDoc } from '../types.ts';
 export const bell: IconDoc = {
   slug: 'bell',
   name: 'Bell',
-  group: 'Navigation and layout',
-  summary: 'Opens notifications. A hanging bell, or a desk bell.',
+  group: 'Navigation',
+  summary: 'Signals new notifications.',
   tags: ['bell', 'notification', 'alert', 'ring'],
   designs: [
     {
       id: 'bell',
       label: 'Bell',
-      motion: 'The bell swings from side to side, its clapper a beat behind, and sound waves open on either side.',
+      motion: 'The clapper catches each swing as light sweeps across the dome.',
     },
     {
       id: 'bell-2',
-      label: 'Bell 2',
-      motion: 'A desk bell: its button presses down twice, the dome squashes with each ding, and the bell shivers.',
+      label: 'Concierge bell',
+      motion: 'Each press rocks the dome and sends a chime outwards.',
     },
   ],
   notes: [

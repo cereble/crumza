@@ -1,0 +1,69 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Tools. */
+  .cz-ani-tools {
+    --cz-ani-span: 1660ms;
+  }
+  /* The wrench leads the turn. Leave the crossing open behind its neck. */
+  .cz-ani-tools [data-part="spanner"] {
+    --cz-ani-track: cz-ani-tools-spanner;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.49, 1);
+  }
+  @keyframes cz-ani-tools-spanner {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    14% {
+      transform: rotate(4deg);
+    }
+    36% {
+      transform: rotate(-53deg);
+    }
+    52% {
+      transform: rotate(-45deg);
+    }
+    62% {
+      transform: rotate(-49deg);
+    }
+    81% {
+      transform: rotate(2deg);
+    }
+    90% {
+      transform: rotate(-2deg);
+    }
+  }
+  .cz-ani-tools [data-part="bit"] {
+    --cz-ani-track: cz-ani-tools-bit;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.49, 1);
+  }
+  @keyframes cz-ani-tools-bit {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    14% {
+      transform: rotate(9deg);
+    }
+    36% {
+      transform: rotate(-40deg);
+    }
+    52% {
+      transform: rotate(-45deg);
+    }
+    62% {
+      transform: rotate(-41deg);
+    }
+    81% {
+      transform: rotate(10deg);
+    }
+    90% {
+      transform: rotate(-2deg);
+    }
+  }
+}

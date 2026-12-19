@@ -1,7 +1,18 @@
-// Terminal, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Terminal. */
 export const terminalIcon: string = `<svg class="cz-ani cz-ani-terminal" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="enter"><path d="M21.22 2.42L20.91 0.65"/><path d="M22.53 2.77L23.69 1.4"/><path d="M23.1 4L24.9 4"/></g>
-  <g data-part="window"><rect data-fill="solid" x="2.5" y="4" width="19" height="16" rx="2.5"/><g data-part="prompt"><path data-fill="cutout" d="M6.5 9l3 2.75-3 2.75"/></g><path data-fill="cutout" data-part="typed" pathLength="1" d="M12 15h5"/></g>
+  <g data-part="window">
+    <path data-fill="solid" d="M8.15 4.1H15.85C20.04 4.1 21.65 5.68 21.65 9.9V14.1C21.65 18.32 20.04 19.9 15.85 19.9H8.15C3.96 19.9 2.35 18.32 2.35 14.1V9.9C2.35 5.68 3.96 4.1 8.15 4.1Z"/>
+    <g data-part="prompt">
+      <path data-fill="cutout" d="M6.9 9.3L9.14 11.22C9.85 11.83 9.85 12.17 9.14 12.78L6.9 14.7"/>
+    </g>
+    <g data-part="cursor">
+      <path data-fill="cutout" d="M12.92 14.88H17.38"/>
+      <g data-part="slash" opacity="0">
+        <path data-fill="cutout" d="M13.24 14.88H16.98"/>
+      </g>
+    </g>
+    <g data-part="bracket" opacity="0">
+      <path data-fill="cutout" d="M15.41 9.3L17.65 11.22C18.36 11.83 18.36 12.17 17.65 12.78L15.41 14.7"/>
+    </g>
+  </g>
 </svg>`;

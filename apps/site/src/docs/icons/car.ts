@@ -3,12 +3,19 @@ import type { IconDoc } from '../types.ts';
 export const car: IconDoc = {
   slug: 'car',
   name: 'Car',
-  group: 'Transportation and travel',
-  summary:
-    'The car icon, in 2 designs. Also found as car, vehicle, auto, drive, automobile, front, lowrider, headlights.',
+  group: 'Travel',
+  summary: 'Shows a driving route or a vehicle.',
   tags: ['car', 'vehicle', 'auto', 'drive', 'automobile', 'front', 'lowrider', 'headlights'],
   designs: [
-    { id: 'car', label: 'Car', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'car-2', label: 'Car 2', motion: 'Its 8 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'car',
+      label: 'Car',
+      motion: 'The car hops from wheel to wheel and flashes its headlights twice.',
+    },
+    {
+      id: 'car-2',
+      label: 'Taxi',
+      motion: 'The taxi rolls to a stop as the wiper sweeps across the windscreen.',
+    },
   ],
 };

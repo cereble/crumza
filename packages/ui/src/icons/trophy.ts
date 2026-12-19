@@ -1,9 +1,10 @@
-// Trophy, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Trophy. */
 export const trophyIcon: string = `<svg class="cz-ani cz-ani-trophy" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="shine"><path d="M3.77 3.25L2.04 2.25"/><path d="M7.25 -0.23L6.25 -1.96"/><path d="M12 -1.5L12 -3.5"/><path d="M16.75 -0.23L17.75 -1.96"/><path d="M20.23 3.25L21.96 2.25"/></g>
-  <g data-part="twinkle-l"><path d="M2.5 13.8v2.4M1.3 15h2.4"/></g>
-  <g data-part="twinkle-r"><path d="M21.5 12.9v2.2M20.4 14h2.2"/></g>
-  <g data-part="trophy"><path d="M7 5.5H4.5a1 1 0 0 0-1 1V7A3.5 3.5 0 0 0 7 10.5M17 5.5h2.5a1 1 0 0 1 1 1V7a3.5 3.5 0 0 1-3.5 3.5"/><path d="M12 14v3.5"/><rect data-fill="solid" x="8" y="17.5" width="8" height="3" rx="1"/><path data-fill="solid" d="M7 3.5h10V9A5 5 0 0 1 7 9z"/><path data-fill="cutout" d="M9.75 6v2.75a2.25 2.25 0 0 0 .9 1.8"/></g>
+  <g data-part="cup">
+    <path d="M7.46 6.8H4.43C3.14 6.8 2.47 7.35 2.64 8.61C3.03 11.3 4.96 13.02 8.7 13.36M16.54 6.8H19.57C20.86 6.8 21.53 7.35 21.36 8.61C20.97 11.3 19.04 13.02 15.3 13.36"/>
+    <path data-fill="ink" d="M12 15V20.41"/>
+    <path fill="currentColor" stroke="none" d="M7.34 21.19C7.59 19.97 8.49 19.48 10.22 19.48H13.78C15.51 19.48 16.41 19.97 16.66 21.19Q16.84 22 15.82 22H8.18Q7.16 22 7.34 21.19Z"/>
+    <path data-fill="surface" d="M9 4.19H15C17.19 4.19 17.62 4.82 17.52 6.88C17.28 12.08 15.86 15.55 12 15.55C8.14 15.55 6.72 12.08 6.48 6.88C6.38 4.82 6.81 4.19 9 4.19Z"/>
+  </g>
+  <path data-part="badge" data-fill="hole" stroke="none" fill="currentColor" d="M11.651 6.514Q12 5.73 12.349 6.514L12.758 7.434Q12.993 7.963 13.569 8.023L14.571 8.128Q15.424 8.218 14.786 8.791L14.038 9.465Q13.607 9.852 13.728 10.419L13.937 11.403Q14.116 12.242 13.373 11.813L12.501 11.31Q12 11.02 11.499 11.31L10.627 11.813Q9.884 12.242 10.063 11.403L10.272 10.419Q10.393 9.852 9.962 9.465L9.214 8.791Q8.576 8.218 9.429 8.128L10.431 8.023Q11.007 7.963 11.242 7.434Z"/>
 </svg>`;
