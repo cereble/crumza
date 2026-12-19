@@ -18,7 +18,7 @@ ${lines.map((line) => `      ${line}`).join('\n')}
 
 /** A design in JSX with the props that match what `iconSvg` drew. */
 const jsx = (name: string, options: Drawn = {}): string =>
-  `<${name}${options.trigger && options.trigger !== 'hover' ? ` trigger="${options.trigger}"` : ''}${options.variant ? ` variant="${options.variant}"` : ''}${options.size ? ` size={${options.size}}` : ''} />`;
+  `<${name}${options.trigger && options.trigger !== 'hover' ? ` trigger="${options.trigger}"` : ''}${options.variant ? ' variant="solid"' : ''}${options.size ? ` size={${options.size}}` : ''} />`;
 
 /* Use the same size and drawing in the live stage and in the snippet it offers to copy. */
 export function iconSample(doc: IconDoc, design: IconDesign, solid = false): Example {
@@ -58,7 +58,7 @@ export function iconExamples(doc: IconDoc): Example[] {
       description:
         'Use <code>fill</code> to switch to Solid. For details cut out of a shape, match <code>--cz-ani-cutout</code> to the background.',
       html: [iconSvg(doc, first, { size: 48 }), iconSvg(doc, first, { size: 48, variant: 'fill' })].join('\n'),
-      react: react(doc, [name], fragment([jsx(name, { size: 48 }), jsx(name, { size: 48, variant: 'solid' })])),
+      react: react(doc, [name], fragment([jsx(name, { size: 48 }), jsx(name, { size: 48, variant: 'fill' })])),
     },
     {
       title: 'Sizes',

@@ -85,7 +85,7 @@ export function reactCode(design: DesignSource, look: IconLook): string {
   const press = look.plays === 'press';
   const props = [
     ...(press ? ['key={presses}', 'trigger="none"', 'playing={presses > 0}'] : []),
-    ...(look.variant === 'fill' ? ['variant="fill"'] : []),
+    ...(look.variant === 'fill' ? ['variant="solid"'] : []),
     ...(look.plays === 'loop' ? ['trigger="loop"'] : []),
     ...(look.size === DEFAULTS.size ? [] : [`size={${number(look.size)}}`]),
     ...(style ? [`style=${style}`] : []),
