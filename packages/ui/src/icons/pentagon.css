@@ -1,0 +1,79 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Pentagon. */
+  .cz-ani-pentagon {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-pentagon [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+  }
+
+  .cz-ani-pentagon [data-part="crown"] {
+    --cz-ani-track: cz-ani-pentagon-blade;
+    --cz-ani-axis: -90deg;
+  }
+  .cz-ani-pentagon [data-part="right"] {
+    --cz-ani-track: cz-ani-pentagon-blade;
+    --cz-ani-axis: -18deg;
+  }
+  .cz-ani-pentagon [data-part="lower-right"] {
+    --cz-ani-track: cz-ani-pentagon-blade;
+    --cz-ani-axis: 54deg;
+  }
+  .cz-ani-pentagon [data-part="lower-left"] {
+    --cz-ani-track: cz-ani-pentagon-blade;
+    --cz-ani-axis: 126deg;
+  }
+  .cz-ani-pentagon [data-part="left"] {
+    --cz-ani-track: cz-ani-pentagon-blade;
+    --cz-ani-axis: 198deg;
+  }
+  /* Slide the blades along their own axes while the iris turns. */
+  @keyframes cz-ani-pentagon-blade {
+    0%,
+    1% {
+      transform: none;
+    }
+    11% {
+      transform: rotate(calc(var(--cz-ani-axis) - 11deg)) translate(0px, 0px) rotate(calc(-1 * var(--cz-ani-axis)));
+      animation-timing-function: cubic-bezier(0.4, 0, 0.59, 0.65);
+    }
+    25% {
+      transform: rotate(calc(var(--cz-ani-axis) + 4deg)) translate(1.64px, 0px) rotate(calc(-1 * var(--cz-ani-axis)));
+      animation-timing-function: cubic-bezier(0.32, 0.42, 0.65, 0.7);
+    }
+    39% {
+      transform: rotate(calc(var(--cz-ani-axis) + 32deg)) translate(2.41px, -0.77px)
+        rotate(calc(-1 * var(--cz-ani-axis)));
+      animation-timing-function: cubic-bezier(0.33, 0.46, 0.63, 1);
+    }
+    52% {
+      transform: rotate(calc(var(--cz-ani-axis) + 47deg)) translate(2.38px, -1.28px)
+        rotate(calc(-1 * var(--cz-ani-axis)));
+      animation-timing-function: cubic-bezier(0.42, 0, 0.63, 0.67);
+    }
+    65% {
+      transform: rotate(calc(var(--cz-ani-axis) + 27deg)) translate(2.33px, -0.58px)
+        rotate(calc(-1 * var(--cz-ani-axis)));
+      animation-timing-function: cubic-bezier(0.34, 0.34, 0.66, 0.66);
+    }
+    71% {
+      transform: rotate(calc(var(--cz-ani-axis) + 14deg)) translate(1.69px, 0px) rotate(calc(-1 * var(--cz-ani-axis)));
+      animation-timing-function: cubic-bezier(0.35, 0.47, 0.6, 0.92);
+    }
+    79% {
+      transform: rotate(calc(var(--cz-ani-axis) - 3deg)) translate(0px, 0px) rotate(calc(-1 * var(--cz-ani-axis)));
+    }
+    87% {
+      transform: rotate(2.35deg);
+    }
+    94% {
+      transform: rotate(-0.53deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+}

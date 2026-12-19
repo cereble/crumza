@@ -3,12 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const trash: IconDoc = {
   slug: 'trash',
   name: 'Trash',
-  group: 'Actions and editing',
-  summary: 'The trash icon, in 3 designs. Also found as trash, delete, remove, bin, basket, paper, can, forever.',
+  group: 'Actions',
+  summary: 'Moves an item to the trash.',
   tags: ['trash', 'delete', 'remove', 'bin', 'basket', 'paper', 'can', 'forever'],
   designs: [
-    { id: 'trash', label: 'Trash', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'trash-2', label: 'Trash 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'trash-3', label: 'Trash 3', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'trash',
+      label: 'Trash',
+      motion: 'A paper scrap slips under the lid, which bounces shut.',
+    },
+    {
+      id: 'trash-2',
+      label: 'Bin',
+      motion: 'A paper ball bounces off the rim and drops inside the bin.',
+    },
+    {
+      id: 'trash-3',
+      label: 'Delete forever',
+      motion: 'The lid clicks shut and the two bars swing into a cross.',
+    },
   ],
 };

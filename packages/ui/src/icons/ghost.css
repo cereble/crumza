@@ -1,0 +1,116 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Ghost. */
+  .cz-ani-ghost {
+    --cz-ani-span: 1640ms;
+  }
+  /* The face looks around in the moving frame of the veil. Only solid features blink or open. */
+  .cz-ani-ghost [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.32, 1);
+  }
+  .cz-ani-ghost [data-part="veil"] {
+    --cz-ani-track: cz-ani-ghost-drift;
+  }
+  .cz-ani-ghost [data-part="gaze"] {
+    --cz-ani-track: cz-ani-ghost-drift, cz-ani-ghost-glance;
+  }
+  .cz-ani-ghost [data-part="gasp"] {
+    --cz-ani-track: cz-ani-ghost-drift, cz-ani-ghost-open;
+  }
+  @keyframes cz-ani-ghost-drift {
+    0%,
+    1%,
+    99%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    19% {
+      translate: -0.63px 0.23px;
+      rotate: -12deg;
+    }
+    29% {
+      translate: -0.32px 0.64px;
+      rotate: -6deg;
+    }
+    44% {
+      translate: 1.18px -1.52px;
+      rotate: 16deg;
+    }
+    55% {
+      translate: 0.72px -1.17px;
+      rotate: 11deg;
+    }
+    70% {
+      translate: -0.78px -0.03px;
+      rotate: -11deg;
+    }
+    84% {
+      translate: 0.34px 0.34px;
+      rotate: 4deg;
+    }
+    92% {
+      translate: -0.09px -0.17px;
+      rotate: -1deg;
+    }
+  }
+  @keyframes cz-ani-ghost-glance {
+    0%,
+    1%,
+    91%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(-1.42px, -0.004px) scaleY(0.87);
+    }
+    21% {
+      transform: translate(-1.16px, -0.33px) scaleY(0.95);
+    }
+    29% {
+      transform: translate(0.36px, -0.902px) scaleY(0.51);
+    }
+    39% {
+      transform: translate(1.08px, -0.232px) scaleY(1.11);
+    }
+    54% {
+      transform: translate(0.94px, -0.27px) scaleY(1);
+    }
+    62% {
+      transform: translate(-1.1px, -0.236px) scaleY(0.83);
+    }
+    73% {
+      transform: translate(-0.54px, 0.224px) scaleY(0.98);
+    }
+    81% {
+      transform: translate(0.21px, -0.632px) scaleY(0.61);
+    }
+  }
+  @keyframes cz-ani-ghost-open {
+    0%,
+    1%,
+    92%,
+    100% {
+      transform: none;
+    }
+    16% {
+      transform: translate(-0.96px, 0.135px) scale(0.96, 1.03);
+    }
+    28% {
+      transform: translate(-0.64px, 0.245px) scale(1.09, 0.97);
+    }
+    45% {
+      transform: translate(0.73px, -2.82px) scale(1.1, 2.04);
+    }
+    53% {
+      transform: translate(0.62px, -1.905px) scale(0.97, 1.75);
+    }
+    66% {
+      transform: translate(-0.8px, -0.13px) scale(0.94, 1.16);
+    }
+    81% {
+      transform: translate(0.11px, 0.115px) scale(1.14, 0.95);
+    }
+  }
+}

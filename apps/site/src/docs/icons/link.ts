@@ -3,17 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const link: IconDoc = {
   slug: 'link',
   name: 'Link',
-  group: 'More',
-  summary:
-    'The link icon, in 3 designs. Also found as link, url, chain, connect, rings, interlock, join, clamp, hyperlink.',
+  group: 'Actions',
+  summary: 'Links two resources.',
   tags: ['link', 'url', 'chain', 'connect', 'rings', 'interlock', 'join', 'clamp', 'hyperlink'],
   designs: [
-    { id: 'link', label: 'Link', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'link-2', label: 'Link 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'link',
+      label: 'Link',
+      motion: 'The ends turn sideways as the middle bar unfolds into a checkmark.',
+    },
+    {
+      id: 'link-2',
+      label: 'Chain',
+      motion: 'The hooks swing apart, catch each other and rock back into place.',
+    },
     {
       id: 'link-3',
-      label: 'Link 3',
-      motion: 'Its 5 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Horizontal link',
+      motion: 'The pin carries a ripple from the left end to the right.',
     },
   ],
 };

@@ -1,21 +1,49 @@
-// Apple, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Apple. */
 export const appleIcon: string = `<svg class="cz-ani cz-ani-apple" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="dust"><path d="M5.5 21.6c-1.3-.3-2.2.2-2.6 1"/><path d="M18.5 21.6c1.3-.3 2.2.2 2.6 1"/></g>
-  <g data-part="hang"><g data-part="apple"><path data-fill="solid" d="M12 8.5C10.8 7.6 9.4 7 8 7 5.2 7 3.5 9.2 3.5 12c0 4 2.7 9.5 5.5 9.5 1.2 0 1.8-.7 3-.7s1.8.7 3 .7c2.8 0 5.5-5.5 5.5-9.5 0-2.8-1.7-5-4.5-5-1.4 0-2.8.6-4 1.5z"/><path d="M12 8.5c0-1.6-.3-3-1-4.2"/><g data-part="leaf"><path data-fill="solid" d="M12.6 5.6c.3-2.2 2-3.5 4.6-3.5-.1 2.4-1.9 3.7-4.6 3.5z"/></g></g></g>
+  <g data-part="fruit">
+    <path d="M12 8.68C12 6.64 11.62 5.16 10.83 4.25C10.36 3.71 9.58 3.3 8.72 3.02"/>
+    <path data-fill="solid" d="M12 8.68C10.67 8.68 9.37 7.52 7.58 7.52C4.86 7.52 3.54 9.63 3.67 12.58C3.82 16.15 5.81 21.05 8.97 21.05C10.19 21.05 10.81 20.4 12.02 20.4C13.26 20.4 13.83 21.05 15.03 21.05C18.27 21.05 20.27 16.26 20.33 12.67C20.38 9.58 18.73 7.38 16.11 7.38C14.59 7.38 13.25 8.68 12 8.68Z"/>
+  </g>
+  <path data-part="shine" data-fill="cutout" d="M7.13 13.43C6.98 12.19 7.56 11.1 8.5 10.94"/>
+  <path data-part="leaf" data-fill="always" stroke="none" d="M10.83 4.25C12.18 1.87 15.46 1.66 17.39 2.59C17.78 2.78 17.82 3.02 17.51 3.39C15.96 5.24 13.45 5.75 10.83 4.25Z"/>
 </svg>`;
 
-/** Apple 2. */
+/** Bitten apple. */
 export const appleIcon2: string = `<svg class="cz-ani cz-ani-apple-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="crumbs-1"><path d="M21 9.8h.01"/><path d="M22.3 12.2h.01"/><path d="M21.2 14.6h.01"/></g>
-  <g data-part="crumbs-2"><path d="M21.49 10.33L23.02 9.04"/><path d="M22.1 12L24.1 12"/><path d="M21.49 13.67L23.02 14.96"/></g>
-  <g data-part="apple"><path data-fill="solid" d="M12 8.5C10.8 7.6 9.4 7 8 7 5.2 7 3.5 9.2 3.5 12c0 4 2.7 9.5 5.5 9.5 1.2 0 1.8-.7 3-.7s1.8.7 3 .7c1.9 0 3.8-2.6 4.8-6a4 4 0 0 1-.6-7c-.8-.9-1.9-1.5-3.2-1.5-1.4 0-2.8.6-4 1.5z"/><g data-part="leaf"><path data-fill="solid" d="M12 6.2c0-2.2 1.5-3.9 3.8-4.2 0 2.2-1.5 3.9-3.8 4.2z"/></g></g>
+  <g data-part="apple">
+    <g data-part="stem">
+      <path d="M11.65 8.53C11.65 6.87 11.5 5.83 11.16 4.74C10.86 3.79 9.92 3.15 8.74 2.93"/>
+      <g data-part="leaf">
+        <path data-fill="solid" d="M11.16 4.74C11.82 2.41 14.11 1.58 17.21 2.16C16.11 4.94 13.96 5.61 11.16 4.74Z"/>
+      </g>
+    </g>
+    <path data-fill="solid" d="M11.65 8.53C10.42 8.53 9.18 7.54 7.73 7.54C5.16 7.54 3.57 8.73 3.11 10.36C6.49 9.85 8.05 12.25 5.93 13.77C8.84 14.16 8.13 17.41 4.47 17.44C5.27 19.73 7.21 21.12 8.96 21.12C10.08 21.12 10.68 20.51 11.93 20.51C13.24 20.51 13.6 21.12 14.63 21.12C18.08 21.12 20.61 15.96 20.61 12.35C20.61 9.13 18.21 7.82 15.88 7.82C14.36 7.82 13.26 8.53 11.65 8.53Z"/>
+    <g data-part="gleam">
+      <path data-fill="cutout" d="M15.66 11.43C16.87 11.5 17.34 12.31 17.12 13.57"/>
+    </g>
+  </g>
+  <g data-part="dew" opacity="0">
+    <path d="M3.29 12.21L3.59 12.45"/>
+  </g>
+  <g data-part="pip" opacity="0">
+    <path d="M3.53 13.86H3.54"/>
+  </g>
 </svg>`;
 
-/** Apple 3. */
+/** Apple core. */
 export const appleIcon3: string = `<svg class="cz-ani cz-ani-apple-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="whoosh"><path d="M5 13c-1-3 0-6.5 2.5-8.5"/><path d="M19 13c1-3 0-6.5-2.5-8.5"/></g>
-  <g data-part="thud"><path d="M6 22H3.5M18 22h2.5"/></g>
-  <g data-part="toss"><path data-fill="solid" d="M6.5 8c-.3-1.3.9-2.1 2.5-2.1 1.1 0 2.2.4 3 1.1.8-.7 1.9-1.1 3-1.1 1.6 0 2.8.8 2.5 2.1-1.8 1.2-2.9 3.2-2.9 5.5s1.1 4.2 2.7 5.5c.3 1.3-.9 2.2-2.3 2.2-1.1 0-2.1-.5-3-.9-.9.4-1.9.9-3 .9-1.4 0-2.6-.9-2.3-2.2 1.6-1.3 2.7-3.2 2.7-5.5S8.3 9.2 6.5 8z"/><g data-part="stem"><path d="M12 7c0-1.4.4-2.6 1.3-3.6"/></g><g data-part="pip"><path data-fill="cutout" d="M12 12.3v2.4"/></g></g>
+  <g data-part="core">
+    <g data-part="stem">
+      <path d="M12.05 8.05C11.95 4.89 10.95 3.2 9.04 3.07"/>
+      <path data-part="leaf" data-fill="solid" d="M11.42 4.74C12.42 2.3 14.25 2.02 17 2.42C16.1 5.31 13.98 5.32 11.42 4.74Z"/>
+    </g>
+    <path data-fill="solid" d="M12.05 8.05C10.72 8.05 9.85 7.24 8.25 7.24C6.48 7.24 5.26 8.02 4.96 9.4C8.16 9.02 9.63 11.88 8.21 13.73C10.28 15.5 9.3 18.23 6.21 18.87C6.65 20.47 8.16 21.21 9.33 21.21C10.65 21.21 11.1 20.58 12.04 20.58C13.03 20.58 13.73 21.21 14.57 21.21C16.39 21.21 17.29 20.17 17.8 18.86C14.55 18.43 13.56 15.34 15.77 13.91C14.25 11.72 15.75 9.24 19.03 9.44C18.68 8.05 17.22 7.21 15.63 7.21C14.13 7.21 13.15 8.05 12.05 8.05Z"/>
+    <path data-part="pip" data-fill="cutout" d="M12.06 13.42Q11.66 14.53 11.96 15.09"/>
+  </g>
+  <path data-part="seed" opacity="0" data-fill="always" stroke="none" d="M5.15 18.49C4.89 20.61 2.03 20.18 2.59 18.27C2.79 17.58 3.38 17.14 4.46 16.66Q5.23 16.36 5.15 18.49Z"/>
+  <g data-part="shoot" opacity="0">
+    <path d="M3.94 18.23Q4.62 15.53 4.03 13.91"/>
+    <path data-part="blade" opacity="0" data-fill="always" stroke="none" d="M4.19 15.05C3.72 11.21 5.59 9.76 7.54 10.54C7.62 13.55 6.76 14.9 4.19 15.05Z"/>
+    <path data-part="bud" opacity="0" data-fill="always" stroke="none" d="M4.38 15.43C2.37 15.25 1.79 14.08 2.02 11.87C3.39 11.81 4.55 13.36 4.38 15.43Z"/>
+  </g>
 </svg>`;

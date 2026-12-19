@@ -1,0 +1,81 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  .cz-ani-reply-all {
+    --cz-ani-span: 1040ms;
+  }
+  /* Both heads tilt together. Separate horizontal timing lets the chevron move first. */
+  .cz-ani-reply-all [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+  }
+  .cz-ani-reply-all [data-part="reply"] {
+    --cz-ani-track: cz-ani-reply-all-reply;
+  }
+  @keyframes cz-ani-reply-all-reply {
+    0%,
+    1%,
+    97%,
+    100% {
+      translate: 0px;
+      transform: translateY(0px) rotate(0deg);
+    }
+    16% {
+      translate: 1.58px;
+      transform: translateY(1.2px) rotate(6.8deg);
+    }
+    35% {
+      transform: translateY(-1.27px) rotate(8.8deg);
+    }
+    40% {
+      translate: -0.7px;
+    }
+    54% {
+      translate: -0.46px;
+      transform: translateY(-0.43px) rotate(-5.4deg);
+    }
+    70% {
+      translate: 0.46px;
+      transform: translateY(0.32px) rotate(2.1deg);
+    }
+    84% {
+      translate: -0.12px;
+      transform: translateY(-0.1px) rotate(-0.7deg);
+    }
+  }
+  .cz-ani-reply-all [data-part="lead"] {
+    --cz-ani-track: cz-ani-reply-all-lead;
+  }
+  @keyframes cz-ani-reply-all-lead {
+    0%,
+    1%,
+    97%,
+    100% {
+      translate: 0px;
+      transform: translateY(0px) rotate(0deg);
+    }
+    13% {
+      translate: 1.08px;
+    }
+    16% {
+      transform: translateY(1.2px) rotate(6.8deg);
+    }
+    26% {
+      translate: -0.85px;
+    }
+    35% {
+      transform: translateY(-1.27px) rotate(8.8deg);
+    }
+    54% {
+      translate: -0.72px;
+      transform: translateY(-0.43px) rotate(-5.4deg);
+    }
+    70% {
+      translate: 0.32px;
+      transform: translateY(0.32px) rotate(2.1deg);
+    }
+    84% {
+      translate: -0.16px;
+      transform: translateY(-0.1px) rotate(-0.7deg);
+    }
+  }
+}

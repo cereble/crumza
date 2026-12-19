@@ -1,0 +1,145 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* File excel. */
+  .cz-ani-file-excel {
+    --cz-ani-span: 1660ms;
+  }
+  .cz-ani-file-excel [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.24, 1);
+  }
+  .cz-ani-file-excel [data-part="page"] {
+    --cz-ani-track: cz-ani-file-excel-page;
+    transform-origin: 10.5px 13.85px;
+  }
+  @keyframes cz-ani-file-excel-page {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(0px, 0px) rotate(-4deg);
+    }
+    21% {
+      transform: translate(0px, 0px) rotate(4deg);
+    }
+    30% {
+      transform: translate(0px, 0px) rotate(-1deg);
+    }
+    37% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    46% {
+      transform: translate(0px, 0px) rotate(-3.8deg);
+    }
+    53% {
+      transform: translate(0px, 0px) rotate(1deg);
+    }
+    62% {
+      transform: translate(0px, 0px) rotate(-0.6deg);
+    }
+    70%,
+    76% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    83% {
+      transform: translate(0px, 0px) rotate(3.85deg);
+    }
+    91% {
+      transform: translate(0px, 0px) rotate(-2deg);
+    }
+  }
+  /* The diagonals share a pivot and coincide from 46% to 53% to form a single minus sign. */
+  .cz-ani-file-excel [data-part="factor"] {
+    --cz-ani-track: cz-ani-file-excel-factor;
+    transform-origin: 14.75px 15.33px;
+  }
+  @keyframes cz-ani-file-excel-factor {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(0px, 0px) rotate(-9deg);
+    }
+    21% {
+      transform: translate(0px, 0px) rotate(56deg);
+    }
+    29% {
+      transform: translate(0px, 0px) rotate(42deg);
+    }
+    34%,
+    37% {
+      transform: translate(0px, 0px) rotate(45deg);
+    }
+    46%,
+    53% {
+      transform: translate(-0.34px, 0px) rotate(-45deg);
+    }
+    62% {
+      transform: translate(0.015px, -1.65px) rotate(-45deg);
+    }
+    69%,
+    75% {
+      transform: translate(0.015px, -1.55px) rotate(-45deg);
+    }
+    82% {
+      transform: translate(-0.29px, 0px) rotate(-45deg);
+    }
+    89% {
+      transform: translate(0px, 0px) rotate(8deg);
+    }
+    95% {
+      transform: translate(0px, 0px) rotate(-3deg);
+    }
+  }
+  .cz-ani-file-excel [data-part="term"] {
+    --cz-ani-track: cz-ani-file-excel-term;
+    transform-origin: 14.75px 15.33px;
+  }
+  @keyframes cz-ani-file-excel-term {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(0px, 0px) rotate(-9deg);
+    }
+    21% {
+      transform: translate(0px, 0px) rotate(56deg);
+    }
+    29% {
+      transform: translate(0px, 0px) rotate(42deg);
+    }
+    34%,
+    37% {
+      transform: translate(0px, 0px) rotate(45deg);
+    }
+    46%,
+    53% {
+      transform: translate(-0.34px, 0px) rotate(45deg);
+    }
+    62% {
+      transform: translate(0.015px, 1.65px) rotate(45deg);
+    }
+    69%,
+    75% {
+      transform: translate(0.015px, 1.55px) rotate(45deg);
+    }
+    82% {
+      transform: translate(-0.29px, 0px) rotate(45deg);
+    }
+    89% {
+      transform: translate(0px, 0px) rotate(-8deg);
+    }
+    95% {
+      transform: translate(0px, 0px) rotate(3deg);
+    }
+  }
+}

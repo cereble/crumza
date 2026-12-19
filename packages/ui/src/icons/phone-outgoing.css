@@ -1,0 +1,63 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The earpiece follows the arrow as it leaves the handset. */
+  .cz-ani-phone-outgoing {
+    --cz-ani-span: 980ms;
+  }
+  .cz-ani-phone-outgoing [data-part="handset"] {
+    transform-origin: 15px 16px;
+    --cz-ani-track: cz-ani-phone-outgoing-handset;
+  }
+  @keyframes cz-ani-phone-outgoing-handset {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.44, 0, 0.32, 1);
+    }
+    24% {
+      transform: translate(-0.09px, 0.24px) rotate(-4.8deg);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.26, 1);
+    }
+    51% {
+      transform: translate(0.1px, -0.09px) rotate(7.5deg);
+      animation-timing-function: cubic-bezier(0.32, 0, 0.27, 1);
+    }
+    71% {
+      transform: translate(-0.12px, 0.1px) rotate(-2.12deg);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+    }
+    85% {
+      transform: translate(0.04px, -0.03px) rotate(0.63deg);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.27, 1);
+    }
+    97%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-phone-outgoing [data-part="send"] {
+    --cz-ani-track: cz-ani-phone-outgoing-send;
+  }
+  @keyframes cz-ani-phone-outgoing-send {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0, 0.27, 1);
+    }
+    20% {
+      transform: translate(-1.57px, 1.57px);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.18, 1);
+    }
+    40% {
+      transform: translate(1.1px, -1.1px);
+      animation-timing-function: cubic-bezier(0.58, 0, 0.29, 1);
+    }
+    70% {
+      transform: translate(-0.17px, 0.17px);
+      animation-timing-function: cubic-bezier(0.24, 0, 0.27, 1);
+    }
+    89%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+}

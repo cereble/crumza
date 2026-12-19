@@ -1,0 +1,74 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Basketball. Only the seams turn so the rim stays sharp through both dribbles. */
+  .cz-ani-basketball {
+    --cz-ani-span: 1090ms;
+  }
+  .cz-ani-basketball [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.33, 1);
+  }
+  .cz-ani-basketball [data-part="ball"] {
+    --cz-ani-track: cz-ani-basketball-dribble;
+  }
+  .cz-ani-basketball [data-part="seams"] {
+    --cz-ani-track: cz-ani-basketball-dribble, cz-ani-basketball-turn;
+  }
+  @keyframes cz-ani-basketball-dribble {
+    0%,
+    99%,
+    100% {
+      translate: 0px 0px;
+    }
+    11% {
+      translate: -1.65px -1.18px;
+      animation-timing-function: cubic-bezier(0.33, 0.1, 0.67, 0.52);
+    }
+    21% {
+      translate: -0.88px -0.34px;
+      animation-timing-function: cubic-bezier(0.33, 0.22, 0.67, 0.56);
+    }
+    30%,
+    70% {
+      translate: 0px 1.84px;
+      animation-timing-function: cubic-bezier(0.33, 0.44, 0.67, 0.78);
+    }
+    40% {
+      translate: 1.02px -0.92px;
+      animation-timing-function: cubic-bezier(0.33, 0.48, 0.67, 0.9);
+    }
+    50% {
+      translate: 1.78px -1.84px;
+      animation-timing-function: cubic-bezier(0.33, 0.1, 0.67, 0.52);
+    }
+    60% {
+      translate: 1.02px -0.92px;
+      animation-timing-function: cubic-bezier(0.33, 0.22, 0.67, 0.56);
+    }
+    78% {
+      translate: -0.8px -0.03px;
+      animation-timing-function: cubic-bezier(0.33, 0.48, 0.67, 0.9);
+    }
+    87% {
+      translate: -1.48px -0.76px;
+    }
+  }
+  @keyframes cz-ani-basketball-turn {
+    0%,
+    99%,
+    100% {
+      rotate: 0deg;
+    }
+    11% {
+      rotate: -18deg;
+      animation-timing-function: cubic-bezier(0.22, 0.1, 0.78, 0.9);
+    }
+    50% {
+      rotate: 68deg;
+      animation-timing-function: cubic-bezier(0.22, 0.1, 0.78, 0.9);
+    }
+    87% {
+      rotate: -13deg;
+    }
+  }
+}

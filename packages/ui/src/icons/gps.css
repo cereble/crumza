@@ -1,0 +1,128 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* GPS. */
+  .cz-ani-gps {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-gps [data-part] {
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  .cz-ani-gps [data-part="tracker"] {
+    --cz-ani-track: cz-ani-gps-tracker;
+  }
+  @keyframes cz-ani-gps-tracker {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    22% {
+      transform: translate(-0.68px, 0.47px);
+    }
+    39% {
+      transform: translate(0.67px, 0.36px);
+    }
+    57% {
+      transform: translate(0.55px, -0.58px);
+    }
+    70% {
+      transform: translate(-0.28px, -0.36px);
+    }
+    79% {
+      transform: translate(0.02px, 0.16px);
+    }
+    88% {
+      transform: translate(0.065px, -0.05px);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-gps [data-part="dial"] {
+    --cz-ani-track: cz-ani-gps-dial;
+  }
+  @keyframes cz-ani-gps-dial {
+    0% {
+      transform: rotate(0deg);
+    }
+    19% {
+      transform: rotate(-21deg);
+    }
+    43% {
+      transform: rotate(23deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    70% {
+      transform: rotate(-3.2deg);
+    }
+    83% {
+      transform: rotate(1.12deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-gps [data-part="position"] {
+    --cz-ani-track: cz-ani-gps-position;
+  }
+  @keyframes cz-ani-gps-position {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    16% {
+      transform: translate(-1.46px, 0.43px);
+    }
+    36% {
+      transform: translate(1.36px, 0.18px);
+    }
+    53% {
+      transform: translate(0.56px, -1.43px);
+    }
+    65% {
+      transform: translate(-0.27px, -0.16px);
+    }
+    78% {
+      transform: translate(0.12px, 0.11px);
+    }
+    89% {
+      transform: translate(-0.04px, -0.04px);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-gps [data-part="north"] {
+    --cz-ani-track: cz-ani-gps-lock;
+  }
+  .cz-ani-gps [data-part="east"] {
+    --cz-ani-track: cz-ani-gps-lock;
+  }
+  .cz-ani-gps [data-part="south"] {
+    --cz-ani-track: cz-ani-gps-lock;
+  }
+  .cz-ani-gps [data-part="west"] {
+    --cz-ani-track: cz-ani-gps-lock;
+  }
+  @keyframes cz-ani-gps-lock {
+    0%,
+    56% {
+      transform: translateY(0px);
+    }
+    71% {
+      transform: translateY(0.66px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    82% {
+      transform: translateY(-0.32px);
+    }
+    90% {
+      transform: translateY(0.08px);
+    }
+    98%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+}

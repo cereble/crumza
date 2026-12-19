@@ -1,0 +1,90 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Rotate left. */
+  .cz-ani-rotate-left {
+    --cz-ani-span: 1250ms;
+  }
+  .cz-ani-rotate-left [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.32, 1);
+  }
+  .cz-ani-rotate-left [data-part="selection"] {
+    --cz-ani-track: cz-ani-rotate-left-selection;
+    transform-origin: 7.3px 15.88px;
+  }
+  @keyframes cz-ani-rotate-left-selection {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(-0.46px, 0.05px) rotate(7deg);
+    }
+    43% {
+      transform: translate(6.48px, 1.16px) rotate(-97deg);
+    }
+    53%,
+    59% {
+      transform: translate(5.83px, 1.09px) rotate(-90deg);
+    }
+    81% {
+      transform: translate(-0.35px, 0px) rotate(5deg);
+    }
+    92% {
+      transform: translate(0.24px, 0.03px) rotate(-2.4deg);
+    }
+  }
+  .cz-ani-rotate-left [data-part="arrow"] {
+    --cz-ani-track: cz-ani-rotate-left-arrow;
+    transform-origin: 12px 14px;
+  }
+  @keyframes cz-ani-rotate-left-arrow {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(-0.04px, 0.45px) rotate(7deg);
+    }
+    39% {
+      transform: translate(0.68px, -1.55px) rotate(-41deg);
+    }
+    48%,
+    55% {
+      transform: translate(0.45px, -1.7px) rotate(-38deg);
+    }
+    78% {
+      transform: translate(0.22px, 0.3px) rotate(6deg);
+    }
+    87% {
+      transform: translate(-0.05px, -0.12px) rotate(-2deg);
+    }
+  }
+  .cz-ani-rotate-left [data-part="head"] {
+    --cz-ani-track: cz-ani-rotate-left-head;
+    transform-origin: 11.315px 5.89px;
+  }
+  @keyframes cz-ani-rotate-left-head {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(4deg);
+    }
+    25%,
+    68%,
+    89% {
+      transform: rotate(1deg);
+    }
+    43% {
+      transform: rotate(14deg);
+    }
+    54% {
+      transform: rotate(12deg);
+    }
+    78% {
+      transform: rotate(-4deg);
+    }
+  }
+}

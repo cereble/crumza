@@ -1,0 +1,132 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The short line scrolls up. A new word appears behind the cursor on each keystroke. */
+  .cz-ani-message-text {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-message-text [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.22, 1);
+  }
+  .cz-ani-message-text [data-part="bubble"] {
+    --cz-ani-track: cz-ani-message-text-bubble;
+    transform-origin: 6.35px 18.5px;
+  }
+  .cz-ani-message-text [data-part="first-line"] {
+    --cz-ani-track: cz-ani-message-text-first-line;
+  }
+  .cz-ani-message-text [data-part="word"] {
+    --cz-ani-track: cz-ani-message-text-word;
+    opacity: 0;
+  }
+  .cz-ani-message-text [data-part="second-line"] {
+    --cz-ani-track: cz-ani-message-text-second-line;
+  }
+  .cz-ani-message-text [data-part="caret"] {
+    --cz-ani-track: cz-ani-message-text-caret;
+    opacity: 0;
+  }
+  @keyframes cz-ani-message-text-bubble {
+    0%,
+    96%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    10% {
+      transform: translate(-0.68px, 0.54px) rotate(4deg);
+    }
+    29% {
+      transform: translate(0.25px, -0.8px) rotate(-6.75deg);
+    }
+    48% {
+      transform: translate(-0.15px, 0.25px) rotate(2.6deg);
+    }
+    64% {
+      transform: translate(0.32px, -0.3px) rotate(-1.9deg);
+    }
+    80% {
+      transform: translate(-0.14px, 0.14px) rotate(0.96deg);
+    }
+  }
+  @keyframes cz-ani-message-text-first-line {
+    0%,
+    9%,
+    41%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    25% {
+      opacity: 0;
+      transform: translateY(-2.65px);
+    }
+    30% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+  }
+  @keyframes cz-ani-message-text-second-line {
+    0%,
+    11%,
+    70%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    30%,
+    37% {
+      opacity: 1;
+      transform: translateY(-4.3px);
+    }
+    42% {
+      opacity: 0;
+      transform: translateY(-4.3px);
+    }
+    52%,
+    66% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+  }
+  @keyframes cz-ani-message-text-word {
+    0%,
+    55%,
+    72%,
+    100% {
+      opacity: 0;
+    }
+    59%,
+    70% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-message-text-caret {
+    0%,
+    38%,
+    100% {
+      transform: translateX(-9.1px);
+      opacity: 0;
+    }
+    46%,
+    49% {
+      transform: translateX(-9.1px);
+      opacity: 1;
+    }
+    59%,
+    61% {
+      transform: translateX(-2.75px);
+      opacity: 1;
+    }
+    70%,
+    73%,
+    86% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    79%,
+    94% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+  }
+}

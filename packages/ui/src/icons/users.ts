@@ -1,20 +1,25 @@
-// Users, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Users. */
 export const usersIcon: string = `<svg class="cz-ani cz-ani-users" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="back"><path d="M16 3.2a4 4 0 0 1 0 7.6"/><path d="M21 21v-1a5 5 0 0 0-3.5-4.8"/></g>
-  <g data-part="front"><circle data-fill="solid" cx="9" cy="7" r="4"/><path data-fill="solid" d="M3 21v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/></g>
-  <g data-part="spark"><path d="M3.5 1.6v2.8M2.1 3h2.8"/></g>
+  <path data-part="follower" data-fill="solid" d="M17.95 4.02C19.81 4.02 20.85 5.14 20.85 6.92C20.85 8.76 19.8 9.95 17.95 9.95C16.1 9.95 15.05 8.76 15.05 6.92C15.05 5.14 16.09 4.02 17.95 4.02Z"/>
+  <path data-part="shoulder" data-fill="solid" d="M16.45 13.54C19.73 13.54 21.53 15.16 21.53 17.72C21.53 19.16 20.75 19.62 18.65 19.62H14.25C12.15 19.62 11.37 19.16 11.37 17.72C11.37 15.16 13.17 13.54 16.45 13.54Z"/>
+  <path data-part="lead" data-fill="solid" d="M8.14 3.18C10.34 3.18 11.58 4.51 11.58 6.62C11.58 8.81 10.32 10.22 8.14 10.22C5.96 10.22 4.7 8.81 4.7 6.62C4.7 4.51 5.94 3.18 8.14 3.18Z"/>
+  <g data-part="bust">
+    <path data-fill="paper" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" stroke="none" d="M9.89 11.56C14.42 11.77 17.32 14.35 17.32 18.66C17.32 20.22 17.08 21.46 16.38 22.56H9.89Z"/>
+    <path data-fill="solid" d="M8.55 13.95C12.48 13.95 14.67 15.79 14.67 18.66C14.67 20.24 13.97 20.73 11.83 20.73H5.27C3.13 20.73 2.43 20.24 2.43 18.66C2.43 15.79 4.62 13.95 8.55 13.95Z"/>
+  </g>
 </svg>`;
 
-/** Users 2. */
+/** Team. */
 export const usersIcon2: string = `<svg class="cz-ani cz-ani-users-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="dust"><path d="M14 21.5h1.6M18.4 21.5H20M6 21.5H4.4"/></g>
-  <g data-part="b"><circle data-fill="solid" cx="16.5" cy="8" r="3"/><path data-fill="solid" d="M11.5 19.5a5 5 0 0 1 10 0"/></g>
-  <g data-part="a"><circle data-fill="solid" cx="7.5" cy="8" r="3"/><path data-fill="solid" d="M2.5 19.5a5 5 0 0 1 10 0"/></g>
+  <path data-part="right-arm" opacity="0" d="M14.29 14.99C13.03 12.93 13.035 11.66 12.205 8.2"/>
+  <path data-part="left-arm" opacity="0" d="M9.71 14.99C10.97 12.93 10.965 11.66 11.795 8.2"/>
+  <g data-part="left"><path data-fill="solid" d="M6.26 4.12C8.154 4.12 9.22 5.26 9.22 7.021C9.22 8.915 8.184 10.129 6.26 10.129C4.336 10.129 3.3 8.915 3.3 7.021C3.3 5.26 4.366 4.12 6.26 4.12Z"/><path data-fill="solid" d="M6.26 13.9C8.851 13.9 10.07 16.104 10.07 18.509C10.07 20.152 9.422 20.58 7.86 20.58H4.66C3.098 20.58 2.45 20.152 2.45 18.509C2.45 16.104 3.669 13.9 6.26 13.9Z"/></g>
+  <g data-part="right"><path data-fill="solid" d="M17.74 4.12C15.846 4.12 14.78 5.26 14.78 7.021C14.78 8.915 15.816 10.129 17.74 10.129C19.664 10.129 20.7 8.915 20.7 7.021C20.7 5.26 19.634 4.12 17.74 4.12Z"/><path data-fill="solid" d="M17.74 13.9C15.149 13.9 13.93 16.104 13.93 18.509C13.93 20.152 14.578 20.58 16.14 20.58H19.34C20.902 20.58 21.55 20.152 21.55 18.509C21.55 16.104 20.331 13.9 17.74 13.9Z"/></g>
 </svg>`;
 
-/** Users 3. */
+/** Trio. */
 export const usersIcon3: string = `<svg class="cz-ani cz-ani-users-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="trio"><g data-part="p1"><g data-part="h1"><circle data-fill="solid" cx="12" cy="5.2" r="2.2"/><path data-fill="solid" d="M8.5 11.6a3.5 3.5 0 0 1 7 0"/></g></g><g data-part="p2"><g data-part="h2"><circle data-fill="solid" cx="6.5" cy="14.2" r="2.2"/><path data-fill="solid" d="M3 20.6a3.5 3.5 0 0 1 7 0"/></g></g><g data-part="p3"><g data-part="h3"><circle data-fill="solid" cx="17.5" cy="14.2" r="2.2"/><path data-fill="solid" d="M14 20.6a3.5 3.5 0 0 1 7 0"/></g></g></g>
+  <g data-part="captain"><path data-fill="solid" d="M12 2.295C13.184 2.295 13.85 2.998 13.85 4.108C13.85 5.255 13.184 5.995 12 5.995C10.816 5.995 10.15 5.255 10.15 4.108C10.15 2.998 10.816 2.295 12 2.295Z"/><path data-fill="solid" stroke="none" d="M9.02 11.02V11.87Q12 12.04 14.98 11.87V11.02Q14.682 8.95 12 8.95Q9.318 8.95 9.02 11.02Z"/><path d="M9.02 11.02C9.02 9.654 10.182 8.95 12 8.95C13.818 8.95 14.98 9.654 14.98 11.02"/></g>
+  <g data-part="wing"><path data-fill="solid" d="M5.834 12.975C7.018 12.975 7.684 13.678 7.684 14.788C7.684 15.935 7.018 16.675 5.834 16.675C4.65 16.675 3.984 15.935 3.984 14.788C3.984 13.678 4.65 12.975 5.834 12.975Z"/><path data-fill="solid" stroke="none" d="M2.854 21.7V22.55Q5.834 22.72 8.814 22.55V21.7Q8.516 19.63 5.834 19.63Q3.152 19.63 2.854 21.7Z"/><path d="M2.854 21.7C2.854 20.334 4.016 19.63 5.834 19.63C7.652 19.63 8.814 20.334 8.814 21.7"/></g>
+  <g data-part="anchor"><path data-fill="solid" d="M18.166 12.975C19.35 12.975 20.016 13.678 20.016 14.788C20.016 15.935 19.35 16.675 18.166 16.675C16.982 16.675 16.316 15.935 16.316 14.788C16.316 13.678 16.982 12.975 18.166 12.975Z"/><path data-fill="solid" stroke="none" d="M15.186 21.7V22.55Q18.166 22.72 21.146 22.55V21.7Q20.848 19.63 18.166 19.63Q15.484 19.63 15.186 21.7Z"/><path d="M15.186 21.7C15.186 20.334 16.348 19.63 18.166 19.63C19.984 19.63 21.146 20.334 21.146 21.7"/></g>
 </svg>`;

@@ -1,0 +1,92 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Football. */
+  .cz-ani-football {
+    --cz-ani-span: 1570ms;
+  }
+  .cz-ani-football [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.59, 1);
+  }
+  /* Both parts turn together. The laces also travel along the short axis. */
+  .cz-ani-football [data-part="ball"] {
+    --cz-ani-track: cz-ani-football-flight;
+  }
+  .cz-ani-football [data-part="laces"] {
+    --cz-ani-track: cz-ani-football-flight, cz-ani-football-laces;
+  }
+  @keyframes cz-ani-football-flight {
+    0%,
+    1%,
+    99%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    14% {
+      translate: -1.63px 1.23px;
+      animation-timing-function: cubic-bezier(0.26, 0.24, 0.6, 0.78);
+      rotate: -12deg;
+    }
+    24% {
+      translate: -0.67px -1.11px;
+      animation-timing-function: cubic-bezier(0.31, 0.34, 0.68, 0.82);
+    }
+    31% {
+      translate: -0.04px -1.58px;
+      animation-timing-function: cubic-bezier(0.35, 0.28, 0.62, 0.59);
+    }
+    35% {
+      rotate: 25deg;
+    }
+    44% {
+      translate: 0.8px -1.24px;
+      animation-timing-function: cubic-bezier(0.32, 0.38, 0.57, 1);
+    }
+    55% {
+      translate: 1.55px -0.18px;
+      animation-timing-function: cubic-bezier(0.22, 0.55, 0.56, 1);
+    }
+    56% {
+      rotate: 2deg;
+    }
+    65% {
+      translate: 0.31px 0.84px;
+    }
+    74% {
+      rotate: -7deg;
+    }
+    78% {
+      translate: -0.48px -0.21px;
+    }
+    89% {
+      rotate: 2.75deg;
+    }
+    90% {
+      translate: 0.19px 0.03px;
+    }
+  }
+  @keyframes cz-ani-football-laces {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    14% {
+      transform: translate(1.12px, 1.12px);
+    }
+    35% {
+      transform: translate(-1.24px, -1.24px);
+    }
+    56% {
+      transform: translate(1.12px, 1.12px);
+    }
+    74% {
+      transform: translate(-0.6px, -0.6px);
+    }
+    89% {
+      transform: translate(0.21px, 0.21px);
+    }
+  }
+}

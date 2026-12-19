@@ -3,21 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const thumbsDown: IconDoc = {
   slug: 'thumbs-down',
   name: 'Thumbs down',
-  group: 'Miscellaneous and engagement',
-  summary:
-    'The thumbs down icon, in 3 designs. Also found as thumbs down, dislike, disapprove, bad, downvote, slam, badge, reject, button.',
+  group: 'Objects',
+  summary: 'Gives negative feedback.',
   tags: ['thumbs down', 'dislike', 'disapprove', 'bad', 'downvote', 'slam', 'badge', 'reject', 'button'],
   designs: [
-    { id: 'thumbs-down', label: 'Thumbs down', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'thumbs-down',
+      label: 'Thumbs down',
+      motion: 'The thumb snaps down and shakes from side to side.',
+    },
     {
       id: 'thumbs-down-2',
-      label: 'Thumbs down 2',
-      motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Dislike',
+      motion: 'The thumb drops and a −1 bounces below the cuff.',
     },
     {
       id: 'thumbs-down-3',
-      label: 'Thumbs down 3',
-      motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Dislike tile',
+      motion: 'The key lifts, clicks down under the thumb and springs back.',
     },
   ],
 };

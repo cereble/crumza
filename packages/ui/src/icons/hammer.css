@@ -1,0 +1,76 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Hammer. */
+  .cz-ani-hammer {
+    --cz-ani-span: 1480ms;
+  }
+  .cz-ani-hammer [data-part] {
+    animation-timing-function: cubic-bezier(0.44, 0, 0.28, 1);
+  }
+  /* Keep the face level while it drives the nail at 33% and 60%. */
+  .cz-ani-hammer [data-part="tool"] {
+    --cz-ani-track: cz-ani-hammer-tool;
+    transform-origin: 4.3px 18.3px;
+  }
+  .cz-ani-hammer [data-part="nail"] {
+    --cz-ani-track: cz-ani-hammer-nail;
+  }
+  @keyframes cz-ani-hammer-tool {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    18% {
+      transform: translate(1.25px, 0.08px) rotate(-17deg);
+      animation-timing-function: cubic-bezier(0.49, 0, 0.79, 0.47);
+    }
+    33% {
+      transform: translate(0.1px, -3.95px) rotate(29deg);
+      animation-timing-function: cubic-bezier(0.15, 0.62, 0.33, 1);
+    }
+    37% {
+      transform: translate(0.1px, -3.38px) rotate(29deg);
+      animation-timing-function: cubic-bezier(0.24, 0.53, 0.34, 1);
+    }
+    49% {
+      transform: translate(0.04px, -1.04px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.49, 0, 0.79, 0.47);
+    }
+    60% {
+      transform: translate(0.1px, -3.38px) rotate(29deg);
+      animation-timing-function: cubic-bezier(0.15, 0.62, 0.33, 1);
+    }
+    64% {
+      transform: translate(0.1px, -2.58px) rotate(29deg);
+      animation-timing-function: cubic-bezier(0.27, 0.42, 0.32, 1);
+    }
+    83% {
+      transform: translate(0.38px, 0.07px) rotate(-5deg);
+    }
+  }
+  @keyframes cz-ani-hammer-nail {
+    0%,
+    91%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    33% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.15, 0.62, 0.33, 1);
+    }
+    37% {
+      transform: translate(0px, 0.57px);
+    }
+    60% {
+      transform: translate(0px, 0.57px);
+      animation-timing-function: cubic-bezier(0.15, 0.62, 0.33, 1);
+    }
+    64%,
+    71% {
+      transform: translate(0px, 1.37px);
+    }
+  }
+}

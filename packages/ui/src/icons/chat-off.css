@@ -1,0 +1,71 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Chat off. The slash and tail share a perpendicular offset at each stop to keep the ends joined. */
+  .cz-ani-chat-off {
+    --cz-ani-span: 920ms;
+  }
+  .cz-ani-chat-off [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.22, 1);
+  }
+  .cz-ani-chat-off [data-part="tail"] {
+    --cz-ani-track: cz-ani-chat-off-tail;
+  }
+  .cz-ani-chat-off [data-part="cap"] {
+    --cz-ani-track: cz-ani-chat-off-cap;
+  }
+  .cz-ani-chat-off [data-part="bar"] {
+    --cz-ani-track: cz-ani-chat-off-bar;
+  }
+  @keyframes cz-ani-chat-off-bar {
+    0%,
+    1%,
+    76%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    16% {
+      transform: translate(-1px, -1.05px);
+    }
+    36% {
+      transform: translate(0.6px, 1.05px);
+    }
+    58% {
+      transform: translate(-0.15px, -0.25px);
+    }
+  }
+  @keyframes cz-ani-chat-off-tail {
+    0%,
+    1%,
+    76%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    16% {
+      transform: translate(-0.55px, -0.6px);
+    }
+    36% {
+      transform: translate(0.1px, 0.55px);
+    }
+    58% {
+      transform: translate(-0.05px, -0.15px);
+    }
+  }
+  @keyframes cz-ani-chat-off-cap {
+    0%,
+    1%,
+    81%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    18% {
+      transform: translate(0.6px, 0.55px) rotate(1.8deg);
+    }
+    42% {
+      transform: translate(0.75px, -0.7px) rotate(-8deg);
+    }
+    61% {
+      transform: translate(0.2px, 0.2px) rotate(1deg);
+    }
+  }
+}

@@ -1,0 +1,114 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Subscript. */
+  .cz-ani-subscript {
+    --cz-ani-span: 1360ms;
+  }
+  .cz-ani-subscript [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.36, 1);
+  }
+  .cz-ani-subscript [data-part="downstroke"] {
+    --cz-ani-track: cz-ani-subscript-downstroke;
+    transform-origin: 7.8px 10.9px;
+  }
+  @keyframes cz-ani-subscript-downstroke {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    15% {
+      transform: translate(-0.73px, 0.65px) rotate(6deg);
+    }
+    36% {
+      transform: translate(-0.24px, -0.73px) rotate(-6deg);
+    }
+    49% {
+      transform: translate(-0.32px, -0.24px) rotate(-6deg);
+    }
+    65% {
+      transform: translate(-0.88px, 0.6px) rotate(11deg);
+    }
+    78% {
+      transform: translate(-0.3px, -0.5px) rotate(-4deg);
+    }
+    90% {
+      transform: translate(-0.15px, 0.15px) rotate(1deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+
+  .cz-ani-subscript [data-part="upstroke"] {
+    --cz-ani-track: cz-ani-subscript-upstroke;
+    transform-origin: 7.8px 10.9px;
+  }
+  @keyframes cz-ani-subscript-upstroke {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    15% {
+      transform: translate(-0.73px, 0.65px) rotate(-6deg);
+    }
+    36% {
+      transform: translate(-0.24px, -0.73px) rotate(6deg);
+    }
+    49% {
+      transform: translate(-0.32px, -0.24px) rotate(6deg);
+    }
+    65% {
+      transform: translate(-0.88px, 0.6px) rotate(-11deg);
+    }
+    78% {
+      transform: translate(-0.3px, -0.5px) rotate(4deg);
+    }
+    90% {
+      transform: translate(-0.15px, 0.15px) rotate(-1deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+
+  .cz-ani-subscript [data-part="digit"] {
+    --cz-ani-track: cz-ani-subscript-digit;
+    transform-origin: 18.55px 16.8px;
+  }
+  @keyframes cz-ani-subscript-digit {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-0.12px, 0.56px) rotate(5deg);
+      animation-timing-function: cubic-bezier(0.24, 0.04, 0.34, 1);
+    }
+    35% {
+      transform: translate(0.31px, -7.12px) rotate(-6deg);
+    }
+    46% {
+      transform: translate(0.38px, -6.14px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.67, 0.47);
+    }
+    62% {
+      transform: translate(0.2px, 0.78px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.18, 0.12, 0.39, 1);
+    }
+    75% {
+      transform: translate(0.16px, -1.6px) rotate(-5deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.83, 0.56);
+    }
+    86% {
+      transform: translate(0px, 0.34px) rotate(1deg);
+      animation-timing-function: cubic-bezier(0.24, 0.04, 0.34, 1);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

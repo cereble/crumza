@@ -1,75 +1,87 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Chart line, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Chart line. */
 export function ChartLineIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="chart-line">
-      <path d="M3 3v16a2 2 0 0 0 2 2h16" />
-      <g data-part="spark">
-        <path d="M17.92 5.8L16.36 4.9" />
-        <path d="M19.58 4.64L19.27 2.86" />
-        <path d="M21.54 5.16L22.7 3.78" />
-        <path d="M22.4 7L24.2 7" />
-      </g>
-      <g data-part="s1">
-        <path d="M7 16l4-5" />
-        <g data-part="s2">
-          <path d="M11 11l3.5 3" />
-          <g data-part="s3">
-            <path d="M14.5 14 20 7" />
-          </g>
-        </g>
-      </g>
+      <path data-fill="ink" d="M2.85 3.4V14.85C2.85 19.15 4.35 20.65 8.65 20.65H20.95" />
+      <path
+        data-part="line"
+        data-fill="ink"
+        d="M8.35 14.8L10.29 10.08Q11 8.38 12.2 9.82L14.03 12.02Q15.05 13.25 15.98 11.86L19.5 6.4"
+      />
+      <path
+        data-part="marker"
+        data-fill="bead"
+        d="M19.5 5.28c0.7 0 1.12 0.42 1.12 1.12s-0.42 1.12 -1.12 1.12 -1.12 -0.42 -1.12 -1.12 0.42 -1.12 1.12 -1.12Z"
+      />
     </AnimatedIcon>
   );
 }
 
-/** Chart line 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Data points. */
 export function ChartLineIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="chart-line-2">
-      <path d="M3 20.5h18" />
-      <g data-part="flash">
-        <path d="M19.5 2.4L19.5 0.6" />
-        <path d="M22.62 4.2L24.18 3.3" />
-        <path d="M22.62 7.8L24.18 8.7" />
-        <path d="M19.5 9.6L19.5 11.4" />
-        <path d="M16.38 7.8L14.82 8.7" />
-        <path d="M16.38 4.2L14.82 3.3" />
+      <path d="M2.24 20.45h19.52" />
+      <g data-part="rise">
+        <path strokeLinecap="butt" d="M3.75 15.25 9.25 8.6" />
       </g>
-      <path data-part="l1" pathLength="1" d="M5.6 14.07L8.4 10.43" />
-      <path data-part="l2" pathLength="1" d="M10.84 10.2L13.16 12.3" />
-      <path data-part="l3" pathLength="1" d="M15.5 12L18.5 7.5" />
-      <g data-part="p1">
-        <circle data-fill="solid" cx="4.5" cy="15.5" r="1.8" />
+      <g data-part="dip">
+        <path strokeLinecap="butt" d="M9.25 8.6 14.75 13.46" />
       </g>
-      <g data-part="p2">
-        <circle data-fill="solid" cx="9.5" cy="9" r="1.8" />
+      <g data-part="climb">
+        <path strokeLinecap="butt" d="M14.75 13.46 20.25 5.99" />
       </g>
-      <g data-part="p3">
-        <circle data-fill="solid" cx="14.5" cy="13.5" r="1.8" />
+      <g data-part="first">
+        <path
+          data-fill="surface"
+          d="M3.75 13.5c1.085 0 1.75 0.665 1.75 1.75s-0.665 1.75 -1.75 1.75s-1.75 -0.665 -1.75 -1.75s0.665 -1.75 1.75 -1.75Z"
+        />
       </g>
-      <g data-part="p4">
-        <circle data-fill="solid" cx="19.5" cy="6" r="1.8" />
+      <g data-part="second">
+        <path
+          data-fill="surface"
+          d="M9.25 6.85c1.085 0 1.75 0.665 1.75 1.75s-0.665 1.75 -1.75 1.75s-1.75 -0.665 -1.75 -1.75s0.665 -1.75 1.75 -1.75Z"
+        />
+      </g>
+      <g data-part="third">
+        <path
+          data-fill="surface"
+          d="M14.75 11.71c1.085 0 1.75 0.665 1.75 1.75s-0.665 1.75 -1.75 1.75s-1.75 -0.665 -1.75 -1.75s0.665 -1.75 1.75 -1.75Z"
+        />
+      </g>
+      <g data-part="last">
+        <path
+          data-fill="surface"
+          d="M20.25 4.24c1.085 0 1.75 0.665 1.75 1.75s-0.665 1.75 -1.75 1.75s-1.75 -0.665 -1.75 -1.75s0.665 -1.75 1.75 -1.75Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Chart line 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Area plot. */
 export function ChartLineIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="chart-line-3">
-      <g data-part="area">
-        <path data-fill="solid" d="M3 20.5v-7L8 9l4.5 4L21 5v15.5z" />
-      </g>
-      <g data-part="probe">
-        <circle data-fill="knockout" cx="3" cy="13.5" r="1.6" />
-      </g>
-      <g data-part="peak">
-        <path d="M21 -0.2v2.4M19.8 1h2.4" />
-      </g>
+      <path
+        data-fill="solid"
+        strokeLinecap="butt"
+        d="M3 12V18.25C3 20.3 3.89 21.15 6.4 21.15H17.6C20.11 21.15 21 20.3 21 18.25V12"
+      />
+      <path
+        data-part="crest"
+        data-fill="solid"
+        strokeLinecap="butt"
+        d="M3 16V10.08C3 9.03 3.3 8.62 4.4 7.99L6.49 6.79C7.78 6.05 8.61 6.39 9.85 7.59L11.17 8.85C12.51 10.06 13.27 10.08 14.74 8.73L17.94 5.83C19.7 4.24 21 4.5 21 6.8V16"
+      />
+      <path
+        data-part="ridge"
+        data-fill="cutout"
+        d="M4.27 15.65C5 15.51 5.3 14.92 6.1 14.02C7.4 12.56 8.18 12.72 9.97 13.7L11.97 14.79C13.38 15.56 14.36 15.29 15.51 14.14L18.08 11.73C18.67 11.18 19.06 10.9 19.73 10.72"
+      />
     </AnimatedIcon>
   );
 }

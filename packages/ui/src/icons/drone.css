@@ -1,0 +1,159 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Drone. Each hub follows its arm while the two diagonal pairs spin in opposite directions. */
+  .cz-ani-drone {
+    --cz-ani-span: 1680ms;
+  }
+  .cz-ani-drone [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.35, 1);
+  }
+  .cz-ani-drone [data-part="frame"] {
+    --cz-ani-track: cz-ani-drone-fly;
+  }
+  .cz-ani-drone [data-part="nw"] {
+    --cz-ani-track: cz-ani-drone-nw, cz-ani-drone-clockwise;
+    transform-origin: 6px 6px;
+  }
+  .cz-ani-drone [data-part="ne"] {
+    --cz-ani-track: cz-ani-drone-ne, cz-ani-drone-counterclockwise;
+    transform-origin: 18px 6px;
+  }
+  .cz-ani-drone [data-part="sw"] {
+    --cz-ani-track: cz-ani-drone-sw, cz-ani-drone-counterclockwise;
+    transform-origin: 6px 18px;
+  }
+  .cz-ani-drone [data-part="se"] {
+    --cz-ani-track: cz-ani-drone-se, cz-ani-drone-clockwise;
+    transform-origin: 18px 18px;
+  }
+  @keyframes cz-ani-drone-fly {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    14% {
+      translate: -0.21px 0.8px;
+      rotate: 3.7deg;
+    }
+    32% {
+      translate: -0.76px -1.06px;
+      rotate: -11.8deg;
+    }
+    56% {
+      translate: 1.04px -0.66px;
+      rotate: 12.2deg;
+    }
+    74% {
+      translate: -0.71px 0.93px;
+      rotate: -7.7deg;
+    }
+    88% {
+      translate: 0.16px -0.18px;
+      rotate: 2.5deg;
+    }
+  }
+  @keyframes cz-ani-drone-nw {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: 0.16px 0.39px;
+    }
+    32% {
+      translate: -1.93px 0.25px;
+    }
+    56% {
+      translate: 2.4px -1.87px;
+    }
+    74% {
+      translate: -1.51px 1.75px;
+    }
+    88% {
+      translate: 0.42px -0.45px;
+    }
+  }
+  @keyframes cz-ani-drone-ne {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: 0.2px 1.17px;
+    }
+    32% {
+      translate: -2.07px -2.23px;
+    }
+    56% {
+      translate: 2.25px 0.7px;
+    }
+    74% {
+      translate: -1.53px 0.13px;
+    }
+    88% {
+      translate: 0.43px 0.08px;
+    }
+  }
+  @keyframes cz-ani-drone-sw {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: -0.62px 0.43px;
+    }
+    32% {
+      translate: 0.55px 0.11px;
+    }
+    56% {
+      translate: -0.17px -2.02px;
+    }
+    74% {
+      translate: 0.11px 1.73px;
+    }
+    88% {
+      translate: -0.11px -0.44px;
+    }
+  }
+  @keyframes cz-ani-drone-se {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: -0.58px 1.21px;
+    }
+    32% {
+      translate: 0.41px -2.37px;
+    }
+    56% {
+      translate: -0.32px 0.55px;
+    }
+    74% {
+      translate: 0.09px 0.11px;
+    }
+    88% {
+      translate: -0.1px 0.09px;
+    }
+  }
+  @keyframes cz-ani-drone-clockwise {
+    0% {
+      rotate: 0deg;
+      animation-timing-function: cubic-bezier(0.32, 0, 0.47, 1);
+    }
+    100% {
+      rotate: 720deg;
+    }
+  }
+  @keyframes cz-ani-drone-counterclockwise {
+    0% {
+      rotate: 0deg;
+      animation-timing-function: cubic-bezier(0.32, 0, 0.47, 1);
+    }
+    100% {
+      rotate: -720deg;
+    }
+  }
+}

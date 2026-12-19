@@ -1,0 +1,107 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The first check makes room for a second read receipt. Both ride inside the bubble. */
+  .cz-ani-message-check {
+    --cz-ani-span: 1280ms;
+  }
+  .cz-ani-message-check [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.24, 1);
+  }
+  .cz-ani-message-check [data-part="bubble"] {
+    --cz-ani-track: cz-ani-message-check-bubble;
+    transform-origin: 12px 13px;
+  }
+  .cz-ani-message-check [data-part="check"] {
+    --cz-ani-track: cz-ani-message-check-check;
+    transform-origin: 10.7px 13.8px;
+  }
+  .cz-ani-message-check [data-part="receipt"] {
+    --cz-ani-track: cz-ani-message-check-receipt;
+    transform-origin: 13.73px 13.75px;
+    opacity: 0;
+  }
+  @keyframes cz-ani-message-check-bubble {
+    0%,
+    97%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    12% {
+      transform: translate(-0.91px, 0.74px) rotate(-5.25deg);
+    }
+    28% {
+      transform: translate(0.88px, -1.28px) rotate(6.35deg);
+    }
+    43% {
+      transform: translate(-0.34px, 0.56px) rotate(-3.8deg);
+    }
+    54% {
+      transform: translate(0.15px, -0.24px) rotate(1.8deg);
+    }
+    63% {
+      transform: translate(0.06px, 0px) rotate(0.3deg);
+    }
+    78% {
+      transform: translate(-0.46px, -0.37px) rotate(-3.25deg);
+    }
+    88% {
+      transform: translate(0.14px, 0.12px) rotate(1.26deg);
+    }
+  }
+  @keyframes cz-ani-message-check-check {
+    0%,
+    97%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    9% {
+      transform: translate(0.87px, 0.44px) rotate(14deg);
+    }
+    27% {
+      transform: translate(-2.39px, -0.64px) rotate(-8deg);
+    }
+    41% {
+      transform: translate(-2.39px, -0.08px) rotate(0.6deg);
+    }
+    54%,
+    72% {
+      transform: translate(-2.38px, -0.08px) rotate(0deg);
+    }
+    83% {
+      transform: translate(0.45px, -0.32px) rotate(4.2deg);
+    }
+    91% {
+      transform: translate(-0.14px, 0.08px) rotate(-1.1deg);
+    }
+  }
+  @keyframes cz-ani-message-check-receipt {
+    0%,
+    24%,
+    100% {
+      transform: translate(-0.85px, 2.12px) rotate(15deg);
+      opacity: 0;
+    }
+    38% {
+      transform: translate(0.13px, -0.09px) rotate(-2.55deg);
+      opacity: 1;
+    }
+    46% {
+      transform: translate(-0.04px, 0.24px) rotate(1.9deg);
+      opacity: 1;
+    }
+    54%,
+    60% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 1;
+    }
+    65% {
+      transform: translate(-0.08px, 0.46px) rotate(2deg);
+      opacity: 1;
+    }
+    74% {
+      transform: translate(0.31px, -0.46px) rotate(-5.23deg);
+      opacity: 0;
+    }
+  }
+}

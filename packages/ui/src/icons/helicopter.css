@@ -1,0 +1,130 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Helicopter. */
+  .cz-ani-helicopter {
+    --cz-ani-span: 1540ms;
+  }
+  .cz-ani-helicopter [data-part] {
+    transform-origin: 13.2px 5.45px;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.32, 1), cubic-bezier(0.36, 0, 0.66, 0.48);
+  }
+  .cz-ani-helicopter [data-part="cabin"] {
+    --cz-ani-track: cz-ani-helicopter-flight;
+  }
+  .cz-ani-helicopter [data-part="port"] {
+    --cz-ani-track: cz-ani-helicopter-flight, cz-ani-helicopter-port;
+  }
+  .cz-ani-helicopter [data-part="starboard"] {
+    --cz-ani-track: cz-ani-helicopter-flight, cz-ani-helicopter-starboard;
+  }
+  @keyframes cz-ani-helicopter-flight {
+    0%,
+    1%,
+    98%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    14% {
+      translate: 0px 0.56px;
+      rotate: 0deg;
+    }
+    27% {
+      rotate: -4.7deg;
+    }
+    40% {
+      translate: -0.58px -3.06px;
+      rotate: 0deg;
+    }
+    53% {
+      rotate: 8.1deg;
+    }
+    59% {
+      translate: 1.76px -2.05px;
+    }
+    72% {
+      translate: -0.03px 0.55px;
+      rotate: -2.4deg;
+    }
+    82% {
+      translate: 0.02px -0.26px;
+      rotate: 0.7deg;
+    }
+    90% {
+      translate: 0px 0.04px;
+      rotate: 0deg;
+    }
+  }
+  /* Each half sweeps through the mast at its full stroke width. Their centres coincide twice per turn. */
+  @keyframes cz-ani-helicopter-port {
+    0%,
+    1%,
+    25%,
+    42%,
+    57%,
+    74%,
+    99%,
+    100% {
+      transform: rotate(0deg) translateX(0px);
+    }
+    14%,
+    34%,
+    50%,
+    65%,
+    84% {
+      transform: rotate(0deg) translateX(6px);
+    }
+    7.5%,
+    29.5%,
+    46%,
+    61%,
+    79% {
+      transform: rotate(4.8deg) translateX(3px);
+      animation-timing-function: cubic-bezier(0.34, 0.52, 0.64, 1);
+    }
+    19.5%,
+    38%,
+    53.5%,
+    69.5%,
+    91.5% {
+      transform: rotate(-4.8deg) translateX(3px);
+      animation-timing-function: cubic-bezier(0.34, 0.52, 0.64, 1);
+    }
+  }
+  @keyframes cz-ani-helicopter-starboard {
+    0%,
+    1%,
+    25%,
+    42%,
+    57%,
+    74%,
+    99%,
+    100% {
+      transform: rotate(0deg) translateX(0px);
+    }
+    14%,
+    34%,
+    50%,
+    65%,
+    84% {
+      transform: rotate(0deg) translateX(-6px);
+    }
+    7.5%,
+    29.5%,
+    46%,
+    61%,
+    79% {
+      transform: rotate(4.8deg) translateX(-3px);
+      animation-timing-function: cubic-bezier(0.34, 0.52, 0.64, 1);
+    }
+    19.5%,
+    38%,
+    53.5%,
+    69.5%,
+    91.5% {
+      transform: rotate(-4.8deg) translateX(-3px);
+      animation-timing-function: cubic-bezier(0.34, 0.52, 0.64, 1);
+    }
+  }
+}

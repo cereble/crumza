@@ -1,0 +1,79 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Plus minus. */
+  .cz-ani-plus-minus {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-plus-minus [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.47, 1);
+  }
+  .cz-ani-plus-minus [data-part="cross"] {
+    --cz-ani-track: cz-ani-plus-minus-cross;
+    transform-origin: 12px 9.32px;
+  }
+  /* The first rotation carries the plus along an arc. The second cancels most of its turn. */
+  @keyframes cz-ani-plus-minus-cross {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(-180deg) translateX(0px) rotate(180deg);
+    }
+    11% {
+      transform: translate(0.66px, 0.54px) rotate(-180deg) translateX(1.41px) rotate(184.5deg);
+    }
+    34% {
+      transform: translate(0px, 0.85px) rotate(0deg) translateX(2.12px) rotate(-13.7deg);
+    }
+    58% {
+      transform: translate(0px, 0.79px) rotate(-180deg) translateX(2.06px) rotate(193.4deg);
+    }
+    77% {
+      transform: translate(0px, 0.31px) rotate(0deg) translateX(0.9px) rotate(-5.6deg);
+    }
+    90% {
+      transform: translate(-0.18px, -0.04px) rotate(-90deg) translateX(0px) rotate(91.5deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(-180deg) translateX(0px) rotate(180deg);
+    }
+  }
+  .cz-ani-plus-minus [data-part="beam"] {
+    --cz-ani-track: cz-ani-plus-minus-beam;
+    transform-origin: 12px 20.1px;
+  }
+  @keyframes cz-ani-plus-minus-beam {
+    0%,
+    4% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(0px, 0.17px) rotate(-4.2deg);
+    }
+    24% {
+      transform: translate(0px, -0.17px) rotate(1.92deg);
+    }
+    37% {
+      transform: translate(0px, 0.3px) rotate(10.76deg);
+    }
+    48% {
+      transform: translate(0px, -0.16px) rotate(-1.22deg);
+    }
+    61% {
+      transform: translate(0px, 0.27px) rotate(-11.12deg);
+    }
+    74% {
+      transform: translate(0px, -0.07px) rotate(1.65deg);
+    }
+    82% {
+      transform: translate(0px, 0.09px) rotate(4.06deg);
+    }
+    92% {
+      transform: translate(0px, 0px) rotate(-1.64deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

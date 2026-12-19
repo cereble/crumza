@@ -1,0 +1,109 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Border all. */
+  .cz-ani-border-all {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-border-all [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.36, 1);
+  }
+  .cz-ani-border-all [data-part="frame"] {
+    --cz-ani-track: cz-ani-border-all-frame;
+  }
+  @keyframes cz-ani-border-all-frame {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    10% {
+      transform: translate(0.14px, 0.08px) rotate(-1.6deg);
+    }
+    23% {
+      transform: translate(-0.22px, -0.21px) rotate(2.8deg);
+    }
+    39% {
+      transform: translate(0.28px, -0.08px) rotate(-2.18deg);
+    }
+    54% {
+      transform: translate(0.12px, 0.25px) rotate(-1.84deg);
+    }
+    69% {
+      transform: translate(-0.23px, 0.14px) rotate(2.2deg);
+    }
+    82% {
+      transform: translate(0.18px, -0.1px) rotate(-1.14deg);
+    }
+    91% {
+      transform: translate(-0.06px, 0.03px) rotate(0.42deg);
+    }
+  }
+
+  .cz-ani-border-all [data-part="vertical"] {
+    --cz-ani-track: cz-ani-border-all-vertical;
+  }
+  @keyframes cz-ani-border-all-vertical {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translateX(0px);
+    }
+    10% {
+      transform: translate(0.14px, 0.08px) rotate(-1.6deg) translateX(-0.93px);
+    }
+    23% {
+      transform: translate(-0.22px, -0.21px) rotate(2.8deg) translateX(3.08px);
+    }
+    39% {
+      transform: translate(0.28px, -0.08px) rotate(-2.18deg) translateX(-2.99px);
+    }
+    54% {
+      transform: translate(0.12px, 0.25px) rotate(-1.84deg) translateX(-2.6px);
+    }
+    69% {
+      transform: translate(-0.23px, 0.14px) rotate(2.2deg) translateX(3.09px);
+    }
+    82% {
+      transform: translate(0.18px, -0.1px) rotate(-1.14deg) translateX(-1.05px);
+    }
+    91% {
+      transform: translate(-0.06px, 0.03px) rotate(0.42deg) translateX(0.32px);
+    }
+  }
+
+  .cz-ani-border-all [data-part="horizontal"] {
+    --cz-ani-track: cz-ani-border-all-horizontal;
+  }
+  @keyframes cz-ani-border-all-horizontal {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translateY(0px);
+    }
+    10% {
+      transform: translate(0.14px, 0.08px) rotate(-1.6deg) translateY(-0.66px);
+    }
+    23% {
+      transform: translate(-0.22px, -0.21px) rotate(2.8deg) translateY(2.84px);
+    }
+    39% {
+      transform: translate(0.28px, -0.08px) rotate(-2.18deg) translateY(2.7px);
+    }
+    54% {
+      transform: translate(0.12px, 0.25px) rotate(-1.84deg) translateY(-2.97px);
+    }
+    69% {
+      transform: translate(-0.23px, 0.14px) rotate(2.2deg) translateY(-2.8px);
+    }
+    82% {
+      transform: translate(0.18px, -0.1px) rotate(-1.14deg) translateY(0.98px);
+    }
+    91% {
+      transform: translate(-0.06px, 0.03px) rotate(0.42deg) translateY(-0.28px);
+    }
+  }
+}

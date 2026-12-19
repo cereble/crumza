@@ -1,0 +1,132 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bank. */
+  .cz-ani-bank {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-bank [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.34, 1);
+  }
+  .cz-ani-bank [data-part="roof"] {
+    --cz-ani-track: cz-ani-bank-roof;
+  }
+  .cz-ani-bank [data-part="steps"] {
+    --cz-ani-track: cz-ani-bank-steps;
+  }
+  .cz-ani-bank [data-part="left"] {
+    --cz-ani-track: cz-ani-bank-left;
+  }
+  .cz-ani-bank [data-part="right"] {
+    --cz-ani-track: cz-ani-bank-right;
+  }
+  .cz-ani-bank [data-part="coin"] {
+    --cz-ani-track: cz-ani-bank-coin;
+  }
+  @keyframes cz-ani-bank-roof {
+    0%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translateY(0.34px);
+    }
+    41% {
+      transform: translateY(-0.99px);
+    }
+    63% {
+      transform: translateY(-0.46px);
+    }
+    81% {
+      transform: translateY(0.24px);
+    }
+    93% {
+      transform: none;
+    }
+  }
+  @keyframes cz-ani-bank-steps {
+    0%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translateY(-0.13px);
+    }
+    25% {
+      transform: translateY(0.41px);
+    }
+    48% {
+      transform: translateY(0.06px);
+    }
+    65% {
+      transform: translateY(0.48px);
+    }
+    82% {
+      transform: translateY(-0.1px);
+    }
+    93% {
+      transform: none;
+    }
+  }
+  @keyframes cz-ani-bank-left {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(0.46px, 0.11px);
+    }
+    26% {
+      transform: translate(-3px, -0.23px);
+    }
+    38%,
+    66% {
+      transform: translate(-3px, -0.09px);
+    }
+    82% {
+      transform: translate(0.28px, 0.14px);
+    }
+  }
+  @keyframes cz-ani-bank-right {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(-0.46px, 0.11px);
+    }
+    26% {
+      transform: translate(3px, -0.23px);
+    }
+    38%,
+    66% {
+      transform: translate(3px, -0.09px);
+    }
+    82% {
+      transform: translate(-0.28px, 0.14px);
+    }
+  }
+  @keyframes cz-ani-bank-coin {
+    0%,
+    23% {
+      transform: translateY(2.2px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.26, 0.61, 0.52, 1);
+    }
+    30%,
+    57% {
+      opacity: 1;
+    }
+    43% {
+      transform: translateY(-1.75px);
+      animation-timing-function: cubic-bezier(0.48, 0, 0.74, 0.39);
+    }
+    64%,
+    100% {
+      transform: translateY(2.2px);
+      opacity: 0;
+    }
+  }
+}

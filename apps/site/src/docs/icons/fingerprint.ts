@@ -3,25 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const fingerprint: IconDoc = {
   slug: 'fingerprint',
   name: 'Fingerprint',
-  group: 'Security and privacy',
-  summary:
-    'The fingerprint icon, in 3 designs. Also found as fingerprint, biometric, identity, touch, verified, match, scan, sensor.',
+  group: 'Security',
+  summary: 'Verifies identity with a fingerprint.',
   tags: ['fingerprint', 'biometric', 'identity', 'touch', 'verified', 'match', 'scan', 'sensor'],
   designs: [
     {
       id: 'fingerprint',
       label: 'Fingerprint',
-      motion: 'Its 6 parts turn, stretch, fade and draw themselves, each in its turn.',
+      motion: 'The finger rolls across the sensor. The outer ridges fan apart, then spring back into place.',
     },
     {
       id: 'fingerprint-2',
-      label: 'Fingerprint 2',
-      motion: 'Its 6 parts turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Fingerprint check',
+      motion: 'The checkmark straightens into a scan line, sweeps up and folds back.',
     },
     {
       id: 'fingerprint-3',
-      label: 'Fingerprint 3',
-      motion: 'Its 6 parts slide, stretch, fade and draw themselves, each in its turn.',
+      label: 'Scan fingerprint',
+      motion: 'The sensor closes around the finger as two guides sweep down the ridges.',
     },
   ],
 };

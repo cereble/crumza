@@ -1,78 +1,69 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Pin, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Pin. */
 export function PinIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="pin">
-      <g data-part="ring">
-        <circle cx="3.58" cy="20.42" r="2" />
-      </g>
-      <g data-part="chips">
-        <path d="M1.46 18.3L0.04 16.88" />
-        <path d="M5.7 22.54L7.12 23.96" />
-      </g>
-      <g data-part="stab">
-        <g data-part="twirl">
-          <path d="M9.94 14.06L3.58 20.42" />
-          <path
-            data-fill="solid"
-            d="M16.3 4.16L12.06 8.4L6.76 8.76L5.7 9.82L14.18 18.3L15.24 17.24L15.6 11.94L19.84 7.7z"
-          />
-          <path d="M15.24 3.1L20.9 8.76" />
-        </g>
+      <g data-part="tack">
+        <path
+          stroke="none"
+          data-fill="always"
+          d="M9.62 16.06L4.08 20.87C3.51 21.37 2.63 20.49 3.13 19.92L7.94 14.38Z"
+        />
+        <path
+          data-fill="solid"
+          d="M18.86 8.14C20.47 9.75 20.72 10.86 19.68 11.9C18.45 13.13 16.96 11.38 15.7 12.64C14.64 13.7 14.49 14.33 14.84 15.56C15.2 16.79 15.06 18.14 14.58 18.63C13.55 19.66 12.47 19.18 9.77 16.47L7.53 14.23C4.82 11.53 4.34 10.45 5.37 9.42C5.86 8.94 7.21 8.8 8.44 9.16C9.67 9.51 10.3 9.36 11.36 8.3C12.62 7.04 10.87 5.55 12.1 4.32C13.14 3.28 14.25 3.53 15.86 5.14Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Pin 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Pinned note. */
 export function PinIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="pin-2">
-      <g data-part="tap">
-        <path d="M8.36 2.4L6.8 1.5" />
-        <path d="M10.56 0.55L9.95 -1.14" />
-        <path d="M13.44 0.55L14.05 -1.14" />
-        <path d="M15.64 2.4L17.2 1.5" />
-      </g>
       <g data-part="note">
         <path
           data-fill="solid"
-          d="M5.5 9.5h13A1.5 1.5 0 0 1 20 11v6l-4.5 4.5h-10A1.5 1.5 0 0 1 4 20v-9a1.5 1.5 0 0 1 1.5-1.5z"
+          d="M8.43 6.92H15.57C19.42 6.92 20.71 8.21 20.71 12.06V13.47C20.71 15.38 20.34 16.27 18.99 17.62L17.59 19.02C16.18 20.43 15.25 20.82 13.26 20.82H8.43C4.58 20.82 3.29 19.53 3.29 15.68V12.06C3.29 8.21 4.58 6.92 8.43 6.92Z"
         />
-        <path data-fill="cutout" d="M20 17h-3a1.5 1.5 0 0 0-1.5 1.5v3" />
-        <path data-fill="cutout" data-part="line" pathLength="1" d="M7.5 16h5" />
+        <path data-fill="cutout" d="M20.64 14.87H17.35C15.36 14.87 14.73 15.5 14.73 17.49V20.77" />
+        <path data-fill="cutout" d="M7.34 16.16H10.87" />
       </g>
       <g data-part="pin">
-        <path data-fill="cutout" d="M12 7v4.5" />
-        <circle data-fill="solid" cx="12" cy="4.5" r="2.4" />
+        <path
+          stroke="none"
+          data-fill="paper"
+          d="M13.78 2.93C18.73 4.08 19.02 4.52 18.58 6.42C18.24 7.92 17.44 8.95 16.02 9.62C15.2 10 14.96 10.44 14.76 11.3C14.37 12.97 13.09 13.67 11.39 13.28C9.7 12.89 8.86 11.7 9.24 10.02C9.44 9.17 9.41 8.67 8.85 7.96C7.86 6.74 7.6 5.47 7.94 3.97C8.38 2.07 8.84 1.79 13.78 2.93Z"
+        />
+        <path d="M12.74 7.45L12 10.66" />
+        <path
+          data-fill="solid"
+          d="M13.78 2.93C15.43 3.31 15.9 4.07 15.52 5.72C15.14 7.37 14.39 7.84 12.74 7.45C11.09 7.07 10.62 6.32 11 4.67C11.38 3.02 12.13 2.55 13.78 2.93Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Pin 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Thumbtack. */
 export function PinIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="pin-3">
-      <g data-part="knock">
-        <path d="M8.62 2.14L7.68 0.38" />
-        <path d="M12 1.3L12 -0.7" />
-        <path d="M15.38 2.14L16.32 0.38" />
+      <g data-part="left">
+        <path d="M2.48 17.52H4.63C5.97 17.52 7.02 17.64 8.19 18.00" />
       </g>
-      <g data-part="dust">
-        <path d="M9.23 14.9L7.5 13.9" />
-        <path d="M14.77 14.9L16.5 13.9" />
-      </g>
-      <g data-part="ground-l">
-        <path d="M3 16.5h5.5" />
-      </g>
-      <g data-part="ground-r">
-        <path d="M15.5 16.5H21" />
+      <g data-part="right">
+        <path d="M21.52 17.52H19.37C18.03 17.52 16.98 17.64 15.81 18.00" />
       </g>
       <g data-part="tack">
-        <path data-fill="solid" d="M4.5 8.5a7.5 5 0 0 1 15 0H14l-2 12.5-2-12.5z" />
+        <path stroke="none" data-fill="always" d="M10.77 13.26H13.23L12.77 19.64C12.7 20.59 11.3 20.59 11.23 19.64Z" />
+        <path
+          data-fill="solid"
+          d="M6.21 10.91C4.79 10.91 4.17 10.28 4.55 9.02C5.38 6.28 7.55 5.29 11.21 5.29H12.79C16.45 5.29 18.62 6.28 19.45 9.02C19.83 10.28 19.21 10.91 17.79 10.91H15.79C15.08 10.91 14.71 11.17 14.44 11.92C14.09 12.87 13.61 13.28 12.55 13.28H11.45C10.39 13.28 9.91 12.87 9.56 11.92C9.29 11.17 8.92 10.91 8.21 10.91Z"
+        />
       </g>
     </AnimatedIcon>
   );

@@ -1,0 +1,179 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Pen. */
+  .cz-ani-pen {
+    --cz-ani-span: 1470ms;
+  }
+  .cz-ani-pen [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.35, 1);
+  }
+  /* Four overlapping marks keep the ink at full weight as it spreads. */
+  .cz-ani-pen [data-part="tail"] {
+    --cz-ani-track: cz-ani-pen-tail;
+  }
+  @keyframes cz-ani-pen-tail {
+    0%,
+    22% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+    25%,
+    54%,
+    57% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+    66% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 1;
+    }
+    67%,
+    70% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 0;
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-pen [data-part="trail"] {
+    --cz-ani-track: cz-ani-pen-trail;
+  }
+  @keyframes cz-ani-pen-trail {
+    0%,
+    24% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+    25% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+    54%,
+    57% {
+      transform: translate(3.55px, 0px);
+      opacity: 1;
+    }
+    66% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 1;
+    }
+    67%,
+    70% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 0;
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-pen [data-part="middle"] {
+    --cz-ani-track: cz-ani-pen-middle;
+  }
+  @keyframes cz-ani-pen-middle {
+    0%,
+    24% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+    25% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+    54%,
+    57% {
+      transform: translate(7.1px, 0px);
+      opacity: 1;
+    }
+    66% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 1;
+    }
+    67%,
+    70% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 0;
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-pen [data-part="finish"] {
+    --cz-ani-track: cz-ani-pen-finish;
+  }
+  @keyframes cz-ani-pen-finish {
+    0%,
+    24% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+    25% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+    54%,
+    57% {
+      transform: translate(10.65px, 0px);
+      opacity: 1;
+    }
+    66%,
+    67% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 1;
+    }
+    70% {
+      transform: translate(10.65px, 0.68px);
+      opacity: 0;
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+  /* From 25% to 54% the nib pivots on the leading end of the ink. */
+  .cz-ani-pen [data-part="nib"] {
+    --cz-ani-track: cz-ani-pen-nib;
+    transform-origin: 4.64px 19.36px;
+  }
+  @keyframes cz-ani-pen-nib {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(-1.1px, -1.27px) rotate(4.2deg);
+    }
+    25% {
+      transform: translate(3.21px, 2.31px) rotate(-18deg);
+    }
+    54% {
+      transform: translate(13.86px, 2.31px) rotate(-59deg);
+    }
+    63% {
+      transform: translate(14.85px, -0.04px) rotate(-73deg);
+      animation-timing-function: cubic-bezier(0.31, 0, 0.62, 0.7);
+    }
+    71% {
+      transform: translate(9.67px, 1.07px) rotate(-47deg);
+      animation-timing-function: cubic-bezier(0.3, 0.21, 0.45, 1);
+    }
+    85% {
+      transform: translate(-1.05px, -0.1px) rotate(5.15deg);
+    }
+    93% {
+      transform: translate(0.43px, 0.28px) rotate(-1.68deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

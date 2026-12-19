@@ -1,0 +1,113 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Shirt. */
+  .cz-ani-shirt {
+    --cz-ani-span: 1140ms;
+  }
+  .cz-ani-shirt [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.35, 1);
+  }
+  /* Lift every piece together. Each sleeve pivots at its own shoulder behind the front panel. */
+  .cz-ani-shirt [data-part="body"] {
+    --cz-ani-track: cz-ani-shirt-lift;
+  }
+  .cz-ani-shirt [data-part="left"] {
+    --cz-ani-track: cz-ani-shirt-lift, cz-ani-shirt-left;
+    transform-origin: 6.92px 4.02px;
+  }
+  .cz-ani-shirt [data-part="right"] {
+    --cz-ani-track: cz-ani-shirt-lift, cz-ani-shirt-right;
+    transform-origin: 17.08px 4.02px;
+  }
+  .cz-ani-shirt [data-part="seams"] {
+    --cz-ani-track: cz-ani-shirt-lift, cz-ani-shirt-seams;
+  }
+  .cz-ani-shirt [data-part="heart"] {
+    --cz-ani-track: cz-ani-shirt-lift, cz-ani-shirt-heart;
+  }
+  @keyframes cz-ani-shirt-lift {
+    0%,
+    1%,
+    94%,
+    100% {
+      translate: 0 0;
+    }
+    10% {
+      translate: 0 0.66px;
+    }
+    26% {
+      translate: 0.29px -1.04px;
+    }
+    43%,
+    54% {
+      translate: 0 0.34px;
+    }
+    69% {
+      translate: -0.22px -0.74px;
+    }
+    81% {
+      translate: 0 0.2px;
+    }
+  }
+  @keyframes cz-ani-shirt-left {
+    0%,
+    1%,
+    93%,
+    100% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(3deg);
+    }
+    33%,
+    59% {
+      transform: rotate(-61deg);
+    }
+    80% {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes cz-ani-shirt-right {
+    0%,
+    1%,
+    87%,
+    100% {
+      transform: rotate(0deg);
+    }
+    17% {
+      transform: rotate(-3deg);
+    }
+    39%,
+    53% {
+      transform: rotate(61deg);
+    }
+    74% {
+      transform: rotate(-3deg);
+    }
+  }
+  @keyframes cz-ani-shirt-seams {
+    0%,
+    14%,
+    75%,
+    100% {
+      opacity: 1;
+    }
+    19%,
+    67% {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-shirt-heart {
+    0%,
+    19%,
+    71%,
+    100% {
+      opacity: 0;
+    }
+    33%,
+    57% {
+      opacity: 1;
+    }
+  }
+}

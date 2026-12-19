@@ -1,0 +1,236 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Eye closed. */
+  .cz-ani-eye-closed {
+    --cz-ani-span: 1280ms;
+  }
+  .cz-ani-eye-closed [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-eye-closed [data-part="eye"] {
+    --cz-ani-track: cz-ani-eye-closed-eye;
+  }
+  @keyframes cz-ani-eye-closed-eye {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(0px, -0.76px);
+    }
+    24% {
+      transform: translate(0px, 3.33px);
+    }
+    32% {
+      transform: translate(0px, 2.96px);
+    }
+    41%,
+    66% {
+      transform: translate(0px, 3.18px);
+    }
+    77% {
+      transform: translate(0px, -0.88px);
+    }
+    85% {
+      transform: translate(0px, 0.55px);
+    }
+    92% {
+      transform: translate(0px, -0.14px);
+    }
+  }
+  .cz-ani-eye-closed [data-part="open"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-eye-closed-open;
+  }
+  @keyframes cz-ani-eye-closed-open {
+    0% {
+      transform: none;
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    21.875% {
+      transform: none;
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+    65.625%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+  .cz-ani-eye-closed [data-part="iris"] {
+    --cz-ani-track: cz-ani-eye-closed-iris;
+  }
+  @keyframes cz-ani-eye-closed-iris {
+    0%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: translate(0px, 0.1px);
+    }
+    35% {
+      transform: translate(2.1px, -0.14px);
+    }
+    43%,
+    48% {
+      transform: translate(1.93px, -0.03px);
+    }
+    56% {
+      transform: translate(-1.65px, 0.11px);
+    }
+    63% {
+      transform: translate(0px, 0.07px);
+    }
+  }
+  .cz-ani-eye-closed [data-part="outer-left"] {
+    --cz-ani-track: cz-ani-eye-closed-outer-left;
+    transform-origin: 4.987px 10.714px;
+  }
+  @keyframes cz-ani-eye-closed-outer-left {
+    0%,
+    100% {
+      transform: none;
+    }
+    12%,
+    76% {
+      transform: rotate(9deg);
+    }
+    25% {
+      transform: rotate(-11deg);
+    }
+    38% {
+      transform: rotate(6deg);
+    }
+    51% {
+      transform: rotate(1deg);
+    }
+    64% {
+      transform: rotate(-4deg);
+    }
+    85% {
+      transform: rotate(-5deg);
+    }
+  }
+  .cz-ani-eye-closed [data-part="outer-right"] {
+    --cz-ani-track: cz-ani-eye-closed-outer-right;
+    transform-origin: 19.013px 10.714px;
+  }
+  @keyframes cz-ani-eye-closed-outer-right {
+    0%,
+    100% {
+      transform: none;
+    }
+    12%,
+    76% {
+      transform: rotate(-9deg);
+    }
+    25% {
+      transform: rotate(11deg);
+    }
+    38% {
+      transform: rotate(-6deg);
+    }
+    51% {
+      transform: rotate(-1deg);
+    }
+    64% {
+      transform: rotate(4deg);
+    }
+    85% {
+      transform: rotate(5deg);
+    }
+  }
+  .cz-ani-eye-closed [data-part="inner-left"] {
+    --cz-ani-track: cz-ani-eye-closed-inner-left;
+    transform-origin: 9.446px 13.131px;
+  }
+  @keyframes cz-ani-eye-closed-inner-left {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(-6deg);
+    }
+    23% {
+      transform: rotate(11deg);
+    }
+    36% {
+      transform: rotate(-3deg);
+    }
+    49% {
+      transform: rotate(2deg);
+    }
+    63% {
+      transform: rotate(-1deg);
+    }
+    74% {
+      transform: rotate(10deg);
+    }
+    85% {
+      transform: rotate(-4deg);
+    }
+  }
+  .cz-ani-eye-closed [data-part="inner-right"] {
+    --cz-ani-track: cz-ani-eye-closed-inner-right;
+    transform-origin: 14.554px 13.131px;
+  }
+  @keyframes cz-ani-eye-closed-inner-right {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(6deg);
+    }
+    23% {
+      transform: rotate(-11deg);
+    }
+    36% {
+      transform: rotate(3deg);
+    }
+    49% {
+      transform: rotate(-2deg);
+    }
+    63% {
+      transform: rotate(1deg);
+    }
+    74% {
+      transform: rotate(-10deg);
+    }
+    85% {
+      transform: rotate(4deg);
+    }
+  }
+  .cz-ani-eye-closed [data-part="peek"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-eye-closed-peek;
+  }
+  @keyframes cz-ani-eye-closed-peek {
+    0%,
+    15%,
+    71%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    18% {
+      transform: none;
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+    21.875% {
+      transform: none;
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    65.625%,
+    68% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}

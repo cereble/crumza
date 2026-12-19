@@ -1,21 +1,50 @@
-// Briefcase, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Briefcase. */
 export const briefcaseIcon: string = `<svg class="cz-ani cz-ani-briefcase" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="dust"><path d="M2.5 21.5H.5M21.5 21.5h2"/></g>
-  <g data-part="lift"><g data-part="handle"><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/></g><g data-part="body"><rect data-fill="solid" x="3" y="7.5" width="18" height="13" rx="2.5"/><path data-fill="cutout" d="M3 13.5h5.5M15.5 13.5H21"/><g data-part="clasp"><path data-fill="cutout" d="M12 12.5v2"/></g></g></g>
+  <path data-part="handle" d="M8.34 8.55V7.11C8.34 4.52 9.12 3.74 11.71 3.74H12.29C14.88 3.74 15.66 4.52 15.66 7.11V8.55"/>
+  <g data-part="case">
+    <path data-fill="surface" d="M7.85 7.68H16.15C19.82 7.68 21 8.56 21 11.25V16.01C21 19.61 19.8 20.8 16.18 20.8H7.82C4.2 20.8 3 19.61 3 16.01V11.25C3 8.56 4.18 7.68 7.85 7.68Z"/>
+    <path data-fill="cutout" stroke-linecap="butt" d="M2.36 12.05H3C4.41 12.05 7.36 14.08 12 14.08C16.64 14.08 19.59 12.05 21 12.05H21.64"/>
+  </g>
+  <path data-part="clasp" data-fill="knockout" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M10.11 13.04C10.11 11.58 10.54 11.15 12 11.15C13.46 11.15 13.89 11.58 13.89 13.04V15.12C13.89 16.58 13.46 17.01 12 17.01C10.54 17.01 10.11 16.58 10.11 15.12Z"/>
 </svg>`;
 
-/** Briefcase 2. */
+/** Portfolio. */
 export const briefcaseIcon2: string = `<svg class="cz-ani cz-ani-briefcase-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="snap"><path d="M21.73 11.97L23.26 10.69"/><path d="M22.1 13L24.1 13"/><path d="M21.73 14.03L23.26 15.31"/></g>
-  <g data-part="sheet"><rect x="13" y="6.5" width="4.5" height="5.5" rx="1"/></g>
-  <g data-part="case"><path data-fill="solid" d="M4 14h16v4a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"/><g data-part="lid"><path d="M7.37 6.44L6.86 5.03A1.5 1.5 0 0 1 7.76 3.1L9.64 2.42A1.5 1.5 0 0 1 11.56 3.32L12.07 4.73"/><path data-fill="solid" d="M3.74 12.55L3.06 10.67A2.5 2.5 0 0 1 4.55 7.46L14.89 3.7A2.5 2.5 0 0 1 18.09 5.19L18.78 7.07z"/></g></g>
+  <g data-part="case">
+    <g data-part="lid">
+      <g transform="rotate(-16 3.5 13.78)">
+        <path d="M8.67 8.52C8.67 5.8 9.25 5.18 12 5.18S15.33 5.8 15.33 8.52"/>
+        <path data-fill="solid" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M3.5 13.78V12.79C3.5 9.65 4.66 8.52 7.79 8.52H16.21C19.34 8.52 20.5 9.65 20.5 12.79V13C20.5 13.55 20.26 13.78 19.68 13.78Z"/>
+      </g>
+    </g>
+    <g data-part="sheet" opacity="0">
+      <path data-fill="paper" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M11.73 14.4V10.89C11.73 8.93 12.42 8.24 14.38 8.24H17.51C19.47 8.24 20.16 8.93 20.16 10.89V14.4"/>
+      <path d="M14.54 10.96h1.99"/>
+    </g>
+    <path data-fill="paper" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" stroke="none" d="M3.5 13.78H19.68C20.26 13.78 20.5 14.01 20.5 14.56V16.45C20.5 19.78 19.32 20.93 15.98 20.93H8.02C4.68 20.93 3.5 19.78 3.5 16.45Z"/>
+    <g data-fill="solid">
+      <path d="M3.5 13.78H19.68C20.26 13.78 20.5 14.01 20.5 14.56V16.45C20.5 19.78 19.32 20.93 15.98 20.93H8.02C4.68 20.93 3.5 19.78 3.5 16.45Z"/>
+      <path data-fill="cutout" d="M10.56 17.34h2.88"/>
+    </g>
+  </g>
 </svg>`;
 
-/** Briefcase 3. */
+/** Satchel. */
 export const briefcaseIcon3: string = `<svg class="cz-ani cz-ani-briefcase-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="sheet-l"><rect x="6.5" y="0.5" width="4" height="5" rx="0.8"/></g>
-  <g data-part="sheet-r"><rect x="13.5" y="0.5" width="4" height="5" rx="0.8"/></g>
-  <g data-part="bag"><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path data-fill="solid" d="M3.5 9v9A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5V9"/><g data-part="stud"><circle data-fill="hole" cx="12" cy="18" r="0.75"/></g><g data-part="flap"><path data-fill="knockout" d="M5.5 7h13a2 2 0 0 1 2 2v2c-2 3-5 4.5-8.5 4.5S5.5 14 3.5 11V9a2 2 0 0 1 2-2z"/></g></g>
+  <g data-part="left-sheet" opacity="0">
+    <path data-fill="solid" d="M4.72 12.58C4.72 10.85 5.26 10.31 6.99 10.31H8.69C10.42 10.31 10.96 10.85 10.96 12.58V17.19H4.72Z"/>
+    <path data-fill="cutout" d="M7.08 12.92H8.6"/>
+  </g>
+  <g data-part="right-sheet" opacity="0">
+    <path data-fill="solid" d="M13.04 12.58C13.04 10.85 13.58 10.31 15.31 10.31H17.01C18.74 10.31 19.28 10.85 19.28 12.58V17.19H13.04Z"/>
+    <path data-fill="cutout" d="M15.4 12.92H16.92"/>
+  </g>
+  <g data-part="bag">
+    <path data-fill="paper" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" stroke="none" d="M1.84 12.01C1.84 7.5 3.4 5.95 7.91 5.95H16.09C20.6 5.95 22.16 7.5 22.16 12.01V16.9H1.84Z"/>
+    <path data-part="handle" d="M8.25 8.86V6.69C8.25 4.23 9.02 3.56 11.58 3.56H12.42C14.98 3.56 15.75 4.23 15.75 6.69V8.86"/>
+    <path data-fill="surface" fill="var(--cz-ani-cutout, var(--cz-page, Canvas))" d="M3.64 11.72C3.84 8.68 4.83 7.8 7.91 7.8H16.09C19.17 7.8 20.16 8.68 20.36 11.72L20.67 15.38C20.91 19 19.81 20.08 16.2 20.08H7.8C4.19 20.08 3.09 19 3.33 15.38Z"/>
+    <path data-fill="cutout" d="M4.39 11.6Q12 16.91 19.61 11.6"/>
+    <path data-part="left-tab" data-fill="cutout" d="M7.77 11.84V16.41"/>
+    <path data-part="right-tab" data-fill="cutout" d="M16.23 11.84V16.41"/>
+  </g>
 </svg>`;

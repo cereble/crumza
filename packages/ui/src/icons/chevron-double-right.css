@@ -1,0 +1,193 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Chevron double right. */
+  .cz-ani-chevron-double-right {
+    --cz-ani-span: 1240ms;
+  }
+  .cz-ani-chevron-double-right [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.54, 1);
+  }
+  .cz-ani-chevron-double-right [data-part="front-bottom"] {
+    --cz-ani-track: cz-ani-chevron-double-right-front-bottom;
+    transform-origin: 18.9px 12px;
+  }
+  @keyframes cz-ani-chevron-double-right-front-bottom {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      translate: 0px 0px;
+    }
+    8% {
+      transform: rotate(-11deg);
+    }
+    10% {
+      translate: -1.85px 0px;
+    }
+    27% {
+      transform: rotate(15deg);
+    }
+    34% {
+      translate: 3.23px 0px;
+    }
+    42% {
+      transform: rotate(-15deg);
+    }
+    45% {
+      translate: 2.54px 0px;
+    }
+    59% {
+      transform: rotate(6deg);
+    }
+    64% {
+      translate: -1.13px 0px;
+    }
+    74% {
+      transform: rotate(-3deg);
+    }
+    78% {
+      translate: 0.43px 0px;
+    }
+    88% {
+      transform: rotate(1deg);
+    }
+    91% {
+      translate: -0.13px 0px;
+    }
+  }
+  .cz-ani-chevron-double-right [data-part="front-top"] {
+    --cz-ani-track: cz-ani-chevron-double-right-front-top;
+    transform-origin: 18.9px 12px;
+  }
+  @keyframes cz-ani-chevron-double-right-front-top {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      translate: 0px 0px;
+    }
+    8% {
+      transform: rotate(11deg);
+    }
+    10% {
+      translate: -1.85px 0px;
+    }
+    27% {
+      transform: rotate(-15deg);
+    }
+    34% {
+      translate: 3.23px 0px;
+    }
+    42% {
+      transform: rotate(15deg);
+    }
+    45% {
+      translate: 2.54px 0px;
+    }
+    59% {
+      transform: rotate(-6deg);
+    }
+    64% {
+      translate: -1.13px 0px;
+    }
+    74% {
+      transform: rotate(3deg);
+    }
+    78% {
+      translate: 0.43px 0px;
+    }
+    88% {
+      transform: rotate(-1deg);
+    }
+    91% {
+      translate: -0.13px 0px;
+    }
+  }
+  .cz-ani-chevron-double-right [data-part="rear-bottom"] {
+    --cz-ani-track: cz-ani-chevron-double-right-rear-bottom;
+    transform-origin: 10.8px 12px;
+  }
+  @keyframes cz-ani-chevron-double-right-rear-bottom {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      translate: 0px 0px;
+    }
+    13% {
+      transform: rotate(-12deg);
+    }
+    16% {
+      translate: -2.12px 0px;
+    }
+    33% {
+      transform: rotate(16deg);
+    }
+    41% {
+      translate: 4.26px 0px;
+    }
+    48% {
+      transform: rotate(-15deg);
+    }
+    61% {
+      translate: -1.53px 0px;
+    }
+    66% {
+      transform: rotate(6deg);
+    }
+    76% {
+      translate: 0.57px 0px;
+    }
+    79% {
+      transform: rotate(-3deg);
+    }
+    89% {
+      translate: -0.17px 0px;
+    }
+    90% {
+      transform: rotate(1deg);
+    }
+  }
+  .cz-ani-chevron-double-right [data-part="rear-top"] {
+    --cz-ani-track: cz-ani-chevron-double-right-rear-top;
+    transform-origin: 10.8px 12px;
+  }
+  @keyframes cz-ani-chevron-double-right-rear-top {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      translate: 0px 0px;
+    }
+    13% {
+      transform: rotate(12deg);
+    }
+    16% {
+      translate: -2.12px 0px;
+    }
+    33% {
+      transform: rotate(-16deg);
+    }
+    41% {
+      translate: 4.26px 0px;
+    }
+    48% {
+      transform: rotate(15deg);
+    }
+    61% {
+      translate: -1.53px 0px;
+    }
+    66% {
+      transform: rotate(-6deg);
+    }
+    76% {
+      translate: 0.57px 0px;
+    }
+    79% {
+      transform: rotate(3deg);
+    }
+    89% {
+      translate: -0.17px 0px;
+    }
+    90% {
+      transform: rotate(-1deg);
+    }
+  }
+}

@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const scanFace: IconDoc = {
   slug: 'scan-face',
   name: 'Scan face',
-  group: 'Technology and AI',
-  summary:
-    'The scan face icon, in 3 designs. Also found as scan face, face, scan, biometric, recognition, phone, unlock, faceid, reticle, verify, identity.',
+  group: 'Development',
+  summary: 'Verifies identity with a face scan.',
   tags: [
     'scan face',
     'face',
@@ -23,13 +22,17 @@ export const scanFace: IconDoc = {
     {
       id: 'scan-face',
       label: 'Scan face',
-      motion: 'Its 5 parts slide, stretch, fade and draw themselves, each in its turn.',
+      motion: 'The guides follow a sideways glance, then close in as the face blinks and smiles.',
     },
     {
       id: 'scan-face-2',
-      label: 'Scan face 2',
-      motion: 'Its 6 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Face ID',
+      motion: 'The phone tilts, blinks and turns its smile into a check.',
     },
-    { id: 'scan-face-3', label: 'Scan face 3', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'scan-face-3',
+      label: 'Face in circle',
+      motion: 'The arcs close in pairs as the face turns and winks.',
+    },
   ],
 };

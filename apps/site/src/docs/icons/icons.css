@@ -1,128 +1,231 @@
-/*
- * The icon pages, in the docs' look. The icons themselves are Crumza's own, from the kit; this is only how the pages
- * lay them out. Nothing here adds a line or a shadow.
- */
-
-/* Icons side by side in a preview stand well apart, each one clear of the next. */
+/* Each family shares its preview, playback controls and source with the surrounding documentation. */
 .docs-preview-inner:has(> .cz-ani) {
-  gap: 72px;
+  gap: clamp(24px, 6vw, 72px);
 }
-
-/* A design in the motion table, at the text's height, beside its name. */
 .icons-cell {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   color: var(--cz-ink);
 }
-
-/*
- * The index: a search and the tools, then every icon as a tile, the way icon libraries show theirs. The tools set the
- * style, the size and the stroke of every tile at once.
- */
-.icons-tools {
+.icons-demo .preview-source > [data-sample] {
+  min-inline-size: 0;
+}
+.icons-demo .docs-preview {
+  padding: 32px 12px;
+  min-height: 228px;
+}
+.icons-demo .docs-preview [data-sample]:not([hidden]) {
   display: grid;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 24px;
+  justify-items: center;
+  color: var(--cz-primary-11);
+}
+.icons-demo .docs-preview span {
+  color: var(--cz-ink-2);
+}
+.icons-explore,
+.icons-index-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--cz-ink-2);
+}
+.icons-explore {
+  padding-block-start: 8px;
+}
+[data-gallery-link] {
+  margin-inline-start: auto;
+}
+.icons-choices > label {
+  min-width: var(--cz-touch-row);
+}
+:root:not(.js) :is(.icons-tools, .icons-choices),
+:root[data-motion="reduce"] [data-icon-replay] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-icon-replay] {
+    display: none;
+  }
+}
+
+/* Keep the controls to hand while browsing the long index. */
+.docs-article:has(.icons-tools) {
+  --icons-offset: calc(var(--cz-bar) + 92px);
+  container-type: inline-size;
+}
+.icons-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-block: 16px 0;
+  padding-block: 14px;
+  background: var(--cz-page);
+  scroll-margin-block-start: var(--cz-bar);
+}
+@media (min-height: 600px) {
+  .icons-tools {
+    position: sticky;
+    inset-block-start: var(--cz-bar);
+    z-index: 2;
+  }
 }
 .icons-search {
+  flex: 1 1 208px;
   position: relative;
   display: block;
+  min-width: 0;
 }
 .icons-search .cz-icon {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: 10px;
-  margin: auto 0;
+  inset-inline-start: 12px;
+  margin-block: auto;
   color: var(--cz-ink-2);
   pointer-events: none;
 }
 .icons-search .cz-input {
-  padding-inline-start: 34px;
+  padding-inline-start: 38px;
+  height: max(var(--cz-h-lg), 40px);
 }
-.icons-options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 16px 32px;
-}
-.icons-option {
-  flex: 1;
-  min-width: 160px;
-  max-width: 240px;
-}
-.icons-tools :is(.cz-segmented > label, .cz-field-label) {
+.icons-tools .cz-segmented > label {
   font-size: var(--cz-text);
 }
-.icons-option .cz-field-label span {
+.icons-size {
+  display: flex;
+  align-items: center;
+  flex: 1 1 148px;
+  max-width: 200px;
+  min-width: 0;
+  gap: 10px;
   color: var(--cz-ink-2);
-  font-weight: var(--cz-w-text);
+  font-variant-numeric: tabular-nums;
 }
-/* The grid starts on the size its slider starts on; the stroke is the icons' own until the slider moves. */
+.icons-size .cz-slider-wrap {
+  min-width: 0;
+  flex: 1;
+}
+.icons-size [data-icons-value] {
+  text-align: end;
+  white-space: nowrap;
+  min-width: 5ch;
+}
+.icons-index-bar {
+  margin-block-end: 18px;
+}
 .icons-all {
-  --cz-ani-size: 32px;
+  --cz-ani-size: 36px;
+  overflow-anchor: none;
 }
-.icons-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 8px;
-}
-/* In the fill style, details cut out of a shape take the colour of the tile behind them. */
+.icons-all .docs-h2,
 .icons-tile {
-  --cz-ani-cutout: var(--cz-fill-1);
+  scroll-margin-block-start: var(--icons-offset);
+}
+.icons-all .docs-h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-block-end: 14px;
+}
+.icons-subtotal {
+  font-variant-numeric: tabular-nums;
+  color: var(--cz-ink-2);
+}
+.icons-all [data-icons-group]:first-child {
+  margin-block-start: 8px;
+}
+.docs:has([data-icons-categories][hidden]) .docs-toc {
+  visibility: hidden;
+}
+.icons-grid:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(128px, 100%), 1fr));
+  gap: 10px;
+}
+.icons-tile {
+  --cz-ani-cutout: var(--surface);
   display: grid;
   justify-items: center;
-  align-content: start;
-  gap: 12px;
-  min-height: 112px;
+  grid-template-rows: 64px 1fr;
+  gap: 8px;
   box-sizing: border-box;
-  padding: 24px 8px 12px;
-  border-radius: var(--cz-radius-lg);
+  min-width: 0;
+  min-height: 140px;
+  padding: 18px 8px 14px;
+  border-radius: var(--cz-radius-xl);
   corner-shape: var(--cz-shape);
-  background: var(--cz-fill-1);
+  background: var(--surface);
   color: var(--cz-ink);
   text-align: center;
   text-decoration: none;
   transition:
     background-color var(--cz-hover) var(--cz-ease),
-    scale var(--cz-smooth);
+    color var(--cz-hover) var(--cz-ease),
+    scale var(--cz-lively);
 }
-/* A mouse lights a tile up as it passes; a finger only presses it, so nothing stays lit after a tap. */
-.icons-tile:focus-visible {
-  --cz-ani-cutout: var(--cz-fill-2);
-  background: var(--cz-fill-2);
-  outline: none;
-}
-@media (hover: hover) {
-  .icons-tile:hover {
-    --cz-ani-cutout: var(--cz-fill-2);
-    background: var(--cz-fill-2);
-    outline: none;
-  }
-}
-.icons-tile:active {
-  scale: calc(1 - 0.022 * var(--cz-travel));
-  transition:
-    background-color var(--cz-hover) var(--cz-ease),
-    scale var(--cz-press-in) var(--cz-ease);
+.icons-glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  transition: translate var(--cz-lively);
 }
 .icons-tile-name {
   color: var(--cz-ink-2);
+  text-wrap: balance;
+  line-height: var(--cz-leading);
+  overflow-wrap: normal;
   transition: color var(--cz-hover) var(--cz-ease);
 }
+.icons-tile:focus-visible {
+  --cz-ani-cutout: var(--cz-primary-3);
+  background: var(--cz-primary-3);
+  color: var(--cz-primary-11);
+  outline: none;
+}
 .icons-tile:focus-visible .icons-tile-name {
-  color: var(--cz-ink);
+  color: inherit;
 }
 @media (hover: hover) {
+  .icons-tile:hover {
+    --cz-ani-cutout: var(--cz-primary-3);
+    background: var(--cz-primary-3);
+    color: var(--cz-primary-11);
+  }
   .icons-tile:hover .icons-tile-name {
-    color: var(--cz-ink);
+    color: inherit;
+  }
+  .icons-tile:hover .icons-glyph {
+    translate: 0 calc(-3px * var(--cz-travel));
   }
 }
-.icons-tile[hidden],
-[data-icons-group][hidden] {
-  display: none;
+.icons-tile:active {
+  scale: calc(1 - 0.045 * var(--cz-travel));
+  transition-duration: var(--cz-press-in);
 }
-.icons-empty {
-  margin-top: 56px;
+.icons-empty:not([hidden]) {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding-block: 60px;
   color: var(--cz-ink-2);
+}
+@container (max-width: 559px) {
+  .icons-search {
+    flex-basis: 100%;
+  }
+  .icons-tools {
+    justify-content: space-between;
+  }
+  .icons-all {
+    --icons-offset: calc(var(--cz-bar) + 148px);
+  }
+}
+@media (pointer: coarse) {
+  .icons-search .cz-input {
+    min-height: var(--cz-touch-row);
+    font-size: var(--cz-field-text);
+  }
 }

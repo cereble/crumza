@@ -1,53 +1,70 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Crown, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Crown. */
 export function CrownIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="crown">
-      <g data-part="tw-1">
-        <path d="M2.6 3v2.4M1.4 4.2h2.4" />
+      <g data-part="coronet">
+        <path
+          data-fill="solid"
+          d="M4.84 13.96C4.42 11.53 3.26 9.07 3.26 7.45C3.26 6.07 4.14 5.89 5.35 6.96C8.1 9.39 8.29 9.33 9.88 6.22C11.39 3.27 12.61 3.27 14.12 6.22C15.71 9.33 15.9 9.39 18.65 6.96C19.86 5.89 20.74 6.07 20.74 7.45C20.74 9.07 19.58 11.53 19.16 13.96C18.83 15.89 18.17 16.48 12 16.48C5.83 16.48 5.17 15.89 4.84 13.96Z"
+        />
+        <g data-part="left-glint" opacity="0">
+          <path
+            data-fill="hole"
+            stroke="none"
+            fill="currentColor"
+            d="M7.6 11.08Q7.89 10.23 8.18 11.08Q8.5 12.08 9.09 12.24Q9.92 12.55 9.09 12.86Q8.5 13.02 8.18 14.02Q7.89 14.87 7.6 14.02Q7.28 13.02 6.69 12.86Q5.86 12.55 6.69 12.24Q7.28 12.08 7.6 11.08Z"
+          />
+        </g>
+        <g data-part="diamond">
+          <path
+            data-fill="hole"
+            stroke="none"
+            fill="currentColor"
+            d="M11.23 9.61Q12 8.42 12.77 9.61L13.69 11.03Q14.03 11.56 13.69 12.09L12.77 13.51Q12 14.7 11.23 13.51L10.31 12.09Q9.97 11.56 10.31 11.03Z"
+          />
+        </g>
+        <g data-part="right-glint" opacity="0">
+          <path
+            data-fill="hole"
+            stroke="none"
+            fill="currentColor"
+            d="M15.82 11.08Q16.11 10.23 16.4 11.08Q16.72 12.08 17.31 12.24Q18.14 12.55 17.31 12.86Q16.72 13.02 16.4 14.02Q16.11 14.87 15.82 14.02Q15.5 13.02 14.91 12.86Q14.08 12.55 14.91 12.24Q15.5 12.08 15.82 11.08Z"
+          />
+        </g>
       </g>
-      <g data-part="tw-2">
-        <path d="M12 0v2.6M10.7 1.3h2.6" />
-      </g>
-      <g data-part="tw-3">
-        <path d="M21.4 3v2.4M20.2 4.2h2.4" />
-      </g>
-      <g data-part="base">
-        <path d="M6 20.5h12" />
-      </g>
-      <g data-part="crown">
-        <path data-fill="solid" d="M3.5 8 8 12l4-7 4 7 4.5-4L18 17H6z" />
+      <g data-part="band">
+        <path data-fill="ink" d="M5.86 19.68C7.82 20.3 16.18 20.3 18.14 19.68" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Crown 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Crown badge. */
 export function CrownIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="crown-3">
-      <g data-part="echo">
-        <circle cx="12" cy="12" r="9" />
+      <g data-part="seal">
+        <path
+          data-fill="solid"
+          d="M12.0 1.83C13.68 1.83 14.47 3.1 15.51 3.53C16.54 3.96 18.0 3.62 19.19 4.81C20.38 6.0 20.04 7.46 20.47 8.49C20.9 9.53 22.17 10.32 22.17 12.0C22.17 13.68 20.9 14.47 20.47 15.51C20.04 16.54 20.38 18.0 19.19 19.19C18.0 20.38 16.54 20.04 15.51 20.47C14.47 20.9 13.68 22.17 12.0 22.17C10.32 22.17 9.53 20.9 8.49 20.47C7.46 20.04 6.0 20.38 4.81 19.19C3.62 18.0 3.96 16.54 3.53 15.51C3.1 14.47 1.83 13.68 1.83 12.0C1.83 10.32 3.1 9.53 3.53 8.49C3.96 7.46 3.62 6.0 4.81 4.81C6.0 3.62 7.46 3.96 8.49 3.53C9.53 3.1 10.32 1.83 12.0 1.83Z"
+        />
       </g>
-      <g data-part="burst">
-        <path d="M16.13 2.02L16.97 -0.01" />
-        <path d="M21.98 7.87L24.01 7.03" />
-        <path d="M21.98 16.13L24.01 16.97" />
-        <path d="M16.13 21.98L16.97 24.01" />
-        <path d="M7.87 21.98L7.03 24.01" />
-        <path d="M2.02 16.13L-0.01 16.97" />
-        <path d="M2.02 7.87L-0.01 7.03" />
-        <path d="M7.87 2.02L7.03 -0.01" />
+      <g data-part="crown">
+        <path
+          data-fill="hole"
+          d="M7.89 13.89C7.66 12.72 7.17 11.24 6.91 9.81C6.67 8.49 7.14 8.43 8 9.28C9.91 11.17 9.61 11.52 10.77 9.05C11.84 6.77 12.16 6.77 13.23 9.05C14.39 11.52 14.09 11.17 16 9.28C16.86 8.43 17.33 8.49 17.09 9.81C16.83 11.24 16.34 12.72 16.11 13.89C15.77 15.56 15.35 15.67 12 15.67C8.65 15.67 8.23 15.56 7.89 13.89Z"
+        />
       </g>
-      <g data-part="toss">
-        <g data-part="coin">
-          <circle data-fill="solid" cx="12" cy="12" r="9" />
-          <g data-part="crown">
-            <path data-fill="hole" d="M7.5 9.5 10 12l2-4 2 4 2.5-2.5-1.25 6h-6.5z" />
-          </g>
-        </g>
+      <g data-part="stone" opacity="0">
+        <path
+          data-fill="hole"
+          fill="currentColor"
+          stroke="none"
+          d="M11.47 16.75Q12 16.23 12.53 16.75L13.56 17.67Q13.94 18 13.56 18.33L12.53 19.25Q12 19.77 11.47 19.25L10.44 18.33Q10.06 18 10.44 17.67Z"
+        />
       </g>
     </AnimatedIcon>
   );

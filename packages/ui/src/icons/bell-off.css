@@ -1,0 +1,81 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  .cz-ani-bell-off {
+    --cz-ani-span: 880ms;
+  }
+  /* The bar slides along the diagonal cut as both turn about the crown. */
+  .cz-ani-bell-off [data-part] {
+    transform-origin: 12px 5px;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.48, 1);
+  }
+  .cz-ani-bell-off [data-part="shell"] {
+    --cz-ani-track: cz-ani-bell-off-shell;
+  }
+  @keyframes cz-ani-bell-off-shell {
+    0%,
+    1%,
+    85%,
+    100% {
+      transform: rotate(0deg);
+    }
+    17% {
+      transform: rotate(-10deg);
+    }
+    42% {
+      transform: rotate(7.8deg);
+    }
+    57% {
+      transform: rotate(-1deg);
+    }
+    70% {
+      transform: rotate(0.45deg);
+    }
+  }
+  .cz-ani-bell-off [data-part="striker"] {
+    --cz-ani-track: cz-ani-bell-off-striker;
+  }
+  @keyframes cz-ani-bell-off-striker {
+    0%,
+    4%,
+    91%,
+    100% {
+      transform: rotate(0deg);
+    }
+    19% {
+      transform: rotate(-11.5deg);
+    }
+    45% {
+      transform: rotate(9.8deg);
+    }
+    63% {
+      transform: rotate(-3.8deg);
+    }
+    77% {
+      transform: rotate(1.7deg);
+    }
+  }
+  .cz-ani-bell-off [data-part="bar"] {
+    --cz-ani-track: cz-ani-bell-off-bar;
+  }
+  @keyframes cz-ani-bell-off-bar {
+    0%,
+    1%,
+    85%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+    17% {
+      transform: rotate(-10deg) translate(-1.1px, -1.1px);
+    }
+    42% {
+      transform: rotate(7.8deg) translate(-0.15px, -0.15px);
+    }
+    57% {
+      transform: rotate(-1deg) translate(1.1px, 1.1px);
+    }
+    70% {
+      transform: rotate(0.45deg) translate(-0.2px, -0.2px);
+    }
+  }
+}

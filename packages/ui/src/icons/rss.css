@@ -1,0 +1,64 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* RSS. */
+  .cz-ani-rss {
+    --cz-ani-span: 1180ms;
+  }
+  .cz-ani-rss [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.31, 1);
+  }
+  .cz-ani-rss [data-part="source"] {
+    --cz-ani-track: cz-ani-rss-source;
+  }
+  @keyframes cz-ani-rss-source {
+    0%,
+    57%,
+    100% {
+      transform: translate(0, 0);
+    }
+    11% {
+      transform: translate(-1px, 1px);
+    }
+    27% {
+      transform: translate(1px, -1px);
+    }
+    44% {
+      transform: translate(-0.2px, 0.2px);
+    }
+  }
+  .cz-ani-rss [data-part="inner"] {
+    --cz-ani-track: cz-ani-rss-inner;
+  }
+  @keyframes cz-ani-rss-inner {
+    0%,
+    20%,
+    72%,
+    100% {
+      transform: translate(0, 0);
+    }
+    37% {
+      transform: translate(1.5px, -1.5px);
+    }
+    57% {
+      transform: translate(-0.25px, 0.25px);
+    }
+  }
+  .cz-ani-rss [data-part="outer"] {
+    --cz-ani-track: cz-ani-rss-outer;
+  }
+  @keyframes cz-ani-rss-outer {
+    0%,
+    31%,
+    88%,
+    100% {
+      transform: translate(0, 0);
+    }
+    51% {
+      transform: translate(1.75px, -1.75px);
+    }
+    72% {
+      transform: translate(-0.3px, 0.3px);
+    }
+  }
+}

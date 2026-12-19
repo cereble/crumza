@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const expand: IconDoc = {
   slug: 'expand',
   name: 'Expand',
-  group: 'Interface and layout',
-  summary:
-    'The expand icon, in 3 designs. Also found as expand, enlarge, grow, resize, diagonal, unfold, vertical, accordion, scale, stretch, drag.',
+  group: 'Layout',
+  summary: 'Expands a view.',
   tags: [
     'expand',
     'enlarge',
@@ -23,9 +22,17 @@ export const expand: IconDoc = {
     {
       id: 'expand',
       label: 'Expand',
-      motion: 'Its 6 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      motion: 'The arrows pull the frame open. Their shafts meet in a plus sign, then swing back into place.',
     },
-    { id: 'expand-2', label: 'Expand 2', motion: 'Its 5 parts slide, stretch and fade, each in its turn.' },
-    { id: 'expand-3', label: 'Expand 3', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'expand-2',
+      label: 'Expand vertically',
+      motion: 'The chevrons pull the card open. Two lines slide in, then slip out as the card closes.',
+    },
+    {
+      id: 'expand-3',
+      label: 'Expand window',
+      motion: 'The window snaps into the waiting corner. Its grips turn inward, then pull it closed.',
+    },
   ],
 };

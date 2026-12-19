@@ -1,0 +1,117 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Opacity. */
+  .cz-ani-opacity {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-opacity [data-part] {
+    /* Each wave turns about the centre of the circular base so its rim stays sealed. */
+    transform-origin: 12px 13.65px;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.51, 1);
+  }
+
+  .cz-ani-opacity [data-part="vessel"] {
+    --cz-ani-track: cz-ani-opacity-vessel;
+  }
+  @keyframes cz-ani-opacity-vessel {
+    0%,
+    1% {
+      transform: none;
+    }
+    13% {
+      transform: rotate(-13deg);
+    }
+    32% {
+      transform: rotate(33deg);
+    }
+    54% {
+      transform: rotate(-31deg);
+    }
+    72% {
+      transform: rotate(16deg);
+    }
+    85% {
+      transform: rotate(-6deg);
+    }
+    93% {
+      transform: rotate(1.5deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-opacity [data-part="tide"] {
+    --cz-ani-track: cz-ani-opacity-tide;
+  }
+  @keyframes cz-ani-opacity-tide {
+    0%,
+    1% {
+      transform: none;
+    }
+    18% {
+      transform: rotate(11deg);
+    }
+    41% {
+      transform: rotate(-23deg);
+    }
+    62% {
+      transform: rotate(24deg);
+    }
+    78% {
+      transform: rotate(-16deg);
+    }
+    89% {
+      transform: rotate(6deg);
+    }
+    96% {
+      transform: rotate(-1.5deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-opacity [data-part="swell"] {
+    --cz-ani-track: cz-ani-opacity-swell;
+  }
+  @keyframes cz-ani-opacity-swell {
+    0%,
+    1% {
+      transform: none;
+      opacity: 0.36;
+    }
+    10% {
+      transform: rotate(-16deg);
+      opacity: 0.57;
+    }
+    19% {
+      transform: rotate(5deg);
+      opacity: 0.22;
+    }
+    49% {
+      transform: rotate(-35deg);
+      opacity: 0.7;
+    }
+    65% {
+      transform: rotate(10deg);
+      opacity: 0.17;
+    }
+    78% {
+      transform: rotate(-18deg);
+      opacity: 0.55;
+    }
+    89% {
+      transform: rotate(4deg);
+      opacity: 0.29;
+    }
+    96% {
+      transform: rotate(-2deg);
+      opacity: 0.39;
+    }
+    100% {
+      transform: none;
+      opacity: 0.36;
+    }
+  }
+}

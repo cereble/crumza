@@ -1,0 +1,71 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Cross. */
+  .cz-ani-cross {
+    --cz-ani-span: 1800ms;
+  }
+  .cz-ani-cross [data-part] {
+    animation-timing-function: cubic-bezier(0.44, 0, 0.34, 1);
+  }
+  .cz-ani-cross [data-part="cross"] {
+    --cz-ani-track: cz-ani-cross-blessing, cz-ani-cross-turn;
+    transform-origin: 12px 10.36px;
+  }
+  @keyframes cz-ani-cross-blessing {
+    0%,
+    99%,
+    100% {
+      translate: 0px 0px;
+    }
+    12% {
+      translate: 0px -1.84px;
+    }
+    16% {
+      translate: 0px -1.76px;
+    }
+    33% {
+      translate: 0px 1.84px;
+    }
+    36% {
+      translate: 0px 1.77px;
+    }
+    43% {
+      translate: 0px -0.43px;
+    }
+    56% {
+      translate: -3.23px -0.43px;
+    }
+    60% {
+      translate: -3.13px -0.43px;
+    }
+    79% {
+      translate: 3.23px -0.43px;
+    }
+    81% {
+      translate: 3.13px -0.43px;
+    }
+    93% {
+      translate: -0.18px 0.04px;
+    }
+  }
+  @keyframes cz-ani-cross-turn {
+    0%,
+    42%,
+    59%,
+    81%,
+    97%,
+    100% {
+      rotate: 0deg;
+    }
+    51% {
+      rotate: -4deg;
+    }
+    74% {
+      rotate: 4deg;
+    }
+    89% {
+      rotate: -1.8deg;
+    }
+  }
+}

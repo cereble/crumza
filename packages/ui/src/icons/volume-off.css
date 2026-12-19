@@ -1,0 +1,115 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Volume off. */
+  .cz-ani-volume-off {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-volume-off [data-part] {
+    animation-timing-function: cubic-bezier(0.405, 0, 0.405, 1);
+  }
+  .cz-ani-volume-off [data-part="driver"] {
+    --cz-ani-track: cz-ani-volume-off-driver;
+    transform-origin: 7.65px 12px;
+  }
+  @keyframes cz-ani-volume-off-driver {
+    0%,
+    2% {
+      transform: none;
+    }
+    13% {
+      transform: translate(0.07px, -0.3px) rotate(-6deg);
+    }
+    28% {
+      transform: translate(-0.73px, 0.16px) rotate(5.25deg);
+    }
+    46% {
+      transform: translate(-0.48px, 0.46px) rotate(14deg);
+    }
+    61% {
+      transform: translate(-0.64px, 0.19px) rotate(5.8deg);
+    }
+    78% {
+      transform: translate(0.14px, -0.25px) rotate(-5.3deg);
+    }
+    89% {
+      transform: translate(-0.08px, 0.03px) rotate(1.35deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-volume-off [data-part="fold"] {
+    --cz-ani-track: cz-ani-volume-off-fold;
+    transform-origin: 18.36px 12px;
+  }
+  @keyframes cz-ani-volume-off-fold {
+    0%,
+    1% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.12px, 0px) rotate(-4deg);
+    }
+    25% {
+      transform: translate(-2.36px, 0px) rotate(45deg);
+    }
+    39%,
+    47% {
+      transform: translate(-1.46px, 0.12px) rotate(74deg) translate(-1.88px, -1.88px);
+    }
+    60% {
+      transform: translate(-2.32px, 0px) rotate(45deg);
+    }
+    75% {
+      transform: translate(0.2px, 0px) rotate(-5.8deg);
+    }
+    85% {
+      transform: translate(-0.18px, 0px) rotate(3.2deg);
+    }
+    93% {
+      transform: translate(0.03px, 0px) rotate(-0.88deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-volume-off [data-part="shut"] {
+    --cz-ani-track: cz-ani-volume-off-shut;
+    transform-origin: 18.36px 12px;
+  }
+  @keyframes cz-ani-volume-off-shut {
+    0%,
+    1% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.12px, 0px) rotate(4deg);
+    }
+    25% {
+      transform: translate(-2.36px, 0px) rotate(-45deg);
+    }
+    39%,
+    47% {
+      transform: translate(-1.46px, 0.12px) rotate(-16deg) translate(-1.88px, 1.88px);
+    }
+    60% {
+      transform: translate(-2.32px, 0px) rotate(-45deg);
+    }
+    75% {
+      transform: translate(0.2px, 0px) rotate(5.8deg);
+    }
+    85% {
+      transform: translate(-0.18px, 0px) rotate(-3.2deg);
+    }
+    93% {
+      transform: translate(0.03px, 0px) rotate(0.88deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+}

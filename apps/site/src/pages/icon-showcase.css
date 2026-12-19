@@ -7,16 +7,16 @@
  * shadow; layers part by tone, and focus shows the way hover does.
  */
 .icon-showcase {
-  --icon-cell: 56px;
+  --icon-cell: 102px;
 }
 
 /* The headline and its lede, side by side on wide screens. */
 .icon-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: end;
-  gap: 8%;
-  padding-block: clamp(40px, 6.5vw, 96px) clamp(28px, 3.2vw, 48px);
+  align-items: center;
+  gap: 4%;
+  padding-block: clamp(36px, 4.25vw, 72px);
 }
 .icon-head h1 {
   font:
@@ -36,18 +36,92 @@
 :root:not([data-look-name="cobalt"]) .icon-head em {
   color: var(--cz-primary-11);
 }
+.icon-fan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 24px 16px;
+  --tile: clamp(76px, 8.8vw, 140px);
+  isolation: isolate;
+}
+.icon-print {
+  --paper: #b4bafa;
+  --rise: calc(var(--order) * var(--order) * 5px);
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 29%;
+  corner-shape: squircle;
+  background: var(--paper);
+  color: #171725;
+  --cz-ani-cutout: var(--paper);
+  rotate: calc(var(--order) * 9deg);
+  translate: 0 var(--rise);
+  transition:
+    translate var(--cz-lively),
+    rotate var(--cz-smooth),
+    scale var(--cz-lively);
+}
+.icon-print + .icon-print {
+  margin-inline-start: calc(var(--tile) * -0.14);
+}
+.icon-print:nth-child(2) {
+  --paper: #bee0fc;
+}
+.icon-print:nth-child(3) {
+  --paper: #feb899;
+  z-index: 1;
+}
+.icon-print:nth-child(4) {
+  --paper: #ffdf97;
+}
+.icon-print:nth-child(5) {
+  --paper: #afe4ce;
+  z-index: -1;
+}
+.icon-print svg {
+  width: 50%;
+  height: 50%;
+}
+.icon-print:focus-visible {
+  outline: none;
+  translate: 0 calc(var(--rise) - 16px);
+  rotate: 0deg;
+  z-index: 2;
+}
+@media (hover: hover) {
+  .icon-print:hover {
+    translate: 0 calc(var(--rise) - 20px * var(--cz-travel));
+    rotate: calc(var(--order) * 2deg);
+    scale: calc(1 + 0.07 * var(--cz-travel));
+    z-index: 2;
+  }
+  .icon-print:has(+ .icon-print:hover) {
+    translate: calc(-10px * var(--cz-travel)) var(--rise);
+  }
+  .icon-print:hover + .icon-print {
+    translate: calc(10px * var(--cz-travel)) var(--rise);
+  }
+}
+.icon-print:active {
+  scale: var(--cz-press);
+}
 .icon-head p {
-  max-width: 470px;
+  margin-block-start: 18px;
+  max-width: 425px;
   color: var(--quiet);
   line-height: 1.6;
   text-wrap: pretty;
 }
 
 /*
- * Browsing: the search, the count and Play all over the field, and on wide screens the categories in a list beside it,
+ * Browsing: the search, the count and Play wave over the field, and on wide screens the categories in a list beside it,
  * which stays in view as the field scrolls. Narrower screens choose the category with a select beside the search.
  */
 .icon-browse {
+  scroll-margin-block-start: var(--cz-bar);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -57,11 +131,24 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 16px;
-  margin-block-end: clamp(16px, 2vw, 28px);
+  margin-block-end: 18px;
+  position: sticky;
+  top: var(--cz-bar);
+  background: var(--cz-page);
+  z-index: 3;
+  padding-block: 10px;
+}
+.icon-styles label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.icon-styles {
+  --cz-ani-cutout: var(--cz-page);
 }
 .icon-search {
   flex: 1 1 240px;
-  max-width: 420px;
+  max-width: 460px;
 }
 .icon-category {
   flex: 0 1 220px;
@@ -180,7 +267,7 @@
 .icon-wave {
   --cz-ani-size: 16px;
 }
-/* Play all is for motion; where motion is turned down, it is not offered. */
+/* Play wave is for motion; where motion is turned down, it is not offered. */
 :root[data-motion="reduce"] .icon-wave {
   display: none;
 }
@@ -197,26 +284,30 @@
 .icon-field {
   position: relative;
   display: grid;
-  /* Wider than its column by a cell less an icon, so the first and last icons line up with the column's edges. */
-  margin-inline: calc((24px - var(--icon-cell)) / 2);
+  gap: 9px;
   grid-template-columns: repeat(auto-fill, minmax(var(--icon-cell), 1fr));
   align-content: start;
   /* A sideways drag is the field's, for a trail of playing icons; up and down still scroll the page. */
   touch-action: pan-y;
-  --_glide: var(--surface);
+  --_glide: var(--cz-primary-3);
   --_glide-radius: var(--cz-radius-lg);
 }
 .icon-cell {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 98px;
   min-width: 0;
-  padding: 0;
+  padding: 14px 5px;
   border: 0;
   border-radius: var(--cz-radius-lg);
   corner-shape: var(--cz-shape);
-  background: transparent;
-  color: var(--quiet);
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+  /* Match the tile over the page. A translucent cutout would let moving parts bleed through. */
+  --cz-ani-cutout: color-mix(in srgb, var(--surface) 85%, var(--cz-page));
+  color: var(--cz-ink);
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -225,10 +316,7 @@
     scale var(--cz-lively);
 }
 .icon-cell .cz-ani {
-  --cz-ani-size: 24px;
-}
-.icon-cell:has(> [data-playing]) {
-  color: var(--cz-ink);
+  --cz-ani-size: 33px;
 }
 /* Struck by a ripple or a wave: the brand's colour for a moment, fading to the ink of the play. */
 .icon-cell[data-struck] {
@@ -237,11 +325,15 @@
 }
 .icon-cell:focus-visible {
   outline: none;
-  color: var(--cz-ink);
+  background: var(--cz-primary-3);
+  --cz-ani-cutout: var(--cz-primary-3);
+  color: var(--cz-primary-11);
 }
 @media (hover: hover) {
   .icon-cell:hover {
-    color: var(--cz-ink);
+    background: var(--cz-primary-3);
+    --cz-ani-cutout: var(--cz-primary-3);
+    color: var(--cz-primary-11);
   }
 }
 .icon-cell:active {
@@ -250,24 +342,14 @@
     color 90ms var(--cz-ease),
     scale var(--cz-press-in) var(--cz-ease);
 }
-/* Its name is for screen readers and for a page without script, where each icon is a link to its page. */
 .icon-name {
-  display: none;
-}
-:root:not(.js) .icon-field {
-  margin-inline: 0;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 8px;
-}
-:root:not(.js) .icon-cell {
-  aspect-ratio: auto;
-  gap: 10px;
-  padding-block: 22px 16px;
-  background: var(--surface);
-  color: var(--cz-ink);
-}
-:root:not(.js) .icon-name {
-  display: block;
+  max-width: 100%;
+  font-size: var(--cz-text);
+  line-height: 1.25;
+  color: var(--quiet);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 :root:not(.js) :is(.icon-tools, .icon-rail) {
   display: none;
@@ -372,6 +454,7 @@ html:has(.icon-stage[open]:modal) {
   line-height: 1.6;
 }
 .icon-stage-show {
+  min-width: 0;
   grid-area: show;
   display: grid;
   align-content: start;
@@ -399,6 +482,103 @@ html:has(.icon-stage[open]:modal) {
   margin-block-start: 20px;
 }
 
+.icon-screen {
+  min-width: 0;
+  position: relative;
+}
+.icon-timeline {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  inset-inline: 12px 20px;
+  inset-block-end: 10px;
+  gap: 12px;
+  font-size: var(--cz-text);
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  --cz-dir: 1;
+}
+.icon-timeline .cz-slider-wrap {
+  flex: 1;
+}
+.icon-timeline [data-icon-time] {
+  contain: layout paint;
+  white-space: nowrap;
+}
+.icon-playhead {
+  position: absolute;
+  inset: calc(50% - 2px) 5px auto;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cz-fill-3);
+  pointer-events: none;
+  display: none;
+}
+.icon-playhead > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+}
+.icon-playhead > span:first-child {
+  border-radius: inherit;
+  background: var(--cz-tone-9);
+}
+.icon-playhead > span:last-child::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cz-ink);
+}
+.icon-timeline [data-running] + .cz-slider-wrap .icon-playhead {
+  display: block;
+}
+.icon-timeline [data-running] + .cz-slider-wrap .cz-slider {
+  opacity: 0;
+}
+.icon-timeline [data-running] + .cz-slider-wrap:focus-within {
+  outline: 2px solid var(--cz-tone-9);
+  outline-offset: 2px;
+}
+.icon-timeline .cz-slider::-webkit-slider-thumb {
+  width: 10px;
+  height: 10px;
+  margin-block-start: -3px;
+}
+.icon-timeline .cz-slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+}
+.icon-timeline [data-running] path:first-child,
+.icon-timeline button:not([data-running]) path:last-child,
+.icon-well[data-xray] + .icon-timeline,
+[data-motion="reduce"] .icon-timeline {
+  display: none;
+}
+.icon-timeline [data-running] path {
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-timeline {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .icon-timeline {
+    gap: 10px;
+    inset-inline-start: 8px;
+    inset-block-end: 3px;
+  }
+  .icon-timeline .cz-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 /* The well: the icon large in the stage's ink, a button that plays it. */
 .icon-well {
   position: relative;
@@ -410,7 +590,8 @@ html:has(.icon-stage[open]:modal) {
   border: 0;
   border-radius: var(--cz-radius-xl);
   corner-shape: var(--cz-shape);
-  background: var(--surface);
+  --cz-ani-cutout: var(--surface);
+  background: var(--cz-ani-cutout);
   color: var(--stage-ink, var(--cz-ink));
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -420,7 +601,7 @@ html:has(.icon-stage[open]:modal) {
 }
 .icon-well:focus-visible {
   outline: none;
-  background: color-mix(in oklab, var(--surface) 94%, var(--cz-ink));
+  --cz-ani-cutout: color-mix(in oklab, var(--surface) 94%, var(--cz-ink));
 }
 /* A press sinks it a little, less than a button: it is a large surface. */
 .icon-well:not([data-xray]):active {
@@ -476,6 +657,17 @@ html:has(.icon-stage[open]:modal) {
   gap: 6px;
   min-width: 0;
 }
+/* A single Solid shell covers the ink copies of its cutouts during overlap.
+   Separate filled pieces such as a cup and its lid keep their drawing order. */
+.icon-part:has([data-variant="fill"] > [data-xray-on]:only-child > [data-fill="solid"]):not(
+  :has([data-xray-on] [data-part] [data-fill="solid"])
+) {
+  z-index: 1;
+}
+/* A foreground pane must cover the duplicate paper masks on its sibling tiles. */
+.icon-part:has([data-xray-on] > [data-fill="paper"] + [data-fill="solid"]:last-child) {
+  z-index: 1;
+}
 .icon-part svg {
   color: color-mix(in oklab, var(--stage-ink, var(--cz-ink)) 16%, transparent);
   transform-origin: 0 0;
@@ -483,6 +675,30 @@ html:has(.icon-stage[open]:modal) {
 }
 .icon-part [data-xray-on] {
   color: var(--stage-ink, var(--cz-ink));
+}
+/* A transient detail may sit inside a second hidden part, such as a line of type on a sheet. */
+.icon-part [data-xray-on],
+.icon-part [data-part]:has([data-xray-on]) {
+  opacity: 1;
+}
+/* Only isolated cutouts need ink. The assembled icon keeps the well colour between layers. */
+.icon-xray:not([data-stacked])
+  .icon-part
+  [data-xray-on]:not(:has([data-fill="solid"], [data-fill="paper"], [data-fill="knockout"], [data-fill="surface"])) {
+  --cz-ani-cutout: currentColor;
+}
+/* Keep the inactive diagonal faint so it cannot erase the crossing on a separated close-circle tile. */
+.icon-xray:not([data-stacked]) .cz-ani-x-2:has(> [data-xray-on][data-fill="cutout"]) > [data-fill="cutout"] {
+  --cz-ani-cutout: currentColor;
+}
+/* On separate tiles, let hidden details and the original sheet show through foreground masks. */
+.icon-xray:not([data-stacked]) .icon-part svg > [data-xray-on][opacity="0"] ~ [data-part]:not([data-xray-on]),
+.icon-xray:not([data-stacked]) .icon-part :is(.cz-ani-copy, .cz-ani-copy-3) > [data-xray-on] ~ [data-part] {
+  --cz-ani-cutout: transparent;
+}
+/* A group that only moves other parts needs those parts to show its motion. */
+.icon-part [data-xray-on]:has(> :not([data-part])) [data-part] {
+  color: color-mix(in oklab, var(--stage-ink, var(--cz-ink)) 16%, transparent);
 }
 .icon-part code {
   max-width: 100%;
@@ -499,9 +715,29 @@ html:has(.icon-stage[open]:modal) {
   color: transparent;
   transition-duration: 0s;
 }
+/* Keep the detail over the pane in ink until the tiles separate. */
+.icon-xray[data-stacked] .icon-part svg:has([data-xray-on] > [data-fill="paper"] + [data-fill="solid"]:last-child) {
+  color: var(--stage-ink, var(--cz-ink));
+}
 .icon-xray[data-stacked] .icon-part code {
   opacity: 0;
   transition: none;
+}
+
+/* Fixed pieces have no tile of their own. Draw them once while the tiles overlap. */
+.icon-xray[data-stacked]
+  .icon-part:nth-child(1 of :not(:has([opacity="0"][data-xray-on], [opacity="0"] [data-xray-on])))
+  svg
+  > :not([data-part]):not(:has([data-part])) {
+  color: var(--stage-ink, var(--cz-ink));
+}
+/* A detail hidden at rest should only appear after its tile clears the drawing. */
+.icon-part:has([opacity="0"][data-xray-on], [opacity="0"] [data-xray-on]) {
+  transition: opacity 160ms var(--cz-ease) 120ms;
+}
+.icon-xray[data-stacked] .icon-part:has([opacity="0"][data-xray-on], [opacity="0"] [data-xray-on]) {
+  opacity: 0;
+  transition: opacity 100ms var(--cz-ease);
 }
 
 /* The controls: an inspector's rows, each a name, its control and its value. */
@@ -528,6 +764,16 @@ html:has(.icon-stage[open]:modal) {
 .icon-swatches {
   gap: 0;
   margin-inline-start: -6px;
+}
+@media (max-width: 370px) {
+  .icon-control {
+    grid-template-columns: 62px minmax(0, 1fr) 50px;
+    gap: 8px;
+  }
+  .icon-control > .icon-swatches {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
 }
 .icon-swatches [data-look="ink"] .site-swatch {
   background: var(--cz-ink);
@@ -655,20 +901,77 @@ html:has(.icon-stage[open]:modal) {
 /* Phones: the field tighter, the tools stacked, and the stage a bottom sheet in one column. */
 @media (max-width: 719.98px) {
   .icon-showcase {
-    --icon-cell: 48px;
+    --icon-cell: 84px;
+  }
+  .icon-field {
+    gap: 7px;
+  }
+  .icon-cell {
+    min-height: 88px;
+  }
+  .icon-fan {
+    --tile: min(18vw, 94px);
+    padding-block: 8px 15px;
+  }
+  .icon-print {
+    --rise: calc(var(--order) * var(--order) * 2px);
+  }
+
+  .icon-tools .icon-styles label {
+    padding-inline: 10px;
+  }
+  .icon-head p {
+    margin-block-start: 10px;
+  }
+  .icon-cell .cz-ani {
+    --cz-ani-size: 29px;
   }
   .icon-head {
     padding-block: 28px 24px;
   }
   .icon-tools {
-    gap: 10px 12px;
+    gap: 9px 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    position: static;
+  }
+  .icon-tools .icon-search {
+    grid-column: 1 / -1;
+  }
+  .icon-tools .icon-category {
+    grid-column: 1;
+  }
+  .icon-tools .icon-styles {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .icon-tools .icon-count {
+    display: block;
+  }
+  .icon-tools .icon-tally {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: space-between;
   }
   .icon-search {
     flex-basis: 100%;
     max-width: none;
   }
   .icon-category {
-    flex: 1 1 0;
+    flex: 1 1 112px;
+    max-width: 100%;
+  }
+  .icon-category select.cz-input {
+    text-overflow: ellipsis;
+  }
+  .icon-tools .icon-styles {
+    height: 44px;
+  }
+  .icon-tools .icon-styles > label {
+    height: 100%;
+  }
+  .icon-tools .icon-wave {
+    min-height: 44px;
   }
   .icon-stage.cz-sheet {
     width: min(560px, 100%);
@@ -697,7 +1000,9 @@ html:has(.icon-stage[open]:modal) {
     margin-block-end: 16px;
   }
   .icon-stage.cz-sheet .icon-well {
-    aspect-ratio: 1.25;
+    aspect-ratio: auto;
+    height: clamp(290px, 75vw, 372px);
+    padding-block-end: 54px;
   }
   .icon-stage.cz-sheet .icon-controls {
     margin-block: 12px 16px;

@@ -1,15 +1,20 @@
-// Mail, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Mail. */
 export const mailIcon: string = `<svg class="cz-ani cz-ani-mail" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="lines"><path d="M1 9.5h3M0.5 12.5h4M1 15.5h3"/></g>
-  <g data-part="env"><rect data-fill="solid" x="3" y="5.5" width="18" height="13.5" rx="3.25"/><g data-part="flap"><path data-fill="cutout" d="M3.9 8.3l6.6 4.9a2.5 2.5 0 0 0 3 0l6.6-4.9"/></g></g>
+  <g data-part="letter" opacity="0">
+    <path data-fill="paper" d="M5.28 17.28V11.76C5.28 9.15 6.15 8.28 8.76 8.28H15.24C17.85 8.28 18.72 9.15 18.72 11.76V17.28"/>
+    <path d="M9.14 11.75H14.86"/>
+  </g>
+  <path data-part="envelope" data-fill="surface" d="M7.72 5.77H16.28C20.09 5.77 21.4 7.08 21.4 10.89V13.11C21.4 16.92 20.09 18.23 16.28 18.23H7.72C3.91 18.23 2.6 16.92 2.6 13.11V10.89C2.6 7.08 3.91 5.77 7.72 5.77Z"/>
+  <path data-part="flap" data-fill="cutout" d="M6.24 9.91L9.7 12.51C11.35 13.75 12.65 13.75 14.3 12.51L17.76 9.91"/>
 </svg>`;
 
-/** Mail 2. */
+/** Envelope with letter. */
 export const mailIcon2: string = `<svg class="cz-ani cz-ani-mail-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="card"><rect x="7.5" y="4" width="9" height="8" rx="1.2"/><path d="M10 7h4M10 9.5h2.5"/></g>
-  <g data-part="stars"><path d="M3.07 2.75L0.72 1.9"/><path d="M8.24 -2.72L7.25 -5.02"/><path d="M15.76 -2.72L16.75 -5.02"/><path d="M20.93 2.75L23.28 1.9"/></g>
-  <g data-part="dust"><path d="M3.5 21.5h-2.5M20.5 21.5h2.5"/></g>
-  <g data-part="jump"><g data-part="env"><path data-fill="solid" d="M3 10 12 4l9 6v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5z"/><g data-part="vee"><path data-fill="cutout" d="M3.6 10.8 12 16l8.4-5.2"/></g></g></g>
+  <path data-part="flap" data-fill="paper" d="M2.23 14.33V11.2C2.23 10.29 2.6 9.78 3.9 8.91L5.89 7.68C7.82 6.29 8.9 6.16 12 6.16C15.1 6.16 16.18 6.29 18.11 7.68L20.1 8.91C21.4 9.78 21.77 10.29 21.77 11.2V14.33"/>
+  <g data-part="letter">
+    <path data-fill="paper" d="M6.1 17.78V8.49C6.1 5.58 6.86 4.74 9.61 4.74H14.39C17.14 4.74 17.9 5.58 17.9 8.49V17.78"/>
+    <path d="M9.97 8.55H14.03"/>
+  </g>
+  <path data-part="sign" opacity="0" d="M10.66 12.07H13.34"/>
+  <path data-part="pocket" data-fill="surface" d="M2.23 11.2L9.64 15.4C11.36 16.38 12.64 16.38 14.36 15.4L21.77 11.2V15.32C21.77 19.24 19.97 20.61 16.04 20.61H7.96C4.03 20.61 2.23 19.24 2.23 15.32Z"/>
 </svg>`;

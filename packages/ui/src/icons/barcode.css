@@ -1,0 +1,96 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Barcode. */
+  .cz-ani-barcode {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-barcode [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.42, 1);
+  }
+  .cz-ani-barcode [data-part="upper"] {
+    --cz-ani-track: cz-ani-barcode-upper;
+  }
+  @keyframes cz-ani-barcode-upper {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: translateY(0px);
+    }
+    15%,
+    19% {
+      transform: translateY(-1.39px);
+    }
+    39% {
+      transform: translateY(-0.22px);
+    }
+    72% {
+      transform: translateY(0.49px);
+    }
+    82% {
+      transform: translateY(-0.28px);
+    }
+  }
+  .cz-ani-barcode [data-part="lower"] {
+    --cz-ani-track: cz-ani-barcode-lower;
+  }
+  @keyframes cz-ani-barcode-lower {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translateY(0px);
+    }
+    14% {
+      transform: translateY(0.55px);
+    }
+    31% {
+      transform: translateY(0.17px);
+    }
+    56%,
+    68% {
+      transform: translateY(1.39px);
+    }
+    80% {
+      transform: translateY(-0.49px);
+    }
+    88% {
+      transform: translateY(0.28px);
+    }
+  }
+  .cz-ani-barcode [data-part="clearance"],
+  .cz-ani-barcode [data-part="laser"] {
+    --cz-ani-track: cz-ani-barcode-pass;
+    animation-timing-function: cubic-bezier(0.29, 0, 0.6, 1);
+  }
+  .cz-ani-barcode [data-part="clearance"] {
+    --cz-ani-light: 1;
+  }
+  @keyframes cz-ani-barcode-pass {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(-5.57px);
+    }
+    3%,
+    76% {
+      opacity: 0;
+    }
+    10%,
+    68% {
+      opacity: var(--cz-ani-light, 0);
+    }
+    17% {
+      opacity: 1;
+      transform: translateY(-5.57px);
+    }
+    59%,
+    82% {
+      transform: translateY(5.57px);
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+}

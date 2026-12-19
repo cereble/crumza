@@ -1,0 +1,109 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* At. The same strand runs from the stem all the way around the profile. */
+  .cz-ani-at {
+    --cz-ani-span: 1570ms;
+  }
+  .cz-ani-at [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.25, 1);
+  }
+  .cz-ani-at [data-part="loop"] {
+    --cz-ani-track: cz-ani-at-loop;
+  }
+  .cz-ani-at [data-part="letter"] {
+    --cz-ani-track: cz-ani-at-letter;
+  }
+  .cz-ani-at [data-part="shoulders"] {
+    --cz-ani-track: cz-ani-at-shoulders;
+  }
+  @keyframes cz-ani-at-loop {
+    0%,
+    100% {
+      transform: none;
+      stroke-dashoffset: 0;
+      stroke-dasharray: 0.856 1;
+    }
+    9% {
+      transform: rotate(6deg);
+      stroke-dashoffset: 0;
+      stroke-dasharray: 0.825 1;
+    }
+    23% {
+      transform: rotate(-22deg);
+      stroke-dashoffset: -0.24;
+      stroke-dasharray: 0.616 1;
+    }
+    37%,
+    63% {
+      transform: none;
+      stroke-dashoffset: -0.206;
+      stroke-dasharray: 0.796 1;
+    }
+    76% {
+      transform: rotate(16deg);
+      stroke-dashoffset: -0.224;
+      stroke-dasharray: 0.6 1;
+    }
+    91% {
+      transform: rotate(-4deg);
+      stroke-dashoffset: 0;
+      stroke-dasharray: 0.809 1;
+    }
+    96% {
+      transform: rotate(1deg);
+      stroke-dashoffset: 0;
+      stroke-dasharray: 0.865 1;
+    }
+  }
+  @keyframes cz-ani-at-letter {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translateY(0.41px);
+    }
+    23% {
+      transform: translate(-1.15px, -1.32px);
+    }
+    35% {
+      transform: translate(0.38px, -2.61px);
+    }
+    43%,
+    59% {
+      transform: translate(-0.06px, -2.48px);
+    }
+    65% {
+      transform: translate(0.2px, -2.6px);
+    }
+    78% {
+      transform: translate(-0.8px, -1.32px);
+    }
+    87% {
+      transform: translateY(0.4px);
+    }
+    94% {
+      transform: translateY(-0.11px);
+    }
+  }
+  @keyframes cz-ani-at-shoulders {
+    0%,
+    27%,
+    74%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+    }
+    28%,
+    73% {
+      opacity: 1;
+      stroke-dashoffset: 0.99;
+    }
+    42%,
+    61% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+}

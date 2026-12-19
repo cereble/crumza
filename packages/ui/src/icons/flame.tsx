@@ -1,28 +1,19 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Flame, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Flame. */
 export function FlameIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="flame">
-      <g data-part="gust">
-        <path d="M0 8.5h4M-1 12.5h3" />
-      </g>
-      <g data-part="spark-1">
-        <path d="M6 5.5h.01" />
-      </g>
-      <g data-part="spark-2">
-        <path d="M19 4.5h.01" />
-      </g>
-      <g data-part="flame">
+      <g data-part="fire">
         <path
           data-fill="solid"
-          d="M12.5 2.5C12.5 6 18.5 8.5 18.5 14.5A6.5 6.5 0 0 1 5.5 14.5C5.5 12.5 6.3 10.8 7.5 9.5C8 11 8.8 11.8 10 12C9.5 8.5 10.5 5 12.5 2.5z"
+          d="M12 21.65C6.76 21.65 3.78 18.53 3.78 13.88c0-5.94 6.33-6.77 4.97-11.53 3.83.71 6.09 3.04 6.32 6.55 1.58-.67 2.49-1.92 2.76-3.69 1.28 1.79 2.39 4.22 2.39 8.8 0 4.43-2.95 7.64-8.22 7.64Z"
         />
-        <g data-part="core">
+        <g data-part="spark">
           <path
             data-fill="hole"
-            d="M12.5 13.2C11.66 14.57 10.5 15.76 10.5 17A2 2 0 0 0 14.5 17C14.5 15.76 13.34 14.57 12.5 13.2z"
+            d="M12 18.43c-1.79 0-3.08-1.06-3.08-2.86 0-1.9 2.22-2.89 2.48-5.19 1.92 1.3 3.68 3.09 3.68 5.19 0 1.8-1.29 2.86-3.08 2.86Z"
           />
         </g>
       </g>
@@ -30,64 +21,67 @@ export function FlameIcon(props: IconProps): ReactElement {
   );
 }
 
-/** Flame 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Fire. */
 export function FlameIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="flame-2">
-      <g data-part="ember-1">
-        <path d="M6 8h.01" />
-      </g>
-      <g data-part="ember-2">
-        <path d="M18.5 6.5h.01" />
-      </g>
-      <g data-part="ember-3">
-        <path d="M16 2.5h.01" />
-      </g>
-      <g data-part="flame">
+      <g data-part="fire">
         <path
           data-fill="solid"
-          d="M12.38 2.13C12.38 4.75 16.88 6.63 16.88 11.13A4.88 4.88 0 0 1 7.13 11.13C7.13 9.63 7.73 8.35 8.63 7.38C9 8.5 9.6 9.1 10.5 9.25C10.13 6.63 10.88 4 12.38 2.13z"
+          d="M12 15.58c-3.57 0-5.88-2.33-5.88-5.36 0-1.48.36-2.61 1.29-3.9.56 1.64 1.55 2.45 3.24 2.83-.49-3.48.37-5.6 3.22-6.87-.57 3.27 4.06 4.11 4.06 8.08 0 3.16-2.45 5.22-5.93 5.22Z"
         />
       </g>
-      <g data-part="log-l">
-        <path d="M4 17.5 20 21.5" />
+      <g data-part="kindling">
+        <path d="M4.03 17.42c5.36 1.72 10.64 2.78 15.94 4.05" />
       </g>
-      <g data-part="log-r">
-        <path d="M20 17.5 4 21.5" />
+      <g data-part="log">
+        <path d="M4.03 21.47c5.3-1.27 10.58-2.33 15.94-4.05" />
+      </g>
+      <g data-part="ember" opacity="0">
+        <path
+          data-fill="always"
+          stroke="none"
+          d="M4.06 6.38C5.04 8.01 4.54 10.55 3.13 10.55c-.69 0-1.02-.48-1.02-.99 0-1.14 1.67-1.52 1.95-3.18Z"
+        />
+      </g>
+      <g data-part="spark" opacity="0">
+        <path
+          data-fill="always"
+          stroke="none"
+          d="M19.72 5.52c-.92 1.78-.34 3.55.84 3.55.57 0 .89-.42.89-.9 0-.98-1.38-1.31-1.73-2.65Z"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Flame 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Match. */
 export function FlameIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="flame-3">
-      <g data-part="smoke">
-        <path d="M14.5 9c-1.6-1.2 1.6-2.4 0-3.6s1.6-2.4 0-3.6" />
-      </g>
-      <g data-part="strike">
-        <path d="M17.88 14.34L19.56 12.93" />
-        <path d="M18.3 15.6L20.49 15.73" />
-        <path d="M17.74 16.81L19.24 18.41" />
-        <path d="M16.5 17.3L16.5 19.5" />
-      </g>
-      <g data-part="burst">
-        <path d="M8 7.85L6.03 7.51" />
-        <path d="M10.26 3.94L8.97 2.41" />
-        <path d="M14.5 2.4L14.5 0.4" />
-        <path d="M18.74 3.94L20.03 2.41" />
-        <path d="M21 7.85L22.97 7.51" />
+      <g data-part="strike" opacity="0">
+        <path
+          data-fill="solid"
+          d="M5 17.2h14c1.94 0 2.63.48 2.63 2.26s-.69 2.26-2.63 2.26H5c-1.94 0-2.63-.48-2.63-2.26S3.06 17.2 5 17.2Z"
+        />
+        <path data-fill="cutout" d="M6.02 20.73l1.67-2.54M11.16 20.73l1.67-2.54M16.3 20.73l1.67-2.54" />
       </g>
       <g data-part="match">
-        <path d="M4 20.5 11.5 13" />
+        <path data-fill="ink" d="M4.14 20.86 14.75 10.25" />
+        <g data-part="head" opacity="0">
+          <path
+            data-fill="always"
+            d="M12.79 12.21c-.93-.93-.88-2.05.45-3.38 1.18-1.18 2.49-1.41 3.46-.44.98.97.74 2.29-.44 3.47-1.33 1.32-2.54 1.28-3.47.35Z"
+          />
+        </g>
         <g data-part="fire">
           <path
             data-fill="solid"
-            d="M14.81 2.53C14.81 4.7 18.53 6.25 18.53 9.97A4.03 4.03 0 0 1 10.47 9.97C10.47 8.73 10.97 7.68 11.71 6.87C12.02 7.8 12.52 8.3 13.26 8.42C12.95 6.25 13.57 4.08 14.81 2.53z"
+            fill="var(--cz-ani-cutout, var(--cz-page, Canvas))"
+            d="M14.75 15.69c-3.58 0-5.89-2.18-5.89-5.42 0-1.88.6-3.41 1.53-4.59.49 1.61 1.32 2.53 2.67 3.07-.17-3.49 1.1-5.44 4.04-6.53-.9 3.53 3.56 3.83 3.56 8.05 0 3.24-2.33 5.42-5.91 5.42Z"
           />
+          <path data-fill="cutout" d="M14.47 12.24c1.71-.09 2.74-1.25 2.74-2.81" />
         </g>
-        <path data-fill="cutout" d="M11.5 13 13 11.5" />
       </g>
     </AnimatedIcon>
   );

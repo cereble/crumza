@@ -1,27 +1,45 @@
-// Handshake, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Handshake. */
 export const handshakeIcon: string = `<svg class="cz-ani cz-ani-handshake" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="spark-l"><path d="M5.5 1.4v2.2M4.4 2.5h2.2"/></g>
-  <g data-part="spark-r"><path d="M18.5 1.4v2.2M17.4 2.5h2.2"/></g>
-  <g data-part="cuff-l"><path data-fill="solid" d="M1.5 5.5h3l-1 9h-3z"/></g>
-  <g data-part="cuff-r"><path data-fill="solid" d="M22.5 5.5h-3l1 9h3z"/></g>
-  <g data-part="grip"><path d="M4.5 6.5h5.5l-3 3a1.6 1.6 0 0 0 2.3 2.3l2.2-1.8a2.8 2.8 0 0 1 3.6 0l4.6 4.4"/><path d="M19.5 6.5h-3.2a4.5 4.5 0 0 0-3.4 1.2"/><path d="M3.8 14.5l5 5a1.4 1.4 0 0 0 2-2"/><g data-part="fingers"><path d="M9 15.8l3 3a1.4 1.4 0 0 0 2-2l-1.2-1.2M12.2 13.5l3.2 3.2a1.4 1.4 0 0 0 2-2l-1.2-1.2"/></g></g>
+  <path data-part="left" data-fill="solid" d="M2.81 9.97L4.19 6.77C4.86 5.21 5.43 4.98 6.89 5.62L7.34 5.82Q8.97 6.59 8.23 8.27L6.53 12.21Q5.76 13.94 4.13 13.18L3.74 13C2.19 12.3 2.1 11.65 2.81 9.97Z"/>
+  <path data-part="right" data-fill="solid" d="M21.19 9.97L19.81 6.77C19.14 5.21 18.57 4.98 17.11 5.62L16.66 5.82Q15.03 6.59 15.77 8.27L17.47 12.21Q18.24 13.94 19.87 13.18L20.26 13C21.81 12.3 21.9 11.65 21.19 9.97Z"/>
+  <g data-part="hands">
+    <path data-fill="surface" d="M5.56 11.08L7.26 7.34C7.91 5.87 8.77 5.73 10.49 6.31L12.05 6.84L13.85 6.21C15.43 5.66 16.16 5.98 16.74 7.34L18.44 11.08C19.11 12.56 18.84 13.25 17.75 14.36L14.24 17.91C13.07 19.1 12.02 19.07 10.69 17.95L6.08 14.06C5.06 13.2 4.88 12.58 5.56 11.08Z"/>
+    <path data-fill="cutout" d="M12.05 6.84L9.74 9.2C8.08 10.91 10.21 13.04 11.99 11.72L13.08 10.93Q13.66 10.5 14.13 11.02L17.28 14.84M12.02 14.63L15.07 17.07"/>
+    <path stroke="none" data-fill="hole" d="M6.9 3.83Q8.13 4.65 7.4 6.24L4.29 13.11Q3.73 14.34 2.31 14.13L5.46 16.47Q4.82 14.81 5.49 13.34L8.19 7.4C8.87 5.85 9.44 5.69 10.91 5.86Q11.89 5.99 11.44 6.25L10.7 7.01L11.92 8.2L12.79 7.32C13.46 6.63 13.43 6.14 14.13 6.14Q15.15 6.14 15.64 7.22L18.51 13.34Q19.34 14.91 18 16.42L21.69 14.13Q20.27 14.34 19.71 13.11L16.6 6.24Q15.97 4.85 16.86 3.92ZM15.98 14.61L16.83 15.64Q17.54 16.5 16.79 17.18L19.96 13.91Q18.72 15.19 17.94 14.3L17.29 13.52ZM13.55 16.94L14.56 17.74Q15.51 18.49 14.28 19.61L17.08 16.79Q16.45 17.11 15.59 16.39L14.61 15.61Z"/>
+  </g>
 </svg>`;
 
-/** Handshake 2. */
+/** Partnership. */
 export const handshakeIcon2: string = `<svg class="cz-ani cz-ani-handshake-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="heart"><path data-fill="solid" d="M12 7.25C7.73 4.4 8.96 0.98 12 2.88C15.04 0.98 16.27 4.4 12 7.25z"/></g>
-  <g data-part="burst"><path d="M6.8 11.5L4.9 10.4"/><path d="M12 8.5L12 6.3"/><path d="M17.2 11.5L19.1 10.4"/></g>
-  <g data-part="left"><rect data-fill="solid" x="1" y="11" width="2.5" height="7" rx="1"/><rect data-fill="solid" x="3.5" y="10" width="7.6" height="9" rx="2.8"/><path data-fill="cutout" d="M8.6 12.6h2.5M8.6 14.5h2.5M8.6 16.4h2.5M5.4 12.4q1.6-.9 3.2.2"/></g>
-  <g data-part="right"><rect data-fill="solid" x="20.5" y="11" width="2.5" height="7" rx="1"/><rect data-fill="solid" x="12.9" y="10" width="7.6" height="9" rx="2.8"/><path data-fill="cutout" d="M15.4 12.6h-2.5M15.4 14.5h-2.5M15.4 16.4h-2.5M18.6 12.4q-1.6-.9-3.2.2"/></g>
+  <g data-part="pass">
+    <path data-part="heart" data-fill="solid" d="M12 4.78C10.48 2.15 8.13 3.12 8.13 5.39C8.13 7.17 9.71 8.48 11.43 9.62Q12 9.99 12.57 9.62C14.29 8.48 15.87 7.17 15.87 5.39C15.87 3.12 13.52 2.15 12 4.78Z"/>
+  </g>
+  <g data-part="left">
+    <path data-fill="solid" d="M3.63 13.74Q3.85 12.79 4.91 12.31L5.98 11.96Q7.42 11.39 8.81 11.72C10.44 12.09 10.75 12.96 10.32 14.84L9.5 18.4C9.09 20.14 8.17 20.65 6.28 20.22L5.65 20.07Q4.6 19.83 3.86 19.31L3.62 19.14Q2.55 18.44 2.92 16.81Z"/>
+    <path data-fill="cutout" d="M9.43 14.75L8.49 14.54Q7.25 14.25 6.4 14.99L6.08 15.28M8.72 17.86L7.6 17.6"/>
+  </g>
+  <g data-part="right">
+    <path data-fill="solid" d="M20.37 13.74Q20.15 12.79 19.09 12.31L18.02 11.96Q16.58 11.39 15.19 11.72C13.56 12.09 13.25 12.96 13.68 14.84L14.5 18.4C14.91 20.14 15.83 20.65 17.72 20.22L18.35 20.07Q19.4 19.83 20.14 19.31L20.38 19.14Q21.45 18.44 21.08 16.81Z"/>
+    <path data-fill="cutout" d="M14.57 14.75L15.51 14.54Q16.75 14.25 17.6 14.99L17.92 15.28M15.28 17.86L16.4 17.6"/>
+  </g>
 </svg>`;
 
-/** Handshake 3. */
+/** Agreement. */
 export const handshakeIcon3: string = `<svg class="cz-ani cz-ani-handshake-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="spark"><path d="M10.31 8.88L8.43 8.2"/><path d="M10.97 8.03L9.82 6.39"/><path d="M12 7.7L12 5.7"/><path d="M13.03 8.03L14.18 6.39"/><path d="M13.69 8.88L15.57 8.2"/></g>
-  <g data-part="p-l"><circle data-fill="solid" cx="5.5" cy="6.5" r="2.5"/><path data-fill="solid" d="M2.5 20.5V15a3 3 0 0 1 6 0v5.5z"/></g>
-  <g data-part="p-r"><circle data-fill="solid" cx="18.5" cy="6.5" r="2.5"/><path data-fill="solid" d="M15.5 20.5V15a3 3 0 0 1 6 0v5.5z"/></g>
-  <g data-part="arms"><path d="M8.5 14l3.5 2 3.5-2"/></g>
-  <g data-part="knot"><circle data-fill="solid" cx="12" cy="16" r="1.2"/></g>
+  <g data-part="left-arm">
+    <path d="M5.84 13.27L8.83 15.22Q9.51 15.67 10.33 15.7L11.65 15.77"/>
+    <circle data-fill="always" cx="11.65" cy="15.77" r="0.6"/>
+  </g>
+  <g data-part="right-arm">
+    <path d="M18.16 13.27L15.17 15.22Q14.49 15.67 13.67 15.7L12.35 15.77"/>
+    <circle data-fill="always" cx="12.35" cy="15.77" r="0.6"/>
+  </g>
+  <g data-part="left">
+    <path data-fill="solid" d="M5.06 3.5C6.55 3.5 7.56 4.47 7.56 5.99C7.56 7.51 6.55 8.48 5.06 8.48C3.57 8.48 2.56 7.51 2.56 5.99C2.56 4.47 3.57 3.5 5.06 3.5Z"/>
+    <path data-fill="surface" d="M4.95 11.91C6.47 11.91 7.23 12.99 6.97 15.02L6.46 18.29C6.2 20.13 5.96 20.52 4.46 20.52C2.98 20.52 2.46 19.99 2.46 18.23L2.46 15.07C2.46 12.92 3.26 11.91 4.95 11.91Z"/>
+  </g>
+  <g data-part="right">
+    <path data-fill="solid" d="M18.94 3.5C17.45 3.5 16.44 4.47 16.44 5.99C16.44 7.51 17.45 8.48 18.94 8.48C20.43 8.48 21.44 7.51 21.44 5.99C21.44 4.47 20.43 3.5 18.94 3.5Z"/>
+    <path data-fill="surface" d="M19.05 11.91C17.53 11.91 16.77 12.99 17.03 15.02L17.54 18.29C17.8 20.13 18.04 20.52 19.54 20.52C21.02 20.52 21.54 19.99 21.54 18.23L21.54 15.07C21.54 12.92 20.74 11.91 19.05 11.91Z"/>
+  </g>
 </svg>`;

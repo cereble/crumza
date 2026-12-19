@@ -1,0 +1,83 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Currency dollar. */
+  .cz-ani-currency-dollar {
+    --cz-ani-span: 1380ms;
+  }
+  .cz-ani-currency-dollar [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.44, 1);
+  }
+  .cz-ani-currency-dollar [data-part="curve"] {
+    --cz-ani-track: cz-ani-currency-dollar-curve;
+  }
+  @keyframes cz-ani-currency-dollar-curve {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    14% {
+      transform: rotate(8deg);
+    }
+    34% {
+      transform: rotate(-15deg);
+    }
+    49% {
+      transform: rotate(2deg);
+    }
+    58% {
+      transform: rotate(0deg);
+    }
+    77% {
+      transform: rotate(10deg);
+    }
+    89% {
+      transform: rotate(-3deg);
+    }
+  }
+  .cz-ani-currency-dollar [data-part="spine"],
+  .cz-ani-currency-dollar [data-part="twin"] {
+    --cz-ani-track: cz-ani-currency-dollar-stems;
+    --cz-ani-side: -1;
+    --cz-ani-joined: 1;
+  }
+  .cz-ani-currency-dollar [data-part="twin"] {
+    --cz-ani-side: 1;
+    --cz-ani-joined: 0;
+  }
+  @keyframes cz-ani-currency-dollar-stems {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg) translateX(0px);
+      opacity: var(--cz-ani-joined);
+    }
+    12% {
+      transform: rotate(9deg) translateX(0px);
+      opacity: var(--cz-ani-joined);
+    }
+    14%,
+    73% {
+      opacity: 1;
+    }
+    31% {
+      transform: rotate(-16deg) translateX(calc(2.69px * var(--cz-ani-side)));
+    }
+    46% {
+      transform: rotate(2deg) translateX(calc(2.22px * var(--cz-ani-side)));
+    }
+    57% {
+      transform: rotate(0deg) translateX(calc(2.36px * var(--cz-ani-side)));
+    }
+    75% {
+      transform: rotate(11deg) translateX(0px);
+      opacity: var(--cz-ani-joined);
+    }
+    87% {
+      transform: rotate(-3.5deg) translateX(0px);
+    }
+  }
+}

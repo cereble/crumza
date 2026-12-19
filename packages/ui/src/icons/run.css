@@ -1,0 +1,301 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Run. */
+  .cz-ani-run {
+    --cz-ani-span: 875ms;
+  }
+  .cz-ani-run [data-part] {
+    transform-origin: 10.5px 12.69px;
+  }
+  /* The arms and shins follow the hip, then turn about the shoulder or knee. */
+  .cz-ani-run [data-part="body"] {
+    --cz-ani-track: cz-ani-run-body;
+  }
+  .cz-ani-run [data-part="back-arm"] {
+    --cz-ani-track: cz-ani-run-back-arm;
+  }
+  .cz-ani-run [data-part="lead-thigh"] {
+    --cz-ani-track: cz-ani-run-lead-thigh;
+  }
+  .cz-ani-run [data-part="lead-shin"] {
+    --cz-ani-track: cz-ani-run-lead-shin;
+  }
+  .cz-ani-run [data-part="front-arm"] {
+    --cz-ani-track: cz-ani-run-front-arm;
+  }
+  .cz-ani-run [data-part="trail-thigh"] {
+    --cz-ani-track: cz-ani-run-trail-thigh;
+  }
+  .cz-ani-run [data-part="trail-shin"] {
+    --cz-ani-track: cz-ani-run-trail-shin;
+  }
+  @keyframes cz-ani-run-body {
+    0%,
+    50%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12.5%,
+    62.5% {
+      transform: translate(0.38px, 0.67px) rotate(-1deg);
+    }
+    25%,
+    75% {
+      transform: translate(0px, 1.34px) rotate(3deg);
+    }
+    37.5%,
+    87.5% {
+      transform: translate(-0.38px, 0.67px) rotate(3deg);
+    }
+  }
+  @keyframes cz-ani-run-back-arm {
+    0%,
+    50%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translate(2.22px, -4.81px) rotate(0deg) translate(-2.22px, 4.81px);
+    }
+    12.5%,
+    62.5% {
+      transform: translate(0.38px, 0.67px) rotate(-1deg) translate(2.22px, -4.81px) rotate(-14deg)
+        translate(-2.22px, 4.81px);
+    }
+    25%,
+    75% {
+      transform: translate(0px, 1.34px) rotate(3deg) translate(2.22px, -4.81px) rotate(-21deg)
+        translate(-2.22px, 4.81px);
+    }
+    37.5%,
+    87.5% {
+      transform: translate(-0.38px, 0.67px) rotate(3deg) translate(2.22px, -4.81px) rotate(-10deg)
+        translate(-2.22px, 4.81px);
+    }
+  }
+  @keyframes cz-ani-run-lead-thigh {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12.5% {
+      transform: translate(0.38px, 0.67px) rotate(34.1deg);
+    }
+    18.75% {
+      transform: translate(0.19px, 1.005px) rotate(30.5deg);
+    }
+    25% {
+      transform: translate(0px, 1.34px) rotate(35.4deg);
+    }
+    31.25% {
+      transform: translate(-0.19px, 1.005px) rotate(52.4deg);
+    }
+    37.5% {
+      transform: translate(-0.38px, 0.67px) rotate(74.2deg);
+    }
+    43.75% {
+      transform: translate(-0.19px, 0.335px) rotate(91.5deg);
+    }
+    50% {
+      transform: translate(0px, 0px) rotate(111.3deg);
+    }
+    56.25% {
+      transform: translate(0.19px, 0.335px) rotate(111.8deg);
+    }
+    62.5% {
+      transform: translate(0.38px, 0.67px) rotate(96.2deg);
+    }
+    75% {
+      transform: translate(0px, 1.34px) rotate(40deg);
+    }
+    81.25% {
+      transform: translate(-0.19px, 1.005px) rotate(1.4deg);
+    }
+    87.5% {
+      transform: translate(-0.38px, 0.67px) rotate(-6.7deg);
+    }
+    93.75% {
+      transform: translate(-0.19px, 0.335px) rotate(-9.5deg);
+    }
+  }
+  @keyframes cz-ani-run-lead-shin {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translate(4.113px, 1.562px) rotate(0deg) translate(-4.113px, -1.562px);
+    }
+    12.5% {
+      transform: translate(0.38px, 0.67px) rotate(34.1deg) translate(4.113px, 1.562px) rotate(-37.3deg)
+        translate(-4.113px, -1.562px);
+    }
+    18.75% {
+      transform: translate(0.19px, 1.005px) rotate(30.5deg) translate(4.113px, 1.562px) rotate(-11.3deg)
+        translate(-4.113px, -1.562px);
+    }
+    25% {
+      transform: translate(0px, 1.34px) rotate(35.4deg) translate(4.113px, 1.562px) rotate(0.8deg)
+        translate(-4.113px, -1.562px);
+    }
+    31.25% {
+      transform: translate(-0.19px, 1.005px) rotate(52.4deg) translate(4.113px, 1.562px) rotate(-11.3deg)
+        translate(-4.113px, -1.562px);
+    }
+    37.5% {
+      transform: translate(-0.38px, 0.67px) rotate(74.2deg) translate(4.113px, 1.562px) rotate(-36.6deg)
+        translate(-4.113px, -1.562px);
+    }
+    43.75% {
+      transform: translate(-0.19px, 0.335px) rotate(91.5deg) translate(4.113px, 1.562px) rotate(-20.1deg)
+        translate(-4.113px, -1.562px);
+    }
+    50% {
+      transform: translate(0px, 0px) rotate(111.3deg) translate(4.113px, 1.562px) rotate(-12.3deg)
+        translate(-4.113px, -1.562px);
+    }
+    56.25% {
+      transform: translate(0.19px, 0.335px) rotate(111.8deg) translate(4.113px, 1.562px) rotate(4.5deg)
+        translate(-4.113px, -1.562px);
+    }
+    62.5% {
+      transform: translate(0.38px, 0.67px) rotate(96.2deg) translate(4.113px, 1.562px) rotate(26.7deg)
+        translate(-4.113px, -1.562px);
+    }
+    75% {
+      transform: translate(0px, 1.34px) rotate(40deg) translate(4.113px, 1.562px) rotate(62.1deg)
+        translate(-4.113px, -1.562px);
+    }
+    81.25% {
+      transform: translate(-0.19px, 1.005px) rotate(1.4deg) translate(4.113px, 1.562px) rotate(45.1deg)
+        translate(-4.113px, -1.562px);
+    }
+    87.5% {
+      transform: translate(-0.38px, 0.67px) rotate(-6.7deg) translate(4.113px, 1.562px) rotate(26.8deg)
+        translate(-4.113px, -1.562px);
+    }
+    93.75% {
+      transform: translate(-0.19px, 0.335px) rotate(-9.5deg) translate(4.113px, 1.562px) rotate(17.3deg)
+        translate(-4.113px, -1.562px);
+    }
+  }
+  @keyframes cz-ani-run-front-arm {
+    0%,
+    50%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translate(2.22px, -4.81px) rotate(0deg) translate(-2.22px, 4.81px);
+    }
+    12.5%,
+    62.5% {
+      transform: translate(0.38px, 0.67px) rotate(-1deg) translate(2.22px, -4.81px) rotate(18deg)
+        translate(-2.22px, 4.81px);
+    }
+    25%,
+    75% {
+      transform: translate(0px, 1.34px) rotate(3deg) translate(2.22px, -4.81px) rotate(25deg) translate(-2.22px, 4.81px);
+    }
+    37.5%,
+    87.5% {
+      transform: translate(-0.38px, 0.67px) rotate(3deg) translate(2.22px, -4.81px) rotate(-1deg)
+        translate(-2.22px, 4.81px);
+    }
+  }
+  @keyframes cz-ani-run-trail-thigh {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    6.25% {
+      transform: translate(0.19px, 0.335px) rotate(0.5deg);
+    }
+    12.5% {
+      transform: translate(0.38px, 0.67px) rotate(-15.1deg);
+    }
+    25% {
+      transform: translate(0px, 1.34px) rotate(-71.3deg);
+    }
+    31.25% {
+      transform: translate(-0.19px, 1.005px) rotate(-109.9deg);
+    }
+    37.5% {
+      transform: translate(-0.38px, 0.67px) rotate(-118deg);
+    }
+    43.75% {
+      transform: translate(-0.19px, 0.335px) rotate(-120.8deg);
+    }
+    50% {
+      transform: translate(0px, 0px) rotate(-111.3deg);
+    }
+    62.5% {
+      transform: translate(0.38px, 0.67px) rotate(-77.2deg);
+    }
+    68.75% {
+      transform: translate(0.19px, 1.005px) rotate(-80.8deg);
+    }
+    75% {
+      transform: translate(0px, 1.34px) rotate(-75.9deg);
+    }
+    81.25% {
+      transform: translate(-0.19px, 1.005px) rotate(-58.9deg);
+    }
+    87.5% {
+      transform: translate(-0.38px, 0.67px) rotate(-37.1deg);
+    }
+    93.75% {
+      transform: translate(-0.19px, 0.335px) rotate(-19.8deg);
+    }
+  }
+  @keyframes cz-ani-run-trail-shin {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translate(-2.95px, 3.265px) rotate(0deg) translate(2.95px, -3.265px);
+    }
+    6.25% {
+      transform: translate(0.19px, 0.335px) rotate(0.5deg) translate(-2.95px, 3.265px) rotate(16.8deg)
+        translate(2.95px, -3.265px);
+    }
+    12.5% {
+      transform: translate(0.38px, 0.67px) rotate(-15.1deg) translate(-2.95px, 3.265px) rotate(39deg)
+        translate(2.95px, -3.265px);
+    }
+    25% {
+      transform: translate(0px, 1.34px) rotate(-71.3deg) translate(-2.95px, 3.265px) rotate(74.4deg)
+        translate(2.95px, -3.265px);
+    }
+    31.25% {
+      transform: translate(-0.19px, 1.005px) rotate(-109.9deg) translate(-2.95px, 3.265px) rotate(57.4deg)
+        translate(2.95px, -3.265px);
+    }
+    37.5% {
+      transform: translate(-0.38px, 0.67px) rotate(-118deg) translate(-2.95px, 3.265px) rotate(39.1deg)
+        translate(2.95px, -3.265px);
+    }
+    43.75% {
+      transform: translate(-0.19px, 0.335px) rotate(-120.8deg) translate(-2.95px, 3.265px) rotate(29.6deg)
+        translate(2.95px, -3.265px);
+    }
+    50% {
+      transform: translate(0px, 0px) rotate(-111.3deg) translate(-2.95px, 3.265px) rotate(12.3deg)
+        translate(2.95px, -3.265px);
+    }
+    62.5% {
+      transform: translate(0.38px, 0.67px) rotate(-77.2deg) translate(-2.95px, 3.265px) rotate(-25deg)
+        translate(2.95px, -3.265px);
+    }
+    68.75% {
+      transform: translate(0.19px, 1.005px) rotate(-80.8deg) translate(-2.95px, 3.265px) rotate(1deg)
+        translate(2.95px, -3.265px);
+    }
+    75% {
+      transform: translate(0px, 1.34px) rotate(-75.9deg) translate(-2.95px, 3.265px) rotate(13.1deg)
+        translate(2.95px, -3.265px);
+    }
+    81.25% {
+      transform: translate(-0.19px, 1.005px) rotate(-58.9deg) translate(-2.95px, 3.265px) rotate(1deg)
+        translate(2.95px, -3.265px);
+    }
+    87.5% {
+      transform: translate(-0.38px, 0.67px) rotate(-37.1deg) translate(-2.95px, 3.265px) rotate(-24.3deg)
+        translate(2.95px, -3.265px);
+    }
+    93.75% {
+      transform: translate(-0.19px, 0.335px) rotate(-19.8deg) translate(-2.95px, 3.265px) rotate(-7.8deg)
+        translate(2.95px, -3.265px);
+    }
+  }
+}

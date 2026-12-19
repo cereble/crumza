@@ -1,8 +1,11 @@
-// Piggy bank, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Piggy bank. */
 export const piggyBankIcon: string = `<svg class="cz-ani cz-ani-piggy-bank" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="clink"><path d="M9.74 5.7L8.82 4.39"/><path d="M11 5.3L11 3.7"/><path d="M12.26 5.7L13.18 4.39"/></g>
-  <g data-part="coin"><circle data-fill="solid" cx="11" cy="2.8" r="1.7"/></g>
-  <g data-part="pig"><g data-part="tail"><path d="M3.5 12.5c-1.3 0-2-.7-2-1.5s.9-1.3 1.6-.8"/></g><path data-fill="solid" d="M6.3 16.9v3.6h2.6v-2.7"/><path data-fill="solid" d="M15.7 16.9v3.6h-2.6v-2.7"/><path data-fill="solid" d="M3.5 12.5A7.5 5.5 0 0 1 11 7a7.5 5.5 0 0 1 3.2.53L17.3 5.3l-.1 4.1A7.5 5.5 0 0 1 18.2 11h2.4a.9.9 0 0 1 .9.9v1.2a.9.9 0 0 1-.9.9h-2.4A7.5 5.5 0 0 1 11 18a7.5 5.5 0 0 1-7.5-5.5z"/><path data-fill="cutout" d="M9 9.7h4"/><path data-fill="cutout" d="M15.4 11.2h.01"/></g>
+  <circle data-part="coin" data-fill="solid" cx="13.5" cy="4.35" r="1.96"/>
+  <path data-part="tail" d="M18.78 13.25C20.85 13.25 21.65 11.9 21.03 10.29"/>
+  <g data-part="pig">
+    <path data-fill="paper" stroke="none" d="M9.45 7.45H13.4C16.1 7.45 17.79 8.17 18.59 10.22L16.85 11.3H9.45Z"/>
+    <path data-fill="surface" d="M5.13 11.93C5.35 9.67 6.41 8.02 8.23 7.18C8.82 6.9 9.14 7 9.39 7.67L10 9.27H13.4C17.15 9.27 18.97 10.98 18.97 14.23C18.97 16.16 18.36 17.36 16.97 18.54V20.21C16.97 20.96 16.67 21.25 15.9 21.25H14.42C13.67 21.25 13.41 21.04 13.23 20.3L13 19.35H10.52L10.29 20.3C10.11 21.04 9.85 21.25 9.1 21.25H7.62C6.85 21.25 6.55 20.96 6.55 20.21V18.53L4.07 17.73C2.98 17.38 2.65 16.96 2.65 15.81V14.47C2.65 13.38 2.97 12.91 3.94 12.51Z"/>
+    <circle data-fill="hole" stroke="none" fill="currentColor" cx="7.98" cy="13.2" r="1.13"/>
+    <path data-fill="cutout" d="M11.54 12.67H15.46"/>
+  </g>
 </svg>`;

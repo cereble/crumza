@@ -1,0 +1,155 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Git pull request. */
+  .cz-ani-git-pull-request {
+    --cz-ani-span: 1390ms;
+  }
+  .cz-ani-git-pull-request [data-part] {
+    animation-timing-function: cubic-bezier(0.405, 0, 0.295, 1);
+  }
+  /* Rotate each branch about its lower commit. Only the elbow slides along the right stem. */
+  .cz-ani-git-pull-request [data-part="base"] {
+    --cz-ani-track: cz-ani-git-pull-request-base;
+    transform-origin: 5.55px 18.55px;
+  }
+  @keyframes cz-ani-git-pull-request-base {
+    0%,
+    1% {
+      transform: rotate(0deg);
+      opacity: var(--cz-ani-pull-off, 1);
+    }
+    11% {
+      transform: rotate(1.8deg);
+    }
+    25% {
+      transform: rotate(3.6deg);
+    }
+    34% {
+      transform: rotate(2.25deg);
+    }
+    53% {
+      transform: rotate(-3.6deg);
+    }
+    64% {
+      transform: rotate(-2.1deg);
+    }
+    74% {
+      transform: rotate(-2.35deg);
+    }
+    84% {
+      transform: rotate(0.8deg);
+    }
+    92% {
+      transform: rotate(-0.25deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+      opacity: var(--cz-ani-pull-off, 1);
+    }
+    42%,
+    87% {
+      opacity: var(--cz-ani-pull-off, 1);
+    }
+    55%,
+    72% {
+      opacity: 1;
+    }
+  }
+  .cz-ani-git-pull-request [data-part="proposed"] {
+    --cz-ani-track: cz-ani-git-pull-request-proposed;
+    transform-origin: 18.7px 18.55px;
+  }
+  @keyframes cz-ani-git-pull-request-proposed {
+    0%,
+    1% {
+      transform: rotate(0deg);
+      opacity: var(--cz-ani-pull-off, 1);
+    }
+    11% {
+      transform: rotate(2.5deg);
+    }
+    25% {
+      transform: rotate(14.2deg);
+    }
+    34% {
+      transform: rotate(12.1deg);
+    }
+    53% {
+      transform: rotate(-4.65deg);
+    }
+    64% {
+      transform: rotate(-1.27deg);
+    }
+    74% {
+      transform: rotate(-2.4deg);
+    }
+    84% {
+      transform: rotate(1.2deg);
+    }
+    92% {
+      transform: rotate(-0.4deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+      opacity: var(--cz-ani-pull-off, 1);
+    }
+    45% {
+      opacity: var(--cz-ani-pull-off, 1);
+    }
+    15%,
+    32% {
+      opacity: 1;
+    }
+  }
+  .cz-ani-git-pull-request [data-part="turn"] {
+    --cz-ani-track: cz-ani-git-pull-request-turn;
+    transform-origin: 18.7px 18.55px;
+  }
+  @keyframes cz-ani-git-pull-request-turn {
+    0%,
+    1% {
+      transform: rotate(0deg) translateY(0px);
+    }
+    11% {
+      transform: rotate(2.5deg) translateY(0.73px);
+    }
+    25% {
+      transform: rotate(14.2deg) translateY(2.49px);
+    }
+    34% {
+      transform: rotate(12.1deg) translateY(2.41px);
+    }
+    53% {
+      transform: rotate(-4.65deg) translateY(-0.49px);
+    }
+    64% {
+      transform: rotate(-1.27deg) translateY(-0.08px);
+    }
+    74% {
+      transform: rotate(-2.4deg) translateY(-0.21px);
+    }
+    84% {
+      transform: rotate(1.2deg) translateY(0.19px);
+    }
+    92% {
+      transform: rotate(-0.4deg) translateY(-0.06px);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg) translateY(0px);
+    }
+  }
+  .cz-ani-git-pull-request [data-part="offer"] {
+    --cz-ani-pull-off: 0;
+    --cz-ani-track: cz-ani-git-pull-request-proposed;
+    transform-origin: 18.7px 18.55px;
+  }
+  .cz-ani-git-pull-request [data-part="accept"] {
+    --cz-ani-pull-off: 0;
+    --cz-ani-track: cz-ani-git-pull-request-base;
+    transform-origin: 5.55px 18.55px;
+  }
+}

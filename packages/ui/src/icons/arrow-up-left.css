@@ -1,0 +1,107 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Arrow up left. */
+  .cz-ani-arrow-up-left {
+    --cz-ani-span: 1080ms;
+  }
+  /* Rotate the wings about the nose. Let them flare on impact, then relax during the smaller rebound. */
+  .cz-ani-arrow-up-left [data-part="flight"] {
+    --cz-ani-track: cz-ani-arrow-up-left-flight;
+  }
+  @keyframes cz-ani-arrow-up-left-flight {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.45, 1);
+    }
+    17% {
+      transform: translate(1.9px, 1.9px);
+      animation-timing-function: cubic-bezier(0.47, 0, 0.26, 1);
+    }
+    33% {
+      transform: translate(-2.06px, -2.06px);
+      animation-timing-function: cubic-bezier(0.31, 0, 0.47, 1);
+    }
+    49% {
+      transform: translate(-1.18px, -1.18px);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.46, 1);
+    }
+    68% {
+      transform: translate(0.55px, 0.55px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.45, 1);
+    }
+    82% {
+      transform: translate(-0.16px, -0.16px);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.41, 1);
+    }
+  }
+  .cz-ani-arrow-up-left [data-part="crest"] {
+    --cz-ani-track: cz-ani-arrow-up-left-crest;
+    transform-origin: 6.35px 6.35px;
+  }
+  @keyframes cz-ani-arrow-up-left-crest {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.45, 1);
+    }
+    17% {
+      transform: translate(1.9px, 1.9px) rotate(-14deg);
+      animation-timing-function: cubic-bezier(0.47, 0, 0.26, 1);
+    }
+    33% {
+      transform: translate(-2.06px, -2.06px) rotate(18.5deg);
+      animation-timing-function: cubic-bezier(0.31, 0, 0.47, 1);
+    }
+    49% {
+      transform: translate(-1.18px, -1.18px) rotate(-10.5deg);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.46, 1);
+    }
+    68% {
+      transform: translate(0.55px, 0.55px) rotate(4.5deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.45, 1);
+    }
+    82% {
+      transform: translate(-0.16px, -0.16px) rotate(-1.5deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.41, 1);
+    }
+  }
+  .cz-ani-arrow-up-left [data-part="keel"] {
+    --cz-ani-track: cz-ani-arrow-up-left-keel;
+    transform-origin: 6.35px 6.35px;
+  }
+  @keyframes cz-ani-arrow-up-left-keel {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.45, 1);
+    }
+    17% {
+      transform: translate(1.9px, 1.9px) rotate(14deg);
+      animation-timing-function: cubic-bezier(0.47, 0, 0.26, 1);
+    }
+    33% {
+      transform: translate(-2.06px, -2.06px) rotate(-18.5deg);
+      animation-timing-function: cubic-bezier(0.31, 0, 0.47, 1);
+    }
+    49% {
+      transform: translate(-1.18px, -1.18px) rotate(10.5deg);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.46, 1);
+    }
+    68% {
+      transform: translate(0.55px, 0.55px) rotate(-4.5deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.45, 1);
+    }
+    82% {
+      transform: translate(-0.16px, -0.16px) rotate(1.5deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.41, 1);
+    }
+  }
+}

@@ -1,0 +1,106 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Home heart. */
+  .cz-ani-home-heart {
+    --cz-ani-span: 1625ms;
+  }
+  .cz-ani-home-heart [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.33, 1);
+  }
+  /* The roof pivots on the moving left wall. The heart follows an arc toward the open eave. */
+  .cz-ani-home-heart [data-part="walls"] {
+    --cz-ani-track: cz-ani-home-heart-walls;
+  }
+  .cz-ani-home-heart [data-part="roof"] {
+    --cz-ani-track: cz-ani-home-heart-roof;
+    transform-origin: 3.25px 11.9px;
+  }
+  .cz-ani-home-heart [data-part="heart"] {
+    --cz-ani-track: cz-ani-home-heart-heart;
+    transform-origin: 12px 13.35px;
+  }
+  @keyframes cz-ani-home-heart-walls {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+    12% {
+      transform: translateY(0.79px);
+    }
+    36%,
+    60% {
+      transform: translateY(1.17px);
+    }
+    48% {
+      transform: translateY(0.74px);
+    }
+    75% {
+      transform: translateY(0.31px);
+    }
+    82% {
+      transform: translateY(-0.41px);
+    }
+    90% {
+      transform: translateY(0.19px);
+    }
+  }
+  @keyframes cz-ani-home-heart-roof {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    12% {
+      transform: translateY(0.79px) rotate(0deg);
+    }
+    36%,
+    60% {
+      transform: translateY(1.17px) rotate(-29deg);
+    }
+    48% {
+      transform: translateY(0.74px) rotate(-24deg);
+    }
+    75% {
+      transform: translateY(0.31px) rotate(0deg);
+    }
+    82% {
+      transform: translateY(-0.41px) rotate(0deg);
+    }
+    90% {
+      transform: translateY(0.19px) rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-home-heart-heart {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+    12% {
+      transform: rotate(-8deg) translate(-0.21px, 1.51px);
+    }
+    36% {
+      transform: rotate(19deg) translate(1.83px, -3.9px);
+    }
+    48% {
+      transform: rotate(-4deg) translate(2.96px, -2.23px);
+    }
+    60% {
+      transform: rotate(15deg) translate(2.24px, -3.77px);
+    }
+    75% {
+      transform: rotate(-7deg) translate(-0.37px, 0.69px);
+    }
+    82% {
+      transform: rotate(4deg) translate(0.1px, -0.92px);
+    }
+    90% {
+      transform: rotate(-2deg) translate(-0.1px, 0.27px);
+    }
+  }
+}

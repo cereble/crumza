@@ -1,0 +1,90 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Corner left up. */
+  .cz-ani-corner-left-up {
+    --cz-ani-span: 1150ms;
+  }
+  .cz-ani-corner-left-up [data-part="bend"] {
+    --cz-ani-track: cz-ani-corner-left-up-bend;
+    transform-origin: 12px 12px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-corner-left-up-bend {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    14% {
+      transform: translate(0.46px, 0.02px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    34% {
+      transform: translate(-1.34px, 0.79px);
+    }
+    53% {
+      transform: translate(-1.46px, -0.16px);
+    }
+    70% {
+      transform: translate(0.15px, -0.93px);
+    }
+    86% {
+      transform: translate(-0.07px, 0.16px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-corner-left-up [data-part="tail"] {
+    --cz-ani-track: cz-ani-corner-left-up-tail;
+    transform-origin: 12px 12px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-corner-left-up-tail {
+    0% {
+      transform: translateX(0px);
+    }
+    9% {
+      transform: translateX(0.56px);
+    }
+    29% {
+      transform: translateX(-1.98px);
+    }
+    59% {
+      transform: translateX(0.52px);
+    }
+    79% {
+      transform: translateX(-0.18px);
+    }
+    94%,
+    100% {
+      transform: translateX(0px);
+    }
+  }
+  .cz-ani-corner-left-up [data-part="tip"] {
+    --cz-ani-track: cz-ani-corner-left-up-tip;
+    transform-origin: 12px 12px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-corner-left-up-tip {
+    0%,
+    11% {
+      transform: translateY(0px);
+    }
+    36% {
+      transform: translateY(2.51px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    59% {
+      transform: translateY(-1.76px);
+    }
+    79% {
+      transform: translateY(0.43px);
+    }
+    93% {
+      transform: translateY(-0.06px);
+    }
+    100% {
+      transform: translateY(0px);
+    }
+  }
+}

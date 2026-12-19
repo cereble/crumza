@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const salad: IconDoc = {
   slug: 'salad',
   name: 'Salad',
-  group: 'Food and lifestyle',
-  summary:
-    'The salad icon, in 3 designs. Also found as salad, bowl, food, healthy, vegetables, plate, top, mix, fork, leaf, vegetarian, greens.',
+  group: 'Food',
+  summary: 'Finds a fresh salad or a vegetarian dish.',
   tags: [
     'salad',
     'bowl',
@@ -21,12 +20,20 @@ export const salad: IconDoc = {
     'greens',
   ],
   designs: [
-    { id: 'salad', label: 'Salad', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'salad-2', label: 'Salad 2', motion: 'Its 7 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'salad',
+      label: 'Salad',
+      motion: 'The bowl flips a tomato into the air and the lettuce sways as it lands.',
+    },
+    {
+      id: 'salad-2',
+      label: 'Salad plate',
+      motion: 'The tomato rolls and the leaf pivots as the plate turns.',
+    },
     {
       id: 'salad-3',
-      label: 'Salad 3',
-      motion: 'Its 7 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Fork',
+      motion: 'The fork lifts a leaf and a bead of water falls.',
     },
   ],
 };

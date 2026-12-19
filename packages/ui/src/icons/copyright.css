@@ -1,0 +1,93 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Copyright. */
+  .cz-ani-copyright {
+    --cz-ani-span: 1180ms;
+  }
+  .cz-ani-copyright [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.4, 1);
+  }
+  .cz-ani-copyright [data-part="rim"] {
+    --cz-ani-track: cz-ani-copyright-rim;
+  }
+  @keyframes cz-ani-copyright-rim {
+    0%,
+    1%,
+    93%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    13% {
+      transform: translate(0.34px, 0.27px) rotate(5deg);
+    }
+    33% {
+      transform: translate(-0.84px, -1.39px) rotate(-15deg);
+      animation-timing-function: cubic-bezier(0.51, 0, 0.69, 0.29);
+    }
+    49% {
+      transform: translate(0.11px, 0.62px) rotate(0deg);
+    }
+    63% {
+      transform: translate(0.41px, -1.06px) rotate(7deg);
+    }
+    76% {
+      transform: translate(-0.09px, 0.17px) rotate(-2deg);
+    }
+  }
+  .cz-ani-copyright [data-part="mark"] {
+    --cz-ani-track: cz-ani-copyright-mark;
+  }
+  @keyframes cz-ani-copyright-mark {
+    0%,
+    1%,
+    93%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    11% {
+      transform: translate(0.52px, 0.72px) rotate(8deg);
+    }
+    30% {
+      transform: translate(-1.07px, -1.92px) rotate(-32deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.64, 0.23);
+    }
+    50% {
+      transform: translate(0.27px, 1.19px) rotate(6deg);
+    }
+    65% {
+      transform: translate(0.46px, -1.55px) rotate(-4deg);
+    }
+    78% {
+      transform: translate(-0.11px, 0.47px) rotate(1.5deg);
+    }
+  }
+  .cz-ani-copyright [data-part="line"] {
+    --cz-ani-track: cz-ani-copyright-line;
+  }
+  @keyframes cz-ani-copyright-line {
+    0%,
+    1%,
+    93%,
+    100% {
+      transform: translate(0, 0);
+      opacity: 0;
+    }
+    21% {
+      transform: translate(3.46px, 0);
+      opacity: 0;
+    }
+    33%,
+    64% {
+      opacity: 1;
+    }
+    43%,
+    57% {
+      transform: translate(0, 0);
+    }
+    76% {
+      transform: translate(-3.46px, 0);
+      opacity: 0;
+    }
+  }
+}

@@ -1,0 +1,100 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Checkbox. */
+  .cz-ani-checkbox {
+    --cz-ani-span: 1280ms;
+  }
+  .cz-ani-checkbox [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+  }
+  .cz-ani-checkbox [data-part="box"] {
+    --cz-ani-track: cz-ani-checkbox-box;
+  }
+  .cz-ani-checkbox [data-part="mark"] {
+    --cz-ani-track: cz-ani-checkbox-mark;
+  }
+  .cz-ani-checkbox [data-part="pointer"] {
+    --cz-ani-track: cz-ani-checkbox-pointer;
+    transform-origin: 19px 19px;
+  }
+  @keyframes cz-ani-checkbox-box {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translateY(0.27px) rotate(-6deg);
+    }
+    29%,
+    39% {
+      transform: translate(-0.91px, -0.91px);
+    }
+    47% {
+      transform: translate(-0.19px, -0.19px);
+    }
+    57%,
+    64% {
+      transform: translate(-0.92px, -0.92px);
+    }
+    75% {
+      transform: translateY(0.21px) rotate(8deg);
+    }
+    85% {
+      transform: translateY(-0.35px) rotate(-3deg);
+    }
+    93% {
+      transform: rotate(1deg);
+    }
+  }
+  @keyframes cz-ani-checkbox-mark {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translateY(1.04px) rotate(5deg);
+    }
+    28%,
+    39% {
+      transform: translate(-1.15px, -2.65px) rotate(5deg);
+    }
+    47% {
+      transform: translate(-1.2px, -1.64px);
+    }
+    64% {
+      transform: translate(-1.1px, -2.85px) rotate(-4deg);
+    }
+    75% {
+      transform: translate(0.5px, 1.4px) rotate(8deg);
+    }
+    84% {
+      transform: translateY(-0.5px) rotate(-5deg);
+    }
+    93% {
+      transform: rotate(2deg);
+    }
+  }
+  @keyframes cz-ani-checkbox-pointer {
+    0%,
+    21%,
+    64%,
+    100% {
+      opacity: 0;
+      transform: rotate(9deg);
+    }
+    31%,
+    39% {
+      opacity: 1;
+      transform: translate(0.1px, 0.1px);
+    }
+    47% {
+      opacity: 1;
+      transform: translate(-0.19px, -0.19px);
+    }
+    57% {
+      opacity: 1;
+      transform: translate(0.1px, 0.1px);
+    }
+  }
+}

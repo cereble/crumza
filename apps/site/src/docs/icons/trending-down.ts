@@ -3,25 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const trendingDown: IconDoc = {
   slug: 'trending-down',
   name: 'Trending down',
-  group: 'Business and analytics',
-  summary:
-    'The trending down icon, in 3 designs. Also found as trending, down, decline, fall, decrease, slide, slope, curve, loss, crash, negative.',
+  group: 'Business',
+  summary: 'Highlights a decline in a metric.',
   tags: ['trending', 'down', 'decline', 'fall', 'decrease', 'slide', 'slope', 'curve', 'loss', 'crash', 'negative'],
   designs: [
     {
       id: 'trending-down',
       label: 'Trending down',
-      motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.',
+      motion: 'The line lifts briefly, drops sharply and bounces back.',
     },
     {
       id: 'trending-down-2',
-      label: 'Trending down 2',
-      motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Rolling decline',
+      motion: 'The point rolls down the curve. The arrow dips under its weight and flicks it back.',
     },
     {
       id: 'trending-down-3',
-      label: 'Trending down 3',
-      motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Impact drop',
+      motion: 'The arrow plunges through the bar, then springs back as it closes.',
     },
   ],
 };

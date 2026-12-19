@@ -1,0 +1,138 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Person exclamation. */
+  .cz-ani-person-exclamation {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-person-exclamation [data-part="figure"] {
+    --cz-ani-track: cz-ani-person-exclamation-figure;
+    transform-origin: 8.88px 20.42px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-person-exclamation-figure {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    21% {
+      transform: translate(0.1px, 0.27px) rotate(8.4deg);
+    }
+    41% {
+      transform: translate(-0.28px, -0.23px) rotate(-11.9deg);
+      animation-timing-function: cubic-bezier(0.49, 0, 0.72, 0.55);
+    }
+    54% {
+      transform: translate(-0.46px, 0.34px) rotate(-8.5deg);
+      animation-timing-function: cubic-bezier(0.39, 0.22, 0.56, 1);
+    }
+    72% {
+      transform: translate(0.08px, -0.08px) rotate(3.65deg);
+    }
+    85% {
+      transform: translate(-0.04px, 0.07px) rotate(-1.3deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-person-exclamation [data-part="head"] {
+    --cz-ani-track: cz-ani-person-exclamation-head;
+    transform-origin: 8.88px 5.3px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-person-exclamation-head {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    16% {
+      transform: translate(0.29px, 0.15px) rotate(5deg);
+    }
+    26% {
+      transform: translate(0.05px, 0.04px) rotate(1deg);
+    }
+    41% {
+      transform: translate(-0.56px, -0.54px) rotate(-6.5deg);
+    }
+    56% {
+      transform: translate(0.03px, -0.04px) rotate(3deg);
+    }
+    67% {
+      transform: translate(0.33px, -0.21px) rotate(2deg);
+    }
+    83% {
+      transform: translate(-0.12px, 0.09px) rotate(-0.57deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-person-exclamation [data-part="mark"] {
+    --cz-ani-track: cz-ani-person-exclamation-mark;
+    transform-origin: 19px 17.06px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-person-exclamation-mark {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(0.34px, 1.37px) rotate(8deg);
+    }
+    33% {
+      transform: translate(-0.32px, -2.87px) rotate(-11deg);
+    }
+    51% {
+      transform: translate(-0.5px, 2.19px) rotate(3.7deg);
+    }
+    64% {
+      transform: translate(0.04px, -0.76px) rotate(-3deg);
+    }
+    76% {
+      transform: translate(0.11px, 0.35px) rotate(1.85deg);
+    }
+    93%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-person-exclamation [data-part="dot"] {
+    --cz-ani-track: cz-ani-person-exclamation-dot;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-person-exclamation-dot {
+    0%,
+    1% {
+      transform: translate(0px, 0px);
+    }
+    11% {
+      transform: translate(0px, 0.18px);
+    }
+    18% {
+      transform: translate(0px, -0.38px);
+    }
+    28% {
+      transform: translate(0px, 0.97px);
+    }
+    44% {
+      transform: translate(0px, -0.34px);
+    }
+    54% {
+      transform: translate(0px, 0.51px);
+    }
+    66% {
+      transform: translate(0px, -0.22px);
+    }
+    78% {
+      transform: translate(0px, 0.19px);
+    }
+    89%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+}

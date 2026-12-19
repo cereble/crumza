@@ -1,0 +1,143 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Stethoscope. */
+  .cz-ani-stethoscope {
+    --cz-ani-span: 1680ms;
+  }
+  /* The tube follows the chestpiece, then the tips turn around the fixed fork. */
+  .cz-ani-stethoscope [data-part="left"] {
+    --cz-ani-track: cz-ani-stethoscope-left;
+    transform-origin: 8.04px 13.02px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.33, 1);
+  }
+  @keyframes cz-ani-stethoscope-left {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(-4.6deg);
+    }
+    29% {
+      transform: rotate(6.72deg);
+    }
+    41% {
+      transform: rotate(-2deg);
+    }
+    54% {
+      transform: rotate(5.45deg);
+    }
+    69% {
+      transform: rotate(-4.6deg);
+    }
+    80% {
+      transform: rotate(1.6deg);
+    }
+    90% {
+      transform: rotate(-0.6deg);
+    }
+  }
+  .cz-ani-stethoscope [data-part="right"] {
+    --cz-ani-track: cz-ani-stethoscope-right;
+    transform-origin: 8.04px 13.02px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.33, 1);
+  }
+  @keyframes cz-ani-stethoscope-right {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(4.6deg);
+    }
+    29% {
+      transform: rotate(-6.72deg);
+    }
+    41% {
+      transform: rotate(2deg);
+    }
+    54% {
+      transform: rotate(-5.45deg);
+    }
+    69% {
+      transform: rotate(4.6deg);
+    }
+    80% {
+      transform: rotate(-1.6deg);
+    }
+    90% {
+      transform: rotate(0.6deg);
+    }
+  }
+  .cz-ani-stethoscope [data-part="tube"] {
+    --cz-ani-track: cz-ani-stethoscope-tube;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-stethoscope-tube {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translateY(0px);
+    }
+    11% {
+      transform: translateY(0.14px);
+    }
+    25% {
+      transform: translateY(-0.94px);
+    }
+    37% {
+      transform: translateY(0.19px);
+    }
+    50% {
+      transform: translateY(-0.63px);
+    }
+    62% {
+      transform: translateY(0.14px);
+    }
+    76% {
+      transform: translateY(-0.23px);
+    }
+    87% {
+      transform: translateY(0.08px);
+    }
+  }
+  .cz-ani-stethoscope [data-part="head"] {
+    --cz-ani-track: cz-ani-stethoscope-head;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.36, 1);
+  }
+  @keyframes cz-ani-stethoscope-head {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translateY(0px);
+    }
+    9% {
+      transform: translateY(0.79px);
+    }
+    23% {
+      transform: translateY(-2.79px);
+    }
+    35% {
+      transform: translateY(0.95px);
+    }
+    48% {
+      transform: translateY(-1.94px);
+    }
+    60% {
+      transform: translateY(0.68px);
+    }
+    72% {
+      transform: translateY(-0.45px);
+    }
+    84% {
+      transform: translateY(0.17px);
+    }
+  }
+}

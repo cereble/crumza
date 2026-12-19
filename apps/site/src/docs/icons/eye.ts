@@ -3,13 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const eye: IconDoc = {
   slug: 'eye',
   name: 'Eye',
-  group: 'Status, files and other',
-  summary:
-    'The eye icon, in 3 designs. Also found as eye, view, visible, show, watch, off, hidden, private, glasses, spectacles, read.',
+  group: 'Security',
+  summary: 'Reveals hidden content.',
   tags: ['eye', 'view', 'visible', 'show', 'watch', 'off', 'hidden', 'private', 'glasses', 'spectacles', 'read'],
   designs: [
-    { id: 'eye', label: 'Eye', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'eye-2', label: 'Eye 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'eye-3', label: 'Eye 3', motion: 'Its 6 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'eye',
+      label: 'Eye',
+      motion: 'The eye glances left and right, blinks and looks straight ahead.',
+    },
+    {
+      id: 'eye-2',
+      label: 'Eye off',
+      motion: 'The eye glances both ways between blinks before the slash returns.',
+    },
+    {
+      id: 'eye-3',
+      label: 'Glasses',
+      motion: 'The arms fold in, light sweeps across the lenses and the glasses snap open.',
+    },
   ],
 };

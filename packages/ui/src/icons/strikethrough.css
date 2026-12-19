@@ -1,0 +1,98 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Strikethrough. */
+  .cz-ani-strikethrough {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-strikethrough [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.33, 1);
+  }
+  .cz-ani-strikethrough [data-part="upper"] {
+    --cz-ani-track: cz-ani-strikethrough-upper;
+  }
+  @keyframes cz-ani-strikethrough-upper {
+    0% {
+      transform: rotate(0deg) translateX(0px) rotate(0deg);
+    }
+    15% {
+      transform: rotate(6.8deg) translateX(-0.95px) rotate(-3.2deg);
+    }
+    34% {
+      transform: rotate(-7.5deg) translateX(1.12px) rotate(6.1deg);
+    }
+    45% {
+      transform: rotate(-6deg) translateX(1.78px) rotate(8.8deg);
+    }
+    63% {
+      transform: rotate(3.2deg) translateX(-0.62px) rotate(-3.2deg);
+    }
+    78% {
+      transform: rotate(-1.9deg) translateX(0.42px) rotate(1.5deg);
+    }
+    91% {
+      transform: rotate(0.6deg) translateX(-0.12px) rotate(-0.4deg);
+    }
+    100% {
+      transform: rotate(0deg) translateX(0px) rotate(0deg);
+    }
+  }
+  .cz-ani-strikethrough [data-part="lower"] {
+    --cz-ani-track: cz-ani-strikethrough-lower;
+  }
+  @keyframes cz-ani-strikethrough-lower {
+    0% {
+      transform: rotate(0deg) translateX(0px) rotate(0deg);
+    }
+    15% {
+      transform: rotate(6.8deg) translateX(-0.5px) rotate(2.5deg);
+    }
+    34% {
+      transform: rotate(-7.5deg) translateX(-1.12px) rotate(6.1deg);
+    }
+    45% {
+      transform: rotate(-6deg) translateX(-1.85px) rotate(5.5deg);
+    }
+    63% {
+      transform: rotate(3.2deg) translateX(0.43px) rotate(-1.4deg);
+    }
+    78% {
+      transform: rotate(-1.9deg) translateX(-0.29px) rotate(1.1deg);
+    }
+    91% {
+      transform: rotate(0.6deg) translateX(0.11px) rotate(-0.6deg);
+    }
+    100% {
+      transform: rotate(0deg) translateX(0px) rotate(0deg);
+    }
+  }
+  .cz-ani-strikethrough [data-part="bar"] {
+    --cz-ani-track: cz-ani-strikethrough-bar;
+  }
+  @keyframes cz-ani-strikethrough-bar {
+    0% {
+      transform: rotate(0deg) translateX(0px);
+    }
+    15% {
+      transform: rotate(6.8deg) translateX(-2.23px);
+    }
+    34% {
+      transform: rotate(-7.5deg) translateX(2.42px);
+    }
+    45% {
+      transform: rotate(-6deg) translateX(1.53px);
+    }
+    63% {
+      transform: rotate(3.2deg) translateX(-0.88px);
+    }
+    78% {
+      transform: rotate(-1.9deg) translateX(0.41px);
+    }
+    91% {
+      transform: rotate(0.6deg) translateX(-0.19px);
+    }
+    100% {
+      transform: rotate(0deg) translateX(0px);
+    }
+  }
+}

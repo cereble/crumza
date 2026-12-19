@@ -1,0 +1,197 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Virus. */
+  .cz-ani-virus {
+    --cz-ani-span: 1640ms;
+  }
+  .cz-ani-virus [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.29, 1);
+  }
+  /* The shell covers the roots while adjacent spikes bend in opposite directions. */
+  .cz-ani-virus [data-part="top"] {
+    --cz-ani-track: cz-ani-virus-top;
+    transform-origin: 12px 7.84px;
+  }
+  .cz-ani-virus [data-part="upper-right"] {
+    --cz-ani-track: cz-ani-virus-upper-right;
+    transform-origin: 15.6px 9.92px;
+  }
+  .cz-ani-virus [data-part="lower-right"] {
+    --cz-ani-track: cz-ani-virus-lower-right;
+    transform-origin: 15.6px 14.08px;
+  }
+  .cz-ani-virus [data-part="bottom"] {
+    --cz-ani-track: cz-ani-virus-bottom;
+    transform-origin: 12px 16.16px;
+  }
+  .cz-ani-virus [data-part="lower-left"] {
+    --cz-ani-track: cz-ani-virus-lower-left;
+    transform-origin: 8.4px 14.08px;
+  }
+  .cz-ani-virus [data-part="upper-left"] {
+    --cz-ani-track: cz-ani-virus-upper-left;
+    transform-origin: 8.4px 9.92px;
+  }
+  .cz-ani-virus [data-part="spots"] {
+    --cz-ani-track: cz-ani-virus-spots;
+  }
+  @keyframes cz-ani-virus-top {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(0px, 0.7px) rotate(-11deg);
+    }
+    34% {
+      transform: translate(0px, -0.16px) rotate(21deg);
+    }
+    44% {
+      transform: translate(0px, -0.04px) rotate(17deg);
+    }
+    62% {
+      transform: translate(0px, 0.42px) rotate(-12deg);
+    }
+    74% {
+      transform: translate(0px, 0px) rotate(5deg);
+    }
+  }
+  @keyframes cz-ani-virus-upper-right {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    19% {
+      transform: translate(-0.61px, 0.35px) rotate(11deg);
+    }
+    40% {
+      transform: translate(0.14px, -0.08px) rotate(-21deg);
+    }
+    50% {
+      transform: translate(0.03px, -0.02px) rotate(-17deg);
+    }
+    68% {
+      transform: translate(-0.36px, 0.21px) rotate(12deg);
+    }
+    80% {
+      transform: translate(0px, 0px) rotate(-5deg);
+    }
+  }
+  @keyframes cz-ani-virus-lower-right {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    25% {
+      transform: translate(-0.61px, -0.35px) rotate(-11deg);
+    }
+    46% {
+      transform: translate(0.14px, 0.08px) rotate(21deg);
+    }
+    56% {
+      transform: translate(0.03px, 0.02px) rotate(17deg);
+    }
+    74% {
+      transform: translate(-0.36px, -0.21px) rotate(-12deg);
+    }
+    86% {
+      transform: translate(0px, 0px) rotate(5deg);
+    }
+  }
+  @keyframes cz-ani-virus-bottom {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    31% {
+      transform: translate(0px, -0.7px) rotate(11deg);
+    }
+    52% {
+      transform: translate(0px, 0.16px) rotate(-21deg);
+    }
+    62% {
+      transform: translate(0px, 0.04px) rotate(-17deg);
+    }
+    80% {
+      transform: translate(0px, -0.42px) rotate(12deg);
+    }
+    92% {
+      transform: translate(0px, 0px) rotate(-5deg);
+    }
+  }
+  @keyframes cz-ani-virus-lower-left {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    25% {
+      transform: translate(0.61px, -0.35px) rotate(-11deg);
+    }
+    46% {
+      transform: translate(-0.14px, 0.08px) rotate(21deg);
+    }
+    56% {
+      transform: translate(-0.03px, 0.02px) rotate(17deg);
+    }
+    74% {
+      transform: translate(0.36px, -0.21px) rotate(-12deg);
+    }
+    86% {
+      transform: translate(0px, 0px) rotate(5deg);
+    }
+  }
+  @keyframes cz-ani-virus-upper-left {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    19% {
+      transform: translate(0.61px, 0.35px) rotate(11deg);
+    }
+    40% {
+      transform: translate(-0.14px, -0.08px) rotate(-21deg);
+    }
+    50% {
+      transform: translate(-0.03px, -0.02px) rotate(-17deg);
+    }
+    68% {
+      transform: translate(0.36px, 0.21px) rotate(12deg);
+    }
+    80% {
+      transform: translate(0px, 0px) rotate(-5deg);
+    }
+  }
+  @keyframes cz-ani-virus-spots {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    29% {
+      transform: translate(-0.07px, 0.07px) rotate(13deg);
+    }
+    55% {
+      transform: translate(0.06px, -0.07px) rotate(-42deg);
+    }
+    72% {
+      transform: translate(-0.09px, 0.07px) rotate(9deg);
+    }
+    85% {
+      transform: translate(0.05px, -0.08px) rotate(-4deg);
+    }
+  }
+}

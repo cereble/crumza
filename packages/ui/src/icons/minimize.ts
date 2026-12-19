@@ -1,26 +1,30 @@
-// Minimize, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Minimize. */
 export const minimizeIcon: string = `<svg class="cz-ani cz-ani-minimize" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="pinch"><path d="M1 1l2 2M23 1l-2 2M23 23l-2-2M1 23l2-2"/></g>
-  <g data-part="tl"><path d="M8 3v2.5A2.5 2.5 0 0 1 5.5 8H3"/></g>
-  <g data-part="tr"><path d="M16 3v2.5A2.5 2.5 0 0 0 18.5 8H21"/></g>
-  <g data-part="br"><path d="M21 16h-2.5a2.5 2.5 0 0 0-2.5 2.5V21"/></g>
-  <g data-part="bl"><path d="M3 16h2.5A2.5 2.5 0 0 1 8 18.5V21"/></g>
-  <g data-part="core"><rect data-fill="solid" x="10" y="10" width="4" height="4" rx="1.2"/></g>
+  <path data-part="top-left" data-fill="ink" d="M3.2 8.68H4.96C7.787 8.68 8.68 7.787 8.68 4.96V3.2"/>
+  <path data-part="top-right" data-fill="ink" d="M20.8 8.68H19.04C16.213 8.68 15.32 7.787 15.32 4.96V3.2"/>
+  <path data-part="bottom-left" data-fill="ink" d="M3.2 15.32H4.96C7.787 15.32 8.68 16.213 8.68 19.04V20.8"/>
+  <path data-part="bottom-right" data-fill="ink" d="M20.8 15.32H19.04C16.213 15.32 15.32 16.213 15.32 19.04V20.8"/>
+  <path data-part="dash" opacity="0" d="M10.5 12H13.5"/>
 </svg>`;
 
-/** Minimize 2. */
+/** Small window. */
 export const minimizeIcon2: string = `<svg class="cz-ani cz-ani-minimize-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="frame"><rect x="3" y="3.5" width="18" height="17" rx="3.5"/></g>
-  <g data-part="puff"><path d="M7.5 11.14L6.21 9.61"/><path d="M12 9.5L12 7.5"/><path d="M16.5 11.14L17.79 9.61"/></g>
-  <g data-part="bar"><path data-fill="solid" d="M9 13.5h6a1.5 0.5 0 0 1 1.5 0.5v2a1.5 0.5 0 0 1-1.5 0.5h-6a1.5 0.5 0 0 1-1.5-0.5v-2a1.5 0.5 0 0 1 1.5-0.5z"/></g>
+  <path data-part="top" data-fill="solid" stroke-linecap="butt" d="M2.5 8.37V7C2.5 4.44 3.7 3.5 7.24 3.5H16.76C20.3 3.5 21.5 4.44 21.5 7V8.37"/>
+  <g data-part="sides">
+    <path data-fill="solid" stroke="none" d="M2.5 7H21.5V17H2.5Z"/>
+    <path stroke-linecap="butt" d="M2.5 7V17M21.5 7V17"/>
+  </g>
+  <path data-fill="solid" stroke-linecap="butt" d="M2.5 15.63V17C2.5 19.56 3.7 20.5 7.24 20.5H16.76C20.3 20.5 21.5 19.56 21.5 17V15.63"/>
+  <path data-part="left" data-fill="cutout" d="M7.79 12.75H12"/>
+  <path data-part="right" data-fill="cutout" d="M12 12.75H16.21"/>
 </svg>`;
 
-/** Minimize 3. */
+/** Picture in picture. */
 export const minimizeIcon3: string = `<svg class="cz-ani cz-ani-minimize-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="frame"><path d="M21 10V6.5A2.5 2.5 0 0 0 18.5 4h-13A2.5 2.5 0 0 0 3 6.5v10A2.5 2.5 0 0 0 5.5 19h4"/></g>
-  <g data-part="ptr"><path d="M6 7l4.5 4.5"/><path data-fill="solid" d="M10.5 7.5v4h-4"/></g>
-  <g data-part="thud"><path d="M23.89 20.29L25.68 20.13"/><path d="M23.2 22.2L24.47 23.47"/><path d="M21.29 22.89L21.13 24.68"/></g>
-  <g data-part="mini"><rect data-fill="solid" x="13.5" y="14" width="8" height="6.5" rx="1.8"/></g>
+  <path data-part="screen" d="M8.15 2.22H15.85C20.65 2.22 22.55 4.24 22.55 8.82V15.18C22.55 19.76 20.65 21.78 15.85 21.78H8.15C3.35 21.78 1.45 19.76 1.45 15.18V8.82C1.45 4.24 3.35 2.22 8.15 2.22Z"/>
+  <g data-part="arrow">
+    <path d="M6.61 6.96L9.66 10.01"/>
+    <path d="M6.65 10.62H8.42C9.84 10.62 10.27 10.19 10.27 8.77V7"/>
+  </g>
+  <path data-part="player" data-fill="solid" d="M14.78 13.02H16.27C18.34 13.02 18.88 13.61 18.88 15.45C18.88 17.29 18.34 17.88 16.27 17.88H14.78C12.71 17.88 12.17 17.29 12.17 15.45C12.17 13.61 12.71 13.02 14.78 13.02Z"/>
 </svg>`;

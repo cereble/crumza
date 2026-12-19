@@ -3,13 +3,39 @@ import type { IconDoc } from '../types.ts';
 export const palette: IconDoc = {
   slug: 'palette',
   name: 'Palette',
-  group: 'Design and creativity',
-  summary:
-    'The palette icon, in 3 designs. Also found as palette, paint, colors, art, rgb, mix, blend, watercolor, paint set, swatches.',
-  tags: ['palette', 'paint', 'colors', 'art', 'rgb', 'mix', 'blend', 'watercolor', 'paint set', 'swatches'],
+  group: 'Design',
+  summary: 'Opens the colour palette.',
+  tags: [
+    'palette',
+    'paint',
+    'colors',
+    'colours',
+    'art',
+    'artist',
+    'pigment',
+    'rgb',
+    'mix',
+    'blend',
+    'watercolor',
+    'watercolour',
+    'paint set',
+    'swatches',
+  ],
   designs: [
-    { id: 'palette', label: 'Palette', motion: 'Its 9 parts turn, stretch and fade, each in its turn.' },
-    { id: 'palette-2', label: 'Palette 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'palette-3', label: 'Palette 3', motion: 'Its 8 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'palette',
+      label: 'Palette',
+      motion: 'The artist tips the palette. Four dabs curl into a whirlpool and fan back out.',
+    },
+    {
+      id: 'palette-2',
+      label: 'Colour mix',
+      motion: 'One drop slips between the other two, tipping the mix upside down before they bounce back.',
+    },
+    {
+      id: 'palette-3',
+      label: 'Paint tray',
+      motion: 'The brush tucks away as the two rows click shut, then springs back into view.',
+    },
   ],
 };

@@ -1,0 +1,76 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Headset. */
+  .cz-ani-headset {
+    --cz-ani-span: 1500ms;
+  }
+  .cz-ani-headset [data-part] {
+    transform-origin: 19.35px 10.18px;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+  }
+  .cz-ani-headset [data-part="left"] {
+    --cz-ani-track: cz-ani-headset-left;
+    transform-origin: 4.65px 10.18px;
+  }
+  .cz-ani-headset [data-part="right"] {
+    --cz-ani-track: cz-ani-headset-right;
+  }
+  .cz-ani-headset [data-part="mic"] {
+    --cz-ani-track: cz-ani-headset-mic;
+  }
+  @keyframes cz-ani-headset-left {
+    0%,
+    44%,
+    100% {
+      transform: rotate(0deg);
+    }
+    18% {
+      transform: rotate(10deg);
+    }
+    56%,
+    64% {
+      transform: rotate(2deg);
+    }
+    87% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes cz-ani-headset-right {
+    0%,
+    44%,
+    100% {
+      transform: rotate(0deg);
+    }
+    18% {
+      transform: rotate(-10deg);
+    }
+    56%,
+    64% {
+      transform: rotate(-2deg);
+    }
+    87% {
+      transform: rotate(-4deg);
+    }
+  }
+  /* Follow the right cup, then pivot the arm at its lower edge. */
+  @keyframes cz-ani-headset-mic {
+    0%,
+    100% {
+      transform: rotate(0deg) translate(-0.83px, 6.58px) rotate(0deg) translate(0.83px, -6.58px);
+    }
+    18% {
+      transform: rotate(-10deg) translate(-0.83px, 6.58px) rotate(8deg) translate(0.83px, -6.58px);
+    }
+    44% {
+      transform: rotate(0deg) translate(-0.83px, 6.58px) rotate(46deg) translate(0.83px, -6.58px);
+    }
+    56%,
+    64% {
+      transform: rotate(-2deg) translate(-0.83px, 6.58px) rotate(42deg) translate(0.83px, -6.58px);
+    }
+    87% {
+      transform: rotate(-4deg) translate(-0.83px, 6.58px) rotate(2deg) translate(0.83px, -6.58px);
+    }
+  }
+}

@@ -1,72 +1,121 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Workflow, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Workflow. */
 export function WorkflowIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="workflow">
-      <g data-part="spark">
-        <path d="M12.6 15.6l-1-1.4M12.6 19.4l-1 1.4" />
-      </g>
-      <path data-part="wire" pathLength="1" d="M6.5 10v5a2.5 2.5 0 0 0 2.5 2.5h5" />
-      <g data-part="a">
-        <rect data-fill="solid" x="3" y="3" width="7" height="7" rx="2" />
-      </g>
-      <g data-part="b">
-        <rect data-fill="solid" x="14" y="14" width="7" height="7" rx="2" />
-      </g>
+      <path data-fill="ink" d="M6.9 8.4V12a5.1 5.1 0 0 0 5.1 5.1h3.6" />
+      <circle data-part="pulse" opacity="0" fill="currentColor" stroke="none" cx="6.9" cy="12" r="2.27" />
+      <path
+        data-part="send"
+        data-fill="surface"
+        d="M6.9 2.7c3.22 0 4.2.98 4.2 4.2s-.98 4.2-4.2 4.2-4.2-.98-4.2-4.2.98-4.2 4.2-4.2Z"
+      />
+      <path
+        data-part="receive"
+        data-fill="surface"
+        d="M17.1 12.9c3.22 0 4.2.98 4.2 4.2s-.98 4.2-4.2 4.2-4.2-.98-4.2-4.2.98-4.2 4.2-4.2Z"
+      />
+      <path data-part="complete" opacity="0" data-fill="cutout" d="M15.69 17.21l.77.78q.32.32.62-.03l1.43-1.74" />
     </AnimatedIcon>
   );
 }
 
-/** Workflow 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Decision. */
 export function WorkflowIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="workflow-2">
-      <g data-part="yes">
-        <path d="M15.31 2.11L14.03 0.83" />
-        <path d="M18.7 0.7L18.7 -1.1" />
-        <path d="M22.09 2.11L23.37 0.83" />
-        <path d="M23.5 5.5L25.3 5.5" />
-        <path d="M22.09 8.89L23.37 10.17" />
-      </g>
-      <path d="M6.5 8v-.5a2 2 0 0 1 2-2H15M6.5 16v.5a2 2 0 0 0 2 2h7" />
-      <g data-part="gate">
-        <path data-fill="solid" d="M6.5 8l4 4-4 4-4-4z" />
-      </g>
-      <g data-part="ok">
-        <circle data-fill="solid" cx="18" cy="5.5" r="3" />
-      </g>
-      <g data-part="no">
-        <rect data-fill="solid" x="15.5" y="15.5" width="6" height="6" rx="1.5" />
+      <g data-part="decision">
+        <path
+          data-fill="solid"
+          d="M6.2 8.18C6.94 8.18 7.52 8.79 8.52 9.79C9.5 10.77 10.02 11.29 10.02 12C10.02 12.71 9.5 13.23 8.52 14.21C7.52 15.21 6.94 15.82 6.2 15.82C5.46 15.82 4.88 15.21 3.88 14.21C2.9 13.23 2.38 12.71 2.38 12C2.38 11.29 2.9 10.77 3.88 9.79C4.88 8.79 5.46 8.18 6.2 8.18Z"
+        />
+        <g data-part="upper">
+          <path d="M6.2 8.18C6.2 6.32 7.11 5.62 9.18 5.62H15.04" />
+          <circle data-fill="solid" cx="18.12" cy="5.62" r="3.08" />
+          <circle
+            data-part="choice"
+            opacity="0"
+            fill="currentColor"
+            stroke="none"
+            data-fill="hole"
+            cx="18.12"
+            cy="5.62"
+            r="1.09"
+          />
+        </g>
+        <g data-part="lower">
+          <path d="M6.2 15.82C6.2 17.68 7.11 18.38 9.18 18.38H15.04" />
+          <path
+            data-fill="solid"
+            d="M18.12 15.3C20.46 15.3 21.2 16.04 21.2 18.38C21.2 20.72 20.46 21.46 18.12 21.46C15.78 21.46 15.04 20.72 15.04 18.38C15.04 16.04 15.78 15.3 18.12 15.3Z"
+          />
+          <path
+            data-part="preview"
+            opacity="0"
+            fill="currentColor"
+            stroke="none"
+            data-fill="hole"
+            d="M18.12 17.32C18.98 17.32 19.18 17.52 19.18 18.38C19.18 19.24 18.98 19.44 18.12 19.44C17.26 19.44 17.06 19.24 17.06 18.38C17.06 17.52 17.26 17.32 18.12 17.32Z"
+          />
+        </g>
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Workflow 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Merge flow. */
 export function WorkflowIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="workflow-3">
-      <g data-part="ring">
-        <circle cx="18.5" cy="12" r="3.5" />
-      </g>
-      <g data-part="burst">
-        <path d="M20.17 6.86L20.72 5.15" />
-        <path d="M22.87 8.83L24.32 7.77" />
-        <path d="M23.9 12L25.7 12" />
-        <path d="M22.87 15.17L24.32 16.23" />
-        <path d="M20.17 17.14L20.72 18.85" />
-      </g>
-      <path d="M8.5 6.5H10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8.5M12 12h3" />
-      <g data-part="in-1">
-        <rect data-fill="solid" x="2.5" y="3.5" width="6" height="6" rx="1.5" />
-      </g>
-      <g data-part="in-2">
-        <rect data-fill="solid" x="2.5" y="14.5" width="6" height="6" rx="1.5" />
-      </g>
-      <g data-part="out">
-        <circle data-fill="solid" cx="18.5" cy="12" r="3.5" />
+      <g data-part="joint">
+        <g data-part="upper">
+          <path d="M11.72 12V9.77C11.72 6.76 11.03 5.92 8.6 5.92" />
+          <path
+            data-fill="solid"
+            d="M5.62 2.94C7.91 2.94 8.6 3.63 8.6 5.92C8.6 8.21 7.91 8.9 5.62 8.9C3.33 8.9 2.64 8.21 2.64 5.92C2.64 3.63 3.33 2.94 5.62 2.94Z"
+          />
+          <circle
+            data-part="first"
+            opacity="0"
+            fill="currentColor"
+            stroke="none"
+            data-fill="hole"
+            cx="5.62"
+            cy="5.92"
+            r="1.04"
+          />
+        </g>
+        <g data-part="lower">
+          <path d="M11.72 12V14.23C11.72 17.24 11.03 18.08 8.6 18.08" />
+          <path
+            data-fill="solid"
+            d="M5.62 15.1C7.91 15.1 8.6 15.79 8.6 18.08C8.6 20.37 7.91 21.06 5.62 21.06C3.33 21.06 2.64 20.37 2.64 18.08C2.64 15.79 3.33 15.1 5.62 15.1Z"
+          />
+          <circle
+            data-part="second"
+            opacity="0"
+            fill="currentColor"
+            stroke="none"
+            data-fill="hole"
+            cx="5.62"
+            cy="18.08"
+            r="1.04"
+          />
+        </g>
+        <g data-part="output">
+          <path d="M11.72 12H14.85" />
+          <circle data-fill="solid" cx="18.32" cy="12" r="3.47" />
+          <path
+            data-part="merged"
+            opacity="0"
+            fill="currentColor"
+            stroke="none"
+            data-fill="hole"
+            d="M18.32 10.32C18.66 10.32 20 11.66 20 12C20 12.34 18.66 13.68 18.32 13.68C17.98 13.68 16.64 12.34 16.64 12C16.64 11.66 17.98 10.32 18.32 10.32Z"
+          />
+        </g>
       </g>
     </AnimatedIcon>
   );

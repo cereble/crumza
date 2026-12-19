@@ -1,0 +1,96 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Move. */
+  .cz-ani-move {
+    --cz-ani-span: 1280ms;
+  }
+  .cz-ani-move [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+  }
+  .cz-ani-move [data-part="row"] {
+    --cz-ani-track: cz-ani-move-row;
+  }
+  .cz-ani-move [data-part="column"] {
+    --cz-ani-track: cz-ani-move-column;
+  }
+  /* Offset the horizontal and vertical turns so the drag rounds each corner without stopping. */
+  @keyframes cz-ani-move-row {
+    0%,
+    100% {
+      translate: 0px 0px;
+      transform: translateY(0px);
+    }
+    11% {
+      translate: -1.13px 0px;
+    }
+    19% {
+      transform: translateY(1.04px);
+    }
+    28% {
+      translate: 1.59px 0px;
+      animation-timing-function: cubic-bezier(0.56, 0, 0.38, 1);
+    }
+    42% {
+      transform: translateY(-2.51px);
+      animation-timing-function: cubic-bezier(0.56, 0, 0.38, 1);
+    }
+    57% {
+      translate: -1.53px 0px;
+    }
+    68% {
+      transform: translateY(2.16px);
+    }
+    79% {
+      translate: 0.55px 0px;
+    }
+    83% {
+      transform: translateY(-0.64px);
+    }
+    92% {
+      translate: -0.13px 0px;
+    }
+    94% {
+      transform: translateY(0.14px);
+    }
+  }
+  @keyframes cz-ani-move-column {
+    0%,
+    100% {
+      translate: 0px 0px;
+      transform: translateY(0px);
+    }
+    11% {
+      translate: -1.61px 0px;
+    }
+    19% {
+      transform: translateY(0.62px);
+    }
+    28% {
+      translate: 2.46px 0px;
+      animation-timing-function: cubic-bezier(0.56, 0, 0.38, 1);
+    }
+    42% {
+      transform: translateY(-1.59px);
+      animation-timing-function: cubic-bezier(0.56, 0, 0.38, 1);
+    }
+    57% {
+      translate: -2.37px 0px;
+    }
+    68% {
+      transform: translateY(1.46px);
+    }
+    79% {
+      translate: 0.89px 0px;
+    }
+    83% {
+      transform: translateY(-0.32px);
+    }
+    92% {
+      translate: -0.26px 0px;
+    }
+    94% {
+      transform: translateY(0.08px);
+    }
+  }
+}

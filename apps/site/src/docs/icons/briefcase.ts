@@ -3,13 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const briefcase: IconDoc = {
   slug: 'briefcase',
   name: 'Briefcase',
-  group: 'Business and analytics',
-  summary:
-    'The briefcase icon, in 3 designs. Also found as briefcase, work, business, job, case, open, documents, satchel, bag.',
+  group: 'Business',
+  summary: 'Opens a work profile.',
   tags: ['briefcase', 'work', 'business', 'job', 'case', 'open', 'documents', 'satchel', 'bag'],
   designs: [
-    { id: 'briefcase', label: 'Briefcase', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'briefcase-2', label: 'Briefcase 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'briefcase-3', label: 'Briefcase 3', motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'briefcase',
+      label: 'Briefcase',
+      motion: 'The clasp turns as the case lifts and clicks shut when it lands.',
+    },
+    {
+      id: 'briefcase-2',
+      label: 'Portfolio',
+      motion: 'The lid springs open and a document slips into view.',
+    },
+    {
+      id: 'briefcase-3',
+      label: 'Satchel',
+      motion: 'The tabs swing out and two papers fan above the satchel.',
+    },
   ],
 };

@@ -11,7 +11,7 @@ writeFileSync(path('src/core/brand.css'), brandSheet());
 // The CSS spring tokens are baked from the same springs the script uses, so both move alike.
 const springs = (['snappy', 'smooth', 'lively', 'pop'] as const).map((name) => {
   const { duration, easing } = springEasing(SPRING[name]);
-  return `    --cz-${name}: ${duration}ms ${easing};`;
+  return `    --cz-${name}: ${duration}ms ${easing};\n    --cz-${name}-ease: ${easing};`;
 });
 writeFileSync(
   path('src/core/springs.css'),

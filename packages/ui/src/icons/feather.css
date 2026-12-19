@@ -1,0 +1,72 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Feather. */
+  .cz-ani-feather {
+    --cz-ani-span: 1780ms;
+  }
+  .cz-ani-feather [data-part="quill"] {
+    --cz-ani-track: cz-ani-feather-quill;
+    transform-origin: 4px 19.6px;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.29, 1);
+  }
+  @keyframes cz-ani-feather-quill {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(0.43px, -1.04px) rotate(4deg);
+    }
+    25% {
+      transform: translate(-1px, 1.64px) rotate(-7deg);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.49, 1);
+    }
+    51% {
+      transform: translate(7.6px, 1.64px) rotate(-20deg);
+    }
+    60% {
+      transform: translate(5.31px, -0.37px) rotate(-9deg);
+    }
+    72% {
+      transform: translate(0.54px, -1.91px) rotate(8deg);
+    }
+    83% {
+      transform: translate(-0.22px, 0.16px) rotate(1deg);
+    }
+    91% {
+      transform: translate(0.12px, 0.2px) rotate(-1deg);
+    }
+  }
+  .cz-ani-feather [data-part="swash"] {
+    --cz-ani-track: cz-ani-feather-swash;
+    transform-origin: 2.17px 21.24px;
+    animation-timing-function: cubic-bezier(0.34, 0, 0.49, 1);
+  }
+  @keyframes cz-ani-feather-swash {
+    0%,
+    25%,
+    87%,
+    100% {
+      opacity: 0;
+      transform: scaleX(0.08802);
+    }
+    29% {
+      opacity: 0;
+    }
+    36% {
+      opacity: 1;
+    }
+    51%,
+    63% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    74% {
+      opacity: 0;
+      transform: scaleX(1);
+    }
+  }
+}

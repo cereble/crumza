@@ -1,64 +1,56 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Download, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Download. */
 export function DownloadIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="download">
-      <g data-part="speed">
-        <path d="M7.6 1.5v3.5M16.4 2.5v3" />
-      </g>
-      <g data-part="arrow">
-        <path d="M12 3.5V15" />
-        <path data-fill="solid" d="M7.5 10.5 12 15l4.5-4.5" />
-      </g>
-      <g data-part="tray">
-        <path d="M4 15.5v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2" />
-      </g>
-      <g data-part="splash">
-        <path d="M9 17.2l-1.6-2M15 17.2l1.6-2" />
-      </g>
+      <path
+        data-part="dock"
+        data-fill="ink"
+        d="M3.2 14.82C3.2 19.84 4.26 20.74 9.18 20.74h5.64c4.92 0 5.98-.9 5.98-5.92"
+      />
+      <path data-part="left" data-fill="ink" d="M12 14.2l-4.44-4.44" />
+      <path data-part="right" data-fill="ink" d="M12 14.2l4.44-4.44" />
+      <path data-part="shaft" data-fill="ink" d="M12 14.2V3.64" />
     </AnimatedIcon>
   );
 }
 
-/** Download 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Cloud download. */
 export function DownloadIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="download-2">
-      <g data-part="rain">
-        <path d="M8 15.5v3M16 15.5v3" />
-      </g>
-      <g data-part="splash">
-        <path d="M8.5 22.2l-2.2-1.3M15.5 22.2l2.2-1.3" />
-      </g>
-      <g data-part="arrow">
-        <path d="M12 11v10" />
-        <path data-fill="solid" d="M8.5 17.5 12 21l3.5-3.5" />
-      </g>
       <g data-part="cloud">
-        <path data-fill="solid" d="M7 13.5a3.5 3.5 0 0 1-.35-6.98 4.6 4.6 0 0 1 8.85-.82A3.97 3.97 0 0 1 17 13.5" />
+        <path
+          data-fill="solid"
+          stroke="none"
+          d="M6.91 12.93C4.31 12.93 2.81 11.89 2.81 9.67C2.81 7.66 4.19 6.01 6.55 5.83C7.34 4.38 8.94 3.73 11.04 3.73C13.71 3.73 15.68 5 16.29 7.18C19.35 6.75 21.19 8.21 21.19 10.17C21.19 12.1 19.54 12.93 17.09 12.93V13.78C15.72 13.78 15.39 13.22 15.39 11.65C15.39 9.54 14.27 8.31 12 8.31C9.73 8.31 8.61 9.54 8.61 11.65C8.61 13.22 8.28 13.78 6.91 13.78Z"
+        />
+        <path d="M6.91 12.93C4.31 12.93 2.81 11.89 2.81 9.67C2.81 7.66 4.19 6.01 6.55 5.83C7.34 4.38 8.94 3.73 11.04 3.73C13.71 3.73 15.68 5 16.29 7.18C19.35 6.75 21.19 8.21 21.19 10.17C21.19 12.1 19.54 12.93 17.09 12.93" />
       </g>
+      <g data-part="drop">
+        <path data-fill="ink" d="M8.74 16.94L10.95 19.15Q12 20.2 13.05 19.15L15.26 16.94" />
+        <path data-part="shaft" data-fill="ink" d="M12 11.84V19.53" />
+      </g>
+      <path data-part="tick" data-fill="ink" opacity="0" d="M12.96 19.24L15.26 16.94" />
     </AnimatedIcon>
   );
 }
 
-/** Download 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Save to device. */
 export function DownloadIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="download-3">
-      <g data-part="sparks">
-        <path d="M5.5 19l-2.2-1.6M18.5 19l2.2-1.6M3.5 21.5H1M20.5 21.5H23" />
-      </g>
-      <g data-part="jump">
-        <g data-part="arrow">
-          <path d="M12 3.5v12" />
-          <path data-fill="solid" d="M7 10.5l5 5 5-5" />
-        </g>
-      </g>
-      <g data-part="line">
-        <path d="M5 20.5h14" />
-      </g>
+      <path data-part="shaft" data-fill="ink" d="M12 14.55V3.7" />
+      <path data-part="left" data-fill="ink" d="M7.1 10.12c1.23 1.19 2.7 2.81 3.93 3.83c.38 .314 .61 .49 .97 .6" />
+      <path
+        data-part="right"
+        data-fill="ink"
+        d="M16.9 10.12c-1.23 1.19 -2.7 2.81 -3.93 3.83c-.38 .314 -.61 .49 -.97 .6"
+      />
+      <path data-part="bar-left" data-fill="ink" d="M12 20.25C9.85 20.25 6.86 20.17 4.72 19.99" />
+      <path data-part="bar-right" data-fill="ink" d="M12 20.25C14.15 20.25 17.14 20.17 19.28 19.99" />
     </AnimatedIcon>
   );
 }

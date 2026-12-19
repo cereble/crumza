@@ -1,0 +1,55 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  .cz-ani-redo {
+    --cz-ani-span: 1130ms;
+  }
+  /* The tip slides along the shaft. The tail keeps unwinding after the tip stops.
+     A shared pivot and clock keep both joints closed without nesting moving layers. */
+  .cz-ani-redo [data-part="turn"],
+  .cz-ani-redo [data-part="tail"],
+  .cz-ani-redo [data-part="tip"] {
+    --cz-ani-track: cz-ani-redo-turn;
+    transform-origin: 10.1px 16px;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.26, 1);
+  }
+  .cz-ani-redo [data-part="tail"] {
+    --cz-ani-redo-wind: rotate(-22deg);
+    --cz-ani-redo-strike: rotate(12deg);
+    --cz-ani-redo-release: rotate(26deg);
+    --cz-ani-redo-recoil: rotate(-7deg);
+    --cz-ani-redo-settle: rotate(2deg);
+  }
+  .cz-ani-redo [data-part="tip"] {
+    --cz-ani-redo-wind: translateX(-4px);
+    --cz-ani-redo-strike: translateX(1.25px);
+    --cz-ani-redo-release: translateX(1.04px);
+    --cz-ani-redo-recoil: translateX(-0.56px);
+    --cz-ani-redo-settle: translateX(0.15px);
+  }
+  @keyframes cz-ani-redo-turn {
+    0%,
+    1%,
+    94%,
+    100% {
+      transform: none;
+    }
+    24% {
+      transform: translate(-0.04px, -0.62px) rotate(-13deg) var(--cz-ani-redo-wind, rotate(0deg));
+      animation-timing-function: cubic-bezier(0.52, 0, 0.33, 0.79);
+    }
+    41% {
+      transform: translate(-0.55px, 0.38px) rotate(10deg) var(--cz-ani-redo-strike, rotate(0deg));
+      animation-timing-function: cubic-bezier(0.29, 0.39, 0.57, 1);
+    }
+    48% {
+      transform: translate(-0.49px, 0.34px) rotate(8.5deg) var(--cz-ani-redo-release, rotate(0deg));
+    }
+    63% {
+      transform: translate(0.16px, -0.23px) rotate(-4.5deg) var(--cz-ani-redo-recoil, rotate(0deg));
+    }
+    79% {
+      transform: translate(-0.04px, 0.08px) rotate(1.4deg) var(--cz-ani-redo-settle, rotate(0deg));
+    }
+  }
+}

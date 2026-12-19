@@ -1,0 +1,161 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Git commit. */
+  .cz-ani-git-commit {
+    --cz-ani-span: 1375ms;
+  }
+  /* Both ends pivot on the rim and travel with the commit. */
+  .cz-ani-git-commit [data-part="node"] {
+    --cz-ani-track: cz-ani-git-commit-node;
+  }
+  @keyframes cz-ani-git-commit-node {
+    0%,
+    1% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    8% {
+      transform: translate(0px, -0.48px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.31, 1);
+    }
+    23% {
+      transform: translate(0px, 2.38px);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.21, 1);
+    }
+    39% {
+      transform: translate(0px, -2.55px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.6, 1);
+    }
+    55% {
+      transform: translate(0px, 0.83px);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    66% {
+      transform: translate(0px, -0.36px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    76% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    84% {
+      transform: translate(0px, 0.57px);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-git-commit [data-part="past"] {
+    --cz-commit-side: -1;
+    --cz-ani-track: cz-ani-git-commit-rail;
+    transform-origin: 5.85px 12px;
+  }
+  .cz-ani-git-commit [data-part="future"] {
+    --cz-commit-side: 1;
+    --cz-ani-track: cz-ani-git-commit-rail;
+    transform-origin: 18.15px 12px;
+  }
+  @keyframes cz-ani-git-commit-rail {
+    0%,
+    1% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    8% {
+      transform: rotate(calc(var(--cz-commit-side) * 8deg));
+      animation-timing-function: cubic-bezier(0.45, 0, 0.31, 1);
+    }
+    23% {
+      transform: rotate(calc(var(--cz-commit-side) * -42deg));
+      animation-timing-function: cubic-bezier(0.37, 0, 0.21, 1);
+    }
+    39% {
+      transform: rotate(calc(var(--cz-commit-side) * 46deg));
+      animation-timing-function: cubic-bezier(0.45, 0, 0.6, 1);
+    }
+    55% {
+      transform: rotate(calc(var(--cz-commit-side) * -13deg));
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    66% {
+      transform: rotate(calc(var(--cz-commit-side) * 6deg));
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    76% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    84% {
+      transform: rotate(calc(var(--cz-commit-side) * -9deg));
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    95%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-git-commit [data-part="check"] {
+    --cz-ani-track: cz-ani-git-commit-check;
+    transform-origin: 11.34px 13.24px;
+  }
+  @keyframes cz-ani-git-commit-check {
+    0%,
+    20% {
+      transform: rotate(-24deg);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    29% {
+      transform: rotate(-11deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    42% {
+      transform: rotate(2deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    54%,
+    76% {
+      transform: rotate(0deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    87%,
+    100% {
+      transform: rotate(-24deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-git-commit [data-part="latch"] {
+    --cz-ani-track: cz-ani-git-commit-latch;
+    transform-origin: 11.34px 13.24px;
+  }
+  @keyframes cz-ani-git-commit-latch {
+    0%,
+    27% {
+      transform: rotate(90deg);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.21, 1);
+    }
+    42% {
+      transform: rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    52% {
+      transform: rotate(2deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    65%,
+    72% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    85%,
+    100% {
+      transform: rotate(90deg);
+    }
+  }
+}

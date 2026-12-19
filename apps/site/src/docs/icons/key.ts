@@ -3,11 +3,19 @@ import type { IconDoc } from '../types.ts';
 export const key: IconDoc = {
   slug: 'key',
   name: 'Key',
-  group: 'Security and privacy',
-  summary: 'The key icon, in 2 designs. Also found as key, password, unlock, access, keychain, keyring.',
+  group: 'Security',
+  summary: 'Unlocks access with a saved key.',
   tags: ['key', 'password', 'unlock', 'access', 'keychain', 'keyring'],
   designs: [
-    { id: 'key', label: 'Key', motion: 'Its 3 parts slide, stretch and fade, each in its turn.' },
-    { id: 'key-2', label: 'Key 2', motion: 'Its 5 parts turn, stretch and fade, each in its turn.' },
+    {
+      id: 'key',
+      label: 'Key',
+      motion: 'The key slides in, pivots on its tip and springs back.',
+    },
+    {
+      id: 'key-2',
+      label: 'Key ring',
+      motion: 'The key swings in first, followed by the tag, then both sway back into place.',
+    },
   ],
 };

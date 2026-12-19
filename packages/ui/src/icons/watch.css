@@ -1,0 +1,74 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Watch. */
+  .cz-ani-watch {
+    --cz-ani-span: 1680ms;
+  }
+  .cz-ani-watch [data-part] {
+    transform-origin: 11.11px 12px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.29, 1);
+  }
+  .cz-ani-watch [data-part="crown"] {
+    --cz-ani-track: cz-ani-watch-crown;
+  }
+  .cz-ani-watch [data-part="hour"] {
+    --cz-ani-track: cz-ani-watch-hour;
+  }
+  .cz-ani-watch [data-part="minute"] {
+    --cz-ani-track: cz-ani-watch-minute;
+  }
+  @keyframes cz-ani-watch-crown {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    14% {
+      transform: translateX(1.89px);
+    }
+    23%,
+    81% {
+      transform: translateX(1.74px);
+    }
+    92% {
+      transform: translateX(-0.15px);
+    }
+  }
+  /* The hour hand moves one twelfth as far as the minute hand. */
+  @keyframes cz-ani-watch-hour {
+    0%,
+    15%,
+    88%,
+    100% {
+      transform: rotate(0deg);
+    }
+    41% {
+      transform: rotate(-10.5deg);
+    }
+    50%,
+    56% {
+      transform: rotate(-10deg);
+    }
+    79% {
+      transform: rotate(0.25deg);
+    }
+  }
+  @keyframes cz-ani-watch-minute {
+    0%,
+    15%,
+    88%,
+    100% {
+      transform: rotate(0deg);
+    }
+    41% {
+      transform: rotate(-126deg);
+    }
+    50%,
+    56% {
+      transform: rotate(-120deg);
+    }
+    79% {
+      transform: rotate(3deg);
+    }
+  }
+}

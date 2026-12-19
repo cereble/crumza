@@ -1,0 +1,129 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Disc. Fade each reflection as it passes beneath the stylus. */
+  .cz-ani-disc {
+    --cz-ani-span: 1660ms;
+  }
+  .cz-ani-disc [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+  }
+  .cz-ani-disc [data-part="platter"] {
+    --cz-ani-track: cz-ani-disc-platter;
+  }
+  .cz-ani-disc [data-part="grooves"] {
+    --cz-ani-track: cz-ani-disc-grooves;
+  }
+  .cz-ani-disc [data-part="arm"] {
+    --cz-ani-track: cz-ani-disc-arm;
+    transform-origin: 19.64px 4.07px;
+  }
+  @keyframes cz-ani-disc-platter {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translate(0.4px, -0.2px);
+    }
+    23% {
+      transform: translate(-0.91px, 0.84px);
+    }
+    31%,
+    79% {
+      transform: translate(-0.84px, 0.69px);
+    }
+    88% {
+      transform: translate(0.21px, -0.13px);
+    }
+    94% {
+      transform: translate(-0.13px, 0.06px);
+    }
+  }
+  @keyframes cz-ani-disc-grooves {
+    0% {
+      transform: rotate(0deg);
+    }
+    10% {
+      transform: rotate(-19deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.7, 0.56);
+    }
+    35% {
+      transform: rotate(101deg);
+      animation-timing-function: linear;
+    }
+    65% {
+      transform: rotate(310deg);
+      animation-timing-function: cubic-bezier(0.3, 0.56, 0.5, 1);
+    }
+    80% {
+      transform: rotate(381deg);
+    }
+    90% {
+      transform: rotate(354deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes cz-ani-disc-arm {
+    0%,
+    15%,
+    80%,
+    100% {
+      opacity: 0;
+      transform: translateY(-0.46px) rotate(-6.6deg);
+    }
+    23%,
+    71% {
+      opacity: 1;
+      transform: rotate(-6.6deg);
+    }
+    29% {
+      opacity: 1;
+      transform: rotate(2.9deg);
+    }
+    36% {
+      opacity: 1;
+      transform: rotate(0.25deg);
+    }
+    64% {
+      opacity: 1;
+      transform: rotate(2.6deg);
+    }
+  }
+  .cz-ani-disc [data-part="track"] {
+    --cz-ani-track: cz-ani-disc-track;
+  }
+  .cz-ani-disc [data-part="echo"] {
+    --cz-ani-track: cz-ani-disc-echo;
+  }
+  @keyframes cz-ani-disc-track {
+    0%,
+    25%,
+    56%,
+    100% {
+      opacity: 1;
+    }
+    29%,
+    52% {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-disc-echo {
+    0%,
+    8%,
+    26%,
+    52%,
+    86%,
+    100% {
+      opacity: 1;
+    }
+    14%,
+    22%,
+    56%,
+    78% {
+      opacity: 0;
+    }
+  }
+}

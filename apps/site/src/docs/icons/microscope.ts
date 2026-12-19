@@ -3,9 +3,8 @@ import type { IconDoc } from '../types.ts';
 export const microscope: IconDoc = {
   slug: 'microscope',
   name: 'Microscope',
-  group: 'Education and knowledge',
-  summary:
-    'The microscope icon, in 3 designs. Also found as microscope, science, lab, biology, research, cells, bacteria, specimen, zoom, sample, laboratory.',
+  group: 'Education',
+  summary: 'Examines a sample in a laboratory.',
   tags: [
     'microscope',
     'science',
@@ -20,16 +19,20 @@ export const microscope: IconDoc = {
     'laboratory',
   ],
   designs: [
-    { id: 'microscope', label: 'Microscope', motion: 'Its 4 parts slide, stretch and fade, each in its turn.' },
+    {
+      id: 'microscope',
+      label: 'Microscope',
+      motion: 'The slide moves under the lens and the dial turns to fine-tune the focus.',
+    },
     {
       id: 'microscope-2',
-      label: 'Microscope 2',
-      motion: 'Its 6 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Petri dish',
+      motion: 'A tiny bud breaks free of the crescent as the cells swirl, then drifts back.',
     },
     {
       id: 'microscope-3',
-      label: 'Microscope 3',
-      motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.',
+      label: 'Swivel microscope',
+      motion: 'The barrel swings across the slide and rocks back into focus.',
     },
   ],
 };

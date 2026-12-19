@@ -1,0 +1,71 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Land the left contact first, then swing the rest of the card home. */
+  .cz-ani-memory {
+    --cz-ani-span: 1160ms;
+  }
+  .cz-ani-memory [data-part] {
+    transform-origin: 4.84px 18.79px;
+  }
+  .cz-ani-memory [data-part="stick"] {
+    --cz-ani-track: cz-ani-memory-seat;
+  }
+  .cz-ani-memory [data-part="west"] {
+    --cz-ani-track: cz-ani-memory-seat;
+    --cz-ani-memory-west: 0.51;
+  }
+  .cz-ani-memory [data-part="middle"] {
+    --cz-ani-track: cz-ani-memory-seat;
+    --cz-ani-memory-middle: 0.51;
+  }
+  .cz-ani-memory [data-part="east"] {
+    --cz-ani-track: cz-ani-memory-seat;
+    --cz-ani-memory-east: 0.51;
+  }
+  @keyframes cz-ani-memory-seat {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1);
+    }
+    11% {
+      transform: translate(0px, 0.37px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.41, 0, 0.25, 1);
+    }
+    32% {
+      transform: translate(0.95px, -2.47px) rotate(-5.9deg);
+      animation-timing-function: cubic-bezier(0.56, 0.05, 0.78, 0.43);
+    }
+    48% {
+      opacity: 1;
+      transform: translate(0px, 0px) rotate(-3.18deg);
+      animation-timing-function: cubic-bezier(0.28, 0.37, 0.44, 1);
+    }
+    60% {
+      transform: translate(0px, 0px) rotate(1.12deg);
+      animation-timing-function: cubic-bezier(0.32, 0, 0.32, 1);
+    }
+    71% {
+      transform: translate(0px, 0px) rotate(-0.8deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.3, 1);
+    }
+    85%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    /* All four parts share the same pivot. Only the selected chip dims. */
+    57% {
+      opacity: var(--cz-ani-memory-west, 1);
+    }
+    70% {
+      opacity: var(--cz-ani-memory-middle, 1);
+    }
+    83% {
+      opacity: var(--cz-ani-memory-east, 1);
+    }
+    95% {
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,98 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sailboat. */
+  .cz-ani-sailboat {
+    --cz-ani-span: 1650ms;
+  }
+  .cz-ani-sailboat [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  .cz-ani-sailboat [data-part="boat"] {
+    --cz-ani-track: cz-ani-sailboat-pitch, cz-ani-sailboat-heave;
+    transform-origin: 12px 14px;
+  }
+  .cz-ani-sailboat [data-part="swell"] {
+    --cz-ani-track: cz-ani-sailboat-drift, cz-ani-sailboat-swell;
+  }
+  @keyframes cz-ani-sailboat-pitch {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: rotate(3.5deg);
+    }
+    30% {
+      transform: rotate(-14.5deg);
+    }
+    51% {
+      transform: rotate(11deg);
+    }
+    68% {
+      transform: rotate(-5deg);
+    }
+    82% {
+      transform: rotate(1.8deg);
+    }
+  }
+  @keyframes cz-ani-sailboat-heave {
+    0%,
+    1%,
+    95%,
+    100% {
+      translate: none;
+    }
+    14% {
+      translate: -1px 0;
+    }
+    38% {
+      translate: 0.12px -1.15px;
+    }
+    56% {
+      translate: 1.1px 0;
+    }
+    73% {
+      translate: 0.1px -0.35px;
+    }
+  }
+  @keyframes cz-ani-sailboat-drift {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: none;
+    }
+    23% {
+      transform: translateX(2.35px);
+    }
+    55% {
+      transform: translateX(-2.45px);
+    }
+    74% {
+      transform: translateX(1.15px);
+    }
+  }
+  @keyframes cz-ani-sailboat-swell {
+    0%,
+    1%,
+    95%,
+    100% {
+      translate: none;
+    }
+    22% {
+      translate: 0 0.16px;
+    }
+    40% {
+      translate: 0 -0.76px;
+    }
+    54% {
+      translate: 0 0.17px;
+    }
+    73% {
+      translate: 0 -0.19px;
+    }
+  }
+}

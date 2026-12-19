@@ -1,0 +1,142 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Playlist. */
+  .cz-ani-playlist {
+    --cz-ani-span: 1848ms;
+  }
+  .cz-ani-playlist [data-part] {
+    animation-timing-function: cubic-bezier(0.405, 0, 0.405, 1);
+  }
+  .cz-ani-playlist [data-part="bass"] {
+    --cz-ani-track: cz-ani-playlist-bass;
+    transform-origin: 2.66px 10.56px;
+  }
+  @keyframes cz-ani-playlist-bass {
+    0%,
+    1% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.011px, -0.608px) rotate(3deg);
+    }
+    35% {
+      transform: translate(5.8px, 4.42px) rotate(-90deg);
+    }
+    46% {
+      transform: translate(5.8px, 3.22px) rotate(-90deg);
+    }
+    58% {
+      transform: translate(5.8px, 6.72px) rotate(-90deg);
+    }
+    68% {
+      transform: translate(5.8px, 4.62px) rotate(-90deg);
+    }
+    90% {
+      transform: translate(-0.291px, -0.438px) rotate(3deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-playlist [data-part="middle"] {
+    --cz-ani-track: cz-ani-playlist-middle;
+    transform-origin: 5.42px 10.87px;
+  }
+  @keyframes cz-ani-playlist-middle {
+    0%,
+    1% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.086px, -0.086px) rotate(3deg);
+    }
+    35% {
+      transform: translate(3.11px, 0.72px) rotate(-90deg);
+    }
+    46% {
+      transform: translate(3.11px, 2.55px) rotate(-90deg);
+    }
+    58% {
+      transform: translate(3.11px, 0.21px) rotate(-90deg);
+    }
+    68% {
+      transform: translate(3.11px, 0.74px) rotate(-90deg);
+    }
+    90% {
+      transform: translate(-0.034px, -0.126px) rotate(3deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-playlist [data-part="treble"] {
+    --cz-ani-track: cz-ani-playlist-treble;
+    transform-origin: 5.1px 8.48px;
+  }
+  @keyframes cz-ani-playlist-treble {
+    0%,
+    1% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.081px, 0.642px) rotate(3deg);
+    }
+    35% {
+      transform: translate(-0.65px, -1px) rotate(-90deg);
+    }
+    46% {
+      transform: translate(-0.6px, 0.62px) rotate(-90deg);
+    }
+    58% {
+      transform: translate(-0.6px, -1.11px) rotate(-90deg);
+    }
+    68% {
+      transform: translate(-0.52px, -0.34px) rotate(-90deg);
+    }
+    90% {
+      transform: translate(0.241px, -0.078px) rotate(3deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-playlist [data-part="beat"] {
+    --cz-ani-track: cz-ani-playlist-beat;
+    transform-origin: 16px 13px;
+  }
+  @keyframes cz-ani-playlist-beat {
+    0%,
+    1% {
+      transform: none;
+    }
+    11% {
+      transform: translate(0.36px, -0.43px) rotate(-6deg);
+    }
+    24% {
+      transform: translate(1.27px, 0.55px) rotate(-7.4deg);
+    }
+    39% {
+      transform: translate(0.62px, -1.72px) rotate(-5deg);
+    }
+    50% {
+      transform: translate(0.44px, 0.23px) rotate(1deg);
+    }
+    59% {
+      transform: translate(0.57px, -2.13px) rotate(-9deg);
+    }
+    78% {
+      transform: translate(1.39px, 0.56px) rotate(-9deg);
+    }
+    90% {
+      transform: translate(-0.05px, -0.18px) rotate(2deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+}

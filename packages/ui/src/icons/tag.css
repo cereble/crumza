@@ -1,0 +1,71 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Tag. */
+  .cz-ani-tag {
+    --cz-ani-span: 1280ms;
+  }
+  .cz-ani-tag [data-part] {
+    transform-origin: 8.04px 8.04px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.56, 1);
+  }
+  .cz-ani-tag [data-part="stock"] {
+    --cz-ani-track: cz-ani-tag-swing;
+  }
+  @keyframes cz-ani-tag-swing {
+    0%,
+    2%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(-6.3deg);
+    }
+    32% {
+      transform: rotate(13.2deg);
+    }
+    52% {
+      transform: rotate(-9.3deg);
+    }
+    70% {
+      transform: rotate(4.8deg);
+    }
+    84% {
+      transform: rotate(-1.75deg);
+    }
+    95% {
+      transform: rotate(0.44deg);
+    }
+  }
+  .cz-ani-tag [data-part="name"] {
+    --cz-ani-track: cz-ani-tag-swing, cz-ani-tag-name;
+  }
+  @keyframes cz-ani-tag-name {
+    0%,
+    13%,
+    84%,
+    100% {
+      opacity: 0;
+    }
+    23%,
+    74% {
+      opacity: 1;
+    }
+  }
+  .cz-ani-tag [data-part="price"] {
+    --cz-ani-track: cz-ani-tag-swing, cz-ani-tag-price;
+  }
+  @keyframes cz-ani-tag-price {
+    0%,
+    26%,
+    72%,
+    100% {
+      opacity: 0;
+    }
+    36%,
+    62% {
+      opacity: 1;
+    }
+  }
+}

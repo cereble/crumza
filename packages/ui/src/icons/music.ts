@@ -1,8 +1,12 @@
-// Music, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Music. */
 export const musicIcon: string = `<svg class="cz-ani cz-ani-music" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="float"><path d="M3.75 7.5V4l2.25-.5"/><circle cx="2.75" cy="7.5" r="1"/></g>
-  <g data-part="beat"><path d="M3 22h-2M21 22h2"/></g>
-  <g data-part="notes"><path d="M9 17.5V6l10-2.25v11.5"/><circle data-fill="solid" cx="6.5" cy="17.5" r="2.5"/><circle data-fill="solid" cx="16.5" cy="15.25" r="2.5"/></g>
+  <path data-part="beam" data-fill="ink" d="M9.14 8.6C9.14 6.55 9.78 6.19 11.48 5.77L17.12 4.38C18.97 3.92 19.7 4.46 19.7 6.32"/>
+  <g data-part="low" data-fill="ink">
+    <path d="M9.14 8.6V17.23"/>
+    <path data-fill="solid" d="M9.14 17.23C9.14 19.25 7.97 20.48 5.95 20.48C4.38 20.48 3.41 19.65 3.41 18.14C3.41 16.18 4.67 14.96 6.59 14.96C8.19 14.96 9.14 15.79 9.14 17.23Z"/>
+  </g>
+  <g data-part="high" data-fill="ink">
+    <path d="M19.7 6.32V14.7"/>
+    <path data-fill="solid" d="M19.7 14.7C19.7 16.72 18.53 17.95 16.51 17.95C14.94 17.95 13.97 17.12 13.97 15.61C13.97 13.65 15.23 12.43 17.15 12.43C18.75 12.43 19.7 13.26 19.7 14.7Z"/>
+  </g>
 </svg>`;

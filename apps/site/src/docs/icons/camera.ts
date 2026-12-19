@@ -3,13 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const camera: IconDoc = {
   slug: 'camera',
   name: 'Camera',
-  group: 'Communication and media',
-  summary:
-    'The camera icon, in 3 designs. Also found as camera, photo, picture, shot, instant, polaroid, print, aperture, shutter, iris.',
+  group: 'Media',
+  summary: 'Takes a photo.',
   tags: ['camera', 'photo', 'picture', 'shot', 'instant', 'polaroid', 'print', 'aperture', 'shutter', 'iris'],
   designs: [
-    { id: 'camera', label: 'Camera', motion: 'Its 3 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'camera-2', label: 'Camera 2', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'camera-3', label: 'Camera 3', motion: 'Its 4 parts turn, stretch and fade, each in its turn.' },
+    {
+      id: 'camera',
+      label: 'Camera',
+      motion: 'The lens snaps shut and a landscape develops on the print.',
+    },
+    {
+      id: 'camera-2',
+      label: 'Instant camera',
+      motion: 'The shutter clicks and a heart beats on the emerging print.',
+    },
+    {
+      id: 'camera-3',
+      label: 'Aperture',
+      motion: 'Six blades pivot inward, click shut and spring open together.',
+    },
   ],
 };

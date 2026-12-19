@@ -5,7 +5,7 @@
    * Animated icon: a 24 by 24 drawing in the text's colour whose parts move on CSS keyframes alone. An icon's own
    * stylesheet holds its motion. It plays on a hover of itself or of the control around it (data-trigger="hover"),
    * round and round (data-trigger="loop"), or once from the start (data-playing). With less motion asked for it rests.
-   * Size it with --cz-ani-size, so the stroke follows; --cz-ani-stroke and --cz-ani-speed set its weight and its pace.
+   * Set the size with --cz-ani-size and the pace with --cz-ani-speed. Each style has a fixed optical weight.
    */
   .cz-ani {
     display: inline-block;
@@ -15,7 +15,7 @@
     overflow: visible;
     fill: none;
     stroke: currentColor;
-    stroke-width: var(--cz-ani-stroke, 1.5);
+    stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
     vertical-align: middle;
@@ -30,19 +30,84 @@
    * The fill style fills the icon's shapes. Details cut out of them take --cz-ani-cutout, the colour behind the icon:
    * the page unless told otherwise.
    */
-  .cz-ani[data-variant="fill"] [data-fill="solid"] {
+  /* An overlapping sheet occludes what passes behind it in either style. */
+  .cz-ani [data-fill="paper"],
+  .cz-ani:not([data-variant="fill"], [data-variant="solid"]) [data-fill="surface"] {
+    fill: var(--cz-ani-cutout, var(--cz-page, Canvas));
+  }
+  .cz-ani:is([data-variant="fill"], [data-variant="solid"]) :is([data-fill="solid"], [data-fill="surface"]) {
     fill: currentColor;
   }
-  .cz-ani[data-variant="fill"] [data-fill="cutout"] {
-    stroke: var(--cz-ani-cutout, var(--cz-page));
+  /* An unoutlined cutout keeps its silhouette even before its motion stylesheet arrives. */
+  .cz-ani:is([data-variant="fill"], [data-variant="solid"])
+    :is([data-fill="cutout"], [data-fill="hole"]:not([stroke="none"])) {
+    stroke: var(--cz-ani-cutout, var(--cz-page, Canvas));
   }
-  .cz-ani[data-variant="fill"] [data-fill="hole"] {
-    fill: var(--cz-ani-cutout, var(--cz-page));
-    stroke: var(--cz-ani-cutout, var(--cz-page));
+  .cz-ani:is([data-variant="fill"], [data-variant="solid"]) [data-fill="hole"] {
+    fill: var(--cz-ani-cutout, var(--cz-page, Canvas));
   }
-  .cz-ani[data-variant="fill"] [data-fill="knockout"] {
+  .cz-ani:is([data-variant="fill"], [data-variant="solid"]) [data-fill="knockout"] {
     fill: currentColor;
-    stroke: var(--cz-ani-cutout, var(--cz-page));
+    stroke: var(--cz-ani-cutout, var(--cz-page, Canvas));
+  }
+
+  .cz-ani:is([data-variant="fill"], [data-variant="solid"]) [data-fill="ink"] {
+    stroke-width: 2.45;
+  }
+  .cz-ani:is([data-variant="fill"], [data-variant="solid"]) [data-fill="bead"] {
+    stroke-width: 2.45;
+  }
+  .cz-ani [data-fill="bead"],
+  .cz-ani [data-fill="always"] {
+    fill: currentColor;
+  }
+
+  /* Forced colours replace the painted surface but leave its inherited theme tokens intact. */
+  @media (forced-colors: active) {
+    .cz-ani {
+      --cz-ani-cutout: Canvas;
+    }
+  }
+
+  /* Each part supplies its own track. Delays and durations share the same clock, including in a loop.
+     A switch on the root avoids repeating all the trigger selectors for every single path. */
+  .cz-ani {
+    --cz-ani-rest: none;
+    --cz-ani-release: var(--cz-snappy-ease);
+    --cz-ani-rebound: var(--cz-lively-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cz-ani:is([data-playing], [data-trigger="loop"]),
+    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible .cz-ani[data-trigger="hover"] {
+      --cz-ani-rest: initial;
+    }
+    @media (hover: hover) {
+      .cz-ani[data-trigger="hover"]:hover,
+      :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover .cz-ani[data-trigger="hover"] {
+        --cz-ani-rest: initial;
+      }
+    }
+    @media (hover: none) {
+      .cz-ani[data-trigger="hover"]:active,
+      :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active .cz-ani[data-trigger="hover"] {
+        --cz-ani-rest: initial;
+      }
+    }
+    .cz-ani :where([data-part]) {
+      animation-name: var(--cz-ani-rest, var(--cz-ani-track, none));
+      animation-duration: calc(var(--cz-ani-span, 860ms) / var(--cz-ani-speed, 1));
+      animation-delay: calc(var(--cz-ani-lag, 0ms) / var(--cz-ani-speed, 1));
+      animation-timing-function: linear;
+      /* Release the composited SVG after hover or focus ends its run. Holding it blurs small strokes. */
+      animation-fill-mode: backwards;
+    }
+    /* Explicit playback keeps finished tracks available for scrubbing and play() until stop(). */
+    .cz-ani[data-playing] :where([data-part]) {
+      animation-fill-mode: both;
+    }
+    .cz-ani[data-trigger="loop"] :where([data-part]) {
+      animation-iteration-count: infinite;
+    }
   }
 
   /* Each icon plays only where motion is welcome; the page's own switch for less motion rests them too. */

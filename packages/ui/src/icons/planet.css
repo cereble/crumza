@@ -1,0 +1,48 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Planet. */
+  .cz-ani-planet {
+    --cz-ani-span: 1610ms;
+  }
+  .cz-ani-planet [data-part="saturn"] {
+    --cz-ani-track: cz-ani-planet-saturn;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.45, 1);
+  }
+  @keyframes cz-ani-planet-saturn {
+    0%,
+    2%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    22% {
+      transform: rotate(-7deg);
+    }
+    55% {
+      transform: rotate(64deg);
+    }
+    82% {
+      transform: rotate(-7deg);
+    }
+    91% {
+      transform: rotate(2deg);
+    }
+  }
+  /* Counter-rotations trace an 8.1 by 3.62 radius ellipse. The moon keeps its round profile. */
+  .cz-ani-planet [data-part="transit"] {
+    --cz-ani-track: cz-ani-planet-transit;
+    transform-origin: 12px 6.17px;
+    animation-timing-function: cubic-bezier(0.34, 0, 0.56, 1);
+  }
+  @keyframes cz-ani-planet-transit {
+    0%,
+    1% {
+      transform: rotate(0deg) translate(-4.144px, -4.144px) rotate(0deg) translate(4.144px, 4.144px);
+    }
+    98%,
+    100% {
+      transform: rotate(-360deg) translate(-4.144px, -4.144px) rotate(720deg) translate(4.144px, 4.144px);
+    }
+  }
+}

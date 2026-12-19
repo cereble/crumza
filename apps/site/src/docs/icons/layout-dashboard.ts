@@ -3,21 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const layoutDashboard: IconDoc = {
   slug: 'layout-dashboard',
   name: 'Dashboard',
-  group: 'Interface and layout',
-  summary:
-    'The dashboard icon, in 3 designs. Also found as dashboard, layout, grid, panels, widgets, tiles, panel, sidebar.',
+  group: 'Layout',
+  summary: 'Arranges an overview of panels.',
   tags: ['dashboard', 'layout', 'grid', 'panels', 'widgets', 'tiles', 'panel', 'sidebar'],
   designs: [
     {
       id: 'layout-dashboard',
       label: 'Dashboard',
-      motion: 'Its 5 parts slide, turn, stretch and fade, each in its turn.',
+      motion: 'The panels trade heights as the left column leads the right.',
     },
-    { id: 'layout-dashboard-2', label: 'Dashboard 2', motion: 'Its 6 parts turn, stretch and fade, each in its turn.' },
+    {
+      id: 'layout-dashboard-2',
+      label: 'Dashboard blocks',
+      motion: 'The wide tiles turn upright as the small squares make room.',
+    },
     {
       id: 'layout-dashboard-3',
-      label: 'Dashboard 3',
-      motion: 'Its 4 parts slide, turn, stretch, fade and draw themselves, each in its turn.',
+      label: 'Dashboard window',
+      motion: 'The sidebar widens, then the upper panel grows taller.',
     },
   ],
 };

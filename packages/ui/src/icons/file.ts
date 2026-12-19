@@ -1,12 +1,33 @@
-// File, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** File. */
 export const fileIcon: string = `<svg class="cz-ani cz-ani-file" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="page"><path data-fill="solid" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><g data-part="fold"><path data-fill="cutout" d="M14 2v6h6"/></g><path data-fill="cutout" data-part="line-1" pathLength="1" d="M8 13h8"/><path data-fill="cutout" data-part="line-2" pathLength="1" d="M8 17h5"/></g>
+  <g data-part="sheet">
+    <path data-fill="solid" d="M4.37 8.36C4.37 4.05 5.61 2.81 9.92 2.81H13.27C14.25 2.81 14.68 3.03 15.38 3.73L18.71 7.06C19.41 7.76 19.63 8.19 19.63 9.17V15.64C19.63 19.95 18.39 21.19 14.08 21.19H9.92C5.61 21.19 4.37 19.95 4.37 15.64Z"/>
+    <path data-fill="cutout" stroke-linecap="butt" d="M12.36 2.38V5.96C12.36 9.13 13.31 10.08 16.48 10.08H20.06"/>
+    <g data-part="heading" opacity="0">
+      <path data-fill="cutout" pathLength="1" d="M7.82 7.43H9.52"/>
+    </g>
+    <g data-part="line" opacity="0">
+      <path data-fill="cutout" pathLength="1" d="M7.82 12.78H16.18"/>
+    </g>
+    <g data-part="signature" opacity="0">
+      <path data-fill="cutout" pathLength="1" d="M7.82 17.89C8.88 16.71 9.99 15.57 10.54 15.57C11.78 15.57 10.06 18.11 11.43 18.11C12.52 18.11 13.06 16.49 13.73 16.49C14.45 16.49 14.1 18.01 16.18 17.25"/>
+    </g>
+  </g>
 </svg>`;
 
-/** File 2. */
+/** Document. */
 export const fileIcon2: string = `<svg class="cz-ani cz-ani-file-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="page"><path data-fill="solid" d="M6 2h12a2 2 0 0 1 2 2v11.5L13.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path data-fill="cutout" data-part="line-1" pathLength="1" d="M8 7h8"/><path data-fill="cutout" data-part="line-2" pathLength="1" d="M8 11h8"/><path data-fill="cutout" data-part="line-3" pathLength="1" d="M8 15h3"/><g data-part="ear"><path data-fill="knockout" d="M20 15.5h-4.5a2 2 0 0 0-2 2V22"/></g></g>
-  <g data-part="sparks"><path d="M20.88 20.76L22.65 20.44"/><path d="M20.65 21.8L22.12 22.84"/><path d="M19.74 22.38L20.06 24.15"/></g>
+  <g data-part="page">
+    <path data-fill="solid" d="M4.37 8.36C4.37 4.05 5.61 2.81 9.92 2.81H14.08C18.39 2.81 19.63 4.05 19.63 8.36V14.83C19.63 15.81 19.41 16.24 18.71 16.94L15.38 20.27C14.68 20.97 14.25 21.19 13.27 21.19H9.92C5.61 21.19 4.37 19.95 4.37 15.64Z"/>
+    <path data-fill="cutout" stroke-linecap="butt" d="M12.36 21.62V18.04C12.36 14.87 13.31 13.92 16.48 13.92H20.06"/>
+    <g data-part="top">
+      <path data-fill="cutout" pathLength="1" d="M16 7.23H8"/>
+    </g>
+    <g data-part="middle">
+      <path data-fill="cutout" pathLength="1" d="M8 11.05H16"/>
+    </g>
+    <g data-part="foot">
+      <path data-fill="cutout" pathLength="1" d="M8 14.87H9.82"/>
+    </g>
+  </g>
 </svg>`;

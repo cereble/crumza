@@ -1,0 +1,152 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Face neutral. */
+  .cz-ani-face-neutral {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-face-neutral [data-part] {
+    animation-timing-function: cubic-bezier(0.375, 0, 0.41, 1);
+  }
+  .cz-ani-face-neutral [data-part="outline"] {
+    --cz-ani-track: cz-ani-face-neutral-outline;
+  }
+  @keyframes cz-ani-face-neutral-outline {
+    0%,
+    2% {
+      transform: none;
+    }
+    17% {
+      transform: translate(-0.57px, 0.34px) rotate(-5deg);
+    }
+    39% {
+      transform: translate(0.81px, -0.45px) rotate(9deg);
+    }
+    54% {
+      transform: translate(0.57px, -0.31px) rotate(6deg);
+    }
+    67% {
+      transform: translate(0.45px, -0.26px) rotate(6deg);
+    }
+    79% {
+      transform: translate(-0.07px, 0.85px) rotate(-2deg);
+    }
+    91% {
+      transform: translate(0.06px, -0.15px) rotate(1deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-face-neutral [data-part="left-eye"] {
+    --cz-ani-shift: 2.76px;
+  }
+  .cz-ani-face-neutral [data-part="right-eye"] {
+    --cz-ani-shift: -2.76px;
+  }
+  .cz-ani-face-neutral [data-part="left-eye"],
+  .cz-ani-face-neutral [data-part="right-eye"] {
+    --cz-ani-track: cz-ani-face-neutral-eyes;
+    transform-origin: 12px 10.07px;
+  }
+  @keyframes cz-ani-face-neutral-eyes {
+    0%,
+    1% {
+      transform: none;
+    }
+    14% {
+      transform: translate(-1.88px, 0.38px) rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.56, 1);
+    }
+    31% {
+      transform: translate(3.02px, -0.03px) rotate(6deg);
+    }
+    40% {
+      transform: translate(2.35px, 0.15px) rotate(7.4deg);
+    }
+    53% {
+      transform: translate(2.43px, 0.06px) rotate(5.6deg);
+    }
+    66% {
+      transform: translate(2.38px, 0.13px) rotate(5deg);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.52, 1);
+    }
+    77% {
+      /* Offset the extra 80% width around each eye, 3.45 units from the pivot. */
+      transform: translate(0.69px, 1.13px) rotate(0deg) translateX(var(--cz-ani-shift)) scale(1.8, 0.52);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.51, 1);
+    }
+    87% {
+      transform: translate(-0.24px, -0.23px) rotate(-1deg);
+    }
+    98%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-face-neutral [data-part="lip"] {
+    --cz-ani-track: cz-ani-face-neutral-lip;
+    transform-origin: 12px 15.62px;
+  }
+  @keyframes cz-ani-face-neutral-lip {
+    0%,
+    6% {
+      transform: none;
+    }
+    19% {
+      transform: translate(-1.27px, 0.22px) rotate(-3deg);
+    }
+    41% {
+      transform: translate(1.67px, -0.5px) rotate(-14deg);
+    }
+    51% {
+      transform: translate(1.36px, -0.52px) rotate(-10deg);
+    }
+    65% {
+      transform: translate(1.32px, -0.54px) rotate(-11deg);
+    }
+    82% {
+      transform: translate(-0.19px, 0.78px) rotate(3deg);
+    }
+    92% {
+      transform: translate(0.05px, -0.13px) rotate(-0.3deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-face-neutral [data-part="arch"] {
+    --cz-ani-track: cz-ani-face-neutral-arch;
+    transform-origin: 10.15px 6.1px;
+  }
+  @keyframes cz-ani-face-neutral-arch {
+    0%,
+    27% {
+      transform: translate(-0.51px, 0.08px) rotate(5deg);
+      opacity: 0;
+    }
+    39% {
+      transform: translate(0.87px, -0.43px) rotate(-14deg);
+      opacity: 1;
+    }
+    50% {
+      transform: translate(0.41px, -0.17px) rotate(-7deg);
+      opacity: 1;
+    }
+    64% {
+      transform: translate(0.41px, -0.22px) rotate(-8deg);
+      opacity: 1;
+    }
+    76% {
+      transform: translate(0.16px, 0.94px) rotate(2deg);
+      opacity: 0;
+    }
+    99%,
+    100% {
+      transform: translate(-0.51px, 0.08px) rotate(5deg);
+      opacity: 0;
+    }
+  }
+}

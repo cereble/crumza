@@ -50,9 +50,9 @@ function stageSnippets(): [string, string][] {
   const looks: IconLook[] = [
     DEFAULTS,
     STAGE_LOOK,
-    { ...STAGE_LOOK, plays: 'loop', stroke: 2.25, speed: 1.5, colour: '#8343ee' },
+    { ...STAGE_LOOK, plays: 'loop', variant: 'fill', speed: 1.5, colour: '#8343ee' },
     { ...DEFAULTS, plays: 'press' },
-    { ...STAGE_LOOK, plays: 'press', stroke: 1, speed: 0.5, colour: '#ff6027' },
+    { ...STAGE_LOOK, plays: 'press', variant: 'fill', speed: 0.5, colour: '#ff6027' },
   ];
   return looks.flatMap((look, i) =>
     doc.designs.map(

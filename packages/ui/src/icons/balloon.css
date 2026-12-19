@@ -1,0 +1,98 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Balloon. */
+  .cz-ani-balloon {
+    --cz-ani-span: 1680ms;
+  }
+  .cz-ani-balloon [data-part] {
+    /* Match the translations to keep the knot attached as the string swings behind the balloon. */
+    transform-origin: 12px 17.11px;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+  }
+  .cz-ani-balloon [data-part="body"] {
+    --cz-ani-track: cz-ani-balloon-body;
+  }
+  @keyframes cz-ani-balloon-body {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+      translate: none;
+    }
+    12% {
+      transform: rotate(-14deg);
+    }
+    17% {
+      translate: -1.18px 0.34px;
+    }
+    32% {
+      transform: rotate(20deg);
+    }
+    40% {
+      translate: 1.31px -1.34px;
+    }
+    51% {
+      transform: rotate(-14deg);
+    }
+    58% {
+      translate: -1.65px 0.06px;
+    }
+    67% {
+      transform: rotate(8deg);
+    }
+    74% {
+      translate: 0.69px -0.75px;
+    }
+    81% {
+      transform: rotate(-4deg);
+    }
+    87% {
+      translate: -0.22px 0.1px;
+    }
+    90% {
+      transform: rotate(1deg);
+    }
+  }
+  .cz-ani-balloon [data-part="string"] {
+    --cz-ani-track: cz-ani-balloon-string;
+  }
+  @keyframes cz-ani-balloon-string {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+      translate: none;
+    }
+    16% {
+      transform: rotate(-32deg);
+    }
+    17% {
+      translate: -1.18px 0.34px;
+    }
+    37% {
+      transform: rotate(41deg);
+    }
+    40% {
+      translate: 1.31px -1.34px;
+    }
+    56% {
+      transform: rotate(-39deg);
+    }
+    58% {
+      translate: -1.65px 0.06px;
+    }
+    72% {
+      transform: rotate(20deg);
+    }
+    74% {
+      translate: 0.69px -0.75px;
+    }
+    87% {
+      transform: rotate(-8deg);
+      translate: -0.22px 0.1px;
+    }
+  }
+}

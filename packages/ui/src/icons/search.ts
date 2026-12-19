@@ -1,22 +1,35 @@
-// Search, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Search. */
 export const searchIcon: string = `<svg class="cz-ani cz-ani-search" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="ping"><circle cx="11" cy="11" r="6.5"/></g>
-  <g data-part="glass"><circle data-fill="solid" cx="11" cy="11" r="6.5"/><path d="M16 16l4.25 4.25"/><g data-part="glint"><path data-fill="cutout" d="M7.9 10.2a3.3 3.3 0 0 1 2.5-2.4"/></g></g>
+  <g data-part="scope">
+    <path data-part="grip" data-fill="ink" d="M16.23 16.23c1.28 1.4 3.22 3.38 4.81 4.76"/>
+    <path data-fill="solid" d="M10.55 3C15.25 3 18.1 5.85 18.1 10.55S15.25 18.1 10.55 18.1 3 15.25 3 10.55 5.85 3 10.55 3Z"/>
+    <path data-part="reflection" data-fill="cutout" d="M6.71 10.07c.13-2.02 1.39-3.29 3.42-3.42"/>
+    <g data-part="match" opacity="0">
+      <path data-part="short-row" data-fill="cutout" d="M9.43 12.89 7.11 10.6"/>
+      <path data-part="long-row" data-fill="cutout" d="M9.43 12.89 13.99 8.42"/>
+    </g>
+  </g>
 </svg>`;
 
-/** Search 2. */
+/** Zoom in. */
 export const searchIcon2: string = `<svg class="cz-ani cz-ani-search-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="ping"><circle cx="10.5" cy="10.5" r="6.5"/></g>
-  <g data-part="orbit"><g data-part="level"><g data-part="zoom"><circle data-fill="solid" cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/><g data-part="plus"><path data-fill="cutout" d="M10.5 7.8v5.4M7.8 10.5h5.4"/></g></g></g></g>
+  <g data-part="lens">
+    <path data-part="grip" data-fill="ink" d="M15.7 15.7c1.39 1.52 3.49 3.68 5.18 5.13"/>
+    <path data-fill="solid" d="M10.1 2.62C14.76 2.62 17.58 5.44 17.58 10.1S14.76 17.58 10.1 17.58 2.62 14.76 2.62 10.1 5.44 2.62 10.1 2.62Z"/>
+    <path data-part="left" data-fill="cutout" d="M10.1 10.1h-3.08"/>
+    <path data-part="right" data-fill="cutout" d="M10.1 10.1h3.08"/>
+    <path data-part="top" data-fill="cutout" d="M10.1 10.1v-3.08"/>
+    <path data-part="bottom" data-fill="cutout" d="M10.1 10.1v3.08"/>
+  </g>
 </svg>`;
 
-/** Search 3. */
+/** Search list. */
 export const searchIcon3: string = `<svg class="cz-ani cz-ani-search-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="l1" pathLength="1" d="M3 5.5h13"/>
-  <path data-part="l2" pathLength="1" d="M3 10.5h6.5"/>
-  <path data-part="l3" pathLength="1" d="M3 15.5h5"/>
-  <g data-part="ping"><circle cx="15.5" cy="14.5" r="4.5"/></g>
-  <g data-part="glass"><circle data-fill="solid" cx="15.5" cy="14.5" r="4.5"/><path d="M18.9 17.9 21.5 20.5"/></g>
+  <path data-part="first-start" data-fill="ink" d="M3 4.5h5.7"/>
+  <path data-part="first-end" data-fill="ink" d="M8.7 4.5h5.7"/>
+  <path data-part="short" data-fill="ink" d="M5 10.27H3"/>
+  <path data-part="long" data-fill="ink" d="M5 10.27h3.72"/>
+  <path data-part="last" data-fill="ink" d="M3 16.48h4.33"/>
+  <path data-part="grip" data-fill="ink" d="M19.52 18.39c.73 .79 1.51 1.82 2.32 2.74"/>
+  <path data-part="lens" data-fill="solid" d="M16.15 10.44c2.85 0 4.58 1.73 4.58 4.58s-1.73 4.58 -4.58 4.58 -4.58 -1.73 -4.58 -4.58 1.73 -4.58 4.58 -4.58Z"/>
 </svg>`;

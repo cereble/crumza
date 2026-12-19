@@ -3,12 +3,19 @@ import type { IconDoc } from '../types.ts';
 export const sparkles: IconDoc = {
   slug: 'sparkles',
   name: 'Sparkles',
-  group: 'Miscellaneous and engagement',
-  summary:
-    'The sparkles icon, in 2 designs. Also found as sparkles, ai, magic, shine, generate, twinkle, cluster, stars.',
+  group: 'Objects',
+  summary: 'Suggests a new idea.',
   tags: ['sparkles', 'ai', 'magic', 'shine', 'generate', 'twinkle', 'cluster', 'stars'],
   designs: [
-    { id: 'sparkles', label: 'Sparkles', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'sparkles-2', label: 'Sparkles 2', motion: 'Its 8 parts turn, stretch and fade, each in its turn.' },
+    {
+      id: 'sparkles',
+      label: 'Sparkles',
+      motion: 'The smaller sparks sweep up and across as the large star rocks to the right.',
+    },
+    {
+      id: 'sparkles-2',
+      label: 'Twinkles',
+      motion: 'The stars sweep through a quarter turn as the smaller pair flares in sequence.',
+    },
   ],
 };

@@ -1,0 +1,70 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Compass. */
+  .cz-ani-compass {
+    --cz-ani-span: 1510ms;
+  }
+  .cz-ani-compass [data-part="dial"] {
+    --cz-ani-track: cz-ani-compass-dial;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.28, 1);
+  }
+  @keyframes cz-ani-compass-dial {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: rotate(0deg);
+    }
+    9% {
+      transform: rotate(10deg);
+    }
+    30% {
+      transform: rotate(-54deg);
+    }
+    40% {
+      transform: rotate(-42.6deg);
+    }
+    49%,
+    60% {
+      transform: rotate(-45deg);
+    }
+    77% {
+      transform: rotate(5deg);
+    }
+    87% {
+      transform: rotate(-1.4deg);
+    }
+  }
+  .cz-ani-compass [data-part="pointer"] {
+    --cz-ani-track: cz-ani-compass-pointer;
+    animation-timing-function: cubic-bezier(0.34, 0, 0.46, 1);
+  }
+  @keyframes cz-ani-compass-pointer {
+    0%,
+    3%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    13% {
+      transform: rotate(21deg);
+    }
+    33% {
+      transform: rotate(-119deg);
+    }
+    44% {
+      transform: rotate(-82deg);
+    }
+    52%,
+    62% {
+      transform: rotate(-90deg);
+    }
+    80% {
+      transform: rotate(16deg);
+    }
+    90% {
+      transform: rotate(-4deg);
+    }
+  }
+}

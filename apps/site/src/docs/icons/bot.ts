@@ -3,13 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const bot: IconDoc = {
   slug: 'bot',
   name: 'Bot',
-  group: 'Technology and AI',
-  summary:
-    'The bot icon, in 3 designs. Also found as bot, robot, ai, assistant, android, wave, hello, droid, visor, scan.',
+  group: 'Development',
+  summary: 'Starts a conversation with an assistant.',
   tags: ['bot', 'robot', 'ai', 'assistant', 'android', 'wave', 'hello', 'droid', 'visor', 'scan'],
   designs: [
-    { id: 'bot', label: 'Bot', motion: 'Its 4 parts slide, turn, stretch and fade, each in its turn.' },
-    { id: 'bot-2', label: 'Bot 2', motion: 'Its 6 parts turn, stretch and fade, each in its turn.' },
-    { id: 'bot-3', label: 'Bot 3', motion: 'Its 6 parts slide, turn, stretch and fade, each in its turn.' },
+    {
+      id: 'bot',
+      label: 'Bot',
+      motion: 'The bot glances up, tips its head and winks as the antenna flicks.',
+    },
+    {
+      id: 'bot-2',
+      label: 'Robot',
+      motion: 'The robot tilts its head, raises its arm and waves from the elbow.',
+    },
+    {
+      id: 'bot-3',
+      label: 'Droid',
+      motion: 'The eye darts right and left. The dome follows each glance and the antennae spring back.',
+    },
   ],
 };

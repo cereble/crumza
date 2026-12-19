@@ -1,0 +1,59 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Calendar x. */
+  .cz-ani-calendar-x {
+    --cz-ani-span: 1040ms;
+  }
+  .cz-ani-calendar-x [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.61, 1);
+  }
+  .cz-ani-calendar-x [data-part="page"] {
+    --cz-ani-track: cz-ani-calendar-x-page;
+    transform-origin: 12px 4.94px;
+  }
+  @keyframes cz-ani-calendar-x-page {
+    0%,
+    7%,
+    96%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: rotate(3.3deg);
+    }
+    48% {
+      transform: rotate(-3.7deg);
+    }
+    68% {
+      transform: rotate(1.9deg);
+    }
+    82% {
+      transform: rotate(-0.5deg);
+    }
+  }
+  .cz-ani-calendar-x [data-part="cross"] {
+    --cz-ani-track: cz-ani-calendar-x-cross;
+    transform-origin: 12px -6px;
+  }
+  @keyframes cz-ani-calendar-x-cross {
+    0%,
+    1%,
+    89%,
+    100% {
+      transform: none;
+    }
+    18% {
+      transform: rotate(8.8deg);
+    }
+    41% {
+      transform: rotate(-9.1deg);
+    }
+    61% {
+      transform: rotate(4.4deg);
+    }
+    76% {
+      transform: rotate(-1.25deg);
+    }
+  }
+}

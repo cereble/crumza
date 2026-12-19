@@ -3,24 +3,24 @@ import type { IconDoc } from '../types.ts';
 export const settings: IconDoc = {
   slug: 'settings',
   name: 'Settings',
-  group: 'Navigation and layout',
-  summary: 'Opens preferences. A gear, a set of sliders or a cog with teeth.',
+  group: 'Navigation',
+  summary: 'Opens preferences and configuration.',
   tags: ['settings', 'gear', 'preferences', 'options'],
   designs: [
     {
       id: 'settings',
       label: 'Settings',
-      motion: 'The gear winds back, then spins more than a full turn as its hub tightens, with sparks as it stops.',
+      motion: 'The switch tilts and slides as the gear clicks forward and back.',
     },
     {
       id: 'settings-2',
-      label: 'Settings 2',
-      motion: 'Three sliders: each knob slides along its rail and turns, one after another, and the rails flex.',
+      label: 'Sliders',
+      motion: 'The sliders sweep past each other, line up and spring back.',
     },
     {
       id: 'settings-3',
-      label: 'Settings 3',
-      motion: 'The teeth and the wheel turn against each other, then the hub pulses and a ring of shock spreads out.',
+      label: 'Cogwheel',
+      motion: 'The larger gear winds up and drives the smaller one in reverse.',
     },
   ],
   notes: [

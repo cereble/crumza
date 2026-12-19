@@ -1,0 +1,73 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Heart broken. */
+  .cz-ani-heart-broken {
+    --cz-ani-span: 1360ms;
+  }
+  .cz-ani-heart-broken [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.24, 1);
+  }
+  .cz-ani-heart-broken [data-part="left"] {
+    --cz-ani-track: cz-ani-heart-broken-left;
+    transform-origin: 7.9px 8.9px;
+  }
+  .cz-ani-heart-broken [data-part="right"] {
+    --cz-ani-track: cz-ani-heart-broken-right;
+    transform-origin: 16.1px 8.9px;
+  }
+  @keyframes cz-ani-heart-broken-left {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translateY(-0.99px);
+    }
+    22% {
+      transform: translate(-0.67px, 0.4px) rotate(3deg);
+    }
+    38% {
+      transform: translate(-0.69px, -1.3px) rotate(18deg);
+    }
+    55% {
+      transform: translate(-0.69px, 0.94px) rotate(11deg);
+    }
+    65% {
+      transform: translate(-0.7px, 0.22px) rotate(16deg);
+    }
+    78% {
+      transform: translateY(-0.82px);
+    }
+    90% {
+      transform: translateY(0.35px);
+    }
+  }
+  @keyframes cz-ani-heart-broken-right {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translateY(-0.99px);
+    }
+    24% {
+      transform: translate(0.76px, 0.65px) rotate(-5deg);
+    }
+    40% {
+      transform: translate(0.71px, 1.23px) rotate(-14deg);
+    }
+    55% {
+      transform: translate(0.64px, -1.41px) rotate(-22deg);
+    }
+    65% {
+      transform: translate(0.64px, 0.2px) rotate(-19deg);
+    }
+    78% {
+      transform: translateY(-0.82px);
+    }
+    90% {
+      transform: translateY(0.35px);
+    }
+  }
+}

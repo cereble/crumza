@@ -2,356 +2,84 @@
 
 @layer crumza.components {
   /* Git branch. */
-  .cz-ani-git-branch [data-part="base"] {
-    transform-origin: 6px 18px;
+  .cz-ani-git-branch {
+    --cz-ani-span: 1410ms;
   }
-  .cz-ani-git-branch [data-part="head"] {
-    transform-origin: 6px 6px;
+
+  /* Slide the branch along the one-in-four slope and lift the fork with it. */
+  .cz-ani-git-branch [data-part="stem"],
+  .cz-ani-git-branch [data-part="fork"],
+  .cz-ani-git-branch [data-part="branch"],
+  .cz-ani-git-branch [data-part="source"],
+  .cz-ani-git-branch [data-part="commit"] {
+    --cz-ani-track: cz-ani-git-branch-open;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.27, 1);
   }
-  .cz-ani-git-branch [data-part="tip"] {
-    transform-origin: 18px 7px;
+  .cz-ani-git-branch [data-part="stem"],
+  .cz-ani-git-branch [data-part="source"] {
+    --cz-ani-branch-stem-y: 0px;
   }
-  .cz-ani-git-branch [data-part="ring"] {
-    transform-origin: 18px 7px;
+  .cz-ani-git-branch [data-part="stem"],
+  .cz-ani-git-branch [data-part="source"],
+  .cz-ani-git-branch [data-part="fork"] {
+    --cz-ani-branch-slide: 0px, 0px;
   }
-  .cz-ani-git-branch [data-part="ring"] {
-    opacity: 0;
+  .cz-ani-git-branch [data-part="source"],
+  .cz-ani-git-branch [data-part="commit"] {
+    --cz-ani-branch-rest: 0;
   }
-  .cz-ani-git-branch :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
+  .cz-ani-git-branch [data-part="source"] {
+    --cz-ani-branch-source: 0;
   }
-  @keyframes cz-ani-git-branch-base {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  .cz-ani-git-branch [data-part="commit"] {
+    --cz-ani-branch-commit: 0;
+  }
+  @keyframes cz-ani-git-branch-open {
+    6%,
+    44%,
+    52%,
+    94% {
+      opacity: var(--cz-ani-branch-rest, 1);
     }
-    4% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    18%,
+    34% {
+      opacity: var(--cz-ani-branch-commit, 1);
+    }
+    63%,
+    78% {
+      opacity: var(--cz-ani-branch-source, 1);
+    }
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) translate(0px, 0px) translateY(0px);
+      opacity: var(--cz-ani-branch-rest, 1);
     }
     12% {
-      transform: scale(1.45, 1.45);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translate(0.05px, 0.07px) rotate(1.35deg) translate(var(--cz-ani-branch-slide, -0.14px, 0.035px))
+        translateY(var(--cz-ani-branch-stem-y, 0.52px));
+      animation-timing-function: cubic-bezier(0.39, 0.15, 0.32, 1);
     }
-    24% {
-      transform: scale(0.9, 0.9);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    29% {
+      transform: translate(-0.18px, 0.54px) rotate(8.7deg) translate(var(--cz-ani-branch-slide, -3.05px, 0.7625px))
+        translateY(var(--cz-ani-branch-stem-y, 1.1px));
+      animation-timing-function: cubic-bezier(0.47, 0, 0.2, 0.88);
     }
-    32% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    50% {
+      transform: translate(0.53px, 0.02px) rotate(-3.5deg) translate(var(--cz-ani-branch-slide, 0.56px, -0.14px))
+        translateY(var(--cz-ani-branch-stem-y, 0.61px));
+      animation-timing-function: cubic-bezier(0.34, 0.19, 0.36, 1);
     }
-    100% {
-      transform: scale(1, 1);
+    62% {
+      transform: translate(-0.12px, 0.03px) rotate(-1.64deg) translate(var(--cz-ani-branch-slide, 0.18px, -0.045px))
+        translateY(var(--cz-ani-branch-stem-y, -0.315px));
     }
-  }
-  @keyframes cz-ani-git-branch-trunk {
-    0% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    74% {
+      transform: translate(0.1px, 0.04px) rotate(1.36deg) translate(var(--cz-ani-branch-slide, -0.23px, 0.0575px))
+        translateY(var(--cz-ani-branch-stem-y, 0.18px));
     }
-    4% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    9.9% {
-      opacity: 1;
-      stroke-dashoffset: 1;
-      animation-timing-function: linear;
-    }
-    10% {
-      opacity: 0;
-      stroke-dashoffset: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    14% {
-      opacity: 0;
-      stroke-dashoffset: 1;
-      animation-timing-function: linear;
-    }
-    14.1% {
-      opacity: 1;
-      stroke-dashoffset: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    30% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes cz-ani-git-branch-head {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    26% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    34% {
-      transform: scale(1.45, 1.45);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    46% {
-      transform: scale(0.9, 0.9);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    54% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-git-branch-branch {
-    0% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    4% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    9.9% {
-      opacity: 1;
-      stroke-dashoffset: 1;
-      animation-timing-function: linear;
-    }
-    10% {
-      opacity: 0;
-      stroke-dashoffset: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    30% {
-      opacity: 0;
-      stroke-dashoffset: 1;
-      animation-timing-function: linear;
-    }
-    30.1% {
-      opacity: 1;
-      stroke-dashoffset: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    60% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes cz-ani-git-branch-tip {
-    0% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    4% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    10% {
-      transform: scale(0.2, 0.2);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    56% {
-      transform: scale(0.2, 0.2);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    68% {
-      transform: scale(1.6, 1.6);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    80% {
-      transform: scale(0.88, 0.88);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    90% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-      opacity: 1;
-    }
-  }
-  @keyframes cz-ani-git-branch-ring {
-    0% {
-      transform: scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    63.9% {
-      transform: scale(1, 1);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    64% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    78.3% {
-      transform: scale(1.946, 1.946);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    90% {
-      transform: scale(2.1, 2.1);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    100% {
-      transform: scale(2.1, 2.1);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-git-branch[data-playing] [data-part="base"],
-    .cz-ani-git-branch[data-trigger="loop"] [data-part="base"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="base"] {
-      animation: cz-ani-git-branch-base calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-playing] [data-part="trunk"],
-    .cz-ani-git-branch[data-trigger="loop"] [data-part="trunk"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="trunk"] {
-      animation: cz-ani-git-branch-trunk calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-      stroke-dasharray: 1;
-    }
-    .cz-ani-git-branch[data-playing] [data-part="head"],
-    .cz-ani-git-branch[data-trigger="loop"] [data-part="head"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="head"] {
-      animation: cz-ani-git-branch-head calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-playing] [data-part="branch"],
-    .cz-ani-git-branch[data-trigger="loop"] [data-part="branch"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="branch"] {
-      animation: cz-ani-git-branch-branch calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-      stroke-dasharray: 1;
-    }
-    .cz-ani-git-branch[data-playing] [data-part="tip"],
-    .cz-ani-git-branch[data-trigger="loop"] [data-part="tip"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="tip"] {
-      animation: cz-ani-git-branch-tip calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-playing] [data-part="ring"],
-    .cz-ani-git-branch[data-trigger="loop"] [data-part="ring"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="ring"] {
-      animation: cz-ani-git-branch-ring calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-git-branch[data-trigger="hover"]:hover [data-part="base"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="base"] {
-      animation: cz-ani-git-branch-base calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:hover [data-part="trunk"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="trunk"] {
-      animation: cz-ani-git-branch-trunk calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-      stroke-dasharray: 1;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:hover [data-part="head"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="head"] {
-      animation: cz-ani-git-branch-head calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:hover [data-part="branch"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="branch"] {
-      animation: cz-ani-git-branch-branch calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-      stroke-dasharray: 1;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:hover [data-part="tip"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="tip"] {
-      animation: cz-ani-git-branch-tip calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:hover [data-part="ring"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="ring"] {
-      animation: cz-ani-git-branch-ring calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-git-branch[data-trigger="hover"]:active [data-part="base"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="base"] {
-      animation: cz-ani-git-branch-base calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:active [data-part="trunk"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="trunk"] {
-      animation: cz-ani-git-branch-trunk calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-      stroke-dasharray: 1;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:active [data-part="head"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="head"] {
-      animation: cz-ani-git-branch-head calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:active [data-part="branch"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="branch"] {
-      animation: cz-ani-git-branch-branch calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-      stroke-dasharray: 1;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:active [data-part="tip"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="tip"] {
-      animation: cz-ani-git-branch-tip calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-git-branch[data-trigger="hover"]:active [data-part="ring"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-git-branch[data-trigger="hover"]
-      [data-part="ring"] {
-      animation: cz-ani-git-branch-ring calc(1450ms / var(--cz-ani-speed, 1)) linear 1 both;
+    86% {
+      transform: translate(-0.05px, -0.03px) rotate(-0.45deg) translate(var(--cz-ani-branch-slide, 0.06px, -0.015px))
+        translateY(var(--cz-ani-branch-stem-y, -0.09px));
     }
   }
 }

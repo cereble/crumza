@@ -1,0 +1,107 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Clover. */
+  .cz-ani-clover {
+    --cz-ani-span: 1620ms;
+  }
+  .cz-ani-clover [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.52, 1);
+  }
+  .cz-ani-clover [data-part="stem"] {
+    --cz-ani-track: cz-ani-clover-stem;
+    transform-origin: 10.08px 21.52px;
+  }
+  .cz-ani-clover [data-part="left"] {
+    --cz-ani-track: cz-ani-clover-sway, cz-ani-clover-left;
+    transform-origin: 12px 10.97px;
+  }
+  .cz-ani-clover [data-part="right"] {
+    --cz-ani-track: cz-ani-clover-sway, cz-ani-clover-right;
+    transform-origin: 12px 10.97px;
+  }
+  @keyframes cz-ani-clover-stem {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    15% {
+      rotate: 4.73deg;
+    }
+    36% {
+      rotate: -6.14deg;
+    }
+    57% {
+      rotate: 4.4deg;
+    }
+    74% {
+      rotate: -2.62deg;
+    }
+    89% {
+      rotate: 0.88deg;
+    }
+  }
+  @keyframes cz-ani-clover-sway {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    15% {
+      translate: 0.86px 0.19px;
+    }
+    36% {
+      translate: -1.14px -0.14px;
+    }
+    57% {
+      translate: 0.8px 0.18px;
+    }
+    74% {
+      translate: -0.48px -0.08px;
+    }
+    89% {
+      translate: 0.16px 0.03px;
+    }
+  }
+  @keyframes cz-ani-clover-left {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    17% {
+      rotate: 7.5deg;
+    }
+    38% {
+      rotate: -10.9deg;
+    }
+    61% {
+      rotate: 6.3deg;
+    }
+    77% {
+      rotate: -2.3deg;
+    }
+    90% {
+      rotate: 1deg;
+    }
+  }
+  @keyframes cz-ani-clover-right {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    19% {
+      rotate: 8.9deg;
+    }
+    42% {
+      rotate: -10.2deg;
+    }
+    64% {
+      rotate: 7.1deg;
+    }
+    80% {
+      rotate: -3.4deg;
+    }
+    93% {
+      rotate: 1.1deg;
+    }
+  }
+}

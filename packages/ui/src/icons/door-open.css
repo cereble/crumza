@@ -1,0 +1,116 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Door open. */
+  .cz-ani-door-open {
+    --cz-ani-span: 1490ms;
+  }
+  .cz-ani-door-open [data-part] {
+    animation-timing-function: cubic-bezier(0.43, 0, 0.36, 1);
+  }
+  .cz-ani-door-open [data-part="panel"] {
+    --cz-ani-track: cz-ani-door-open-panel;
+  }
+  @keyframes cz-ani-door-open-panel {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translateX(1.48px);
+    }
+    32% {
+      transform: translateX(-3.19px);
+    }
+    45% {
+      transform: translateX(-2.96px);
+    }
+    61% {
+      transform: translateX(-3.14px);
+    }
+    79% {
+      transform: translateX(0.48px);
+    }
+    89% {
+      transform: translateX(-0.17px);
+    }
+  }
+  .cz-ani-door-open [data-part="handle"] {
+    --cz-ani-track: cz-ani-door-open-handle;
+    transform-origin: 10.84px 12px;
+  }
+  @keyframes cz-ani-door-open-handle {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+      translate: none;
+    }
+    10% {
+      transform: rotate(-39deg);
+    }
+    13% {
+      translate: 1.48px;
+    }
+    24% {
+      transform: rotate(-32deg);
+    }
+    32% {
+      translate: -3.19px;
+    }
+    37% {
+      transform: rotate(7deg);
+    }
+    45% {
+      translate: -2.96px;
+    }
+    46% {
+      transform: rotate(-3deg);
+    }
+    54% {
+      transform: rotate(0deg);
+    }
+    61% {
+      translate: -3.14px;
+    }
+    76% {
+      transform: rotate(-8deg);
+    }
+    79% {
+      translate: 0.48px;
+    }
+    86% {
+      transform: rotate(3deg);
+    }
+    89% {
+      translate: -0.17px;
+    }
+  }
+  .cz-ani-door-open [data-part="arrow"] {
+    --cz-ani-track: cz-ani-door-open-arrow;
+  }
+  @keyframes cz-ani-door-open-arrow {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    30% {
+      transform: translateX(-0.61px);
+      opacity: 0;
+    }
+    38%,
+    52% {
+      opacity: 1;
+    }
+    61% {
+      transform: translateX(0.54px);
+      opacity: 0;
+    }
+  }
+}

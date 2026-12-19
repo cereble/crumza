@@ -1,0 +1,170 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* User shield. */
+  .cz-ani-user-shield {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-user-shield [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.44, 1);
+  }
+  /* The check and the shield travel on one centre. Keep them as siblings to avoid repainting a moving SVG group. */
+  .cz-ani-user-shield [data-part="guard"],
+  .cz-ani-user-shield [data-part="approval"] {
+    transform-origin: 17.9px 16.2px;
+  }
+  .cz-ani-user-shield [data-part="face"] {
+    --cz-ani-track: cz-ani-user-shield-face;
+    transform-origin: 6.71px 6.77px;
+  }
+  @keyframes cz-ani-user-shield-face {
+    0%,
+    1% {
+      transform: none;
+    }
+    11% {
+      transform: translate(0.8px, 0.39px) rotate(8deg);
+    }
+    26% {
+      transform: translate(-0.99px, -0.72px) rotate(-15deg);
+    }
+    36% {
+      transform: translate(-0.19px, -0.15px) rotate(7deg);
+    }
+    49% {
+      transform: translate(-1.14px, 0.34px) rotate(-12deg);
+    }
+    59% {
+      transform: translate(0.07px, -0.25px) rotate(4deg);
+    }
+    67% {
+      transform: translate(-0.2px, 0.04px) rotate(-4deg);
+    }
+    77% {
+      transform: translate(0.61px, 0.36px) rotate(8deg);
+    }
+    86% {
+      transform: translate(-0.18px, -0.15px) rotate(-2deg);
+    }
+    94% {
+      transform: translate(0.06px, 0.04px) rotate(1deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-user-shield [data-part="bust"] {
+    --cz-ani-track: cz-ani-user-shield-bust;
+    transform-origin: 6.48px 18.36px;
+  }
+  @keyframes cz-ani-user-shield-bust {
+    0%,
+    1% {
+      transform: none;
+    }
+    16% {
+      transform: translate(-0.13px, 0.34px) rotate(-4deg);
+    }
+    35% {
+      transform: translate(-0.14px, -0.32px) rotate(-5deg);
+    }
+    49% {
+      transform: translate(0.09px, 0.24px) rotate(2deg);
+    }
+    63% {
+      transform: translate(0.3px, -0.28px) rotate(3deg);
+    }
+    77% {
+      transform: translate(-0.09px, 0.22px) rotate(-1deg);
+    }
+    87% {
+      transform: translate(0.06px, -0.11px) rotate(2deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-user-shield [data-part="guard"] {
+    --cz-ani-track: cz-ani-user-shield-guard;
+  }
+  @keyframes cz-ani-user-shield-guard {
+    0%,
+    1% {
+      transform: none;
+    }
+    11% {
+      transform: translate(0px, 0.55px) rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.52, 1);
+    }
+    32% {
+      transform: translate(-0.53px, -8.94px) rotate(17deg);
+    }
+    47% {
+      transform: translate(-0.55px, -7.16px) rotate(-13deg);
+    }
+    56% {
+      transform: translate(-0.03px, -7.85px) rotate(2deg);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.61, 1);
+    }
+    74% {
+      transform: translate(0.07px, 0.65px) rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.45, 1);
+    }
+    84% {
+      transform: translate(-0.09px, -0.63px) rotate(4deg);
+    }
+    92% {
+      transform: translate(0.05px, 0.17px) rotate(-2deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-user-shield [data-part="approval"] {
+    --cz-ani-track: cz-ani-user-shield-approval;
+    stroke-width: 1.56;
+  }
+  @keyframes cz-ani-user-shield-approval {
+    0%,
+    1% {
+      transform: none;
+      opacity: 0;
+    }
+    11% {
+      transform: translate(0px, 0.55px) rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.52, 1);
+    }
+    26% {
+      opacity: 0;
+    }
+    32% {
+      transform: translate(-0.53px, -8.94px) rotate(11deg);
+    }
+    38% {
+      opacity: 1;
+    }
+    47% {
+      transform: translate(-0.55px, -7.16px) rotate(-9deg);
+    }
+    56% {
+      transform: translate(-0.03px, -7.85px) rotate(2deg);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.61, 1);
+    }
+    59% {
+      opacity: 1;
+    }
+    69% {
+      opacity: 0;
+    }
+    74% {
+      transform: translate(0.07px, 0.65px) rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.45, 1);
+    }
+    99%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}

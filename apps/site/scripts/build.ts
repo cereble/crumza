@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
 import { COMPONENTS } from '../src/docs/components/index.ts';
+import { iconSheet } from '../src/docs/icons/assets.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { componentMarkdown, iconMarkdown } from '../src/docs/markdown.ts';
 import { docsPages } from '../src/docs/pages.ts';
@@ -50,10 +52,19 @@ const kit = readFileSync(join(root, 'src/crumza/crumza.css'), 'utf8').split('\n'
 const isIcon = (line: string): boolean =>
   line.startsWith('@import "./icons/') && line !== '@import "./icons/icon.css";';
 writeFileSync(join(root, 'src/crumza/site-kit.css'), kit.filter((line) => !isIcon(line)).join('\n'));
-writeFileSync(
-  join(root, 'src/crumza/site-icons.css'),
-  ['@layer crumza.tokens, crumza.base, crumza.components;', ...kit.filter(isIcon), ''].join('\n'),
-);
+const motionSheets: Record<string, string> = {};
+const groups = new Map<string, string[]>();
+for (const doc of ICONS) {
+  const name = iconSheet(doc).slice(1, -4);
+  const entries = groups.get(name) ?? [];
+  entries.push(`@import "./icons/${doc.slug}.css";`);
+  groups.set(name, entries);
+}
+for (const [name, entries] of groups) {
+  const file = join(root, 'src/crumza', `site-${name.split('/').pop()}.css`);
+  writeFileSync(file, ['@layer crumza.tokens, crumza.base, crumza.components;', ...entries, ''].join('\n'));
+  motionSheets[name] = file;
+}
 // The icon showcase draws its field before that motion arrives, so its own stylesheet carries how the icons rest.
 writeFileSync(join(root, 'src/crumza/site-icons-rest.css'), restingIconStyles());
 
@@ -89,7 +100,8 @@ await Promise.all([
       gallery: join(root, 'src/docs/miniatures.css'),
       showcase: join(root, 'src/pages/showcase.css'),
       'icon-showcase': join(root, 'src/pages/icon-showcase.css'),
-      icons: join(root, 'src/crumza/site-icons.css'),
+      'icons/rest': join(root, 'src/crumza/site-icons-rest.css'),
+      ...motionSheets,
     },
     bundle: true,
     minify: true,
@@ -98,6 +110,32 @@ await Promise.all([
     logLevel: 'warning',
   }),
 ]);
+
+// An open tab may outlive a build. Keep lazy drawings, styles and the player on
+// one revision. A mixed response must never replace the drawing in the page.
+const stageFiles = iconStageData();
+const digest = createHash('sha256');
+for (const name of [
+  'site.css',
+  'site.js',
+  'icon-showcase.css',
+  'icon-showcase.js',
+  'icons/rest.css',
+  ...Object.keys(motionSheets)
+    .sort()
+    .map((key) => `${key}.css`),
+]) {
+  digest.update(readFileSync(join(out, name)));
+}
+for (const [, json] of stageFiles) digest.update(json);
+const revision = digest.digest('hex').slice(0, 16);
+const versioned = (text: string): string =>
+  text
+    .replace(
+      /"(\/(?:site\.(?:css|js)|icon-showcase\.(?:css|js)|icons\/(?:rest|motion\/[\w-]+)\.css))"/g,
+      `"$1?v=${revision}"`,
+    )
+    .replace('data-icon-stage data-icon-data=', `data-icon-stage data-icon-revision="${revision}" data-icon-data=`);
 
 // The icons are the docs' own, with the few the site adds.
 const docsHtml = readFileSync(join(repo, 'apps/docs/index.html'), 'utf8');
@@ -155,7 +193,7 @@ const pages: Page[] = [
       path: '/icons/',
       title: 'Animated icons',
       description:
-        'Every animated icon in Crumza in one field that plays as you pass. Search them, open one large, tune its size, stroke, colour and speed, and see its parts move.',
+        'Every animated icon in Crumza in one field that plays as you pass. Search them, open one large, tune its size, style, colour and speed, and see its parts move.',
       crumbs: [
         [NAME, '/'],
         ['Icons', '/icons/'],
@@ -169,6 +207,7 @@ const pages: Page[] = [
       'apps/site/src/pages/icon-code.ts',
       'apps/site/src/motion/icon-field.ts',
       'apps/site/src/motion/icon-stage.ts',
+      'apps/site/src/motion/icon-player.ts',
       'apps/site/src/docs/icons/index.ts',
     ],
   },
@@ -225,13 +264,13 @@ const pages: Page[] = [
 ];
 for (const { file, html } of pages) {
   mkdirSync(dirname(join(out, file)), { recursive: true });
-  writeFileSync(join(out, file), html);
+  writeFileSync(join(out, file), versioned(html));
 }
 for (const { file, html } of desktopFrames(sprite)) writeFileSync(join(out, 'showcase/desktop', file), html);
 // What the icon showcase's stage shows of each icon, a small file apiece, fetched once someone shows interest in it.
-for (const [href, json] of iconStageData()) {
+for (const [href, json] of stageFiles) {
   mkdirSync(dirname(join(out, href)), { recursive: true });
-  writeFileSync(join(out, href), json);
+  writeFileSync(join(out, href), versioned(JSON.stringify({ ...JSON.parse(json), revision })));
 }
 writeFileSync(
   join(out, '404.html'),
@@ -245,15 +284,17 @@ for (const doc of docs) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(
     file,
-    page({
-      path: doc.path,
-      title: doc.title,
-      description: doc.description,
-      crumbs: [[NAME, '/'], ...doc.crumbs],
-      body: doc.body,
-      sprite,
-      styles: doc.styles ?? [],
-    }),
+    versioned(
+      page({
+        path: doc.path,
+        title: doc.title,
+        description: doc.description,
+        crumbs: [[NAME, '/'], ...doc.crumbs],
+        body: doc.body,
+        sprite,
+        styles: doc.styles ?? [],
+      }),
+    ),
   );
 }
 
@@ -263,21 +304,28 @@ for (const [name, svg] of Object.entries(playgroundArt)) writeFileSync(join(out,
 // Public files: icons, the manifest and the share images.
 cpSync(join(root, 'public'), out, { recursive: true });
 
-// Honest lastmod: the last commit that changed a page's sources, or today for a page not committed yet.
-const lastmod = (sources: readonly string[]): string => {
-  const dates = sources
-    .map((source) => {
-      try {
-        return execFileSync('git', ['log', '-1', '--format=%cs', '--', source], { cwd: repo, encoding: 'utf8' }).trim();
-      } catch {
-        return '';
-      }
-    })
-    .filter(Boolean)
-    .sort();
-  return dates.at(-1) || new Date().toISOString().slice(0, 10);
-};
+// Resolve all source dates in one pass. A per-page git process becomes costly for hundreds of icons.
 const sitemapPages = [...pages, ...docs];
+const dates = new Map<string, string>();
+try {
+  const history = execFileSync('git', ['log', '--no-renames', '--format=@%cs', '--name-only', '--', 'apps/site'], {
+    cwd: repo,
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  let date = '';
+  for (const line of history.split('\n')) {
+    if (line.startsWith('@')) date = line.slice(1);
+    else if (line && !dates.has(line)) dates.set(line, date);
+  }
+} catch {
+  // Source archives and builds without Git use today's date.
+}
+const lastmod = (sources: readonly string[]): string =>
+  sources
+    .map((source) => dates.get(source) ?? '')
+    .sort()
+    .at(-1) || new Date().toISOString().slice(0, 10);
 writeFileSync(
   join(out, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>

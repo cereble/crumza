@@ -1,0 +1,94 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Phone x. */
+  .cz-ani-phone-x {
+    --cz-ani-span: 1386ms;
+  }
+  .cz-ani-phone-x [data-part] {
+    animation-timing-function: cubic-bezier(0.405, 0, 0.405, 1);
+  }
+  .cz-ani-phone-x [data-part="handset"] {
+    --cz-ani-track: cz-ani-phone-x-handset;
+    transform-origin: 10.35px 13.65px;
+  }
+  @keyframes cz-ani-phone-x-handset {
+    0%,
+    2% {
+      transform: none;
+    }
+    11% {
+      transform: translate(-0.05px, -0.17px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.56, 1);
+    }
+    40% {
+      transform: translate(1.65px, 3.17px) rotate(-48.7deg);
+    }
+    50% {
+      transform: translate(1.65px, 2.86px) rotate(-43.37deg);
+    }
+    59% {
+      transform: translate(1.65px, 3px) rotate(-45deg);
+      animation-timing-function: cubic-bezier(0.41, 0, 0.58, 1);
+    }
+    89% {
+      transform: translate(-0.02px, -0.12px) rotate(2.4deg);
+    }
+    95% {
+      transform: translate(0.02px, 0.04px) rotate(-0.56deg);
+    }
+    99%,
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-phone-x [data-part="decline"] {
+    --cz-ani-track: cz-ani-phone-x-decline;
+    transform-origin: 17.72px 6.28px;
+  }
+  @keyframes cz-ani-phone-x-decline {
+    0%,
+    3% {
+      translate: 0px 0px;
+      transform: none;
+    }
+    13.5% {
+      translate: 0.12px 0px;
+      transform: translateY(-0.02px) rotate(-2deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.59, 1);
+    }
+    38% {
+      translate: -5.72px 0px;
+      transform: translateY(-1.59px) rotate(2deg);
+    }
+    46% {
+      translate: -5.72px 0px;
+      transform: translateY(-0.38px);
+    }
+    54% {
+      translate: -5.72px 0px;
+      transform: translateY(-1.08px) rotate(0.5deg);
+    }
+    59% {
+      translate: -5.72px 0px;
+      transform: translateY(-0.49px);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.55, 1);
+    }
+    71% {
+      transform: translateY(-1.33px) rotate(-2deg);
+    }
+    86% {
+      translate: 0.12px 0px;
+      transform: translateY(0.06px) rotate(2.5deg);
+    }
+    94% {
+      translate: -0.06px 0px;
+      transform: translateY(0.04px) rotate(-0.6deg);
+    }
+    99%,
+    100% {
+      translate: 0px 0px;
+      transform: none;
+    }
+  }
+}

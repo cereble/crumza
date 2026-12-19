@@ -1,0 +1,162 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Magnet. Offset the pin pivots to keep both pins seated as the magnet rocks. */
+  .cz-ani-magnet {
+    --cz-ani-span: 1600ms;
+  }
+  .cz-ani-magnet [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.34, 1);
+  }
+  .cz-ani-magnet [data-part="core"] {
+    --cz-ani-track: cz-ani-magnet-tug;
+  }
+  .cz-ani-magnet [data-part="left"] {
+    --cz-ani-track: cz-ani-magnet-first;
+    transform-origin: 14.57px 9.41px;
+  }
+  .cz-ani-magnet [data-part="right"] {
+    --cz-ani-track: cz-ani-magnet-second;
+    transform-origin: 9.43px 9.41px;
+  }
+  @keyframes cz-ani-magnet-tug {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: 0.09px 0.43px;
+      rotate: -6deg;
+    }
+    31% {
+      translate: -0.11px -0.48px;
+      rotate: 10deg;
+    }
+    38% {
+      translate: -0.24px 0.22px;
+      rotate: 5deg;
+    }
+    47% {
+      translate: 0.03px -0.38px;
+      rotate: -9deg;
+    }
+    54% {
+      translate: 0.12px 0.34px;
+      rotate: -4deg;
+    }
+    62%,
+    68% {
+      translate: 0px -1.34px;
+      rotate: 0deg;
+    }
+    75% {
+      translate: 0.11px -0.34px;
+      rotate: 8deg;
+    }
+    85% {
+      translate: -0.12px 0.4px;
+      rotate: -5deg;
+    }
+    95% {
+      translate: 0px -0.1px;
+      rotate: 1deg;
+    }
+  }
+  @keyframes cz-ani-magnet-first {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: -2.415px 2.25px;
+      rotate: 19deg;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.42, 0.87);
+    }
+    22% {
+      translate: -1.394px -1.495px;
+      rotate: -13deg;
+      animation-timing-function: cubic-bezier(0.48, 0.01, 0.58, 0.48);
+    }
+    31% {
+      translate: -2.68px 2.11px;
+      rotate: 10deg;
+    }
+    38% {
+      translate: -2.81px 2.81px;
+      rotate: 5deg;
+    }
+    47% {
+      translate: -2.54px 2.21px;
+      rotate: -9deg;
+    }
+    54% {
+      translate: -2.45px 2.93px;
+      rotate: -4deg;
+    }
+    62%,
+    68% {
+      translate: -2.57px 1.25px;
+      rotate: 0deg;
+    }
+    75% {
+      translate: -1.864px -0.908px;
+      rotate: -9deg;
+    }
+    86% {
+      translate: -1.674px 1.629px;
+      rotate: 16deg;
+    }
+    95% {
+      translate: 0.272px -0.28px;
+      rotate: -4deg;
+    }
+  }
+  @keyframes cz-ani-magnet-second {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    18% {
+      translate: 0.63px 0.527px;
+      rotate: -4deg;
+    }
+    29% {
+      translate: 2.636px 2.669px;
+      rotate: -22deg;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.42, 0.87);
+    }
+    38% {
+      translate: 1.382px -1.591px;
+      rotate: 14deg;
+      animation-timing-function: cubic-bezier(0.53, 0, 0.6, 0.44);
+    }
+    47% {
+      translate: 2.6px 2.21px;
+      rotate: -9deg;
+    }
+    54% {
+      translate: 2.69px 2.93px;
+      rotate: -4deg;
+    }
+    62%,
+    68% {
+      translate: 2.57px 1.25px;
+      rotate: 0deg;
+    }
+    75% {
+      translate: 2.68px 2.25px;
+      rotate: 8deg;
+    }
+    84% {
+      translate: 0.476px -2.208px;
+      rotate: 20deg;
+    }
+    93% {
+      translate: 1.148px 1.498px;
+      rotate: -11deg;
+    }
+  }
+}

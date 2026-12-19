@@ -1,76 +1,69 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Moon, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Moon. */
 export function MoonIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="moon">
-      <g data-part="star-1">
-        <path d="M4.5 3.8v2.4M3.3 5h2.4" />
-      </g>
-      <g data-part="star-2">
-        <path d="M19 3v2M18 4h2" />
-      </g>
-      <g data-part="star-3">
-        <path d="M21 8.6v1.8M20.1 9.5h1.8" />
-      </g>
-      <g data-part="shoot">
-        <path d="M2.5 2.5l3.5 1.6" />
-      </g>
-      <g data-part="moon">
-        <path data-fill="solid" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a8 8 0 0 0 10.5 10.5z" />
-      </g>
+      <path
+        data-part="crescent"
+        data-fill="solid"
+        d="M3.2 12C3.2 7.62 5.11 4.69 8.25 3.78C9.82 3.325 10.59 4.14 10.185 5.625C10.005 6.285 9.94 6.76 9.94 7.54C9.94 11.52 12.48 14.06 16.46 14.06C17.24 14.06 17.715 13.995 18.375 13.815C19.86 13.41 20.675 14.18 20.22 15.75C19.31 18.89 16.38 20.8 12 20.8C6.87 20.8 3.2 17.13 3.2 12Z"
+      />
+      <path
+        data-part="glint"
+        data-fill="solid"
+        d="M17.5 3.28C18.5 5.341 18.659 5.5 20.72 6.5C18.659 7.5 18.5 7.659 17.5 9.72C16.5 7.659 16.341 7.5 14.28 6.5C16.341 5.5 16.5 5.341 17.5 3.28Z"
+      />
+      <path
+        data-part="west"
+        data-fill="always"
+        stroke="none"
+        opacity="0"
+        d="M3.82 1.96c.13-.39.53-.39.66 0 .26.78.59 1.11 1.37 1.37 .39.13.39.53 0 .66-.78.26-1.11.59-1.37 1.37-.13.39-.53.39-.66 0-.26-.78-.59-1.11-1.37-1.37-.39-.13-.39-.53 0-.66.78-.26 1.11-.59 1.37-1.37Z"
+      />
+      <path
+        data-part="east"
+        data-fill="always"
+        stroke="none"
+        opacity="0"
+        d="M19.54 2.32c.13-.39.53-.39.66 0 .26.78.59 1.11 1.37 1.37 .39.13.39.53 0 .66-.78.26-1.11.59-1.37 1.37-.13.39-.53.39-.66 0-.26-.78-.59-1.11-1.37-1.37-.39-.13-.39-.53 0-.66.78-.26 1.11-.59 1.37-1.37Z"
+      />
     </AnimatedIcon>
   );
 }
 
-/** Moon 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Moon and star. */
 export function MoonIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="moon-2">
-      <g data-part="moon">
-        <path data-fill="solid" d="M19 15.5A8 8 0 1 1 8.5 5a7.5 7.5 0 0 0 10.5 10.5z" />
-      </g>
-      <g data-part="orbit">
-        <g data-part="trail">
-          <path d="M13.7 4.3h.01" />
-          <path d="M10.2 4.2h.01" />
-          <path d="M7.1 5.4h.01" />
-        </g>
-        <g data-part="star">
-          <path
-            data-fill="solid"
-            d="M17.5 3.5c.3 1.8 1.2 2.7 3 3-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z"
-          />
-        </g>
-      </g>
-      <g data-part="glint">
-        <path d="M20.33 3.67L21.6 2.4" />
-        <path d="M20.33 9.33L21.6 10.6" />
-        <path d="M14.67 9.33L13.4 10.6" />
-        <path d="M14.67 3.67L13.4 2.4" />
-      </g>
+      <path
+        data-part="moon"
+        data-fill="solid"
+        d="M3.76 13.7C3.76 10.68 4.86 9.11 6.96 8.06C8.08 7.5 8.97 8.38 8.64 9.59C8.49 10.14 8.43 10.61 8.43 11.17C8.43 13.92 10.08 15.57 12.83 15.57C13.39 15.57 13.86 15.51 14.41 15.36C15.62 15.03 16.5 15.92 15.94 17.04C14.89 19.14 13.32 20.24 10.3 20.24C6.47 20.24 3.76 17.53 3.76 13.7Z"
+      />
+      <path
+        data-part="star"
+        data-fill="always"
+        stroke="none"
+        d="M16.335 4.476Q16.73 3.88 17.125 4.476L17.635 5.244Q17.906 5.652 18.377 5.783L19.265 6.031Q19.954 6.222 19.51 6.783L18.936 7.505Q18.632 7.888 18.653 8.377L18.692 9.298Q18.723 10.013 18.052 9.763L17.188 9.441Q16.73 9.27 16.272 9.441L15.408 9.763Q14.737 10.013 14.768 9.298L14.807 8.377Q14.828 7.888 14.524 7.505L13.95 6.783Q13.506 6.222 14.195 6.031L15.083 5.783Q15.554 5.652 15.825 5.244Z"
+      />
+      <path data-part="trail" opacity="0" d="M12.423 3.922A8.089 8.089 0 0 0 8.454 4.729" />
     </AnimatedIcon>
   );
 }
 
-/** Moon 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Sleep. */
 export function MoonIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="moon-3">
-      <g data-part="stars">
-        <path d="M4.5 4.5h.01" />
-        <path d="M8.5 2.5h.01" />
-      </g>
-      <g data-part="moon">
-        <path data-fill="solid" d="M3.95 9.93A7.5 7.5 0 0 0 18.05 15.07A9.5 9.5 0 0 1 3.95 9.93z" />
-      </g>
-      <g data-part="z-small">
-        <path d="M11.5 7.5h2.5l-2.5 2.5h2.5" />
-      </g>
-      <g data-part="z-big">
-        <path d="M15.5 2.5h4.5l-4.5 4.5h4.5" />
-      </g>
+      <path
+        data-part="moon"
+        data-fill="solid"
+        d="M2.48 13.63C2.48 11.88 2.65 10.18 3.28 8.83C3.42 8.53 3.68 7.94 4.42 7.94C4.95 7.94 5.39 8.33 5.61 9.1C6.81 13.3 9.63 15.79 14.18 15.79C15.98 15.79 17.23 15.28 18.43 14.68C19.15 14.32 19.82 14.47 20.22 14.97C20.7 15.57 20.3 16.31 20.18 16.58C18.9 19.46 15.88 21.14 11.53 21.14C5.94 21.14 2.48 18.33 2.48 13.63Z"
+      />
+      <path data-part="z-small" d="M8.82 5.2H12.032Q12.972 5.2 12.58 5.62L9.18 9.26Q8.788 9.68 9.728 9.68H12.94" />
+      <path data-part="z-big" d="M16.21 3.16H20.561Q21.501 3.16 21 3.67L16.64 8.11Q16.139 8.62 17.079 8.62H21.43" />
     </AnimatedIcon>
   );
 }

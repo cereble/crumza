@@ -1,0 +1,167 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Home plus. The walls overlap as the roof rises. Each pair of arms slides past the centre to keep the plus joined. */
+  .cz-ani-home-plus {
+    --cz-ani-span: 1380ms;
+  }
+  .cz-ani-home-plus [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.33, 1);
+  }
+  .cz-ani-home-plus [data-part="base"] {
+    --cz-ani-track: cz-ani-home-plus-base;
+  }
+  .cz-ani-home-plus [data-part="roof"] {
+    --cz-ani-track: cz-ani-home-plus-roof;
+  }
+  .cz-ani-home-plus [data-part="west"] {
+    --cz-ani-track: cz-ani-home-plus-west;
+  }
+  .cz-ani-home-plus [data-part="east"] {
+    --cz-ani-track: cz-ani-home-plus-east;
+  }
+  .cz-ani-home-plus [data-part="north"] {
+    --cz-ani-track: cz-ani-home-plus-north;
+  }
+  .cz-ani-home-plus [data-part="south"] {
+    --cz-ani-track: cz-ani-home-plus-south;
+  }
+  @keyframes cz-ani-home-plus-base {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    17% {
+      translate: 0px 0.55px;
+    }
+    41% {
+      translate: 0px -1.28px;
+    }
+    59% {
+      translate: 0px 0.68px;
+    }
+    74% {
+      translate: 0px -0.28px;
+    }
+    87% {
+      translate: 0px 0.11px;
+    }
+  }
+  @keyframes cz-ani-home-plus-roof {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    16% {
+      translate: 0px 1.79px;
+    }
+    36% {
+      translate: 0px -1.82px;
+    }
+    58% {
+      translate: 0px 1.37px;
+    }
+    76% {
+      translate: 0px -0.54px;
+    }
+    89% {
+      translate: 0px 0.21px;
+    }
+  }
+  @keyframes cz-ani-home-plus-west {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: 1.02px 1.31px;
+    }
+    30% {
+      translate: 0.39px -2.24px;
+    }
+    44% {
+      translate: -0.99px -1.34px;
+    }
+    58% {
+      translate: 0.51px 0.91px;
+    }
+    75% {
+      translate: -0.23px -0.48px;
+    }
+    87% {
+      translate: 0.1px 0.18px;
+    }
+  }
+  @keyframes cz-ani-home-plus-east {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: -1.02px 1.31px;
+    }
+    30% {
+      translate: -0.39px -2.24px;
+    }
+    44% {
+      translate: 0.99px -1.34px;
+    }
+    58% {
+      translate: -0.51px 0.91px;
+    }
+    75% {
+      translate: 0.23px -0.48px;
+    }
+    87% {
+      translate: -0.1px 0.18px;
+    }
+  }
+  @keyframes cz-ani-home-plus-north {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: 0px 2.33px;
+    }
+    30% {
+      translate: 0px -3.18px;
+    }
+    44% {
+      translate: 0px -1.7px;
+    }
+    58% {
+      translate: 0px 1.38px;
+    }
+    75% {
+      translate: 0px -0.69px;
+    }
+    87% {
+      translate: 0px 0.26px;
+    }
+  }
+  @keyframes cz-ani-home-plus-south {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    14% {
+      translate: 0px 0.29px;
+    }
+    30% {
+      translate: 0px -1.3px;
+    }
+    44% {
+      translate: 0px -0.98px;
+    }
+    58% {
+      translate: 0px 0.44px;
+    }
+    75% {
+      translate: 0px -0.27px;
+    }
+    87% {
+      translate: 0px 0.1px;
+    }
+  }
+}

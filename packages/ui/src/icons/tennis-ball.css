@@ -1,0 +1,88 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Tennis ball. After half a turn the identical seams swap places, so reset the angle in one step. */
+  .cz-ani-tennis-ball {
+    --cz-ani-span: 1150ms;
+  }
+  .cz-ani-tennis-ball [data-part] {
+    animation-timing-function: cubic-bezier(0.34, 0, 0.29, 1);
+  }
+  .cz-ani-tennis-ball [data-part="ball"] {
+    --cz-ani-track: cz-ani-tennis-ball-flight;
+  }
+  .cz-ani-tennis-ball [data-part="seam"] {
+    --cz-ani-track: cz-ani-tennis-ball-flight, cz-ani-tennis-ball-spin;
+  }
+  .cz-ani-tennis-ball [data-part="court"] {
+    --cz-ani-track: cz-ani-tennis-ball-line;
+  }
+  @keyframes cz-ani-tennis-ball-flight {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    16% {
+      translate: -2.2px -2.27px;
+      animation-timing-function: cubic-bezier(0.33, 0.1, 0.67, 0.48);
+    }
+    27% {
+      translate: -1.96px -1.56px;
+      animation-timing-function: cubic-bezier(0.33, 0.22, 0.67, 0.56);
+    }
+    38% {
+      translate: -1.35px 0.09px;
+      animation-timing-function: cubic-bezier(0.33, 0.44, 0.67, 0.78);
+    }
+    49% {
+      translate: 0.72px -1.56px;
+      animation-timing-function: cubic-bezier(0.33, 0.52, 0.67, 0.92);
+    }
+    62% {
+      translate: 2.28px -2.26px;
+      animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0.56);
+    }
+    81% {
+      translate: 0.72px 0.06px;
+    }
+    92% {
+      translate: -0.18px -0.1px;
+    }
+  }
+  @keyframes cz-ani-tennis-ball-spin {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    16% {
+      rotate: -26deg;
+      animation-timing-function: cubic-bezier(0.33, 0.1, 0.67, 0.6);
+    }
+    38% {
+      rotate: 25deg;
+      animation-timing-function: cubic-bezier(0.26, 0.44, 0.71, 0.87);
+    }
+    67% {
+      rotate: 159deg;
+    }
+    85% {
+      rotate: 185deg;
+    }
+    98% {
+      rotate: 180deg;
+      animation-timing-function: step-end;
+    }
+  }
+  @keyframes cz-ani-tennis-ball-line {
+    0%,
+    20%,
+    63%,
+    100% {
+      opacity: 0;
+    }
+    33%,
+    42% {
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,97 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Medal. */
+  .cz-ani-medal {
+    --cz-ani-span: 1810ms;
+  }
+  .cz-ani-medal [data-part] {
+    transform-origin: 12px 9.25px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  /* Both parts share the lift and pivot. The medal follows the ribbon with a delay. */
+  .cz-ani-medal [data-part="ribbon"] {
+    --cz-ani-track: cz-ani-medal-lift, cz-ani-medal-ribbon;
+  }
+  .cz-ani-medal [data-part="medallion"] {
+    --cz-ani-track: cz-ani-medal-lift, cz-ani-medal-medallion;
+  }
+  @keyframes cz-ani-medal-lift {
+    0%,
+    1%,
+    99%,
+    100% {
+      translate: 0px 0px;
+    }
+    8% {
+      translate: 0.76px 0.47px;
+    }
+    22% {
+      translate: -0.8px -0.39px;
+    }
+    41% {
+      translate: 0.64px 0.43px;
+    }
+    60% {
+      translate: -0.33px -0.29px;
+    }
+    78% {
+      translate: 0.2px 0.15px;
+    }
+    91% {
+      translate: -0.07px -0.04px;
+    }
+  }
+  @keyframes cz-ani-medal-ribbon {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    8% {
+      transform: rotate(4.5deg);
+    }
+    22% {
+      transform: rotate(-5.5deg);
+    }
+    41% {
+      transform: rotate(6deg);
+    }
+    60% {
+      transform: rotate(-4.25deg);
+    }
+    78% {
+      transform: rotate(2.5deg);
+    }
+    91% {
+      transform: rotate(-1deg);
+    }
+  }
+  @keyframes cz-ani-medal-medallion {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    15% {
+      transform: rotate(24deg);
+    }
+    34% {
+      transform: rotate(-36deg);
+    }
+    53% {
+      transform: rotate(21deg);
+    }
+    71% {
+      transform: rotate(-11deg);
+    }
+    86% {
+      transform: rotate(5deg);
+    }
+    94% {
+      transform: rotate(-1.4deg);
+    }
+  }
+}

@@ -1,27 +1,19 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Database, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Database. */
 export function DatabaseIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="database">
-      <g data-part="bit-a">
-        <path d="M7.5 1.5h.01" />
-      </g>
-      <g data-part="bit-b">
-        <path d="M10.5 1.5h.01" />
-      </g>
-      <g data-part="bit-c">
-        <path d="M13.5 1.5h.01" />
-      </g>
-      <g data-part="drum">
-        <path data-fill="solid" d="M4 6v12a8 3 0 0 0 16 0V6" />
-        <g data-part="band">
-          <path data-fill="cutout" d="M4 12a8 3 0 0 0 16 0" />
-        </g>
-      </g>
-      <g data-part="lid">
-        <path data-fill="knockout" d="M4 6a8 3 0 0 1 16 0 8 3 0 0 1-16 0z" />
+      <path
+        data-part="base"
+        data-fill="solid"
+        d="M4.65 14.95C7.45 16.93 16.55 16.93 19.35 14.95V18.3C19.35 21.8 4.65 21.8 4.65 18.3Z"
+      />
+      <g data-part="tray">
+        <path data-fill="solid" d="M4.65 5.66C4.65 2.2 19.35 2.2 19.35 5.66V10.15C19.35 13.08 4.65 13.08 4.65 10.15Z" />
+        <path d="M4.65 5.66C4.65 6.23 5.25 6.85 6.15 7.25M19.35 5.66C19.35 6.23 18.75 6.85 17.85 7.25" />
+        <path data-fill="cutout" d="M6.15 7.25C9.39 8.69 14.61 8.69 17.85 7.25" />
       </g>
     </AnimatedIcon>
   );

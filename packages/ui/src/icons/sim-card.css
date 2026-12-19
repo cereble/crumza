@@ -1,0 +1,68 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Both shells share the windup and land together. Only the rear card fades. */
+  .cz-ani-sim-card {
+    --cz-ani-span: 1160ms;
+  }
+  .cz-ani-sim-card [data-part="first"] {
+    --cz-ani-track: cz-ani-sim-card-first;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+  }
+  .cz-ani-sim-card [data-part="second"] {
+    --cz-ani-track: cz-ani-sim-card-second;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+    opacity: 0;
+  }
+  @keyframes cz-ani-sim-card-first {
+    0%,
+    95%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(-0.78px, -0.25px) rotate(-4deg);
+    }
+    36% {
+      transform: translate(2.14px, 0.37px) rotate(7deg);
+    }
+    49%,
+    57% {
+      transform: translate(1.91px, 0.2px) rotate(5deg);
+    }
+    79% {
+      transform: translate(-0.51px, 0px) rotate(-3deg);
+    }
+  }
+  @keyframes cz-ani-sim-card-second {
+    0%,
+    95%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      opacity: 0;
+    }
+    12% {
+      transform: translate(-0.78px, -0.25px) rotate(-4deg);
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.65;
+    }
+    33% {
+      transform: translate(-2.08px, -0.4px) rotate(-8deg);
+      opacity: 0.65;
+    }
+    47%,
+    57% {
+      transform: translate(-1.89px, -0.32px) rotate(-6deg);
+      opacity: 0.65;
+    }
+    63% {
+      opacity: 0.65;
+    }
+    79% {
+      transform: translate(-0.51px, 0px) rotate(-3deg);
+      opacity: 0;
+    }
+  }
+}

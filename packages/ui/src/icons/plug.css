@@ -1,0 +1,52 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Keep the pins rigid and pivot the cable where it leaves the housing. */
+  .cz-ani-plug {
+    --cz-ani-span: 1080ms;
+  }
+  .cz-ani-plug [data-part="connector"] {
+    --cz-ani-track: cz-ani-plug-seat;
+    --cz-ani-pull: -18deg;
+    --cz-ani-flex: 0;
+  }
+  .cz-ani-plug [data-part="cord"] {
+    --cz-ani-track: cz-ani-plug-seat;
+    --cz-ani-pull: -13deg;
+    --cz-ani-flex: 1;
+  }
+  .cz-ani-plug [data-part] {
+    transform-origin: 12px 16.1px;
+  }
+  @keyframes cz-ani-plug-seat {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.46, 0, 0.3, 1);
+    }
+    23% {
+      transform: translate(0.6px, 1.45px) rotate(var(--cz-ani-pull));
+      animation-timing-function: cubic-bezier(0.4, 0, 0.22, 1);
+    }
+    42% {
+      transform: translate(0px, -1.35px) rotate(calc(var(--cz-ani-flex) * -4deg));
+      animation-timing-function: cubic-bezier(0.28, 0.22, 0.32, 1);
+    }
+    54% {
+      transform: translate(0px, -1.35px) rotate(calc(var(--cz-ani-flex) * 15deg));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.26, 1);
+    }
+    70% {
+      transform: translate(0px, 0.29px) rotate(calc(var(--cz-ani-flex) * -10deg));
+      animation-timing-function: cubic-bezier(0.32, 0, 0.3, 1);
+    }
+    82% {
+      transform: translate(0px, -0.13px) rotate(calc(var(--cz-ani-flex) * 3.2deg));
+      animation-timing-function: cubic-bezier(0.35, 0, 0.29, 1);
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

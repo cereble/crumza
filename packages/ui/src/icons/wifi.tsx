@@ -1,76 +1,73 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Wi-Fi, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Wi-Fi. */
 export function WifiIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="wifi">
-      <g data-part="dot">
-        <path d="M12 19h.01" />
+      <g data-part="point">
+        <path data-fill="bead" d="M11.19 19.25c0-.58.23-.81.81-.81s.81.23.81.81-.23.81-.81.81-.81-.23-.81-.81Z" />
       </g>
-      <g data-part="arc-1">
-        <path d="M8.5 15.5a5 5 0 0 1 7 0" />
+      <g data-part="far">
+        <path data-fill="ink" d="M2.55 8.57C5.63 5.53 7.96 4.66 12 4.66s6.37.87 9.45 3.91" />
       </g>
-      <g data-part="arc-2">
-        <path d="M5.5 12.2a9 9 0 0 1 13 0" />
+      <g data-part="middle">
+        <path data-fill="ink" d="M5.66 12.02C7.75 9.97 9.2 9.33 12 9.33s4.25.64 6.34 2.69" />
       </g>
-      <g data-part="arc-3">
-        <path d="M2.5 9a13.5 13.5 0 0 1 19 0" />
+      <g data-part="near">
+        <path data-fill="ink" d="M8.75 15.45c1.03-1.03 1.89-1.5 3.25-1.5s2.22.47 3.25 1.5" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Wi-Fi 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Signal. */
 export function WifiIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="wifi-2">
-      <g data-part="ripple">
-        <circle cx="12" cy="12" r="3" />
+      <g data-part="beacon">
+        <path data-fill="bead" d="M11.36 12c0-.46.18-.64.64-.64s.64.18.64.64-.18.64-.64.64-.64-.18-.64-.64Z" />
       </g>
-      <g data-part="all">
-        <g data-part="inner">
-          <path d="M8.5 8.5a5 5 0 0 0 0 7" />
-          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-        </g>
-        <g data-part="outer">
-          <path d="M5.6 5.6a9 9 0 0 0 0 12.8" />
-          <path d="M18.4 5.6a9 9 0 0 1 0 12.8" />
-        </g>
-        <g data-part="dot">
-          <circle data-fill="solid" cx="12" cy="12" r="1.4" />
-        </g>
+      <g data-part="left">
+        <path data-fill="ink" d="M9 8.55C7.8 9.69 7.4 10.49 7.4 12s.4 2.31 1.6 3.45" />
+      </g>
+      <g data-part="right">
+        <path data-fill="ink" d="M15 8.55c1.2 1.14 1.6 1.94 1.6 3.45s-.4 2.31-1.6 3.45" />
+      </g>
+      <g data-part="left-edge">
+        <path data-fill="ink" d="M6.12 5.15C4.02 7.29 3.25 8.96 3.25 12s.77 4.71 2.87 6.85" />
+      </g>
+      <g data-part="right-edge">
+        <path data-fill="ink" d="M17.88 5.15c2.1 2.14 2.87 3.81 2.87 6.85s-.77 4.71-2.87 6.85" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Wi-Fi 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Hotspot. */
 export function WifiIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="wifi-3">
-      <g data-part="thud">
-        <path d="M2.5 22h-1.8M21.5 22h1.8" />
+      <g data-part="antenna">
+        <path data-fill="ink" d="M12 14.05V11.85" />
       </g>
-      <g data-part="jump">
-        <g data-part="body">
-          <g data-part="a2">
-            <path d="M6.4 6.3a8 8 0 0 1 11.2 0" />
-          </g>
-          <g data-part="a1">
-            <path d="M9.2 9.1a4 4 0 0 1 5.6 0" />
-          </g>
-          <path d="M12 14.5v-3" />
-          <rect data-fill="solid" x="3" y="14.5" width="18" height="6" rx="2.2" />
-          <path d="M6.5 20.5v1.2M17.5 20.5v1.2" />
-          <path data-fill="cutout" d="M14.5 17.5h2.5" />
-          <g data-part="led-1">
-            <path data-fill="cutout" d="M7 17.5h.01" />
-          </g>
-          <g data-part="led-2">
-            <path data-fill="cutout" d="M10.5 17.5h.01" />
-          </g>
-        </g>
+      <g data-part="near-band">
+        <path data-fill="ink" d="M9.08 9.08c.99-.96 1.7-1.28 2.92-1.28s1.93.32 2.92 1.28" />
+      </g>
+      <g data-part="far-band">
+        <path data-fill="ink" d="M5.83 6.23C7.92 4.24 9.39 3.7 12 3.7s4.08.54 6.17 2.53" />
+      </g>
+      <path
+        data-fill="solid"
+        d="M6.32 14.4h11.36c2.62 0 3.52.8 3.52 3.1s-.9 3.1-3.52 3.1H6.32c-2.62 0-3.52-.8-3.52-3.1s.9-3.1 3.52-3.1Z"
+      />
+      <path d="M6.5 21v.8M17.5 21v.8" />
+      <path data-fill="cutout" d="M14.5 17.5h3" />
+      <g data-part="power">
+        <path data-fill="cutout" d="M6.4 17.5h.2" />
+      </g>
+      <g data-part="link">
+        <path data-fill="cutout" d="M10.4 17.5h.2" />
       </g>
     </AnimatedIcon>
   );

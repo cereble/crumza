@@ -1,0 +1,98 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Folder open. */
+  .cz-ani-folder-open {
+    --cz-ani-span: 1480ms;
+  }
+  .cz-ani-folder-open [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .cz-ani-folder-open [data-part="spine"] {
+    --cz-ani-track: cz-ani-folder-open-shell;
+  }
+  .cz-ani-folder-open [data-part="lip"] {
+    --cz-ani-track: cz-ani-folder-open-shell;
+  }
+  .cz-ani-folder-open [data-part="photo"] {
+    --cz-ani-track: cz-ani-folder-open-photo;
+  }
+  @keyframes cz-ani-folder-open-shell {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    12% {
+      transform: translateY(-1.2px) rotate(-5deg);
+    }
+    28% {
+      transform: translateY(1.17px) rotate(3deg);
+    }
+    39% {
+      transform: translateY(0.91px) rotate(-1.7deg);
+    }
+    48%,
+    57% {
+      transform: translateY(1.13px) rotate(0deg);
+    }
+    68% {
+      transform: translateY(0.54px) rotate(3deg);
+    }
+    78% {
+      transform: translateY(1.2px) rotate(-3deg);
+    }
+    88% {
+      transform: translateY(-0.46px) rotate(1deg);
+    }
+  }
+  /* Match the pocket while tucked in, then lift and tilt the entire print. */
+  @keyframes cz-ani-folder-open-photo {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px) rotate(0deg) translate(-0.75px, 7.68px);
+      opacity: 0;
+    }
+    8%,
+    84% {
+      opacity: 0;
+    }
+    11%,
+    80% {
+      opacity: 1;
+    }
+    12% {
+      transform: translateY(-1.2px) rotate(-5deg) translate(-0.75px, 7.68px);
+      opacity: 1;
+    }
+    30% {
+      transform: translateY(0.39px) rotate(7deg) translate(-0.31px, 0px);
+      opacity: 1;
+    }
+    40% {
+      transform: translateY(0.12px) rotate(-4deg) translate(0.24px, 0px);
+      opacity: 1;
+    }
+    50%,
+    58% {
+      transform: translateY(0px) rotate(0deg) translate(0px, 0px);
+      opacity: 1;
+    }
+    65% {
+      transform: translateY(-0.18px) rotate(4deg) translate(0.1px, 0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.51, 0, 0.54, 1);
+    }
+    78% {
+      transform: translateY(1.2px) rotate(-3deg) translate(-0.75px, 7.68px);
+      opacity: 1;
+    }
+    88% {
+      transform: translateY(-0.46px) rotate(1deg) translate(-0.75px, 7.68px);
+      opacity: 0;
+    }
+  }
+}

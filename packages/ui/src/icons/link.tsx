@@ -1,65 +1,64 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Link, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Link. */
 export function LinkIcon(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="link">
-      <g data-part="link-a">
-        <path d="M10 13.5a4 4 0 0 0 6 .4l2.6-2.6a4 4 0 0 0-5.7-5.7l-1.4 1.4" />
-      </g>
-      <g data-part="link-b">
-        <path d="M14 10.5a4 4 0 0 0-6-.4l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.4-1.4" />
-      </g>
-      <g data-part="spark">
-        <path d="M10.30 10.30L9.03 9.03" />
-        <path d="M13.70 10.30L14.97 9.03" />
-        <path d="M13.70 13.70L14.97 14.97" />
-        <path d="M10.30 13.70L9.03 14.97" />
+      <path
+        data-part="lower"
+        data-fill="ink"
+        d="M6.824 10.063L5.014 11.873C2.652 14.234 3.281 16.448 5.417 18.583C7.552 20.719 9.766 21.348 12.127 18.986L13.937 17.176"
+      />
+      <path
+        data-part="upper"
+        data-fill="ink"
+        d="M17.176 13.937L18.986 12.127C21.348 9.766 20.719 7.552 18.583 5.417C16.448 3.281 14.234 2.652 11.873 5.014L10.063 6.824"
+      />
+      <g data-part="pin">
+        <path data-fill="ink" d="M9.35 14.65L14.65 9.35" />
+        <path data-part="tick" data-fill="ink" opacity="0" d="M9.35 14.65L6.61 11.91" />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Link 2, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Chain. */
 export function LinkIcon2(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="link-2">
-      <g data-part="spark">
-        <path d="M9.46 6.56L8.37 4.21" />
-        <path d="M12 6L12 3.4" />
-        <path d="M14.54 6.56L15.63 4.21" />
-        <path d="M14.54 17.44L15.63 19.79" />
-        <path d="M12 18L12 20.6" />
-        <path d="M9.46 17.44L8.37 19.79" />
-      </g>
-      <g data-part="pair">
-        <g data-part="a">
-          <rect x="2.5" y="8.5" width="11" height="7" rx="3.5" />
-        </g>
-        <g data-part="b">
-          <rect x="10.5" y="8.5" width="11" height="7" rx="3.5" />
-        </g>
+      <g data-part="coupling">
+        <path
+          data-part="left"
+          data-fill="ink"
+          d="M6.69 7.36C4.17 7.47 2.81 8.91 2.81 12C2.81 15.16 4.32 16.62 7.56 16.62H9.31C12.21 16.62 14.01 15.14 14.01 12.18V11.47"
+        />
+        <path
+          data-part="right"
+          data-fill="ink"
+          d="M17.31 16.64C19.83 16.53 21.19 15.09 21.19 12C21.19 8.84 19.68 7.38 16.44 7.38H14.69C11.79 7.38 9.99 8.86 9.99 11.82V12.53"
+        />
       </g>
     </AnimatedIcon>
   );
 }
 
-/** Link 3, an animated icon. It plays on a hover of itself or of the control around it, unless `trigger` says otherwise. */
+/** Horizontal link. */
 export function LinkIcon3(props: IconProps): ReactElement {
   return (
     <AnimatedIcon {...props} icon="link-3">
-      <g data-part="zap">
-        <path d="M12 5.5V3M9 6.3 7.8 4.2M15 6.3l1.2-2.1M12 18.5V21M9 17.7l-1.2 2.1M15 17.7l1.2 2.1" />
-      </g>
-      <g data-part="all">
-        <g data-part="left">
-          <path d="M9 17H7A5 5 0 0 1 7 7h2" />
-        </g>
-        <g data-part="right">
-          <path d="M15 7h2a5 5 0 0 1 0 10h-2" />
-        </g>
-        <path data-part="bar" pathLength="1" d="M8 12h8" />
+      <path
+        data-part="left"
+        data-fill="ink"
+        d="M9.34 17.2H8.2C4.65 17.2 2.92 15.63 2.92 12C2.92 8.37 4.65 6.8 8.2 6.8H9.34"
+      />
+      <path
+        data-part="right"
+        data-fill="ink"
+        d="M14.66 6.8H15.8C19.35 6.8 21.08 8.37 21.08 12C21.08 15.63 19.35 17.2 15.8 17.2H14.66"
+      />
+      <g data-part="crest">
+        <path data-part="pin" data-fill="ink" d="M8.3 12H15.7" />
       </g>
     </AnimatedIcon>
   );

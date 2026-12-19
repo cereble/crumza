@@ -1,0 +1,68 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Credit card. */
+  .cz-ani-credit-card {
+    --cz-ani-span: 1090ms;
+  }
+  .cz-ani-credit-card [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.48, 1);
+  }
+  .cz-ani-credit-card [data-part="back"] {
+    --cz-ani-track: cz-ani-credit-card-back;
+  }
+  @keyframes cz-ani-credit-card-back {
+    0% {
+      transform: none;
+    }
+    13% {
+      transform: translate(0.12px, 0.46px) rotate(-2.2deg);
+    }
+    20%,
+    65% {
+      opacity: 0;
+    }
+    28%,
+    56% {
+      opacity: 1;
+    }
+    33% {
+      transform: translate(-0.28px, 3.16px) rotate(-7.75deg);
+    }
+    51% {
+      transform: translate(-0.18px, 3.04px) rotate(-7.25deg);
+    }
+    75% {
+      transform: translate(-0.2px, 0.38px) rotate(-1.9deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-credit-card [data-part="front"] {
+    --cz-ani-track: cz-ani-credit-card-front;
+  }
+  @keyframes cz-ani-credit-card-front {
+    0%,
+    1%,
+    94%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translate(0.12px, 0.46px) rotate(-2.2deg);
+    }
+    38% {
+      transform: translate(0.18px, -2.64px) rotate(6.25deg);
+    }
+    49% {
+      transform: translate(0.16px, -2.55px) rotate(5.85deg);
+    }
+    75% {
+      transform: translate(-0.2px, 0.38px) rotate(-1.9deg);
+    }
+    85% {
+      transform: translate(0.06px, -0.14px) rotate(0.6deg);
+    }
+  }
+}

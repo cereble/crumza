@@ -2,1048 +2,429 @@
 
 @layer crumza.components {
   /* Binary. */
-  .cz-ani-binary [data-part="top"] {
-    transform-origin: 12px 6.75px;
+  .cz-ani-binary {
+    --cz-ani-span: 1700ms;
   }
-  .cz-ani-binary [data-part="bot"] {
-    transform-origin: 12px 17.25px;
+  /* Counter-rotate each numeral as the bits change places. */
+  .cz-ani-binary [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.3, 1);
   }
-  .cz-ani-binary [data-part="z1"] {
-    transform-origin: 7.5px 6.75px;
+  .cz-ani-binary [data-part="high"] {
+    --cz-ani-track: cz-ani-binary-shift;
+    --cz-ani-binary-bit: -4.95px, -4.95px;
+    --cz-ani-binary-reset: 4.95px, 4.95px;
   }
-  .cz-ani-binary [data-part="o1"] {
-    transform-origin: 17px 10.5px;
+  .cz-ani-binary [data-part="upper"] {
+    --cz-ani-track: cz-ani-binary-shift;
+    --cz-ani-binary-bit: 4.95px, -4.95px;
+    --cz-ani-binary-reset: -4.95px, 4.95px;
   }
-  .cz-ani-binary [data-part="o2"] {
-    transform-origin: 8px 21px;
+  .cz-ani-binary [data-part="lower"] {
+    --cz-ani-track: cz-ani-binary-shift;
+    --cz-ani-binary-bit: -4.95px, 4.95px;
+    --cz-ani-binary-reset: 4.95px, -4.95px;
   }
-  .cz-ani-binary [data-part="z2"] {
-    transform-origin: 16.5px 17.25px;
+  .cz-ani-binary [data-part="low"] {
+    --cz-ani-track: cz-ani-binary-shift;
+    --cz-ani-binary-bit: 4.95px, 4.95px;
+    --cz-ani-binary-reset: -4.95px, -4.95px;
   }
-  .cz-ani-binary :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
-  }
-  @keyframes cz-ani-binary-top {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    3% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    12.44% {
-      transform: translate(-2.72px, 0px) scale(0.824, 1.11);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    26.6% {
-      transform: translate(17px, 0px) scale(1.22, 0.846);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    26.72% {
-      transform: translate(-17px, 0px) scale(1.22, 0.846);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    45.48% {
-      transform: translate(1.53px, 0px) scale(0.824, 1.11);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    54.33% {
-      transform: translate(-0.51px, 0px) scale(1.03, 1.03);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    62% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  @keyframes cz-ani-binary-shift {
+    0%,
     100% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
+      transform: rotate(0deg) translate(var(--cz-ani-binary-bit)) rotate(0deg) translate(var(--cz-ani-binary-reset));
     }
-  }
-  @keyframes cz-ani-binary-bot {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    10% {
+      transform: rotate(-6deg) translate(var(--cz-ani-binary-bit)) rotate(10deg) translate(var(--cz-ani-binary-reset));
+      animation-timing-function: cubic-bezier(0.46, 0, 0.73, 0.45);
     }
-    11% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    24% {
+      transform: rotate(45deg) translate(var(--cz-ani-binary-bit)) rotate(-48deg) translate(var(--cz-ani-binary-reset));
+      animation-timing-function: cubic-bezier(0.27, 0.55, 0.54, 1);
     }
-    20.44% {
-      transform: translate(2.72px, 0px) scale(0.824, 1.11);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    38% {
+      transform: rotate(96deg) translate(var(--cz-ani-binary-bit)) rotate(-91.5deg)
+        translate(var(--cz-ani-binary-reset));
     }
-    34.6% {
-      transform: translate(-17px, 0px) scale(1.22, 0.846);
-      opacity: 0;
-      animation-timing-function: linear;
+    48% {
+      transform: rotate(90deg) translate(var(--cz-ani-binary-bit)) rotate(-90deg) translate(var(--cz-ani-binary-reset));
     }
-    34.72% {
-      transform: translate(17px, 0px) scale(1.22, 0.846);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    53.48% {
-      transform: translate(-1.53px, 0px) scale(0.824, 1.11);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    62.33% {
-      transform: translate(0.51px, 0px) scale(1.03, 1.03);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    70% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: translate(0px, 0px) scale(1, 1);
-      opacity: 1;
-    }
-  }
-  @keyframes cz-ani-binary-z1 {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    56% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    64% {
-      transform: scale(1.25, 0.75);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    74% {
-      transform: scale(0.88, 1.14);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    84% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-binary-o1 {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    50% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    57.2% {
-      transform: rotate(22deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    64.4% {
-      transform: rotate(-14.706deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    71.6% {
-      transform: rotate(8.336deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    78.8% {
-      transform: rotate(-3.159deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    86% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
-  }
-  @keyframes cz-ani-binary-o2 {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    58% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    65.2% {
-      transform: rotate(-22deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    72.4% {
-      transform: rotate(14.706deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    79.6% {
-      transform: rotate(-8.336deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    86.8% {
-      transform: rotate(3.159deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    94% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
-  }
-  @keyframes cz-ani-binary-z2 {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    64% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    72% {
-      transform: scale(1.25, 0.75);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    82% {
-      transform: scale(0.88, 1.14);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    92% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-binary[data-playing] [data-part="top"],
-    .cz-ani-binary[data-trigger="loop"] [data-part="top"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="top"] {
-      animation: cz-ani-binary-top calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-playing] [data-part="bot"],
-    .cz-ani-binary[data-trigger="loop"] [data-part="bot"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="bot"] {
-      animation: cz-ani-binary-bot calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-playing] [data-part="z1"],
-    .cz-ani-binary[data-trigger="loop"] [data-part="z1"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="z1"] {
-      animation: cz-ani-binary-z1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-playing] [data-part="o1"],
-    .cz-ani-binary[data-trigger="loop"] [data-part="o1"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="o1"] {
-      animation: cz-ani-binary-o1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-playing] [data-part="o2"],
-    .cz-ani-binary[data-trigger="loop"] [data-part="o2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="o2"] {
-      animation: cz-ani-binary-o2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-playing] [data-part="z2"],
-    .cz-ani-binary[data-trigger="loop"] [data-part="z2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="z2"] {
-      animation: cz-ani-binary-z2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-binary[data-trigger="hover"]:hover [data-part="top"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="top"] {
-      animation: cz-ani-binary-top calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:hover [data-part="bot"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="bot"] {
-      animation: cz-ani-binary-bot calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:hover [data-part="z1"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="z1"] {
-      animation: cz-ani-binary-z1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:hover [data-part="o1"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="o1"] {
-      animation: cz-ani-binary-o1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:hover [data-part="o2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="o2"] {
-      animation: cz-ani-binary-o2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:hover [data-part="z2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="z2"] {
-      animation: cz-ani-binary-z2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-binary[data-trigger="hover"]:active [data-part="top"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="top"] {
-      animation: cz-ani-binary-top calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:active [data-part="bot"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="bot"] {
-      animation: cz-ani-binary-bot calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:active [data-part="z1"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="z1"] {
-      animation: cz-ani-binary-z1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:active [data-part="o1"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="o1"] {
-      animation: cz-ani-binary-o1 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:active [data-part="o2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="o2"] {
-      animation: cz-ani-binary-o2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary[data-trigger="hover"]:active [data-part="z2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary[data-trigger="hover"]
-      [data-part="z2"] {
-      animation: cz-ani-binary-z2 calc(1500ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-
-  /* Binary 2. */
-  .cz-ani-binary-2 [data-part="lz"] {
-    transform-origin: 8.5px 12px;
-  }
-  .cz-ani-binary-2 [data-part="lo"] {
-    transform-origin: 15.5px 12px;
-  }
-  .cz-ani-binary-2 [data-part="burst"] {
-    opacity: 0;
-  }
-  .cz-ani-binary-2 :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
-  }
-  @keyframes cz-ani-binary-2-disc {
-    0% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    3% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    12% {
-      transform: rotate(-10deg) scale(0.9, 0.9);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    40% {
-      transform: rotate(10deg) scale(1.05, 1.05);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    62% {
-      transform: rotate(-5deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    70% {
-      transform: rotate(0deg) scale(1.14, 1.14);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    82% {
-      transform: rotate(0deg) scale(0.96, 0.96);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    91% {
-      transform: rotate(0deg) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(0deg) scale(1, 1);
-    }
-  }
-  @keyframes cz-ani-binary-2-orbit {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    8% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    17% {
-      transform: rotate(-30deg);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    64% {
-      transform: rotate(374deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    77% {
-      transform: rotate(355deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    87% {
-      transform: rotate(360deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes cz-ani-binary-2-lz {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    8% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    17% {
-      transform: rotate(30deg);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    64% {
-      transform: rotate(-374deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    77% {
-      transform: rotate(-355deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    87% {
-      transform: rotate(-360deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(-360deg);
-    }
-  }
-  @keyframes cz-ani-binary-2-lo {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    8% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    17% {
-      transform: rotate(30deg);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    64% {
-      transform: rotate(-374deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    77% {
-      transform: rotate(-355deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    87% {
-      transform: rotate(-360deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: rotate(-360deg);
-    }
-  }
-  @keyframes cz-ani-binary-2-burst {
-    0% {
-      transform: rotate(0deg) scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    67.9% {
-      transform: rotate(0deg) scale(0.75, 0.75);
-      opacity: 0;
-      animation-timing-function: linear;
+    55% {
+      transform: rotate(90deg) translate(var(--cz-ani-binary-bit)) rotate(-90deg) translate(var(--cz-ani-binary-reset));
+      animation-timing-function: cubic-bezier(0.46, 0, 0.73, 0.45);
     }
     68% {
-      transform: rotate(0deg) scale(0.75, 0.75);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      transform: rotate(45deg) translate(var(--cz-ani-binary-bit)) rotate(-42deg) translate(var(--cz-ani-binary-reset));
+      animation-timing-function: cubic-bezier(0.27, 0.55, 0.54, 1);
     }
-    82.3% {
-      transform: rotate(18.92deg) scale(1.094, 1.094);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    81% {
+      transform: rotate(-6deg) translate(var(--cz-ani-binary-bit)) rotate(1.5deg) translate(var(--cz-ani-binary-reset));
     }
-    94% {
-      transform: rotate(22deg) scale(1.15, 1.15);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    100% {
-      transform: rotate(22deg) scale(1.15, 1.15);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-binary-2[data-playing] [data-part="disc"],
-    .cz-ani-binary-2[data-trigger="loop"] [data-part="disc"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="disc"] {
-      animation: cz-ani-binary-2-disc calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-playing] [data-part="orbit"],
-    .cz-ani-binary-2[data-trigger="loop"] [data-part="orbit"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="orbit"] {
-      animation: cz-ani-binary-2-orbit calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-playing] [data-part="lz"],
-    .cz-ani-binary-2[data-trigger="loop"] [data-part="lz"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="lz"] {
-      animation: cz-ani-binary-2-lz calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-playing] [data-part="lo"],
-    .cz-ani-binary-2[data-trigger="loop"] [data-part="lo"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="lo"] {
-      animation: cz-ani-binary-2-lo calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-playing] [data-part="burst"],
-    .cz-ani-binary-2[data-trigger="loop"] [data-part="burst"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="burst"] {
-      animation: cz-ani-binary-2-burst calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-binary-2[data-trigger="hover"]:hover [data-part="disc"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="disc"] {
-      animation: cz-ani-binary-2-disc calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:hover [data-part="orbit"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="orbit"] {
-      animation: cz-ani-binary-2-orbit calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:hover [data-part="lz"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="lz"] {
-      animation: cz-ani-binary-2-lz calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:hover [data-part="lo"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="lo"] {
-      animation: cz-ani-binary-2-lo calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:hover [data-part="burst"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="burst"] {
-      animation: cz-ani-binary-2-burst calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-binary-2[data-trigger="hover"]:active [data-part="disc"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="disc"] {
-      animation: cz-ani-binary-2-disc calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:active [data-part="orbit"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="orbit"] {
-      animation: cz-ani-binary-2-orbit calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:active [data-part="lz"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="lz"] {
-      animation: cz-ani-binary-2-lz calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:active [data-part="lo"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="lo"] {
-      animation: cz-ani-binary-2-lo calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-2[data-trigger="hover"]:active [data-part="burst"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-2[data-trigger="hover"]
-      [data-part="burst"] {
-      animation: cz-ani-binary-2-burst calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    91% {
+      transform: rotate(1.7deg) translate(var(--cz-ani-binary-bit)) rotate(-0.15deg)
+        translate(var(--cz-ani-binary-reset));
     }
   }
 
-  /* Binary 3. */
-  .cz-ani-binary-3 [data-part="page"] {
-    transform-origin: 12px 21.5px;
+  /* Binary circle. */
+  .cz-ani-binary-2 {
+    --cz-ani-span: 1440ms;
   }
-  .cz-ani-binary-3 [data-part="da"] {
-    transform-origin: 8.75px 14.75px;
+  .cz-ani-binary-2 [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.29, 1);
   }
-  .cz-ani-binary-3 [data-part="da2"] {
-    transform-origin: 8.75px 14.75px;
+  .cz-ani-binary-2 [data-part="disc"] {
+    --cz-ani-track: cz-ani-binary-2-disc;
   }
-  .cz-ani-binary-3 [data-part="db"] {
-    transform-origin: 14.75px 14.75px;
-  }
-  .cz-ani-binary-3 [data-part="db2"] {
-    transform-origin: 14.75px 14.75px;
-  }
-  .cz-ani-binary-3 [data-part="da2"] {
-    opacity: 0;
-  }
-  .cz-ani-binary-3 [data-part="db2"] {
-    opacity: 0;
-  }
-  .cz-ani-binary-3 [data-part="spark"] {
-    opacity: 0;
-  }
-  .cz-ani-binary-3 :not(g):not([pathLength]) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: calc(var(--cz-ani-stroke, 1.5) * var(--cz-ani-size, 24px) / 24);
-  }
-  @keyframes cz-ani-binary-3-page {
-    0% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    3% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    8.92% {
-      transform: translate(0px, 1.1px) scale(1.14, 0.86);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    21.5% {
-      transform: translate(0px, -3.5px) scale(0.93, 1.084);
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    30.38% {
-      transform: translate(0px, 1px) scale(1.154, 0.846);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    35.56% {
-      transform: translate(0px, -0.35px) scale(0.965, 1.035);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    40% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    66% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    72% {
-      transform: translate(0px, 0.4px) scale(1.06, 0.95);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    80% {
-      transform: translate(0px, -0.8px) scale(0.97, 1.03);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    90% {
-      transform: translate(0px, 0px) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  @keyframes cz-ani-binary-2-disc {
+    0%,
     100% {
-      transform: translate(0px, 0px) scale(1, 1);
+      transform: none;
     }
-  }
-  @keyframes cz-ani-binary-3-da {
-    0% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    6%,
+    52% {
+      transform: translate(-0.24px, 0.42px) rotate(-4deg);
     }
-    26% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    15%,
+    61% {
+      transform: translate(0.55px, -0.54px) rotate(5.6deg);
     }
-    34% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: linear;
+    23%,
+    69% {
+      transform: translateY(0.14px) rotate(-0.7deg);
     }
-    34.1% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: linear;
+    29%,
+    75% {
+      transform: translateY(0.31px) rotate(1.7deg);
     }
-    64% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: linear;
+    36%,
+    82% {
+      transform: translate(-0.52px, -0.48px) rotate(-3.4deg);
     }
-    64.1% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    73% {
-      transform: scale(1, 1.18);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    81% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-      opacity: 1;
-    }
-  }
-  @keyframes cz-ani-binary-3-da2 {
-    0% {
-      transform: scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    34% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    34.1% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    43% {
-      transform: scale(1, 1.18);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    50% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    56% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    64% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: linear;
-    }
-    64.1% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-    }
-  }
-  @keyframes cz-ani-binary-3-db {
-    0% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    36% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    44% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: linear;
-    }
-    44.1% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    74% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    74.1% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    83% {
-      transform: scale(1, 1.18);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+    45%,
     91% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-      opacity: 1;
+      transform: translateY(0.08px) rotate(0.8deg);
     }
   }
-  @keyframes cz-ani-binary-3-db2 {
-    0% {
-      transform: scale(1, 1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    44% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: linear;
-    }
-    44.1% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    53% {
-      transform: scale(1, 1.18);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    60% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-    66% {
-      transform: scale(1, 1);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    74% {
-      transform: scale(1, 0.1);
-      opacity: 1;
-      animation-timing-function: linear;
-    }
-    74.1% {
-      transform: scale(1, 0.1);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  .cz-ani-binary-2 [data-part="left-zero"] {
+    --cz-ani-track: cz-ani-binary-2-left-zero;
+  }
+  @keyframes cz-ani-binary-2-left-zero {
+    0%,
+    4%,
+    66%,
     100% {
-      transform: scale(1, 0.1);
+      opacity: 1;
+      transform: none;
+    }
+    9% {
+      opacity: 1;
+      transform: translateY(-0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375% {
       opacity: 0;
+      transform: translateY(-0.77px);
+    }
+    55% {
+      opacity: 0;
+      transform: translateY(0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    56.25% {
+      opacity: 1;
+      transform: translateY(0.77px);
+    }
+    61% {
+      opacity: 1;
+      transform: translateY(-0.33px);
     }
   }
-  @keyframes cz-ani-binary-3-spark {
-    0% {
-      transform: rotate(0deg) scale(1, 1);
+  .cz-ani-binary-2 [data-part="left-one"] {
+    --cz-ani-track: cz-ani-binary-2-left-one;
+  }
+  @keyframes cz-ani-binary-2-left-one {
+    0%,
+    100% {
       opacity: 0;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      transform: none;
     }
-    71.9% {
-      transform: rotate(-25deg) scale(0.6, 0.6);
+    9% {
       opacity: 0;
-      animation-timing-function: linear;
+      transform: translateY(0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375% {
+      opacity: 1;
+      transform: translateY(0.77px);
+    }
+    15% {
+      opacity: 1;
+      transform: translateY(-0.33px);
+    }
+    20%,
+    50% {
+      opacity: 1;
+      transform: none;
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(-0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    56.25% {
+      opacity: 0;
+      transform: translateY(-0.77px);
+    }
+  }
+  .cz-ani-binary-2 [data-part="right-zero"] {
+    --cz-ani-track: cz-ani-binary-2-right-zero;
+  }
+  @keyframes cz-ani-binary-2-right-zero {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    9%,
+    55% {
+      opacity: 0;
+      transform: translateY(0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375%,
+    56.25% {
+      opacity: 1;
+      transform: translateY(0.77px);
+    }
+    15%,
+    61% {
+      opacity: 1;
+      transform: translateY(-0.33px);
+    }
+    20%,
+    27%,
+    66%,
+    73% {
+      opacity: 1;
+      transform: none;
+    }
+    32%,
+    78% {
+      opacity: 1;
+      transform: translateY(-0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    32.8125%,
+    79.6875% {
+      opacity: 0;
+      transform: translateY(-0.77px);
+    }
+  }
+  .cz-ani-binary-2 [data-part="right-one"] {
+    --cz-ani-track: cz-ani-binary-2-right-one;
+  }
+  @keyframes cz-ani-binary-2-right-one {
+    0%,
+    4%,
+    43%,
+    50%,
+    89%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    9%,
+    55% {
+      opacity: 1;
+      transform: translate(-0.27px, -0.6px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375%,
+    56.25% {
+      opacity: 0;
+      transform: translate(-0.27px, -0.6px);
+    }
+    32%,
+    78% {
+      opacity: 0;
+      transform: translate(-0.27px, 0.6px);
+      animation-timing-function: steps(1, end);
+    }
+    32.8125%,
+    79.6875% {
+      opacity: 1;
+      transform: translate(-0.27px, 0.6px);
+    }
+    38%,
+    84% {
+      opacity: 1;
+      transform: translateY(-0.33px);
+    }
+  }
+
+  /* Binary file. */
+  .cz-ani-binary-3 {
+    --cz-ani-span: 1620ms;
+  }
+  .cz-ani-binary-3 [data-part] {
+    animation-timing-function: cubic-bezier(0.35, 0, 0.24, 1);
+  }
+  .cz-ani-binary-3 [data-part="sheet"] {
+    --cz-ani-track: cz-ani-binary-3-sheet;
+  }
+  @keyframes cz-ani-binary-3-sheet {
+    0% {
+      transform: none;
+    }
+    9% {
+      transform: translate(-0.8px, 0.2px) rotate(4deg);
+    }
+    28% {
+      transform: translate(0.57px, 0px) rotate(-6deg);
+    }
+    41% {
+      transform: translate(0.52px, 0.3px) rotate(4deg);
+    }
+    49% {
+      transform: translate(0.3px, 0.03px) rotate(2deg);
+    }
+    61% {
+      transform: translate(-0.51px, -0.05px) rotate(5deg);
+    }
+    76% {
+      transform: translate(0.71px, 0.05px) rotate(-6deg);
+    }
+    89% {
+      transform: translate(-0.56px, 0.34px) rotate(4deg);
+    }
+    95% {
+      transform: translate(0.06px, -0.03px) rotate(-1deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .cz-ani-binary-3 [data-part="one"] {
+    --cz-ani-track: cz-ani-binary-3-one;
+    transform-origin: 9.25px 14.5px;
+  }
+  @keyframes cz-ani-binary-3-one {
+    0% {
+      transform: none;
+    }
+    8% {
+      transform: translate(-0.05px, 0.44px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.59, 0.91);
+    }
+    18% {
+      transform: translate(-0.43px, -5.98px) rotate(-58deg);
+      animation-timing-function: cubic-bezier(0.37, 0.11, 0.62, 0.8);
+    }
+    25% {
+      transform: translate(2.35px, -4.04px) rotate(-90deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
+    }
+    28% {
+      transform: translate(4.26px, -4.05px) rotate(-75deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
+    }
+    32% {
+      transform: translate(6.18px, -2.9px) rotate(-51deg);
+      animation-timing-function: cubic-bezier(0.4, 0.48, 0.57, 1);
+    }
+    42% {
+      transform: translate(6.69px, 0.35px) rotate(5deg);
+    }
+    49% {
+      transform: translate(6.47px, 0px) rotate(0deg);
+    }
+    57% {
+      transform: translate(6.47px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 0.52);
+    }
+    68% {
+      transform: translate(6.18px, -2.9px) rotate(-51deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
     }
     72% {
-      transform: rotate(-25deg) scale(0.6, 0.6);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translate(4.26px, -4.05px) rotate(-75deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
     }
-    84.1% {
-      transform: rotate(18deg) scale(1.073, 1.073);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    75% {
+      transform: translate(2.35px, -4.04px) rotate(-90deg);
+      animation-timing-function: cubic-bezier(0.38, 0.2, 0.63, 0.89);
     }
-    94% {
-      transform: rotate(25deg) scale(1.15, 1.15);
-      opacity: 0;
-      animation-timing-function: linear;
+    82% {
+      transform: translate(-0.43px, -5.98px) rotate(-58deg);
+      animation-timing-function: cubic-bezier(0.41, 0.09, 0.63, 1);
+    }
+    92% {
+      transform: translate(-0.05px, 0.44px) rotate(4deg);
     }
     100% {
-      transform: rotate(25deg) scale(1.15, 1.15);
-      opacity: 0;
+      transform: none;
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .cz-ani-binary-3[data-playing] [data-part="page"],
-    .cz-ani-binary-3[data-trigger="loop"] [data-part="page"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="page"] {
-      animation: cz-ani-binary-3-page calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-3[data-playing] [data-part="da"],
-    .cz-ani-binary-3[data-trigger="loop"] [data-part="da"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="da"] {
-      animation: cz-ani-binary-3-da calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-3[data-playing] [data-part="da2"],
-    .cz-ani-binary-3[data-trigger="loop"] [data-part="da2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="da2"] {
-      animation: cz-ani-binary-3-da2 calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-3[data-playing] [data-part="db"],
-    .cz-ani-binary-3[data-trigger="loop"] [data-part="db"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="db"] {
-      animation: cz-ani-binary-3-db calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-3[data-playing] [data-part="db2"],
-    .cz-ani-binary-3[data-trigger="loop"] [data-part="db2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="db2"] {
-      animation: cz-ani-binary-3-db2 calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-3[data-playing] [data-part="spark"],
-    .cz-ani-binary-3[data-trigger="loop"] [data-part="spark"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):focus-visible
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="spark"] {
-      animation: cz-ani-binary-3-spark calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
-    }
-    .cz-ani-binary-3[data-trigger="loop"] [data-part] {
-      animation-iteration-count: infinite;
-    }
+  .cz-ani-binary-3 [data-part="zero"] {
+    --cz-ani-track: cz-ani-binary-3-zero;
+    transform-origin: 15px 14.5px;
   }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .cz-ani-binary-3[data-trigger="hover"]:hover [data-part="page"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="page"] {
-      animation: cz-ani-binary-3-page calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+  @keyframes cz-ani-binary-3-zero {
+    0% {
+      transform: none;
     }
-    .cz-ani-binary-3[data-trigger="hover"]:hover [data-part="da"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="da"] {
-      animation: cz-ani-binary-3-da calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    8% {
+      transform: translate(0.38px, 0.26px) rotate(5deg);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.59, 0.91);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:hover [data-part="da2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="da2"] {
-      animation: cz-ani-binary-3-da2 calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    18% {
+      transform: translate(0.35px, 0.63px) rotate(-22deg);
+      animation-timing-function: cubic-bezier(0.37, 0.11, 0.62, 0.8);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:hover [data-part="db"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="db"] {
-      animation: cz-ani-binary-3-db calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    25% {
+      transform: translate(-2.9px, 2.11px) rotate(-90deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:hover [data-part="db2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="db2"] {
-      animation: cz-ani-binary-3-db2 calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    28% {
+      transform: translate(-4.34px, 1.84px) rotate(-74deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:hover [data-part="spark"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):hover
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="spark"] {
-      animation: cz-ani-binary-3-spark calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    32% {
+      transform: translate(-5.93px, 0.79px) rotate(-36deg);
+      animation-timing-function: cubic-bezier(0.4, 0.48, 0.57, 1);
     }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none) {
-    .cz-ani-binary-3[data-trigger="hover"]:active [data-part="page"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="page"] {
-      animation: cz-ani-binary-3-page calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    42% {
+      transform: translate(-6.61px, -0.36px) rotate(7deg);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:active [data-part="da"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="da"] {
-      animation: cz-ani-binary-3-da calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    49% {
+      transform: translate(-6.2px, 0px) rotate(0deg);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:active [data-part="da2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="da2"] {
-      animation: cz-ani-binary-3-da2 calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    57% {
+      transform: translate(-6.2px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 0.52);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:active [data-part="db"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="db"] {
-      animation: cz-ani-binary-3-db calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    68% {
+      transform: translate(-5.93px, 0.79px) rotate(-36deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:active [data-part="db2"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="db2"] {
-      animation: cz-ani-binary-3-db2 calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    72% {
+      transform: translate(-4.34px, 1.84px) rotate(-74deg);
+      animation-timing-function: cubic-bezier(0.32, 0.26, 0.66, 0.74);
     }
-    .cz-ani-binary-3[data-trigger="hover"]:active [data-part="spark"],
-    :is(button, a, summary, label, [role="button"], [data-ani-trigger]):active
-      .cz-ani-binary-3[data-trigger="hover"]
-      [data-part="spark"] {
-      animation: cz-ani-binary-3-spark calc(1550ms / var(--cz-ani-speed, 1)) linear 1 both;
+    75% {
+      transform: translate(-2.9px, 2.11px) rotate(-90deg);
+      animation-timing-function: cubic-bezier(0.38, 0.2, 0.63, 0.89);
+    }
+    82% {
+      transform: translate(0.35px, 0.63px) rotate(-22deg);
+      animation-timing-function: cubic-bezier(0.41, 0.09, 0.63, 1);
+    }
+    92% {
+      transform: translate(0.38px, 0.26px) rotate(5deg);
+    }
+    100% {
+      transform: none;
     }
   }
 }

@@ -1,0 +1,89 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bed. */
+  .cz-ani-bed {
+    --cz-ani-span: 1450ms;
+  }
+  .cz-ani-bed [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.5, 1);
+  }
+  .cz-ani-bed [data-part="pillow"] {
+    --cz-ani-track: cz-ani-bed-fluff, cz-ani-bed-tip;
+    transform-origin: 8.47px 13.59px;
+  }
+  .cz-ani-bed [data-part="duvet"] {
+    --cz-ani-track: cz-ani-bed-lift;
+    transform-origin: 17.7px 15.5px;
+  }
+  @keyframes cz-ani-bed-fluff {
+    0%,
+    95%,
+    100% {
+      translate: 0px 0px;
+    }
+    12% {
+      translate: 0px 0.28px;
+      animation-timing-function: cubic-bezier(0.21, 0.5, 0.47, 1);
+    }
+    35% {
+      translate: 0.14px -7.41px;
+      animation-timing-function: cubic-bezier(0.53, 0, 0.79, 0.5);
+    }
+    57% {
+      translate: 0px 0.2px;
+      animation-timing-function: cubic-bezier(0.21, 0.5, 0.48, 1);
+    }
+    70% {
+      translate: 0.06px -2.7px;
+      animation-timing-function: cubic-bezier(0.52, 0, 0.79, 0.5);
+    }
+    83% {
+      translate: 0px 0.15px;
+    }
+  }
+  @keyframes cz-ani-bed-tip {
+    0%,
+    97%,
+    100% {
+      rotate: 0deg;
+    }
+    14% {
+      rotate: -4deg;
+    }
+    38% {
+      rotate: 32deg;
+    }
+    58% {
+      rotate: -6deg;
+    }
+    73% {
+      rotate: 12deg;
+    }
+    84% {
+      rotate: -2.8deg;
+    }
+  }
+  @keyframes cz-ani-bed-lift {
+    0%,
+    42%,
+    54%,
+    96%,
+    100% {
+      rotate: 0deg;
+    }
+    13%,
+    62% {
+      rotate: -4deg;
+    }
+    23% {
+      rotate: 8deg;
+    }
+    74% {
+      rotate: 6deg;
+    }
+    85% {
+      rotate: -2deg;
+    }
+  }
+}

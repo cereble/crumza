@@ -1,0 +1,114 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Align vertical center. */
+  .cz-ani-align-vertical-center {
+    --cz-ani-span: 1290ms;
+  }
+  .cz-ani-align-vertical-center [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.36, 1);
+  }
+  .cz-ani-align-vertical-center [data-part="link"] {
+    --cz-ani-track: cz-ani-align-vertical-center-link;
+  }
+  @keyframes cz-ani-align-vertical-center-link {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scaleX(1);
+    }
+    12% {
+      transform: translateY(0.04px) rotate(22.3121deg) scaleX(1.0809);
+      animation-timing-function: cubic-bezier(0.4878, 0, 0.7073, 0.5);
+    }
+    19.38% {
+      transform: translateY(-0.215px) rotate(-24.3625deg) scaleX(1.0978);
+      animation-timing-function: cubic-bezier(0.2034, 0.5, 0.4576, 1);
+    }
+    30% {
+      transform: translateY(-0.47px) rotate(-52.7704deg) scaleX(1.755);
+    }
+    43% {
+      transform: translateY(-0.425px) rotate(-49.983deg) scaleX(1.6322);
+    }
+    56% {
+      transform: translateY(-1.29px) rotate(-13.0144deg) scaleX(1.0264);
+    }
+    65% {
+      transform: translateY(0.735px) rotate(11.8546deg) scaleX(1.0218);
+    }
+    75% {
+      transform: translateY(-0.3px) rotate(-4.316deg) scaleX(1.0028);
+    }
+    87% {
+      transform: translateY(0.085px) rotate(2.296deg) scaleX(1.0008);
+    }
+  }
+
+  .cz-ani-align-vertical-center [data-part="left"] {
+    --cz-ani-track: cz-ani-align-vertical-center-left;
+  }
+  @keyframes cz-ani-align-vertical-center-left {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+    12% {
+      transform: translateY(-0.83px);
+    }
+    30% {
+      transform: translateY(2.32px);
+    }
+    43% {
+      transform: translateY(2.1px);
+    }
+    56% {
+      transform: translateY(-0.8px);
+    }
+    65% {
+      transform: translateY(0.29px);
+    }
+    75% {
+      transform: translateY(-0.14px);
+    }
+    87% {
+      transform: translateY(0px);
+    }
+  }
+
+  .cz-ani-align-vertical-center [data-part="right"] {
+    --cz-ani-track: cz-ani-align-vertical-center-right;
+  }
+  @keyframes cz-ani-align-vertical-center-right {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+    12% {
+      transform: translateY(0.91px);
+    }
+    30% {
+      transform: translateY(-3.26px);
+    }
+    43% {
+      transform: translateY(-2.95px);
+    }
+    56% {
+      transform: translateY(-1.78px);
+    }
+    65% {
+      transform: translateY(1.18px);
+    }
+    75% {
+      transform: translateY(-0.46px);
+    }
+    87% {
+      transform: translateY(0.17px);
+    }
+  }
+}

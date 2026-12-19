@@ -1,0 +1,94 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Square off. */
+  .cz-ani-square-off {
+    --cz-ani-span: 1390ms;
+  }
+  .cz-ani-square-off [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.43, 1);
+  }
+  /* Trace an arc with the first rotation and keep each corner nearly upright with the second. */
+  .cz-ani-square-off [data-part="upper"] {
+    --cz-ani-track: cz-ani-square-off-upper;
+  }
+  @keyframes cz-ani-square-off-upper {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: rotate(-81deg) translate(-0.14px, 0.23px) rotate(81.9deg);
+    }
+    29% {
+      transform: rotate(-81deg) translate(1.26px, -1.26px) rotate(78.5deg);
+    }
+    61% {
+      transform: rotate(81deg) translate(1.26px, -1.26px) rotate(-78.5deg);
+    }
+    77% {
+      transform: rotate(81deg) translate(-0.23px, 0.16px) rotate(-82deg);
+    }
+    88% {
+      transform: rotate(0deg) translate(0.09px, 0.06px) rotate(0.4deg);
+    }
+  }
+  .cz-ani-square-off [data-part="lower"] {
+    --cz-ani-track: cz-ani-square-off-lower;
+  }
+  @keyframes cz-ani-square-off-lower {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: rotate(-81deg) translate(0.14px, -0.23px) rotate(81.9deg);
+    }
+    31% {
+      transform: rotate(-81deg) translate(-1.26px, 1.26px) rotate(78.5deg);
+    }
+    63% {
+      transform: rotate(81deg) translate(-1.26px, 1.26px) rotate(-78.5deg);
+    }
+    79% {
+      transform: rotate(81deg) translate(0.23px, -0.16px) rotate(-82deg);
+    }
+    90% {
+      transform: rotate(0deg) translate(-0.09px, -0.06px) rotate(0.4deg);
+    }
+  }
+  .cz-ani-square-off [data-part="slash"] {
+    --cz-ani-track: cz-ani-square-off-slash;
+  }
+  @keyframes cz-ani-square-off-slash {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    8% {
+      transform: translate(0.28px, 0.28px);
+    }
+    24%,
+    29% {
+      transform: translate(-1.49px, -1.49px);
+    }
+    55% {
+      transform: translate(1.49px, 1.49px);
+    }
+    62% {
+      transform: translate(1.32px, 1.32px);
+    }
+    80% {
+      transform: translate(-0.28px, -0.28px);
+    }
+    90% {
+      transform: translate(0.08px, 0.08px);
+    }
+  }
+}

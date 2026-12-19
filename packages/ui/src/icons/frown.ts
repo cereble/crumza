@@ -1,19 +1,34 @@
-// Frown, as markup for plain HTML: put a string in the page, or copy the markup from the docs.
-
 /** Frown. */
 export const frownIcon: string = `<svg class="cz-ani cz-ani-frown" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="sigh"><path d="M21.5 15.5H24M21 18.5h2"/></g>
-  <g data-part="face"><circle data-fill="solid" cx="12" cy="12" r="9"/><g data-part="look"><g data-part="eyes"><path data-fill="cutout" d="M9 8.5v1.5M15 8.5v1.5"/></g><g data-part="mouth"><path data-fill="cutout" d="M8 16.6c1-1.4 2.4-2.1 4-2.1s3 .7 4 2.1"/></g></g></g>
+  <path data-part="head" data-fill="solid" d="M12 2.72C18.6 2.72 21.28 5.4 21.28 12S18.6 21.28 12 21.28S2.72 18.6 2.72 12S5.4 2.72 12 2.72Z"/>
+  <path data-part="left" data-fill="cutout" d="M8.48 8.64V10.36"/>
+  <path data-part="right" data-fill="cutout" d="M15.52 8.64V10.36"/>
+  <path data-part="start" data-fill="cutout" d="M13.022 13.645A3.95 3.95 0 0 0 8.804 15.138"/>
+  <path data-part="end" data-fill="cutout" d="M10.978 13.645A3.95 3.95 0 0 1 15.196 15.138"/>
 </svg>`;
 
-/** Frown 2. */
+/** Crying. */
 export const frownIcon2: string = `<svg class="cz-ani cz-ani-frown-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="splash"><path d="M14.3 23.8l-1.7-.7M18.7 23.8l1.7-.7"/></g>
-  <g data-part="face"><circle data-fill="solid" cx="12" cy="12" r="9"/><g data-part="eyes"><path data-fill="cutout" d="M8.5 8.5v1M15.5 8.5v1"/></g><g data-part="mouth"><path data-fill="cutout" d="M9.75 17.2a3 3 0 0 1 4.5 0"/></g><g data-part="tear"><path data-fill="hole" d="M16.5 12.4c-.6.9-.9 1.4-.9 1.9a.9.9 0 0 0 1.8 0c0-.5-.3-1-.9-1.9z"/></g></g>
+  <path data-part="head" data-fill="solid" d="M12 2.72C18.6 2.72 21.28 5.4 21.28 12S18.6 21.28 12 21.28S2.72 18.6 2.72 12S5.4 2.72 12 2.72Z"/>
+  <path data-part="left" data-fill="cutout" d="M8.21 7.68V9.25"/>
+  <path data-part="right" data-fill="cutout" d="M14.94 7.68V9.25"/>
+  <path data-part="mouth" data-fill="cutout" d="M8.31 16.36C9.32 14.58 11.71 14.58 12.72 16.36"/>
+  <path data-part="tear" data-fill="hole" fill="currentColor" stroke="none" d="M16.58 11.46C16.75 11.46 16.9 11.71 17.12 12.05C17.54 12.69 17.88 13.21 17.88 13.76C17.88 14.54 17.38 15.04 16.58 15.04C15.78 15.04 15.28 14.54 15.28 13.76C15.28 13.21 15.62 12.69 16.04 12.05C16.26 11.71 16.41 11.46 16.58 11.46Z"/>
 </svg>`;
 
-/** Frown 3. */
+/** Worried. */
 export const frownIcon3: string = `<svg class="cz-ani cz-ani-frown-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="gloom"><path d="M7.5 0v3M12 -1v3.5M16.5 0v3"/></g>
-  <g data-part="face"><rect data-fill="solid" x="3" y="3" width="18" height="18" rx="5.5"/><g data-part="brows"><path data-fill="cutout" d="M6.5 9l3-1.5M17.5 9l-3-1.5"/></g><g data-part="eyes"><path data-fill="cutout" d="M8.5 11.5v1.5M15.5 11.5v1.5"/></g><g data-part="mouth"><path data-fill="cutout" d="M9 17c.8-1 1.8-1.5 3-1.5s2.2.5 3 1.5"/></g></g>
+  <g data-part="head">
+    <path data-fill="solid" d="M12 2.62c6.98 0 9.38 2.4 9.38 9.38S18.98 21.38 12 21.38 2.62 18.98 2.62 12 5.02 2.62 12 2.62Z"/>
+    <path data-part="left-brow" data-fill="cutout" d="M6.85 8.58c1.29-.21 2.09-.66 3.01-1.68"/>
+    <path data-part="right-brow" data-fill="cutout" d="M17.15 8.58c-1.29-.21-2.09-.66-3.01-1.68"/>
+    <g data-part="gaze">
+      <g data-part="pupils">
+        <ellipse data-fill="hole" fill="currentColor" stroke="none" cx="8.35" cy="12" rx="1.02" ry="1.5"/>
+        <ellipse data-fill="hole" fill="currentColor" stroke="none" cx="15.65" cy="12" rx="1.02" ry="1.5"/>
+      </g>
+      <path data-part="lids" opacity="0" data-fill="cutout" d="M6.93 11.83q1.42.87 2.84 0m4.46 0q1.42.87 2.84 0"/>
+    </g>
+    <path data-part="frown" data-fill="cutout" d="M9.26 17.15c1.33-1.97 4.15-1.97 5.48 0"/>
+  </g>
 </svg>`;

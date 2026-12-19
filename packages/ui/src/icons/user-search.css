@@ -1,0 +1,61 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* User search. Rotation carries the glass along a shallow arc as it rises to the face. */
+  .cz-ani-user-search {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-user-search [data-part] {
+    animation-timing-function: cubic-bezier(0.35, 0, 0.3, 1);
+  }
+  .cz-ani-user-search [data-part="portrait"] {
+    --cz-ani-track: cz-ani-user-search-portrait;
+    transform-origin: 7px 6.8px;
+  }
+  .cz-ani-user-search [data-part="glass"] {
+    --cz-ani-track: cz-ani-user-search-glass;
+    transform-origin: 18px 15.3px;
+  }
+  @keyframes cz-ani-user-search-glass {
+    0%,
+    1%,
+    93%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+    12% {
+      transform: rotate(5deg) translate(0.1px, 0.35px);
+    }
+    35%,
+    41% {
+      transform: rotate(-7deg) translate(0px, -9.05px);
+    }
+    55% {
+      transform: rotate(7deg) translate(-1.2px, -7.5px);
+    }
+    61% {
+      transform: rotate(12deg) translate(-2.1px, -7.6px);
+    }
+    81% {
+      transform: rotate(2deg) translate(0.15px, 0.5px);
+    }
+  }
+  @keyframes cz-ani-user-search-portrait {
+    0%,
+    1%,
+    15%,
+    81%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    37% {
+      transform: translate(-0.55px, -0.8px) rotate(-10deg);
+    }
+    53% {
+      transform: translate(0.3px, 0.5px) rotate(7deg);
+    }
+    68% {
+      transform: translate(0.1px, -0.2px) rotate(1deg);
+    }
+  }
+}

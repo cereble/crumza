@@ -1,0 +1,177 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The arcs and radii meet on a common hinge. Only the unstroked Solid seam guard contracts. */
+  .cz-ani-circle {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-circle [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.23, 1);
+  }
+  .cz-ani-circle [data-part="west"] {
+    --cz-ani-track: cz-ani-circle-west;
+  }
+  @keyframes cz-ani-circle-west {
+    0% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    13% {
+      transform: translateY(0.6px) rotate(-10deg);
+    }
+    39% {
+      transform: translateY(-0.48px) rotate(97deg);
+    }
+    53% {
+      transform: translateY(0.12px) rotate(87deg);
+    }
+    77% {
+      transform: translateY(0.7px) rotate(5deg);
+    }
+    88% {
+      transform: translateY(-0.16px) rotate(-2deg);
+    }
+    94% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+  }
+  .cz-ani-circle [data-part="west-spoke"] {
+    --cz-ani-track: cz-ani-circle-west-spoke;
+  }
+  @keyframes cz-ani-circle-west-spoke {
+    0% {
+      transform: translateY(0px) rotate(0deg);
+      opacity: 0;
+    }
+    13% {
+      transform: translateY(0.6px) rotate(-10deg);
+      opacity: 1;
+    }
+    39% {
+      transform: translateY(-0.48px) rotate(97deg);
+      opacity: 1;
+    }
+    53% {
+      transform: translateY(0.12px) rotate(87deg);
+      opacity: 1;
+    }
+    77% {
+      transform: translateY(0.7px) rotate(5deg);
+      opacity: 1;
+    }
+    88% {
+      transform: translateY(-0.16px) rotate(-2deg);
+      opacity: 0;
+    }
+    94% {
+      transform: translateY(0px) rotate(0deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0px) rotate(0deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-circle [data-part="east"] {
+    --cz-ani-track: cz-ani-circle-east;
+  }
+  @keyframes cz-ani-circle-east {
+    0% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    13% {
+      transform: translateY(0.6px) rotate(-10deg);
+    }
+    39% {
+      transform: translateY(-0.48px) rotate(-83deg);
+    }
+    53% {
+      transform: translateY(0.12px) rotate(-93deg);
+    }
+    77% {
+      transform: translateY(0.7px) rotate(5deg);
+    }
+    88% {
+      transform: translateY(-0.16px) rotate(-2deg);
+    }
+    94% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+  }
+  .cz-ani-circle [data-part="east-spoke"] {
+    --cz-ani-track: cz-ani-circle-east-spoke;
+  }
+  @keyframes cz-ani-circle-east-spoke {
+    0% {
+      transform: translateY(0px) rotate(0deg);
+      opacity: 0;
+    }
+    13% {
+      transform: translateY(0.6px) rotate(-10deg);
+      opacity: 1;
+    }
+    39% {
+      transform: translateY(-0.48px) rotate(-83deg);
+      opacity: 1;
+    }
+    53% {
+      transform: translateY(0.12px) rotate(-93deg);
+      opacity: 1;
+    }
+    77% {
+      transform: translateY(0.7px) rotate(5deg);
+      opacity: 1;
+    }
+    88% {
+      transform: translateY(-0.16px) rotate(-2deg);
+      opacity: 0;
+    }
+    94% {
+      transform: translateY(0px) rotate(0deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0px) rotate(0deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-circle [data-part="join"] {
+    --cz-ani-track: cz-ani-circle-join;
+    transform-origin: 12px 3.15px;
+  }
+  @keyframes cz-ani-circle-join {
+    0%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translateY(0.6px);
+    }
+    15% {
+      transform: translateY(0.6px) scaleY(0.48);
+    }
+    39% {
+      transform: translateY(-0.48px) scaleY(0.48);
+    }
+    53% {
+      transform: translateY(0.12px) scaleY(0.48);
+    }
+    75% {
+      transform: translateY(0.7px) scaleY(0.48);
+    }
+    77% {
+      transform: translateY(0.7px);
+    }
+    88% {
+      transform: translateY(-0.16px);
+    }
+    94% {
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,88 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Coins. */
+  .cz-ani-coins {
+    --cz-ani-span: 1240ms;
+  }
+  .cz-ani-coins [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.34, 1);
+  }
+  /* The rolling radius includes half the stroke. The arc behind the face clears the stack. */
+  .cz-ani-coins [data-part="coin"] {
+    --cz-ani-track: cz-ani-coins-coin;
+    transform-origin: 16px 16.5px;
+  }
+  .cz-ani-coins [data-part="top"] {
+    --cz-ani-track: cz-ani-coins-top;
+    transform-origin: 9.75px 5.86px;
+  }
+  .cz-ani-coins [data-part="stack"] {
+    --cz-ani-track: cz-ani-coins-stack;
+    transform-origin: 3.1px 11.09px;
+  }
+  @keyframes cz-ani-coins-coin {
+    0%,
+    96%,
+    100% {
+      transform: translateX(0px) rotate(0deg);
+    }
+    10% {
+      transform: translateX(0.85px) rotate(8.185deg);
+    }
+    30% {
+      transform: translateX(-3.2px) rotate(-30.815deg);
+    }
+    55% {
+      transform: translateX(0.88px) rotate(8.474deg);
+    }
+    70% {
+      transform: translateX(-0.64px) rotate(-6.163deg);
+    }
+    85% {
+      transform: translateX(0.14px) rotate(1.348deg);
+    }
+  }
+  @keyframes cz-ani-coins-top {
+    0%,
+    7%,
+    94%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    20% {
+      transform: translate(-0.29px, -0.04px) rotate(-1.85deg);
+    }
+    37% {
+      transform: translate(2.38px, -0.85px) rotate(6.5deg);
+    }
+    58% {
+      transform: translate(-0.21px, 0.11px) rotate(-2deg);
+    }
+    74% {
+      transform: translate(0.35px, -0.12px) rotate(1.1deg);
+    }
+  }
+  @keyframes cz-ani-coins-stack {
+    0%,
+    94%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(0.19px, 0.13px) rotate(0.5deg);
+    }
+    30% {
+      transform: translate(-0.68px, 0.06px) rotate(-2.7deg);
+    }
+    50% {
+      transform: translate(0.51px, 0.16px) rotate(2.1deg);
+    }
+    68% {
+      transform: translate(-0.29px, 0.12px) rotate(-1.2deg);
+    }
+    82% {
+      transform: translate(0.12px, 0.03px) rotate(0.5deg);
+    }
+  }
+}

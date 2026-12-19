@@ -37,9 +37,8 @@ const PLACES: readonly (readonly [string, string, string])[] = [
   ['Compare', '/compare/shadcn-ui/', 'i-columns'],
 ];
 
-// Five tabs fit a phone with every label whole. Icons stays in the bar on wider screens and in the foot; on a phone its
-// docs pages sit under Docs, as a press in the tab bar marks them.
-const TABS = PLACES.filter(([, href]) => href !== '/icons/');
+// On phones keep the library one tap away. Comparison pages remain available in the footer.
+const TABS = PLACES.filter(([label]) => label !== 'Compare');
 
 // The place a page belongs to is the longest one its path starts with, so a component page is under Components alone.
 const current = (path: string, href: string, places: typeof PLACES = PLACES): string => {
@@ -86,11 +85,12 @@ ${head(options)}
 <script>${BOOT}</script>
 
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"href_matches":"https://*/*"}]},"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="/site.css">
 ${path === '/' ? '<link rel="stylesheet" href="/playground.css">' : ''}
 ${path === '/docs/components/' ? '<link rel="stylesheet" href="/gallery.css">' : ''}
 ${path === '/showcase/' ? '<link rel="stylesheet" href="/showcase.css">' : ''}
+${path === '/docs/icons/' ? '<link rel="stylesheet" href="/icons/rest.css">' : ''}
 ${path === '/icons/' ? '<link rel="stylesheet" href="/icon-showcase.css">' : ''}
 ${styles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
 <script src="/transitions.js" defer blocking="render"></script>

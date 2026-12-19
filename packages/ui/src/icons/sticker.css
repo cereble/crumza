@@ -1,0 +1,143 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sticker. The two edges slide equally so the 45° crease stays closed. */
+  .cz-ani-sticker {
+    --cz-ani-span: 1240ms;
+  }
+  .cz-ani-sticker [data-part] {
+    animation-timing-function: cubic-bezier(0.35, 0, 0.3, 1);
+  }
+  .cz-ani-sticker [data-part="right"] {
+    --cz-ani-track: cz-ani-sticker-right;
+  }
+  .cz-ani-sticker [data-part="top"] {
+    --cz-ani-track: cz-ani-sticker-right;
+  }
+  .cz-ani-sticker [data-part="bottom"] {
+    --cz-ani-track: cz-ani-sticker-bottom;
+  }
+  .cz-ani-sticker [data-part="side"] {
+    --cz-ani-track: cz-ani-sticker-bottom;
+  }
+  .cz-ani-sticker [data-part="bend"] {
+    --cz-ani-track: cz-ani-sticker-bend;
+  }
+  .cz-ani-sticker [data-part="face"] {
+    --cz-ani-track: cz-ani-sticker-face;
+  }
+  .cz-ani-sticker [data-part="pupil"] {
+    --cz-ani-track: cz-ani-sticker-pupil;
+  }
+  .cz-ani-sticker [data-part="lid"] {
+    --cz-ani-track: cz-ani-sticker-lid;
+  }
+  @keyframes cz-ani-sticker-right {
+    0%,
+    1%,
+    86%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    12% {
+      transform: translate(0px, 0.15px);
+    }
+    36%,
+    51% {
+      transform: translate(0px, -2.4px);
+    }
+    68% {
+      transform: translate(0px, 0.2px);
+    }
+  }
+  @keyframes cz-ani-sticker-bottom {
+    0%,
+    1%,
+    86%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    12% {
+      transform: translate(0.15px, 0px);
+    }
+    36%,
+    51% {
+      transform: translate(-2.4px, 0px);
+    }
+    68% {
+      transform: translate(0.2px, 0px);
+    }
+  }
+  @keyframes cz-ani-sticker-bend {
+    0%,
+    1%,
+    86%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    12% {
+      transform: translate(0.15px, 0.15px);
+    }
+    36%,
+    51% {
+      transform: translate(-2.4px, -2.4px);
+    }
+    68% {
+      transform: translate(0.2px, 0.2px);
+    }
+  }
+  @keyframes cz-ani-sticker-face {
+    0%,
+    1%,
+    83%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    13% {
+      transform: translate(0.3px, 0.25px);
+    }
+    38%,
+    51% {
+      transform: translate(-1.4px, -1.35px);
+    }
+    68% {
+      transform: translate(0.3px, 0.25px);
+    }
+  }
+  @keyframes cz-ani-sticker-lid {
+    0%,
+    38%,
+    51%,
+    100% {
+      opacity: 0;
+    }
+    42%,
+    47% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-sticker-pupil {
+    0%,
+    1%,
+    83%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+    13%,
+    68% {
+      transform: translate(0.3px, 0.25px);
+      opacity: 1;
+    }
+    38%,
+    51% {
+      transform: translate(-1.4px, -1.35px);
+      opacity: 1;
+    }
+    42%,
+    47% {
+      transform: translate(-1.4px, -1.35px);
+      opacity: 0;
+    }
+  }
+}

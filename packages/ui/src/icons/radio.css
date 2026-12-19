@@ -1,0 +1,84 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The antenna slides along its own slope. The dial and station marker move together. */
+  .cz-ani-radio {
+    --cz-ani-span: 1640ms;
+  }
+  .cz-ani-radio [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.4, 1);
+  }
+  .cz-ani-radio [data-part="extension"] {
+    --cz-ani-track: cz-ani-radio-extension;
+  }
+  .cz-ani-radio [data-part="dial"] {
+    --cz-ani-track: cz-ani-radio-dial;
+    transform-origin: 8.58px 14.35px;
+  }
+  .cz-ani-radio [data-part="marker"] {
+    --cz-ani-track: cz-ani-radio-marker;
+  }
+  @keyframes cz-ani-radio-extension {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+    9% {
+      transform: translate(-0.56px, 0.21px);
+    }
+    33% {
+      transform: translate(5.04px, -1.89px);
+    }
+    42%,
+    70% {
+      transform: translate(4.64px, -1.74px);
+    }
+    92% {
+      transform: translate(-0.32px, 0.12px);
+    }
+  }
+  @keyframes cz-ani-radio-dial {
+    0%,
+    14%,
+    94%,
+    100% {
+      transform: rotate(0deg);
+    }
+    40% {
+      transform: rotate(96deg);
+    }
+    53% {
+      transform: rotate(57deg);
+    }
+    62%,
+    69% {
+      transform: rotate(67deg);
+    }
+    86% {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes cz-ani-radio-marker {
+    0%,
+    14%,
+    94%,
+    100% {
+      transform: translateX(0);
+    }
+    40% {
+      transform: translateX(3.24px);
+    }
+    53% {
+      transform: translateX(1.924px);
+    }
+    62%,
+    69% {
+      transform: translateX(2.261px);
+    }
+    86% {
+      transform: translateX(-0.169px);
+    }
+  }
+}
