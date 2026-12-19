@@ -542,9 +542,14 @@ html:has(.icon-stage[open]:modal) {
 .icon-timeline [data-running] + .cz-slider-wrap .cz-slider {
   opacity: 0;
 }
+/* While it plays, focus shows as hover does: a plate behind the track and the playhead in the brand's colour. */
 .icon-timeline [data-running] + .cz-slider-wrap:focus-within {
-  outline: 2px solid var(--cz-tone-9);
-  outline-offset: 2px;
+  background: var(--cz-plate);
+  border-radius: var(--cz-radius-sm);
+  corner-shape: var(--cz-shape);
+}
+.icon-timeline [data-running] + .cz-slider-wrap:focus-within .icon-playhead {
+  background: var(--cz-primary-11);
 }
 .icon-timeline .cz-slider::-webkit-slider-thumb {
   width: 10px;

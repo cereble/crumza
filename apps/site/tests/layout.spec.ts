@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { browserPaths as paths } from './site-pages.ts';
 
 // Layout faults no page may have, at a phone, a tablet and a laptop width: a word or a piece of code broken inside
 // itself, a page that scrolls sideways, a table column with nothing in it, and two plates on one host. Read from the
-// sitemap, so a new page is checked without being named here. One test per page, loaded once and resized, so the
-// suite grows with the pages and no single test does.
-const sitemap = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
-const paths = [...sitemap.matchAll(/<loc>https:\/\/crumza\.com([^<]*)<\/loc>/g)].map((match) => match[1] ?? '/');
+// sitemap, so a new page is checked without being named here; the icon pages come as a sample (site-pages.ts). One
+// test per page, loaded once and resized, so the suite grows with the pages and no single test does.
 const widths = [390, 834, 1440] as const;
 
 /** The faults on the page as it lies now. Runs in the page. */

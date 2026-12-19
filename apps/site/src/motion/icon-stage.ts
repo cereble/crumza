@@ -606,6 +606,8 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     const onScreen =
       moving && !dialog.open
         ? [...drawings].filter((svg) => {
+            // Only a drawing that changes springs: one the address already drew in this style stays still.
+            if (svg.dataset.variant === variant) return false;
             const rect = svg.getBoundingClientRect();
             return rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight;
           })

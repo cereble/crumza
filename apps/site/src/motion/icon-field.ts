@@ -480,7 +480,15 @@ export function iconField(
     event.preventDefault();
     const target = list[Math.max(0, Math.min(list.length - 1, next))];
     activate(target);
-    target?.button.focus();
+    if (!target) return;
+    target.button.focus({ preventScroll: true });
+    // The tools stick under the bar, so the icon is brought clear of them, not merely onto the screen.
+    const clear = (root.querySelector('.icon-tools')?.getBoundingClientRect().bottom ?? 0) + 8;
+    const box = target.button.getBoundingClientRect();
+    if (box.top < clear) window.scrollBy({ top: box.top - clear, behavior: 'instant' });
+    else if (box.bottom > window.innerHeight - 8) {
+      window.scrollBy({ top: box.bottom - window.innerHeight + 8, behavior: 'instant' });
+    }
   });
 
   // The set: a search by name and tags, a category, both kept in the address.
@@ -488,13 +496,14 @@ export function iconField(
   let words: string[] = [];
   const matches = (cell: Cell): boolean =>
     (category === 'all' || cell.group === category) && matchesIcon(cell.keywords, words);
-  const pin = (cell: Cell, x: number, y: number): void => {
+  // Its size comes measured, read before the search writes anything, so pinning a cell forces no layout.
+  const pin = (cell: Cell, x: number, y: number, width: number, height: number): void => {
     Object.assign(cell.button.style, {
       position: 'absolute',
       left: `${x}px`,
       top: `${y}px`,
-      width: `${cell.button.offsetWidth}px`,
-      height: `${cell.button.offsetHeight}px`,
+      width: `${width}px`,
+      height: `${height}px`,
     });
     cell.button.inert = true;
   };
@@ -553,11 +562,12 @@ export function iconField(
     const typed = words.join(' ');
     const score = new Map<Cell, number>();
     // Where each cell is drawn now, flying cells included, before anything moves.
-    const before = new Map<Cell, [number, number]>();
+    const before = new Map<Cell, [x: number, y: number, width: number, height: number]>();
     const from = field.getBoundingClientRect().height;
     for (const cell of cells) {
       if (cell.button.hidden) continue;
-      before.set(cell, [cell.button.offsetLeft + cell.dx.value, cell.button.offsetTop + cell.dy.value]);
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = cell.button;
+      before.set(cell, [offsetLeft + cell.dx.value, offsetTop + cell.dy.value, offsetWidth, offsetHeight]);
     }
     const box = field.getBoundingClientRect();
     const seen = (y: number): boolean => y > -box.top - 120 && y < innerHeight - box.top + 120;
@@ -569,16 +579,19 @@ export function iconField(
         }
         const slug = cell.slug.replaceAll('-', ' ');
         const labels = cell.button.dataset.variants?.split('|') ?? [];
+        // The search terms find a design; its own name, accents and all, is what the cell shows.
+        const names = cell.button.dataset.labels?.split('|') ?? labels;
         const ids = cell.button.dataset.designs?.split('|') ?? [];
         const id = ids.indexOf(words.join('-'));
         const alt = id >= 0 ? id : labels.indexOf(typed);
         const exact = typed === slug || typed === cell.name.toLowerCase();
         preview(cell, Math.max(0, alt));
-        cell.button.setAttribute('aria-label', alt > 0 ? `${labels[alt]} icon` : `${cell.name} icon`);
+        const named = alt > 0 ? `${names[alt]} icon` : `${cell.name} icon`;
+        if (cell.button.getAttribute('aria-label') !== named) cell.button.setAttribute('aria-label', named);
         if (typed) score.set(cell, exact ? 0 : alt >= 0 ? 1 : slug.startsWith(typed) ? 2 : 3);
         const label = cell.button.querySelector('.icon-name');
-        if (label)
-          label.textContent = alt > 0 ? (labels[alt] ?? cell.name).replace(/^./, (c) => c.toUpperCase()) : cell.name;
+        const text = alt > 0 ? (names[alt] ?? cell.name).replace(/^./, (c) => c.toUpperCase()) : cell.name;
+        if (label && label.textContent !== text) label.textContent = text;
         cell.shown = true;
         cell.button.hidden = false;
         continue;
