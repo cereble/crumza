@@ -272,7 +272,8 @@ test.describe('on a narrow touch screen', () => {
     await trigger.tap();
     await expect(popup).toHaveAttribute('data-sheet', '');
     await expect.poll(bottom).toBe(844);
-    const heights = await rows.evaluateAll((all) => all.map((row) => row.getBoundingClientRect().height));
+    // The rows' own height, not the painted one, which a sheet a hair from rest shrinks by a fraction of a pixel.
+    const heights = await rows.evaluateAll((all) => all.map((row) => (row as HTMLElement).offsetHeight));
     expect(Math.min(...heights)).toBe(44);
     // A sheet leaves the search to a tap, so the keyboard stays down.
     await expect(page.getByRole('combobox', { name: 'Search time zones' })).not.toBeFocused();
