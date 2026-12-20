@@ -21,8 +21,11 @@ agents, and every part checked again for keyboards, screen readers, touch and ot
 - **Numbers as the page writes them**: a spreadsheet cell opens for editing with the page's decimal mark and reads
   digits of any script, tables sort amounts written with a currency, a minus or brackets, and the canvas writes sizes
   in the page's digits.
+- **A spreadsheet selection that carries its values**: `cz:select` brings the selected cells' values, so a status bar
+  shows their sum in a few lines.
 - **Docs for coding agents**: `npx crumza view <name>` prints an item's docs with every example, showing only your
-  project's framework; guides and the libraries read the same way (`npx crumza view theming`). `npx crumza mcp` serves
+  project's framework and importing the way your project resolves its Crumza folder, such as `@/crumza/...` in
+  Next.js; guides and the libraries read the same way (`npx crumza view theming`). `npx crumza mcp` serves
   `search`, `view`, `add` and `info` over MCP, `init` writes a short Crumza section into `AGENTS.md`, and every docs
   page on crumza.com has a Markdown copy.
 - **A command line agents can drive**: every command answers `--json` with one document, errors included, with a
