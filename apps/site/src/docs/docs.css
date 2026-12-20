@@ -327,6 +327,10 @@
 .docs-prop {
   white-space: nowrap;
 }
+/* A note under a value is prose: code in it wraps at its spaces, so a long shape never pushes a word apart. */
+.docs-table .docs-cell-note code {
+  white-space: normal;
+}
 .docs-type {
   font-family: var(--cz-mono);
   font-size-adjust: 0.5;
