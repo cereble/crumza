@@ -62,6 +62,8 @@
   /* The input takes the rest of the row, and the next row when the row is full. Its text lines up with an input's. */
   .cz-chip-input > input {
     flex: 1 1 8ch;
+    /* Eight characters of room to type beside the chips, whatever a project's reset makes of box sizing. */
+    box-sizing: content-box;
     min-width: 8ch;
     height: var(--_chip);
     margin: 0;
