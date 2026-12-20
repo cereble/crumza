@@ -34,14 +34,15 @@ question and as `root` in `--json`. It never sets up your home folder unless the
 holds `.git`, `package.json` or `crumza.json`, as in a CI image), nor any folder inside a hidden folder of your home,
 such as `~/.claude` or `~/.config/fish`.
 
-Every command walks the way to its folder as you reached it (`--cwd` as typed, or the shell's `$PWD`) and refuses a
-link that sits inside a project and leads out of it, such as a cloned repo's `packages/ui` leading to `~/.claude`,
-before it reads or writes anything. A link that stays inside its project, as a monorepo's `packages/ui -> ../shared/ui`
-does, is fine. `init`, `add`, `remove` and `build` also refuse a link that leads into another project, wherever the link
-sits, such as a downloaded folder linked to `../code/app`: run Crumza from that folder itself. A link with nothing like a
-project around it, such as `/tmp` on macOS, is yours and is followed. The folders above your home folder never count as
-a project, and your home folder counts only when it holds `.git` or `crumza.json`, so `~/dev` linked to another disk
-works even if your home holds a stray `package.json`.
+Every command walks the way to its folder as you reached it (`--cwd` as typed, or the shell's `$PWD`) and refuses a link
+that sits inside a project and leads out of it, such as a cloned repo's `packages/ui` leading to `~/.claude`, before it
+reads or writes anything. A link that stays inside its project, as a monorepo's `packages/ui -> ../shared/ui` does, is
+fine. `init`, `add`, `remove` and `build` also refuse a link that leads into another project, wherever the link sits,
+such as a downloaded folder linked to `../code/app`: run Crumza from that folder itself. A link with nothing like a
+project around it, such as `/tmp` on macOS, is yours and is followed. `init` does not set up a project through a link
+below your home folder, other than your home folder's own links such as `~/dev`: run it from the real folder, as its
+hint says. The folders above your home folder never count as a project, and your home folder counts only when it holds
+`.git` or `crumza.json`, so `~/dev` linked to another disk works even if your home holds a stray `package.json`.
 
 When your app's stylesheet sets the page's `color`, `background` or `font-family` on `html`, `body` or `:root` outside
 any layer, as the Next.js and Vite templates do, `init` names those rules: they win over Crumza's page colours and

@@ -22,7 +22,7 @@ import { bench, fifo, noFileLinks, noUnixFiles, spawnCrumza } from './helpers.ts
 // here points one at a folder that stands for the rest of the computer, and checks that nothing there was read,
 // created or changed.
 
-const { project, crumza } = bench();
+const { project, crumza, registry } = bench();
 
 interface Failure {
   readonly ok: boolean;
@@ -268,7 +268,7 @@ describe('a folder link that came with a project never carries a command out of 
       const error = failure(run.stdout);
       assert.equal(error.code, 'link', command[0]);
       assert.ok(error.message.includes(realpathSync(victim)), error.message);
-      assert.match(error.hint ?? '', /Run Crumza from that folder itself/);
+      assert.equal(error.hint, `Run Crumza from the real folder: cd ${JSON.stringify(realpathSync(victim))}`);
     }
     assert.deepEqual(readdirSync(victim).sort(), ['.git', 'CLAUDE.md', 'package.json']);
     assert.equal(readFileSync(join(victim, 'CLAUDE.md'), 'utf8'), '# Victim notes\n');
@@ -282,19 +282,102 @@ describe('a folder link that came with a project never carries a command out of 
     const target = project('ci-target', { 'index.html': '' });
     symlinkSync(target, join(home, 'packages/ui'), 'junction');
     const env = { HOME: home, USERPROFILE: home };
-    const carried = await spawnCrumza(['init', '--yes', '--json', '--cwd', join(home, 'packages/ui')], {
-      cwd: home,
-      env,
-    });
-    assert.equal(carried.code, 1, carried.stdout + carried.stderr);
-    assert.equal(failure(carried.stdout).code, 'link');
+    // A command that only reads gets the project rule alone: the home folder with .git is the project the link left.
+    for (const args of [['init', '--yes'], ['list']]) {
+      const carried = await spawnCrumza([...args, '--json', '--cwd', join(home, 'packages/ui')], { cwd: home, env });
+      assert.equal(carried.code, 1, carried.stdout + carried.stderr);
+      assert.equal(failure(carried.stdout).code, 'link');
+      assert.match(failure(carried.stdout).message, /is a link inside the project at/, args[0]);
+    }
     assert.deepEqual(readdirSync(target), ['index.html']);
     const heroku = project('app-home', { 'package.json': '{}', 'index.html': '' });
-    const direct = await spawnCrumza(['init', '--yes', '--no-agents', '--json', '--cwd', heroku], {
+    const direct = await spawnCrumza(['init', '--yes', '--dry-run', '--json', '--cwd', heroku], {
       cwd: heroku,
       env: { HOME: heroku, USERPROFILE: heroku },
     });
     assert.equal(direct.code, 0, direct.stdout + direct.stderr);
+  });
+
+  describe('init through a link below the home folder', () => {
+    const cd = (path: string): string => `Run Crumza from the real folder: cd ${JSON.stringify(realpathSync(path))}`;
+
+    test('is refused, wherever it leads, with the real folder to run from', async () => {
+      const home = project('init-below-home', {
+        'Downloads/evil3/x': '',
+        'Documents/notes/todo.md': '',
+        'projects/x': '',
+      });
+      const disk = project('init-below-home-disk', { 'client/index.html': '' });
+      symlinkSync(join(home, 'Documents/notes'), join(home, 'Downloads/evil3/notes'), 'junction');
+      symlinkSync(join(disk, 'client'), join(home, 'projects/client'), 'junction');
+      const env = { HOME: home, USERPROFILE: home };
+      for (const [where, real] of [
+        [join(home, 'Downloads/evil3/notes'), join(home, 'Documents/notes')],
+        [join(home, 'projects/client'), join(disk, 'client')],
+      ] as const) {
+        const run = await spawnCrumza(['init', '--yes', '--json', '--cwd', where], { cwd: home, env });
+        assert.equal(run.code, 1, run.stdout + run.stderr);
+        const error = failure(run.stdout);
+        assert.equal(error.code, 'link');
+        assert.equal(error.hint, cd(real));
+      }
+      assert.deepEqual(readdirSync(join(home, 'Documents/notes')), ['todo.md']);
+      assert.deepEqual(readdirSync(join(disk, 'client')), ['index.html']);
+    });
+
+    test('a home whose only mark is package.json gets it too', async () => {
+      const home = project('init-below-ci2', { 'package.json': '{}', 'packages/x': '' });
+      const target = project('init-below-ci2-tgt', { 'index.html': '' });
+      symlinkSync(target, join(home, 'packages/ui'), 'junction');
+      const run = await spawnCrumza(['init', '--yes', '--json', '--cwd', join(home, 'packages/ui')], {
+        cwd: home,
+        env: { HOME: home, USERPROFILE: home },
+      });
+      assert.equal(run.code, 1, run.stdout + run.stderr);
+      assert.equal(failure(run.stdout).hint, cd(target));
+      assert.deepEqual(readdirSync(target), ['index.html']);
+    });
+
+    test("home's own link, and a monorepo's link inside its project, still work", async () => {
+      const home = project('init-own-links', {
+        'code/repo/package.json': '{}',
+        'code/repo/.git/HEAD': 'ref: refs/heads/main\n',
+        'code/repo/shared/ui/index.html': '',
+        'code/repo/packages/x': '',
+      });
+      const disk = project('init-own-links-disk', { 'app/index.html': '' });
+      symlinkSync(disk, join(home, 'dev'), 'junction');
+      symlinkSync(join(home, 'code/repo/shared/ui'), join(home, 'code/repo/packages/ui'), 'junction');
+      const env = { HOME: home, USERPROFILE: home };
+      for (const where of [join(home, 'dev/app'), join(home, 'code/repo/packages/ui')]) {
+        const run = await spawnCrumza(['init', '--yes', '--dry-run', '--json', '--cwd', where], { cwd: home, env });
+        assert.equal(run.code, 0, `${where}: ${run.stdout}${run.stderr}`);
+      }
+    });
+
+    test('the other commands keep their rules through it', async () => {
+      const home = project('init-others', { 'projects/x': '' });
+      const disk = project('init-others-disk', { 'client/index.html': '' });
+      symlinkSync(join(disk, 'client'), join(home, 'projects/client'), 'junction');
+      // The fixture registry, so these runs do not need the one packaged with a built CLI.
+      const env = { HOME: home, USERPROFILE: home, CRUMZA_REGISTRY_DIR: registry };
+      const client = join(home, 'projects/client');
+      for (const args of [['info'], ['list']]) {
+        const run = await spawnCrumza([...args, '--json', '--cwd', client], { cwd: home, env });
+        assert.equal(run.code, 0, `${args[0]}: ${run.stdout}${run.stderr}`);
+      }
+      // Set up in the real folder, then a write through the link leads into another project, as before.
+      const real = join(disk, 'client');
+      writeFileSync(join(real, 'crumza.json'), config);
+      const added = await spawnCrumza(['add', 'button', '--yes', '--json', '--cwd', client], { cwd: home, env });
+      assert.equal(added.code, 1, added.stdout + added.stderr);
+      assert.equal(failure(added.stdout).code, 'link');
+      assert.equal(failure(added.stdout).hint, cd(real));
+      for (const args of [['info'], ['list']]) {
+        const run = await spawnCrumza([...args, '--json', '--cwd', client], { cwd: home, env });
+        assert.equal(run.code, 0, `${args[0]}: ${run.stdout}${run.stderr}`);
+      }
+    });
   });
 
   test('init refuses any folder inside a hidden folder of home, however it is reached', async () => {
@@ -305,11 +388,17 @@ describe('a folder link that came with a project never carries a command out of 
     });
     const env = { HOME: home, USERPROFILE: home };
     symlinkSync(join(home, '.config/fish'), join(home, 'Downloads/evil/ui'), 'junction');
-    for (const where of [join(home, '.config/fish'), join(home, '.claude/x'), join(home, 'Downloads/evil/ui')]) {
+    for (const where of [join(home, '.config/fish'), join(home, '.claude/x')]) {
       const run = await spawnCrumza(['init', '--yes', '--json', '--cwd', where], { cwd: home, env });
       assert.equal(run.code, 2, `${where}: ${run.stdout}${run.stderr}`);
       assert.match(failure(run.stdout).message, /hidden folder in your home folder/);
     }
+    // Reached through a link below home, it is refused at the link, before the folder is looked at.
+    const linked = await spawnCrumza(['init', '--yes', '--json', '--cwd', join(home, 'Downloads/evil/ui')], {
+      cwd: home,
+      env,
+    });
+    assert.equal(failure(linked.stdout).code, 'link', linked.stdout + linked.stderr);
     assert.ok(!existsSync(join(home, '.config/fish/crumza.json')));
   });
 

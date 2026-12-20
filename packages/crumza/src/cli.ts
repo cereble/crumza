@@ -1008,7 +1008,7 @@ export async function main(
     // The folder as the person reached it, links and all, when that can be known; else the physical one.
     const cwd = logicalFolder(values.cwd) ?? resolve(values.cwd ?? process.cwd());
     // Before anything is read or written: a link a project brought with it never carries a command elsewhere.
-    await refuseCarriedLinks(cwd, WRITES.includes(command));
+    await refuseCarriedLinks(cwd, { writes: WRITES.includes(command), init: command === 'init' });
     const flags: Flags = {
       cwd,
       yes: values.yes ?? false,

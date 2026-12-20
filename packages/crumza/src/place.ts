@@ -105,10 +105,12 @@ const printable = (path: string): string => (UNPRINTABLE_PATH.test(path) ? quote
  *   fine.
  * - with `writes`, a link leading into another project, wherever the link sits: the top folder of an archive linked
  *   to ../code/app would have Crumza write into that app.
+ * - with `init`, any link below the home folder other than home's own children, wherever it leads.
  * A link with nothing like a project around it is the person's own (/tmp on macOS, ~/dev on another disk, a cloud
  * folder) and is followed; the root, home without .git or crumza.json, and the folders above home never count.
+ * Where a refusal has a real folder to offer, its hint names it.
  */
-export async function refuseCarriedLinks(folder: string, writes: boolean): Promise<void> {
+export async function refuseCarriedLinks(folder: string, run: { writes: boolean; init: boolean }): Promise<void> {
   const { root } = parse(folder);
   const passed = [root];
   const homes = await homeFolders();
@@ -129,12 +131,23 @@ export async function refuseCarriedLinks(folder: string, writes: boolean): Promi
             'link',
           );
         }
-      } else if (writes && real !== undefined) {
-        const other = await projectAround(real, homes);
+      } else if (real !== undefined) {
+        // The real folder to run from instead: where the whole way leads, not only this link.
+        const hint = `Run Crumza from the real folder: cd ${quoted(await realpath(folder).catch(() => real))}`;
+        const other = run.writes ? await projectAround(real, homes) : undefined;
         if (other !== undefined) {
           throw new LinkError(
             `${printable(at)} is a link to ${printable(real)}, in the project at ${printable(other)}. Crumza writes only into the project it runs in.`,
-            'Run Crumza from that folder itself.',
+            hint,
+            'link',
+          );
+        }
+        // init sets up a whole project, so a link deeper than home's own children (Downloads/x/notes leading to
+        // ~/Documents/notes) is refused whatever it leads to. Home's own links (~/dev on another disk) are the person's.
+        if (run.init && homes.some((home) => inside(home, at) && dirname(at) !== home)) {
+          throw new LinkError(
+            `${printable(at)} is a link below your home folder, to ${printable(real)}. init sets up a project only in a folder reached without one.`,
+            hint,
             'link',
           );
         }

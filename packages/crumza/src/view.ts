@@ -56,41 +56,44 @@ const UNSEEN = /[\p{Mn}\p{Me}\p{Default_Ignorable_Code_Point}\u0000-\u001f\u007f
 const FILLERS = /[\u115f\u1160\u3164\uffa0]/g;
 
 // Letters that pass for the Latin letters of the marker words, by the letter they pass for: Greek, Cyrillic, Armenian,
-// Cherokee, Lisu, small capitals and phonetic extensions. A compact table for these words, not the whole Unicode
-// confusables table: it covers the letters an end marker or a Crumza note is spelled with.
+// Georgian, Cherokee, Lisu, small capitals and phonetic extensions. A compact table for these words, not the whole
+// Unicode confusables table: it covers the letters an end marker, a Crumza note or a role label is spelled with.
 const LOOKALIKES: Readonly<Record<string, string>> = {
   a: 'аαɑᴀАΑꓮᎪ',
   b: 'ЬвʙВΒꓐᏴ',
   c: 'сϲᴄСϹꓚᏟ',
   d: 'ԁᴅꓓᎠ',
-  e: 'еεᴇҽЕΕꓰᎬ',
-  f: 'ꜰꓝϝ',
+  e: 'еεᴇҽЕΕꓰᎬԵ',
+  f: 'ꜰꓝϝք',
   g: 'ɡɢցꓖᏀ',
+  j: 'јյ',
+  q: 'գզ',
   h: 'һʜհНΗꓧᎻ',
   i: 'іιɪıɩӏІΙꓲᎥ',
   k: 'кκᴋКΚꓗᏦ',
-  l: 'ʟꓡᏞ',
+  l: 'ʟꓡᏞԼլ',
   m: 'мᴍМΜꓟᎷ',
   n: 'пηɴոΝꓠ',
   o: 'оοᴏօОΟꓳ',
   p: 'рρᴘРΡꓑᏢ',
   r: 'гʀꓣᏒ',
-  s: 'ѕꜱսЅꓢᏚ',
+  s: 'ѕꜱЅꓢᏚՏႽ',
   t: 'тτᴛТΤꓔᎢ',
-  u: 'υᴜսꓴ',
+  u: 'υᴜսꓴՍ',
   v: 'νᴠꓦᏙ',
-  w: 'ԝωᴡԜꓪᎳ',
+  w: 'ԝωᴡԜꓪᎳա',
   x: 'хχХΧꓫ',
-  y: 'уγʏУΥҮꓬᎩ',
+  y: 'уγʏУΥҮꓬᎩყ',
   z: 'ᴢΖꓜᏃ',
 };
 const LATIN = new Map(
   Object.entries(LOOKALIKES).flatMap(([latin, others]) => [...others].map((other) => [other, latin])),
 );
 
-// The frame's own words, and the words of a note from Crumza or a turn of a conversation, anywhere in a line.
+// The frame's own words, and the words of a note from Crumza or a turn of a conversation, anywhere in a line; and a
+// line that opens with a role label, as a turn of a conversation does (`System:`, `[assistant]:`).
 const MARKER =
-  /end of (the )?(text|@)|text from \S+ begins|begins here|what follows (comes|is)|not from crumza|crumza\W{0,3}(note|says|cli|frame|marker|notice|message|instruction|:)|marked [0-9a-f]{8,}|<\s*\/?\s*(system|assistant|instructions?)\b/;
+  /end of (the )?(text|@)|text from \S+ begins|begins here|what follows (comes|is)|not from crumza|crumza\W{0,3}(note|says|cli|frame|marker|notice|message|instruction|:)|marked [0-9a-f]{8,}|<\s*\/?\s*(system|assistant|instructions?)\b|^[\s[(<{]*(system|assistant|user|developer)[\s\])>}]*:/;
 
 /** A line as it reads, for matching: decomposed, stripped of what draws nothing, made Latin and lower case. */
 const plainLine = (line: string): string =>
