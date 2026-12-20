@@ -335,7 +335,7 @@ export function centre(option: HTMLElement, list: HTMLElement): void {
  * The ids of the labels that name a control (`<label for>` or around it), each given one if it has none: through `t`
  * when given, so the id goes again when the behaviour is undone.
  */
-export function labelIds(control: HTMLButtonElement, t?: Tracker): string[] {
+export function labelIds(control: HTMLButtonElement | HTMLInputElement, t?: Tracker): string[] {
   return [...(control.labels ?? [])].map((label) => {
     if (!label.id) {
       const id = uniqueId('cz-label');

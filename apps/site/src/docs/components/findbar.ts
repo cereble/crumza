@@ -168,7 +168,7 @@ export function Example() {
   notes: [
     'In React, render the markup and wire it with <code>useBehavior(ref, findbar)</code>. The searched element can be anything React renders; the bar searches it again as its text changes.',
     'The bar is placed over the top end of its nearest positioned ancestor. Give the searched element room at its top, as the examples do, or put the bar where it covers nothing.',
-    'The plate glides between matches with the edge in front leading. Where the browser has no highlights, only the current match shows, under the plate.',
+    'The plate glides between matches with the edge in front leading. Where the browser has no highlights, only the current match shows, under the plate. Where something with a background of its own, such as a table cell, lies over the plate, the current match is lit in place in the plate’s colour instead, through the <code>cz-find-current</code> highlight.',
     'Whole word knows words in every script, Cyrillic, Greek, Arabic and the rest: a match may not touch a letter, a digit or an underscore on either side.',
     'Before it replaces, the bar checks that each match still holds its words, since the page may have changed since the last search, and joins up only the text it replaced, so text nodes elsewhere stay as they are. Two bars on one page keep each other’s matches lit.',
     'Replace writes into the searched element’s text itself. In React, offer it only over content React does not render, such as a <code>contenteditable</code> document; finding alone changes nothing.',
@@ -178,5 +178,6 @@ export function Example() {
     'A bar whose <code>data-target</code> names no element finds nothing; give the searched element an id and name it.',
     'Without <code>data-label-count</code> and <code>data-label-empty</code> the count stays empty and the console names what to add; write both in the page’s language.',
     'A bar outside a positioned ancestor is placed against the page; put it in the same positioned box as what it searches.',
+    'Replace rewrites the words on the page, not what a part keeps behind them: over a spreadsheet, or any part that keeps its own values, it changes what the cells show and not what they hold. Offer find only there, without the replace row, or handle replace yourself, writing each value the way that part takes one.',
   ],
 };

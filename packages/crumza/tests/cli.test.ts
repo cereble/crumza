@@ -252,6 +252,31 @@ describe('Tailwind', () => {
     assert.match(read(dir, 'src/index.css'), /^@layer theme, base, crumza, components, utilities;/);
   });
 
+  test('init says when it finds Tailwind and --tailwind was not given, and changes nothing for it', async () => {
+    const files = {
+      'package.json': JSON.stringify({
+        dependencies: { react: '^19.2.0' },
+        devDependencies: { tailwindcss: '^4.1.0' },
+      }),
+      'src/index.css': '@import "tailwindcss";\n',
+    };
+    const line = /Tailwind 4 is here: --tailwind would also give your brand to Tailwind, in src\/crumza\/tailwind\.css/;
+    const dry = await crumza('init', '--dry-run', '--yes', '--cwd', project('tailwind-found-dry', files));
+    assert.match(dry.text, line);
+    const dryJson = JSON.parse(
+      (await crumza('init', '--dry-run', '--json', '--cwd', project('tailwind-found-dj', files))).text,
+    );
+    assert.match(String(dryJson.tailwind), line);
+    const dir = project('tailwind-found', files);
+    const done = JSON.parse((await crumza('init', '--yes', '--json', '--cwd', dir)).text);
+    assert.match(String(done.tailwind), line);
+    assert.ok(!existsSync(join(dir, 'src/crumza/tailwind.css')), 'the default stays off');
+    const asked = await crumza('init', '--yes', '--tailwind', '--cwd', project('tailwind-asked', files));
+    assert.doesNotMatch(asked.text, line);
+    const plain = await crumza('init', '--dry-run', '--yes', '--cwd', project('tailwind-none', { 'index.html': '' }));
+    assert.doesNotMatch(plain.text, /Tailwind/);
+  });
+
   test('--tailwind brings the bridge to a project init cannot tell uses Tailwind', async () => {
     const dir = project('tailwind-on', { 'index.html': '<!doctype html>' });
     assert.equal((await crumza('init', '--yes', '--framework', 'html', '--tailwind', '--cwd', dir)).code, 0);
@@ -372,8 +397,11 @@ describe('a registry that needs a key', () => {
     assert.equal((await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir)).code, 0);
     assert.equal((await crumza('add', 'dialog', '--cwd', dir)).code, 0);
     writeFileSync(join(dir, 'crumza/components/button.css'), '/* mine */\n');
+    // Add says where the choice to replace a kept file is explained, never the command that would do it.
+    const added = JSON.parse((await crumza('add', 'button', '--json', '--cwd', dir)).text).hint;
+    assert.match(added, /nothing else is needed.*npx crumza diff.*npx crumza add --help/);
     const hints = [
-      JSON.parse((await crumza('add', 'button', '--json', '--cwd', dir)).text).hint,
+      added,
       JSON.parse((await crumza('remove', 'button', '--json', '--cwd', dir)).text).hint,
       JSON.parse((await crumza('init', '--yes', '--framework', 'react', '--json', '--cwd', dir)).text).hint,
     ];

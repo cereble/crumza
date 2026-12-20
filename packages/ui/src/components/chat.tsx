@@ -14,7 +14,7 @@ import { cx, useMergedRef } from '../lib/react.ts';
 import { Button } from './button.tsx';
 import { followLog } from './chat-follow.ts';
 
-export interface ChatProps extends ComponentProps<'div'> {}
+export type ChatProps = ComponentProps<'div'>;
 
 /**
  * The conversation: a log that opens at its end and stays there as messages arrive and text streams into the last

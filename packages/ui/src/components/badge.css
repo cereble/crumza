@@ -4,6 +4,8 @@
   /* Badge: a micro-label. Soft by default, solid when it must stand out. New badges pop in. */
   .cz-badge {
     display: inline-flex;
+    /* As wide as its label, in a grid or a column too, where a part with no width of its own would stretch. */
+    inline-size: fit-content;
     align-items: center;
     gap: 4px;
     height: calc(var(--cz-leading-small) + 6px);

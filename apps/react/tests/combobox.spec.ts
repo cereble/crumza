@@ -25,6 +25,15 @@ test('combobox: options with values in any script each get their own id', async 
   expect(new Set(ids).size).toBe(4);
 });
 
+test('combobox: inside a Field, the label names the field and its list', async ({ page }) => {
+  await openPage(page);
+  const input = page.getByRole('combobox', { name: 'Office' });
+  await input.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('listbox', { name: 'Office' })).toBeVisible();
+  await expect(page.getByRole('listbox', { name: 'Office' }).getByRole('option')).toHaveCount(10);
+});
+
 test('combobox: the value goes with the form in a hidden input, in step with the words, and required asks for one', async ({
   page,
 }) => {

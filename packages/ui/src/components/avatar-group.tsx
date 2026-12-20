@@ -4,7 +4,7 @@ import { type ComponentProps, type ReactElement, useEffect, useRef } from 'react
 import { tooltips } from '../lib/motion/tooltips.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 
-export interface AvatarGroupProps extends ComponentProps<'div'> {}
+export type AvatarGroupProps = ComponentProps<'div'>;
 
 /**
  * Avatars side by side. Under the pointer they spread apart and the face in hand lifts; one tooltip names each, from

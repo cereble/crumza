@@ -39,16 +39,12 @@ export const combobox: ComponentDoc = {
 </div>`,
       react: `
 import { Combobox, ComboboxEmpty } from './crumza/components/combobox';
+import { Field } from './crumza/components/field';
 
 export function Example() {
   return (
-    <div className="cz-field">
-      <label className="cz-field-label" id="combobox-city-label" htmlFor="combobox-city">
-        City
-      </label>
+    <Field label="City">
       <Combobox
-        id="combobox-city"
-        aria-labelledby="combobox-city-label"
         placeholder="Search cities"
         name="city"
         labels={{ toggle: 'Show options' }}
@@ -65,7 +61,7 @@ export function Example() {
       >
         <ComboboxEmpty>No matching city</ComboboxEmpty>
       </Combobox>
-    </div>
+    </Field>
   );
 }`,
     },
@@ -93,17 +89,13 @@ export function Example() {
       react: `
 import { useState } from 'react';
 import { Combobox, ComboboxEmpty, ComboboxOption } from './crumza/components/combobox';
+import { Field } from './crumza/components/field';
 
 export function Example() {
   const [owner, setOwner] = useState('mira');
   return (
-    <div className="cz-field">
-      <label className="cz-field-label" id="combobox-owner-label" htmlFor="combobox-owner">
-        Owner
-      </label>
+    <Field label="Owner">
       <Combobox
-        id="combobox-owner"
-        aria-labelledby="combobox-owner-label"
         placeholder="Search people"
         labels={{ toggle: 'Show people' }}
         value={owner}
@@ -116,7 +108,7 @@ export function Example() {
         <ComboboxOption value="mira">Mira Kale</ComboboxOption>
         <ComboboxEmpty>No one by that name</ComboboxEmpty>
       </Combobox>
-    </div>
+    </Field>
   );
 }`,
     },
@@ -239,7 +231,7 @@ export function Example() {
     'The field is an input with <code>role="combobox"</code>, <code>aria-autocomplete="list"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. Focus stays in it: the option in hand is its <code>aria-activedescendant</code>.',
     'Options have <code>role="option"</code>, with <code>aria-selected="true"</code> on the chosen one and <code>aria-disabled="true"</code> on one that cannot be chosen; the check is hidden from assistive technology.',
     'A list holds options only, so the words for no match are hidden from it with <code>aria-hidden="true"</code> and said in the page\'s one status region instead, once each time the list runs out of matches.',
-    'Name it with <code>aria-labelledby</code> or <code>aria-label</code>. In React the list takes the same name; in plain HTML, name the list too.',
+    'Name it with a label: in React, a <a href="/docs/components/field/">Field</a> around it, or <code>aria-labelledby</code> or <code>aria-label</code>, and the list takes the same name. In plain HTML, the label points at the field with <code>for</code>, and <code>aria-labelledby</code> names the field and the list.',
     "The toggle sits out of the tab order and keeps focus in the field. Name it in the page's words: its <code>aria-label</code>, or <code>labels.toggle</code> in React.",
   ],
   notes: [

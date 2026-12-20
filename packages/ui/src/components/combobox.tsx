@@ -21,7 +21,7 @@ import { byKeyboard } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
 import { first, last, step } from './option-list.ts';
-import { type Presenter, presenter } from './select-popup.ts';
+import { labelIds, type Presenter, presenter } from './select-popup.ts';
 
 /** An option as data: what it stands for, the words it shows, and whether it can be chosen. */
 export interface ComboboxItem {
@@ -108,7 +108,7 @@ export interface ComboboxProps
  * chosen value goes with a form in a hidden input; the words typed do not. Leaving the field with words that name no
  * option puts back the chosen option's words, and emptying it clears the value. A value whose options come later, as
  * from a fetch, is kept until they come, and the field then shows its label. Every other prop goes to the field.
- * Name it with aria-label or aria-labelledby, which the list takes too.
+ * Name it with a Field's label, or with aria-label or aria-labelledby; the list takes the same name.
  */
 export function Combobox({
   options,
@@ -150,6 +150,16 @@ export function Combobox({
   const own = useRef<HTMLInputElement>(null);
   const merged = useMergedRef(own, ref);
   const list = useRef<HTMLDivElement>(null);
+  // The list takes the field's name. Given none of its own, that is the labels that point at the field, as a Field's
+  // label does.
+  const named = props['aria-labelledby'] !== undefined || props['aria-label'] !== undefined;
+  const fieldId = props.id;
+  const [labelled, setLabelled] = useState<string>();
+  useLayoutEffect(() => {
+    const input = own.current;
+    if (named || !input || !fieldId) return;
+    setLabelled(labelIds(input).join(' ') || undefined);
+  }, [named, fieldId]);
   const plate = useRef<Glide | null>(null);
   const motion = useRef<Presenter | null>(null);
   // Keys bring the option in hand into view; the pointer is already on it.
@@ -382,7 +392,7 @@ export function Combobox({
         role="listbox"
         popover="manual"
         aria-label={props['aria-label']}
-        aria-labelledby={props['aria-labelledby']}
+        aria-labelledby={props['aria-labelledby'] ?? labelled}
         // A press on the list keeps focus in the field, so the list stays open for the click that chooses.
         onPointerDown={(event) => event.preventDefault()}
         // Anything else that hides the list closes the combobox too; a late event for a list open again is ignored.

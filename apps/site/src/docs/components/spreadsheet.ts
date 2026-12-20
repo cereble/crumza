@@ -20,6 +20,17 @@ const body = ROWS.map(
       .join('')}</tr>`,
 ).join('\n');
 
+const HOURS = [
+  ['Mira', '12'],
+  ['Ola', '8.5'],
+  ['Kofi', '=B1+B2'],
+]
+  .map(
+    (row, r) =>
+      `      <tr><th scope="row">${r + 1}</th>${row.map((raw) => `<td data-raw="${raw}"></td>`).join('')}</tr>`,
+  )
+  .join('\n');
+
 export const spreadsheet: ComponentDoc = {
   slug: 'spreadsheet',
   name: 'Spreadsheet',
@@ -119,6 +130,121 @@ export function Example() {
   );
 }`,
     },
+    {
+      title: 'Sum of the selection',
+      layout: 'block',
+      description:
+        'A status bar that shows the sum and the count of the selection. <code>cz:select</code> carries the range’s <code>values</code>, row by row: a number for a number or a formula that works out to one, the words otherwise, and an empty string for an empty cell.',
+      html: `
+<div class="cz-spreadsheet" id="hours-sheet" aria-label="Hours" ${labels} style="block-size: 180px">
+  <table>
+    <colgroup><col style="width: 44px"><col style="width: 160px"><col style="width: 120px"></colgroup>
+    <thead><tr><th></th><th scope="col"><span>A</span></th><th scope="col"><span>B</span></th></tr></thead>
+    <tbody>
+${HOURS}
+    </tbody>
+  </table>
+</div>
+<p data-docs-selection="hours-sheet">Sum <output>0</output>, count <output>0</output></p>`,
+      code: `
+<div class="cz-spreadsheet" id="hours-sheet" aria-label="Hours" ${labels}>
+  <table>
+    <colgroup><col style="width: 44px"><col style="width: 160px"><col style="width: 120px"></colgroup>
+    <thead><tr><th></th><th scope="col"><span>A</span></th><th scope="col"><span>B</span></th></tr></thead>
+    <tbody>
+${HOURS}
+    </tbody>
+  </table>
+</div>
+<p>Sum <output id="hours-sum">0</output>, count <output id="hours-count">0</output></p>
+
+<script type="module">
+  const sheet = document.querySelector('#hours-sheet');
+  sheet.addEventListener('cz:select', (event) => {
+    if (event.target !== sheet) return;
+    // Every cell of the range that holds something, and the numbers among them.
+    const cells = event.detail.values.flat().filter((value) => value !== '');
+    const numbers = cells.filter((value) => typeof value === 'number');
+    document.querySelector('#hours-sum').value = numbers.reduce((sum, n) => sum + n, 0).toLocaleString();
+    document.querySelector('#hours-count').value = String(cells.length);
+  });
+</script>`,
+      react: `
+import { useEffect, useRef, useState } from 'react';
+import { type CellSelectDetail, spreadsheet } from './crumza/components/spreadsheet';
+import { useBehavior } from './crumza/lib/react';
+
+const rows = [
+  ['Mira', '12'],
+  ['Ola', '8.5'],
+  ['Kofi', '=B1+B2'],
+];
+
+export function Example() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [total, setTotal] = useState({ sum: 0, count: 0 });
+  useBehavior(ref, spreadsheet);
+  useEffect(() => {
+    const sheet = ref.current;
+    if (!sheet) return;
+    const select = (event: Event): void => {
+      if (event.target !== sheet || !(event instanceof CustomEvent)) return;
+      // Every cell of the range that holds something, and the numbers among them.
+      const cells = (event.detail as CellSelectDetail).values.flat().filter((value) => value !== '');
+      const numbers = cells.filter((value): value is number => typeof value === 'number');
+      setTotal({ sum: numbers.reduce((sum, n) => sum + n, 0), count: cells.length });
+    };
+    sheet.addEventListener('cz:select', select);
+    return () => sheet.removeEventListener('cz:select', select);
+  }, []);
+  return (
+    <>
+      <div
+        ref={ref}
+        className="cz-spreadsheet"
+        aria-label="Hours"
+        data-label-edit="Edit {cell}"
+        data-label-changed="{cell}: {value}"
+        data-label-cleared="{range} cleared"
+        data-label-pasted="Pasted into {range}"
+        data-label-selected="{from} to {to} selected"
+        data-label-resized="Column {column}, {width} pixels"
+      >
+        <table>
+          <colgroup>
+            {[44, 160, 120].map((width, i) => (
+              <col key={i} style={{ width }} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
+              <th />
+              {['A', 'B'].map((letter) => (
+                <th key={letter} scope="col">
+                  <span>{letter}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={r}>
+                <th scope="row">{r + 1}</th>
+                {row.map((raw, c) => (
+                  <td key={c} data-raw={raw} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Sum <output>{total.sum.toLocaleString()}</output>, count <output>{total.count}</output>
+      </p>
+    </>
+  );
+}`,
+    },
   ],
   html: [
     '<code>enhance()</code> wires every <code>.cz-spreadsheet</code>. <code>spreadsheet(root)</code> wires one and returns a function that undoes it: the frames, the column handles, an open editor and every attribute it set go, and the cells are left holding and showing what they hold: a cell that holds or shows something new since it was wired, by an edit, a paste or the page, keeps its <code>data-raw</code> and its words, as a select keeps its choice.',
@@ -128,10 +254,15 @@ export function Example() {
     'The behaviour writes what each cell shows into it, and marks it with <code>data-value</code> (the words shown), <code>data-type</code> (<code>number</code> or <code>text</code>) and <code>data-formula</code> on a formula; the letters and numbers of the range get <code>data-lit</code>. Read them; write only <code>data-raw</code>, <code>data-format</code> and <code>data-currency</code>.',
     '<code>data-formula="id"</code> on the root names a <code>.cz-formula</code> bar: its <code>.cz-formula-ref</code> shows the active cell’s name and its <code>.cz-formula-input</code> what the cell holds, which Enter writes back.',
     'A change fires <code>cz:change</code> on the root, bubbling, with <code>{ ref, raw, value, range, cells }</code> (the type <code>CellChangeDetail</code>): the first cell written, what it holds and shows, the range written, such as B2:C3, and each cell in it. A typed edit writes one cell; a paste or a cleared range writes them all in one event.',
-    'A move fires <code>cz:select</code> with <code>{ ref, range }</code> (the type <code>CellSelectDetail</code>): the active cell and the range, such as A1:C4, or one cell’s name.',
+    'A move fires <code>cz:select</code> with <code>{ ref, range, values }</code> (the type <code>CellSelectDetail</code>): the active cell, the range, such as A1:C4, or one cell’s name, and the range’s cells row by row, each what it works out to (the type <code>CellValue</code>): a number for a number or a formula that works out to one, its words otherwise, and an empty string for an empty cell. <code>values</code> is worked out when first read, so a listener that does not read it costs nothing.',
     'To set a cell from the page, dispatch <code>cz:cell-set</code> on the root with <code>{ ref, raw }</code>; it is written as if typed. A change to a cell’s <code>data-raw</code>, <code>data-format</code> or <code>data-currency</code> is picked up too, and rows added or taken away are read again. After replacing many cells at once, dispatch <code>cz:sheet-refresh</code>: the sheet is read again and the selection starts over at A1.',
     'The words it reads out come from the root: <code>data-label-edit</code> names the editor (<code>{cell}</code>), <code>data-label-changed</code> is said after an edit (<code>{cell}</code>, <code>{value}</code>), <code>data-label-cleared</code> and <code>data-label-pasted</code> after a cleared or pasted range (<code>{range}</code>), <code>data-label-selected</code> when a range settles (<code>{range}</code>, <code>{from}</code>, <code>{to}</code>), and <code>data-label-resized</code> when a column’s width changes from the keyboard (<code>{column}</code>, <code>{width}</code>).',
-    'What the sheet works out lives in <code>spreadsheet-model.ts</code>, with no page in it: <code>Sheet</code> keeps the cells, their values and which cells read which, and <code>formatValue</code>, <code>toRaw</code> and <code>readPaste</code> show, read and split what people see. Use it for totals on the server or in your own state.',
+    'What the sheet works out lives in <code>spreadsheet-model.ts</code>, with no page in it: <code>Sheet</code> keeps the cells, their values and which cells read which, and <code>formatValue</code>, <code>toRaw</code> and <code>readPaste</code> show, read and split what people see. Use it for totals on the server or in your own state. Import what follows from <code>./crumza/components/spreadsheet-model</code>. A cell is named by <code>At</code>, <code>{ r, c }</code> from 0, and a value is a number or words (<code>Value</code>).',
+    '<code>parseCell(ref: string): At | null</code> reads a cell’s name, such as B4, into its row and column, or null when it is not one.',
+    '<code>cellName(at: At): string</code> and <code>columnName(c: number): string</code> write a cell’s name and a column’s letters; <code>rangeName(a: At, b?: At): string</code> writes A1:C4, or one cell’s name.',
+    '<code>readRaw(raw: string): Value</code> reads what a cell holds, a number written as code writes one or words, into its value; a formula is worked out by <code>Sheet</code>.',
+    '<code>toRaw(text: string, locale?: string): string</code> turns what someone typed in their language, such as 1.234,5 on a German page, into what a cell holds, such as 1234.5.',
+    '<code>formatValue(value: Value, options?: { format?: string; currency?: string; locale?: string }): string</code> shows a value as the cell does, with <code>format</code> money or percent, as <code>data-format</code> takes.',
   ],
   keyboard: [
     ['Arrow keys', 'Move the active cell. On a right-to-left page, left and right swap.'],

@@ -26,7 +26,7 @@ import {
   writeInside,
   writeProjectFile,
 } from './fs-safe.ts';
-import { COMMANDS, flagProblem, helpDocument, helpText, isCommand, OPTIONS, repeatedFlag } from './help.ts';
+import { COMMANDS, flagProblem, flagsOf, helpDocument, helpText, isCommand, OPTIONS, repeatedFlag } from './help.ts';
 import { applies, apply, installed, type Planned, plan, removeFiles, state } from './install.ts';
 import { enhanceFile, INDEX_CSS, writeManaged } from './managed.ts';
 import { serve } from './mcp.ts';
@@ -67,7 +67,7 @@ import {
   registryProblems,
   SchemaError,
 } from './schema.ts';
-import { suggestions } from './search.ts';
+import { gap, suggestions, terms } from './search.ts';
 import { tailwindCss, themeCss } from './theme.ts';
 import {
   accent,
@@ -84,7 +84,7 @@ import {
   SILENT,
   yellow,
 } from './ui.ts';
-import { localOrigin, originOf, outsideLine, randomNonce, viewText } from './view.ts';
+import { localOrigin, originOf, outsideLine, randomNonce, throughAlias, viewText } from './view.ts';
 
 export const VERSION: string = pkg.version;
 
@@ -209,9 +209,12 @@ const noSuchItem = (name: string, catalog: Catalog): CliError => {
     catalog.items.map((entry) => entry.name),
     catalog.aliases ?? {},
   );
+  // A part Crumza does not have says so, beside whatever comes close.
+  const missing = gap(terms(name.replaceAll('-', ' ')));
+  const hint = close.length > 0 ? `Did you mean ${either(close)}?` : 'See everything with "npx crumza list".';
   return new CliError(`There is no Crumza item named "${name}".`, {
     code: 'not-found',
-    hint: close.length > 0 ? `Did you mean ${either(close)}?` : 'See everything with "npx crumza list".',
+    hint: missing ? `${missing} ${hint}` : hint,
   });
 };
 
@@ -374,13 +377,34 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
     tailwind: tailwind || (await has('tailwind.css')),
     enhance: await has(enhanceFile(config)),
   });
+  // Crumza is plain CSS and needs nothing else. A project that already has Tailwind 4 gets the layer order that keeps
+  // the two apart; the bridge that gives the brand to Tailwind's theme comes only with --tailwind.
+  const entryText = detected.cssEntry ? ((await readProjectFile(root, detected.cssEntry)) ?? '') : '';
+  const hasTailwind =
+    (detected.tailwind !== undefined && detected.tailwind >= 4) || /@import\s+["']tailwindcss["']/.test(entryText);
+  // The bridge stays off unless asked for; a project with Tailwind is told, once, what asking would add.
+  const offer =
+    hasTailwind && flags.tailwind === undefined && !(await has('tailwind.css'))
+      ? `Tailwind 4 is here: --tailwind would also give your brand to Tailwind, in ${config.dir}/tailwind.css, as classes such as bg-primary, text-ink-2 and bg-fill-1.`
+      : null;
   if (flags.dryRun) {
     // How to use Crumza here, for coding agents, in AGENTS.md (and CLAUDE.md, when there is one).
     const section = agentsSection(config, await setup());
     say.log(`Would write ${CONFIG_FILE}, the core and your brand in ${config.dir}/theme.css.`);
+    if (offer) say.log(offer);
     if (agents) say.log(`And this, in ${files.join(' and ')}:\n\n${section}`);
     if (flags.json) {
-      io.log(json({ ok: true, dryRun: true, root: real, config, agents: files, section: agents ? section : null }));
+      io.log(
+        json({
+          ok: true,
+          dryRun: true,
+          root: real,
+          config,
+          agents: files,
+          section: agents ? section : null,
+          tailwind: offer,
+        }),
+      );
     }
     return 0;
   }
@@ -395,11 +419,6 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
     const brand = plain ? 'plain' : flags.brand ? `#${flags.brand.replace('#', '').toLowerCase()}` : undefined;
     await writeInside(folder, 'theme.css', themeCss(brand));
   }
-  // Crumza is plain CSS and needs nothing else. A project that already has Tailwind 4 gets the layer order that keeps
-  // the two apart; the bridge that gives the brand to Tailwind's theme comes only with --tailwind.
-  const entryText = detected.cssEntry ? ((await readProjectFile(root, detected.cssEntry)) ?? '') : '';
-  const hasTailwind =
-    (detected.tailwind !== undefined && detected.tailwind >= 4) || /@import\s+["']tailwindcss["']/.test(entryText);
   if (tailwind && (flags.force || !(await has('tailwind.css'))))
     await writeInside(folder, 'tailwind.css', tailwindCss());
   await writeManaged(folder, config);
@@ -409,6 +428,7 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
       `Your brand is in Tailwind too, from ${config.dir}/tailwind.css: ${dim('bg-primary, text-ink-2, bg-fill-1, rounded-lg')}.`,
     );
   }
+  if (offer) say.log(offer);
 
   const indexPath = join(folder, INDEX_CSS);
   let importedIn: string | null = null;
@@ -460,6 +480,7 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
         css: { file: posix(relative(root, indexPath)), importedIn },
         overrides: found.overrides ?? null,
         agents: files,
+        tailwind: offer,
       }),
     );
   }
@@ -539,17 +560,27 @@ async function add({ flags, io, say, run }: Context, names: readonly string[]): 
   });
   await writeManaged(dir, config);
 
+  // An item whose changed files were all kept, with nothing of it written, was not added: the hint says how to
+  // replace them.
+  const keptItems = [...new Set(kept.map((file) => file.item))];
+  const allKept = (label: string): boolean => keptItems.includes(label) && !written.some((file) => file.item === label);
   const added = resolved
     .filter(({ address }) => flags.all || flags.icons || asked.has(addressKey(address)))
-    .map(({ address }) => addressLabel(address));
-  say.log(
-    written.length === 0 && kept.length === 0
-      ? `Already added: ${added.join(', ')}.`
-      : `${green('Added')} ${added.join(', ')}: ${plural(written.length, 'file')} written.`,
-  );
+    .map(({ address }) => addressLabel(address))
+    .filter((label) => !allKept(label));
+  if (added.length > 0 || kept.length === 0) {
+    say.log(
+      written.length === 0 && kept.length === 0
+        ? `Already added: ${added.join(', ')}.`
+        : `${green('Added')} ${added.join(', ')}: ${plural(written.length, 'file')} written.`,
+    );
+  }
   if (!flags.all && !flags.icons) for (const file of written) say.log(dim(`  ${where(config, file.path)}`));
   const keptMessage = `Kept your changes in ${kept.map((f) => f.path).join(', ')}.`;
-  const keptHint = 'Your changes are kept. See them with "npx crumza diff".';
+  // Kept files are no failure to mend, and the hint gives no command that would throw the person's work away: it
+  // says where the choice is explained, for someone who does mean to take Crumza's copy.
+  const keptHint =
+    'Your changes are kept, and nothing else is needed. See them with "npx crumza diff". To take Crumza\'s copy instead, see "npx crumza add --help".';
   if (kept.length > 0) say.warn(`${keptMessage} ${keptHint}`);
   if (read) say.log(read);
 
@@ -778,20 +809,33 @@ async function list({ flags, io, say, run }: Context): Promise<number> {
   return 0;
 }
 
+/**
+ * The path alias that reaches the project's crumza folder, worked out as init does for AGENTS.md. Only a yes or no
+ * comes of it for view, so a file that cannot be read safely, such as a link in place of package.json, means none.
+ */
+async function folderAlias(project: Project): Promise<string | undefined> {
+  try {
+    return await importAlias(project.root, project.config.dir, (await detect(project.root)).dependencies);
+  } catch {
+    return undefined;
+  }
+}
+
 async function view({ flags, io, say, run, nonce }: Context, names: readonly string[]): Promise<number> {
   if (names.length === 0) throw usage('Name an item to view, for example "npx crumza view dialog".');
   const project = await maybeProject(flags.cwd);
   const root = project?.root ?? resolve(flags.cwd);
   const registries = registriesFor(root, project?.config, run);
   const catalog = await registries.catalog();
-  // Inside a project, the examples for its own framework only.
+  // Inside a project, the examples for its own framework only, imported the way the project resolves its folder.
   const framework = project && !flags.allFrameworks ? project.config.framework : undefined;
+  const alias = project ? await folderAlias(project) : undefined;
   const items: { item: Item; origin: ReturnType<typeof originOf> }[] = [];
   for (const name of names) {
     const address = itemAddress(name, catalog);
     const item = await registries.item(address);
     items.push({
-      item: item.docs ? { ...item, docs: forFramework(item.docs, framework) } : item,
+      item: item.docs ? { ...item, docs: throughAlias(forFramework(item.docs, framework), alias) } : item,
       origin: originOf(address, registries.local),
     });
   }
@@ -953,6 +997,32 @@ function deniedPath(error: unknown): string | undefined {
 // The commands that write into the project: a link that leads them into another project is refused.
 const WRITES: readonly string[] = ['init', 'add', 'remove', 'build'];
 
+/** The flags a command takes, from the table its help is drawn from, and where to read about them. */
+const flagsHint = (command: string | undefined): string =>
+  command === undefined
+    ? `Flags go with a command. See "npx crumza --help".`
+    : `${command} takes ${flagsOf(command).join(', ')}. See "npx crumza ${command} --help".`;
+
+/**
+ * What the argument parser refused, in Crumza's words: a flag nobody knows, or a flag without its value. The hint
+ * lists the flags the command takes, found as the first argument that names one.
+ */
+function parseProblem(error: unknown, argv: readonly string[]): CliError {
+  const end = argv.indexOf('--');
+  const command = (end === -1 ? argv : argv.slice(0, end)).find((arg) => isCommand(arg));
+  const code = error instanceof Error && 'code' in error ? error.code : undefined;
+  const message = error instanceof Error ? error.message : String(error);
+  // The parser quotes the flag as it was typed; the person's own text, printed back to them on one line.
+  const flag = /'(-[^'\s]*)/.exec(message)?.[1];
+  if (code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION' && flag) {
+    return usage(`${flag} is not a flag Crumza knows.`, flagsHint(command));
+  }
+  if (code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE' && flag) {
+    return usage(`${flag} needs a value.`, flagsHint(command));
+  }
+  return usage('The flags could not be read.', flagsHint(command));
+}
+
 const unknownCommand = (command: string): CliError => {
   const close = suggestions(
     command.toLowerCase(),
@@ -985,7 +1055,7 @@ export async function main(
     try {
       parsed = parseArgs({ args: [...argv], options: OPTIONS, allowPositionals: true, strict: true, tokens: true });
     } catch (error) {
-      throw usage(error instanceof Error ? error.message : String(error));
+      throw parseProblem(error, argv);
     }
     const { values, positionals, tokens } = parsed;
     const twice = repeatedFlag(tokens.flatMap((token) => (token.kind === 'option' ? [token.name] : [])));
@@ -1000,7 +1070,7 @@ export async function main(
     const stray = flagProblem(command, Object.keys(values));
     // Refused at the start, for every command: a registry folder named with a line break, or that is not a folder.
     if (options.registry === undefined) localRegistry();
-    if (stray) throw usage(stray, command === undefined ? undefined : `See "npx crumza ${command} --help".`);
+    if (stray) throw usage(stray, flagsHint(command));
     if (values.help || !command) {
       io.log(asJson ? json(helpDocument(VERSION, command)) : helpText(VERSION, command));
       return 0;

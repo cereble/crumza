@@ -5,7 +5,7 @@ import type { Readable, Writable } from 'node:stream';
 import { findRoot } from './project.ts';
 import { BUILTIN, localRegistry, Registries } from './registry.ts';
 import { type CatalogEntry, ITEM_TYPES, type Item, parseItem, quoted, SchemaError } from './schema.ts';
-import { relevance, terms } from './search.ts';
+import { gap, rank, terms } from './search.ts';
 import { CliError, clean, type Output } from './ui.ts';
 import { capDocs, framed as frame, localOrigin, outsideLine, plainText, randomNonce, viewText } from './view.ts';
 
@@ -145,6 +145,7 @@ const TOOLS = [
         },
         total: { type: 'integer', description: `How many items match; at most ${SEARCH_LIMIT} are listed.` },
         hint: { type: 'string' },
+        note: { type: 'string', description: 'A part asked for that Crumza does not have, such as a date picker.' },
       },
       required: ['items', 'total'],
     },
@@ -261,11 +262,10 @@ async function search(args: Json, options: ServeOptions): Promise<ToolResult> {
   const registries = new Registries({ root: options.cwd, bundled: options.registry });
   const catalog = await registries.catalog();
   const origin = registries.local === undefined ? undefined : localOrigin(registries.local);
-  const found = catalog.items
-    .filter((entry) => kind === undefined || entry.type === kind)
-    .map((entry, order) => ({ entry, order, score: relevance(entry, query) }))
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || a.order - b.order);
+  const found = rank(
+    catalog.items.filter((entry) => kind === undefined || entry.type === kind),
+    query,
+  );
   const items = found.slice(0, SEARCH_LIMIT).map(({ entry }: { entry: CatalogEntry }) => ({
     name: entry.name,
     type: entry.type,
@@ -285,7 +285,9 @@ async function search(args: Json, options: ServeOptions): Promise<ToolResult> {
       : found.length > SEARCH_LIMIT
         ? `${SEARCH_LIMIT} of ${found.length} shown. Add a word or a kind to narrow it down.`
         : undefined;
-  const structured: Json = { items, total: found.length, ...(hint ? { hint } : {}) };
+  // A part Crumza does not have is said plainly, beside whatever else matches.
+  const note = gap(query);
+  const structured: Json = { items, total: found.length, ...(hint ? { hint } : {}), ...(note ? { note } : {}) };
   return { content: [{ type: 'text', text: JSON.stringify(structured) }], structuredContent: structured };
 }
 

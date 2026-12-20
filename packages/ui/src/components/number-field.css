@@ -8,6 +8,8 @@
   .cz-number {
     position: relative;
     display: inline-flex;
+    /* As wide as its value and steppers, in a field or a grid too, where a part with no width would stretch. */
+    inline-size: fit-content;
     align-items: center;
     gap: 2px;
     height: var(--cz-field-h);

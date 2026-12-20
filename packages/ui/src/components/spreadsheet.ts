@@ -15,17 +15,17 @@ import {
   rangeName,
   readPaste,
   Sheet,
+  selectDetail,
   span,
   toRaw,
 } from './spreadsheet-model.ts';
 
-export { columnName, parseCell } from './spreadsheet-model.ts';
-
-/** What `cz:select` carries from a spreadsheet: the active cell's name and the range, such as A1 and A1:C4. */
-export interface CellSelectDetail {
-  readonly ref: string;
-  readonly range: string;
-}
+export {
+  type CellSelectDetail,
+  columnName,
+  parseCell,
+  type Value as CellValue,
+} from './spreadsheet-model.ts';
 /** One cell a change wrote: its name, what it holds now, and what it shows. */
 export interface CellWrite {
   readonly ref: string;
@@ -242,7 +242,7 @@ export function spreadsheet(root: HTMLElement): Disposer {
     const numbers = table.querySelector<HTMLElement>(':scope > tbody > tr > th');
     if (td) reveal(td, root, { top: head?.offsetHeight ?? 0, start: numbers?.offsetWidth ?? 0 });
     const many = active.r !== anchor.r || active.c !== anchor.c;
-    const detail: CellSelectDetail = { ref: cellName(active), range: rangeName(anchor, active) };
+    const detail = selectDetail(sheet, anchor, active);
     emit(root, 'cz:select', detail);
     // A range is read out once it settles; one cell is read out by the grid as it becomes active.
     window.clearTimeout(saying);

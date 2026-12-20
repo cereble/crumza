@@ -1,6 +1,7 @@
 // What `crumza view` shows of an item, and the frame around text from anywhere but Crumza's own registry. The CLI and
 // the MCP server both print through here, so an agent reads the same frame wherever it asks.
 import { randomBytes } from 'node:crypto';
+import { plainAlias } from './agents.ts';
 import { type Address, BUILTIN } from './registry.ts';
 import { type Item, quoted } from './schema.ts';
 import { accent, clean, dim } from './ui.ts';
@@ -154,6 +155,22 @@ export function framed(label: string, body: string, nonce: string): string {
     '',
     end,
   ].join('\n');
+}
+
+// A script import of the crumza folder as the docs write it, inside quotes or a code span: `from './crumza/x'`,
+// `import('./crumza/x')`, or `./crumza/x` in prose. A stylesheet's @import keeps its relative path, since a bundler
+// reads the alias for scripts only.
+const FOLDER_IMPORT = /(?<!@import\s*)(['"`])\.\/crumza\//g;
+
+/**
+ * The docs with every script import of the crumza folder written through the project's path alias, such as
+ * `@/crumza/components/dialog`, so an example pastes into any file unchanged. The alias is the project's own text: one
+ * that is not a plain alias leaves the docs as they are, and a plain one is only ever printed inside the quotes or the
+ * code span of an import.
+ */
+export function throughAlias(docs: string, alias: string | undefined): string {
+  if (alias === undefined || !plainAlias(alias)) return docs;
+  return docs.replace(FOLDER_IMPORT, (_, quote: string) => `${quote}${alias}/`);
 }
 
 /** An item as `view` prints it: its docs first, then what it is, what it needs and the files it brings. */

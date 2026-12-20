@@ -106,6 +106,23 @@ describe('--json', () => {
     assert.equal(result.ok, false);
     assert.equal(result.code, 'kept');
     assert.deepEqual(result.kept, ['crumza/components/button.css']);
+    // The hint says how to see the changes and where replacing them is explained, and an item whose files were all
+    // kept was not added.
+    assert.match(String(result.hint), /npx crumza diff/);
+    assert.match(String(result.hint), /npx crumza add --help/);
+    assert.doesNotMatch(String(result.hint), /--overwrite/);
+    assert.deepEqual(result.added, []);
+  });
+
+  test("an unknown flag is said in Crumza's words, with the flags that command takes", async () => {
+    const wrong = parsed((await crumza('add', 'button', '--colour', 'red', '--json')).text);
+    assert.equal(wrong.code, 'usage');
+    assert.equal(wrong.message, '--colour is not a flag Crumza knows.');
+    assert.doesNotMatch(String(wrong.message), /positional|parseArgs/);
+    for (const flag of ['--all', '--icons', '--overwrite', '--json', '--dry-run']) {
+      assert.ok(String(wrong.hint).includes(flag), `${flag} in ${wrong.hint}`);
+    }
+    assert.doesNotMatch(String(wrong.hint), /--brand/, 'only the flags add takes');
   });
 
   test('a registry out of reach exits 4', async () => {

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react';
+import { type ComponentProps, createElement, type ReactElement } from 'react';
 import { cx } from '../lib/cx.ts';
 
 export { AvatarGroup, type AvatarGroupProps } from './avatar-group.tsx';
@@ -22,6 +22,12 @@ function initials(name: string, size: AvatarProps['size']): string {
   const last = words.length > 1 && size !== 'xs' ? letter(words.at(-1)) : '';
   return `${first}${last}`.toLocaleUpperCase();
 }
+
+/**
+ * The photo, named by the avatar around it. Made without JSX: a Next.js project's lint asks for its own Image
+ * wherever it reads an img tag, and a kit that runs outside Next.js too cannot use that.
+ */
+const photo = (src: string): ReactElement => createElement('img', { src, alt: '' });
 
 /**
  * A person or a team: a rounded square with a photo or initials, never a circle. Children, such as `+4`, take the
@@ -48,7 +54,7 @@ export function Avatar({
       data-presence={presence ? '' : undefined}
       aria-label={label}
     >
-      {children ?? (src ? <img src={src} alt="" /> : name ? initials(name, size) : null)}
+      {children ?? (src ? photo(src) : name ? initials(name, size) : null)}
     </span>
   );
 }

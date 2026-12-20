@@ -156,6 +156,20 @@ export function docs(): void {
     }
   }
 
+  // The spreadsheet example's status bar: the sum and the count of the selection, from the values cz:select carries.
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-docs-selection]')) {
+    const sheet = document.getElementById(bar.dataset.docsSelection ?? '');
+    const [sum, count] = bar.querySelectorAll('output');
+    sheet?.addEventListener('cz:select', (event) => {
+      if (event.target !== sheet || !(event instanceof CustomEvent) || !sum || !count) return;
+      const { values } = event.detail as { values: readonly (readonly (number | string)[])[] };
+      const cells = values.flat().filter((value) => value !== '');
+      const numbers = cells.filter((value): value is number => typeof value === 'number');
+      sum.value = numbers.reduce((total, n) => total + n, 0).toLocaleString();
+      count.value = String(cells.length);
+    });
+  }
+
   // enhance() wires every button with data-toast. An example whose toast offers an undo answers it here.
   const list = document.querySelector<HTMLElement>('.cz-toaster');
   if (list) document.addEventListener('cz:toast-action', () => toaster(list).add('Restored'));

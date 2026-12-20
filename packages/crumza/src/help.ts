@@ -137,6 +137,9 @@ const flagDoc = (name: FlagName): { name: string; short: string | null; value: s
 
 const find = (name: string): Command | undefined => COMMANDS.find((command) => command.name === name);
 
+/** The flags `command` takes, its own then those of every command, as `--name`, in the order its help lists them. */
+export const flagsOf = (command: string): string[] => [...(find(command)?.flags ?? []), ...GLOBAL_FLAGS].map(flagName);
+
 /** Whether `name` is a command. */
 export const isCommand = (name: string): boolean => find(name) !== undefined;
 

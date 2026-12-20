@@ -14,13 +14,31 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   drawer: ['sheet'],
   autocomplete: ['combobox'],
   typeahead: ['combobox'],
+  tag: ['chip-input'],
   tags: ['chip-input'],
+  'tag input': ['chip-input'],
   'dark mode': ['theme-toggle'],
   loader: ['spinner'],
+  loading: ['spinner', 'skeleton', 'progress'],
+  grid: ['table', 'spreadsheet'],
+  'data grid': ['table', 'spreadsheet'],
   datagrid: ['table', 'spreadsheet'],
+  shortcut: ['kbd', 'command'],
+  'keyboard shortcut': ['kbd', 'command'],
+  hotkey: ['kbd', 'command'],
 };
 
-const PHRASES = Object.keys(SYNONYMS)
+const NO_DATE_PICKER = 'Crumza has no date picker.';
+
+/** Parts people ask for that Crumza does not have, and the line that says so. */
+export const GAPS: Readonly<Record<string, string>> = {
+  date: NO_DATE_PICKER,
+  'date picker': NO_DATE_PICKER,
+  datepicker: NO_DATE_PICKER,
+  calendar: NO_DATE_PICKER,
+};
+
+const PHRASES = [...Object.keys(SYNONYMS), ...Object.keys(GAPS)]
   .filter((key) => key.includes(' '))
   .map((key) => key.split(' '));
 
@@ -47,31 +65,80 @@ export function terms(query: string): Term[] {
   return out;
 }
 
+/** The line that says Crumza has no such part, when the query asks for a known gap. */
+export function gap(query: readonly Term[]): string | undefined {
+  // Own keys only, as with the synonyms.
+  const asked = query.find((term) => Object.hasOwn(GAPS, term.text));
+  return asked ? GAPS[asked.text] : undefined;
+}
+
+// Text as whole words: letters and digits, so "tag" is a word of "a tag input" but not of "instagram".
+const wordsOf = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+// One word matches another whole, or as its plural: "menu" finds "menus".
+const sameWord = (asked: string, word: string): boolean =>
+  word === asked || word === `${asked}s` || asked === `${word}s`;
+
+/** Whether `words` holds every word of `term`, in order and side by side. */
+const holds = (words: readonly string[], term: readonly string[]): boolean =>
+  words.some((_, start) => term.every((part, i) => sameWord(part, words[start + i] ?? '')));
+
 /**
  * How well an item matches. Each term scores on its own, a synonym or a word in the name most, and the item matches
- * when at least half the terms hit, so one word the catalog does not use cannot hide everything.
+ * when at least half the terms hit, so one word the catalog does not use cannot hide everything. Words match whole:
+ * a name by its parts between dashes, a title or description by its words.
  */
 export function relevance(entry: CatalogEntry, query: readonly Term[]): number {
   if (query.length === 0) return 1;
   const slug = query.map((term) => term.text.replaceAll(' ', '-')).join('-');
-  const title = (entry.title ?? '').toLowerCase();
-  const rest = [entry.description ?? '', ...(entry.categories ?? [])].join(' ').toLowerCase();
-  let score = entry.name === slug || entry.name === `icon-${slug}` ? 100 : entry.name.startsWith(slug) ? 10 : 0;
+  const name = entry.name.split('-');
+  const title = wordsOf(entry.title ?? '');
+  const rest = wordsOf([entry.description ?? '', ...(entry.categories ?? [])].join(' '));
+  // A word people use for the part, asked alone, counts as its name: "tag" finds chip-input before icon-tag. A name
+  // that starts with what was typed, such as "butt", is a name half typed and scores too.
+  const named = query.length === 1 && query[0]?.names.includes(entry.name) === true;
+  let score =
+    entry.name === slug || entry.name === `icon-${slug}` || named ? 100 : entry.name.startsWith(slug) ? 10 : 0;
   let hits = 0;
   for (const term of query) {
+    const words = term.text.split(' ');
     const points = term.names.includes(entry.name)
       ? 6
-      : entry.name.includes(term.text)
+      : holds(name, words) || entry.name.startsWith(words.join('-'))
         ? 4
-        : title.includes(term.text)
+        : holds(title, words)
           ? 2
-          : rest.includes(term.text)
+          : holds(rest, words)
             ? 1
             : 0;
     if (points > 0) hits++;
     score += points;
   }
   return hits >= Math.ceil(query.length / 2) ? score : 0;
+}
+
+/**
+ * The items that match, best first. At an equal score a part, guide or library comes before an icon, and items a
+ * synonym names come in the order it names them, so "loading" gives the spinner first.
+ */
+export function rank<T extends CatalogEntry>(
+  entries: readonly T[],
+  query: readonly Term[],
+): { entry: T; score: number }[] {
+  const icon = (entry: CatalogEntry): number => (entry.type === 'icons' ? 1 : 0);
+  const listed = (entry: CatalogEntry): number => {
+    const at = query.map((term) => term.names.indexOf(entry.name)).filter((index) => index !== -1);
+    return at.length > 0 ? Math.min(...at) : Number.POSITIVE_INFINITY;
+  };
+  return entries
+    .map((entry, order) => ({ entry, order, score: relevance(entry, query), listed: listed(entry) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || icon(a.entry) - icon(b.entry) || a.listed - b.listed || a.order - b.order)
+    .map(({ entry, score }) => ({ entry, score }));
 }
 
 /** The edit distance between two names: letters added, dropped, changed or swapped. */
@@ -121,9 +188,10 @@ export function suggestions(
     .map(([spelled, target]) => ({
       target,
       d: distance(name, spelled),
-      holds: name.length >= 3 && spelled.includes(name),
+      // Whole parts only: "tag" is held by icon-tag, never by icon-instagram.
+      within: name.length >= 3 && holds(spelled.split('-'), name.split('-')),
     }))
-    .filter(({ d, holds }) => d <= most || holds)
+    .filter(({ d, within }) => d <= most || within)
     .sort((a, b) => a.d - b.d || a.target.localeCompare(b.target));
   for (const { target } of near) out.add(target);
   return [...out].slice(0, limit);

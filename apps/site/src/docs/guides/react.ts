@@ -20,6 +20,24 @@ export function Example() {
   );
 }`;
 
+const DESKTOP = `
+import { useRef } from 'react';
+import { split } from './crumza/components/split';
+import { useBehavior } from './crumza/lib/react';
+
+export function Example() {
+  const ref = useRef<HTMLDivElement>(null);
+  // Wired once React has drawn the markup, and undone when it leaves the page.
+  useBehavior(ref, split);
+  return (
+    <div ref={ref} className="cz-split" data-label-resize="Resize" style={{ blockSize: 220 }}>
+      <section className="cz-pane" data-size="200" data-min="140" aria-label="Files" />
+      <hr className="cz-split-handle" aria-label="Resize the files" />
+      <section className="cz-pane" aria-label="Editor" />
+    </div>
+  );
+}`;
+
 const CONTROLLED = `
 import { useState } from 'react';
 import { Switch } from './crumza/components/switch';
@@ -96,7 +114,7 @@ export const react: Guide = {
   title: 'React',
   summary:
     'Crumza for React: components that keep their state in React, can be controlled, and render the same markup and ARIA as the plain HTML versions.',
-  snippets: [SETTINGS, CONTROLLED, ROUTER, LAYOUT, CLIENT_PART],
+  snippets: [SETTINGS, CONTROLLED, ROUTER, LAYOUT, CLIENT_PART, DESKTOP],
   sections: [
     {
       title: 'Using components',
@@ -128,12 +146,19 @@ ${code(LAYOUT, 'tsx', 'app/layout.tsx')}
 ${code(CLIENT_PART, 'tsx', 'app/settings/actions.tsx')}`,
     },
     {
+      title: 'Desktop parts in React',
+      body: `<p>The desktop parts, such as the title bar, the split view, the tree, the spreadsheet and the find bar, are plain HTML with a behaviour. In React, write the part's markup as JSX and wire its behaviour with <code>useBehavior(ref, behaviour)</code> from <code>lib/react</code>: it attaches once React has drawn the element and undoes itself when the element leaves, under <code>StrictMode</code> too.</p>
+${code(DESKTOP, 'tsx')}
+<p>A part tells you what happened with events on its element, such as <code>cz:select</code> and <code>cz:change</code>: listen for them in an effect and keep what you need in state. Each part's page shows its markup in React beside the plain HTML, and lists its events.</p>`,
+    },
+    {
       title: 'Helpers',
       body: `<p><code>lib/react</code> holds what the components share, for your own components too. Every component brings it; <code>npx crumza view react</code> lists each export with its signature.</p>
 <ul class="docs-list">
   <li><code>cx(...names)</code> joins class names, leaving out empty ones. It is also in <code>lib/cx</code> on its own, which holds no hook, for components that stay on the server.</li>
   <li><code>useControllable(value, defaultValue, onChange)</code> is the controlled and uncontrolled state every component uses.</li>
   <li><code>useMergedRef(...refs)</code> gives one element to several refs.</li>
+  <li><code>useBehavior(ref, behaviour)</code> wires a plain HTML behaviour, such as a desktop part's, to an element React renders.</li>
 </ul>`,
     },
   ],

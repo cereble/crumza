@@ -152,3 +152,48 @@ test('two find bars on one page keep each other’s matches lit', async ({ page 
   await page.locator('#words-bar [data-find="close"]').click();
   await expect.poll(lit).toBe(6);
 });
+
+/** A find bar over a host of its own: a table whose cells paint their own background, or plain text. */
+async function addCovered(page: Page, cells: boolean): Promise<void> {
+  const host = cells
+    ? '<table><tbody><tr><td style="background-color: canvas">Silva</td><td style="background-color: canvas">Rivera</td></tr></tbody></table>'
+    : '<p>Silva and Rivera</p>';
+  await addMarkup(
+    page,
+    `<div class="cz-findbar" id="cover-bar" data-target="cover-host" data-label-count="{n} of {total}" data-label-empty="No results" hidden>
+      <div class="cz-findbar-row">
+        <input class="cz-findbar-input" data-find aria-label="Find">
+        <span class="cz-findbar-count" data-find-count></span>
+      </div>
+    </div>
+    <div id="cover-host">${host}</div>`,
+  );
+  await page.evaluate(() => document.getElementById('cover-bar')?.dispatchEvent(new CustomEvent('cz:find-open')));
+  await page.locator('#cover-bar .cz-findbar-input[data-find]').fill('Silva');
+  await expect(page.locator('#cover-bar [data-find-count]')).toHaveText('1 of 1');
+}
+
+/** How many ranges the shared highlight of this name holds, and whether the bar's plate shows. */
+const lit = (page: Page) =>
+  page.evaluate(() => {
+    const current = CSS.highlights.get('cz-find-current');
+    const plate = document.querySelector<HTMLElement>('#cover-host .cz-find-plate');
+    return { current: current?.size ?? 0, plate: plate !== null && 'shown' in plate.dataset };
+  });
+
+test('over cells with their own background the current match is lit by a highlight, not the hidden plate', async ({
+  page,
+}) => {
+  await open(page);
+  await addCovered(page, true);
+  await expect.poll(() => lit(page)).toEqual({ current: 1, plate: false });
+  // Undoing the bar takes its range out of the shared highlight.
+  await page.evaluate(() => document.getElementById('cover-bar')?.remove());
+  await expect.poll(() => lit(page)).toEqual({ current: 0, plate: false });
+});
+
+test('over plain text the current match still shows the plate, and no second highlight', async ({ page }) => {
+  await open(page);
+  await addCovered(page, false);
+  await expect.poll(() => lit(page)).toEqual({ current: 0, plate: true });
+});

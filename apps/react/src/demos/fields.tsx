@@ -139,6 +139,11 @@ function ComboboxDemo() {
         <Button type="submit">Send</Button>
         <output id="combobox-station-sent">{station}</output>
       </form>
+      <div className="row">
+        <Field label="Office" style={{ width: 240 }}>
+          <Combobox placeholder="Search offices" options={CITIES} labels={{ toggle: 'Show offices' }} />
+        </Field>
+      </div>
     </>
   );
 }

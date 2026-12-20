@@ -22,23 +22,40 @@ const highlights = (): Highlights | null =>
   typeof CSS !== 'undefined' && 'highlights' in CSS ? (CSS as unknown as { highlights: Highlights }).highlights : null;
 const Highlight = (globalThis as { Highlight?: new (...ranges: Range[]) => Lit }).Highlight;
 
-// The name the stylesheet paints matches under. Every find bar on the page shares the one highlight it names, and
-// adds and takes away only its own ranges, so two bars never clear each other's matches.
+// The names the stylesheet paints matches under: every match, and the current one where the plate cannot be seen.
+// Every find bar on the page shares the highlights they name, and adds and takes away only its own ranges, so two
+// bars never clear each other's matches.
 const NAME = 'cz-find';
+const CURRENT = 'cz-find-current';
 
-/** Lights `ranges` for one bar in place of what it lit before, leaving every other bar's ranges lit. */
-function light(before: readonly Range[], ranges: readonly Range[]): void {
+/** Lights `ranges` under `name` for one bar in place of what it lit before, leaving every other bar's ranges lit. */
+function light(name: string, before: readonly Range[], ranges: readonly Range[]): void {
   const store = highlights();
   if (!store || !Highlight) return;
-  let lit = store.get(NAME) as Lit | undefined;
+  let lit = store.get(name) as Lit | undefined;
   if (!lit && ranges.length === 0) return;
   if (!lit) {
     lit = new Highlight();
-    store.set(NAME, lit);
+    store.set(name, lit);
   }
   for (const range of before) lit.delete(range);
   for (const range of ranges) lit.add(range);
-  if (lit.size === 0) store.delete(NAME);
+  if (lit.size === 0) store.delete(name);
+}
+
+/**
+ * Whether something opaque lies between the plate, at the bottom of `host`, and the match in `holder`: any element
+ * from the one that holds the match up to the host, the host left out, that paints a colour or an image of its own,
+ * such as a table cell.
+ */
+function covered(holder: Element | null, host: HTMLElement): boolean {
+  for (let at = holder; at && at !== host; at = at.parentElement) {
+    const style = getComputedStyle(at);
+    // Transparent in any notation: the keyword, or a colour whose alpha is 0.
+    const clear = style.backgroundColor === 'transparent' || /(?:,|\/)\s*0\)$/.test(style.backgroundColor);
+    if (!clear || style.backgroundImage !== 'none') return true;
+  }
+  return false;
 }
 
 /**
@@ -62,11 +79,16 @@ export function findbar(root: HTMLElement): Disposer {
   let ranges: Range[] = [];
   let index = -1;
   let returnTo: HTMLElement | null = null;
-  // The ranges this bar has lit, so it takes away only its own.
+  // The ranges this bar has lit, so it takes away only its own: its matches, and its current one when covered.
   let mine: Range[] = [];
   const show = (next: Range[]): void => {
-    light(mine, next);
+    light(NAME, mine, next);
     mine = next;
+  };
+  let lead: Range[] = [];
+  const showCurrent = (next: Range[]): void => {
+    light(CURRENT, lead, next);
+    lead = next;
   };
 
   const plate = t.made(document.createElement('span'));
@@ -143,10 +165,22 @@ export function findbar(root: HTMLElement): Disposer {
     const range = ranges[index];
     if (!host || !range) {
       delete plate.dataset.shown;
+      showCurrent([]);
       return;
     }
     prepare(host);
     if (plate.parentElement !== host) host.append(plate);
+    const holder = range.startContainer.parentElement;
+    // Every match but the current one keeps the light tint.
+    show(ranges.filter((other) => other !== range));
+    if (covered(holder, host)) {
+      // A cell or any part with its own background would hide the plate: the current match is lit in place instead.
+      delete plate.dataset.shown;
+      showCurrent([range]);
+      if (holder) reveal(holder);
+      return;
+    }
+    showCurrent([]);
     const rect = range.getClientRects()[0] ?? range.getBoundingClientRect();
     const outer = host.getBoundingClientRect();
     const at = {
@@ -157,10 +191,8 @@ export function findbar(root: HTMLElement): Disposer {
     };
     const first = !('shown' in plate.dataset);
     glide.move(at, { instant: instant || first || calm(root) });
+    // The current match shows the plate under it.
     plate.dataset.shown = '';
-    // Every match but the current one keeps the light tint; the current one shows the plate under it.
-    show(ranges.filter((other) => other !== range));
-    const holder = range.startContainer.parentElement;
     if (holder) reveal(holder);
   };
   const search = (keep = true): void => {
@@ -202,6 +234,7 @@ export function findbar(root: HTMLElement): Disposer {
     ranges = [];
     index = -1;
     show([]);
+    showCurrent([]);
     delete plate.dataset.shown;
   };
   const open = (): void => {

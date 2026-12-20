@@ -464,3 +464,37 @@ export class Sheet {
     return result === null ? ERROR : result;
   }
 }
+
+/**
+ * What `cz:select` carries from a spreadsheet: the active cell's name, the range, such as A1 and A1:C4, and the
+ * range's cells row by row, each what it works out to: a number, or its words.
+ */
+export interface CellSelectDetail {
+  readonly ref: string;
+  readonly range: string;
+  readonly values: readonly (readonly Value[])[];
+}
+
+/**
+ * The detail of a selection from `anchor` to `active`. A drag selects on every move and a column can be thousands of
+ * cells, so `values` is worked out from the sheet only when something reads it, and then once.
+ */
+export function selectDetail(sheet: Pick<Sheet, 'value'>, anchor: At, active: At): CellSelectDetail {
+  const { from, to } = span(anchor, active);
+  let values: Value[][] | undefined;
+  return {
+    ref: cellName(active),
+    range: rangeName(anchor, active),
+    get values(): readonly (readonly Value[])[] {
+      if (values === undefined) {
+        values = [];
+        for (let r = from.r; r <= to.r; r++) {
+          const row: Value[] = [];
+          for (let c = from.c; c <= to.c; c++) row.push(sheet.value({ r, c }));
+          values.push(row);
+        }
+      }
+      return values;
+    },
+  };
+}

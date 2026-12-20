@@ -113,6 +113,11 @@ describe('the MCP server', () => {
       (await server.call('search', { query })).reply.result?.structuredContent?.items.map((item) => item.name) ?? [];
     assert.deepEqual(await names('modal'), ['dialog']);
     assert.equal((await names('starts something'))[0], 'button', 'one word of two is enough');
+    const date = await server.call('search', { query: 'date picker' });
+    const note = (date.reply.result?.structuredContent as { note?: string } | undefined)?.note;
+    assert.match(note ?? '', /no date picker/, 'a known gap is a field of its own');
+    assert.match(date.text, /no date picker/);
+    assert.equal((await server.call('search', { query: 'modal' })).text.includes('note'), false);
     await server.close();
   });
 

@@ -110,6 +110,10 @@
   ::highlight(cz-find) {
     background-color: color-mix(in oklab, var(--cz-warning-9) 35%, transparent);
   }
+  /* The current match where something opaque, such as a table cell, would hide the plate: the plate's own colour. */
+  ::highlight(cz-find-current) {
+    background-color: color-mix(in oklab, var(--cz-warning-9) 75%, var(--cz-page));
+  }
 
   /*
    * It sits behind the text, inside the searched element, which the find bar makes a layer of its own. The script
@@ -140,6 +144,10 @@
     .cz-findbar .cz-button[aria-pressed="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+    ::highlight(cz-find-current) {
+      background-color: Highlight;
+      color: HighlightText;
     }
   }
 }

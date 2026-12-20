@@ -9,6 +9,7 @@ import {
   readPaste,
   readRaw,
   Sheet,
+  selectDetail,
   toRaw,
 } from '../src/components/spreadsheet-model.ts';
 
@@ -201,5 +202,49 @@ describe('formatting', () => {
     assert.equal(formatValue(0.4567, { format: 'percent', locale: 'en' }), '45.7%');
     assert.equal(formatValue('Paid', { format: 'money', locale: 'en' }), 'Paid');
     assert.equal(formatValue(CYCLE, { locale: 'en' }), CYCLE);
+  });
+});
+
+describe('what a selection carries', () => {
+  const sheet = new Sheet([
+    ['Name', 'Hours', 'Rate'],
+    ['Mira', '12', '90'],
+    ['Ola', '8.5', '=B3*2'],
+    ['Total', '=SUM(B2:B3)', ''],
+  ]);
+
+  test('values are the cells row by row, each what it works out to: a number, or its words', () => {
+    const detail = selectDetail(sheet, { r: 0, c: 0 }, { r: 3, c: 1 });
+    assert.equal(detail.ref, 'B4');
+    assert.equal(detail.range, 'A1:B4');
+    assert.deepEqual(detail.values, [
+      ['Name', 'Hours'],
+      ['Mira', 12],
+      ['Ola', 8.5],
+      ['Total', 20.5],
+    ]);
+    // Dragged up and back, the rows still read top to bottom and left to right.
+    assert.deepEqual(selectDetail(sheet, { r: 2, c: 2 }, { r: 1, c: 1 }).values, [
+      [12, 90],
+      [8.5, 17],
+    ]);
+    assert.deepEqual(selectDetail(sheet, { r: 1, c: 2 }, { r: 1, c: 2 }).values, [[90]]);
+  });
+
+  test('the rows are worked out once, when first read, and never when nobody reads them', () => {
+    let reads = 0;
+    const counted = new Proxy(sheet, {
+      get(target, key) {
+        if (key === 'value') reads++;
+        const found = Reflect.get(target, key, target);
+        return typeof found === 'function' ? found.bind(target) : found;
+      },
+    });
+    const detail = selectDetail(counted, { r: 0, c: 0 }, { r: 3, c: 2 });
+    assert.equal(reads, 0);
+    assert.equal(detail.values.length, 4);
+    const after = reads;
+    assert.equal(detail.values, detail.values);
+    assert.equal(reads, after);
   });
 });
