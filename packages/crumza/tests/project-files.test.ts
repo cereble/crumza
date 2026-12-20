@@ -18,6 +18,10 @@ import { logicalFolder } from '../src/place.ts';
 import { depends, findRoot, writeConfig } from '../src/project.ts';
 import { bench, fifo, noFileLinks, noUnixFiles, spawnCrumza } from './helpers.ts';
 
+// A folder's real path as the system itself gives it, which is how Crumza names one. On Windows a temp folder's path
+// can hold a short name (RUNNER~1) that only the system's own answer writes out in full.
+const realPath = (path: string): string => realpathSync.native(path);
+
 // A project from someone else can carry links in place of the files init writes and every command reads. Each test
 // here points one at a folder that stands for the rest of the computer, and checks that nothing there was read,
 // created or changed.
@@ -147,7 +151,7 @@ describe('a folder link that came with a project never carries a command out of 
       const error = failure(text);
       assert.equal(error.code, 'link', command[0]);
       assert.match(error.message, /packages[\\/]ui is a link/, command[0]);
-      assert.ok(error.message.includes(realpathSync(away)), `${command[0]} names the real place: ${error.message}`);
+      assert.ok(error.message.includes(realPath(away)), `${command[0]} names the real place: ${error.message}`);
     }
     assert.deepEqual(readdirSync(away), ['CLAUDE.md']);
     assert.equal(readFileSync(join(away, 'CLAUDE.md'), 'utf8'), '# My own notes\n');
@@ -174,7 +178,7 @@ describe('a folder link that came with a project never carries a command out of 
     symlinkSync(real, linked, 'junction');
     const { code, text } = await crumza('init', '--yes', '--no-agents', '--json', '--cwd', linked);
     assert.equal(code, 0, text);
-    assert.equal(JSON.parse(text).root, realpathSync(real));
+    assert.equal(JSON.parse(text).root, realPath(real));
     assert.ok(existsSync(join(real, 'crumza.json')));
   });
 
@@ -267,8 +271,8 @@ describe('a folder link that came with a project never carries a command out of 
       assert.equal(run.code, 1, `${command[0]}: ${run.stdout}${run.stderr}`);
       const error = failure(run.stdout);
       assert.equal(error.code, 'link', command[0]);
-      assert.ok(error.message.includes(realpathSync(victim)), error.message);
-      assert.equal(error.hint, `Run Crumza from the real folder: cd ${JSON.stringify(realpathSync(victim))}`);
+      assert.ok(error.message.includes(realPath(victim)), error.message);
+      assert.equal(error.hint, `Run Crumza from the real folder: cd ${JSON.stringify(realPath(victim))}`);
     }
     assert.deepEqual(readdirSync(victim).sort(), ['.git', 'CLAUDE.md', 'package.json']);
     assert.equal(readFileSync(join(victim, 'CLAUDE.md'), 'utf8'), '# Victim notes\n');
@@ -299,7 +303,7 @@ describe('a folder link that came with a project never carries a command out of 
   });
 
   describe('init through a link below the home folder', () => {
-    const cd = (path: string): string => `Run Crumza from the real folder: cd ${JSON.stringify(realpathSync(path))}`;
+    const cd = (path: string): string => `Run Crumza from the real folder: cd ${JSON.stringify(realPath(path))}`;
 
     test('is refused, wherever it leads, with the real folder to run from', async () => {
       const home = project('init-below-home', {
