@@ -60,7 +60,10 @@ interface Box {
 }
 
 interface View {
+  /** Where the page's own box ends, which is where the scrollbar's room begins. */
   readonly width: number;
+  /** The whole window, the scrollbar's room included. */
+  readonly window: number;
   readonly height: number;
 }
 
@@ -81,6 +84,7 @@ async function placements(page: Page): Promise<void> {
   const viewOf = (): Promise<View> =>
     page.evaluate(() => ({
       width: document.documentElement.getBoundingClientRect().right,
+      window: innerWidth,
       height: document.documentElement.clientHeight,
     }));
   const overlay = async (trigger: string, target: string, check: (it: Box, from: Box, view: View) => string | null) => {
@@ -94,7 +98,10 @@ async function placements(page: Page): Promise<void> {
     await page.keyboard.press('Escape');
     await settle(page);
   };
-  const centred = (it: Box, view: View) => near(it.left + it.width / 2, view.width / 2);
+  // Centred in the page's box, or in the whole window: Chrome up to 128 lays its top layer over the scrollbar's room
+  // as well, where newer engines keep it to the page's box.
+  const centred = (it: Box, view: View) =>
+    near(it.left + it.width / 2, view.width / 2) || near(it.left + it.width / 2, view.window / 2);
   await overlay('[commandfor="delete-dialog"][command="show-modal"] >> nth=0', '#delete-dialog', (it, _, view) =>
     centred(it, view) && near(it.top + it.height / 2, view.height / 2) ? null : `not centred (${it.left}, ${it.top})`,
   );

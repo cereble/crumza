@@ -286,7 +286,20 @@ test.describe('on a narrow touch screen', () => {
     // It opens again on the chosen option, in view; a tap on the dimmed page closes it without choosing.
     await trigger.tap();
     await expect(popup).toBeVisible();
-    await expect(page.locator('#zone-list [aria-selected="true"]')).toBeInViewport({ ratio: 1 });
+    // In view: inside the list's own box and the window, measured. Asking the browser would count the scrollbar's
+    // room against it where an engine keeps that room for the page but lays the sheet over all of the window.
+    await expect
+      .poll(() =>
+        page.locator('#zone-list [aria-selected="true"]').evaluate((option) => {
+          const row = option.getBoundingClientRect();
+          const list = option.closest('#zone-list')?.getBoundingClientRect();
+          if (!list) return false;
+          return (
+            row.top >= list.top - 0.5 && row.bottom <= list.bottom + 0.5 && row.top >= 0 && row.bottom <= innerHeight
+          );
+        }),
+      )
+      .toBe(true);
     await page.touchscreen.tap(195, 24);
     await expect(popup).toBeHidden();
     await expect(page.locator('#zone-value')).toHaveText('Singapore');
