@@ -68,6 +68,13 @@ const STATIONS = [
   { value: '名古屋', label: 'Nagoya' },
 ];
 
+// Its own values, so no other combobox on the page holds an option of the same value.
+const OFFICES = [
+  { value: 'harbour', label: 'Harbour' },
+  { value: 'hill', label: 'Hill' },
+  { value: 'old-town', label: 'Old town' },
+];
+
 function ComboboxDemo() {
   const [city, setCity] = useState('');
   const [station, setStation] = useState('');
@@ -141,7 +148,7 @@ function ComboboxDemo() {
       </form>
       <div className="row">
         <Field label="Office" style={{ width: 240 }}>
-          <Combobox placeholder="Search offices" options={CITIES} labels={{ toggle: 'Show offices' }} />
+          <Combobox placeholder="Search offices" options={OFFICES} labels={{ toggle: 'Show offices' }} />
         </Field>
       </div>
     </>
