@@ -11,7 +11,7 @@ export function catalog(): string {
   const desktop = desktopParts.length;
   return `<div class="docs catalog wrap">
     <h1 class="display">Components</h1>
-    <p class="docs-lede">${COMPONENTS.length - desktop} components for React and HTML, plus ${desktop} desktop parts in plain HTML that React wires with <code>useBehavior</code>.</p>
+    <p class="docs-lede">${COMPONENTS.length - desktop} components for React and HTML, plus ${desktop} desktop parts in plain HTML that React wires with a hook.</p>
     <div class="catalog-tools">
       <div class="catalog-filters choice-strip" role="toolbar" aria-label="Filter by category">
         ${categories.map((group, i) => `<button type="button" value="${slugify(group)}" data-filter="${slugify(group)}" aria-pressed="${i === 0}">${group}</button>`).join('')}

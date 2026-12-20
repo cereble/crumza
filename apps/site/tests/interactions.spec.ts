@@ -5,8 +5,8 @@ import { COMPONENTS } from '../src/docs/components/index.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { renderPrint } from '../src/prints.ts';
 
-// Every component the docs list, and every desktop part, has one tile in the gallery.
-const GALLERY = COMPONENTS.length + desktopParts.length;
+// Every component the docs list, the desktop parts among them, has one tile in the gallery.
+const GALLERY = COMPONENTS.length;
 
 test('a component filter survives navigation and can be cleared from an empty result', async ({ page }) => {
   await page.goto('/docs/components/');
@@ -175,9 +175,16 @@ test('the icon field narrows to a search, opens an icon on its stage and gives t
   await expect(icon).toBeFocused();
 });
 
-test('a desktop tile opens its app and selecting a component switches the running demo', async ({ page }) => {
+test('a desktop tile opens its docs, which lead to its app, where selecting a component switches the running demo', async ({
+  page,
+}) => {
   await page.goto('/docs/components/#desktop');
+  // The Desktop filter shows the desktop parts alone, each once, wherever its own group is.
+  await expect(page.locator('[data-item]:visible')).toHaveCount(desktopParts.length);
   await page.locator('[data-item="scrub"]').click();
+  await expect(page).toHaveURL('/docs/components/scrub/');
+  await page.locator('.docs-section a[href="/showcase/desktop/#scrub"]').click();
+  await expect(page).toHaveURL(/\/showcase\/desktop\/#scrub$/);
   const demo = page.frameLocator('[data-frame]');
   const width = demo.locator('#design-w');
   await width.fill('240/2');
