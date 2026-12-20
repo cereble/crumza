@@ -243,6 +243,47 @@ test.describe('canvas', () => {
   });
 });
 
+test.describe('canvas, undone and in other languages', () => {
+  test('undone mid-marquee, it leaves no marquee behind', async ({ page }) => {
+    await open(page, 'design');
+    const canvas = page.locator('#design-canvas');
+    const area = await canvas.boundingBox();
+    if (!area) throw new Error('no canvas');
+    // Empty space near the canvas's bottom end, dragged up and in.
+    const x = area.x + area.width - 12;
+    const y = area.y + area.height - 12;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y - 40, { steps: 5 });
+    await expect(canvas.locator('.cz-marquee')).toHaveCount(1);
+    const left = await canvas.evaluate(async (root) => {
+      const home = root.parentElement as HTMLElement;
+      const next = root.nextSibling;
+      root.remove();
+      // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const marquees = root.querySelectorAll('.cz-marquee').length;
+      home.insertBefore(root, next);
+      return marquees;
+    });
+    await page.mouse.up();
+    expect(left).toBe(0);
+  });
+
+  test('the size under the selection is written with the page’s digits', async ({ page }) => {
+    await open(page, 'design');
+    const canvas = page.locator('#design-canvas');
+    await canvas.evaluate(
+      (root, item) => {
+        root.setAttribute('lang', 'ar-EG');
+        root.dispatchEvent(new CustomEvent('cz:select-items', { detail: [item] }));
+      },
+      await object(page, 'phone').elementHandle(),
+    );
+    await expect(canvas.locator('.cz-selection-size')).toHaveText(/^[\u0660-\u0669]+ × [\u0660-\u0669]+$/);
+  });
+});
+
 test.describe('split', () => {
   test('a drag ends when the handle loses the pointer, and stops with the disposer', async ({ page }) => {
     await open(page, 'design');
@@ -343,6 +384,50 @@ test.describe('ribbon', () => {
     await expect(ribbon).toHaveAttribute('data-peek', '');
     await page.locator('#docs-page').focus();
     await expect(ribbon).not.toHaveAttribute('data-peek', '');
+  });
+});
+
+test.describe('ribbon keys', () => {
+  test('the arrows move among visible, enabled tabs only, and one tab is the Tab stop as tabs come, go and hide', async ({
+    page,
+  }) => {
+    await open(page, 'docs-app');
+    const ribbon = page.locator('.cz-ribbon');
+    // Every tab by its place, hidden ones too, which a role query leaves out.
+    const tabs = ribbon.locator('[role="tab"]');
+    const stops = (): Promise<number> =>
+      ribbon.evaluate((root) => root.querySelectorAll('[role="tab"][tabindex="0"]').length);
+    expect(await tabs.count()).toBeGreaterThanOrEqual(3);
+    // The second tab hides, as a contextual tab does: the arrow goes past it.
+    await tabs.nth(1).evaluate((tab) => tab.setAttribute('hidden', ''));
+    await tabs.first().click();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(2)).toBeFocused();
+    await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+    expect(await stops()).toBe(1);
+    // A disabled tab is passed over the other way too.
+    await tabs.first().evaluate((tab) => tab.setAttribute('disabled', ''));
+    await page.keyboard.press('Home');
+    await expect(tabs.nth(2)).toBeFocused();
+    await tabs.first().evaluate((tab) => tab.removeAttribute('disabled'));
+    // A tab added later is not a Tab stop of its own; nor is one shown again.
+    await ribbon.locator('.cz-ribbon-tabs').evaluate((strip) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'cz-ribbon-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', 'false');
+      tab.textContent = 'Table';
+      strip.querySelector('.cz-ribbon-end')?.before(tab);
+    });
+    await tabs.nth(1).evaluate((tab) => tab.removeAttribute('hidden'));
+    await expect(tabs.last()).toHaveAttribute('tabindex', '-1');
+    await expect(tabs.nth(1)).toHaveAttribute('tabindex', '-1');
+    expect(await stops()).toBe(1);
+    // The chosen tab hidden or taken out: the stop moves to the first tab that can take it.
+    await tabs.nth(2).evaluate((tab) => tab.setAttribute('hidden', ''));
+    await expect(tabs.first()).toHaveAttribute('tabindex', '0');
+    expect(await stops()).toBe(1);
   });
 });
 

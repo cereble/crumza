@@ -54,6 +54,21 @@ test('select: a search filters and Enter chooses; the form takes the values and 
   await expect.poll(() => form.evaluate((element) => (element as HTMLFormElement).checkValidity())).toBe(true);
 });
 
+test('select: one that keeps its own choice takes the first option once options come, without telling the parent', async ({
+  page,
+}) => {
+  await openPage(page);
+  const form = page.locator('#select-late-form');
+  const trigger = form.locator('.cz-select-trigger');
+  await form.getByRole('button', { name: 'Send plan' }).click();
+  await expect(page.locator('#select-late-sent')).toHaveText('late=');
+  await page.locator('#select-late-load').click();
+  await expect(trigger).toHaveAccessibleName('Late plan Free');
+  await form.getByRole('button', { name: 'Send plan' }).click();
+  await expect(page.locator('#select-late-sent')).toHaveText('late=free');
+  await expect(page.locator('#select-late-asked')).toHaveText('');
+});
+
 test('multi select: options toggle while the list stays open, chips come and go, Backspace takes the last off, and the form takes them', async ({
   page,
 }) => {

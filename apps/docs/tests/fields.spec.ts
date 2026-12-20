@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs, openPlayground } from './page.ts';
+import { addMarkup, openDocs, openPlayground } from './page.ts';
 
 // The plain HTML form parts outside the select family: what they say to a screen reader, what they leave behind when
 // undone, and the states they once got wrong.
@@ -65,6 +65,67 @@ test('an emptied number field stays empty on leaving, so a required one can stop
   await seats.fill('50');
   await seats.blur();
   await expect(seats).toHaveValue('20');
+});
+
+test('one full code is reported once, however many keys come after it', async ({ page }) => {
+  await openDocs(page);
+  const code = page.locator('#code-demo');
+  await code.evaluate((root) => {
+    root.setAttribute('data-told', '0');
+    root.addEventListener('cz:complete', () => root.setAttribute('data-told', String(Number(root.dataset.told) + 1)));
+  });
+  await code.locator('input').click();
+  await page.keyboard.type('1234567');
+  await expect(code).toHaveAttribute('data-told', '1');
+});
+
+test('a number field never writes -0', async ({ page }) => {
+  await openDocs(page);
+  await addMarkup(
+    page,
+    `<div class="cz-number" id="drift"><button class="cz-number-step" type="button" data-step="down" tabindex="-1" aria-label="Less">-</button><input type="number" step="0.1" aria-label="Drift" value="0.2"><button class="cz-number-step" type="button" data-step="up" tabindex="-1" aria-label="More">+</button></div>`,
+  );
+  const input = page.locator('#drift input');
+  await input.fill('-0.04');
+  await input.blur();
+  await expect(input).toHaveValue('0.0');
+});
+
+test('a scrub field sends one change, with the number it worked out', async ({ page }) => {
+  await openDesign(page);
+  const x = page.locator('#design-x');
+  await x.evaluate((input) => {
+    const sent: string[] = [];
+    Object.assign(window, { sent });
+    input.addEventListener('change', () => sent.push((input as HTMLInputElement).value));
+  });
+  await x.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('5+5');
+  await page.keyboard.press('Tab');
+  await expect(x).toHaveValue('10');
+  expect(await page.evaluate(() => (window as unknown as { sent: string[] }).sent)).toEqual(['10']);
+});
+
+test('the colour picker tells one change once, and an emptied percent field keeps the opacity', async ({ page }) => {
+  await openPicker(page);
+  const picker = page.locator('#design-fill .cz-color');
+  await picker.evaluate((root) => {
+    root.setAttribute('data-told', '0');
+    root.addEventListener('cz:change', () => root.setAttribute('data-told', String(Number(root.dataset.told) + 1)));
+  });
+  const percent = picker.locator('.cz-color-percent');
+  const alpha = picker.locator('.cz-color-bar[data-channel="alpha"]');
+  await percent.fill('50');
+  await percent.press('Enter');
+  await percent.press('Tab');
+  await expect(alpha).toHaveAttribute('aria-valuenow', '50');
+  await expect(picker).toHaveAttribute('data-told', '1');
+  await percent.fill('');
+  await percent.press('Enter');
+  await expect(alpha).toHaveAttribute('aria-valuenow', '50');
+  await expect(percent).toHaveValue('50');
+  await expect(picker).toHaveAttribute('data-told', '1');
 });
 
 test('a read-only scrub field ignores the keys', async ({ page }) => {

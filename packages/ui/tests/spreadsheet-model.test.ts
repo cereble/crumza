@@ -114,6 +114,79 @@ describe('input', () => {
     assert.deepEqual(readPaste('only'), [['only']]);
     assert.deepEqual(readPaste('a\n\n'), [['a'], ['']]);
   });
+
+  test('a quoted cell keeps its line breaks, tabs and quotes, as spreadsheets copy them', () => {
+    assert.deepEqual(readPaste('"a\nb"\tc\n'), [['a\nb', 'c']]);
+    assert.deepEqual(readPaste('"a\tb"\tc\r\nd\t"say ""hi"""\r\n'), [
+      ['a\tb', 'c'],
+      ['d', 'say "hi"'],
+    ]);
+    assert.deepEqual(readPaste('""\tx'), [['', 'x']]);
+    // A quote that never closes, or one that is only part of the words, is a quote mark like any other.
+    assert.deepEqual(readPaste('"a\tb\nc'), [['"a', 'b'], ['c']]);
+    assert.deepEqual(readPaste('"hi" there\t5" screen'), [['"hi" there', '5" screen']]);
+  });
+});
+
+// Every form a stored number may take, and the languages whose marks and digits differ most.
+const RAWS = [
+  '+5.5',
+  '1.5e3',
+  '1,234.5',
+  '$1,200',
+  '50%',
+  '-0.5%',
+  '-42.25',
+  '\u22123',
+  '.5',
+  '0.0000001',
+  '1e-7',
+  '123456789012345678901234567890',
+  '1234.5',
+];
+const LOCALES = ['en', 'de', 'fr', 'ar-EG', 'hi-IN'];
+
+describe('editing in the page’s language', () => {
+  test('a stored number opens with the page’s decimal mark and no grouping, and reads back as itself', () => {
+    for (const locale of LOCALES) {
+      const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
+      const group = parts.find((part) => part.type === 'group')?.value ?? ',';
+      const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.';
+      for (const raw of RAWS) {
+        const shown = editText(raw, locale);
+        const back = toRaw(shown, locale);
+        const where = `${raw} in ${locale}: edited as ${shown}, read back as ${back}`;
+        assert.equal(readRaw(back), readRaw(raw), where);
+        assert.equal(impliedFormat(back), impliedFormat(raw), where);
+        assert.ok(!shown.includes(group) && !shown.includes('$'), where);
+        if (/\.\d/.test(raw)) assert.ok(shown.includes(decimal), where);
+      }
+    }
+    // A number stored as code writes one comes back exactly as it was stored.
+    for (const locale of LOCALES) {
+      for (const raw of ['1234.5', '-42.25', '50%', '1.5e3', '.5', '0.0000001', '123456789012345678901234567890']) {
+        assert.equal(toRaw(editText(raw, locale), locale), raw, `${raw} in ${locale}`);
+      }
+    }
+    assert.equal(editText('+5.5', 'de'), '5,5');
+    assert.equal(editText('$1,200', 'de'), '1200');
+    assert.equal(editText('-0.5%', 'fr'), '-0,5%');
+  });
+
+  test('what a cell shows reads back as its number, in any script’s digits and marks', () => {
+    for (const locale of [...LOCALES, 'fa', 'hi-IN-u-nu-deva', 'de-CH']) {
+      for (const value of [1234.5, -1234.5, 0.25, 1234567, -0.004, 42]) {
+        const shown = formatValue(value, { locale });
+        assert.equal(readRaw(toRaw(shown, locale)), value, `${value} shown as ${shown} in ${locale}`);
+      }
+      const percent = formatValue(0.5, { format: 'percent', locale });
+      assert.equal(toRaw(percent, locale), '50%', `${percent} in ${locale}`);
+    }
+    assert.equal(toRaw('١٬٢٣٤٫٥', 'ar-EG'), '1234.5');
+    assert.equal(toRaw('१२३', 'hi-IN'), '123');
+    // Words keep their own digits.
+    assert.equal(toRaw('الفصل ٣', 'ar-EG'), 'الفصل ٣');
+  });
 });
 
 describe('formatting', () => {

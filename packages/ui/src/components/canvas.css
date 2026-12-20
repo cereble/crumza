@@ -234,17 +234,37 @@
     translate: calc(-50% * var(--cz-dir)) 0;
   }
   .cz-marquee {
+    --_c: var(--cz-tone-9);
     position: absolute;
     top: 0;
     left: 0;
     z-index: calc(var(--cz-z-lift) + 1);
     background:
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) 0 0 / 100% 1px no-repeat,
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) 0 100% / 100% 1px no-repeat,
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) 0 0 / 1px 100% no-repeat,
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) 100% 0 / 1px 100% no-repeat,
-      color-mix(in oklab, var(--cz-tone-9) 10%, transparent);
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 100% / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 100% 0 / 1px 100% no-repeat,
+      color-mix(in oklab, var(--_c) 10%, transparent);
     pointer-events: none;
+  }
+  /*
+   * Forced colours (Windows High Contrast) would wipe the drawn edges, handles and marquee, which are fills: they keep
+   * them, in the system highlight, the handles hollow in the canvas colour and the size label in highlight text.
+   */
+  @media (forced-colors: active) {
+    .cz-selection,
+    .cz-marquee {
+      --_c: Highlight;
+      forced-color-adjust: none;
+    }
+    .cz-handle {
+      background:
+        linear-gradient(Canvas, Canvas) center / 7px 7px no-repeat,
+        Highlight;
+    }
+    .cz-selection-size {
+      color: HighlightText;
+    }
   }
   .cz-guide {
     position: absolute;

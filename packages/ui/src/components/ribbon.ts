@@ -11,8 +11,9 @@ import { claimEscape } from '../lib/overlays.ts';
  * move between tabs. Double-clicking a tab, or a button with `data-ribbon-fold`, folds the ribbon to its tabs; folded,
  * a tab opens its panel over the page until a command runs, Escape closes it (focus goes back to its tab), focus
  * moves out of the ribbon, or you click elsewhere. The fold button shows its state in `aria-pressed`, and folded, the
- * chosen tab tells whether its panel is open in `aria-expanded`. Fires `cz:change` with the tab. The disposer puts
- * back every attribute the ribbon wrote.
+ * chosen tab tells whether its panel is open in `aria-expanded`. The arrows pass over hidden and disabled tabs, and
+ * one tab is the Tab stop however the page adds, hides or takes away tabs. Fires `cz:change` with the tab. The
+ * disposer puts back every attribute the ribbon wrote.
  */
 export function ribbon(root: HTMLElement): Disposer {
   const strip = root.querySelector<HTMLElement>('.cz-ribbon-tabs');
@@ -22,6 +23,22 @@ export function ribbon(root: HTMLElement): Disposer {
   const t = track(signal);
   const tabs = (): HTMLElement[] => [...strip.querySelectorAll<HTMLElement>('[role="tab"]')];
   const current = (): HTMLElement | null => strip.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+  // The tabs the arrows move among: shown and enabled. A contextual tab the page hides is out of the ring.
+  const ring = (): HTMLElement[] =>
+    tabs().filter(
+      (tab) => !tab.hidden && !tab.matches(':disabled, [aria-disabled="true"]') && tab.getClientRects().length > 0,
+    );
+  /** One tab is the Tab stop: the chosen one when the arrows can reach it, else the first they can. */
+  const rove = (): void => {
+    const all = tabs();
+    const reach = ring();
+    const chosen = current();
+    const stop = (chosen && reach.includes(chosen) ? chosen : reach[0]) ?? chosen ?? all[0];
+    for (const tab of all) {
+      const want = tab === stop ? '0' : '-1';
+      if (tab.getAttribute('tabindex') !== want) t.attr(tab, 'tabindex', want);
+    }
+  };
   const plate = glide(strip, { items: '[role="tab"]', selected: current, hover: true });
   const panelOf = (tab: Element): HTMLElement | null => {
     const id = tab.getAttribute('aria-controls');
@@ -57,11 +74,19 @@ export function ribbon(root: HTMLElement): Disposer {
   };
   for (const tab of tabs()) {
     const on = tab.getAttribute('aria-selected') === 'true';
-    t.attr(tab, 'tabindex', on ? '0' : '-1');
     const panel = panelOf(tab);
     if (panel) t.attr(panel, 'hidden', on ? null : '');
   }
+  rove();
   states();
+  // Tabs the page adds, takes away, hides, shows, turns off or chooses keep one Tab stop between them.
+  const changed = new MutationObserver(rove);
+  changed.observe(strip, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['hidden', 'disabled', 'aria-disabled', 'aria-selected', 'role'],
+  });
 
   const choose = (tab: HTMLElement, focus = false): void => {
     const before = current();
@@ -75,10 +100,10 @@ export function ribbon(root: HTMLElement): Disposer {
     for (const other of list) {
       const on = other === tab;
       t.attr(other, 'aria-selected', String(on));
-      t.attr(other, 'tabindex', on ? '0' : '-1');
       const panel = panelOf(other);
       if (panel) t.attr(panel, 'hidden', on ? null : '');
     }
+    rove();
     const panel = panelOf(tab);
     if (panel) void transitionPanel(panel, to - from);
     if (folded()) peek(true);
@@ -112,7 +137,8 @@ export function ribbon(root: HTMLElement): Disposer {
     (event) => {
       const tab = closest(event.target, '[role="tab"]');
       if (!tab || composing(event)) return;
-      const list = tabs();
+      const list = ring();
+      if (list.length === 0) return;
       const index = list.indexOf(tab);
       const forward = rtl(root) ? 'ArrowLeft' : 'ArrowRight';
       const back = rtl(root) ? 'ArrowRight' : 'ArrowLeft';
@@ -120,7 +146,7 @@ export function ribbon(root: HTMLElement): Disposer {
         event.key === forward
           ? list[(index + 1) % list.length]
           : event.key === back
-            ? list[(index - 1 + list.length) % list.length]
+            ? list.at(index < 0 ? -1 : index - 1)
             : event.key === 'Home'
               ? list[0]
               : event.key === 'End'
@@ -177,7 +203,7 @@ export function ribbon(root: HTMLElement): Disposer {
     },
     { signal },
   );
-  return combine([() => unclaim?.(), () => controller.abort(), plate.destroy]);
+  return combine([() => unclaim?.(), () => changed.disconnect(), () => controller.abort(), plate.destroy]);
 }
 
 /** Wires this component for `enhance()`. */

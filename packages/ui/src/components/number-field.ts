@@ -29,7 +29,11 @@ export function numberField(root: HTMLElement): Disposer {
   const places = decimals(step);
   const read = (): number => number(input.value, 0);
   const clamp = (value: number): number => Math.min(max, Math.max(min, value));
-  const format = (value: number): string => value.toFixed(places);
+  // A value that rounds to zero is written as zero, never -0.
+  const format = (value: number): string => {
+    const text = value.toFixed(places);
+    return Number(text) === 0 ? text.replace('-', '') : text;
+  };
   // A disabled or read-only field keeps both steps off; otherwise each step is off at its own limit.
   const locked = (): boolean => input.disabled || input.readOnly;
   const sync = (): void => {

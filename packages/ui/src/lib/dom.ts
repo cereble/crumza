@@ -173,6 +173,17 @@ function hold(
 }
 
 /**
+ * After `owner`, which held `key` already, wrote it again: the hold above it, if any, now puts back what `find` reads,
+ * the owner's new value, so the owner keeps what it set last once the one above lets go.
+ */
+function handOver(element: Element, key: string, owner: object, find: () => Undo): void {
+  const list = holds.get(element)?.get(key) ?? [];
+  const at = list.findIndex((one) => one.owner === owner);
+  const above = at < 0 ? undefined : list[at + 1];
+  if (above) above.restore = find();
+}
+
+/**
  * Starts a recorder for what a behaviour changes: route every attribute, inline style, class and node it sets
  * through it, and its disposer restores the originals. With a `signal`, aborting it disposes too, so a behaviour that
  * already returns `() => controller.abort()` needs nothing else; or pass the recorder to `combine()`.
@@ -191,9 +202,13 @@ export function track(signal?: AbortSignal): Tracker {
   const owner = {};
   const seen = new WeakSet<object>();
   let done = false;
-  const keep = (element: Element, key: string, find: () => Undo, attribute?: 'style' | 'class'): void => {
+  // Takes the hold before a write, and returns what to run after it: a write to a key this recorder held already is
+  // handed to the hold above it.
+  const keep = (element: Element, key: string, find: () => Undo, attribute?: 'style' | 'class'): (() => void) => {
     const release = hold(element, key, owner, find, attribute);
-    if (release) undo.push(release);
+    if (!release) return () => handOver(element, key, owner, find);
+    undo.push(release);
+    return () => {};
   };
   // A node keeps the first record of where it was: later moves by this recorder go back there too.
   const first = (node: object, record: () => Undo): void => {
@@ -213,16 +228,17 @@ export function track(signal?: AbortSignal): Tracker {
   }) as Tracker;
   dispose.attr = (element, name, value) => {
     if (done) return;
-    keep(element, `attr ${name}`, () => {
+    const after = keep(element, `attr ${name}`, () => {
       const old = element.getAttribute(name);
       return () => attributeBack(element, name, old);
     });
     attributeBack(element, name, value);
+    after();
   };
   dispose.style = (element, property, value, priority = '') => {
     const style = styleOf(element);
     if (done || !style) return;
-    keep(
+    const after = keep(
       element,
       `style ${property}`,
       () => {
@@ -237,10 +253,11 @@ export function track(signal?: AbortSignal): Tracker {
     );
     if (value === null) style.removeProperty(property);
     else style.setProperty(property, value, priority);
+    after();
   };
   dispose.toggle = (element, name, force) => {
     if (done) return element.classList.contains(name);
-    keep(
+    const after = keep(
       element,
       `class ${name}`,
       () => {
@@ -249,7 +266,9 @@ export function track(signal?: AbortSignal): Tracker {
       },
       'class',
     );
-    return element.classList.toggle(name, force);
+    const on = element.classList.toggle(name, force);
+    after();
+    return on;
   };
   dispose.made = (node) => {
     if (done) node.remove();
@@ -658,7 +677,9 @@ export async function toClipboard(value: string): Promise<boolean> {
     area.focus({ preventScroll: true });
     area.select();
     // The copy command copies the page's selection, which is this text only while the field has it.
-    const selected = document.activeElement === area && area.selectionStart === 0 && area.selectionEnd === value.length;
+    // The field's own value, since a field turns each CRLF into one line break and so can be shorter than the text.
+    const selected =
+      document.activeElement === area && area.selectionStart === 0 && area.selectionEnd === area.value.length;
     let done = false;
     try {
       done = selected && document.execCommand('copy');

@@ -567,8 +567,13 @@ export function Select({
   ...props
 }: SelectProps): ReactElement {
   const flat = flatten(options);
-  const initial = defaultValue ?? (placeholder === undefined ? (flat[first(flat)]?.value ?? '') : '');
-  const [current, setCurrent] = useControllable(value, initial, onValueChange);
+  const head = flat[first(flat)]?.value ?? '';
+  const initial = defaultValue ?? (placeholder === undefined ? head : '');
+  // A choice the select makes itself, not the person: the starting option once options come. It is not a change.
+  const quiet = useRef(false);
+  const [current, setCurrent] = useControllable(value, initial, (next) => {
+    if (!quiet.current) onValueChange?.(next);
+  });
   const own = useRef<HTMLButtonElement>(null);
   const merged = useMergedRef(own, ref);
   const root = useRef<HTMLDivElement>(null);
@@ -611,6 +616,15 @@ export function Select({
   useFormReset(own, () => {
     if (value === undefined) setCurrent(initial);
   });
+  // One that keeps its own choice, with no placeholder and nothing chosen, takes the first enabled option once options
+  // come after it mounted, as it would have on a first render that had them. Before the paint, so it never shows blank.
+  const starts = value === undefined && defaultValue === undefined && placeholder === undefined && current === '';
+  useLayoutEffect(() => {
+    if (!starts || head === '') return;
+    quiet.current = true;
+    setCurrent(head);
+    quiet.current = false;
+  }, [starts, head, setCurrent]);
 
   return (
     <div ref={root} className={cx('cz-select', className)} style={style}>

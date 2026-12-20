@@ -106,7 +106,8 @@ export interface ComboboxProps
  * A combobox picks from a long list by typing. The list grows out of the field and filters as you type, inking the
  * part that matches; one plate follows the arrow keys and the pointer, and Enter or a click chooses. With `name`, the
  * chosen value goes with a form in a hidden input; the words typed do not. Leaving the field with words that name no
- * option puts back the chosen option's words, and emptying it clears the value. Every other prop goes to the field.
+ * option puts back the chosen option's words, and emptying it clears the value. A value whose options come later, as
+ * from a fetch, is kept until they come, and the field then shows its label. Every other prop goes to the field.
  * Name it with aria-label or aria-labelledby, which the list takes too.
  */
 export function Combobox({
@@ -129,12 +130,14 @@ export function Combobox({
   const [current, select] = useControllable(value, defaultValue, onValueChange);
   const items = [...(options ?? []), ...itemsIn(children)];
   const labelFor = (chosen: string): string => items.find((item) => item.value === chosen)?.label ?? '';
-  const [text, setText] = useState(() => labelFor(current));
-  // The field shows the chosen option's label whenever the choice changes, from inside or from the parent.
-  const [following, setFollowing] = useState(current);
-  if (following !== current) {
-    setFollowing(current);
-    setText(labelFor(current));
+  const label = labelFor(current);
+  const [text, setText] = useState(label);
+  // The field shows the chosen option's label whenever the choice changes, from inside or from the parent, and when
+  // the options come or change while the field still shows the label it had, as when they arrive after the value.
+  const [following, setFollowing] = useState({ value: current, label });
+  if (following.value !== current || following.label !== label) {
+    setFollowing({ value: current, label });
+    if (following.value !== current || text === following.label) setText(label);
   }
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -191,11 +194,13 @@ export function Combobox({
     setActive(next);
   };
   // Words that name no option never stay in a field that is left: words that are an option's become that option, and
-  // anything else gives way to the chosen option's words. An emptied field has no value.
+  // anything else gives way to the chosen option's words. An emptied field has no value, unless it is empty only
+  // because the chosen option has not come yet.
   const commit = (): void => {
     const typed = text.trim().toLowerCase();
     const named = items.find((item) => !item.disabled && item.label.toLowerCase() === typed);
     if (typed === '') {
+      if (current !== '' && !items.some((item) => item.value === current)) return;
       setText('');
       select('');
     } else if (named) {

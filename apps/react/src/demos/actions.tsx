@@ -155,6 +155,13 @@ function CopyDemo() {
         </CopyButton>
         .
       </p>
+      <p>
+        Prices start with{' '}
+        <CopyButton id="copy-dollar" labels={COPY_LABELS}>
+          $&amp;
+        </CopyButton>
+        .
+      </p>
       <output id="copy-value">{copied}</output>
       <output id="copy-failed">{failed}</output>
     </>

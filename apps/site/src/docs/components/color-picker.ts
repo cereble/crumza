@@ -196,9 +196,12 @@ export function Example() {
   ],
   notes: [
     'Plain HTML and React use the same markup: in React, wire it with <code>useBehavior(ref, behavior)</code> from <code>lib/react</code>, a ref on the <code>.cz-color</code> and one on each <code>.cz-color-field</code>, and follow <code>cz:change</code> with a listener of your own.',
-    'With less motion, the thumbs jump to a new colour instead of gliding.',
+    'With less motion, the thumbs jump to a new colour instead of gliding. Focus never rests on motion alone: a focused thumb paints its rim in the focus colour, and grows as well where motion is on.',
+    'One change is told once: Enter in a field and then leaving it fires one <code>cz:change</code>, and a key that leaves the colour as it was fires none. An emptied percent field keeps the opacity and shows it again.',
+    'On a touch screen the swatches sit five to a row, 44 px apart each way, so no finger target covers another.',
   ],
   mistakes: [
+    '<code>cz:input</code> and <code>cz:change</code> bubble, and other parts fire <code>cz:change</code> too; a listener on a panel or the page should check that <code>event.target</code> is its own <code>.cz-color</code>.',
     'An area with no <code>data-label-area</code> on its <code>.cz-color</code> reads out a bare number; give the words, with <code>{saturation}</code> and <code>{brightness}</code> in them.',
     "React's <code>onChange</code> on the hex field never hears the picker; follow <code>cz:input</code> or <code>cz:change</code> on the <code>.cz-color</code> instead.",
     'A <code>.cz-color-field</code> whose <code>popovertarget</code> names no popover with a <code>.cz-color</code> inside does nothing; point it at the popover around the picker.',

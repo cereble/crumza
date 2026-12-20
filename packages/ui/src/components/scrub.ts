@@ -79,7 +79,8 @@ const GIVE = 6;
  * move (Shift ×10, Alt ×0.1), with the pointer held in place where the browser allows; past a limit the field leans
  * and springs back. Typing takes sums; Enter or leaving the field keeps it, Escape puts the last value back. The
  * arrows step (Shift ×10, Alt ×0.1), Page Up and Page Down step ten. The input fires `input` while it changes and
- * `change` when a change is kept, as a native field does. A disabled or read-only field neither drags nor steps.
+ * one `change` when a change is kept, carrying the worked-out number. A disabled or read-only field neither drags nor
+ * steps.
  */
 export function scrub(root: HTMLElement): Disposer {
   const input = root.querySelector<HTMLInputElement>('.cz-scrub-input');
@@ -277,6 +278,15 @@ export function scrub(root: HTMLElement): Disposer {
       }
     },
     { signal },
+  );
+  // The browser's own change carries what was typed, such as 5+5, before the field works it out: the field sends its
+  // own change instead, once, with the number it keeps.
+  input.addEventListener(
+    'change',
+    (event) => {
+      if (event.isTrusted) event.stopImmediatePropagation();
+    },
+    { capture: true, signal },
   );
   input.addEventListener(
     'blur',

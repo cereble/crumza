@@ -151,8 +151,16 @@ export function colorPicker(root: HTMLElement): Disposer {
     if (percentInput) t.attr(percentInput, 'aria-invalid', null);
   };
   let plate: ReturnType<typeof glide> | null = null;
+  // The colour last told with cz:change, so one change is told once: Enter in a field and then leaving it, or a key
+  // at a bar's end, tell nothing new.
+  let told = detail(start).value;
   const tell = (type: 'cz:input' | 'cz:change'): void => {
-    emit<ColorDetail>(root, type, detail(target));
+    const now = detail(target);
+    if (type === 'cz:change') {
+      if (now.value === told) return;
+      told = now.value;
+    }
+    emit<ColorDetail>(root, type, now);
     if (type === 'cz:change') plate?.select();
   };
   /** Heads for a colour: dragged thumbs on a stiff spring, jumps (a swatch, a typed value) on a smooth one. */
@@ -282,7 +290,14 @@ export function colorPicker(root: HTMLElement): Disposer {
   };
   const typePercent = (): void => {
     if (!percentInput) return;
-    const value = Number(percentInput.value.replace('%', ''));
+    const typed = percentInput.value.replace('%', '').trim();
+    // An emptied field keeps the opacity, and shows it again.
+    if (typed === '') {
+      percentInput.value = String(Math.round(target.a * 100));
+      t.attr(percentInput, 'aria-invalid', null);
+      return;
+    }
+    const value = Number(typed);
     if (!Number.isFinite(value)) {
       t.attr(percentInput, 'aria-invalid', 'true');
       return;
@@ -348,6 +363,8 @@ export function colorPicker(root: HTMLElement): Disposer {
     (event) => {
       const parsed = parseHex(String((event as CustomEvent<string>).detail ?? ''));
       if (parsed) go(toHsva(parsed), 'jump');
+      // The page set it, so it is told nothing; a change from here on is measured from it.
+      told = detail(target).value;
       plate?.select({ instant: true });
     },
     { signal },

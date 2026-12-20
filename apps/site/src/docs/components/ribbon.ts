@@ -114,9 +114,9 @@ export function Example() {
   keyboard: [
     [
       'Arrow Right or Arrow Left',
-      'Chooses the next or previous tab, wrapping round; on a right-to-left page the keys swap.',
+      'Chooses the next or previous tab, wrapping round and passing over hidden and disabled tabs; on a right-to-left page the keys swap.',
     ],
-    ['Home or End', 'Chooses the first or last tab.'],
+    ['Home or End', 'Chooses the first or last tab that is shown and enabled.'],
     ['Enter or Space', "Folded, opens or closes the chosen tab's panel over the page."],
     ['Escape', 'Folded, closes the open panel and puts focus back on its tab.'],
   ],
@@ -127,6 +127,7 @@ export function Example() {
     'The gliding plate under the tabs is hidden from assistive technology.',
   ],
   mistakes: [
+    '<code>cz:change</code> bubbles from the tab, and other parts fire it too; a listener on the window or the page should check that <code>event.target</code> is a tab of its own ribbon.',
     'A tab whose <code>aria-controls</code> names no panel id leaves the old panel showing; give every panel an id.',
     'Folded, a panel stays open only while focus is in the ribbon or in a menu one of its commands opened; a command that moves focus elsewhere closes it, as a menu would.',
     'Toggle commands without <code>aria-pressed</code> look and read as plain buttons; write it, and flip it in your code.',

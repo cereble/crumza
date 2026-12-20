@@ -140,12 +140,13 @@ export function combobox(root: HTMLElement): Disposer {
     emit<SelectDetail>(root, 'cz:select', { item: option, value: read.value(option), label: words });
   };
   // Words that name no option never stay in a field that is left: words that are an option's become that option, and
-  // anything else gives way to the chosen option's words. An emptied field has no value.
+  // anything else gives way to the chosen option's words. An emptied field has no value, unless it is empty only
+  // because the chosen option has not come yet; typing it empty clears the value as it happens.
   const commit = (): void => {
     const typed = input.value.trim().toLowerCase();
     if (typed === '') {
       input.value = '';
-      hold(null);
+      if (!value || byValue(value)) hold(null);
     } else {
       const named = read.all().find((option) => !read.disabled(option) && read.label(option).toLowerCase() === typed);
       const chosen = named ?? byValue(value);

@@ -242,4 +242,7 @@ export function Example() {
     "Chips come and go with the chip input's motion; with less motion, new chips only fade in and the rest land at once.",
     'The examples lay it out with the classes of a <a href="/docs/components/text-field/">field</a>, from <code>npx crumza add field</code>.',
   ],
+  mistakes: [
+    '<code>cz:change</code> bubbles, and the select, the chip input and other parts fire it too; a listener on a form or the page should check that <code>event.target</code> is its own <code>.cz-multi-select</code>.',
+  ],
 };

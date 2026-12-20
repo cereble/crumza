@@ -13,6 +13,12 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  /* A log that overflows takes keyboard focus to scroll; focused, it takes a tint of the focus tone and its scrollbar
+     the tone itself, with no ring, as a scrolling table does. */
+  .cz-chat:focus-visible {
+    background: color-mix(in oklab, var(--cz-focus) 14%, transparent);
+    scrollbar-color: var(--cz-focus) transparent;
+  }
   .cz-message {
     align-self: flex-start;
     max-width: min(78%, 420px);

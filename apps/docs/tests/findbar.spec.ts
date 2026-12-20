@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { holdsStill, motionEnds, openPlayground } from './page.ts';
+import { addMarkup, holdsStill, motionEnds, openPlayground } from './page.ts';
 
 // The find bar on the document playground: a count assistive technology hears in the page's words, a field that says
 // when nothing matches, and a searched page that never moves and is left as it was.
@@ -67,4 +67,88 @@ test('searching moves nothing on the page, and undoing the bar leaves the page a
     return { style: element.getAttribute('style'), plates: element.querySelectorAll('.cz-find-plate').length };
   });
   expect(host).toEqual({ style: null, plates: 0 });
+});
+
+/** A second find bar over a host of its own, with the whole-word option and the replace row. */
+async function addBar(page: Page): Promise<void> {
+  await addMarkup(
+    page,
+    `<div class="cz-findbar" id="words-bar" data-target="words-host" data-label-count="{n} of {total}" data-label-empty="No results" hidden>
+      <div class="cz-findbar-row">
+        <input class="cz-findbar-input" data-find aria-label="Find">
+        <span class="cz-findbar-count" data-find-count></span>
+        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" data-find-option="word" aria-pressed="false">Whole word</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" data-find="close">Close</button>
+      </div>
+      <div class="cz-findbar-row" data-row="replace">
+        <input class="cz-findbar-input" data-replace aria-label="Replace with">
+        <button type="button" class="cz-button" data-variant="soft" data-size="sm" data-find="replace">Replace</button>
+        <button type="button" class="cz-button" data-variant="soft" data-size="sm" data-find="all">All</button>
+      </div>
+    </div>
+    <div id="words-host"><p id="hello">привет мир</p><p>мирный день</p><p id="apart"></p></div>`,
+  );
+  // Two text nodes side by side, as a framework renders {first}{second}.
+  await page.evaluate(() => {
+    const apart = document.getElementById('apart') as HTMLElement;
+    apart.append(document.createTextNode('one '), document.createTextNode('two'));
+    document.getElementById('words-bar')?.dispatchEvent(new CustomEvent('cz:find-open'));
+  });
+}
+
+test('whole word knows words in every script', async ({ page }) => {
+  await open(page);
+  await addBar(page);
+  const count = page.locator('#words-bar [data-find-count]');
+  await page.locator('#words-bar .cz-findbar-input[data-find]').fill('мир');
+  await expect(count).toHaveText('1 of 2');
+  await page.locator('#words-bar [data-find-option="word"]').click();
+  await expect(count).toHaveText('1 of 1');
+});
+
+test('replacing checks each match is still there, and joins only the text it replaced', async ({ page }) => {
+  await open(page);
+  await addBar(page);
+  const count = page.locator('#words-bar [data-find-count]');
+  await page.locator('#words-bar .cz-findbar-input[data-find]').fill('мир');
+  await page.locator('#words-bar [data-find-option="word"]').click();
+  await expect(count).toHaveText('1 of 1');
+  await page.locator('#words-bar .cz-findbar-input[data-replace]').fill('свет');
+  // Words typed in front of the match before the bar has searched again: the match it knew no longer holds the word.
+  const stale = await page.evaluate(() => {
+    const bar = document.getElementById('words-bar') as HTMLElement;
+    const searched = new Promise((resolve) => bar.addEventListener('cz:find', resolve, { once: true }));
+    Object.assign(window, { searched });
+    const hello = document.getElementById('hello') as HTMLElement;
+    (hello.firstChild as Text).insertData(7, 'ой ');
+    bar.querySelector<HTMLElement>('[data-find="replace"]')?.click();
+    return hello.textContent;
+  });
+  expect(stale).toBe('привет ой мир');
+  // Once it has searched again, Replace takes the match, and the text nodes elsewhere stay as they were.
+  await page.evaluate(() => (window as unknown as { searched: Promise<unknown> }).searched);
+  await expect(count).toHaveText('1 of 1');
+  await page.locator('#words-bar [data-find="replace"]').click();
+  await expect(page.locator('#hello')).toHaveText('привет ой свет');
+  expect(await page.locator('#apart').evaluate((element) => element.childNodes.length)).toBe(2);
+  expect(await page.locator('#hello').evaluate((element) => element.childNodes.length)).toBe(1);
+});
+
+test('two find bars on one page keep each other’s matches lit', async ({ page }) => {
+  await open(page);
+  await page.click('[data-open-find] >> nth=0');
+  await find(page, 'invoice');
+  await expect(page.locator('#docs [data-find-count]')).toHaveText('1 of 7');
+  const lit = (): Promise<number> =>
+    page.evaluate(
+      () => (CSS as unknown as { highlights: Map<string, { size: number }> }).highlights.get('cz-find')?.size ?? 0,
+    );
+  // Every match but the current one is lit.
+  await expect.poll(lit).toBe(6);
+  await addBar(page);
+  await page.locator('#words-bar .cz-findbar-input[data-find]').fill('мир');
+  await expect(page.locator('#words-bar [data-find-count]')).toHaveText('1 of 2');
+  await expect.poll(lit).toBe(7);
+  await page.locator('#words-bar [data-find="close"]').click();
+  await expect.poll(lit).toBe(6);
 });

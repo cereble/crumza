@@ -208,6 +208,21 @@ export function canvas(root: HTMLElement): Disposer {
     ring.toggleAttribute('data-shown', on && active !== null);
   };
 
+  // The size label writes its numbers in the page's language, with its digits, made again when the language changes.
+  let sizes: { readonly locale: string | undefined; readonly format: Intl.NumberFormat } | null = null;
+  const digits = (): Intl.NumberFormat => {
+    const locale = localeOf(root);
+    if (!sizes || sizes.locale !== locale) {
+      let format: Intl.NumberFormat;
+      try {
+        format = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+      } catch {
+        format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+      }
+      sizes = { locale, format };
+    }
+    return sizes.format;
+  };
   /** Puts the selection box on the selection: at once while the view moves, gliding when the selection changes. */
   const frame = (instant = false): void => {
     if (active?.isConnected) {
@@ -220,7 +235,7 @@ export function canvas(root: HTMLElement): Disposer {
     }
     const target = onScreen(all);
     boxPlate.move(target, { instant: instant || !('shown' in box.dataset) || calm(root) });
-    size.textContent = `${Math.round(all.w)} × ${Math.round(all.h)}`;
+    size.textContent = `${digits().format(Math.round(all.w))} × ${digits().format(Math.round(all.h))}`;
     // On screen, an edge handle's 44 px target needs room between the two corner handles (9 px between them).
     box.toggleAttribute('data-narrow', target.r - target.l < 53);
     box.toggleAttribute('data-short', target.b - target.t < 53);
@@ -764,7 +779,8 @@ export function canvas(root: HTMLElement): Disposer {
           const at = local(moved);
           if (!shown && Math.hypot(at.x - start.x, at.y - start.y) < 3) return;
           if (!shown) {
-            root.append(marquee);
+            // Made through the recorder, so a canvas undone mid-drag leaves no marquee behind.
+            root.append(t.made(marquee));
             shown = true;
           }
           const l = Math.min(start.x, at.x);

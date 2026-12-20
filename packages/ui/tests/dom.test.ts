@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { label, localeOf, placement, track } from '../src/lib/dom.ts';
+import { label, localeOf, placement, toClipboard, track } from '../src/lib/dom.ts';
 
 // Just enough of an element for the recorder: attributes, an inline style that writes its attribute as a browser
 // does, a class list, and a place among a parent's children.
@@ -213,6 +213,30 @@ describe('track', () => {
     assert.equal(ids(parent), 'x2 x4');
   });
 
+  test('a recorder below that writes again keeps what it wrote last once the one above it lets go', () => {
+    const root = el({ 'aria-expanded': 'start' });
+    root.style.setProperty('color', 'blue');
+    const below = track();
+    const above = track();
+    below.attr(root, 'aria-expanded', '1');
+    below.style(root, 'min-inline-size', '10px');
+    below.toggle(root, 'cz-open', true);
+    above.attr(root, 'aria-expanded', '2');
+    above.style(root, 'min-inline-size', '20px');
+    above.toggle(root, 'cz-open', false);
+    below.attr(root, 'aria-expanded', '3');
+    below.style(root, 'min-inline-size', '30px');
+    below.toggle(root, 'cz-open', true);
+    above();
+    assert.equal(root.getAttribute('aria-expanded'), '3');
+    assert.equal(root.style.getPropertyValue('min-inline-size'), '30px');
+    assert.equal(root.classList.contains('cz-open'), true);
+    below();
+    assert.equal(root.getAttribute('aria-expanded'), 'start');
+    assert.equal(root.style.getPropertyValue('min-inline-size'), '');
+    assert.equal(root.classList.contains('cz-open'), false);
+  });
+
   test('aborting its signal disposes it, so a behaviour that returns controller.abort() needs nothing else', () => {
     const root = el();
     const controller = new AbortController();
@@ -220,6 +244,58 @@ describe('track', () => {
     t.attr(root, 'tabindex', '0');
     controller.abort();
     assert.equal(root.getAttribute('tabindex'), null);
+  });
+});
+
+describe('toClipboard', () => {
+  test('where the clipboard is refused, copies text with Windows line ends through a field and says it did', async () => {
+    // A page on plain http: no clipboard, so the text goes through a hidden field, which keeps one line break for
+    // each CRLF as a browser's does.
+    class Field {
+      #value = '';
+      readOnly = false;
+      className = '';
+      selectionStart = 0;
+      selectionEnd = 0;
+      get value(): string {
+        return this.#value;
+      }
+      set value(text: string) {
+        this.#value = text.replace(/\r\n?/g, '\n');
+      }
+      focus(): void {
+        page.activeElement = this;
+      }
+      select(): void {
+        this.selectionStart = 0;
+        this.selectionEnd = this.#value.length;
+      }
+      remove(): void {}
+    }
+    const copied: string[] = [];
+    const page = {
+      activeElement: null as unknown,
+      body: { append: () => {} },
+      createElement: () => new Field(),
+      execCommand: () => {
+        copied.push((page.activeElement as Field).value);
+        return true;
+      },
+      querySelectorAll: () => [],
+    };
+    const saved = Object.getOwnPropertyDescriptors(globalThis);
+    Object.assign(globalThis, { document: page, HTMLElement: class {}, SVGElement: class {} });
+    Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
+    try {
+      assert.equal(await toClipboard('one\r\ntwo'), true);
+      assert.deepEqual(copied, ['one\ntwo']);
+    } finally {
+      for (const name of ['document', 'HTMLElement', 'SVGElement', 'navigator'] as const) {
+        const before = saved[name];
+        if (before) Object.defineProperty(globalThis, name, before);
+        else Reflect.deleteProperty(globalThis, name);
+      }
+    }
   });
 });
 

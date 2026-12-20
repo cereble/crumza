@@ -111,6 +111,11 @@ test('copy: a refused clipboard is reported, with its words, a state, the text s
   await expect(copy).not.toHaveAttribute('data-failed', { timeout: 3000 });
 });
 
+test('copy: a value is named as it is written, $& and all', async ({ page }) => {
+  await openPage(page);
+  await expect(page.locator('#copy-dollar')).toHaveAccessibleName('Copy $&');
+});
+
 test('table: a sort from the keyboard lands at once, and the table is named', async ({ page }) => {
   await openPage(page);
   const table = page.locator('#table-invoices');

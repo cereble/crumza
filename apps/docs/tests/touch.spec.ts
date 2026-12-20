@@ -208,6 +208,52 @@ test('fields type at 16 px on a touch screen, and labels keep their size', async
   expect(sizes.text).not.toBe('16px');
 });
 
+test('the colour swatches’ finger targets never cover each other', async ({ browser, browserName }) => {
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  // A picker's row of swatches, as wide as a picker is.
+  const overlaps = await page.evaluate(() => {
+    const holder = document.createElement('div');
+    holder.style.width = '232px';
+    const list = document.createElement('div');
+    list.className = 'cz-color-swatches';
+    for (const colour of ['#111111', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#2563eb', '#7c3aed', '#db2777']) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'cz-color-chip';
+      chip.setAttribute('aria-label', colour);
+      chip.style.setProperty('--cz-swatch', colour);
+      list.append(chip);
+    }
+    holder.append(list);
+    document.body.append(holder);
+    // Each target is at least 44 px square about its swatch's middle: two cover each other when their middles are
+    // nearer than that both ways.
+    const middles = [...list.children].map((chip) => {
+      const box = chip.getBoundingClientRect();
+      const target = getComputedStyle(chip, '::after');
+      return {
+        name: chip.getAttribute('aria-label'),
+        x: box.x + box.width / 2,
+        y: box.y + box.height / 2,
+        width: Number.parseFloat(target.width),
+        height: Number.parseFloat(target.height),
+      };
+    });
+    const found: string[] = [];
+    middles.forEach((a, i) => {
+      for (const b of middles.slice(i + 1)) {
+        const apartX = Math.abs(a.x - b.x) - (a.width + b.width) / 2;
+        const apartY = Math.abs(a.y - b.y) - (a.height + b.height) / 2;
+        if (apartX < -0.5 && apartY < -0.5) found.push(`${a.name} and ${b.name}`);
+      }
+    });
+    holder.remove();
+    return { found, sized: middles.every((one) => one.width >= 44 && one.height >= 44) };
+  });
+  expect(overlaps).toEqual({ found: [], sized: true });
+});
+
 test('a tap puts a slider where it tapped', async ({ browser, browserName }) => {
   const page = await phone(browser, browserName);
   await openDocs(page);

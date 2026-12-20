@@ -123,7 +123,7 @@ export function Example() {
   ],
   html: [
     'One real <code>&lt;input&gt;</code> lies over the cells, so typing, paste and one-time-code autofill work. Put one <code>.cz-code-cell</code> after it for each character; with <code>inputmode="numeric"</code> it takes digits only.',
-    'A full code, typed or pasted, fires <code>cz:complete</code> on the <code>.cz-code</code>, bubbling, with the code as <code>detail.value</code>. A code that is already full when it is wired is not reported.',
+    'A full code, typed or pasted, fires <code>cz:complete</code> on the <code>.cz-code</code>, bubbling, with the code as <code>detail.value</code>. A code that is already full when it is wired is not reported, and one code is reported once, however many keys come after it is full.',
     "<code>setCodeState(root, state)</code> shows the verdict: <code>'done'</code> turns the cells green; <code>'error'</code> marks the input <code>aria-invalid=\"true\"</code>, says the words of the <code>.cz-code</code>'s <code>data-label-error</code> to a screen reader, shakes the cells, and half a second after the shake empties the code for another try; <code>null</code> takes the verdict away.",
     '<code>codeInput(root)</code> wires one code input, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
   ],
@@ -135,6 +135,7 @@ export function Example() {
     'The right code shows in colour only, so say it in words as well, such as in text beside the cells.',
   ],
   mistakes: [
+    '<code>cz:complete</code> bubbles; a listener on a form or the page that holds more than one code input should check that <code>event.target</code> is its own <code>.cz-code</code>.',
     'A wrong code with no words to say is silent for a screen reader; give <code>labels.error</code> in React or <code>data-label-error</code> on the <code>.cz-code</code> in plain HTML.',
     'A <code>maxlength</code> on the input cuts a pasted code with spaces in it before they are taken out; leave it off, the cells keep the code to length.',
   ],

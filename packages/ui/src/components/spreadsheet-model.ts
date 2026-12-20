@@ -58,8 +58,15 @@ export function rangeName(a: At, b: At = a): string {
 const NUMBER = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i;
 const MINUS = /[\u2212\u2012\u2013\uFE63\uFF0D]/g;
 const CURRENCY = /\p{Sc}/gu;
-// A percent sign at either end, as languages write it on either side.
-const PERCENT = /^%\s*|\s*%$/;
+// A percent sign at either end, as languages write it on either side: the Latin one, the Arabic one and the wide one.
+const PERCENT = /^[%\u066a\uff05]\s*|\s*[%\u066a\uff05]$/;
+// The marks that only steer the direction of text, which Intl writes around numbers in Arabic, Persian and Hebrew.
+const STEERING = /\p{Cf}/gu;
+const DIGIT = /\p{Nd}/gu;
+
+/** A stored number with its percent, currency, grouping and plus taken out, as code writes it; the minus kept. */
+const plainOf = (text: string): string =>
+  text.replace(PERCENT, '').replace(CURRENCY, '').replace(/[,\s]/g, '').replace(MINUS, '-');
 
 /**
  * What a stored cell (`data-raw`) works out to when it is not a formula: a number, written as code writes one, with
@@ -69,10 +76,27 @@ export function readRaw(raw: string): Value {
   const text = raw.trim();
   if (text === '') return '';
   const percent = PERCENT.test(text);
-  const plain = text.replace(PERCENT, '').replace(CURRENCY, '').replace(/[,\s]/g, '').replace(MINUS, '-');
+  const plain = plainOf(text);
   if (!NUMBER.test(plain)) return text;
   const number = Number(plain) / (percent ? 100 : 1);
   return Number.isFinite(number) ? number : text;
+}
+
+const values = new Map<string, string>();
+/**
+ * A digit of any script as the Latin digit it stands for. Unicode keeps the digits of every script in runs of ten,
+ * zero first, and where runs sit back to back they still start at a zero, so a digit's place in its run is its value.
+ */
+function latin(digit: string): string {
+  let found = values.get(digit);
+  if (found === undefined) {
+    const code = digit.codePointAt(0) ?? 0;
+    let start = code;
+    while (start > 0 && /\p{Nd}/u.test(String.fromCodePoint(start - 1))) start -= 1;
+    found = String((code - start) % 10);
+    values.set(digit, found);
+  }
+  return found;
 }
 
 /** The format a stored number implies when its cell names none: a percent typed as one shows as one. */
@@ -120,8 +144,10 @@ export function toRaw(text: string, locale?: string): string {
   const typed = text.trim();
   if (typed === '' || typed.startsWith('=')) return typed;
   const { group, decimal } = marksOf(locale);
-  const percent = PERCENT.test(typed);
-  let plain = typed.replace(PERCENT, '').replace(CURRENCY, '').trim().replace(MINUS, '-');
+  // Digits of any script read as Latin ones, as a page in Arabic or Hindi shows them.
+  const read = typed.replace(STEERING, '').replace(DIGIT, latin).trim();
+  const percent = PERCENT.test(read);
+  let plain = read.replace(PERCENT, '').replace(CURRENCY, '').trim().replace(MINUS, '-');
   plain = /\s/.test(group) ? plain.replace(/\s/g, '') : plain.replaceAll(group, '');
   plain = plain.replaceAll(decimal, '.');
   // The digits stay as typed, so a long number keeps every one of them.
@@ -129,9 +155,15 @@ export function toRaw(text: string, locale?: string): string {
   return `${plain}${percent ? '%' : ''}`;
 }
 
-/** What a stored cell shows while it is edited: its number with the page's decimal mark, else what it holds. */
+/**
+ * What a stored cell shows while it is edited: any number it holds with the page's decimal mark and no grouping, a
+ * percent keeping its sign, so `toRaw` reads it back as the same number in every language; else what it holds.
+ */
 export function editText(raw: string, locale?: string): string {
-  return /^-?\d*\.\d+%?$/.test(raw) ? raw.replace('.', marksOf(locale).decimal) : raw;
+  if (typeof readRaw(raw) !== 'number') return raw;
+  const text = raw.trim();
+  const plain = plainOf(text).replace(/^\+/, '');
+  return `${plain.replace('.', marksOf(locale).decimal)}${PERCENT.test(text) ? '%' : ''}`;
 }
 
 /** How a cell shows its value: `data-format` (money or percent), `data-currency` and the page's language. */
@@ -166,13 +198,47 @@ export function formatValue(value: Value, { format, currency, locale }: FormatOp
 }
 
 /**
- * A block copied from a spreadsheet: rows of tab-separated cells. The newline a spreadsheet ends every copy with
- * starts no row of its own.
+ * Where a quoted cell that starts at `at` ends: the index of its closing quote, or -1 when it is not one, because the
+ * quote never closes or words follow it before the next tab or line. Two quotes inside stand for one.
+ */
+function closing(text: string, at: number): number {
+  for (let from = at + 1; ; ) {
+    const quote = text.indexOf('"', from);
+    if (quote < 0) return -1;
+    const next = text[quote + 1];
+    if (next === '"') {
+      from = quote + 2;
+      continue;
+    }
+    return next === undefined || next === '\t' || next === '\n' ? quote : -1;
+  }
+}
+
+/**
+ * A block copied from a spreadsheet: rows of tab-separated cells. A cell that holds a line break, a tab or a quote
+ * comes in quotes, as spreadsheets copy it, with two quotes for one inside. The newline a spreadsheet ends every copy
+ * with starts no row of its own.
  */
 export function readPaste(text: string): string[][] {
-  const lines = text.replace(/\r\n?/g, '\n').split('\n');
-  if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
-  return lines.map((line) => line.split('\t'));
+  const source = text.replace(/\r\n?/g, '\n');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let at = 0;
+  for (;;) {
+    const quoted = source[at] === '"' ? closing(source, at) : -1;
+    let end = quoted + 1;
+    if (quoted >= 0) row.push(source.slice(at + 1, quoted).replaceAll('""', '"'));
+    else {
+      end = at;
+      while (end < source.length && source[end] !== '\t' && source[end] !== '\n') end += 1;
+      row.push(source.slice(at, end));
+    }
+    at = end + 1;
+    if (source[end] === '\t') continue;
+    rows.push(row);
+    row = [];
+    if (at >= source.length) return rows;
+  }
 }
 
 const FUNCTIONS: Readonly<Record<string, (values: number[]) => number>> = {

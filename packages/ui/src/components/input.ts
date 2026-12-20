@@ -4,7 +4,7 @@ import type { Disposer } from '../lib/motion/env.ts';
 
 /**
  * A clear button empties the field it sits in and puts focus back. It shows only while the field has text: the
- * group carries `data-empty` otherwise.
+ * group carries `data-empty` otherwise. A read-only or disabled field keeps its text.
  */
 export function clearButton(button: HTMLButtonElement): Disposer {
   const group = button.parentElement;
@@ -27,6 +27,7 @@ export function clearButton(button: HTMLButtonElement): Disposer {
   button.addEventListener(
     'click',
     () => {
+      if (input.readOnly || input.disabled) return;
       input.value = '';
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.focus();

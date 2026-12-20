@@ -120,5 +120,15 @@
       forced-color-adjust: none;
       background: CanvasText;
     }
+    /* A code taken fills its cells with the system highlight; a wrong one draws their edges dashed. */
+    .cz-code[data-state="done"] .cz-code-cell {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .cz-code[data-state="error"] .cz-code-cell {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
+    }
   }
 }

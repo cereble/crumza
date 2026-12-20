@@ -54,8 +54,10 @@ const NARROWEST = 32;
  * the row, Alt Shift and the side arrows widen or narrow the column, and copying and pasting carry tab-separated rows.
  * Clicking a column letter or a row number takes it whole; dragging a letter's edge widens the column. On a touch
  * screen a tap takes a cell, a letter or a number, a swipe scrolls, and a finger that rests on a cell drags out a
- * range. With `data-formula="id"`, that `.cz-formula` shows the active cell and edits it. Fires `cz:select` and
- * `cz:change`; the words it reads out come from `data-label-*` on the root.
+ * range. With `data-formula="id"`, that `.cz-formula` shows the active cell and edits it. A cell edited in the page's
+ * language reads back as the same number, and closing an edit that changed nothing writes nothing. What the cells hold
+ * is the sheet's value: an edit stays when the behaviour is undone. Fires `cz:select` and `cz:change`; the words it
+ * reads out come from `data-label-*` on the root.
  */
 export function spreadsheet(root: HTMLElement): Disposer {
   const table = root.querySelector('table');
@@ -81,6 +83,11 @@ export function spreadsheet(root: HTMLElement): Disposer {
   const letters = (): HTMLElement[] => [...table.querySelectorAll<HTMLElement>(':scope > thead > tr > th')];
   // The cells marked selected, so a new selection changes only the cells that join or leave it.
   let chosen: { from: At; to: At } | null = null;
+  // What each cell held and showed when the sheet first drew it. What the cells hold and show is the sheet's value, as
+  // a select's choice is: a cell that holds or shows something else when the behaviour is undone, by an edit, a paste
+  // or the page's own write, keeps it, written back once the recorder has put back everything else. A page with no
+  // edits is left exactly as it was.
+  const firsts = new WeakMap<HTMLTableCellElement, { readonly raw: string; readonly text: string }>();
 
   /** Reads the table: its rows and cells, once, and what every cell holds. */
   const read = (): void => {
@@ -133,6 +140,7 @@ export function spreadsheet(root: HTMLElement): Disposer {
       if (td.dataset.type !== type) t.attr(td, 'data-type', type);
       if (td.hasAttribute('data-formula') !== raw.startsWith('='))
         t.attr(td, 'data-formula', raw.startsWith('=') ? '' : null);
+      if (!firsts.has(td)) firsts.set(td, { raw, text });
       const was = td.dataset.value ?? '';
       const words = holder(td);
       if (was === text && words.textContent === text) continue;
@@ -299,7 +307,9 @@ export function spreadsheet(root: HTMLElement): Disposer {
     const at = { ...active };
     const input = document.createElement('input');
     input.className = 'cz-spreadsheet-editor';
-    input.value = start ?? editText(sheet.raw(at), localeOf(root));
+    // What the cell shows while it is edited; closing it on these same words writes nothing and tells no one.
+    const opened = editText(sheet.raw(at), localeOf(root));
+    input.value = start ?? opened;
     const name = label(root, 'edit', { cell: cellName(at) });
     input.setAttribute('aria-label', name);
     Object.assign(input.style, {
@@ -313,14 +323,17 @@ export function spreadsheet(root: HTMLElement): Disposer {
     if (start === undefined) input.select();
     const listening = new AbortController();
     let done = false;
-    const finish = (keep: boolean, then?: At): void => {
+    // `away` is where focus went when the editor lost it: the grid takes focus back only when it went nowhere or stays
+    // in the sheet, so a click on another field, such as the formula bar, keeps focus there. The keys always hand it
+    // back to the grid.
+    const finish = (keep: boolean, then?: At, away?: EventTarget | null): void => {
       if (done) return;
       done = true;
       editor = null;
       listening.abort();
-      if (keep) writeOne(at, toRaw(input.value, localeOf(root)));
+      if (keep && input.value !== opened) writeOne(at, toRaw(input.value, localeOf(root)));
       input.remove();
-      root.focus({ preventScroll: true });
+      if (!(away instanceof Node) || root.contains(away)) root.focus({ preventScroll: true });
       if (then) go(then);
     };
     editor = {
@@ -350,7 +363,9 @@ export function spreadsheet(root: HTMLElement): Disposer {
       },
       { signal: listening.signal },
     );
-    input.addEventListener('blur', () => finish(true), { signal: listening.signal });
+    input.addEventListener('blur', (event) => finish(true, undefined, event.relatedTarget), {
+      signal: listening.signal,
+    });
   };
 
   const cols = (): HTMLTableColElement[] => [...table.querySelectorAll<HTMLTableColElement>(':scope > colgroup > col')];
@@ -688,7 +703,10 @@ export function spreadsheet(root: HTMLElement): Disposer {
       if (composing(event)) return;
       if (event.key === 'Enter') {
         event.preventDefault();
-        writeOne(active, toRaw(formulaInput.value, localeOf(root)));
+        // The words the bar showed for the cell, unchanged, write nothing and tell no one.
+        const locale = localeOf(root);
+        if (formulaInput.value !== editText(sheet.raw(active), locale))
+          writeOne(active, toRaw(formulaInput.value, locale));
         root.focus({ preventScroll: true });
       } else if (event.key === 'Escape') {
         formulaInput.value = editText(sheet.raw(active), localeOf(root));
@@ -709,7 +727,16 @@ export function spreadsheet(root: HTMLElement): Disposer {
     cursorPlate.stop();
     rangePlate.stop();
     if (formulaRef) formulaRef.textContent = refWords;
+    const changed = grid.flat().flatMap((td) => {
+      const first = firsts.get(td);
+      const now = { td, raw: td.dataset.raw ?? '', text: td.dataset.value ?? '' };
+      return first && (first.raw !== now.raw || first.text !== now.text) ? [{ ...now, first }] : [];
+    });
     controller.abort();
+    for (const { td, raw, text, first } of changed) {
+      if (raw !== first.raw) td.setAttribute('data-raw', raw);
+      if (text !== first.text) td.textContent = text;
+    }
   };
 }
 

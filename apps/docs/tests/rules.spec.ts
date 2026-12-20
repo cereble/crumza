@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs, settle } from './page.ts';
+import { motionEnds, openDocs, openPlayground, settle } from './page.ts';
 
 const LABELLED = [
   '.cz-button:not([data-icon])',
@@ -223,6 +223,83 @@ test('every Tab stop shows focus without a ring', async ({ page }) => {
   expect(wrapped, 'Tab came back to the first stop, so every stop was checked').toBe(true);
   expect([...new Set(invisible)]).toEqual([]);
 });
+
+// The parts whose focus sits on a thumb or a light, which the walk above cannot read, checked as they look with motion
+// on and with it off: focus must never be a scale alone, which reduced motion takes away.
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`thumbs and window lights look different focused than at rest, motion ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await openDocs(page);
+    // A slider's thumb is a pseudo-element computed styles cannot read: its picture is compared, in the neutral tone
+    // too, where the focus colour is the ink the thumb rests in.
+    const wrap = page.locator('.cz-slider-wrap:has(#volume-input)');
+    const slider = page.locator('#volume-input');
+    for (const tone of ['primary', 'neutral']) {
+      await wrap.evaluate((element, value) => element.setAttribute('data-tone', value), tone);
+      await slider.evaluate((element) => (element as HTMLElement).blur());
+      const resting = await slider.screenshot({ animations: 'disabled' });
+      await slider.evaluate((element) => (element as HTMLElement).focus({ focusVisible: true } as FocusOptions));
+      expect(await slider.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+      const focused = await slider.screenshot({ animations: 'disabled' });
+      expect(focused.equals(resting), `the ${tone} slider's thumb shows focus`).toBe(false);
+    }
+
+    await page.addInitScript(() => localStorage.clear());
+    await openPlayground(page, 'design');
+    await page.click('.cz-color-field');
+    const picker = page.locator('#design-fill .cz-color');
+    await expect(picker).toBeVisible();
+    for (const tone of ['primary', 'neutral']) {
+      const looks = await picker.evaluate(async (element, value) => {
+        element.setAttribute('data-tone', value);
+        const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+        const out: string[] = [];
+        for (const part of element.querySelectorAll<HTMLElement>('.cz-color-area, .cz-color-bar')) {
+          const thumb = part.querySelector('.cz-color-thumb') as HTMLElement;
+          const read = (): string => getComputedStyle(thumb).backgroundImage;
+          part.blur();
+          await frame();
+          const resting = read();
+          part.focus({ focusVisible: true } as FocusOptions);
+          await frame();
+          const focused = part.matches(':focus-visible') ? read() : 'not focus-visible';
+          if (focused === resting) out.push(`${part.className} ${part.dataset.channel ?? ''}`);
+        }
+        return out;
+      }, tone);
+      expect(looks, `${tone}: thumbs that look the same focused`).toEqual([]);
+    }
+
+    // The window lights, with the pointer away from them: only the focused one changes, and its own mark shows.
+    await page.keyboard.press('Escape');
+    await page.mouse.move(700, 600);
+    const controls = page.locator('#design .cz-titlebar .cz-window-controls');
+    await motionEnds(controls);
+    const look = (): Promise<{ looks: string[]; actions: string[] }> =>
+      controls.evaluate((element) => {
+        const buttons = [...element.querySelectorAll<HTMLElement>('.cz-window-button')];
+        return {
+          looks: buttons.map(
+            (button) => `${getComputedStyle(button).backgroundColor} ${getComputedStyle(button, '::before').opacity}`,
+          ),
+          actions: buttons.map((button) => button.dataset.action ?? ''),
+        };
+      });
+    const resting = await look();
+    await controls
+      .locator('[data-action="minimize"]')
+      .evaluate((button) => (button as HTMLElement).focus({ focusVisible: true } as FocusOptions));
+    await motionEnds(controls);
+    const focused = await look();
+    const lights = { resting: resting.looks, focused: focused.looks, actions: focused.actions };
+    const at = lights.actions.indexOf('minimize');
+    lights.actions.forEach((action, i) => {
+      if (i === at) expect(lights.focused[i], 'the focused light').not.toBe(lights.resting[i]);
+      else expect(lights.focused[i], `${action} keeps its resting look`).toBe(lights.resting[i]);
+    });
+    expect(lights.focused[at]?.endsWith(' 1'), 'its mark shows').toBe(true);
+  });
+}
 
 test('text reads on every surface it sits on, in both modes', async ({ page }) => {
   for (const mode of ['light', 'dark'] as const) {

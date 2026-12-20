@@ -80,7 +80,12 @@ export function NumberField({
   const high = max ?? Number.POSITIVE_INFINITY;
   const places = decimals(step);
   const clamp = (next: number): number => Math.min(high, Math.max(low, next));
-  const format = (next: number): string => next.toFixed(places);
+  // A value that rounds to zero is written as zero, never -0, and the parent never hears -0.
+  const format = (next: number): string => {
+    const text = next.toFixed(places);
+    return Number(text) === 0 ? text.replace('-', '') : text;
+  };
+  const tidy = (next: number): number => (next === 0 ? 0 : next);
   const fallback = defaultValue ?? clamp(0);
   const [current, select] = useControllable(value, fallback, onValueChange);
   // What is being typed stays as typed until the field is left, while the value is the one it was typed over; the
@@ -116,7 +121,7 @@ export function NumberField({
       settle.current = window.setTimeout(() => setRolling(false), 420);
     }
     setDraft(null);
-    select(next);
+    select(tidy(next));
     return true;
   };
   // A held stepper repeats, faster the longer it is held, until it reaches a limit.
@@ -205,7 +210,7 @@ export function NumberField({
           const parsed = Number.parseFloat(typed);
           const over = Number.isFinite(parsed) ? parsed : current;
           setDraft({ text: typed, over });
-          if (Number.isFinite(parsed)) select(parsed);
+          if (Number.isFinite(parsed)) select(tidy(parsed));
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
@@ -219,7 +224,7 @@ export function NumberField({
           // empty field stays empty: it has no number to pull in, and a required one must be able to say so.
           if (text === '') return;
           setDraft(null);
-          select(Number(format(clamp(shown))));
+          select(tidy(Number(format(clamp(shown)))));
         }}
       />
       <button

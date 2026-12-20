@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -57,6 +58,7 @@ const EMAIL_KEYS = { inputMode: 'email', autoCapitalize: 'off', spellCheck: fals
  * input takes the last chip off; each value appears once, compared without case. Enter never sends the form around
  * it. className and style go to the field; every other prop goes to its input, so a label, a Field and ARIA reach it.
  * With `name`, each chip goes with the input's form as a hidden input of that name, and not while it is disabled.
+ * A read-only field keeps its chips: Backspace, the remove buttons and paste change nothing.
  */
 export function ChipInput({
   value,
@@ -72,6 +74,7 @@ export function ChipInput({
   form,
   required,
   disabled,
+  readOnly,
   className,
   style,
   ref,
@@ -88,6 +91,8 @@ export function ChipInput({
     onValueChange as ((value: readonly string[]) => void) | undefined,
   );
   const [draft, setDraft] = useState('');
+  // A disabled or read-only field keeps its chips; a read-only one still sends them with its form.
+  const locked = disabled === true || readOnly === true;
   const field = useRef<HTMLDivElement>(null);
   const own = useRef<HTMLInputElement>(null);
   const merged = useMergedRef(own, ref);
@@ -113,8 +118,9 @@ export function ChipInput({
   const take = (chip: string): void => change(chips.filter((other) => other !== chip));
 
   // The chips move from where they were to where they now lie; the first render shows them in place. A render with the
-  // same chips, such as a keystroke's, moves nothing, so a reflow since the last one (a resize, a font loading) is
-  // never replayed as motion.
+  // same chips, such as a keystroke's, moves nothing and reads no layout; where the chips rest is measured when they
+  // change and when the field changes size, so a reflow since then (a resize, a font loading) is never replayed as
+  // motion.
   useLayoutEffect(() => {
     const root = field.current;
     if (!root) return;
@@ -122,13 +128,24 @@ export function ChipInput({
     const last = rendered.current;
     drawn.current = null;
     rendered.current = chips;
-    if (before && (chips.length !== last.length || chips.some((chip, i) => chip !== last[i]))) settle(root, before);
-    resting.current = measure(root, false);
+    const changed = chips.length !== last.length || chips.some((chip, i) => chip !== last[i]);
+    if (before && changed) settle(root, before);
+    if (changed || !resting.current) resting.current = measure(root, false);
     if (!heard.current) return;
     heard.current = false;
     for (const chip of chips) if (!last.includes(chip) && addedLabel) announce(addedLabel(chip));
     for (const chip of last) if (!chips.includes(chip) && removedLabel) announce(removedLabel(chip));
   });
+
+  useEffect(() => {
+    const root = field.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const sizes = new ResizeObserver(() => {
+      resting.current = measure(root, false);
+    });
+    sizes.observe(root);
+    return () => sizes.disconnect();
+  }, []);
 
   // A form reset brings back the first chips, when the field keeps its own, and empties the text.
   useFormReset(own, () => {
@@ -163,7 +180,7 @@ export function ChipInput({
         add(draft);
         setDraft('');
       }
-    } else if (event.key === 'Backspace' && draft === '' && !event.repeat) {
+    } else if (event.key === 'Backspace' && draft === '' && !event.repeat && !locked) {
       // Held down to erase the text, Backspace stops at the chips: only a fresh press takes the last one off.
       const last = chips.at(-1);
       if (last === undefined) return;
@@ -173,7 +190,7 @@ export function ChipInput({
   };
   const paste = (event: ClipboardEvent<HTMLInputElement>): void => {
     onPaste?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || locked) return;
     const text = event.clipboardData.getData('text');
     const found = splitValues(text, separators);
     // One plain value goes in as text, to type on from.
@@ -209,7 +226,7 @@ export function ChipInput({
             className="cz-chip-input-remove"
             type="button"
             aria-label={wrong(chip) ? invalidLabel(chip) : removeLabel(chip)}
-            disabled={disabled}
+            disabled={locked}
             // The input keeps focus, and the text in it stays.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
@@ -233,6 +250,7 @@ export function ChipInput({
         form={form}
         value={draft}
         disabled={disabled}
+        readOnly={readOnly}
         // A required field asks for a chip, not for typed text.
         required={required === true && chips.length === 0}
         aria-invalid={invalid}

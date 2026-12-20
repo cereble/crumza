@@ -184,7 +184,7 @@ export function Example() {
   html: [
     "<code>setInvalid(field, invalid, { shake })</code> marks the input, textarea or select in a <code>.cz-field</code> invalid or valid with <code>aria-invalid</code>. Invalid opens the field's error, adds it to the control's <code>aria-describedby</code> and shakes the control once, unless <code>shake</code> is <code>false</code>; valid folds the error away. An error that opens, or changes its words, is said to a screen reader.",
     'The error is markup the field holds from the start: a <code>.cz-field-error</code> inside a <code>.cz-field-reveal</code> under the control. It stays folded until the control has <code>aria-invalid="true"</code>.',
-    'A <code>.cz-input-clear</code> button empties the input in its group, fires <code>input</code> and puts focus back. The group carries <code>data-empty</code> while the input is empty, which hides the button.',
+    'A <code>.cz-input-clear</code> button empties the input in its group, fires <code>input</code> and puts focus back; on a <code>readonly</code> or <code>disabled</code> input it does nothing, in React too. The group carries <code>data-empty</code> while the input is empty, which hides the button.',
     '<code>clearButton(button)</code> wires one clear button, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
   ],
   keyboard: [

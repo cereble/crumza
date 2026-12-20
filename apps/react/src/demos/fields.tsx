@@ -143,6 +143,38 @@ function ComboboxDemo() {
   );
 }
 
+// A saved choice whose options come later, as from a fetch: the field shows the choice once they come.
+function LateComboboxDemo() {
+  const [city, setCity] = useState('lisbon');
+  const [options, setOptions] = useState<typeof CITIES>([]);
+  const [asked, setAsked] = useState<string[]>([]);
+  return (
+    <div className="row">
+      <div className="cz-field" style={{ width: 240 }}>
+        <label className="cz-field-label" id="home-city-label" htmlFor="home-city">
+          Home city
+        </label>
+        <Combobox
+          id="home-city"
+          aria-labelledby="home-city-label"
+          name="home"
+          options={options}
+          value={city}
+          onValueChange={(next) => {
+            setAsked((all) => [...all, next || '(none)']);
+            setCity(next);
+          }}
+          labels={{ toggle: 'Show home cities' }}
+        />
+      </div>
+      <Button id="combobox-late-load" onClick={() => setOptions(CITIES)}>
+        Load cities
+      </Button>
+      <output id="combobox-late-asked">{asked.join(' ')}</output>
+    </div>
+  );
+}
+
 function ChipInputDemo() {
   const [emails, setEmails] = useState<string[]>(['ada@example.com']);
   const [sent, setSent] = useState('');
@@ -206,6 +238,17 @@ function ChipInputDemo() {
         </Button>
         <output id="chip-input-sent">{sent}</output>
       </form>
+      <div className="cz-field" style={{ width: 360 }}>
+        <label className="cz-field-label" htmlFor="chip-input-read">
+          Teams, read only
+        </label>
+        <ChipInput
+          id="chip-input-read"
+          readOnly
+          defaultValue={['Design', 'Research']}
+          removeLabel={(value) => `Remove team ${value}`}
+        />
+      </div>
       {/* Outside the form, it names the form it goes with. */}
       <div className="cz-field" style={{ width: 360 }}>
         <label className="cz-field-label" htmlFor="chip-input-more">
@@ -310,6 +353,7 @@ function CodeInputDemo() {
 export const demos: readonly Demo[] = [
   { name: 'segmented', Demo: SegmentedDemo },
   { name: 'combobox', Demo: ComboboxDemo },
+  { name: 'combobox-late', Demo: LateComboboxDemo },
   { name: 'chip-input', Demo: ChipInputDemo },
   { name: 'number-field', Demo: NumberFieldDemo },
   { name: 'code-input', Demo: CodeInputDemo },

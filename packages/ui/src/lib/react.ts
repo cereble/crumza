@@ -195,9 +195,23 @@ export function useBehavior(
       unmatched.add(element);
       console.warn(`Crumza: useBehavior found no behaviour for <${element.localName} class="${element.className}">.`);
     }
-    const disposers = attaches.map((attach) => attach(element));
+    // As enhance() does: one behaviour that throws as it attaches or undoes is reported, and the others carry on.
+    const disposers: Disposer[] = [];
+    for (const attach of attaches) {
+      try {
+        disposers.push(attach(element));
+      } catch (error) {
+        console.error(error);
+      }
+    }
     now.undo = () => {
-      for (const dispose of disposers.reverse()) dispose();
+      for (const dispose of disposers.reverse()) {
+        try {
+          dispose();
+        } catch (error) {
+          console.error(error);
+        }
+      }
     };
   });
   useEffect(

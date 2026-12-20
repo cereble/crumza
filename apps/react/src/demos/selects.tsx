@@ -121,6 +121,31 @@ function SelectDemo() {
   );
 }
 
+// A select that keeps its own choice, with no placeholder, whose options come after it mounts, as from a fetch.
+function LateSelectDemo() {
+  const [plans, setPlans] = useState<readonly SelectOption[]>([]);
+  const [asked, setAsked] = useState<string[]>([]);
+  const [form, setForm] = useState('');
+  return (
+    <form
+      id="select-late-form"
+      className="row"
+      style={{ alignItems: 'end' }}
+      onSubmit={(event) => setForm(sent(event))}
+    >
+      <Field label="Late plan" style={{ width: 200 }}>
+        <Select name="late" options={plans} onValueChange={(next) => setAsked((all) => [...all, next])} />
+      </Field>
+      <Button id="select-late-load" type="button" onClick={() => setPlans(PLANS)}>
+        Load plans
+      </Button>
+      <Button type="submit">Send plan</Button>
+      <output id="select-late-sent">{form}</output>
+      <output id="select-late-asked">{asked.join(' ')}</output>
+    </form>
+  );
+}
+
 function MultiSelectDemo() {
   const [labels, setLabels] = useState<string[]>(['design', 'research']);
   const [form, setForm] = useState('');
@@ -192,6 +217,7 @@ function NativeSelectDemo() {
 
 export const demos: readonly Demo[] = [
   { name: 'select', Demo: SelectDemo },
+  { name: 'select-late', Demo: LateSelectDemo },
   { name: 'multi-select', Demo: MultiSelectDemo },
   { name: 'native-select', Demo: NativeSelectDemo },
 ];

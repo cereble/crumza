@@ -83,10 +83,12 @@ export function Alert({
     leaving.current = true;
     // The close button leaves with the alert, so focus moves on to what follows it, or what comes before.
     if (root.contains(document.activeElement)) nextFocus(root)?.focus();
-    // The gap after it closes as it folds, so the alerts below move up in one motion.
+    // The gap after it closes as it folds, so the alerts below move up in one motion. The fold starts first, since it
+    // stops whatever runs on the alert as it starts.
     const gap = Number.parseFloat(getComputedStyle(root.parentElement ?? root).rowGap) || 0;
+    const folding = collapse(root);
     if (!calm(root)) root.animate({ marginBottom: ['0px', `${-gap}px`] }, { duration: 220, fill: 'forwards' });
-    await collapse(root);
+    await folding;
     setGone(true);
     notify.current?.();
   };

@@ -51,6 +51,11 @@ interface Sort {
   readonly direction: SortDirection;
   /** The page's language when the sort was asked for, which numbers and words are read in. */
   readonly locale: string | undefined;
+  /**
+   * The words each row's cell in the column shows on the page, by the row's key: what a component in the cell
+   * renders, which its JSX does not hold. Read when the sort is asked for, and again whenever the rows change.
+   */
+  readonly shown: ReadonlyMap<string, string>;
 }
 
 interface ElementProps {
@@ -66,23 +71,44 @@ function textOf(node: ReactNode): string {
   return '';
 }
 
-/** What a row sorts by in a column: its cell's `data-value`, or else the cell's text. */
-function cellOf(row: ReactNode, column: number): SortCell {
+/** A row's key, as `Children.toArray` gives every element one. */
+const keyOf = (row: ReactNode): string => (isValidElement(row) ? String(row.key) : '');
+
+/**
+ * What a row sorts by in a column: its cell's `data-value`, or else the words the cell shows on the page, or, for a
+ * row not drawn yet, the words in its JSX.
+ */
+function cellOf(row: ReactNode, column: number, shown: ReadonlyMap<string, string>): SortCell {
   if (!isValidElement<ElementProps>(row)) return { text: '' };
   const cell = Children.toArray(row.props.children)[column];
   if (!isValidElement<ElementProps>(cell)) return { text: '' };
   const value = cell.props['data-value'];
   return {
-    text: textOf(cell.props.children),
+    text: shown.get(keyOf(row)) ?? textOf(cell.props.children),
     value: value === undefined || value === null ? undefined : String(value),
   };
 }
 
+/** The words each drawn row's cell in `column` shows, by the row's key, the rows read in the order they were drawn. */
+function shownIn(body: HTMLTableSectionElement | null, keys: readonly string[], column: number): Map<string, string> {
+  const texts = new Map<string, string>();
+  const drawn = body?.rows ?? [];
+  keys.forEach((key, i) => {
+    const text = drawn[i]?.cells[column]?.textContent;
+    if (text !== undefined && text !== null) texts.set(key, text);
+  });
+  return texts;
+}
+
+const sameWords = (a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string>): boolean =>
+  a.size === b.size && [...a].every(([key, text]) => b.get(key) === text);
+
 /**
  * Rows of data with no rules between them. One wash glides over a row that acts, under the pointer; a column's sort
- * button sorts the rows, numbers read in the page's language and blank cells last, and they slide to their new places,
- * or land at once when the sort came from the keyboard. While the table is wider or taller than its box, the box
- * takes keyboard focus so the arrow keys scroll it. The rows are `<tr>` children with `<td>` cells.
+ * button sorts the rows by the words their cells show, a component's words too, numbers read in the page's language
+ * and blank cells last, and they slide to their new places, or land at once when the sort came from the keyboard.
+ * While the table is wider or taller than its box, the box takes keyboard focus so the arrow keys scroll it. The rows
+ * are `<tr>` children with `<td>` cells.
  */
 export function Table({
   columns,
@@ -147,12 +173,33 @@ export function Table({
 
   const all = Children.toArray(children);
   const rows = sort
-    ? sortRows(all, (row) => cellOf(row, sort.column), {
+    ? sortRows(all, (row) => cellOf(row, sort.column, sort.shown), {
         numeric: columns[sort.column]?.align === 'end',
         direction: sort.direction,
         locale: sort.locale,
       })
     : all;
+  const keys = rows.map(keyOf);
+  // The rows' keys in the order they were last drawn, so a row on the page can be told by its key.
+  const drawnKeys = useRef<readonly string[]>([]);
+  useLayoutEffect(() => {
+    drawnKeys.current = keys;
+  });
+  // While sorted, the words the cells show are read again whenever the rows change on the page, so a component that
+  // renders new words moves its row to where they sort.
+  const sortedColumn = sort?.column ?? -1;
+  useEffect(() => {
+    const tbody = body.current;
+    if (sortedColumn < 0 || !tbody) return;
+    const watch = new MutationObserver(() => {
+      const now = shownIn(tbody, drawnKeys.current, sortedColumn);
+      setSort((last) =>
+        last && last.column === sortedColumn && !sameWords(last.shown, now) ? { ...last, shown: now } : last,
+      );
+    });
+    watch.observe(tbody, { subtree: true, childList: true, characterData: true });
+    return () => watch.disconnect();
+  }, [sortedColumn]);
 
   // A sort from the keyboard (a click with no pointer behind it) lands at once, as every keyboard change does.
   const sortBy = (column: number, keyboard: boolean): void => {
@@ -161,7 +208,12 @@ export function Table({
     moving.current = keyboard ? null : { rows: current, tops: current.map((row) => row.getBoundingClientRect().top) };
     // The rows slide out from under the wash, so it leaves with them and comes back with the pointer's next move.
     wash.current?.hide();
-    setSort({ column, direction, locale: own.current ? localeOf(own.current) : undefined });
+    setSort({
+      column,
+      direction,
+      locale: own.current ? localeOf(own.current) : undefined,
+      shown: shownIn(body.current, drawnKeys.current, column),
+    });
   };
 
   // While it scrolls, the box is a stop for the keyboard, and a region named after the table when the table has a name.

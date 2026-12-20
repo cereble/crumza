@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { holdsStill, openPlayground } from './page.ts';
+import { addMarkup, holdsStill, openPlayground } from './page.ts';
 
 // The spreadsheet on the sheets playground: a grid a keyboard can leave, that assistive technology can read, that
 // mirrors on a right-to-left page and that leaves nothing behind when it is undone.
@@ -228,4 +228,101 @@ test('a resize moves the frame to its cell without an event or a scroll', async 
   expect(await off()).toBeLessThan(2);
   expect((await fired(page, 'cz:select')).length).toBe(selects);
   expect(await grid.evaluate((element) => element.scrollTop)).toBe(scrolled);
+});
+
+test('on a German page, opening a cell and closing it again changes nothing and fires nothing', async ({ page }) => {
+  const grid = await open(page);
+  await page.evaluate(() => document.getElementById('sheets')?.setAttribute('lang', 'de'));
+  // Numbers stored as code may write them: with an exponent, a plus, and grouping commas.
+  const raws: Record<string, string> = { B14: '1.5e3', C14: '+5.5', D14: '1,234.5' };
+  for (const [ref, raw] of Object.entries(raws)) {
+    await grid.evaluate((element, detail) => element.dispatchEvent(new CustomEvent('cz:cell-set', { detail })), {
+      ref,
+      raw,
+    });
+  }
+  const shown = await Promise.all(Object.keys(raws).map((ref) => cell(page, ref).textContent()));
+  const changes = (await fired(page, 'cz:change')).length;
+  // F2 then Enter; a double-click then a click on another cell; Enter to edit then Tab.
+  await cell(page, 'B14').click();
+  await page.keyboard.press('F2');
+  await page.keyboard.press('Enter');
+  await cell(page, 'C14').dblclick();
+  await expect(grid.locator('.cz-spreadsheet-editor')).toHaveCount(1);
+  await cell(page, 'C16').click();
+  await expect(grid.locator('.cz-spreadsheet-editor')).toHaveCount(0);
+  await cell(page, 'D14').click();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  // And Enter in the formula bar on a cell that was not changed.
+  await cell(page, 'B14').click();
+  await page.locator('#sheets-formula .cz-formula-input').click();
+  await page.keyboard.press('Enter');
+  for (const [i, [ref, raw]] of Object.entries(raws).entries()) {
+    await expect(cell(page, ref)).toHaveAttribute('data-raw', raw);
+    await expect(cell(page, ref)).toHaveText(shown[i] ?? '');
+  }
+  expect((await fired(page, 'cz:change')).length).toBe(changes);
+});
+
+test('a click on another field while a cell is edited keeps focus in that field', async ({ page }) => {
+  const grid = await open(page);
+  await cell(page, 'B14').click();
+  await page.keyboard.type('12');
+  await expect(grid.locator('.cz-spreadsheet-editor')).toHaveCount(1);
+  const formula = page.locator('#sheets-formula .cz-formula-input');
+  await formula.click();
+  await expect(formula).toBeFocused();
+  await expect(grid.locator('.cz-spreadsheet-editor')).toHaveCount(0);
+  await expect(cell(page, 'B14')).toHaveAttribute('data-raw', '12');
+  // Enter, Tab and Escape still hand focus back to the grid.
+  await cell(page, 'B15').click();
+  await page.keyboard.press('F2');
+  await page.keyboard.press('Escape');
+  await expect(grid).toBeFocused();
+});
+
+test('what a cell holds is the sheet’s value: an edit stays when the sheet is undone and wired again', async ({
+  page,
+}) => {
+  await open(page);
+  await addMarkup(
+    page,
+    `<div class="cz-spreadsheet" id="kept-sheet" aria-label="Kept" data-label-edit="Edit {cell}" data-label-changed="{cell}: {value}">
+      <table>
+        <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+        <tbody><tr><th>1</th><td>5</td><td data-raw="7"></td></tr></tbody>
+      </table>
+    </div>`,
+  );
+  const sheet = page.locator('#kept-sheet');
+  const first = sheet.locator('td').first();
+  const second = sheet.locator('td').nth(1);
+  await first.click();
+  await page.keyboard.type('9');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('8');
+  await page.keyboard.press('Enter');
+  // Out of the page, the behaviour is undone: what the cells hold, and show, stays; its own parts go.
+  const undone = await sheet.evaluate(async (element) => {
+    const tick = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    const parent = element.parentNode as Node;
+    element.remove();
+    await tick();
+    const cells = [...element.querySelectorAll('td')].map((td) => [td.getAttribute('data-raw'), td.innerHTML]);
+    const made = element.querySelectorAll('.cz-spreadsheet-value, .cz-spreadsheet-cursor').length;
+    parent.appendChild(element);
+    await tick();
+    return { cells, made };
+  });
+  expect(undone).toEqual({
+    cells: [
+      ['9', '9'],
+      ['8', '8'],
+    ],
+    made: 0,
+  });
+  await expect(first).toHaveText('9');
+  await expect(second).toHaveText('8');
+  await expect(sheet.locator('.cz-spreadsheet-value')).toHaveCount(2);
 });

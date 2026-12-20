@@ -176,6 +176,7 @@ export function Example() {
   notes: [
     'Every other prop, <code>className</code> included, goes to the input.',
     'In React, emptying the field shows it empty while <code>value</code> keeps its last number; a new <code>value</code> from you shows again.',
+    'A value that rounds to zero at the step is written as 0, never -0, and in React <code>onValueChange</code> never gets -0.',
     'With less motion, the new number lands in place with no roll, and the field does not shake.',
     'The examples put it in a <a href="/docs/components/text-field/">field</a>, for its label: <code>npx crumza add field</code>.',
   ],

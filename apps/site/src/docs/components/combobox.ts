@@ -215,7 +215,7 @@ export function Example() {
   ],
   html: [
     'The input needs <code>role="combobox"</code> and <code>aria-controls</code> with the id of its list: a <code>popover="manual"</code> element with <code>role="listbox"</code>, holding <code>role="option"</code> items with their words in a <code>.cz-option-label</code>. The options are read as the list has them each time, so options added after a fetch count at once. A <code>.cz-option-empty</code> in the list shows when nothing matches.',
-    "A hidden input in the <code>.cz-combobox</code> takes the chosen value for a form, in step with the words: leaving the field with words that name an option chooses it, any other words give way to the chosen option's, and an emptied field, or Escape on a closed list, clears the value. Give the name to the hidden input, not to the field, which would send the words.",
+    "A hidden input in the <code>.cz-combobox</code> takes the chosen value for a form, in step with the words: leaving the field with words that name an option chooses it, any other words give way to the chosen option's, and an emptied field, or Escape on a closed list, clears the value. A value the hidden input names before its option is in the list, as when options come after a fetch, stays through a visit to the field, and the field shows its option's words once it comes. Give the name to the hidden input, not to the field, which would send the words.",
     'Choosing fires <code>cz:select</code> on the <code>.cz-combobox</code>, bubbling, with the option as <code>item</code>, its <code>data-value</code> (or its label) as <code>value</code>, and its <code>label</code>. The option is marked <code>aria-selected="true"</code> and the field takes its label. Every change of value, a cleared one too, fires <code>cz:change</code> with the value as <code>detail.value</code>.',
     'While the list is open, the <code>.cz-combobox</code> carries <code>data-open</code> and the input <code>aria-expanded="true"</code>. The option the keys are on carries <code>data-active</code>, which the stylesheet paints as focus.',
     '<code>combobox(root)</code> wires one combobox, such as one added after <code>enhance()</code> ran, and returns a function that undoes it. A form reset, also after the combobox has left the page and come back, puts back the value it held at first.',
@@ -244,12 +244,14 @@ export function Example() {
   ],
   notes: [
     'Every other prop, <code>className</code> included, goes to the input.',
+    "In React, a <code>value</code> whose options come later, as after a fetch, is kept: leaving the field before they come clears nothing, and the field shows the option's words once they come.",
     'With less motion, the plate moves to each option at once.',
     'Where a browser has no CSS anchor positioning, script places the list under the field and keeps it there as the page scrolls or the window resizes.',
     'The examples lay it out with the classes of a <a href="/docs/components/text-field/">field</a>, from <code>npx crumza add field</code>.',
   ],
   mistakes: [
     'A <code>name</code> on the visible field sends the words typed, not the value; in plain HTML give it to a hidden input in the <code>.cz-combobox</code>, and in React pass <code>name</code> to <code>Combobox</code>.',
+    '<code>cz:select</code> and <code>cz:change</code> bubble, and the spreadsheet, the canvas and other parts fire events of the same names; a listener on a container should check that <code>event.target</code> is its own <code>.cz-combobox</code>.',
     "A <code>.cz-option-empty</code> with no words leaves a screen reader nothing to say when nothing matches; write them in the page's language.",
     "In plain HTML, the combobox finds its list only through the input's <code>aria-controls</code>; an id that names nothing leaves the field a plain input.",
   ],

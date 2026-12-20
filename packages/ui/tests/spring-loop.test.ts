@@ -254,4 +254,15 @@ describe('reading a number people wrote', () => {
     assert.equal(readNumber('$12'), 12);
     assert.ok(Number.isNaN(readNumber('none')));
   });
+
+  test('takes the sign from a minus anywhere before the digits, and brackets as negative', () => {
+    assert.equal(readNumber('-$1,200.00', 'en-US'), -1200);
+    assert.equal(readNumber('$-5', 'en-US'), -5);
+    assert.equal(readNumber('\u22123', 'en-US'), -3);
+    assert.equal(readNumber('($3.00)', 'en-US'), -3);
+    assert.equal(readNumber('-1.234,5 €', 'de-DE'), -1234.5);
+    // A minus after the number, or one bracket alone, is not a sign.
+    assert.equal(readNumber('5 - 3', 'en-US'), 5);
+    assert.equal(readNumber('(3 items', 'en-US'), 3);
+  });
 });

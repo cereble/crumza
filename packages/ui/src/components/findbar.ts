@@ -11,10 +11,35 @@ export interface FindDetail {
   readonly index: number;
 }
 
+/** A CSS custom highlight: the set of ranges the page paints under one name. */
+interface Lit {
+  add(range: Range): unknown;
+  delete(range: Range): boolean;
+  readonly size: number;
+}
 type Highlights = Map<string, unknown> & { set(name: string, value: unknown): unknown };
 const highlights = (): Highlights | null =>
   typeof CSS !== 'undefined' && 'highlights' in CSS ? (CSS as unknown as { highlights: Highlights }).highlights : null;
-const Highlight = (globalThis as { Highlight?: new (...ranges: Range[]) => unknown }).Highlight;
+const Highlight = (globalThis as { Highlight?: new (...ranges: Range[]) => Lit }).Highlight;
+
+// The name the stylesheet paints matches under. Every find bar on the page shares the one highlight it names, and
+// adds and takes away only its own ranges, so two bars never clear each other's matches.
+const NAME = 'cz-find';
+
+/** Lights `ranges` for one bar in place of what it lit before, leaving every other bar's ranges lit. */
+function light(before: readonly Range[], ranges: readonly Range[]): void {
+  const store = highlights();
+  if (!store || !Highlight) return;
+  let lit = store.get(NAME) as Lit | undefined;
+  if (!lit && ranges.length === 0) return;
+  if (!lit) {
+    lit = new Highlight();
+    store.set(NAME, lit);
+  }
+  for (const range of before) lit.delete(range);
+  for (const range of ranges) lit.add(range);
+  if (lit.size === 0) store.delete(NAME);
+}
 
 /**
  * A find bar (`.cz-findbar`, hidden at first, searching the element named by `data-target`). Cmd or Ctrl F inside
@@ -37,6 +62,12 @@ export function findbar(root: HTMLElement): Disposer {
   let ranges: Range[] = [];
   let index = -1;
   let returnTo: HTMLElement | null = null;
+  // The ranges this bar has lit, so it takes away only its own.
+  let mine: Range[] = [];
+  const show = (next: Range[]): void => {
+    light(mine, next);
+    mine = next;
+  };
 
   const plate = t.made(document.createElement('span'));
   plate.className = 'cz-find-plate';
@@ -55,12 +86,16 @@ export function findbar(root: HTMLElement): Disposer {
 
   const option = (name: string): boolean =>
     root.querySelector(`[data-find-option="${name}"]`)?.getAttribute('aria-pressed') === 'true';
+  // Whole words in every script: a match may not touch a letter, a digit or an underscore on either side, which
+  // `\b` knows only in Latin letters.
   const pattern = (): RegExp | null => {
     const query = field.value;
     if (!query) return null;
     try {
       const source = option('regex') ? query : query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(option('word') ? `\\b${source}\\b` : source, option('case') ? 'g' : 'gi');
+      const word = option('word');
+      const flags = `g${option('case') ? '' : 'i'}${word ? 'u' : ''}`;
+      return new RegExp(word ? `(?<![\\p{L}\\p{N}_])(?:${source})(?![\\p{L}\\p{N}_])` : source, flags);
     } catch {
       return null;
     }
@@ -124,7 +159,7 @@ export function findbar(root: HTMLElement): Disposer {
     glide.move(at, { instant: instant || first || calm(root) });
     plate.dataset.shown = '';
     // Every match but the current one keeps the light tint; the current one shows the plate under it.
-    if (Highlight) highlights()?.set('cz-find', new Highlight(...ranges.filter((other) => other !== range)));
+    show(ranges.filter((other) => other !== range));
     const holder = range.startContainer.parentElement;
     if (holder) reveal(holder);
   };
@@ -149,8 +184,7 @@ export function findbar(root: HTMLElement): Disposer {
       const next = ranges.findIndex((range) => range.compareBoundaryPoints(Range.START_TO_START, before) >= 0);
       index = next >= 0 ? next : ranges.length > 0 ? 0 : -1;
     } else index = ranges.length > 0 ? 0 : -1;
-    const store = highlights();
-    if (store && Highlight) store.set('cz-find', new Highlight(...ranges));
+    show(ranges);
     // A query that finds nothing, or a pattern that cannot be read, marks the field invalid.
     t.attr(field, 'aria-invalid', field.value && ranges.length === 0 ? 'true' : null);
     count(!field.value ? '' : ranges.length === 0 ? none() : counted());
@@ -167,7 +201,7 @@ export function findbar(root: HTMLElement): Disposer {
   const clear = (): void => {
     ranges = [];
     index = -1;
-    highlights()?.delete('cz-find');
+    show([]);
     delete plate.dataset.shown;
   };
   const open = (): void => {
@@ -231,11 +265,23 @@ export function findbar(root: HTMLElement): Disposer {
       } else if ((action === 'replace' || action === 'all') && ranges.length > 0) {
         const words = replaceField?.value ?? '';
         const chosen = action === 'all' ? [...ranges].reverse() : [ranges[index]].filter((r): r is Range => !!r);
+        // The page may have changed since the last search, which runs a moment after a change: a range that no
+        // longer holds a whole match is left alone. Only the elements whose text was replaced are joined up again,
+        // so text nodes elsewhere, which a framework or an editor may hold, stay as they are.
+        const host = target();
+        const regex = pattern();
+        const touched = new Set<Node>();
         for (const range of chosen) {
+          const text = range.toString();
+          if (!host?.contains(range.commonAncestorContainer) || !regex) continue;
+          const whole = [...text.matchAll(regex)].some((match) => match.index === 0 && match[0] === text);
+          if (!whole) continue;
           range.deleteContents();
-          range.insertNode(document.createTextNode(words));
+          const replaced = document.createTextNode(words);
+          range.insertNode(replaced);
+          if (replaced.parentNode) touched.add(replaced.parentNode);
         }
-        target()?.normalize();
+        for (const parent of touched) parent.normalize();
         search(action === 'replace');
       }
     },

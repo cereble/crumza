@@ -154,7 +154,10 @@ export function Example() {
     'The icon is hidden from assistive technology, so the title and the text carry the message.',
     "The close button is named with <code>aria-label</code> in the page's language: React takes it from <code>labels.dismiss</code>; in HTML, write it.",
   ],
-  notes: ['With less motion, the icon does not pop, and a dismissed alert leaves at once.'],
+  notes: [
+    'A dismissed alert folds away and the gap after it closes with the fold, so the alerts below move up in one motion.',
+    'With less motion, the icon does not pop, and a dismissed alert leaves at once.',
+  ],
   mistakes: [
     'A close button with no name is read as just "button"; write its <code>aria-label</code> in HTML, or pass <code>labels={{ dismiss }}</code> in React.',
     '<code>cz:dismiss</code> bubbles, so a listener on a container hears every alert inside it, and the parts nested in them; check <code>event.target</code> before acting.',

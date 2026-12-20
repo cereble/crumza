@@ -69,7 +69,9 @@ export function CopyButton({
   };
   // Named after what it copies, when that is plain text; otherwise the caller names it.
   const named = value ?? (typeof children === 'string' || typeof children === 'number' ? String(children) : undefined);
-  const name = named === undefined || labels.copy === undefined ? undefined : labels.copy.replace(/\{value\}/g, named);
+  // The value goes in as it is written, so a $& or $$ in it stays literal.
+  const name =
+    named === undefined || labels.copy === undefined ? undefined : labels.copy.replace(/\{value\}/g, () => named);
 
   return (
     <button

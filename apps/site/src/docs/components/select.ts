@@ -320,6 +320,7 @@ export function Example() {
   notes: [
     'On a narrow touch screen the list comes up as a sheet from the bottom instead: it rises on a spring, follows a drag, and a drag past a third of its height or a flick throws it away. Its rows are at least 44 px tall, the chosen option is in view, and choosing closes it as the sheet leaves. The page behind dims and takes no presses. Its search waits for a tap, so the keyboard does not cover the list.',
     "The search field's text is 16 px on touch screens, under which phones zoom into a field.",
+    'A <code>Select</code> that keeps its own choice, with no <code>placeholder</code> and no <code>defaultValue</code>, takes the first enabled option once its options come, as after a fetch, without calling <code>onValueChange</code>: it is the starting choice, as on a first render that had them.',
     'With less motion, the list fades in place, the sheet appears and leaves at once, and the plate and the words land at once. A choice made with the keys always lands at once.',
     'Where a browser has no CSS anchor positioning, script places the list under the select and keeps it there as the page scrolls or the window resizes.',
     `For the system's own picker, use the <a href="/docs/components/native-select/">native select</a>; to choose many, the <a href="/docs/components/multi-select/">multi select</a>.`,
@@ -328,6 +329,7 @@ export function Example() {
   mistakes: [
     'A <code>Select</code> with <code>value</code> and no <code>onValueChange</code> that sets it closes on a choice and changes nothing; keep the value in state, or use <code>defaultValue</code>.',
     "Listening for <code>change</code> hears nothing, since the plain HTML behaviour sets the hidden input from script, which fires no event, and React's <code>Select</code> takes no <code>onChange</code>; follow <code>cz:change</code> on the <code>.cz-select</code>, or <code>onValueChange</code>, which gets the value.",
+    '<code>cz:change</code> bubbles, and other parts fire it too; a listener on a container should check that <code>event.target</code> is its own <code>.cz-select</code>.',
     'A select with no <code>&lt;label for&gt;</code> pointing at its trigger, no field, and no <code>aria-labelledby</code> or <code>aria-label</code> is named only by the option it shows; give it a label.',
     'In plain HTML, the select does nothing until <code>enhance()</code> runs, and <code>select(root)</code> finds the trigger, the hidden input and the popup only as direct children of the <code>.cz-select</code>; keep them there, as the examples do.',
     '<code>required</code> on the hidden input asks for nothing, as browsers never check hidden inputs; write <code>aria-required="true"</code> on the trigger, which makes the field the form checks.',

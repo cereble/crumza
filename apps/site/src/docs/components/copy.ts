@@ -108,6 +108,7 @@ export function Example() {
   ],
   notes: [
     'It is exactly one line tall, so the text around it keeps its rhythm. A value too long for its line wraps inside its own box.',
+    'A failed copy keeps its failure in sight under keyboard focus: the focus plate takes the danger tone.',
     'Where a page may not use the clipboard, as on plain http, it copies through a hidden selection instead. Only when that fails too does it report a failure.',
   ],
   mistakes: [

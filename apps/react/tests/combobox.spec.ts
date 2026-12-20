@@ -50,6 +50,25 @@ test('combobox: the value goes with the form in a hidden input, in step with the
   await expect(input).toHaveValue('Osaka');
 });
 
+test('combobox: a value whose options come later shows once they come, and a blur before then keeps it', async ({
+  page,
+}) => {
+  await openPage(page);
+  const input = page.locator('#home-city');
+  const value = input.locator('xpath=..').locator('input[type="hidden"]');
+  await expect(input).toHaveValue('');
+  await input.focus();
+  await page.keyboard.press('Tab');
+  await expect(value).toHaveValue('lisbon');
+  await page.locator('#combobox-late-load').click();
+  await expect(input).toHaveValue('Lisbon');
+  await input.focus();
+  await page.keyboard.press('Tab');
+  await expect(input).toHaveValue('Lisbon');
+  await expect(value).toHaveValue('lisbon');
+  await expect(page.locator('#combobox-late-asked')).toHaveText('');
+});
+
 test('combobox: Arrow Up opens on the last option, the keys skip a disabled one, a click refuses it, and the keys show focus', async ({
   page,
 }) => {
@@ -90,4 +109,26 @@ test('chip input: its values go with the form it names, not while it is disabled
   await expect.poll(() => announced(page)).toContain('kai@example.com added');
   await page.getByRole('button', { name: 'Remove ada@example.com' }).click();
   await expect.poll(() => announced(page)).toContain('ada@example.com removed');
+});
+
+test('chip input: a read-only one keeps its chips, whatever Backspace, a remove button or a paste asks', async ({
+  page,
+}) => {
+  await openPage(page);
+  const input = page.locator('#chip-input-read');
+  const items = input.locator('xpath=..').locator('.cz-chip-input-item:not([data-leaving])');
+  const remove = page.getByRole('button', { name: 'Remove team Design' });
+  await expect(remove).toBeDisabled();
+  // Backspace as the field hears it: a read-only field is not editable, so some engines take a real press as Back.
+  await input.dispatchEvent('keydown', { key: 'Backspace' });
+  // Pasted as the clipboard would, in either engine.
+  await input.evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'Sales, Support');
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: data });
+    element.dispatchEvent(event);
+  });
+  await remove.dispatchEvent('click');
+  await expect(items).toHaveText(['Design', 'Research']);
 });

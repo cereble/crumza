@@ -19,7 +19,9 @@ const bundle = await build({
       "import { stat } from './components/stat';",
       "import { table } from './components/table';",
       "import { themeToggle } from './components/theme-toggle';",
-      'Object.assign(window, { czParts: { alert, chatLog, composer, copy, stat, table, themeToggle } });',
+      "import { spotlight } from './lib/motion/effects';",
+      'const cardLight = (root) => spotlight("a.cz-card, button.cz-card", root);',
+      'Object.assign(window, { czParts: { alert, cardLight, chatLog, composer, copy, stat, table, themeToggle } });',
     ].join('\n'),
     resolveDir: new URL('.', kit).pathname,
     loader: 'ts',
@@ -36,6 +38,7 @@ const styles = new URL('../dist/docs.css', import.meta.url).href;
 type Attach = (element: HTMLElement) => () => void;
 interface Parts {
   readonly alert: Attach;
+  readonly cardLight: Attach;
   readonly chatLog: Attach;
   readonly composer: Attach;
   readonly copy: Attach;
@@ -109,6 +112,48 @@ test('copy: a refused clipboard is reported, with an event, a state and the text
   await expect(button.locator('[aria-live]')).toHaveText('');
 });
 
+test('copy: a failed copy keeps its failed look while the button has keyboard focus', async ({ page }, info) => {
+  await bed(
+    page,
+    info,
+    '<p>Paste <button type="button" class="cz-copy" data-label-copied="Copied" data-label-failed="Could not copy"><code>npx crumza</code><svg class="cz-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="cz-sr" aria-live="polite"></span></button></p>',
+  );
+  // Read once the colours have finished changing.
+  const look = (failed: boolean): Promise<string> =>
+    page.locator('.cz-copy').evaluate(async (button, on) => {
+      button.toggleAttribute('data-failed', on);
+      (button as HTMLElement).focus({ focusVisible: true } as FocusOptions);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await Promise.allSettled(button.getAnimations({ subtree: true }).map((animation) => animation.finished));
+      const icon = button.querySelector('.cz-copy-icon') as Element;
+      return `${getComputedStyle(button).backgroundColor} ${getComputedStyle(icon).color}`;
+    }, failed);
+  expect(await look(true)).not.toBe(await look(false));
+});
+
+test('card: the light comes off the cards it lit when it is undone', async ({ page }, info) => {
+  await bed(
+    page,
+    info,
+    '<div id="cards"><a class="cz-card" href="#one" style="display: block; padding: 40px">One</a></div>',
+  );
+  await wire(page, 'cardLight', '#cards');
+  const card = page.locator('.cz-card');
+  const box = await card.boundingBox();
+  if (!box) throw new Error('no card');
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.mouse.move(box.x + 30, box.y + 20);
+  await expect.poll(() => card.evaluate((element) => element.style.getPropertyValue('--cz-mx'))).not.toBe('');
+  await disposeAll(page);
+  expect(
+    await card.evaluate((element) => [
+      element.style.getPropertyValue('--cz-mx'),
+      element.style.getPropertyValue('--cz-my'),
+      element.style.padding,
+    ]),
+  ).toEqual(['', '', '40px']);
+});
+
 test('theme toggle: disposing puts back the aria-pressed the button came with', async ({ page }, info) => {
   await bed(page, info, '<button type="button" class="cz-button cz-theme-toggle" aria-label="Dark mode">x</button>');
   await wire(page, 'themeToggle', '.cz-theme-toggle');
@@ -141,6 +186,32 @@ test('alert: disposed while it folds, the alert stays on the page as it was', as
       opacity: getComputedStyle(element).opacity,
     })),
   ).toEqual({ style: null, moving: 0, opacity: '1' });
+});
+
+test('alert: the gap after a dismissed alert closes with the fold, not at the end', async ({ page }, info) => {
+  await bed(
+    page,
+    info,
+    `<div style="display: grid; gap: 8px">
+      <div class="cz-alert" data-tone="info" role="status"><span class="cz-alert-title">New sign-in</span><button type="button" class="cz-alert-close" aria-label="Dismiss">x</button></div>
+      <div class="cz-alert" data-tone="info" role="status" id="below"><span class="cz-alert-title">Below</span></div>
+    </div>`,
+  );
+  await wire(page, 'alert', '.cz-alert');
+  const folding = await page
+    .locator('.cz-alert')
+    .first()
+    .evaluate((alert) => {
+      alert.querySelector<HTMLElement>('.cz-alert-close')?.click();
+      return alert
+        .getAnimations()
+        .filter((animation) => animation.playState === 'running')
+        .some((animation) =>
+          (animation.effect as KeyframeEffect).getKeyframes().some((frame) => 'marginBottom' in frame),
+        );
+    });
+  expect(folding, 'the margin closes as the alert folds').toBe(true);
+  await expect(page.locator('.cz-alert')).toHaveCount(1);
 });
 
 test('chat: disposing the composer leaves its send button as it found it', async ({ page }, info) => {
@@ -246,6 +317,86 @@ test('chat: the log stops following only when the reader scrolls away, and follo
   await expect.poll(() => gap(page)).toBeLessThan(2);
   await arrive(page, 'Back at the end');
   await expect.poll(() => gap(page)).toBeLessThan(2);
+});
+
+test('chat: a log that opens with history starts at its end, and is a stop for the keyboard while it overflows', async ({
+  page,
+}, info) => {
+  const messages = Array.from(
+    { length: 12 },
+    (_, i) => `<div class="cz-message" data-from="${i % 2 ? 'me' : 'them'}">Message ${i + 1}</div>`,
+  ).join('');
+  await bed(
+    page,
+    info,
+    `<button type="button" id="before">Before</button><div class="cz-chat" role="log" aria-label="Conversation" style="height: 160px">${messages}</div>`,
+  );
+  await wire(page, 'chatLog', '.cz-chat');
+  const log = page.locator('.cz-chat');
+  expect(await gap(page)).toBeLessThan(2);
+  await expect(log).toHaveAttribute('tabindex', '0');
+  await page.locator('#before').focus();
+  await page.keyboard.press('Tab');
+  await expect(log).toBeFocused();
+  const look = (): Promise<string> => log.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const focused = await look();
+  await page.locator('#before').focus();
+  expect(await look()).not.toBe(focused);
+  // Tall enough for its messages, it is no stop any more; undone, it takes its tabindex off.
+  await log.evaluate((element) => {
+    element.style.height = '2000px';
+  });
+  await expect(log).not.toHaveAttribute('tabindex');
+  await log.evaluate((element) => {
+    element.style.height = '160px';
+  });
+  await expect(log).toHaveAttribute('tabindex', '0');
+  await disposeAll(page);
+  await expect(log).not.toHaveAttribute('tabindex');
+});
+
+test('chat: focus moved into an earlier message keeps the log there while text streams in', async ({ page }, info) => {
+  const messages = Array.from(
+    { length: 12 },
+    (_, i) =>
+      `<div class="cz-message" data-from="${i % 2 ? 'me' : 'them'}">Message ${i + 1}${i === 1 ? ' <a href="#early" id="early">a link</a>' : ''}</div>`,
+  ).join('');
+  await bed(
+    page,
+    info,
+    `<div class="cz-chat" role="log" aria-label="Conversation" style="height: 160px">${messages}</div>`,
+  );
+  await wire(page, 'chatLog', '.cz-chat');
+  await page.locator('#early').focus();
+  const at = await page.locator('.cz-chat').evaluate((log) => log.scrollTop);
+  await page.evaluate(async () => {
+    for (let i = 0; i < 12; i++) {
+      document.querySelector('.cz-chat')?.lastElementChild?.append(document.createTextNode(' and a few more words'));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  await page.locator('.cz-chat').evaluate(async (log) => {
+    for (let frame = 0; frame < 3; frame++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    return log.scrollTop;
+  });
+  expect(await page.locator('.cz-chat').evaluate((log) => log.scrollTop)).toBe(at);
+  await expect(page.locator('#early')).toBeInViewport();
+});
+
+test('stat: a value that rounds to zero counts to zero, never -0, and one that is not a number keeps its words', async ({
+  page,
+}, info) => {
+  await bed(
+    page,
+    info,
+    `<div class="cz-stat" id="small"><span class="cz-stat-label">Change</span><div class="cz-stat-row"><span class="cz-stat-value" data-value="-0.3" data-suffix="%">-0.3%</span></div></div>
+    <div class="cz-stat" id="words"><span class="cz-stat-label">Uptime</span><div class="cz-stat-row"><span class="cz-stat-value" data-value="n/a">Not yet</span></div></div>`,
+  );
+  await wire(page, 'stat', '#small');
+  await wire(page, 'stat', '#words');
+  await expect(page.locator('#small')).toHaveAttribute('data-shown', '');
+  await expect(page.locator('#small .cz-stat-value')).toHaveText('0%');
+  await expect(page.locator('#words .cz-stat-value')).toHaveText('Not yet');
 });
 
 test('stat: the docs markup holds the real numbers, never a zero waiting for script', () => {

@@ -39,7 +39,8 @@ function separatorsOf(root: HTMLElement): readonly string[] {
  * hidden input of that name, and not while the input is disabled. The words come from the page, with `{value}` for
  * the chip's value: `data-label-remove` names a remove button, `data-label-invalid` a wrong chip's, and
  * `data-label-added` and `data-label-removed` are said as chips come and go. Remove buttons are off while the input is
- * disabled.
+ * disabled or read-only, and a read-only field keeps its chips: Backspace and paste change nothing, and its values
+ * still go with the form.
  */
 export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Disposer {
   const input = root.querySelector<HTMLInputElement>(':scope > input:not([type="hidden"])');
@@ -59,6 +60,8 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
   const wrongName = (value: string): string => label(root, 'invalid', { value }) || removeName(value);
   // The remove buttons this field named as wrong, which get their plain name back once their chip is right.
   const flagged = new WeakSet<HTMLButtonElement>();
+  // A disabled or read-only field keeps its chips; a read-only one still sends them with its form.
+  const locked = (): boolean => input.disabled || input.readOnly;
 
   const make = (value: string): HTMLElement => {
     const item = document.createElement('span');
@@ -102,7 +105,7 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
           t.attr(remove, 'aria-label', wrongName(value));
           flagged.add(remove);
         } else if (flagged.delete(remove)) t.attr(remove, 'aria-label', removeName(value));
-        if (remove.disabled !== input.disabled) t.attr(remove, 'disabled', input.disabled ? '' : null);
+        if (remove.disabled !== locked()) t.attr(remove, 'disabled', locked() ? '' : null);
       }
       for (const hidden of item.querySelectorAll<HTMLInputElement>('input[type="hidden"]')) {
         if (hidden.disabled !== input.disabled) t.attr(hidden, 'disabled', input.disabled ? '' : null);
@@ -175,7 +178,7 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
         // Enter makes a chip and never sends the form: the form's own button does.
         event.preventDefault();
         if (separators.includes('Enter')) commit(input.value);
-      } else if (event.key === 'Backspace' && input.value === '' && !event.repeat) {
+      } else if (event.key === 'Backspace' && input.value === '' && !event.repeat && !locked()) {
         // Held down to erase the text, Backspace stops at the chips: only a fresh press takes the last one off.
         const last = items().at(-1);
         if (!last) return;
@@ -188,7 +191,7 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
   input.addEventListener(
     'paste',
     (event) => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || locked()) return;
       const text = event.clipboardData?.getData('text') ?? '';
       const found = splitValues(text, separators);
       // One plain value goes in as text, to type on from.
@@ -226,7 +229,7 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
     'click',
     (event) => {
       const item = closest(event.target, '.cz-chip-input-remove')?.closest<HTMLElement>(ITEM);
-      if (!item || input.disabled || item.parentElement !== root || item.hasAttribute('data-leaving')) return;
+      if (!item || locked() || item.parentElement !== root || item.hasAttribute('data-leaving')) return;
       input.focus();
       take(item);
     },
@@ -253,9 +256,9 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
     },
     { signal },
   );
-  // The remove buttons and the values follow the input when a page disables or enables it later.
+  // The remove buttons and the values follow the input when a page disables, enables or locks it later.
   const switched = new MutationObserver(sync);
-  switched.observe(input, { attributeFilter: ['disabled'] });
+  switched.observe(input, { attributeFilter: ['disabled', 'readonly'] });
   sync();
   return combine([t, () => controller.abort(), () => window.clearTimeout(resetting), () => switched.disconnect()]);
 }

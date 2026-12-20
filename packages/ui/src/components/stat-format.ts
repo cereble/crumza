@@ -40,10 +40,17 @@ function numberFormat(locale: string | undefined, places: number): Intl.NumberFo
   return format;
 }
 
-/** The number as the stat shows it: prefix, the number in the page's language with its places, suffix. */
+/**
+ * The number as the stat shows it: prefix, the number in the page's language with its places, suffix. A value that
+ * rounds to zero at its places is written as zero, never -0; one that is not a finite number writes nothing, so a
+ * stat never shows NaN.
+ */
 export function formatStat(value: number, options: StatFormat = {}): string {
+  if (!Number.isFinite(value)) return '';
   const { prefix = '', suffix = '', locale } = options;
   const places = placesOf(options.places ?? 0);
-  const number = locale === null ? value.toFixed(places) : numberFormat(locale, places).format(value);
+  // Under half a step either side of zero rounds to zero, which then carries no sign.
+  const shown = Math.abs(value) < 0.5 * 10 ** -places ? 0 : value;
+  const number = locale === null ? shown.toFixed(places) : numberFormat(locale, places).format(shown);
   return `${prefix}${number}${suffix}`;
 }

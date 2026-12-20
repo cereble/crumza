@@ -84,6 +84,37 @@ test('Backspace in an empty input takes the last chip off, but held down it stop
   await expect(chips(page)).toHaveCount(0);
 });
 
+test('a read-only chip input keeps its chips: Backspace, the remove buttons and paste change nothing', async ({
+  page,
+}) => {
+  const input = page.locator('#invite-input');
+  await input.evaluate((element) => element.setAttribute('readonly', ''));
+  const remove = page.locator('#invite-chips .cz-chip-input-remove').first();
+  await expect(remove).toBeDisabled();
+  // Backspace as the field hears it: a read-only field is not editable, so some engines take a real press as Back.
+  await input.dispatchEvent('keydown', { key: 'Backspace' });
+  await paste(input, 'kai@example.com, lee@example.com');
+  await remove.dispatchEvent('click');
+  await expect(chips(page)).toHaveText(['asha@example.com', 'dev@example.com']);
+  // Writable again, the remove buttons come back.
+  await input.evaluate((element) => element.removeAttribute('readonly'));
+  await expect(remove).toBeEnabled();
+});
+
+test('a clear button leaves a read-only or disabled field as it is', async ({ page }) => {
+  const field = page.locator('#search-input');
+  const clear = page.locator('#search-input ~ .cz-input-clear');
+  await field.fill('lisbon');
+  for (const lock of ['readonly', 'disabled']) {
+    await field.evaluate((element, name) => element.setAttribute(name, ''), lock);
+    await clear.dispatchEvent('click');
+    await expect(field).toHaveValue('lisbon');
+    await field.evaluate((element, name) => element.removeAttribute(name), lock);
+  }
+  await clear.click();
+  await expect(field).toHaveValue('');
+});
+
 test("a chip's remove button takes it off and puts focus back in the input, where the text stays", async ({ page }) => {
   const input = page.locator('#invite-input');
   await input.click();

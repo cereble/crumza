@@ -87,6 +87,13 @@
     scale: calc(1 + 0.3 * var(--cz-travel));
     background: var(--cz-tone-11);
   }
+  /*
+   * Focused, the thumb paints itself in the focus colour with a mark of the focus ink at its heart, so focus shows in
+   * every tone, the neutral one too, and with motion off; the growth above is motion on top.
+   */
+  .cz-slider:not(:disabled):focus-visible::-webkit-slider-thumb {
+    background: radial-gradient(circle, var(--cz-on-focus) 0 2.5px, var(--cz-focus) 3px);
+  }
   @media (hover: hover) {
     .cz-slider:not(:disabled):hover::-moz-range-thumb {
       scale: calc(1 + 0.12 * var(--cz-travel));
@@ -96,6 +103,9 @@
   .cz-slider-wrap[data-pressed] > .cz-slider::-moz-range-thumb {
     scale: calc(1 + 0.3 * var(--cz-travel));
     background: var(--cz-tone-11);
+  }
+  .cz-slider:not(:disabled):focus-visible::-moz-range-thumb {
+    background: radial-gradient(circle, var(--cz-on-focus) 0 2.5px, var(--cz-focus) 3px);
   }
   .cz-slider-bubble {
     position: absolute;
@@ -182,11 +192,18 @@
       border: 2px solid Canvas;
       background: CanvasText;
     }
+    /* Focused, the thumb takes the system highlight, inside the outline the system draws around the slider. */
+    .cz-slider:not(:disabled):focus-visible::-webkit-slider-thumb {
+      background: Highlight;
+    }
     .cz-slider::-moz-range-thumb,
     .cz-slider:not(:disabled):is(:active, :focus-visible)::-moz-range-thumb,
     .cz-slider-wrap[data-pressed] > .cz-slider::-moz-range-thumb {
       border: 2px solid Canvas;
       background: CanvasText;
+    }
+    .cz-slider:not(:disabled):focus-visible::-moz-range-thumb {
+      background: Highlight;
     }
   }
 }

@@ -72,6 +72,15 @@ test('useBehavior: one behaviour with a selector wires only an element it matche
   expect(await run(page, 'behaviorSelector')).toEqual({ log: [], warnings: 1 });
 });
 
+test('useBehavior: a behaviour that throws as it attaches is reported, and the others still wire', async ({ page }) => {
+  expect(await run(page, 'behaviorThrows')).toEqual({
+    log: ['attach', 'undo'],
+    reported: ['broken behaviour'],
+    mounted: true,
+    errors: [],
+  });
+});
+
 test('useFormReset: a control that names a missing form answers no form', async ({ page }) => {
   expect(await run(page, 'formResetMissingForm')).toEqual({ resets: 0 });
 });

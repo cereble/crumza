@@ -128,7 +128,7 @@ export function Example() {
   ],
   notes: [
     'Native props go to the input; <code>className</code> and <code>style</code> go to the <code>.cz-slider-wrap</code> around it.',
-    'With less motion, the bubble fades in where it stands instead of rising.',
+    'With less motion, the bubble fades in where it stands instead of rising. Focus never rests on motion alone: the focused thumb paints itself in the focus colour with a mark of the focus ink at its heart, and grows as well where motion is on.',
     'The examples put it in a <a href="/docs/components/text-field/">field</a>, for its label: <code>npx crumza add field</code>.',
   ],
 };

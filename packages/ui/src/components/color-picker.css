@@ -81,6 +81,19 @@
   .cz-color-bar[data-channel="hue"] > .cz-color-thumb {
     --_fill: hsl(var(--cz-color-h) 100% 50%);
   }
+  /*
+   * Focused, a thumb paints its rim in the focus colour, set off from the colour it holds by a line of the focus ink,
+   * so focus shows with motion off as well; where motion is on it also grows, as it does while dragged.
+   */
+  :is(.cz-color-area, .cz-color-bar):focus-visible > .cz-color-thumb {
+    background: radial-gradient(
+      circle,
+      var(--_fill, var(--cz-color)) 0 4px,
+      var(--cz-on-focus) 4.5px 5px,
+      var(--cz-focus) 5.5px 8px,
+      transparent 8px
+    );
+  }
   :is(.cz-color-area, .cz-color-bar):is(:focus-visible, [data-dragging]) > .cz-color-thumb {
     scale: calc(1 + 0.2 * var(--cz-travel));
   }
@@ -157,6 +170,16 @@
     justify-content: space-between;
     gap: 4px;
     isolation: isolate;
+  }
+  /*
+   * On a touch screen each swatch takes a finger on a 44 px target about its middle: five to a row and rows 44 px
+   * apart, so no target covers its neighbour.
+   */
+  @media (pointer: coarse) {
+    .cz-color-swatches {
+      grid-template-columns: repeat(5, 24px);
+      row-gap: calc(var(--cz-touch-row) - 24px);
+    }
   }
   .cz-color-swatches > .cz-glide {
     --_glide: var(--cz-fill-3);
@@ -286,6 +309,11 @@
     :where(.cz-color-field, .cz-color-hex, .cz-color-percent) {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
+    }
+    /* A focused thumb's rim takes the system highlight, inside the outline the system draws around its area or bar. */
+    .cz-color-thumb {
+      --cz-focus: Highlight;
+      --cz-on-focus: HighlightText;
     }
     /* The gliding plate is gone, so the swatch of the colour in force rings itself. */
     .cz-color-chip[aria-pressed="true"] {

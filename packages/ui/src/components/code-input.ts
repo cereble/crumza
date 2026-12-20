@@ -29,6 +29,8 @@ export function codeInput(root: HTMLElement): Disposer {
   // No maxlength: it would cut a pasted "123 456" before the space is taken out; render() keeps the code to length.
   const digits = input.inputMode === 'numeric';
   let shown = '';
+  // The full code last told, so one code is told once, however many keys come after it is full.
+  let told = '';
   // A full code is announced when it is typed or pasted, not when the field is wired up already full.
   const render = (announced = true): void => {
     const value = (digits ? input.value.replace(/\D/g, '') : input.value.replace(/\s/g, '')).slice(0, cells.length);
@@ -48,7 +50,11 @@ export function codeInput(root: HTMLElement): Disposer {
       delete root.dataset.state;
       input.removeAttribute('aria-invalid');
     }
-    if (announced && value.length === cells.length) emit(root, 'cz:complete', { value });
+    if (value.length < cells.length) told = '';
+    else if (value !== told) {
+      told = value;
+      if (announced) emit(root, 'cz:complete', { value });
+    }
   };
   const toEnd = (): void => input.setSelectionRange(input.value.length, input.value.length);
   let resetting = 0;

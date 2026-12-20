@@ -132,11 +132,12 @@ export function Example() {
   ],
   notes: [
     'On a touch screen each window button keeps a 44 pixel target, and the buttons stand apart by what their targets need.',
+    'On macOS the focused light paints itself in the focus colour with its own mark showing; the other two keep their resting look, and all three marks show together only under the pointer.',
     'In a browser tab, with no <code>window.windowControls</code>, the buttons fire <code>cz:window</code> and do nothing else.',
   ],
   mistakes: [
     'Window buttons without <code>aria-label</code> are empty to a screen reader, since their glyphs are drawn by styles; name each one.',
     'A control in the bar that is not a button, link, field, tab or focusable element drags the window instead of taking the click; give it a <code>tabindex</code> or a role.',
-    "Listening for <code>cz:window</code> on <code>document</code> without checking <code>event.target</code> mixes up two windows' bars on one page; listen on the bar.",
+    "<code>cz:window</code> bubbles, so listening for it on <code>document</code> without checking <code>event.target</code> mixes up two windows' bars on one page; listen on the bar, or check that <code>event.target</code> is your own.",
   ],
 };

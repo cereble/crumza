@@ -1,6 +1,14 @@
 'use client';
 
-import { type ComponentProps, type KeyboardEvent, type ReactElement, useId, useLayoutEffect, useRef } from 'react';
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactElement,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 import { announce } from '../lib/announce.ts';
 import { cx, useControllable, useFormReset, useMergedRef } from '../lib/react.ts';
 import { measure, type Spot, settle } from './chip-list.ts';
@@ -155,8 +163,10 @@ export function MultiSelect({
   });
 
   // The chips move from where they were to where they now lie; the first render shows them in place. A render with
-  // the same values moves nothing, so a reflow since the last one is never replayed as motion. A change made here is
-  // said once it shows, in the page's one status region; nothing is said as the page loads.
+  // the same values, such as each pointer move over the options, moves nothing and reads no layout; where the chips
+  // rest is measured when they change and when the field changes size, so a reflow since then is never replayed as
+  // motion. A change made here is said once it shows, in the page's one status region; nothing is said as the page
+  // loads.
   useLayoutEffect(() => {
     const element = field.current;
     if (!element) return;
@@ -166,12 +176,21 @@ export function MultiSelect({
     rendered.current = values;
     const changed = values.length !== last.length || values.some((chosen, i) => chosen !== last[i]);
     if (before && changed) settle(element, before);
-    resting.current = measure(element, false);
+    if (changed || !resting.current) resting.current = measure(element, false);
     if (heard.current) {
       heard.current = false;
       if (changed) announce(countLabel(values.length));
     }
   });
+  useEffect(() => {
+    const element = field.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const sizes = new ResizeObserver(() => {
+      resting.current = measure(element, false);
+    });
+    sizes.observe(element);
+    return () => sizes.disconnect();
+  }, []);
   // A form reset puts back the values chosen at first, when the select keeps its own.
   useFormReset(own, () => {
     if (value === undefined) change(defaultValue, false);

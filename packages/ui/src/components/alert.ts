@@ -28,8 +28,11 @@ export function alert(root: HTMLElement): Disposer {
       const gap = Number.parseFloat(getComputedStyle(root.parentElement ?? root).rowGap) || 0;
       t.style(root, 'overflow', 'hidden');
       signal.addEventListener('abort', () => cancelAnimations(root), { once: true });
+      // The fold starts first, since it stops whatever runs on the alert as it starts; the gap after it then closes
+      // with it, so the alerts below move up in one motion.
+      const folding = collapse(root);
       if (!calm(root)) root.animate({ marginBottom: ['0px', `${-gap}px`] }, { duration: 220, fill: 'forwards' });
-      await collapse(root);
+      await folding;
       if (!signal.aborted) root.remove();
     },
     { signal },

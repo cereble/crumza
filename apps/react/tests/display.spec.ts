@@ -99,6 +99,36 @@ test('table: a sort button sorts the rows and says which way; pressing it again 
   await expect(table.locator('tbody tr').last().locator('td').nth(1)).toHaveText('Mira Kale');
 });
 
+test('table: a column whose cells hold components sorts by the words they show, minus signs and all', async ({
+  page,
+}) => {
+  await openPage(page);
+  const table = page.locator('#lines-table');
+  const amounts = (): Promise<string[]> => table.locator('tbody td:last-child').allTextContents();
+  await table.getByRole('button', { name: 'Amount' }).click();
+  expect(await amounts()).toEqual(['-$45.00', '$95.00', '$1,240.00', '$3,100.00']);
+  await table.getByRole('button', { name: 'Amount' }).click();
+  expect(await amounts()).toEqual(['$3,100.00', '$1,240.00', '$95.00', '-$45.00']);
+});
+
+test('alert: the gap after it closes with the fold, not at the end', async ({ page }) => {
+  await openPage(page);
+  const first = page.locator('#alert-list .cz-alert').first();
+  const folding = await first.evaluate((alert) => {
+    alert.querySelector<HTMLElement>('.cz-alert-close')?.click();
+    return alert
+      .getAnimations()
+      .filter((animation) => animation.playState === 'running')
+      .some((animation) =>
+        (animation.effect as KeyframeEffect).getKeyframes().some((frame) => 'marginBottom' in frame),
+      );
+  });
+  expect(folding, 'the margin closes as the alert folds').toBe(true);
+  await expect(page.locator('#alert-list .cz-alert')).toHaveCount(3);
+  await page.locator('#alert-back').click();
+  await expect(page.locator('#alert-list .cz-alert')).toHaveCount(4);
+});
+
 test('alert: dismissing folds it away, moves focus on and tells the parent', async ({ page }) => {
   await openPage(page);
   const list = page.locator('#alert-list');

@@ -1,3 +1,4 @@
+import { track } from '../lib/dom.ts';
 import { calm, type Disposer } from '../lib/motion/env.ts';
 
 /**
@@ -17,10 +18,12 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 
 /**
  * Keeps a chat log at its end while it grows: a new message, text streaming into the last one, an image that loads,
- * the log itself changing size. A new message glides into view; anything else lands at once, so streamed text never
- * lags. It stops following only when the reader scrolls away from the end, by wheel, finger, keys or scrollbar, and
- * follows again once they are back at the end. Its own scrolling, smooth or not, never stops it. Returns a function
- * that stops it.
+ * the log itself changing size. It opens at its end, so a log that starts with history shows the latest message. A new
+ * message glides into view; anything else lands at once, so streamed text never lags. It stops following when the
+ * reader scrolls away from the end, by wheel, finger, keys or scrollbar, or moves focus into an earlier message, and
+ * follows again once they are back at the end. Its own scrolling, smooth or not, never stops it. While it overflows it
+ * takes keyboard focus (`tabindex="0"`), so the keys can scroll it, unless the page gave it a tabindex of its own.
+ * Returns a function that stops it and takes off what it wrote.
  */
 export function followLog(log: HTMLElement): Disposer {
   let following = true;
@@ -30,9 +33,18 @@ export function followLog(log: HTMLElement): Disposer {
   let frame = 0;
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track(signal);
+  const ownStop = !log.hasAttribute('tabindex');
+  // A log that overflows is a stop for the keyboard, as a scrolling table is.
+  const fit = (): void => {
+    if (!ownStop) return;
+    const overflows = log.scrollHeight - log.clientHeight > 1;
+    if (log.hasAttribute('tabindex') !== overflows) t.attr(log, 'tabindex', overflows ? '0' : null);
+  };
 
   const follow = (): void => {
     frame = 0;
+    fit();
     const glide = arrived && !calm(log);
     arrived = false;
     if (!following) return;
@@ -51,6 +63,20 @@ export function followLog(log: HTMLElement): Disposer {
   // A press on the log itself, rather than on a message in it, is a press on its scrollbar.
   log.addEventListener('pointerdown', (event) => event.target === log && byReader(), { signal });
   log.addEventListener('keydown', (event) => SCROLL_KEYS.has(event.key) && byReader(), { signal });
+  // Focus that moves into an earlier message, by Tab, a screen reader or find in page, is the reader going back to
+  // read: the log stays there. Focus in the last message, as on a button in the reply being written, keeps following.
+  log.addEventListener(
+    'focusin',
+    (event) => {
+      const target = event.target as Node | null;
+      if (!target || target === log) return;
+      const message = [...log.children].find((child) => child.contains(target));
+      if (!message || message === log.lastElementChild) return;
+      reader = true;
+      following = false;
+    },
+    { signal },
+  );
   log.addEventListener(
     'scroll',
     () => {
@@ -73,6 +99,7 @@ export function followLog(log: HTMLElement): Disposer {
             heights.set(entry.target, height);
             if (before !== undefined && Math.abs(before - height) >= 0.5) grew = true;
           }
+          fit();
           if (grew) soon();
         });
   sizes?.observe(log);
@@ -91,6 +118,8 @@ export function followLog(log: HTMLElement): Disposer {
     soon();
   });
   changes.observe(log, { childList: true, subtree: true, characterData: true });
+  // It opens at its end, at once.
+  follow();
 
   return () => {
     controller.abort();

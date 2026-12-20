@@ -149,4 +149,21 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so the field draws a hairline for its
+     edge, a wrong value draws it dashed, and the line that shows where the value sits takes the system highlight. */
+  @media (forced-colors: active) {
+    :where(.cz-scrub) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    .cz-scrub:is([aria-invalid="true"], :has(.cz-scrub-input[aria-invalid="true"])) {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
+    }
+    .cz-scrub::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
 }

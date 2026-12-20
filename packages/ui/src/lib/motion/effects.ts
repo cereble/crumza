@@ -6,7 +6,9 @@ const separators = new Map<string, { readonly group: string; readonly decimal: s
 
 /**
  * Reads a number written for people in `locale` (the page's by default, as `toLocaleString` writes it): group
- * separators dropped, the decimal mark understood, any sign or unit around it ignored. NaN when there is none.
+ * separators dropped, the decimal mark understood, any unit around it ignored. A minus anywhere before the digits
+ * makes it negative (`-$1,200.00`, `$-5`, `−3`), and so do brackets around it, as accounts write it (`($3.00)`). NaN
+ * when there is none.
  */
 export function readNumber(text: string, locale?: string): number {
   const key = locale ?? '';
@@ -24,8 +26,12 @@ export function readNumber(text: string, locale?: string): number {
     .replace(/\s/g, '')
     .replaceAll(marks.decimal, '.')
     .replace(/[\u2212\u2012\u2013\uFE63\uFF0D]/g, '-');
-  const match = /-?(?:\d+\.?\d*|\.\d+)/.exec(plain);
-  return match ? Number(match[0]) : Number.NaN;
+  const match = /\d+\.?\d*|\.\d+/.exec(plain);
+  if (!match) return Number.NaN;
+  const before = plain.slice(0, match.index);
+  const after = plain.slice(match.index + match[0].length);
+  const negative = before.includes('-') || (before.includes('(') && after.includes(')'));
+  return (negative ? -1 : 1) * Number(match[0]);
 }
 
 /**
@@ -181,18 +187,24 @@ export function shake(element: Element): Promise<void> {
 
 /**
  * A soft light that follows a mouse or a pen over elements matching `selector`, through --cz-mx and --cz-my; a finger
- * never hovers, so it leaves the light alone. One listener for the whole page, throttled to animation frames.
+ * never hovers, so it leaves the light alone. One listener for the whole page, throttled to animation frames. Its
+ * disposer takes the light off every element it lit, putting back any --cz-mx and --cz-my they had.
  */
 export function spotlight(selector: string, root?: Document | HTMLElement): Disposer {
   if (!inBrowser) return () => {};
   const target = root ?? document;
   let pending: { element: HTMLElement; x: number; y: number } | null = null;
   let frame = 0;
+  // Each element lit, with what its two properties held before.
+  const lit = new Map<HTMLElement, readonly [string, string]>();
   const flush = (): void => {
     frame = 0;
     if (!pending) return;
     const { element, x, y } = pending;
     pending = null;
+    if (!lit.has(element)) {
+      lit.set(element, [element.style.getPropertyValue('--cz-mx'), element.style.getPropertyValue('--cz-my')]);
+    }
     const rect = element.getBoundingClientRect();
     element.style.setProperty('--cz-mx', `${x - rect.left}px`);
     element.style.setProperty('--cz-my', `${y - rect.top}px`);
@@ -213,5 +225,14 @@ export function spotlight(selector: string, root?: Document | HTMLElement): Disp
   return () => {
     controller.abort();
     cancelAnimationFrame(frame);
+    for (const [element, before] of lit) {
+      before.forEach((value, i) => {
+        const name = i === 0 ? '--cz-mx' : '--cz-my';
+        if (value) element.style.setProperty(name, value);
+        else element.style.removeProperty(name);
+      });
+      if (element.getAttribute('style') === '') element.removeAttribute('style');
+    }
+    lit.clear();
   };
 }

@@ -121,10 +121,10 @@ export function Example() {
     },
   ],
   html: [
-    '<code>enhance()</code> wires every <code>.cz-spreadsheet</code>. <code>spreadsheet(root)</code> wires one and returns a function that undoes it: the frames, the column handles, an open editor and every attribute it set go, and the cells are left holding what they hold.',
+    '<code>enhance()</code> wires every <code>.cz-spreadsheet</code>. <code>spreadsheet(root)</code> wires one and returns a function that undoes it: the frames, the column handles, an open editor and every attribute it set go, and the cells are left holding and showing what they hold: a cell that holds or shows something new since it was wired, by an edit, a paste or the page, keeps its <code>data-raw</code> and its words, as a select keeps its choice.',
     'The root holds a <code>table</code>: a <code>thead</code> row of column letters, each in a <code>th scope="col"</code> after an empty corner <code>th</code>, then <code>tbody</code> rows that start with their number in a <code>th scope="row"</code>. A <code>colgroup</code> with a <code>col</code> per column, the corner’s first, sets the widths and lets the columns be resized.',
     '<code>data-raw</code> on a cell is what it holds: a number written as code writes one (<code>1800</code>, <code>0.25</code> or <code>25%</code>), words, or a formula such as <code>=SUM(B2:B5)</code>. Formulas take SUM, AVERAGE, MIN, MAX and COUNT over a range, cell names, numbers, + − × ÷ and brackets. A formula that cannot be worked out shows <code>#ERROR</code>; cells that refer to themselves, directly or round a loop, show <code>#CYCLE</code>, and so does every cell that reads them.',
-    '<code>data-format="money"</code> shows a number as money in <code>data-currency</code> (an ISO code, USD when there is none), and <code>data-format="percent"</code> as a percent; a number typed with a percent sign shows as one. Numbers show in the language of the nearest <code>lang</code> attribute, and what people type or paste is read in it, so 1.234,5 on a German page is 1234.5.',
+    '<code>data-format="money"</code> shows a number as money in <code>data-currency</code> (an ISO code, USD when there is none), and <code>data-format="percent"</code> as a percent; a number typed with a percent sign shows as one. Numbers show in the language of the nearest <code>lang</code> attribute, and what people type or paste is read in it, so 1.234,5 on a German page is 1234.5, and digits of any script, such as ١٢٣ on an Arabic page, read as numbers. A cell opens for editing with its number written in that language, with no grouping, and reads back as the same number; closing the editor, or Enter in the formula bar, on words that did not change writes nothing and fires nothing.',
     'The behaviour writes what each cell shows into it, and marks it with <code>data-value</code> (the words shown), <code>data-type</code> (<code>number</code> or <code>text</code>) and <code>data-formula</code> on a formula; the letters and numbers of the range get <code>data-lit</code>. Read them; write only <code>data-raw</code>, <code>data-format</code> and <code>data-currency</code>.',
     '<code>data-formula="id"</code> on the root names a <code>.cz-formula</code> bar: its <code>.cz-formula-ref</code> shows the active cell’s name and its <code>.cz-formula-input</code> what the cell holds, which Enter writes back.',
     'A change fires <code>cz:change</code> on the root, bubbling, with <code>{ ref, raw, value, range, cells }</code> (the type <code>CellChangeDetail</code>): the first cell written, what it holds and shows, the range written, such as B2:C3, and each cell in it. A typed edit writes one cell; a paste or a cleared range writes them all in one event.',
@@ -159,7 +159,7 @@ export function Example() {
     ],
     [
       'Cmd or Ctrl C, then Cmd or Ctrl V',
-      'Copies the range as rows of tab-separated values, and pastes such rows from the active cell.',
+      'Copies the range as rows of tab-separated values, and pastes such rows from the active cell. A cell that holds a line break, a tab or a quote comes in quotes, as spreadsheets copy it, and stays one cell.',
     ],
   ],
   accessibility: [
@@ -172,12 +172,14 @@ export function Example() {
     'In React, render the markup and wire it with <code>useBehavior(ref, spreadsheet)</code>. Render cells with <code>data-raw</code> and nothing inside: the behaviour draws what each cell shows. Changing <code>data-raw</code> from React is picked up, or dispatch <code>cz:cell-set</code>.',
     'Values are worked out once and kept. Each formula is read once into the cells it reads, so an edit works out again only the cells that depend on it: a running total 2,000 rows long takes about a millisecond an edit.',
     'Column widths start from the width written on each <code>col</code>, so a table stretched to fill its grid does not jump when a column starts to change.',
+    'While a cell is edited, a click on another field, such as the formula bar, keeps focus in that field; Enter, Tab and Escape bring it back to the grid.',
     'On a touch screen a tap takes a cell, a letter or a number, a swipe scrolls, and a finger resting on a cell drags out a range. The column handles are 24 px wide under a finger.',
   ],
   mistakes: [
     'A cell written with its value inside and no <code>data-raw</code> is read once from its text; write what a cell holds in <code>data-raw</code> and leave the cell empty.',
     'A number in <code>data-raw</code> written for people, such as <code>1.234,5</code>, is read as code reads numbers; write <code>1234.5</code>, and let people type in their own language.',
     'A sheet without <code>aria-label</code> is announced only as "grid"; name what it holds.',
+    '<code>cz:select</code> and <code>cz:change</code> bubble, and the combobox, the canvas and other parts fire events of the same names; a listener on a container or the page should check that <code>event.target</code> is its own sheet.',
     'Without a <code>colgroup</code> the column handles have nothing to widen; give every column a <code>col</code>, the corner’s first.',
     'In React, cells rendered with children fight the behaviour, which writes them; render empty cells with <code>data-raw</code>.',
   ],

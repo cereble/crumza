@@ -103,6 +103,11 @@
   .cz-copy[data-copied]:focus-visible .cz-copy-icon {
     color: inherit;
   }
+  /* A copy that failed by the keys keeps its failure in sight: the focus plate takes the danger tone and its ink. */
+  .cz-copy[data-failed]:focus-visible {
+    background: var(--cz-danger-indicator, var(--cz-danger-9));
+    color: var(--cz-danger-on-indicator, var(--cz-on-danger));
+  }
   .cz-copy:focus-visible:not([data-copied]) .cz-copy-icon {
     rotate: calc(-8deg * var(--cz-travel) * var(--cz-dir));
     scale: calc(1 + 0.12 * var(--cz-travel));

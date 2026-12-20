@@ -22,6 +22,19 @@ describe('stat formatting', () => {
     assert.equal(formatStat(2.4, { places: 1, suffix: '%', locale: null }), '2.4%');
   });
 
+  test('never writes -0 or NaN: a value that rounds to zero is zero, and one that is not a number writes nothing', () => {
+    for (const locale of ['en', null] as const) {
+      assert.equal(formatStat(-0.3, { locale }), '0');
+      assert.equal(formatStat(-0, { locale }), '0');
+      assert.equal(formatStat(-0.04, { places: 1, locale }), '0.0');
+      assert.equal(formatStat(-0.05, { places: 1, locale }), '-0.1');
+      assert.equal(formatStat(-0.6, { prefix: '$', locale }), '$-1');
+      for (const value of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+        assert.equal(formatStat(value, { prefix: '$', suffix: '%', locale }), '');
+      }
+    }
+  });
+
   test('a language Intl does not know falls back instead of throwing', () => {
     assert.doesNotThrow(() => formatStat(5, { locale: 'not a language' }));
     assert.match(formatStat(5, { locale: 'not a language' }), /^5$/);

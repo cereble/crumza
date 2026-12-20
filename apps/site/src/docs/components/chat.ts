@@ -111,14 +111,15 @@ export function Example() {
     '<code>enhance()</code> wires every <code>form.cz-composer</code> and every <code>.cz-chat</code>.',
     'Sending fires <code>cz:send</code> on the form, bubbling, with <code>{ text }</code>, the text trimmed; the box then empties and focus returns to it. Add the message yourself: append a <code>.cz-message</code> to the log, and it rises in.',
     '<code>composer(form)</code> wires one composer and <code>chatLog(root)</code> one log; each returns a function that undoes it.',
-    'A log stays at its end as it grows: a new message glides into view, and text streaming into the last message, an image that loads or a change of size keep it at the end at once, so a streamed reply never lags. It stops only when the reader scrolls away from the end, by wheel, finger, keys or scrollbar, and follows again once they are back within 48 px of it. Its own scrolling never stops it, so a second message that arrives during the glide is followed too.',
+    'A log stays at its end as it grows: a new message glides into view, and text streaming into the last message, an image that loads or a change of size keep it at the end at once, so a streamed reply never lags. It opens at its end, so a log that starts with history shows the latest message. It stops when the reader scrolls away from the end, by wheel, finger, keys or scrollbar, or moves focus into an earlier message, and follows again once they are back within 48 px of it. Its own scrolling never stops it, so a second message that arrives during the glide is followed too.',
+    'While it overflows, the log takes <code>tabindex="0"</code>, so the keyboard can reach it and scroll it, and gives it up again once it fits; a <code>tabindex</code> you write yourself is left alone. Focused, it takes a tint of the focus tone.',
   ],
   keyboard: [
     ['Enter', 'Sends the message. While an input method is still composing text, Enter commits the text instead.'],
     ['Shift+Enter', 'Starts a new line.'],
     [
       'Arrow keys, Page Up, Page Down, Home, End or Space',
-      'With focus in the log, scroll it as usual. Scrolled away from the end, the log stops following new messages until you are back at the end.',
+      'With focus in the log, which Tab reaches while it overflows, scroll it as usual. Scrolled away from the end, the log stops following new messages until you are back at the end.',
     ],
   ],
   accessibility: [

@@ -61,7 +61,8 @@ export function Input(props: InputProps): ReactElement {
 
   const clear = useCallback((): void => {
     const control = own.current;
-    if (!control) return;
+    // A read-only or disabled field keeps its text.
+    if (!control || control.readOnly || control.disabled) return;
     // React keeps its own copy of the value, so the empty value goes in through the native setter: React then takes
     // the input event as a change and calls onChange, whether the parent keeps the value or not.
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(control), 'value')?.set?.call(control, '');
@@ -102,8 +103,8 @@ export interface InputClearProps extends ComponentProps<'button'> {
 }
 
 /**
- * A button for an input's trailing part: it empties the input and puts focus back. It shows only while there is
- * text. Name it with aria-label for what it clears, such as "Clear search".
+ * A button for an input's trailing part: it empties the input and puts focus back, unless the input is read-only or
+ * disabled. It shows only while there is text. Name it with aria-label for what it clears, such as "Clear search".
  */
 export function InputClear({ className, onClick, children, ...props }: InputClearProps): ReactElement {
   const clear = use(ClearContext);

@@ -175,6 +175,33 @@ function TableDemo() {
   );
 }
 
+/** An amount written by a component of its own, so the cell's words come from it, not from the JSX around it. */
+function Money({ value }: { readonly value: number }) {
+  return <>{dollars.format(value)}</>;
+}
+
+const LINES = [
+  { item: 'Hosting', amount: 1240 },
+  { item: 'Refund', amount: -45 },
+  { item: 'Domain', amount: 95 },
+  { item: 'Support', amount: 3100 },
+] as const;
+
+function MoneyTableDemo() {
+  return (
+    <Table id="lines-table" label="Lines" columns={[{ label: 'Item' }, { label: 'Amount', align: 'end', sort: true }]}>
+      {LINES.map((line) => (
+        <tr key={line.item}>
+          <td>{line.item}</td>
+          <td data-num="">
+            <Money value={line.amount} />
+          </td>
+        </tr>
+      ))}
+    </Table>
+  );
+}
+
 const ALERTS: readonly { readonly tone: AlertTone; readonly title: string; readonly text: string }[] = [
   { tone: 'info', title: 'New sign-in', text: 'You signed in from a new browser in San Jose.' },
   { tone: 'success', title: 'Payment received', text: 'Invoice 2041 is paid. A receipt is on its way.' },
@@ -433,6 +460,7 @@ export const demos: readonly Demo[] = [
   { name: 'card', Demo: CardDemo },
   { name: 'kbd', Demo: KbdDemo },
   { name: 'table', Demo: TableDemo },
+  { name: 'table-lines', Demo: MoneyTableDemo },
   { name: 'alert', Demo: AlertDemo },
   { name: 'progress', Demo: ProgressDemo },
   { name: 'spinner', Demo: SpinnerDemo },

@@ -118,7 +118,7 @@ export function Example() {
     'Dragged past half its least size, a collapsible pane snaps shut, and pulling the handle back out opens it again.',
   ],
   mistakes: [
-    'A split view and a canvas both fire a bubbling <code>cz:resize</code>, with different details; when parts are nested, check <code>event.target</code> (a <code>.cz-pane</code> for the split) in your handler before you read the detail.',
+    'A split view and a canvas both fire a bubbling <code>cz:resize</code>, with different details: a canvas in one of the panes, as a design tool lays them out, is the case to expect. A listener should check that <code>event.target</code> is its own pane (a <code>.cz-pane</code>) before it reads the detail.',
     'A handle that is not a direct child of the <code>.cz-split</code>, or has no <code>.cz-pane[data-size]</code> beside it, does nothing; keep them siblings.',
     "Two splits with the same <code>data-persist</code> key overwrite each other's sizes; give each its own.",
     'A pane toggle whose <code>data-cz-pane-toggle</code> names no pane id does nothing; give the pane an id.',

@@ -160,16 +160,29 @@
   .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button[data-action="maximize"] {
     --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2h4.5L2 6.5zM8 8H3.5L8 3.5z' fill='black'/%3E%3C/svg%3E");
   }
-  /* The three marks show together, the way the platform's do, popping in one after another. */
-  .cz-window-controls:focus-within .cz-window-button::before {
-    opacity: 1;
-    scale: 1;
-  }
+  /* Under the pointer the three marks show together, the way the platform's do, popping in one after another. */
   @media (hover: hover) {
     .cz-window-controls:hover .cz-window-button::before {
       opacity: 1;
       scale: 1;
     }
+  }
+  /*
+   * The focused light paints itself in the focus colour and shows its own mark in the focus ink, at once; the other
+   * two keep their resting look, so the keys show which one they are on.
+   */
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"])
+    .cz-window-controls
+    > .cz-window-button:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-titlebar:not([data-platform="windows"], [data-platform="linux"])
+    .cz-window-controls
+    > .cz-window-button:focus-visible::before {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 0s;
   }
   .cz-window-controls .cz-window-button:nth-child(2)::before {
     transition-delay: var(--cz-step);

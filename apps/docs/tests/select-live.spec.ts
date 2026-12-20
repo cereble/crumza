@@ -247,6 +247,34 @@ test('a select whose options come after it is wired keeps the value its hidden i
   expect(await sent(form)).toEqual(['late=in']);
 });
 
+test('a combobox whose options come after it is wired keeps its value through a blur, and shows it once they come', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await page.evaluate(() => {
+    const form = document.createElement('form');
+    form.id = 'late-city-form';
+    form.innerHTML =
+      '<div class="cz-combobox"><input class="cz-input" id="late-city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="late-city-list" aria-label="City" autocomplete="off"><input type="hidden" name="city" value="lisbon"></div><div class="cz-popover cz-listbox" id="late-city-list" role="listbox" popover="manual" aria-label="Cities"></div>';
+    document.body.append(form);
+  });
+  const form = page.locator('#late-city-form');
+  const field = page.locator('#late-city');
+  await expect(field).toHaveAttribute('aria-expanded', 'false');
+  // In and out before the options come: the value stays.
+  await field.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(field).not.toBeFocused();
+  expect(await sent(form)).toEqual(['city=lisbon']);
+  await page.evaluate(() => {
+    const list = document.getElementById('late-city-list') as HTMLElement;
+    list.innerHTML =
+      '<div class="cz-option" role="option" data-value="dubai">Dubai</div><div class="cz-option" role="option" data-value="lisbon">Lisbon</div>';
+  });
+  await expect(field).toHaveValue('Lisbon');
+  expect(await sent(form)).toEqual(['city=lisbon']);
+});
+
 test.describe('without CSS anchor positioning', () => {
   test.beforeEach(async ({ page }) => {
     // As in a browser that knows neither anchor-name nor position-area, so script places the popups.

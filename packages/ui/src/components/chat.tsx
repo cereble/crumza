@@ -5,7 +5,7 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type SubmitEvent,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -17,14 +17,16 @@ import { followLog } from './chat-follow.ts';
 export interface ChatProps extends ComponentProps<'div'> {}
 
 /**
- * The conversation: a log that stays at its end as messages arrive and text streams into the last one, until the
- * reader scrolls away to read; back at the end, it follows again. Name it with `aria-label`.
+ * The conversation: a log that opens at its end and stays there as messages arrive and text streams into the last
+ * one, until the reader scrolls away or moves focus into an earlier message to read; back at the end, it follows
+ * again. While it overflows it takes keyboard focus, so the keys scroll it. Name it with `aria-label`.
  */
 export function Chat({ className, ref, ...props }: ChatProps): ReactElement {
   const own = useRef<HTMLDivElement>(null);
   const merged = useMergedRef(own, ref);
 
-  useEffect(() => {
+  // Before the first paint, so a log that starts with history shows its end at once.
+  useLayoutEffect(() => {
     const log = own.current;
     return log ? followLog(log) : undefined;
   }, []);

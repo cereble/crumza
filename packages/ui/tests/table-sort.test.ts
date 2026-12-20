@@ -21,6 +21,20 @@ describe('table sorting', () => {
     ]);
   });
 
+  test('a minus before the digits, after a currency sign or as a true minus, and brackets, make a number negative', () => {
+    const rows = cells('-$1,200.00', '$5.00', '-$3.00', '$0.00', '$-5', '−3', '($40.00)', '( 7 )');
+    assert.deepEqual(sort(rows, { numeric: true, direction: 'ascending', locale: 'en-US' }), [
+      '-$1,200.00',
+      '($40.00)',
+      '( 7 )',
+      '$-5',
+      '-$3.00',
+      '−3',
+      '$0.00',
+      '$5.00',
+    ]);
+  });
+
   test('reads numbers the way the page writes them: 1.234,56 is more than 99,5 on a German page', () => {
     const rows = cells('1.234,56', '99,5', '-3,25');
     assert.deepEqual(sort(rows, { numeric: true, direction: 'ascending', locale: 'de' }), [

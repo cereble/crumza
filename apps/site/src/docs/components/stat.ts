@@ -168,6 +168,7 @@ export function Example() {
   notes: [
     'The number is set in the display size with tabular figures, so its digits keep their width as it counts.',
     "Numbers are written in the page's language, the nearest <code>lang</code>: 48,210 in English, 48.210 in German. In React, <code>locale</code> sets it outright.",
+    'A value that rounds to zero at its places is written as 0, never -0. A <code>data-value</code> that is not a number leaves the words you wrote as they are, and in React a <code>value</code> that is not a finite number writes nothing, never NaN.',
     "The change is a badge, so the CLI adds badge with stat. The line takes the stat's tone: primary, unless the stat has a <code>data-tone</code> of its own.",
   ],
   mistakes: [

@@ -232,6 +232,43 @@ const cases = {
     return { log, warnings: said.filter((line) => line.includes('found no behaviour')).length };
   },
 
+  // Of two behaviours on one element, the first throws as it attaches: it is reported, the second still wires, the
+  // tree stays mounted, and unmounting undoes the second.
+  async behaviorThrows() {
+    const log: string[] = [];
+    const reported: string[] = [];
+    const error = console.error;
+    console.error = (...args: unknown[]) =>
+      reported.push(args.map((arg) => (arg instanceof Error ? arg.message : String(arg))).join(' '));
+    let tree: ReturnType<typeof mount> | undefined;
+    try {
+      function Part() {
+        const ref = useRef<HTMLDivElement>(null);
+        useBehavior(ref, [
+          {
+            attach: () => {
+              throw new Error('broken behaviour');
+            },
+          },
+          {
+            attach: () => {
+              log.push('attach');
+              return () => log.push('undo');
+            },
+          },
+        ]);
+        return <div ref={ref} id="two-behaviours" />;
+      }
+      tree = mount(<Part />);
+      await tick();
+    } finally {
+      console.error = error;
+    }
+    const mounted = tree?.box.querySelector('#two-behaviours') !== null;
+    tree?.done();
+    return { log, reported, mounted, errors: tree?.errors ?? [] };
+  },
+
   // A control that names a form that does not exist has no form, whatever form it sits in.
   async formResetMissingForm() {
     let resets = 0;

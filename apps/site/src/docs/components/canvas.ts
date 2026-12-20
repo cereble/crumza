@@ -26,11 +26,11 @@ export const canvas: ComponentDoc = {
   </div>
 </div>`,
       react: `
-import { useRef } from 'react';
-import { canvas } from './crumza/components/canvas';
+import { useEffect, useRef, useState } from 'react';
+import { type CanvasChangeDetail, canvas } from './crumza/components/canvas';
 import { useBehavior } from './crumza/lib/react';
 
-const objects = [
+const start = [
   { name: 'Brief', left: 0, top: 0, width: 200, height: 120 },
   { name: 'Sketch', left: 240, top: 0, width: 160, height: 200 },
   { name: 'Notes', left: 0, top: 160, width: 200, height: 80 },
@@ -38,7 +38,22 @@ const objects = [
 
 export function Example() {
   const ref = useRef<HTMLDivElement>(null);
+  const [objects, setObjects] = useState(start);
   useBehavior(ref, canvas);
+  // React draws the objects, so React takes them away: Delete is cancelled, and the objects leave the state.
+  useEffect(() => {
+    const board = ref.current;
+    if (!board) return;
+    const remove = (event: Event): void => {
+      if (event.target !== board) return;
+      event.preventDefault();
+      const { items } = (event as CustomEvent<CanvasChangeDetail>).detail;
+      const gone = new Set(items.map((item) => item.getAttribute('aria-label')));
+      setObjects((all) => all.filter((object) => !gone.has(object.name)));
+    };
+    board.addEventListener('cz:delete', remove);
+    return () => board.removeEventListener('cz:delete', remove);
+  }, []);
   return (
     <div
       ref={ref}
@@ -144,7 +159,7 @@ export function Example() {
     "The canvas holds one <code>.cz-canvas-world</code>, and the world holds the objects: any element with <code>data-cz-select</code>, placed absolutely in world pixels. An object may hold other objects. The canvas writes the view as the world's <code>transform</code> and as <code>--cz-canvas-zoom</code>, <code>--cz-canvas-x</code> and <code>--cz-canvas-y</code> on itself, which the dot grid reads.",
     'The first view fits everything. <code>data-zoom</code> on the canvas starts it at that zoom instead, with the world\'s offset in <code>data-x</code> and <code>data-y</code>. <code>data-tool="hand"</code> makes every drag pan, for a hand tool.',
     'Choosing fires <code>cz:select</code> on the canvas with <code>{ items }</code> (the type <code>CanvasSelectDetail</code>), and marks each chosen object with <code>data-selected</code> and <code>aria-selected="true"</code>. A drag or the arrows fire <code>cz:move</code>, a handle or Alt with the arrows <code>cz:resize</code>, both with <code>{ items }</code> (<code>CanvasChangeDetail</code>). Each view change fires <code>cz:zoom</code> with <code>{ zoom, x, y }</code> (<code>CanvasZoomDetail</code>). All of them bubble.',
-    'Delete fires <code>cz:delete</code> with <code>{ items }</code>, cancelable: cancel it to keep the objects; otherwise they leave the page.',
+    'Delete fires <code>cz:delete</code> with <code>{ items }</code>, cancelable: cancel it to keep the objects; otherwise they leave the page. An app that draws the objects itself, in React or with any other renderer, must cancel <code>cz:delete</code> and remove the objects from its own state, since its renderer owns those elements and breaks when they go behind its back; the React example above does.',
     'A page chooses objects by dispatching <code>cz:select-items</code> on the canvas with an array of them as its detail, say from a layers panel, and asks for a view with <code>cz:zoom-to</code> and a <code>ZoomRequest</code>: a zoom such as <code>2</code>, or <code>in</code>, <code>out</code>, <code>fit</code> or <code>selection</code>. <code>cz:select-items</code> chooses quietly and leaves out locked and hidden objects.',
     "<code>data-locked</code> on an object, or on one around it, lets the pointer pass through it and keeps it from being chosen or changed; one locked while chosen leaves the selection. <code>data-hidden</code> hides an object and takes it out of the keys' reach.",
     "The words the canvas says go on it, in the page's language: <code>data-label-selected</code>, <code>data-label-cleared</code>, <code>data-label-moved</code>, <code>data-label-resized</code>, <code>data-label-deleted</code> and <code>data-label-locked</code>. In each, <code>{name}</code> is the objects' names (joined as a list in the page's language when there are several), <code>{count}</code> how many, and <code>{x}</code>, <code>{y}</code>, <code>{w}</code> and <code>{h}</code> where they are: one object's own place and size, or the box around several.",
@@ -184,9 +199,11 @@ export function Example() {
   notes: [
     'Wheel and trackpad scrolling over the canvas pan it rather than the page. On a scrolling page, give it a height that leaves room around it.',
     "Moves and resizes are the person's own changes to the objects' inline styles: undoing the behaviour keeps them. In React, read them from <code>cz:move</code> and <code>cz:resize</code> into your state, or leave the positions to the DOM.",
+    "The size under the selection is written in the page's language, with its digits.",
   ],
   mistakes: [
-    'A canvas and a split view both fire a bubbling <code>cz:resize</code>, as other parts share <code>cz:select</code>; when parts are nested, check <code>event.target</code> in your handler before you read the detail.',
+    'Every event the canvas fires bubbles, and a canvas and a split view both fire <code>cz:resize</code>, with different details, as other parts share <code>cz:select</code>: a canvas in a split pane, as a design tool lays them out, is the case to expect. A listener should check that <code>event.target</code> is its own canvas before it reads the detail.',
+    'In React, or with any renderer that draws the objects, a <code>cz:delete</code> that is not cancelled takes away elements the renderer still holds, and its next update fails; cancel it and remove the objects from state.',
     'A canvas without <code>aria-label</code>, or objects without names, reads as a list of nothing; name both.',
     'Objects placed with margins or transforms land in the wrong place: place them only with <code>left</code>, <code>top</code>, <code>width</code> and <code>height</code>.',
     "Without <code>data-label-selected</code> and the other words it says, the canvas warns on the console and stays silent; write them all in the page's language.",

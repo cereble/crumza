@@ -206,12 +206,18 @@
   .cz-ribbon .cz-button[data-variant="ghost"] {
     --_fg: var(--cz-ink);
   }
+  /* A small command that stays on shows pressed as a large one does, with the tone's soft fill, under hover too. */
+  .cz-ribbon-stack > .cz-button[aria-pressed="true"] {
+    --_bg: var(--cz-tone-soft);
+    --_hover: var(--cz-tone-soft-hover);
+  }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so the chosen tab and a pressed command
      ring themselves. */
   @media (forced-colors: active) {
     .cz-ribbon-tab[aria-selected="true"],
-    .cz-ribbon-large[aria-pressed="true"] {
+    .cz-ribbon-large[aria-pressed="true"],
+    .cz-ribbon-stack > .cz-button[aria-pressed="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
