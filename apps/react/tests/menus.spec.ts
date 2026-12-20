@@ -59,6 +59,8 @@ test('menu: a submenu opens beside its row from the keys, and a choice in it clo
   const menu = section.getByRole('menu', { name: 'View' });
   const row = menu.getByRole('menuitem', { name: 'Export as' });
   await expect(row).toHaveAttribute('aria-expanded', 'false');
+  // Focus comes into the menu a moment after it opens, so the letters wait for it.
+  await expect(menu.getByRole('menuitemcheckbox', { name: 'Sidebar' })).toBeFocused();
   await page.keyboard.type('ex');
   await expect(row).toBeFocused();
   await page.keyboard.press('ArrowRight');

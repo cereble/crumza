@@ -5,8 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '../crumza/components/po
 import { Tab, Tabs, TabsList, TabsPanel } from '../crumza/components/tabs';
 import type { Demo } from './index.tsx';
 
-// Overlays and tabs at their edges: a dialog inside a dialog, a dialog opened again while it closes, a popover whose
-// parent keeps it shut, and tabs with no choice given.
+// Overlays and tabs at their edges: a dialog opened from a dialog, a dialog opened again while it closes, a popover
+// whose parent keeps it shut, and tabs with no choice given.
 
 function NestedDialogDemo() {
   const [outer, setOuter] = useState(false);
@@ -39,22 +39,23 @@ function NestedDialogDemo() {
             Save
           </Button>
         </DialogActions>
-        <Dialog
-          id="nested-inner"
-          open={inner}
-          onOpenChange={setInner}
-          title="Pick a colour"
-          onClose={(event) => {
-            const value = event.currentTarget.returnValue;
-            setAnswers((all) => [...all, `inner ${value}`]);
-          }}
-        >
-          <DialogActions>
-            <Button id="nested-inner-done" type="submit" value="done">
-              Done
-            </Button>
-          </DialogActions>
-        </Dialog>
+      </Dialog>
+      {/* A dialog's body is a form, and a form cannot hold another: the second dialog goes beside the first. */}
+      <Dialog
+        id="nested-inner"
+        open={inner}
+        onOpenChange={setInner}
+        title="Pick a colour"
+        onClose={(event) => {
+          const value = event.currentTarget.returnValue;
+          setAnswers((all) => [...all, `inner ${value}`]);
+        }}
+      >
+        <DialogActions>
+          <Button id="nested-inner-done" type="submit" value="done">
+            Done
+          </Button>
+        </DialogActions>
       </Dialog>
       <output id="nested-state">
         {outer ? 'outer open' : 'outer closed'}, {inner ? 'inner open' : 'inner closed'}

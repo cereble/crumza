@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
   use,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -141,6 +142,9 @@ export function PopoverContent({
   const merged = useMergedRef(own, ref);
   // Bumped when the browser closes a panel its parent keeps open, so the state is put back on the page.
   const [check, recheck] = useReducer((count: number) => count + 1, 0);
+  // The ask a pressed trigger sends a parent that keeps the state, held until the press is over.
+  const asking = useRef(0);
+  useEffect(() => () => window.clearTimeout(asking.current), []);
 
   // The open state drives the native popover; the browser closing it on its own comes back through toggle. A new
   // container draws a new panel, which opens too if it should.
@@ -179,10 +183,13 @@ export function PopoverContent({
         // React hands a popover inside this one its toggles too; they are that one's own.
         if (event.target !== event.currentTarget) return;
         onBeforeToggle?.(event);
-        // A parent that keeps the state decides: its trigger only asks, and the panel opens once open says so.
+        // A parent that keeps the state decides: its trigger only asks, and the panel opens once open says so. The
+        // parent is asked once this event is over: its yes shows the panel, and the browser refuses to show a panel
+        // again while it is still deciding whether to show it.
         if (event.newState === 'open' && controlled && !open) {
           event.preventDefault();
-          setOpen(true);
+          window.clearTimeout(asking.current);
+          asking.current = window.setTimeout(() => setOpen(true));
           return;
         }
         const trigger = opener(event.currentTarget);

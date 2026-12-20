@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { openPage } from './page.ts';
 
-// Overlays and tabs in React at their edges: nested dialogs, a dialog asked open again while it closes, a popover its
-// parent keeps shut, and tabs given no choice.
+// Overlays and tabs in React at their edges: a dialog opened from a dialog, a dialog asked open again while it closes,
+// a popover its parent keeps shut, and tabs given no choice.
 
-test('dialog: a submit in a dialog inside a dialog closes only the inner one', async ({ page }) => {
+test('dialog: a submit in a dialog opened from a dialog closes only that one, and only it hears the close', async ({
+  page,
+}) => {
   await openPage(page);
   await page.click('#nested-open');
   await expect(page.locator('#nested-outer')).toBeVisible();
