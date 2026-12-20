@@ -225,7 +225,8 @@ const fromCorner = (page: Page, text: string): Promise<{ end: number; bottom: nu
     const box = toast?.getBoundingClientRect();
     if (!box) return { end: Number.NaN, bottom: Number.NaN };
     const root = document.documentElement;
-    return { end: root.clientWidth - box.right, bottom: root.clientHeight - box.bottom };
+    // The page's box ends where the scrollbar's room begins.
+    return { end: root.getBoundingClientRect().right - box.right, bottom: root.clientHeight - box.bottom };
   }, text);
 
 const atCorner = (spot: { end: number; bottom: number }): boolean =>

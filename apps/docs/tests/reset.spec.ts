@@ -77,10 +77,10 @@ const box = (page: Page, selector: string): Promise<Box> =>
 async function placements(page: Page): Promise<void> {
   const near = (a: number, b: number, by = 2) => Math.abs(a - b) <= by;
   // The page's own box while the overlay is open: a modal keeps the scrollbar's room, which on Linux and Windows has
-  // a width, and an overlay is centred in what is left.
+  // a width, and an overlay is centred in what is left, which ends where that room begins.
   const viewOf = (): Promise<View> =>
     page.evaluate(() => ({
-      width: document.documentElement.clientWidth,
+      width: document.documentElement.getBoundingClientRect().right,
       height: document.documentElement.clientHeight,
     }));
   const overlay = async (trigger: string, target: string, check: (it: Box, from: Box, view: View) => string | null) => {

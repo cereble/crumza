@@ -187,9 +187,10 @@ test('toast: over a modal dialog it is drawn at the window’s corner, clear of 
   const toast = page.locator('.cz-toast', { hasText: 'Message archived' });
   await expect(toast).toHaveCount(1);
   await motionEnds(page.locator('ol.cz-toaster'));
-  // The corner of the page's own box: a modal keeps the scrollbar's room, which on Linux and Windows has a width.
+  // The corner of the page's own box: a modal keeps the scrollbar's room, which on Linux and Windows has a width, and
+  // the page's box ends where that room begins.
   const view = await page.evaluate(() => ({
-    width: document.documentElement.clientWidth,
+    width: document.documentElement.getBoundingClientRect().right,
     height: document.documentElement.clientHeight,
   }));
   const [box, actions] = await Promise.all([toast.boundingBox(), dialog.locator('.cz-dialog-actions').boundingBox()]);
