@@ -1,11 +1,14 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Input and textarea: filled, deeper on hover, lighter on focus, tinted when invalid. */
+  /*
+   * Input and textarea: filled, deeper on hover, lighter on focus with a line of the tone at its foot, tinted when
+   * invalid. A finger's height on a touch screen.
+   */
   .cz-input {
     box-sizing: border-box;
     width: 100%;
-    height: var(--cz-h-md);
+    height: var(--cz-field-h);
     padding: 0 10px;
     border: 0;
     border-radius: var(--cz-radius-md);
@@ -26,22 +29,27 @@
     color: color-mix(in oklab, var(--cz-placeholder) 60%, transparent);
   }
   @media (hover: hover) {
-    .cz-input:hover {
+    .cz-input:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: var(--cz-field-hover);
     }
   }
+  /* The line is a background layer, never a border: 3:1 or more against the field it was, so focus shows without a ring. */
   .cz-input:focus {
     outline: none;
-    background: var(--cz-field-focus);
+    background:
+      linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
+      var(--cz-field-focus);
   }
   .cz-input[aria-invalid="true"] {
     background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
   }
   .cz-input[aria-invalid="true"]:focus {
-    background: color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
+    background:
+      linear-gradient(var(--cz-danger-9), var(--cz-danger-9)) 50% 100% / 100% 2px no-repeat,
+      color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
   }
-  .cz-input:disabled {
-    opacity: 0.5;
+  .cz-input:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
     cursor: not-allowed;
   }
   textarea.cz-input {
@@ -137,13 +145,17 @@
     rotate: calc(-90deg * var(--cz-travel));
     pointer-events: none;
   }
-  .cz-input-clear:is(:focus-visible, :active) {
+  .cz-input-clear:active {
     background: color-mix(in oklab, var(--cz-ink) 30%, var(--cz-page));
   }
   @media (hover: hover) {
     .cz-input-clear:hover {
       background: color-mix(in oklab, var(--cz-ink) 30%, var(--cz-page));
     }
+  }
+  .cz-input-clear:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   .cz-input-clear:active {
     scale: var(--cz-press);

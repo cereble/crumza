@@ -20,7 +20,7 @@
     cursor: pointer;
     transition:
       background-color var(--cz-hover) var(--cz-ease),
-      color var(--cz-hover) var(--cz-ease) 40ms,
+      color var(--cz-hover) var(--cz-ease) var(--cz-beat),
       scale var(--cz-lively);
   }
   /* The fill carries the chip's own corners, so the chip needs no clipping and a touch target can reach past it. */
@@ -28,7 +28,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: var(--cz-z-under);
     border-radius: inherit;
     corner-shape: inherit;
     background: var(--cz-tone-9);
@@ -72,27 +72,37 @@
     height: 14px;
     margin-inline-end: 4px;
   }
+  /* A chip that cannot be used does not light up, and one that shows keyboard focus keeps it under the pointer. */
   @media (hover: hover) {
-    .cz-chip:hover {
+    .cz-chip:not(:disabled, [aria-disabled="true"], :focus-visible):hover {
       background: var(--cz-fill-3);
     }
-    .cz-chip[aria-pressed="true"]:hover::before {
+    .cz-chip[aria-pressed="true"]:not(:disabled, [aria-disabled="true"], :focus-visible):hover::before {
       background: var(--cz-tone-10);
     }
   }
+  /* Focus stands 3:1 from the resting look: an off chip takes the focus plate, an on chip's tone fill turns soft. */
   .cz-chip:focus-visible {
-    background: var(--cz-fill-3);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
     scale: var(--cz-lift);
   }
-  .cz-chip[aria-pressed="true"]:focus-visible::before {
-    background: var(--cz-tone-10);
+  .cz-chip[aria-pressed="true"]:focus-visible {
+    color: var(--cz-tone-11);
   }
-  .cz-chip:active {
+  .cz-chip[aria-pressed="true"]:focus-visible::before {
+    background: var(--cz-tone-soft);
+  }
+  .cz-chip:not(:disabled, [aria-disabled="true"]):active {
     scale: var(--cz-press);
     transition:
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease),
       scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-chip:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
@@ -111,7 +121,7 @@
     .cz-chip::before {
       display: none;
     }
-    .cz-chip:disabled {
+    .cz-chip:is(:disabled, [aria-disabled="true"]) {
       color: GrayText;
       outline-color: GrayText;
     }

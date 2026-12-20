@@ -10,10 +10,11 @@
 
 @layer crumza.components {
   /*
-   * Title bar for a frameless desktop window (Bunmaska or Electron with frame: false). The bar drags the window and
-   * everything you can use inside it does not. Window buttons come in the platform's own order and place: on macOS
-   * three lights at the start that show their marks together on hover, on Windows three caption buttons at the end,
-   * on Linux three rounded buttons at the end. When the window loses focus the chrome greys out, as macOS does.
+   * Title bar for a frameless desktop window (a web view shell such as Electron with frame: false). The bar drags the
+   * window and everything you can use inside it does not. Window buttons come in the platform's own order and place:
+   * on macOS three lights at the start that show their marks together on hover, on Windows three caption buttons at
+   * the end, on Linux three rounded buttons at the end. When the window loses focus the chrome greys out, as macOS
+   * does.
    */
   .cz-titlebar {
     position: relative;
@@ -35,10 +36,11 @@
     --app-region: no-drag;
     -webkit-app-region: no-drag;
   }
+  /* Over the title, which spans the whole bar on macOS and Linux. */
   .cz-titlebar-start,
   .cz-titlebar-end {
     position: relative;
-    z-index: 1;
+    z-index: var(--cz-z-over);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -85,7 +87,7 @@
 
   .cz-window-controls {
     position: relative;
-    z-index: 1;
+    z-index: var(--cz-z-over);
     display: flex;
     align-items: center;
     align-self: stretch;
@@ -138,7 +140,7 @@
     width: 8px;
     height: 8px;
     opacity: 0;
-    scale: 0.4;
+    scale: calc(1 - 0.6 * var(--cz-travel));
     transition:
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-pop);
@@ -158,10 +160,10 @@
     }
   }
   .cz-window-controls .cz-window-button:nth-child(2)::before {
-    transition-delay: 25ms;
+    transition-delay: var(--cz-step);
   }
   .cz-window-controls .cz-window-button:nth-child(3)::before {
-    transition-delay: 50ms;
+    transition-delay: calc(var(--cz-step) * 2);
   }
   .cz-window-button[data-action="close"] {
     --_light: #ff5f57;
@@ -252,6 +254,14 @@
   .cz-titlebar[data-platform="linux"] .cz-window-button:active {
     scale: var(--cz-press);
     transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+  /*
+   * A focused caption button paints itself in the focus plate. Written after hover and press, which it ties, so it
+   * shows under the pointer too; only the close button's red, a warning under the pointer or a press, stands over it.
+   */
+  .cz-titlebar:is([data-platform="windows"], [data-platform="linux"]) .cz-window-button:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   .cz-titlebar[data-inactive] {
     color: var(--cz-ink-2);

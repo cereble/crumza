@@ -13,7 +13,10 @@
     min-width: 0;
   }
 
-  /* The button looks like a field: deeper on hover, lighter on focus or while open, tinted when invalid. */
+  /*
+   * The button looks like a field, a finger's height on a touch screen: deeper on hover, lighter while open, tinted
+   * when invalid, and with keyboard focus a line of the tone at its foot.
+   */
   .cz-select-trigger {
     box-sizing: border-box;
     display: grid;
@@ -21,10 +24,10 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: var(--cz-h-md);
+    height: var(--cz-field-h);
     margin: 0;
     /* Sides twice the space above and below the words. */
-    padding: 0 calc(var(--cz-h-md) - var(--cz-leading));
+    padding: 0 calc(var(--cz-field-h) - var(--cz-leading));
     overflow: clip;
     border: 0;
     border-radius: var(--cz-radius-md);
@@ -58,22 +61,20 @@
     width: 14px;
     height: 14px;
     background: var(--cz-ink-2);
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    mask: var(--cz-chevron) center / contain no-repeat;
     transition: rotate var(--cz-shift);
   }
   .cz-select-trigger[aria-expanded="true"]::after {
     rotate: 180deg;
   }
   @media (hover: hover) {
-    .cz-select-trigger:hover {
+    .cz-select-trigger:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: var(--cz-field-hover);
     }
   }
   /* A finger gets no hover, so a pressed trigger takes the hover tone itself, at once. */
   @media (any-pointer: coarse) {
-    .cz-select-trigger:active:not(:disabled, [aria-invalid="true"]) {
+    .cz-select-trigger:active:not(:disabled, [aria-disabled="true"], [aria-invalid="true"]) {
       background: var(--cz-field-hover);
     }
   }
@@ -81,14 +82,25 @@
     outline: none;
     background: var(--cz-field-focus);
   }
+  /* The line is a background layer, never a border: 3:1 or more against the field it was, so focus shows without a ring. */
+  .cz-select-trigger:focus-visible {
+    background:
+      linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
+      var(--cz-field-focus);
+  }
   .cz-select-trigger[aria-invalid="true"] {
     background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
   }
   .cz-select-trigger[aria-invalid="true"]:is(:focus-visible, [aria-expanded="true"]) {
     background: color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
   }
-  .cz-select-trigger:disabled {
-    opacity: 0.5;
+  .cz-select-trigger[aria-invalid="true"]:focus-visible {
+    background:
+      linear-gradient(var(--cz-danger-9), var(--cz-danger-9)) 50% 100% / 100% 2px no-repeat,
+      color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
+  }
+  .cz-select-trigger:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
     cursor: not-allowed;
   }
 
@@ -131,7 +143,8 @@
     background: var(--cz-list);
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline;
-    transform-origin: var(--cz-origin, top left);
+    /* Until the behaviour says which corner faces the anchor, it grows from the top of its start side. */
+    transform-origin: var(--cz-origin, calc(50% - 50% * var(--cz-dir)) 0%);
     opacity: 0;
     scale: calc(1 - 0.03 * var(--cz-travel));
     translate: 0 calc(-3px * var(--cz-travel));
@@ -150,12 +163,12 @@
     translate: 0 0;
     filter: blur(0);
     transition:
-      opacity 180ms var(--cz-ease),
+      opacity var(--cz-fade) var(--cz-ease),
       scale var(--cz-smooth),
       translate var(--cz-smooth),
-      filter 240ms var(--cz-ease),
-      display 180ms allow-discrete,
-      overlay 180ms allow-discrete;
+      filter var(--cz-draw) var(--cz-ease),
+      display var(--cz-fade) allow-discrete,
+      overlay var(--cz-fade) allow-discrete;
   }
   @starting-style {
     .cz-select-popup:not([data-sheet]):popover-open {
@@ -169,21 +182,23 @@
   /*
    * As a sheet it sits on the bottom edge of the screen, at most 560 px wide, and its springs live in script: it rises
    * from below, follows a drag (--cz-drag) and dims the page less the further it is pulled. The page behind does not
-   * scroll or hover while it is up; script keeps presses there from reaching anything.
+   * scroll or hover while it is up; script keeps presses there from reaching anything. It centres itself from the
+   * middle of the screen, not with margins, so a page's reset of every margin cannot pin it to one side.
    */
   .cz-select-popup[data-sheet] {
     position: fixed;
-    inset: auto 0 0;
+    inset-block: auto 0;
+    inset-inline: 50% auto;
     width: min(560px, 100%);
     max-width: 100%;
     max-height: min(600px, calc(100dvh - 48px));
-    margin: 0 auto;
+    margin: 0;
     padding: 20px 8px max(8px, env(safe-area-inset-bottom));
     border-start-start-radius: var(--cz-radius-xl);
     border-start-end-radius: var(--cz-radius-xl);
     corner-shape: var(--cz-shape);
     background: var(--cz-dialog);
-    translate: 0 var(--cz-drag, 0px);
+    translate: calc(-50% * var(--cz-dir)) var(--cz-drag, 0px);
     pointer-events: auto;
     touch-action: none;
   }
@@ -195,11 +210,11 @@
     content: "";
     position: absolute;
     inset-block-start: 8px;
-    inset-inline: 0;
+    inset-inline-start: 50%;
     width: 42px;
     height: 4px;
-    margin-inline: auto;
-    border-radius: 2px;
+    translate: calc(-50% * var(--cz-dir)) 0;
+    border-radius: var(--cz-radius-pill);
     background: var(--cz-fill-4);
     transition:
       scale var(--cz-lively),
@@ -240,7 +255,7 @@
   .cz-select-search > input {
     box-sizing: border-box;
     width: 100%;
-    height: var(--cz-h-md);
+    height: var(--cz-field-h);
     margin: 0;
     padding: 0 10px;
     padding-inline-start: 34px;
@@ -260,7 +275,9 @@
   }
   .cz-select-search > input:focus {
     outline: none;
-    background: var(--cz-field-focus);
+    background:
+      linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
+      var(--cz-field-focus);
   }
 
   /* The rows. The list scrolls on its own, and the plate glides inside it. */
@@ -319,7 +336,7 @@
     color: var(--cz-tone-11);
   }
   .cz-select-option[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: var(--cz-disabled);
     cursor: default;
   }
   /* While a search is typed, the matching letters are ink and the rest is quiet. */
@@ -346,9 +363,7 @@
     width: 16px;
     height: 16px;
     background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-      center / 16px 16px no-repeat;
+    mask: var(--cz-check) center / 16px 16px no-repeat;
     clip-path: inset(0 calc(50% + 50% * var(--cz-dir)) 0 calc(50% - 50% * var(--cz-dir)));
     transition: clip-path var(--cz-layout);
   }
@@ -371,11 +386,11 @@
   .cz-select-popup:popover-open :is(.cz-select-option, .cz-select-heading) {
     transition:
       color var(--cz-hover) var(--cz-ease),
-      opacity 220ms var(--cz-ease),
+      opacity var(--cz-draw) var(--cz-ease),
       translate var(--cz-smooth);
     transition-delay:
-      0s, calc((35ms + min(var(--cz-index, 0), 6) * 18ms) * var(--cz-travel)),
-      calc((35ms + min(var(--cz-index, 0), 6) * 18ms) * var(--cz-travel));
+      0s, calc((var(--cz-beat) + min(var(--cz-index, 0), 6) * var(--cz-step)) * var(--cz-travel)),
+      calc((var(--cz-beat) + min(var(--cz-index, 0), 6) * var(--cz-step)) * var(--cz-travel));
   }
   @starting-style {
     .cz-select-popup:popover-open :is(.cz-select-option, .cz-select-heading) {

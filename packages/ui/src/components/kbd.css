@@ -28,9 +28,9 @@
     background: var(--cz-tone-soft);
     color: var(--cz-tone-11);
     transition:
-      translate 60ms var(--cz-ease),
-      background-color 60ms var(--cz-ease),
-      color 60ms var(--cz-ease);
+      translate var(--cz-press-in) var(--cz-ease),
+      background-color var(--cz-press-in) var(--cz-ease),
+      color var(--cz-press-in) var(--cz-ease);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
@@ -39,6 +39,11 @@
     :where(.cz-kbd) {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+    /* A key held down shows it in the highlight, which a tint alone cannot do here. */
+    .cz-kbd[data-pressed] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 }

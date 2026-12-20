@@ -1,34 +1,38 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.tokens {
-  :root,
-  [data-cz-density] {
-    /*
-     * App shell: the dashboard density. The side nav folds from open to a rail of icons; its head and the top bar
-     * share one height so they line up, and the top bar keeps the main area's side padding, so the collapse button,
-     * the title and the content start on one line. Phones (under 720 px) trade the side nav for a tab bar at the foot.
-     */
+  /*
+   * App shell: the dashboard density. The side nav folds from open to a rail of icons; its head and the top bar
+   * share one height so they line up, and the top bar keeps the main area's side padding, so the collapse button,
+   * the title and the content start on one line. Phones (under 720 px) trade the side nav for a tab bar at the foot.
+   * Plain values are set once on the root, so a page's own value holds inside a subtree at another density.
+   */
+  :root {
     --cz-sidenav-open: 200px;
-    /* Wide enough that an open item's sides are twice its top while its icon stays on the rail's centre line. */
-    --cz-sidenav-rail: calc(2 * (var(--cz-nav-item) - var(--cz-leading) + var(--cz-sidenav-pad)) + var(--cz-nav-icon));
     --cz-sidenav-pad: 8px;
-    /* At least a finger's height on a touch screen; the rail and the sides follow it. */
-    --cz-nav-item: max(calc(var(--cz-h-md) + 4px), var(--cz-touch-row));
     --cz-nav-icon: 16px;
-    --cz-nav-icon-box: var(--cz-h-md);
     --cz-nav-gap: 2px;
     --cz-nav-section-gap: 12px;
-    --cz-nav-action: calc(var(--cz-h-sm) - 4px);
-    /* The nav item's height, so its sides are twice the space above and below its name. */
-    --cz-switcher: max(calc(var(--cz-h-md) + 4px), var(--cz-touch-row));
-    --cz-switcher-mark: calc(var(--cz-h-sm) - 4px);
-    --cz-bar: calc(var(--cz-h-lg) + 16px);
     --cz-main-pad: 16px;
     --cz-main-pad-wide: 24px;
     --cz-tabbar: 56px;
     --cz-tabbar-icon: 20px;
     /* How tall the app is: the window, or a contained shell's own frame. */
     --cz-app-h: 100dvh;
+  }
+  /* Sizes that follow the control heights, worked out again wherever density changes. */
+  :root,
+  [data-cz-density] {
+    /* Wide enough that an open item's sides are twice its top while its icon stays on the rail's centre line. */
+    --cz-sidenav-rail: calc(2 * (var(--cz-nav-item) - var(--cz-leading) + var(--cz-sidenav-pad)) + var(--cz-nav-icon));
+    /* At least a finger's height on a touch screen; the rail and the sides follow it. */
+    --cz-nav-item: max(calc(var(--cz-h-md) + 4px), var(--cz-touch-row));
+    --cz-nav-icon-box: var(--cz-h-md);
+    --cz-nav-action: calc(var(--cz-h-sm) - 4px);
+    /* The nav item's height, so its sides are twice the space above and below its name. */
+    --cz-switcher: max(calc(var(--cz-h-md) + 4px), var(--cz-touch-row));
+    --cz-switcher-mark: calc(var(--cz-h-sm) - 4px);
+    --cz-bar: calc(var(--cz-h-lg) + 16px);
   }
 }
 
@@ -100,7 +104,8 @@
     --_text: 1;
     position: sticky;
     top: 0;
-    z-index: 30;
+    /* Above the top bar, so a peeking side nav covers the bar's start as it covers the main area. */
+    z-index: var(--cz-z-peek);
     grid-column: 1;
     grid-row: 1 / -1;
     align-self: start;
@@ -153,17 +158,7 @@
     --_glide-radius: var(--cz-radius-md);
     --_engaged: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
   }
-  /*
-   * Focus shows exactly as hover does: the plate comes to the item. On the current item, where the plate already
-   * rests, hover and focus alike deepen it, so focus never goes unseen.
-   */
-  .cz-sidenav-body[data-cz-glide-host]:has(:focus-visible) > .cz-glide {
-    background: var(--_glide);
-  }
-  .cz-sidenav-body[data-cz-glide-host]:has(.cz-nav-item[aria-current]:not([aria-current="false"]):focus-visible)
-    > .cz-glide {
-    background: var(--_engaged);
-  }
+  /* Hovering the current item, where the plate already rests, deepens it. Focus paints the item itself, below. */
   @media (hover: hover) {
     .cz-sidenav-body[data-cz-glide-host]:has(.cz-nav-item[aria-current]:not([aria-current="false"]):hover) > .cz-glide {
       background: var(--_engaged);
@@ -289,36 +284,45 @@
     transition: opacity var(--cz-hover) var(--cz-ease);
   }
   @media (hover: hover) {
-    :is(.cz-nav-item, .cz-switcher):hover {
+    :is(.cz-nav-item, .cz-switcher):hover:not(:where(:focus-visible, :disabled, [aria-disabled="true"])) {
       color: var(--cz-ink);
     }
   }
-  :is(.cz-nav-item, .cz-switcher):focus-visible,
-  .cz-nav-item[aria-current]:not([aria-current="false"]) {
+  .cz-nav-item[aria-current]:not([aria-current="false"], :focus-visible) {
     color: var(--cz-ink);
   }
   /*
-   * Tones, where no gliding plate draws them: hover and focus alike, and the current item. Hovering or focusing the
-   * current item deepens it, so focus never goes unseen.
+   * Tones, where no gliding plate draws them: hover, and the current item, deeper under the pointer. A focused item
+   * leaves them to its focus look below.
    */
   @media (hover: hover) {
-    :is(.cz-nav-item, .cz-switcher):not([data-glide] *):hover {
+    :is(.cz-nav-item, .cz-switcher):not([data-glide] *, :focus-visible, :disabled, [aria-disabled="true"]):hover {
       background: var(--cz-wash-2);
     }
   }
-  :is(.cz-nav-item, .cz-switcher):not([data-glide] *):focus-visible,
-  .cz-nav-item[aria-current]:not([aria-current="false"], [data-glide] *) {
+  .cz-nav-item[aria-current]:not([aria-current="false"], [data-glide] *, :focus-visible) {
     background: var(--cz-wash-2);
   }
   @media (hover: hover) {
-    .cz-nav-item[aria-current]:not([aria-current="false"], [data-glide] *):hover {
+    .cz-nav-item[aria-current]:not([aria-current="false"], [data-glide] *, :focus-visible):hover {
       background: var(--_engaged);
     }
   }
-  .cz-nav-item[aria-current]:not([aria-current="false"], [data-glide] *):focus-visible {
-    background: var(--_engaged);
+  /*
+   * A focused item paints itself in the focus plate, over the gliding plate and the current item's tone, and hands
+   * the plate's ink to its icon, count and chevron.
+   */
+  :is(.cz-nav-item, .cz-switcher):focus-visible {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
-  :is(.cz-nav-item, .cz-switcher):active {
+  :is(.cz-nav-item, .cz-switcher):is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
+  }
+  :is(.cz-nav-item, .cz-switcher):active:not(:where(:disabled, [aria-disabled="true"])) {
     scale: var(--cz-press);
     transition:
       var(--_moves),
@@ -393,16 +397,20 @@
     height: var(--cz-nav-icon);
   }
   @media (hover: hover) {
-    .cz-nav-action:hover {
+    .cz-nav-action:hover:not(:where(:focus-visible, :disabled, [aria-disabled="true"])) {
       background: var(--cz-wash-2);
       color: var(--cz-ink);
     }
   }
   .cz-nav-action:focus-visible {
-    background: var(--cz-wash-2);
-    color: var(--cz-ink);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
-  .cz-nav-action:active {
+  .cz-nav-action:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
+  }
+  .cz-nav-action:active:not(:where(:disabled, [aria-disabled="true"])) {
     scale: var(--cz-press);
     transition:
       background-color var(--cz-hover) var(--cz-ease),
@@ -440,7 +448,7 @@
   .cz-app > .cz-topbar {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: var(--cz-z-bar);
     grid-column: 2;
     grid-row: 1;
   }
@@ -480,7 +488,7 @@
   }
   .cz-app > .cz-main {
     position: relative;
-    z-index: 0;
+    isolation: isolate;
     grid-column: 2;
     grid-row: 2;
   }
@@ -557,43 +565,45 @@
     --_glide-radius: var(--cz-radius-lg);
     --_engaged: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
   }
-  /* Focus shows as hover does: the plate comes to the item. On the current item hover and focus deepen it. */
-  .cz-tabbar[data-cz-glide-host]:has(:focus-visible) > .cz-glide {
-    background: var(--_glide);
-  }
-  .cz-tabbar[data-cz-glide-host]:has(.cz-tabbar-item[aria-current]:not([aria-current="false"]):focus-visible)
-    > .cz-glide {
-    background: var(--_engaged);
-  }
+  /* Hovering the current place, where the plate already rests, deepens it. Focus paints the item itself, below. */
   @media (hover: hover) {
     .cz-tabbar[data-cz-glide-host]:has(.cz-tabbar-item[aria-current]:not([aria-current="false"]):hover) > .cz-glide {
       background: var(--_engaged);
     }
-    .cz-tabbar-item:hover {
+    .cz-tabbar-item:hover:not(:where(:focus-visible, :disabled, [aria-disabled="true"])) {
       color: var(--cz-ink);
     }
   }
-  .cz-tabbar-item:focus-visible,
-  .cz-tabbar-item[aria-current]:not([aria-current="false"]) {
+  .cz-tabbar-item[aria-current]:not([aria-current="false"], :focus-visible) {
     color: var(--cz-ink);
   }
-  /* Tones, where no gliding plate draws them: hover and focus alike, and the current item, deeper under either. */
+  /*
+   * Tones, where no gliding plate draws them: hover, and the current place, deeper under the pointer. A focused item
+   * leaves them to its focus look below.
+   */
   @media (hover: hover) {
-    .cz-tabbar-item:not([data-glide] *):hover {
+    .cz-tabbar-item:not([data-glide] *, :focus-visible, :disabled, [aria-disabled="true"]):hover {
       background: var(--cz-wash-2);
     }
-    .cz-tabbar-item[aria-current]:not([aria-current="false"], [data-glide] *):hover {
+    .cz-tabbar-item[aria-current]:not([aria-current="false"], [data-glide] *, :focus-visible):hover {
       background: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
     }
   }
-  .cz-tabbar-item:not([data-glide] *):focus-visible,
-  .cz-tabbar-item[aria-current]:not([aria-current="false"], [data-glide] *) {
+  .cz-tabbar-item[aria-current]:not([aria-current="false"], [data-glide] *, :focus-visible) {
     background: var(--cz-wash-2);
   }
-  .cz-tabbar-item[aria-current]:not([aria-current="false"], [data-glide] *):focus-visible {
-    background: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
+  /* A focused place paints itself in the focus plate, over the gliding plate, and its icon takes the plate's ink. */
+  .cz-tabbar-item:focus-visible {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
-  .cz-tabbar-item:active {
+  .cz-tabbar-item:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
+  }
+  .cz-tabbar-item:active:not(:where(:disabled, [aria-disabled="true"])) {
     scale: var(--cz-press);
     transition:
       color var(--cz-hover) var(--cz-ease),
@@ -614,7 +624,7 @@
     .cz-app > .cz-tabbar {
       position: sticky;
       bottom: 0;
-      z-index: 20;
+      z-index: var(--cz-z-bar);
       display: grid;
       grid-column: 1 / -1;
       grid-row: 1 / -1;
@@ -644,7 +654,7 @@
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    /* Without the plate (no script), the current place rings itself. */
+    /* The current place rings itself, with the plate or without it (no script). */
     .cz-nav-item[aria-current]:not([aria-current="false"]),
     .cz-tabbar-item[aria-current]:not([aria-current="false"]) {
       outline: 2px solid Highlight;

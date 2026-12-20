@@ -24,7 +24,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 8px;
+    margin-block-start: 8px;
   }
   :is(a, button).cz-card {
     overflow: hidden;
@@ -42,14 +42,14 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: var(--cz-z-under);
     background: radial-gradient(
       190px circle at var(--cz-mx, 50%) var(--cz-my, 50%),
       color-mix(in oklab, var(--cz-tone-9) 14%, transparent),
       transparent 70%
     );
     opacity: 0;
-    transition: opacity 300ms var(--cz-ease);
+    transition: opacity var(--cz-draw) var(--cz-ease);
   }
   /* A card's arrow points where the card goes, which is the other way on a right-to-left page. */
   :is(a, button).cz-card svg:dir(rtl) {
@@ -63,29 +63,45 @@
       translate var(--cz-snappy),
       color var(--cz-hover) var(--cz-ease);
   }
+  /*
+   * A card that cannot be used neither lifts nor lights up. Its arrow takes the card's own ink on hover, so on the focus
+   * plate it takes the plate's.
+   */
   @media (hover: hover) {
-    :is(a, button).cz-card:hover {
+    :is(a, button).cz-card:not(:disabled, [aria-disabled="true"], :focus-visible):hover {
       background: var(--cz-fill-2);
       translate: 0 calc(-3px * var(--cz-travel));
     }
-    :is(a, button).cz-card:hover::before {
+    :is(a, button).cz-card:not(:disabled, [aria-disabled="true"]):hover::before {
       opacity: 1;
     }
-    :is(a, button).cz-card:hover svg {
+    :is(a, button).cz-card:not(:disabled, [aria-disabled="true"]):hover svg {
       translate: calc(3px * var(--cz-dir) * var(--cz-travel)) 0;
-      color: var(--cz-ink);
+      color: inherit;
     }
   }
+  /*
+   * Focused, the card paints the focus plate, and the second ink and tone its text and arrow read turn to the plate's
+   * ink with it. The first ink stays, since a neutral tone's plate is drawn from it.
+   */
   :is(a, button).cz-card:focus-visible {
-    background: var(--cz-fill-2);
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-ink-3: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
     translate: 0 calc(-3px * var(--cz-travel));
   }
-  :is(a, button).cz-card:active {
+  :is(a, button).cz-card:not(:disabled, [aria-disabled="true"]):active {
     scale: calc(1 - 0.022 * var(--cz-travel));
     transition:
       background-color var(--cz-hover) var(--cz-ease),
       translate var(--cz-smooth),
       scale var(--cz-press-in) var(--cz-ease);
+  }
+  :is(a, button).cz-card:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

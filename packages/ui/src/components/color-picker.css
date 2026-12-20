@@ -33,7 +33,7 @@
   .cz-color-bar {
     position: relative;
     height: 12px;
-    border-radius: 6px;
+    border-radius: var(--cz-radius-pill);
     cursor: ew-resize;
     touch-action: none;
     outline: none;
@@ -52,14 +52,16 @@
   .cz-color-bar[data-channel="alpha"] {
     background: linear-gradient(to right, transparent, rgb(from var(--cz-color) r g b)), var(--_check);
   }
-  /* Thumbs are round by nature; a pale rim is drawn into each, with no border or shadow. */
+  /*
+   * Thumbs are round by nature; a pale rim is drawn into each, with no border or shadow. A colour area does not mirror,
+   * so a thumb sits on its top left corner, less half its size, and the script moves it in pixels from there.
+   */
   .cz-color-thumb {
     position: absolute;
-    top: 0;
-    left: 0;
+    top: -8px;
+    left: -8px;
     width: 16px;
     height: 16px;
-    margin: -8px 0 0 -8px;
     border-radius: 50%;
     background: radial-gradient(
       circle,
@@ -72,7 +74,7 @@
     transition: scale var(--cz-lively);
   }
   .cz-color-bar > .cz-color-thumb {
-    top: 50%;
+    top: calc(50% - 8px);
   }
   .cz-color-bar[data-channel="hue"] > .cz-color-thumb {
     --_fill: hsl(var(--cz-color-h) 100% 50%);
@@ -85,11 +87,12 @@
     align-items: center;
     gap: 6px;
   }
+  /* The sample stays square to the fields beside it. */
   .cz-color-swatch {
     position: relative;
     flex: none;
-    width: var(--cz-h-md);
-    height: var(--cz-h-md);
+    width: var(--cz-field-h);
+    height: var(--cz-field-h);
     overflow: hidden;
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
@@ -106,7 +109,7 @@
   .cz-color-percent {
     box-sizing: border-box;
     min-width: 0;
-    height: var(--cz-h-md);
+    height: var(--cz-field-h);
     padding: 0 8px;
     border: 0;
     border-radius: var(--cz-radius-md);
@@ -128,11 +131,19 @@
     width: 56px;
     text-align: end;
   }
+  /* Focused, a field keeps its light plate and draws a tone line at its foot; an invalid one draws it in danger. */
   :is(.cz-color-hex, .cz-color-percent):focus {
-    background: var(--cz-field-focus);
+    background:
+      linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
+      var(--cz-field-focus);
   }
   :is(.cz-color-hex, .cz-color-percent)[aria-invalid="true"] {
     background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+  :is(.cz-color-hex, .cz-color-percent)[aria-invalid="true"]:focus {
+    background:
+      linear-gradient(var(--cz-danger-9), var(--cz-danger-9)) 50% 100% / 100% 2px no-repeat,
+      color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
   }
   .cz-color [data-eyedropper][hidden] {
     display: none;
@@ -150,6 +161,7 @@
     --_glide-radius: var(--cz-radius-sm);
   }
   .cz-color-chip {
+    box-sizing: border-box;
     width: 24px;
     height: 24px;
     padding: 3px;
@@ -170,13 +182,17 @@
     transition: scale var(--cz-lively);
   }
   @media (hover: hover) {
-    .cz-color-chip:hover::before {
+    .cz-color-chip:not(:disabled):hover::before {
       scale: calc(1 + 0.12 * var(--cz-travel));
     }
   }
-  .cz-color-chip:active::before {
+  .cz-color-chip:not(:disabled):active::before {
     scale: calc(1 - 0.12 * var(--cz-travel));
     transition: scale var(--cz-press-in) var(--cz-ease);
+  }
+  /* A focused swatch paints the focus plate itself, over the gliding plate, as a frame around its colour. */
+  .cz-color-chip:focus-visible {
+    background: var(--cz-focus);
   }
 
   /* A colour field: the swatch and its hex, a button that opens a picker. */
@@ -185,8 +201,9 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    height: var(--cz-h-md);
-    padding: 0 10px 0 4px;
+    height: var(--cz-field-h);
+    padding-block: 0;
+    padding-inline: 4px 10px;
     border: 0;
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
@@ -198,17 +215,27 @@
     cursor: default;
     transition: background-color var(--cz-hover) var(--cz-ease);
   }
+  /* Hover and press deepen a field that can be used and is neither focused nor open. */
   @media (hover: hover) {
-    .cz-color-field:hover {
+    .cz-color-field:not(:disabled, :focus-visible, [data-open]):hover {
       background: var(--cz-field-hover);
     }
   }
-  .cz-color-field:active {
+  .cz-color-field:not(:disabled, :focus-visible, [data-open]):active {
     background: var(--cz-field-hover);
   }
-  .cz-color-field:is(:focus-visible, [data-open]) {
+  /* Open, the field keeps its light plate; focused, it also draws a tone line at its foot. */
+  .cz-color-field[data-open] {
     background: var(--cz-field-focus);
-    outline: none;
+  }
+  .cz-color-field:focus-visible {
+    background:
+      linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
+      var(--cz-field-focus);
+  }
+  :is(.cz-color-field, .cz-color-chip, .cz-color-hex, .cz-color-percent):is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
   .cz-color-field > .cz-color-dot {
     flex: none;
@@ -237,14 +264,25 @@
     margin: 0 8px;
     position-area: inline-start span-block-end;
     position-try-fallbacks: flip-inline, flip-block;
-    transform-origin: var(--cz-origin, top right);
+    /* Until the popover names its own, it grows from its top corner at the end side, the one beside the field. */
+    transform-origin: var(--cz-origin, calc(50% + 50% * var(--cz-dir)) 0%);
   }
 
+  /*
+   * Forced colours (Windows High Contrast): the colours are the content, so the area, the bars, the sample, the
+   * swatches and the field's dot keep their own; the fields draw a hairline, and focus is a ring.
+   */
   @media (forced-colors: active) {
     .cz-color-area,
     .cz-color-bar,
-    .cz-color-swatch {
+    .cz-color-swatch,
+    .cz-color-chip::before,
+    .cz-color-dot {
       forced-color-adjust: none;
+    }
+    :where(.cz-color-field, .cz-color-hex, .cz-color-percent) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
     }
   }
 }

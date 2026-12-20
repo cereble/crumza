@@ -43,19 +43,21 @@
       color var(--cz-hover) var(--cz-ease),
       background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-breadcrumbs a:is(:focus-visible, :active) {
+  .cz-breadcrumbs a:active:not(:where(:focus-visible)) {
     background: var(--cz-wash);
     color: var(--cz-ink);
   }
   @media (hover: hover) {
-    .cz-breadcrumbs a:hover {
+    .cz-breadcrumbs a:hover:not(:where(:focus-visible)) {
       background: var(--cz-wash);
       color: var(--cz-ink);
     }
   }
-  /* The wash shows focus, so the link draws no ring. */
+  /* The focus plate shows focus, so the link draws no ring. */
   .cz-breadcrumbs a:focus-visible {
     outline: none;
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   .cz-breadcrumbs [aria-current="page"] {
     color: var(--cz-ink);

@@ -3,7 +3,9 @@
 @layer crumza.components {
   /*
    * Combobox: a field that filters its list as you type. The list grows out of the field, one plate marks the
-   * active option, and the matched part of each option is inked while the rest stays quiet.
+   * active option, and while a search is typed the matched part of each option is inked and the rest stays quiet.
+   * Its options are built as every list's rows are (menu, select, command): ink text, at least the row's height, an
+   * 8 px gap and the one check mark.
    */
   .cz-combobox {
     position: relative;
@@ -47,17 +49,21 @@
       inset-inline: -6px -14px;
     }
   }
-  .cz-combobox-toggle:is(:focus-visible, :active) {
+  .cz-combobox-toggle:not(:where(:disabled, [aria-disabled="true"])):active {
     background: var(--cz-wash-2);
     color: var(--cz-ink);
   }
   @media (hover: hover) {
-    .cz-combobox-toggle:hover {
+    .cz-combobox-toggle:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: var(--cz-wash-2);
       color: var(--cz-ink);
     }
   }
-  .cz-combobox-toggle:active {
+  .cz-combobox-toggle:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-combobox-toggle:active:not(:disabled, [aria-disabled="true"]) {
     scale: var(--cz-press);
     transition:
       background-color var(--cz-hover) var(--cz-ease),
@@ -67,6 +73,10 @@
   }
   .cz-combobox[data-open] .cz-combobox-toggle {
     rotate: 180deg;
+  }
+  .cz-combobox-toggle:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
   /* The list also is a popover, so it names both classes to win over the popover's own padding and width. */
   .cz-popover.cz-listbox {
@@ -88,15 +98,16 @@
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-option {
+    /* At least a finger's height on a touch screen, with sides twice the space above and below the label. */
+    --_row: max(var(--cz-h-md), var(--cz-touch-row));
     display: flex;
     align-items: center;
     gap: 8px;
-    /* At least a finger's height on a touch screen, with sides twice the space above and below the label. */
-    min-height: max(var(--cz-h-md), var(--cz-touch-row));
-    padding: 0 calc(max(var(--cz-h-md), var(--cz-touch-row)) - var(--cz-leading));
+    min-height: var(--_row);
+    padding: 0 calc(var(--_row) - var(--cz-leading));
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
-    color: var(--cz-ink-2);
+    color: var(--cz-ink);
     cursor: pointer;
     user-select: none;
     transition: background-color var(--cz-hover) var(--cz-ease);
@@ -108,30 +119,35 @@
   .cz-listbox[data-cz-touch] > .cz-option:active {
     background: var(--cz-list-plate);
   }
+  .cz-option:not([aria-selected="true"]):has(mark) {
+    color: var(--cz-ink-2);
+  }
   .cz-option mark {
     border-radius: var(--cz-radius-xs);
+    corner-shape: var(--cz-shape);
     background: none;
     color: var(--cz-ink);
     font-weight: var(--cz-w-label);
+  }
+  .cz-option[aria-selected="true"] mark {
+    color: inherit;
   }
   .cz-option[aria-selected="true"] {
     color: var(--cz-tone-11);
     font-weight: var(--cz-w-label);
   }
+  /* The chosen option's check, at the row's end, draws itself in from the start as a select's does. */
   .cz-option-check {
-    width: 14px;
-    height: 14px;
+    flex: none;
+    width: 16px;
+    height: 16px;
     margin-inline-start: auto;
-    color: var(--cz-tone-11);
-    opacity: 0;
-    scale: calc(1 - 0.5 * var(--cz-travel));
-    transition:
-      opacity var(--cz-hover) var(--cz-ease),
-      scale var(--cz-lively);
+    color: currentColor;
+    clip-path: inset(0 calc(50% + 50% * var(--cz-dir)) 0 calc(50% - 50% * var(--cz-dir)));
+    transition: clip-path var(--cz-layout);
   }
   .cz-option[aria-selected="true"] .cz-option-check {
-    opacity: 1;
-    scale: 1;
+    clip-path: inset(0);
   }
   .cz-option-empty {
     padding: 6px 10px;

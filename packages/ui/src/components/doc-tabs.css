@@ -71,23 +71,37 @@
     --app-region: no-drag;
     -webkit-app-region: no-drag;
   }
-  .cz-doctab:focus-visible {
-    color: var(--cz-ink);
-  }
   /* A finger chooses a tab as it lifts, so until then the press shows the wash a pointer's hover would. */
-  .cz-doctab:not([aria-selected="true"]):is(:focus-visible, :active) {
+  .cz-doctab:not([aria-selected="true"], :focus-visible, [aria-disabled="true"]):active {
     background: var(--cz-wash);
   }
   @media (hover: hover) {
-    .cz-doctab:hover {
+    .cz-doctab:hover:not(:where([aria-disabled="true"])) {
       color: var(--cz-ink);
     }
-    .cz-doctab:not([aria-selected="true"]):hover {
+    .cz-doctab:not([aria-selected="true"], :focus-visible, [aria-disabled="true"]):hover {
       background: var(--cz-wash);
     }
   }
   .cz-doctab[aria-selected="true"] {
     color: var(--cz-ink);
+  }
+  .cz-doctab[aria-selected="true"] > svg {
+    color: var(--cz-tone-11);
+  }
+  /*
+   * The focused tab paints itself in the focus plate, over the chosen tab's paper, and hands the plate's ink to its
+   * icon and its close mark.
+   */
+  .cz-doctabs > .cz-doctab:focus-visible {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-doctab[aria-disabled="true"] {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
   /* On a touch screen a tab's target takes the strip's whole height, the edge it hangs from included. */
   @media (pointer: coarse) {
@@ -100,7 +114,7 @@
       inset: 0 0 -4px;
     }
   }
-  .cz-doctabs:not([data-cz-glide-host]) > .cz-doctab[aria-selected="true"] {
+  .cz-doctabs:not([data-cz-glide-host]) > .cz-doctab[aria-selected="true"]:not(:focus-visible) {
     background: var(--cz-page);
   }
   .cz-doctab > svg {
@@ -111,6 +125,11 @@
     transition:
       color var(--cz-hover) var(--cz-ease),
       translate var(--cz-lively);
+  }
+  @media (hover: hover) {
+    .cz-doctab:hover:not(:where([aria-disabled="true"])) > svg {
+      translate: 0 calc(-1px * var(--cz-travel));
+    }
   }
   .cz-doctab-label {
     min-width: 0;
@@ -148,7 +167,7 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
       center / contain no-repeat;
     opacity: 0;
-    scale: 0.5;
+    scale: calc(1 - 0.5 * var(--cz-travel));
   }
   .cz-doctab-close::after {
     width: 8px;
@@ -156,7 +175,7 @@
     border-radius: 50%;
     background: currentColor;
     opacity: 0;
-    scale: 0;
+    scale: calc(1 - var(--cz-travel));
   }
   .cz-doctab:is([aria-selected="true"], :focus-visible) .cz-doctab-close::before {
     opacity: 1;
@@ -174,7 +193,7 @@
     }
     .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::before {
       opacity: 0;
-      scale: 0.5;
+      scale: calc(1 - 0.5 * var(--cz-travel));
     }
     .cz-doctab[data-edited]:not(:hover) .cz-doctab-close::after {
       opacity: 1;
@@ -192,7 +211,7 @@
     }
     .cz-doctab[data-edited]:not([aria-selected="true"]) .cz-doctab-close::before {
       opacity: 0;
-      scale: 0.5;
+      scale: calc(1 - 0.5 * var(--cz-travel));
     }
     .cz-doctab[data-edited]:not([aria-selected="true"]) .cz-doctab-close::after {
       opacity: 1;
@@ -212,16 +231,21 @@
   }
   /*
    * On a touch screen the close mark's target reaches 44 px across, into the tab's own label and to its end, while the
-   * mark and its fill keep their size.
+   * mark and its fill keep their size: the fill is clipped to the content, and its corner grows by the reach so the
+   * clipped fill keeps the small corner.
    */
   @media (pointer: coarse) {
     .cz-doctab-close {
-      margin: -12px;
-      padding: 12px;
-      border-radius: calc(var(--cz-radius-xs) + 12px);
+      --_reach: 12px;
+      /* The reach adds to the mark's size rather than eating into it, whatever the page's own reset says. */
+      box-sizing: content-box;
+      margin: calc(-1 * var(--_reach));
+      padding: var(--_reach);
+      border-radius: calc(var(--cz-radius-xs) + var(--_reach));
       background-clip: content-box;
     }
   }
+  /* A new-tab button after the last tab. */
   .cz-doctabs-add {
     flex: none;
     align-self: center;
@@ -229,9 +253,6 @@
   }
 
   /* At the foot of a window, as a spreadsheet's sheets sit: the chosen tab hangs from the page above it. */
-  .cz-doctabs[data-place="bottom"] {
-    align-items: stretch;
-  }
   .cz-doctabs[data-place="bottom"] > .cz-doctab {
     margin-top: 0;
     margin-bottom: 4px;
@@ -243,7 +264,7 @@
 
   /* Dragging: the held tab rides above the others, which slide aside as it passes them. */
   .cz-doctab[data-dragging] {
-    z-index: 2;
+    z-index: var(--cz-z-lift);
     color: var(--cz-ink);
     background: var(--cz-page);
   }
@@ -253,20 +274,12 @@
 
   @media (forced-colors: active) {
     .cz-doctab[aria-selected="true"] {
-      outline: 1px solid Highlight;
-      outline-offset: -1px;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
     .cz-doctab-close::before,
     .cz-doctab-close::after {
       background: CanvasText;
-    }
-  }
-  .cz-doctab[aria-selected="true"] > svg {
-    color: var(--cz-tone-11);
-  }
-  @media (hover: hover) {
-    .cz-doctab:hover > svg {
-      translate: 0 calc(-1px * var(--cz-travel));
     }
   }
 }

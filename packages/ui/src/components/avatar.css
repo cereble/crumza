@@ -46,12 +46,12 @@
     content: "";
     position: absolute;
     inset-inline-end: -2px;
-    bottom: -2px;
+    inset-block-end: -2px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--cz-success-9);
-    animation: cz-breathe-dot 2.4s var(--cz-ease) infinite;
+    animation: cz-breathe-dot var(--cz-breathe) var(--cz-ease) infinite;
   }
   /* A group sits close; hovering it spreads the faces apart (each by its --cz-index) and lifts the one under the pointer. */
   .cz-avatar-group {

@@ -51,15 +51,17 @@
   .cz-segmented[data-glide] > label:has(:checked) {
     background: transparent;
   }
+  /* A choice that cannot be used, or one that shows keyboard focus, keeps its look under the pointer. */
   @media (hover: hover) {
-    .cz-segmented > label:hover {
+    .cz-segmented > label:not(:has(:disabled, :focus-visible)):hover {
       color: var(--cz-ink);
     }
   }
+  /* The focused choice paints the focus plate itself, over the gliding plate when there is one. */
   .cz-segmented > label:has(:focus-visible),
   .cz-segmented[data-glide] > label:has(:focus-visible) {
-    background: var(--cz-wash-2);
-    color: var(--cz-ink);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
 
   .cz-segmented > label:active:not(:has(:disabled)) {
@@ -67,7 +69,7 @@
     transition-duration: var(--cz-press-in);
   }
   .cz-segmented > label:has(:disabled) {
-    opacity: 0.5;
+    opacity: var(--cz-disabled);
     cursor: not-allowed;
   }
 

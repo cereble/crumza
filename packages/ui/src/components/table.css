@@ -34,8 +34,20 @@
     padding: 0 12px;
   }
   /* Alternate rows carry a faint tone, unless the table says data-striped="false". */
-  .cz-table:not([data-striped="false"]) tbody tr:nth-child(odd) td {
+  .cz-table:not([data-striped="false"]) tbody tr:nth-child(odd):not(:focus-visible) td {
     background: var(--cz-fill-1);
+  }
+  /*
+   * A row that takes focus itself (a tabindex on the row) paints its cells in the focus plate, under the gliding wash,
+   * and hands the plate's ink to what they hold. A link, button or field in a row shows its own focus.
+   */
+  .cz-table tbody tr:focus-visible {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+  }
+  .cz-table tbody tr:focus-visible > td {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   .cz-table td:first-child {
     border-start-start-radius: var(--cz-radius-md);
@@ -76,17 +88,27 @@
       rotate var(--cz-lively),
       opacity var(--cz-hover) var(--cz-ease);
   }
-  .cz-table-sort:is(:focus-visible, :active) {
+  .cz-table-sort:active:not(:where(:focus-visible, :disabled, [aria-disabled="true"])) {
     background: var(--cz-wash-2);
     color: var(--cz-ink);
   }
   @media (hover: hover) {
-    .cz-table-sort:hover {
+    .cz-table-sort:hover:not(:where(:focus-visible, :disabled, [aria-disabled="true"])) {
       background: var(--cz-wash-2);
       color: var(--cz-ink);
     }
   }
-  .cz-table-sort:active {
+  /* A focused sort button paints itself in the focus plate; a sorted column's tone turns to the plate's ink. */
+  .cz-table-sort:focus-visible {
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-table-sort:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
+  }
+  .cz-table-sort:active:not(:where(:disabled, [aria-disabled="true"])) {
     scale: var(--cz-press);
     transition:
       background-color var(--cz-hover) var(--cz-ease),

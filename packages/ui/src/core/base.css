@@ -7,6 +7,7 @@
    * normal rule in later layers. hidden="until-found" stays findable.
    */
   [hidden]:not([hidden="until-found"]) {
+    /* biome-ignore lint/complexity/noImportantStyles: hidden must beat every component's display, as said above. */
     display: none !important;
   }
   html {
@@ -178,6 +179,8 @@
         .cz-table-sort,
         .cz-breadcrumbs a,
         .cz-color-field,
+        .cz-color-chip,
+        button.cz-status-item,
         .cz-check,
         .cz-switch
       ) {
@@ -199,6 +202,8 @@
         .cz-table-sort,
         .cz-breadcrumbs a,
         .cz-color-field,
+        .cz-color-chip,
+        button.cz-status-item,
         .cz-check,
         .cz-switch
       )::after {

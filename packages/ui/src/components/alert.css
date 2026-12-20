@@ -17,7 +17,7 @@
   .cz-alert > svg {
     width: 16px;
     height: 16px;
-    margin-top: 2px;
+    margin-block-start: 2px;
     color: var(--cz-tone-11);
     animation: cz-pop-in var(--cz-pop) both;
   }
@@ -61,23 +61,29 @@
     width: 12px;
     height: 12px;
   }
+  /* Focused, the close button takes the focus plate in the alert's tone, and keeps it under the pointer. */
   .cz-alert-close:focus-visible {
-    background: color-mix(in oklab, var(--cz-tone-11) 14%, transparent);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
     rotate: calc(90deg * var(--cz-travel));
   }
   @media (hover: hover) {
-    .cz-alert-close:hover {
+    .cz-alert-close:not(:disabled, [aria-disabled="true"], :focus-visible):hover {
       background: color-mix(in oklab, var(--cz-tone-11) 14%, transparent);
       rotate: calc(90deg * var(--cz-travel));
     }
   }
-  .cz-alert-close:active {
+  .cz-alert-close:not(:disabled, [aria-disabled="true"]):active {
     background: color-mix(in oklab, var(--cz-tone-11) 14%, transparent);
     scale: var(--cz-press);
     transition:
       background-color var(--cz-hover) var(--cz-ease),
       rotate var(--cz-lively),
       scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-alert-close:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
 
   @media (prefers-reduced-motion: reduce) {

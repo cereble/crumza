@@ -37,25 +37,27 @@
       scale var(--cz-lively);
   }
   .cz-tab[aria-selected="true"] {
-    background: var(--cz-tone-soft);
     color: color-mix(in oklab, var(--cz-tone-11) 66%, var(--cz-ink));
   }
-  .cz-tabs-list[data-glide] > .cz-tab {
-    background: transparent;
+  /* Without the plate (no script), the chosen tab carries its own fill; with it, the plate is the fill. */
+  .cz-tab[aria-selected="true"]:not(:where([data-glide]) > *) {
+    background: var(--cz-tone-soft);
   }
   @media (hover: hover) {
-    .cz-tab:hover {
+    .cz-tab:hover:not(:where(:disabled, [aria-disabled="true"])) {
       color: var(--cz-ink);
     }
   }
-  .cz-tab:focus-visible {
-    color: var(--cz-ink);
+  /* The focused tab paints itself in the focus plate, over the gliding plate and over a chosen tab's fill. */
+  .cz-tabs-list > .cz-tab:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
-  /* Without the plate (no script), the chosen tab shows focus a step deeper. */
-  .cz-tabs-list:not([data-glide]) > .cz-tab[aria-selected="true"]:focus-visible {
-    background: var(--cz-fill-3);
+  .cz-tab:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
-  .cz-tab:active {
+  .cz-tab:active:not(:where(:disabled, [aria-disabled="true"])) {
     scale: var(--cz-press);
     transition:
       color var(--cz-hover) var(--cz-ease),

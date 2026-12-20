@@ -34,35 +34,36 @@
     cursor: pointer;
     transition:
       color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
   .cz-page[aria-current="page"] {
-    background: var(--cz-tone-soft);
     color: var(--cz-tone-11);
   }
-  .cz-pagination[data-glide] > .cz-page {
-    background: transparent;
-  }
-  .cz-page:is(:focus-visible, :active) {
-    color: var(--cz-ink);
+  /* Without the plate (no script), the current page carries its own fill; with it, the plate is the fill. */
+  .cz-page[aria-current="page"]:not(:where([data-glide]) > *) {
+    background: var(--cz-tone-soft);
   }
   @media (hover: hover) {
-    .cz-page:hover {
+    .cz-page:hover:not(:where(:disabled, [aria-disabled="true"])) {
       color: var(--cz-ink);
     }
   }
-  /* Without the plate (no script), the current page shows focus a step deeper. */
-  .cz-pagination:not([data-glide]) > .cz-page[aria-current="page"]:focus-visible {
-    background: var(--cz-fill-3);
+  /* The focused page paints itself in the focus plate, over the gliding plate and over the current page's fill. */
+  .cz-pagination > .cz-page:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
-  .cz-page:active {
+  .cz-page:active:not(:where(:disabled, [aria-disabled="true"])) {
+    color: var(--cz-ink);
     scale: var(--cz-press);
     transition:
       color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-press-in) var(--cz-ease);
   }
-  .cz-page:disabled {
-    opacity: 0.35;
+  .cz-page:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
     cursor: not-allowed;
   }
   .cz-page svg {
@@ -70,17 +71,17 @@
     height: 16px;
     transition: translate var(--cz-snappy);
   }
-  .cz-page[data-step="prev"]:focus-visible:not(:disabled) svg {
+  .cz-page[data-step="prev"]:focus-visible:not(:disabled, [aria-disabled="true"]) svg {
     translate: calc(-2px * var(--cz-dir) * var(--cz-travel)) 0;
   }
-  .cz-page[data-step="next"]:focus-visible:not(:disabled) svg {
+  .cz-page[data-step="next"]:focus-visible:not(:disabled, [aria-disabled="true"]) svg {
     translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
   }
   @media (hover: hover) {
-    .cz-page[data-step="prev"]:hover:not(:disabled) svg {
+    .cz-page[data-step="prev"]:hover:not(:disabled, [aria-disabled="true"]) svg {
       translate: calc(-2px * var(--cz-dir) * var(--cz-travel)) 0;
     }
-    .cz-page[data-step="next"]:hover:not(:disabled) svg {
+    .cz-page[data-step="next"]:hover:not(:disabled, [aria-disabled="true"]) svg {
       translate: calc(2px * var(--cz-dir) * var(--cz-travel)) 0;
     }
   }
@@ -102,7 +103,7 @@
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
-    .cz-page:disabled {
+    .cz-page:is(:disabled, [aria-disabled="true"]) {
       color: GrayText;
       outline-color: GrayText;
     }

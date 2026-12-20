@@ -3,16 +3,21 @@
 @layer crumza.components {
   /*
    * Command palette: search everything. It grows out of what opened it, the list resizes on a spring as you type,
-   * and one plate follows the pointer and the arrow keys.
+   * and one plate, the focus plate, follows the pointer and the arrow keys. It hangs from 12% down the screen, centred
+   * from the middle rather than by margins, so a page's reset of every margin cannot pin it to a corner.
    */
   .cz-command {
     box-sizing: border-box;
     /* An item's height, at least a finger's on a touch screen; its sides and the headings' follow it. */
     --_row: max(calc(var(--cz-h-md) + 4px), var(--cz-touch-row));
+    position: fixed;
+    inset-block: 12vh auto;
+    inset-inline: 50% auto;
     width: min(560px, calc(100vw - 32px));
     max-width: none;
     max-height: min(460px, calc(100dvh - 96px));
-    margin: 12vh auto auto;
+    margin: 0;
+    translate: calc(-50% * var(--cz-dir)) 0;
     padding: 0;
     overflow: hidden;
     border: 0;
@@ -43,7 +48,7 @@
   .cz-command-search > input {
     flex: 1;
     min-width: 0;
-    height: var(--cz-h-md);
+    height: var(--cz-field-h);
     padding: 0;
     border: 0;
     background: transparent;
@@ -65,8 +70,12 @@
     padding: 4px 8px 8px;
     scroll-padding: 4px;
   }
+  /*
+   * The active item is where the keys are, though focus stays in the search: its plate is the focus plate, 3:1 or more
+   * from the list, and its words turn to read on it as the plate arrives.
+   */
   .cz-command-list > .cz-glide {
-    --_glide: var(--cz-tone-soft);
+    --_glide: var(--cz-focus);
     --_glide-radius: var(--cz-radius-md);
   }
   .cz-command-group[hidden],
@@ -84,7 +93,7 @@
   .cz-command-item {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-height: var(--_row);
     /* Sides twice the space above and below the label: the row less the line. */
     padding: 0 calc(var(--_row) - var(--cz-leading));
@@ -93,11 +102,25 @@
     color: var(--cz-ink);
     cursor: pointer;
     user-select: none;
-    transition: background-color var(--cz-hover) var(--cz-ease);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      color var(--cz-snappy);
+  }
+  /* Its words read on the plate only while the plate is shown under it; a pointer leaving the list hides the plate. */
+  .cz-command-list:is(:has(> .cz-glide[data-shown]), :not([data-cz-glide-host]))
+    .cz-command-item[aria-selected="true"] {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    color: var(--cz-on-focus);
+  }
+  /* Without the plate (no script), the active item paints the focus plate itself. */
+  .cz-command-list:not([data-cz-glide-host]) .cz-command-item[aria-selected="true"] {
+    background: var(--cz-focus);
   }
   /* A finger gets no plate, so the item it presses takes the plate's tone itself. */
   .cz-command-list[data-cz-touch] .cz-command-item:active {
-    background: var(--cz-tone-soft);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   .cz-command-item svg {
     flex: none;

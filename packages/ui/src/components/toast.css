@@ -10,7 +10,7 @@
     position: fixed;
     inset-inline-end: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    z-index: 60;
+    z-index: var(--cz-z-toast);
     width: min(360px, calc(100vw - 32px));
     height: 0;
     margin: 0;
@@ -45,7 +45,7 @@
     transition:
       translate var(--cz-smooth),
       scale var(--cz-smooth),
-      opacity 200ms var(--cz-ease),
+      opacity var(--cz-fade) var(--cz-ease),
       height var(--cz-smooth);
   }
   @starting-style {
@@ -56,7 +56,7 @@
     }
   }
   .cz-toast > * {
-    transition: opacity 200ms var(--cz-ease);
+    transition: opacity var(--cz-fade) var(--cz-ease);
   }
   .cz-toast[data-behind] > * {
     opacity: 0;
@@ -65,7 +65,7 @@
   .cz-toast:is([data-dragging], [data-thrown]) {
     transition:
       scale var(--cz-smooth),
-      opacity 200ms var(--cz-ease),
+      opacity var(--cz-fade) var(--cz-ease),
       height var(--cz-smooth);
   }
   .cz-toast[data-dragging] {
@@ -77,13 +77,13 @@
     scale: calc(var(--_cz-s, 1) * (1 - 0.04 * var(--cz-travel)));
     pointer-events: none;
     transition:
-      translate 220ms var(--cz-ease-in),
-      scale 220ms var(--cz-ease-in),
-      opacity 180ms var(--cz-ease-in);
+      translate var(--cz-fade) var(--cz-ease-in),
+      scale var(--cz-fade) var(--cz-ease-in),
+      opacity var(--cz-fade) var(--cz-ease-in);
   }
   .cz-toast[data-leaving="swipe"] {
     translate: var(--_cz-dx, 0px) var(--_cz-y, 0px);
-    transition: opacity 200ms var(--cz-ease);
+    transition: opacity var(--cz-fade) var(--cz-ease);
   }
   .cz-toast-text {
     flex: 1;
@@ -107,15 +107,24 @@
       background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
-  .cz-toast-action:is(:focus-visible, :active) {
+  .cz-toast-action:not(:where(:disabled, [aria-disabled="true"])):active {
     background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
   }
   @media (hover: hover) {
-    .cz-toast-action:hover {
+    .cz-toast-action:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
     }
   }
-  .cz-toast-action:active {
+  /* On an inverted toast, focus inverts back: the page's colours, 3:1 or more from the toast and its resting action. */
+  .cz-toast-action:focus-visible {
+    background: var(--cz-on-invert);
+    color: var(--cz-invert);
+  }
+  .cz-toast-action:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
+  }
+  .cz-toast-action:active:not(:disabled, [aria-disabled="true"]) {
     scale: var(--cz-press);
     transition:
       background-color var(--cz-hover) var(--cz-ease),
