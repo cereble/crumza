@@ -76,7 +76,7 @@ function InputDemo() {
         </Button>
       </form>
       <Field label="Company" hint="Set by your workspace.">
-        <Input defaultValue="Cereble" disabled />
+        <Input defaultValue="Harbor" disabled />
       </Field>
       <Field label="Notes">
         <Input multiline placeholder="Grows with what you write" />

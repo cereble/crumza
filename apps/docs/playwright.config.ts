@@ -12,5 +12,11 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 900 } } },
     { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1360, height: 900 } } },
+    // Firefox runs only the check that every gliding plate lands on its item, where each engine's layout counts.
+    {
+      name: 'firefox',
+      testMatch: '**/alignment.spec.ts',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1360, height: 900 } },
+    },
   ],
 });

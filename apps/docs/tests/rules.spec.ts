@@ -73,7 +73,7 @@ const audit = (page: Page): Promise<Audit> =>
         labelHeight *= Math.max(1, lines.size);
       }
       const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - labelHeight) / 2);
-      // Crumza's rule (IP, 2026-12-08): the sides are twice the space above and below the label.
+      // Crumza's rule: the sides are twice the space above and below the label.
       if (Math.abs(ratio - 2) > 0.05) out.ratios.push(`${name(el)} ${ratio.toFixed(2)}`);
     }
     return out;

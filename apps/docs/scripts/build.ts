@@ -13,7 +13,7 @@ const crumza = (...args: string[]): void => {
 };
 rmSync(`${root}src/crumza`, { recursive: true, force: true });
 crumza('init', '--yes', '--force', '--no-agents', '--framework', 'html', '--typescript', '--dir', 'src/crumza');
-crumza('add', '--all', '--yes');
+crumza('add', '--all', '--icons', '--yes');
 
 // The docs open straight from disk, where module scripts are blocked, so everything is bundled into classic files.
 const target = ['chrome123', 'edge123', 'safari17.5', 'firefox128'];

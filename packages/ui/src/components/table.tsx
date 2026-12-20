@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 import { animate } from '../lib/motion/animate.ts';
-import { glide } from '../lib/motion/glide.ts';
+import { type Glide, glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 
@@ -79,11 +79,13 @@ export function Table({ columns, striped = true, className, children, ref, ...pr
   const [sort, setSort] = useState<Sort | null>(null);
   // Where each row stood before a sort, so it can slide from there to its new place.
   const moving = useRef<{ readonly rows: HTMLTableRowElement[]; readonly tops: number[] } | null>(null);
+  const wash = useRef<Glide | null>(null);
 
   useEffect(() => {
     const root = own.current;
     if (!root) return;
     const plate = glide(root, { items: ACTING, className: 'cz-glide-over' });
+    wash.current = plate;
     // Over a row of data the wash leaves, rather than staying on the last row that acts.
     const leave = (event: PointerEvent): void => {
       const row = event.target instanceof Element ? event.target.closest('tbody tr') : null;
@@ -93,6 +95,7 @@ export function Table({ columns, striped = true, className, children, ref, ...pr
     return () => {
       root.removeEventListener('pointerover', leave);
       plate.destroy();
+      wash.current = null;
     };
   }, []);
 
@@ -104,7 +107,7 @@ export function Table({ columns, striped = true, className, children, ref, ...pr
     const spring = springEasing(SPRING.smooth);
     moved.rows.forEach((row, i) => {
       const dy = (moved.tops[i] ?? 0) - row.getBoundingClientRect().top;
-      if (Math.abs(dy) > 0.5) void animate(row, { transform: [`translateY(${dy}px)`, 'none'] }, spring);
+      if (Math.abs(dy) > 0.5) void animate(row, { translate: [`0 ${dy}px`, '0 0'] }, spring);
     });
   });
 
@@ -123,6 +126,8 @@ export function Table({ columns, striped = true, className, children, ref, ...pr
     const direction = sort?.column === column && sort.direction === 'ascending' ? 'descending' : 'ascending';
     const current = [...(body.current?.rows ?? [])];
     moving.current = { rows: current, tops: current.map((row) => row.getBoundingClientRect().top) };
+    // The rows slide out from under the wash, so it leaves with them and comes back with the pointer's next move.
+    wash.current?.hide();
     setSort({ column, direction });
   };
 

@@ -9,7 +9,7 @@ import {
 import { openDocs } from './page.ts';
 
 const BRANDS: Record<string, BrandInput> = {
-  mochi: { primary: '#66736c' },
+  sage: { primary: '#66736c' },
   green: { primary: '#245c46' },
   orange: { primary: '#fe4f05', danger: '#e11d48' },
   yellow: { primary: '#facc15', secondary: '#7c3aed' },
@@ -100,7 +100,7 @@ test('a brand set on one element re-colours only that element', async ({ page })
     return [hex(plain), hex(branded)];
   });
   expect(fills).toEqual([
-    defineBrand(BRANDS.mochi as BrandInput).colors.primary.light[8],
+    defineBrand(BRANDS.sage as BrandInput).colors.primary.light[8],
     defineBrand({ primary: '#e11d48' }).colors.primary.light[8],
   ]);
 });

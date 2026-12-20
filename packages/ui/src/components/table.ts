@@ -46,6 +46,8 @@ export function table(root: HTMLElement): Disposer {
         const order = numeric ? number(value(a)) - number(value(b)) : value(a).localeCompare(value(b));
         return direction === 'ascending' ? order : -order;
       });
+      // The rows slide out from under the wash, so it leaves with them and comes back with the pointer's next move.
+      plate.hide();
       void reorder(rows, () => body.append(...sorted));
     },
     { signal: controller.signal },

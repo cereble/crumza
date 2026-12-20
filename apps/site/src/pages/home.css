@@ -561,17 +561,6 @@
 .lab-controls [data-back] svg {
   rotate: 180deg;
 }
-#start .docs-code {
-  min-width: 0;
-  margin: 0;
-  padding: 16px;
-  background: var(--cz-fill-1);
-  color-scheme: dark;
-}
-#start .docs-pre {
-  line-height: 2;
-  color: var(--cz-ink);
-}
 @media (max-width: 1099.98px) {
   .hero {
     padding-block: 28px 42px;
@@ -669,13 +658,6 @@
     inline-size: 96px;
     block-size: 96px;
     margin: 0;
-  }
-  #start .docs-pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  #start .docs-code {
-    padding: 4px;
   }
 }
 @media (max-width: 359.98px) {

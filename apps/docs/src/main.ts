@@ -29,7 +29,7 @@ const toast = (message: string, action?: string): void => {
   toasts?.add(message, action ? { action, onAction: () => toasts.add('Restored') } : {});
 };
 
-// Brand: one variable re-colours the page, live. Mochi is the stylesheet's own default.
+// Brand: one variable re-colours the page, live. Sage is the stylesheet's own default.
 const root = document.documentElement;
 const presets = $$<HTMLButtonElement>('#brand-presets [data-brand]');
 const primaryInput = $<HTMLInputElement>('#brand-primary');
@@ -41,7 +41,7 @@ const showBrand = (): void => {
     .map((name) => [name, root.style.getPropertyValue(`--cz-brand-${name}`)] as const)
     .filter(([, value]) => value)
     .map(([name, value]) => `  --cz-brand-${name}: ${value};`);
-  brandCode.textContent = `:root {\n${lines.length > 0 ? lines.join('\n') : '  /* Mochi, the default */'}\n}`;
+  brandCode.textContent = `:root {\n${lines.length > 0 ? lines.join('\n') : '  /* Sage, the default */'}\n}`;
 };
 const setBrand = (name: 'primary' | 'danger', value: string): void => {
   if (value) root.style.setProperty(`--cz-brand-${name}`, value);

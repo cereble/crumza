@@ -21,7 +21,7 @@ export function copy(button: HTMLButtonElement): Disposer {
   button.addEventListener(
     'click',
     () => {
-      const value = button.dataset['copy'] ?? button.querySelector('code')?.textContent ?? '';
+      const value = button.dataset.copy ?? button.querySelector('code')?.textContent ?? '';
       void toClipboard(value).then((done) => {
         if (!done) return;
         button.setAttribute('data-copied', '');

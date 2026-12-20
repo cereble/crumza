@@ -27,10 +27,10 @@ export function platform(): Platform {
 
 /**
  * A title bar for a frameless window. Without `data-platform` it takes the platform's own layout. A window button
- * fires a cancelable `cz:window` with a `WindowDetail`; when nothing cancels it, the button calls the preload's
- * `window.windowControls` (`close`, `minimize`, `toggleMaximize`), the convention Bunmaska's guide uses. On macOS a
- * double-click on the bar zooms the window, as the platform's own bar does (Windows does it by itself). While the
- * window is in the background the bar shows `data-inactive`.
+ * fires a cancelable `cz:window` with a `WindowDetail`; when nothing cancels it, the button calls
+ * `window.windowControls` (`close`, `minimize`, `toggleMaximize`), which the desktop shell's preload script provides.
+ * On macOS a double-click on the bar zooms the window, as the platform's own bar does (Windows does it by itself).
+ * While the window is in the background the bar shows `data-inactive`.
  */
 export function titlebar(root: HTMLElement): Disposer {
   if (!root.dataset.platform) root.dataset.platform = platform();
