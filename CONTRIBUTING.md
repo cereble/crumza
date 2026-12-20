@@ -61,6 +61,12 @@ of them.
 3. Describe it in `apps/site/src/docs/icons/<name>.ts` as an `IconDoc`, with a line for how each design moves, and list
    it in that folder's `index.ts`.
 
+Draw every icon yourself: do not trace one or copy its path data from another icon set, whatever that set's licence.
+If a drawing does start from someone else's, say so in the pull request, keep their notice in the icon's files and add
+it to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); `packages/ui/tests/notices.test.ts` holds the two together.
+An icon of a company's mark goes in the group `Brands and social` with the tag `brand`, so its docs say whose mark it
+is.
+
 ## Pull requests
 
 Keep a pull request to one change, say what it changes and how you checked it, and run `pnpm validate` first. The title

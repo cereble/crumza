@@ -11,7 +11,8 @@ if [ -z "${GITHUB_OUTPUT:-}" ]; then trap 'rm -rf "$work"' EXIT; fi
 tarball="$(ls "$work"/crumza-*.tgz)"
 
 listing="$(tar -tzf "$tarball")"
-for file in package/LICENSE package/README.md package/package.json package/dist/cli.js package/registry/index.json; do
+for file in package/LICENSE package/THIRD_PARTY_NOTICES.md package/README.md package/package.json package/dist/cli.js \
+  package/registry/index.json; do
   grep -qx "$file" <<<"$listing" || { echo "::error::$file is missing from the package"; exit 1; }
 done
 if grep -q -E '^package/(src|tests|scripts)/' <<<"$listing"; then
@@ -34,6 +35,9 @@ for file in crumza.json crumza/crumza.css crumza/enhance.js crumza/components/bu
 done
 npx --no -- crumza view button >view.txt
 grep -qx '# Button' view.txt || { echo "::error::view button did not print the button's docs"; exit 1; }
+# A drawing under another project's licence takes its notice along, in the JavaScript twin too.
+npx --no -- crumza add icon-github --yes
+grep -q 'ISC License' crumza/icons/github.js || { echo "::error::the GitHub icon lost its licence notice"; exit 1; }
 
 echo "Packed and checked: $tarball"
 if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "tarball=$tarball" >>"$GITHUB_OUTPUT"; fi

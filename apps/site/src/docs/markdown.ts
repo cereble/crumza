@@ -6,7 +6,7 @@
 import { url } from '../site.ts';
 import { htmlName, reactName } from './icons/assets.ts';
 import { iconExamples } from './icons/examples.ts';
-import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS } from './icons/shared.ts';
+import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS, iconNotes } from './icons/shared.ts';
 import { addItems, kit } from './kit.ts';
 import { exportsMarkdown, importPaths, modulesOf, stringConstant } from './reference.ts';
 import { dedent } from './render.ts';
@@ -189,9 +189,12 @@ export function iconMarkdown(icons: readonly IconDoc[]): string {
   ].join('\n\n');
 }
 
-/** An icon item's one line: its React components, and where the docs every icon shares are. */
+/** An icon item's docs: its React components, where the docs every icon shares are, and its notes. */
 const iconLine = (doc: IconDoc): string =>
-  `${series(doc.designs.map((design) => span(reactName(doc, design))))} in React, and the markup ${series(doc.designs.map((design) => span(htmlName(doc, design))))} for plain HTML, from \`./crumza/icons/${doc.slug}\`. How to use an icon: \`npx crumza view icon\`.`;
+  [
+    `${series(doc.designs.map((design) => span(reactName(doc, design))))} in React, and the markup ${series(doc.designs.map((design) => span(htmlName(doc, design))))} for plain HTML, from \`./crumza/icons/${doc.slug}\`. How to use an icon: \`npx crumza view icon\`.`,
+    ...iconNotes(doc).map(inline),
+  ].join('\n\n');
 
 /** Where a library's frameworks differ, the words for one file. */
 const FOR: Readonly<Record<string, string>> = { react: 'React projects only.', html: 'Plain HTML projects only.' };

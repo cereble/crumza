@@ -10,7 +10,8 @@
   "files": [
     "dist",
     "registry",
-    "schema"
+    "schema",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": ">=22.18"

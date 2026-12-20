@@ -9,7 +9,7 @@ import type { IconDesign, IconDoc } from '../types.ts';
 import { htmlName, iconDuration, iconSheet, iconSvg, importPath, reactName, sourceFiles } from './assets.ts';
 import { iconExamples, iconSample } from './examples.ts';
 import { ICON_GROUPS, ICONS } from './index.ts';
-import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS } from './shared.ts';
+import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS, iconNotes } from './shared.ts';
 
 const strip = (html: string): string =>
   html
@@ -49,6 +49,7 @@ const cell = (text: string): string => text.replace(/\s*\n\s*/g, ' ').replace(/\
  */
 function iconMarkdownPage(doc: IconDoc): string {
   const [lead] = iconExamples(doc);
+  const notes = iconNotes(doc);
   const fence = (source: string, lang: string): string => `\`\`\`${lang}\n${dedent(source)}\n\`\`\``;
   return [
     `# ${doc.name} icon`,
@@ -64,6 +65,7 @@ function iconMarkdownPage(doc: IconDoc): string {
       ),
     ].join('\n'),
     ...(lead ? ['## Example', fence(lead.html, 'html'), fence(lead.react, 'tsx')] : []),
+    ...(notes.length > 0 ? ['## Notes', notes.map(inline).join('\n\n')] : []),
     `Every icon's props, custom properties and use in plain HTML: ${url('/docs/icons/index.md')}`,
   ].join('\n\n');
 }
@@ -105,7 +107,8 @@ ${PROPERTIES_TABLE}`,
     ]),
   );
   add('Accessibility', list(ICON_ACCESSIBILITY));
-  if (doc.notes && doc.notes.length > 0) add('Notes', doc.notes.map((paragraph) => `<p>${paragraph}</p>`).join('\n'));
+  const notes = iconNotes(doc);
+  if (notes.length > 0) add('Notes', notes.map((paragraph) => `<p>${paragraph}</p>`).join('\n'));
   add(
     'Source',
     `<p>View the source on GitHub for ${sourceFiles(doc)
