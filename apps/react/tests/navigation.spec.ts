@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { motionEnds, openPage } from './page.ts';
 
 test('tabs: a click chooses the tab, shows its panel and tells the parent', async ({ page }) => {
   await openPage(page);
@@ -131,6 +131,19 @@ test('accordion: without exclusive, items open side by side; Enter closes one', 
   await page.keyboard.press('Enter');
   await expect(items.nth(0)).not.toHaveAttribute('open');
   await expect(items.nth(1)).toHaveAttribute('open', '');
+});
+
+test('accordion: an item hears only its own toggles, not those of an item nested in it', async ({ page }) => {
+  await openPage(page);
+  const outer = page.locator('#accordion-nested > details');
+  const inner = outer.locator('details');
+  await expect(outer).toHaveAttribute('open', '');
+  await motionEnds(outer);
+  const heard = await page.locator('#accordion-heard').textContent();
+  await inner.locator('summary').click();
+  await expect(inner).toHaveAttribute('open', '');
+  await motionEnds(outer);
+  await expect(page.locator('#accordion-heard')).toHaveText(heard ?? '');
 });
 
 test('breadcrumbs: every crumb before the last is a link; the last is the current page', async ({ page }) => {

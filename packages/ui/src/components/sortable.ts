@@ -1,5 +1,5 @@
 import { announce } from '../lib/announce.ts';
-import { composing, emit, label, labelOf, rtl, track } from '../lib/dom.ts';
+import { composing, emit, label, labelOf, rtl, type Tracker, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { capture, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
@@ -54,12 +54,13 @@ export function sortable(root: HTMLElement): Disposer {
     return horizontal ? { start: box.left, end: box.right } : { start: box.top, end: box.bottom };
   };
 
-  // The springs that carry items from where they showed to their new places after a move.
-  const flying = new Map<HTMLElement, Spring>();
+  // The springs that carry items from where they showed to their new places after a move, each with what it wrote:
+  // an item that lands has the page's own translate back, if it had one.
+  const flying = new Map<HTMLElement, { readonly spring: Spring; readonly wrote: Tracker }>();
   const land = (): void => {
-    for (const [one, spring] of flying) {
+    for (const { spring, wrote } of flying.values()) {
       spring.stop();
-      one.style.removeProperty('translate');
+      wrote();
     }
     flying.clear();
   };
@@ -76,14 +77,16 @@ export function sortable(root: HTMLElement): Disposer {
       const now = spanOf(one, horizontal).start;
       const delta = (shown.get(one) ?? now) - now;
       if (Math.abs(delta) < 0.5) continue;
+      const wrote = track();
       const spring: Spring = new Spring(delta, {
         config: SPRING.smooth,
-        onUpdate: (v) => (one.style.translate = Math.abs(v) < 0.01 ? '' : horizontal ? `${v}px 0` : `0 ${v}px`),
+        onUpdate: (v) => wrote.style(one, 'translate', horizontal ? `${v}px 0` : `0 ${v}px`),
         onRest: () => {
-          if (flying.get(one) === spring) flying.delete(one);
+          if (flying.get(one)?.spring === spring) flying.delete(one);
+          wrote();
         },
       });
-      flying.set(one, spring);
+      flying.set(one, { spring, wrote });
       spring.to(0);
     }
     plate.select();

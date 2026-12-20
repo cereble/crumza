@@ -56,8 +56,10 @@ const made = new WeakMap<HTMLElement, Toaster>();
  * A toast stack in `list` (an `ol`): new toasts rise from below, older ones tuck behind with a sliver showing,
  * the stack fans out while hovered or focused, or on a touch screen once tapped, and a toast swipes away toward the
  * inline end, thrown at the speed of the hand. Timers pause while the stack is open or the page is hidden; a toast
- * with an action has no timer. Toasts are announced politely, or at once when `urgent`. While a modal dialog is open
- * the stack lives inside the one on top, so it is heard and its actions stay usable, and goes back when it closes.
+ * with an action has no timer. Toasts are announced politely, or at once when `urgent`. The list is a manual popover,
+ * shown in the top layer while it holds a toast, so it sits at the window's corner over anything open. While a modal
+ * dialog is open the stack lives inside the one on top, so it is heard and its actions stay usable, and goes back when
+ * it closes.
  * Called again on the same list, it returns the stack it made, with its first options, until that is destroyed.
  */
 export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaster {
@@ -75,6 +77,9 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
   let tapped = false;
   const open = (): boolean => hovered || focused || tapped;
   if (!list.hasAttribute('aria-live')) t.attr(list, 'aria-live', 'polite');
+  // A manual popover, shown in the top layer while it holds a toast: there it is drawn against the window, even
+  // inside a modal dialog whose box would otherwise hold it, and nothing in the page covers or clips it.
+  if (list.getAttribute('popover') !== 'manual') t.attr(list, 'popover', 'manual');
   if (options.label && !list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) {
     t.attr(list, 'aria-label', options.label);
   }
@@ -126,7 +131,10 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     window.clearTimeout(entry.timer);
     if (entry.element.contains(document.activeElement)) handOff();
     entry.element.dataset.leaving = swiped ? 'swipe' : '';
-    window.setTimeout(() => entry.element.remove(), 320);
+    window.setTimeout(() => {
+      entry.element.remove();
+      show();
+    }, 320);
     // A stack a finger fanned out tucks back once there is nothing left to fan, so the next toast keeps its time.
     if (tapped && entries.length < 2) {
       tapped = false;
@@ -156,17 +164,34 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     fan();
   };
 
+  // In the top layer while it holds a toast, even one still leaving; out of it once empty, when it stays on the page
+  // as the live region the next toast is read out from.
+  const show = (): void => {
+    if (signal.aborted) return;
+    const holds = list.querySelector(':scope > .cz-toast') !== null;
+    const shown = list.matches(':popover-open');
+    if (holds && !shown && list.isConnected) list.showPopover();
+    else if (!holds && shown) list.hidePopover();
+  };
+
   // While a modal dialog is open, everything outside the top one is inert: the stack lives inside it, follows the
-  // stack of dialogs as they open and close, and goes home when the last one closes.
+  // stack of dialogs as they open and close, and goes home when the last one closes. Each move takes it out of the top
+  // layer, so it is shown again after.
   const home = { parent: list.parentNode, next: list.nextSibling };
   const goHome = (): void => {
     if (!home.parent || list.parentNode === home.parent) return;
     // The node it sat before may have gone in the meantime; then it goes at the end.
     home.parent.insertBefore(list, home.next?.parentNode === home.parent ? home.next : null);
   };
+  // A dialog that closes drops out of view at once, and the list inside it with it, while the news that it closed
+  // comes a task later: its open attribute going is heard first, so the list has moved on before the next frame.
+  const leaving = new MutationObserver(() => follow());
   const follow = (top: HTMLDialogElement | null = topModal()): void => {
     if (!top) goHome();
     else if (list.parentNode !== top) top.append(list);
+    leaving.disconnect();
+    if (top) leaving.observe(top, { attributes: true, attributeFilter: ['open'] });
+    show();
   };
   const unwatch = onModalChange(follow);
 
@@ -231,9 +256,10 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     follow();
     const element = document.createElement('li');
     element.className = 'cz-toast';
-    if (toastOptions.urgent) element.setAttribute('role', 'alert');
     const text = document.createElement('span');
     text.className = 'cz-toast-text';
+    // The alert goes on the words, so the list still holds list items only.
+    if (toastOptions.urgent) text.setAttribute('role', 'alert');
     text.textContent = message;
     element.append(text);
     const entry: Entry = {
@@ -262,6 +288,7 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     swipe(entry);
     entries.unshift(entry);
     list.append(element);
+    show();
     layout();
     start(entry);
     for (const extra of entries.slice(visible + 2)) dismiss(extra);
@@ -347,11 +374,13 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     destroy: () => {
       if (made.get(list) === stack) made.delete(list);
       unwatch();
+      leaving.disconnect();
       goHome();
       for (const entry of entries.splice(0)) {
         window.clearTimeout(entry.timer);
         entry.element.remove();
       }
+      if (list.matches(':popover-open')) list.hidePopover();
       controller.abort();
     },
   };

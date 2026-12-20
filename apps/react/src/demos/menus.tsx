@@ -17,7 +17,8 @@ import { useBehavior } from '../crumza/lib/react';
 import type { Demo } from './index.tsx';
 
 // The menu's and the toolbar's React parts beside the plain HTML ones: check and radio rows, submenus, typing to jump,
-// toggles, one choice, the More menu, and the menu bar's behaviour wired through useBehavior.
+// toggles, one choice, the More menu, a submenu holding a disclosure of its own, and the menu bar's behaviour wired
+// through useBehavior.
 
 function MenuPartsDemo() {
   const [chosen, setChosen] = useState('');
@@ -52,6 +53,28 @@ function MenuPartsDemo() {
       </Popover>
       <output id="menu-parts-value">{chosen}</output>
       <output id="menu-parts-sort">{sort}</output>
+    </div>
+  );
+}
+
+function MenuSubOwnDemo() {
+  return (
+    <div className="row">
+      <Popover>
+        <MenuTrigger variant="soft" tone="neutral">
+          Share
+        </MenuTrigger>
+        <Menu aria-label="Share">
+          <MenuSub label="Send a copy">
+            <MenuItem value="email">By email</MenuItem>
+            {/* A disclosure of its own inside the submenu: its toggles are never the submenu's. */}
+            <details id="menu-sub-details">
+              <summary>More ways</summary>
+              <MenuItem value="link">As a link</MenuItem>
+            </details>
+          </MenuSub>
+        </Menu>
+      </Popover>
     </div>
   );
 }
@@ -128,6 +151,7 @@ function ToolbarPartsDemo() {
 
 export const demos: readonly Demo[] = [
   { name: 'menu-parts', Demo: MenuPartsDemo },
+  { name: 'menu-sub-own', Demo: MenuSubOwnDemo },
   { name: 'menubar', Demo: MenubarDemo },
   { name: 'toolbar-parts', Demo: ToolbarPartsDemo },
 ];

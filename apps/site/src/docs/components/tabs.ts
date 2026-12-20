@@ -86,13 +86,14 @@ export function Example() {
       html: 'aria-selected="true"',
       values: "a tab's value",
       description:
-        'The tab chosen at first, when the tabs keep their own choice. Left out, or naming no tab that can be chosen, the first tab that can be chosen is. In plain HTML, the chosen tab carries it.',
+        'The tab chosen at first, when the tabs keep their own choice. Left out, or naming no tab that can be chosen, the first tab that can be chosen is: when left out, already in the server render and the first render, read from the <code>Tab</code> elements written inside <code>Tabs</code>. In plain HTML, the chosen tab carries it.',
     },
     {
       name: 'onValueChange',
       html: '',
       values: '(value) => void',
-      description: 'Called with the value of the tab just chosen.',
+      description:
+        'Called with the value of the tab just chosen. Not called for the first tab, chosen at mount for want of a <code>defaultValue</code>, while the tabs keep their own choice.',
     },
     {
       name: 'activation',

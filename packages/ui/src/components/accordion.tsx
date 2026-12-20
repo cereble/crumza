@@ -15,7 +15,7 @@ import {
 import { cancelAnimations } from '../lib/motion/animate.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { collapse, expand } from '../lib/motion/layout.ts';
-import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 
 /** What an item shows its accordion: whether it is open, and how to close it when another one opens. */
 interface ItemHandle {
@@ -90,6 +90,7 @@ export function AccordionItem({
   open,
   defaultOpen = false,
   onOpenChange,
+  onToggle,
   children,
   ...props
 }: AccordionItemProps) {
@@ -147,6 +148,8 @@ export function AccordionItem({
   return (
     <details
       {...props}
+      // React hands this item the toggles of an item or a details element inside it too; those are never its own.
+      onToggle={ownEvent(onToggle)}
       open={shown || moving === 'closing'}
       data-opening={moving === 'opening' ? '' : undefined}
       data-closing={moving === 'closing' ? '' : undefined}

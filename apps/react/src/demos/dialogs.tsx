@@ -289,6 +289,14 @@ function ToastButtons() {
       <Button id="toast-three" variant="soft" tone="neutral" onClick={() => void stackThree()}>
         Stack three
       </Button>
+      <Button
+        id="toast-urgent"
+        variant="soft"
+        tone="neutral"
+        onClick={() => toast('Upload failed', { urgent: true, action: 'Retry' })}
+      >
+        Urgent
+      </Button>
     </div>
   );
 }

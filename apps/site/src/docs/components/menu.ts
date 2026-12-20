@@ -264,10 +264,11 @@ export function Example() {
     },
     {
       name: 'side, align',
-      html: 'position-area',
+      html: 'data-side, data-align',
       values: 'As in Popover',
       fallback: 'below, start',
-      description: 'Where it opens by its button. It flips to stay on screen.',
+      description:
+        'Where it opens by its button. It flips to stay on screen. In plain HTML, <code>data-side="above"</code> and <code>data-align="center"</code> or <code>data-align="end"</code> on the menu, as on a popover.',
     },
     {
       name: 'value (MenuItem)',

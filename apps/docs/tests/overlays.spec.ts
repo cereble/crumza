@@ -214,3 +214,199 @@ test('activity bar: an action button is never marked as a view that can be press
   await expect(page.locator('#late-bar [data-action]')).not.toHaveAttribute('aria-pressed');
   await expect(page.locator('#late-bar [aria-label="Files"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+/** Where a toast is drawn against the window: how far its box sits from the bottom and the inline-end edges. */
+const fromCorner = (page: Page, text: string): Promise<{ end: number; bottom: number }> =>
+  page.evaluate((words) => {
+    const toast = [...document.querySelectorAll('.cz-toast')].find((one) => one.textContent?.includes(words));
+    const box = toast?.getBoundingClientRect();
+    if (!box) return { end: Number.NaN, bottom: Number.NaN };
+    return { end: innerWidth - box.right, bottom: innerHeight - box.bottom };
+  }, text);
+
+const atCorner = (spot: { end: number; bottom: number }): boolean =>
+  spot.end >= 0 && spot.end <= 20 && spot.bottom >= 0 && spot.bottom <= 20;
+
+test('toast: over a modal dialog it is drawn at the window’s corner, clear of the dialog’s buttons, and can be pressed', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<button type="button" class="cz-button" id="home-toast" data-toast="Draft kept">Keep</button>${NESTED.replace(
+      'Pick a colour</button>',
+      'Pick a colour</button><button type="button" class="cz-button" id="dialog-toast" data-toast="Name taken" data-toast-action="Undo">Check</button>',
+    )}`,
+  );
+  const list = page.locator('.cz-toaster');
+  // With no dialog, at the corner as always.
+  await page.click('#home-toast');
+  await motionEnds(list);
+  expect(atCorner(await fromCorner(page, 'Draft kept'))).toBe(true);
+  await page.click('#outer-open');
+  await expect(page.locator('#outer')).toBeVisible();
+  await motionEnds(page.locator('#outer'));
+  await page.click('#dialog-toast');
+  const toast = page.locator('.cz-toast', { hasText: 'Name taken' });
+  await expect(toast).toHaveCount(1);
+  await motionEnds(list);
+  expect(atCorner(await fromCorner(page, 'Name taken'))).toBe(true);
+  const overlap = await page.evaluate(() => {
+    const toastBox = [...document.querySelectorAll('.cz-toast')]
+      .find((one) => one.textContent?.includes('Name taken'))
+      ?.getBoundingClientRect();
+    const actions = document.querySelector('#outer .cz-dialog-actions')?.getBoundingClientRect();
+    if (!toastBox || !actions) return true;
+    return !(
+      toastBox.right <= actions.left ||
+      toastBox.left >= actions.right ||
+      toastBox.bottom <= actions.top ||
+      toastBox.top >= actions.bottom
+    );
+  });
+  expect(overlap).toBe(false);
+  const pressed = await page.evaluateHandle(() => {
+    const seen: string[] = [];
+    document.addEventListener('cz:toast-action', (event) =>
+      seen.push((event as CustomEvent<{ action: string }>).detail.action),
+    );
+    return seen;
+  });
+  // A real click, which lands only where the toast is drawn on top and not inert.
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  expect(await pressed.evaluate((seen) => seen)).toEqual(['Undo']);
+  await page.click('#outer-cancel');
+  await expect.poll(() => isOpen(page, 'outer')).toBe(false);
+  await page.click('#home-toast');
+  await expect(page.locator('.cz-toast:not([data-leaving])', { hasText: 'Draft kept' })).toHaveCount(1);
+  await motionEnds(list);
+  expect(atCorner(await fromCorner(page, 'Draft kept'))).toBe(true);
+});
+
+test('toast: closing a modal dialog leaves the motion of a toast living in it alone', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    NESTED.replace(
+      'Pick a colour</button>',
+      'Pick a colour</button><button type="button" class="cz-button" id="dialog-toast" data-toast="Name taken" data-toast-action="Undo">Check</button>',
+    ),
+  );
+  await page.click('#outer-open');
+  await expect(page.locator('#outer')).toBeVisible();
+  await page.click('#dialog-toast');
+  await expect(page.locator('#outer .cz-toast')).toHaveCount(1);
+  // A long motion of the toast's own, started from script, which only cancelling would stop.
+  const motion = await page.evaluateHandle(() =>
+    (document.querySelector('#outer .cz-toast') as HTMLElement).animate([{ opacity: 1 }, { opacity: 1 }], 60000),
+  );
+  await page.click('#outer-cancel');
+  await expect.poll(() => isOpen(page, 'outer')).toBe(false);
+  expect(await motion.evaluate((animation) => animation.playState)).toBe('running');
+});
+
+const NO_DISMISS = `
+<button type="button" class="cz-button" id="terms-open" commandfor="terms" command="show-modal">Terms</button>
+<dialog class="cz-dialog" id="terms" aria-label="New terms" data-no-dismiss>
+  <form method="dialog" class="cz-dialog-body">
+    <div class="cz-dialog-actions"><button type="submit" class="cz-button" id="terms-accept" value="accept">Accept</button></div>
+  </form>
+</dialog>
+<button type="button" class="cz-button" id="pick-open" commandfor="pick" command="show-modal">Pick</button>
+<dialog class="cz-sheet" id="pick" aria-label="Pick a plan" data-no-dismiss>
+  <div class="cz-sheet-body">
+    <button type="button" class="cz-button" id="pick-done" commandfor="pick" command="close">Done</button>
+  </div>
+</dialog>`;
+
+test('dialog and sheet: with data-no-dismiss, Escape never closes them, however often it is pressed', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await add(page, NO_DISMISS);
+  for (const [opener, id, done] of [
+    ['#terms-open', 'terms', '#terms-accept'],
+    ['#pick-open', 'pick', '#pick-done'],
+  ] as const) {
+    await page.click(opener);
+    await expect(page.locator(`#${id}`)).toBeVisible();
+    await motionEnds(page.locator(`#${id}`));
+    for (let press = 0; press < 3; press++) await page.keyboard.press('Escape');
+    await motionEnds(page.locator(`#${id}`));
+    expect(await isOpen(page, id)).toBe(true);
+    await page.click(done);
+    await expect.poll(() => isOpen(page, id)).toBe(false);
+  }
+});
+
+test('command palette: asked open again while it shrinks away, by its shortcut or its button, it stays open', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await page.click('[commandfor="command"]');
+  await expect(page.locator('#command')).toBeVisible();
+  await motionEnds(page.locator('#command'));
+  // Escape starts the close; a frame on, while it still shrinks, the shortcut asks for it again.
+  await page.evaluate(async () => {
+    const palette = document.getElementById('command') as HTMLDialogElement;
+    palette.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', metaKey: true, ctrlKey: true, bubbles: true }),
+    );
+  });
+  await motionEnds(page.locator('#command'));
+  expect(await isOpen(page, 'command')).toBe(true);
+  // The same with its button, pressed while it shrinks.
+  await page.evaluate(async () => {
+    const palette = document.getElementById('command') as HTMLDialogElement;
+    palette.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    document.querySelector<HTMLElement>('[commandfor="command"]')?.click();
+  });
+  await motionEnds(page.locator('#command'));
+  expect(await isOpen(page, 'command')).toBe(true);
+});
+
+test('popover and menu: data-side and data-align choose the side of the trigger and the edge they line up with', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<div style="display: flex; justify-content: center; gap: 80px; padding: 320px 0">
+  <button type="button" class="cz-button" id="side-trigger" popovertarget="side-panel" style="anchor-name: --side-trigger">Share</button>
+  <div class="cz-popover" id="side-panel" popover data-side="above" data-align="end" style="position-anchor: --side-trigger; inline-size: 260px"><p>Anyone with the link can view.</p></div>
+  <button type="button" class="cz-button" id="centre-trigger" popovertarget="centre-menu" aria-haspopup="menu" style="anchor-name: --centre-trigger">Sort</button>
+  <div class="cz-popover cz-menu" id="centre-menu" popover role="menu" aria-label="Sort" data-align="center" style="position-anchor: --centre-trigger">
+    <button type="button" class="cz-menu-item" role="menuitem">Name</button>
+    <button type="button" class="cz-menu-item" role="menuitem">Date modified</button>
+  </div>
+</div>`,
+  );
+  const boxes = (trigger: string, panel: string) =>
+    page.evaluate(
+      ([a, b]) => {
+        const t = document.querySelector(a as string)?.getBoundingClientRect();
+        const p = document.querySelector(b as string)?.getBoundingClientRect();
+        return t && p ? { t: t.toJSON(), p: p.toJSON() } : null;
+      },
+      [trigger, panel],
+    );
+  await page.locator('#side-trigger').scrollIntoViewIfNeeded();
+  await page.click('#side-trigger');
+  await motionEnds(page.locator('#side-panel'));
+  const side = await boxes('#side-trigger', '#side-panel');
+  expect(side).not.toBeNull();
+  if (!side) return;
+  expect(side.p.bottom).toBeLessThanOrEqual(side.t.top);
+  expect(Math.abs(side.p.right - side.t.right)).toBeLessThan(2);
+  await page.keyboard.press('Escape');
+  await page.click('#centre-trigger');
+  await motionEnds(page.locator('#centre-menu'));
+  const centre = await boxes('#centre-trigger', '#centre-menu');
+  expect(centre).not.toBeNull();
+  if (!centre) return;
+  expect(centre.p.top).toBeGreaterThanOrEqual(centre.t.bottom);
+  expect(Math.abs(centre.p.left + centre.p.right - (centre.t.left + centre.t.right)) / 2).toBeLessThan(2);
+});

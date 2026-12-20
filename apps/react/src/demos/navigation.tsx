@@ -256,6 +256,7 @@ function AppShellDemo() {
 function AccordionDemo() {
   // The parent keeps the last item; the others keep their own state.
   const [refunds, setRefunds] = useState(false);
+  const [heard, setHeard] = useState(0);
   return (
     <>
       <Accordion id="accordion-exclusive" exclusive style={{ maxWidth: 600 }}>
@@ -274,6 +275,15 @@ function AccordionDemo() {
         <AccordionItem summary="Shipping">Two to four working days.</AccordionItem>
         <AccordionItem summary="Returns">Free within 30 days.</AccordionItem>
       </Accordion>
+      {/* The outer item counts only its own toggles, not the inner item's. */}
+      <Accordion id="accordion-nested" style={{ maxWidth: 600 }}>
+        <AccordionItem summary="Billing" defaultOpen onToggle={() => setHeard((count) => count + 1)}>
+          <Accordion>
+            <AccordionItem summary="Invoices">Sent on the first of each month.</AccordionItem>
+          </Accordion>
+        </AccordionItem>
+      </Accordion>
+      <output id="accordion-heard">{heard}</output>
     </>
   );
 }

@@ -336,16 +336,21 @@ export interface Box {
 export interface PlaceOptions {
   /** Space between the anchor and the floating box. Default 4. */
   readonly gap?: number;
-  /** Hang from the anchor's right edge, as on a right-to-left page. */
+  /** A right-to-left page: the inline start is the anchor's right edge. */
   readonly rtl?: boolean;
   /** Space kept clear at the edges of the viewport. Default 8. */
   readonly margin?: number;
+  /** The side of the anchor it goes on where it fits; it flips to the other side where that fits instead. Default below. */
+  readonly side?: 'below' | 'above';
+  /** The anchor's edge it lines up with: its inline start, its centre or its inline end. Default start. */
+  readonly align?: 'start' | 'center' | 'end';
 }
 
 /**
- * Where a floating box of `width` by `height` goes in a viewport of `view` size, against `anchor`: below it where it
- * fits, else above it where that fits, else on the roomier side; always inside the viewport, lined up with the
- * anchor's inline start. Pure, so the script fallback and its tests agree.
+ * Where a floating box of `width` by `height` goes in a viewport of `view` size, against `anchor`: on the side asked
+ * for (below by default) where it fits, else on the other side where that fits, else on the roomier side; lined up
+ * with the anchor's inline start, centre or inline end; always inside the viewport. Pure, so the script fallback and
+ * its tests agree.
  */
 export function placement(
   anchor: Box,
@@ -354,19 +359,24 @@ export function placement(
   view: { readonly width: number; readonly height: number },
   options: PlaceOptions = {},
 ): { top: number; left: number; above: boolean } {
-  const { gap = 4, rtl: rightToLeft = false, margin = 8 } = options;
+  const { gap = 4, rtl: rightToLeft = false, margin = 8, side = 'below', align = 'start' } = options;
   const clamp = (value: number, size: number, room: number): number =>
     Math.max(margin, Math.min(value, room - size - margin));
   const below = anchor.bottom + gap;
   const over = anchor.top - gap - height;
   const fitsBelow = below + height <= view.height - margin;
   const fitsAbove = over >= margin;
-  const above = !fitsBelow && (fitsAbove || anchor.top > view.height - anchor.bottom);
-  return {
-    top: clamp(above ? over : below, height, view.height),
-    left: clamp(rightToLeft ? anchor.right - width : anchor.left, width, view.width),
-    above,
-  };
+  const roomAbove = anchor.top;
+  const roomBelow = view.height - anchor.bottom;
+  const above =
+    side === 'above'
+      ? fitsAbove || (!fitsBelow && roomAbove >= roomBelow)
+      : !fitsBelow && (fitsAbove || roomAbove > roomBelow);
+  // The anchor's edges by reading direction: its start is its right edge on a right-to-left page.
+  const start = rightToLeft ? anchor.right - width : anchor.left;
+  const end = rightToLeft ? anchor.left : anchor.right - width;
+  const left = align === 'center' ? (anchor.left + anchor.right - width) / 2 : align === 'end' ? end : start;
+  return { top: clamp(above ? over : below, height, view.height), left: clamp(left, width, view.width), above };
 }
 
 // The inline styles script placement writes, margin by its sides, so a page's own margin-top comes back on its own.
@@ -427,17 +437,23 @@ export function unplace(floating: HTMLElement): void {
 /**
  * Places a floating element under its anchor by script, for browsers without anchor positioning: above it instead
  * where there is no room below, and always inside the viewport. It lines up with the anchor's inline start, so on a
- * right-to-left page it hangs from the right edge. It writes the element's inline position, margin, top and left,
- * which `unplace()` puts back. Returns the side it took, or null where CSS places it.
+ * right-to-left page it hangs from the right edge. `options` asks for another side or edge (`side: 'above'`,
+ * `align: 'center'` or `'end'`), or another gap; a number is the gap alone. It writes the element's inline position,
+ * margin, top and left, which `unplace()` puts back. Returns the side it took, or null where CSS places it.
  */
-export function placeBelow(target: Element, floating: HTMLElement, gap = 4): 'below' | 'above' | null {
+export function placeBelow(
+  target: Element,
+  floating: HTMLElement,
+  options: number | Omit<PlaceOptions, 'rtl'> = {},
+): 'below' | 'above' | null {
   if (anchors()) return null;
+  const asked = typeof options === 'number' ? { gap: options } : options;
   const { top, left, above } = placement(
     target.getBoundingClientRect(),
     floating.offsetWidth,
     floating.offsetHeight,
     { width: innerWidth, height: innerHeight },
-    { gap, rtl: rtl(target) },
+    { ...asked, rtl: rtl(target) },
   );
   placeAt(floating, top, left);
   return above ? 'above' : 'below';

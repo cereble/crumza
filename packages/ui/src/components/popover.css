@@ -22,7 +22,11 @@
     color: var(--cz-ink);
     /* An overlay that scrolls keeps a scroll that reaches its end, instead of passing it to the page. */
     overscroll-behavior: contain;
-    position-area: block-end span-inline-end;
+    /* Below the trigger from its start, unless data-side and data-align choose another place, as React's side and
+       align do. Set on every popover, so one inside another never takes the outer one's place. */
+    --_cz-side: block-end;
+    --_cz-span: span-inline-end;
+    position-area: var(--_cz-side) var(--_cz-span);
     position-try-fallbacks: flip-block, flip-inline;
     /* Until the behaviour says which corner faces the trigger, it grows from the top of its start side. */
     transform-origin: var(--cz-origin, calc(50% - 50% * var(--cz-dir)) 0%);
@@ -37,6 +41,15 @@
       filter var(--cz-exit) var(--cz-ease-in),
       display var(--cz-exit) allow-discrete,
       overlay var(--cz-exit) allow-discrete;
+  }
+  .cz-popover[data-side="above"] {
+    --_cz-side: block-start;
+  }
+  .cz-popover[data-align="center"] {
+    --_cz-span: center;
+  }
+  .cz-popover[data-align="end"] {
+    --_cz-span: span-inline-start;
   }
   .cz-popover:popover-open {
     opacity: 1;

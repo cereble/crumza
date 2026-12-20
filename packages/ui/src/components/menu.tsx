@@ -288,12 +288,15 @@ export function MenuSub({
         role="menu"
         tabIndex={-1}
         // React passes a toggle on to the handlers of the menus around it, which would take the submenu closing for
-        // the whole menu closing; it stops here.
+        // the whole menu closing; it stops here. A popover or a details element inside the submenu toggles on its own:
+        // those toggles are never the submenu's.
         onBeforeToggle={(event) => {
+          if (event.target !== event.currentTarget) return;
           onBeforeToggle?.(event);
           event.stopPropagation();
         }}
         onToggle={(event) => {
+          if (event.target !== event.currentTarget) return;
           onToggle?.(event);
           event.stopPropagation();
           setOpen(event.newState === 'open');

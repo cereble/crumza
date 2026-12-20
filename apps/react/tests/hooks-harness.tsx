@@ -133,6 +133,59 @@ const cases = {
     return result;
   },
 
+  // A parent that keeps the value says no once without rendering again: its next ask still reaches it.
+  async controllableRefusedOnce() {
+    const asked: boolean[] = [];
+    let refuse = true;
+    let press = (): void => {};
+    function Gate() {
+      const [open, setOpen] = useState(true);
+      const [shown, set] = useControllable<boolean>(open, false, (next) => {
+        asked.push(next);
+        if (refuse) {
+          refuse = false;
+          return;
+        }
+        setOpen(next);
+      });
+      press = () => set(false);
+      return <output data-open={String(shown)} />;
+    }
+    const tree = mount(<Gate />);
+    press();
+    await tick();
+    press();
+    await tick();
+    const result = { asked, open: tree.box.querySelector('output')?.dataset.open };
+    tree.done();
+    return result;
+  },
+
+  // A parent that keeps the value and never changes it is asked once for each event, however often the event asks.
+  async controllableOncePerEvent() {
+    const asked: boolean[] = [];
+    function Gate() {
+      const [, set] = useControllable<boolean>(true, false, (next) => asked.push(next));
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            set(false);
+            set(false);
+          }}
+        />
+      );
+    }
+    const tree = mount(<Gate />);
+    const button = tree.box.querySelector('button') as HTMLButtonElement;
+    button.click();
+    await tick();
+    button.click();
+    await tick();
+    tree.done();
+    return { asked };
+  },
+
   // An element that renders after mount is wired, wired again when it is replaced, and undone on unmount.
   async behaviorLateElement() {
     const log: string[] = [];

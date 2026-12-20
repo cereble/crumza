@@ -1,4 +1,4 @@
-import { anchor, closest, composing, placeBelow, rtl, track } from '../lib/dom.ts';
+import { anchor, closest, composing, follow, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { calm, type Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
@@ -29,6 +29,12 @@ export function menubar(root: HTMLElement): Disposer {
   const t = track();
   const menus = new Map<HTMLElement, Disposer>();
   const anchored = new Map<HTMLElement, Disposer>();
+  // Where CSS anchor positioning is missing, an open menu is kept under its name as the page scrolls, until it closes.
+  const following = new Map<HTMLElement, Disposer>();
+  const unfollow = (menu: HTMLElement): void => {
+    following.get(menu)?.();
+    following.delete(menu);
+  };
 
   const rove = (to: HTMLElement | undefined): void => {
     for (const item of items()) t.attr(item, 'tabindex', item === to ? '0' : '-1');
@@ -79,7 +85,8 @@ export function menubar(root: HTMLElement): Disposer {
       // The bar moves focus itself, so the menu does not move it again as it opens.
       menu.dataset.quiet = '';
       menu.showPopover();
-      placeBelow(item, menu);
+      unfollow(menu);
+      following.set(menu, follow(item, menu));
       if (morph && from) {
         const to = menu.getBoundingClientRect();
         const { duration, easing } = springEasing(SPRING.smooth);
@@ -118,6 +125,7 @@ export function menubar(root: HTMLElement): Disposer {
       if (!(menu instanceof HTMLElement) || (event as ToggleEvent).newState !== 'closed') return;
       const item = [...root.querySelectorAll<HTMLElement>(ITEM)].find((each) => menuOf(each) === menu);
       if (!item) return;
+      unfollow(menu);
       t.attr(menu, 'data-instant', null);
       if (active !== item) return;
       active = null;
@@ -202,6 +210,8 @@ export function menubar(root: HTMLElement): Disposer {
     menus.clear();
     for (const undo of anchored.values()) undo();
     anchored.clear();
+    for (const stop of following.values()) stop();
+    following.clear();
     plate.destroy();
     t();
   };

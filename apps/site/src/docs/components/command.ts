@@ -286,7 +286,7 @@ export function Example() {
     },
   ],
   html: [
-    'Open it with <code>&lt;button commandfor="palette-id" command="show-modal"&gt;</code> or the shortcut. Each opening clears the search, makes the first item active and puts focus in the search box.',
+    'Open it with <code>&lt;button commandfor="palette-id" command="show-modal"&gt;</code> or the shortcut. Each opening clears the search, makes the first item active and puts focus in the search box. Asked open again while it shrinks away, by the shortcut or its button, it grows back and stays as it was, search and all.',
     'Typing filters the items by their text and <code>data-keywords</code>: every word typed must appear. A group with nothing left hides, and <code>.cz-command-empty</code> shows when nothing matches. Items added to the list later, such as results that arrive from a server, are searched and reached too, and set up with their role and id as they come.',
     "Choosing an item, with Enter or a click, fires <code>cz:select</code> on the dialog with <code>{ item, value, label }</code>: <code>value</code> is the item's <code>data-value</code>, or its label. The palette then closes, leaving that value as its <code>returnValue</code>.",
     '<code>data-shortcut="p"</code> on the dialog sets the letter that opens it with ⌘ or Ctrl, <code>k</code> when left out.',

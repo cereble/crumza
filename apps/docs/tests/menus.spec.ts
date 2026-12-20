@@ -192,3 +192,139 @@ test('the More button takes its name from data-label-more', async ({ page }) => 
   await expect(more).toBeVisible();
   await expect(more).toHaveAttribute('aria-label', 'Plus');
 });
+
+const BUTTONS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six']
+  .map((name) => `<button type="button" class="cz-button" data-variant="ghost">${name}</button>`)
+  .join('');
+
+test('toolbar: as the row narrows and widens, exactly one shown control is its Tab stop', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<button type="button" class="cz-button" id="before-bar">Before</button>
+<div class="cz-toolbar" id="stop-bar" aria-label="Format" data-overflow data-label-more="More" style="inline-size: 640px">${BUTTONS}</div>`,
+  );
+  const bar = page.locator('#stop-bar');
+  const more = bar.locator('.cz-toolbar-more');
+  const stops = () =>
+    bar.evaluate((root) =>
+      [...root.querySelectorAll('[tabindex="0"]')]
+        .filter((control) => control.getClientRects().length > 0)
+        .map((control) => control.getAttribute('aria-label') ?? control.textContent),
+    );
+  const tabbedIn = async (): Promise<boolean> => {
+    await page.locator('#before-bar').focus();
+    await page.keyboard.press('Tab');
+    return bar.evaluate((root) => root.contains(document.activeElement));
+  };
+  await expect(more).toBeHidden();
+  // The last button becomes the stop, then the row narrows until it moves into the More menu.
+  await bar.getByRole('button', { name: 'Six' }).focus();
+  await page.locator('#before-bar').focus();
+  await bar.evaluate((root) => {
+    root.style.inlineSize = '180px';
+  });
+  await expect(more).toBeVisible();
+  await expect.poll(stops).toHaveLength(1);
+  expect(await tabbedIn()).toBe(true);
+  // The More button becomes the stop, then the row widens until everything fits and it goes.
+  await more.focus();
+  await page.locator('#before-bar').focus();
+  await bar.evaluate((root) => {
+    root.style.inlineSize = '640px';
+  });
+  await expect(more).toBeHidden();
+  await expect.poll(stops).toHaveLength(1);
+  expect(await tabbedIn()).toBe(true);
+});
+
+test('toolbar: inside a modal dialog its More menu can be reached and its rows pressed', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<dialog class="cz-dialog" id="bar-host" aria-label="Format">
+  <div class="cz-dialog-body">
+    <div class="cz-toolbar" id="modal-bar" aria-label="Format" data-overflow data-label-more="More" style="inline-size: 160px">
+      ${['Bold', 'Italic', 'Underline', 'Strike', 'Code', 'Quote'].map((name) => `<button type="button" class="cz-button" data-variant="ghost" aria-pressed="false" data-value="${name.toLowerCase()}">${name}</button>`).join('')}
+    </div>
+  </div>
+</dialog>`,
+  );
+  await page.evaluate(() => (document.getElementById('bar-host') as HTMLDialogElement).showModal());
+  const bar = page.locator('#modal-bar');
+  const more = bar.locator('.cz-toolbar-more');
+  await expect(more).toBeVisible();
+  await more.click();
+  const row = page.getByRole('menuitemcheckbox', { name: 'Quote' });
+  await expect(row).toBeVisible();
+  await row.focus();
+  await expect(row).toBeFocused();
+  await row.click();
+  await expect(bar.locator('[data-value="quote"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('toolbar: its More menu is tied to its button once, and untied when the toolbar is undone', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<div class="cz-toolbar" id="tie-bar" aria-label="Narrow" data-overflow data-label-more="More" style="inline-size: 160px">${BUTTONS}</div>`,
+  );
+  const more = page.locator('#tie-bar .cz-toolbar-more');
+  await expect(more).toBeVisible();
+  for (let round = 0; round < 2; round++) {
+    await more.click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toBeHidden();
+  }
+  const left = await page.evaluate(async () => {
+    const bar = document.getElementById('tie-bar') as HTMLElement;
+    const button = bar.querySelector('.cz-toolbar-more') as HTMLElement;
+    bar.remove();
+    // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    return button.style.getPropertyValue('anchor-name');
+  });
+  expect(left).toBe('');
+});
+
+test('a submenu stays beside its row as the page scrolls', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<div style="padding: 200px 0 1200px">
+  <button type="button" class="cz-button" id="scroll-trigger" popovertarget="scroll-menu" aria-haspopup="menu" style="anchor-name: --scroll-trigger">File</button>
+  <div class="cz-popover cz-menu" id="scroll-menu" popover role="menu" aria-label="File" style="position-anchor: --scroll-trigger">
+    <button type="button" class="cz-menu-item" role="menuitem">New file</button>
+    <div class="cz-menu-sub" role="none">
+      <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu" id="scroll-row">Export as</button>
+      <div class="cz-popover cz-menu" id="scroll-sub" popover role="menu" aria-label="Export as"><button type="button" class="cz-menu-item" role="menuitem">PDF</button></div>
+    </div>
+  </div>
+</div>`,
+  );
+  await page.locator('#scroll-trigger').scrollIntoViewIfNeeded();
+  await page.click('#scroll-trigger');
+  await page.click('#scroll-row');
+  await expect(page.locator('#scroll-sub')).toBeVisible();
+  await motionEnds(page.locator('#scroll-sub'));
+  const offset = () =>
+    page.evaluate(() => {
+      const row = (document.getElementById('scroll-row') as HTMLElement).getBoundingClientRect();
+      const sub = (document.getElementById('scroll-sub') as HTMLElement).getBoundingClientRect();
+      return { x: sub.left - row.right, y: sub.top - row.top };
+    });
+  const before = await offset();
+  const scrolled = await page.evaluate(async () => {
+    const from = window.scrollY;
+    window.scrollBy(0, 60);
+    // Script placement follows at most once a frame; two frames on, it has.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return window.scrollY - from;
+  });
+  expect(scrolled).toBe(60);
+  const after = await offset();
+  expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+  expect(Math.abs(after.x - before.x)).toBeLessThan(1);
+  expect(await page.evaluate(() => document.getElementById('scroll-sub')?.matches(':popover-open'))).toBe(true);
+});

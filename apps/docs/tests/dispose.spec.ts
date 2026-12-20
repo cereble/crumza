@@ -244,3 +244,42 @@ for (const { item } of wired) {
     expect(outcome.leftover, 'listeners left from the first attach').toBe(0);
   });
 }
+
+test('toolbar: disposed before the page’s fonts have loaded, it lays nothing out when they do', async ({
+  page: tab,
+}, info) => {
+  watchConsole(tab);
+  expect(await open(tab, 'toolbar', info)).toBeGreaterThan(0);
+  const overflowed = await tab.evaluate(async () => {
+    const { czKit } = window as unknown as {
+      czKit: { behaviors: Record<string, { attach(element: HTMLElement): () => void }> };
+    };
+    // Fonts still loading: the toolbar waits on this promise to measure its row again.
+    let loaded = (): void => {};
+    const ready = new Promise<FontFaceSet>((resolve) => {
+      loaded = () => resolve(document.fonts);
+    });
+    Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => ready });
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<div class="cz-toolbar" id="early-bar" aria-label="Narrow" data-overflow data-label-more="More" style="inline-size: 120px">${[
+        'One',
+        'Two',
+        'Three',
+        'Four',
+        'Five',
+      ]
+        .map((name) => `<button type="button" class="cz-button" data-variant="ghost">${name}</button>`)
+        .join('')}</div>`,
+    );
+    const bar = document.getElementById('early-bar') as HTMLElement;
+    const behavior = czKit.behaviors.toolbar;
+    if (!behavior) return -1;
+    const undo = behavior.attach(bar);
+    undo();
+    loaded();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return bar.querySelectorAll('[data-overflowed]').length;
+  });
+  expect(overflowed).toBe(0);
+});

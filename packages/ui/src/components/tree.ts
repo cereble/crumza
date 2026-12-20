@@ -320,7 +320,9 @@ export function tree(root: HTMLElement): Disposer {
       live.delete(close);
       field();
     };
-    const finish = (keep: boolean): void => {
+    // Focus goes back to the item, unless the rename ended because focus went somewhere else: a click into another
+    // field or a Tab keeps it there.
+    const finish = (keep: boolean, refocus: boolean): void => {
       if (done) return;
       const to = input.value.trim();
       close();
@@ -329,20 +331,23 @@ export function tree(root: HTMLElement): Disposer {
         const accepted = item.dispatchEvent(new CustomEvent('cz:rename', { bubbles: true, cancelable: true, detail }));
         if (accepted) text.textContent = to;
       }
-      focusItem(item, { scroll: false });
+      if (refocus) focusItem(item, { scroll: false });
     };
     live.add(close);
+    // Enter and Escape belong to the field: refused as well as stopped, so a dialog or popover around the tree does not
+    // close on them and a form around it is not sent.
     input.addEventListener(
       'keydown',
       (event) => {
         event.stopPropagation();
         if (composing(event)) return;
-        if (event.key === 'Enter') finish(true);
-        else if (event.key === 'Escape') finish(false);
+        if (event.key !== 'Enter' && event.key !== 'Escape') return;
+        event.preventDefault();
+        finish(event.key === 'Enter', true);
       },
       { signal },
     );
-    input.addEventListener('blur', () => finish(true), { signal });
+    input.addEventListener('blur', (event) => finish(true, event.relatedTarget === null), { signal });
     input.addEventListener('click', (event) => event.stopPropagation(), { signal });
   };
   root.addEventListener(
@@ -415,7 +420,11 @@ export function tree(root: HTMLElement): Disposer {
       count.textContent = String(items.length);
       ghost.append(count);
     }
+    // A manual popover, shown while the drag lasts: in the top layer no dialog or sheet covers it, and its place is
+    // the window's.
+    ghost.setAttribute('popover', 'manual');
     document.body.append(ghost);
+    ghost.showPopover();
     const line = gesture.made(document.createElement('div'));
     line.className = 'cz-tree-drop';
     root.append(line);

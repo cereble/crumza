@@ -264,4 +264,50 @@ describe('placement', () => {
     assert.equal(low.above, false);
     assert.equal(low.top, 32);
   });
+
+  test('goes above its anchor when asked to, where it fits', () => {
+    assert.deepEqual(placement(box(300, 50), 200, 150, view, { side: 'above' }), { top: 146, left: 50, above: true });
+  });
+
+  test('asked for above, flips below where there is no room above', () => {
+    assert.deepEqual(placement(box(100, 50), 200, 150, view, { side: 'above' }), { top: 128, left: 50, above: false });
+  });
+
+  test('asked for above, takes the roomier side when neither fits, and stays inside the viewport', () => {
+    const high = placement(box(100, 0), 200, 560, view, { side: 'above' });
+    assert.equal(high.above, false);
+    assert.equal(high.top, 32);
+    const low = placement(box(400, 0), 200, 500, view, { side: 'above' });
+    assert.equal(low.above, true);
+    assert.equal(low.top, 8);
+  });
+
+  test("lines up with the anchor's start, centre or end", () => {
+    const anchor = box(100, 300);
+    assert.equal(placement(anchor, 200, 150, view, { align: 'start' }).left, 300);
+    assert.equal(placement(anchor, 200, 150, view, { align: 'center' }).left, 250);
+    assert.equal(placement(anchor, 200, 150, view, { align: 'end' }).left, 200);
+  });
+
+  test('right to left, start and end swap sides and the centre stays', () => {
+    const anchor = box(100, 300);
+    assert.equal(placement(anchor, 200, 150, view, { align: 'start', rtl: true }).left, 200);
+    assert.equal(placement(anchor, 200, 150, view, { align: 'center', rtl: true }).left, 250);
+    assert.equal(placement(anchor, 200, 150, view, { align: 'end', rtl: true }).left, 300);
+  });
+
+  test('a side and an alignment together: above, its end on the anchor end', () => {
+    const anchor = box(300, 300);
+    const { top, left, above } = placement(anchor, 200, 150, view, { side: 'above', align: 'end' });
+    assert.equal(above, true);
+    assert.equal(top + 150, anchor.top - 4);
+    assert.equal(left + 200, anchor.right);
+  });
+
+  test('an aligned box that would cross an edge is held inside the viewport', () => {
+    assert.equal(placement(box(100, 20), 200, 150, view, { align: 'end' }).left, 8);
+    assert.equal(placement(box(100, 700), 200, 150, view, { align: 'center' }).left, 592);
+    assert.equal(placement(box(100, 700), 200, 150, view, { align: 'start', rtl: true }).left, 592);
+    assert.equal(placement(box(100, 20), 200, 150, view, { align: 'end', rtl: true }).left, 20);
+  });
 });

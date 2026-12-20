@@ -3,6 +3,7 @@ import type { Behavior } from '../lib/enhance.ts';
 import { calm, capture, type Disposer } from '../lib/motion/env.ts';
 import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
 import { opened } from '../lib/overlays.ts';
+import { holdEscape } from './dialog.ts';
 
 // A touch slider receives its pointer events on the wrapper, since the range itself leaves vertical scrolling free.
 const interactive =
@@ -12,7 +13,7 @@ const interactive =
  * A sheet (`dialog.cz-sheet`, from the bottom or with `data-side="end"`) slides in on a spring. Drag it back to
  * dismiss: it follows the finger, resists past its resting place, the page brightens as it goes, and a quick flick
  * is enough. Opening it again while it slides out takes it back. `data-no-dismiss` keeps it open on a drag, Escape
- * and a click outside, for a sheet that needs an answer.
+ * (however often it is pressed) and a click outside, for a sheet that needs an answer.
  */
 export function sheet(root: HTMLDialogElement): Disposer {
   const horizontal = root.dataset.side === 'end';
@@ -170,6 +171,7 @@ export function sheet(root: HTMLDialogElement): Disposer {
     },
     { signal },
   );
+  holdEscape(root, dismissable, signal);
   onBackdrop(root, () => dismissable() && void close('cancel'), signal);
   return () => {
     drag.stop();

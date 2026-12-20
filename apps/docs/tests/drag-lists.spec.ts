@@ -333,3 +333,90 @@ test('disposing in the middle of a drag ends it and leaves nothing behind', asyn
   expect(after).toBe(0);
   expect(await order(page, 'tree')).toEqual(['src', 'b.ts', 'c.ts']);
 });
+
+test('a tree dragged inside a modal dialog draws its ghost in the top layer, at the pointer', async ({
+  page,
+}, info) => {
+  await open(page, info, { dir: 'ltr' });
+  await page.evaluate(() => {
+    const host = document.createElement('dialog');
+    host.id = 'tree-host';
+    document.body.append(host);
+    host.append(document.getElementById('tree') as HTMLElement);
+    host.showModal();
+  });
+  const row = page.locator('#tree [data-name="b.ts"] > .cz-tree-row');
+  const box = await row.boundingBox();
+  if (!box) throw new Error('no row');
+  await drag(page, '#tree [data-name="b.ts"] > .cz-tree-row', 30, 20, { hold: true });
+  const ghost = page.locator('.cz-tree-ghost');
+  await expect(ghost).toHaveCount(1);
+  expect(await ghost.evaluate((element) => element.matches(':popover-open'))).toBe(true);
+  await holdsStill(ghost);
+  const at = await ghost.boundingBox();
+  if (!at) throw new Error('no ghost');
+  // It trails the pointer 14 px after it and 10 px above, in the window's coordinates.
+  expect(Math.abs(at.x - (box.x + box.width / 2 + 30 + 14))).toBeLessThan(2);
+  expect(Math.abs(at.y - (box.y + box.height / 2 + 20 - 10))).toBeLessThan(2);
+  await page.mouse.up();
+});
+
+test('a rename left for another field keeps focus there, not on the tree', async ({ page }, info) => {
+  await open(page, info, { dir: 'ltr' });
+  await page.evaluate(() =>
+    document.body.insertAdjacentHTML('beforeend', '<input id="elsewhere" aria-label="Search">'),
+  );
+  await page.locator('#tree [data-name="b.ts"] > .cz-tree-row').click();
+  await page.keyboard.press('F2');
+  await expect(page.locator('#tree .cz-tree-rename')).toBeFocused();
+  await page.locator('#elsewhere').click();
+  await expect(page.locator('#tree .cz-tree-rename')).toHaveCount(0);
+  await expect(page.locator('#elsewhere')).toBeFocused();
+});
+
+test('Escape and Enter in a rename end it and close nothing around the tree', async ({ page }, info) => {
+  await open(page, info, { dir: 'ltr' });
+  await page.evaluate(() => {
+    const host = document.createElement('dialog');
+    host.id = 'rename-host';
+    const form = document.createElement('form');
+    form.method = 'dialog';
+    host.append(form);
+    document.body.append(host);
+    form.append(document.getElementById('tree') as HTMLElement);
+    host.showModal();
+  });
+  const hostOpen = () => page.evaluate(() => (document.getElementById('rename-host') as HTMLDialogElement).open);
+  await page.locator('#tree [data-name="b.ts"] > .cz-tree-row').click();
+  await page.keyboard.press('F2');
+  await expect(page.locator('#tree .cz-tree-rename')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#tree .cz-tree-rename')).toHaveCount(0);
+  expect(await hostOpen()).toBe(true);
+  await page.keyboard.press('F2');
+  // A file's name is selected without its extension, so one letter renames it.
+  await page.keyboard.type('d');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#tree .cz-tree-rename')).toHaveCount(0);
+  await expect(page.locator('#tree [data-name="b.ts"] .cz-tree-label')).toHaveText('d.ts');
+  expect(await hostOpen()).toBe(true);
+});
+
+test('a sortable item moved by the keys keeps its own inline translate once it lands', async ({ page }, info) => {
+  await open(page, info, { dir: 'ltr', calm: false });
+  const own = () =>
+    page.evaluate(() =>
+      document.querySelector<HTMLElement>('#row [data-name="b"]')?.style.getPropertyValue('translate'),
+    );
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#row [data-name="b"]')?.style.setProperty('translate', '0px 1px');
+  });
+  await page.locator('#row [data-name="a"]').click();
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect.poll(() => order(page, 'row')).toEqual(['b', 'a', 'c', 'd']);
+  await holdsStill(page.locator('#row [data-name="b"]'));
+  await holdsStill(page.locator('#row [data-name="a"]'));
+  expect(await own()).toBe('0px 1px');
+  await page.evaluate(() => (window as unknown as Lists).czUndo.row?.());
+  expect(await own()).toBe('0px 1px');
+});

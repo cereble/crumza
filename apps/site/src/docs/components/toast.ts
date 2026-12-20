@@ -134,6 +134,7 @@ export function Example() {
   ],
   html: [
     'Put an empty <code>&lt;ol class="cz-toaster" aria-label="Notifications"&gt;&lt;/ol&gt;</code> at the end of the body. <code>enhance()</code> makes its stack, with the default options.',
+    'The stack makes the list a manual popover (<code>popover="manual"</code>) and shows it in the top layer while it holds a toast, so it sits at the corner of the window above anything open, a dialog, sheet or palette too. Empty, it leaves the top layer and stays on the page as the live region.',
     'A button with <code>data-toast="Changes saved"</code> raises that toast when pressed, in the toaster named by its <code>data-toaster</code> (an id), else the nearest <code>.cz-toaster</code> around it. <code>data-toast-action="Undo"</code> adds an action button; pressing it fires <code>cz:toast-action</code> on the button that raised the toast, bubbling, with <code>{ action, message }</code> (the type <code>ToastActionDetail</code>).',
     'From a script, <code>toaster(list, options)</code>, imported from <code>./crumza/components/toaster.js</code>, returns the stack for a list: the one <code>enhance()</code> made, or a new one with the options above when it runs first. Calling it again on the same list returns the same stack. <code>toasts.add(message, options)</code> raises a toast and returns it as <code>{ element, dismiss() }</code>, so it can be taken away early. <code>toasts.destroy()</code> takes every toast away and stops the stack.',
   ],
@@ -145,9 +146,9 @@ export function Example() {
     ],
   ],
   accessibility: [
-    'The list is a polite live region, named by its <code>aria-label</code> or <code>label</code>, so each new toast is read out after what the screen reader is saying. An urgent toast takes <code>role="alert"</code> and is read out at once.',
+    'The list is a polite live region, named by its <code>aria-label</code> or <code>label</code>, so each new toast is read out after what the screen reader is saying. An urgent toast\'s words take <code>role="alert"</code>, inside its list item, and are read out at once.',
     'Toasts wait while the pointer or focus is in the stack, so there is time to read them and reach their action. A toast with an action never times out.',
-    'While modal dialogs are open, the stack lives inside the one on top, so it is heard and its actions stay usable; it follows them as they open and close, and goes back when the last one closes.',
+    "While modal dialogs are open, the stack lives inside the one on top, so it is heard and its actions stay usable, and it is drawn at the window's corner, clear of the dialog's own buttons; it follows them as they open and close, and goes back when the last one closes.",
   ],
   notes: [
     'In React, <code>ToastProvider</code> makes the list at the end of the page itself and runs the same toaster as plain pages. Put one around the app; <code>useToast()</code> throws outside it. The function it returns is <code>toast(message, options)</code>, which takes the same options as <code>add()</code>.',

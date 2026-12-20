@@ -25,7 +25,8 @@ const ITEM = '.cz-command-item';
  * A command palette (`dialog.cz-command`): ⌘K or Ctrl+K opens it from anywhere (another letter with `data-shortcut`
  * or the `shortcut` option). Typing filters the items by their text and `data-keywords`, the box resizes on a spring,
  * and one plate follows the pointer and the arrow keys. Items added to the list later are searched and reached too.
- * Choosing fires `cz:select` with a `SelectDetail`.
+ * Asked open again while it shrinks away, by the shortcut or its button, it takes the close back and stays. Choosing
+ * fires `cz:select` with a `SelectDetail`.
  */
 export function commandPalette(root: HTMLDialogElement, options: { readonly shortcut?: string } = {}): Disposer {
   const shortcut = (options.shortcut ?? root.dataset.shortcut ?? 'k').toLowerCase();
@@ -102,16 +103,26 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
   watcher.observe(list, { childList: true, subtree: true });
 
   let from: Element | null = null;
+  // True from a close until the palette has gone, or is asked open again: then it takes the close back and stays, as
+  // it was, with its search.
+  let leaving = false;
   const open = (source: Element | null): void => {
-    if (root.open) return;
-    from = source;
-    input.value = '';
-    filter();
-    void openFrom(root, source).catch(() => {});
+    if (root.open && !leaving) return;
+    if (!root.open) {
+      from = source;
+      input.value = '';
+      filter();
+    }
+    leaving = false;
+    void openFrom(root, from).catch(() => {});
     opened(root);
     input.focus();
   };
-  const close = (value?: string): void => void closeTo(root, from, value);
+  const close = (value?: string): void => {
+    if (!root.open) return;
+    leaving = true;
+    void closeTo(root, from, value);
+  };
   const choose = (item: HTMLElement): void => {
     const detail = selectDetail(item);
     emit(root, 'cz:select', detail);
@@ -135,7 +146,7 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
       // press first marks it, so two palettes never open together.
       if (event.code !== `Key${shortcut.toUpperCase()}` && event.key.toLowerCase() !== shortcut) return;
       event.preventDefault();
-      if (root.open) close();
+      if (root.open && !leaving) close();
       else open(null);
     },
     { signal },
@@ -191,6 +202,13 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     { signal },
   );
   onBackdrop(root, () => close('cancel'), signal);
+  root.addEventListener(
+    'close',
+    () => {
+      if (!root.open) leaving = false;
+    },
+    { signal },
+  );
   return combine([() => controller.abort(), () => watcher.disconnect(), plate.destroy]);
 }
 

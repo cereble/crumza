@@ -6,7 +6,7 @@ import { Tab, Tabs, TabsList, TabsPanel } from '../crumza/components/tabs';
 import type { Demo } from './index.tsx';
 
 // Overlays and tabs at their edges: a dialog opened from a dialog, a dialog opened again while it closes, a popover
-// whose parent keeps it shut, and tabs with no choice given.
+// whose parent keeps it shut, a popover above its trigger lined up with its end, and tabs with no choice given.
 
 function NestedDialogDemo() {
   const [outer, setOuter] = useState(false);
@@ -108,6 +108,21 @@ function ShutPopoverDemo() {
   );
 }
 
+function PopoverSideDemo() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', padding: '240px 0 40px' }}>
+      <Popover>
+        <PopoverTrigger id="side-trigger" variant="soft" tone="neutral">
+          Share
+        </PopoverTrigger>
+        <PopoverContent data-demo="side-panel" side="above" align="end" style={{ inlineSize: 260 }}>
+          <p>Anyone with the link can view.</p>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
 function TabsFallbackDemo() {
   const [chosen, setChosen] = useState('');
   return (
@@ -133,5 +148,6 @@ export const demos: readonly Demo[] = [
   { name: 'dialog-nested', Demo: NestedDialogDemo },
   { name: 'dialog-reopen', Demo: ReopenDialogDemo },
   { name: 'popover-shut', Demo: ShutPopoverDemo },
+  { name: 'popover-side', Demo: PopoverSideDemo },
   { name: 'tabs-fallback', Demo: TabsFallbackDemo },
 ];

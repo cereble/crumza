@@ -189,6 +189,16 @@ test('toast: its action runs and takes it away', async ({ page }) => {
   await expect(archived).toHaveCount(0);
 });
 
+test('toast: an urgent one is read out at once, and the list still holds only list items', async ({ page }) => {
+  await openPage(page);
+  const list = page.locator('ol.cz-toaster');
+  await page.locator('#toast-urgent').click();
+  const toast = list.locator('.cz-toast', { hasText: 'Upload failed' });
+  await expect(toast).toHaveCount(1);
+  await expect(toast).not.toHaveAttribute('role');
+  await expect(toast.locator('[role="alert"]')).toHaveText('Upload failed');
+});
+
 test('toast: one raised while a modal dialog is open moves into it, and goes home when it closes', async ({ page }) => {
   await openPage(page);
   const dialog = page.locator('#dialog-delete');

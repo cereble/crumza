@@ -14,7 +14,7 @@ import {
   useRef,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { follow, rtl } from '../lib/dom.ts';
+import { follow, placeBelow, rtl } from '../lib/dom.ts';
 import { cx, useControllable, useMergedRef } from '../lib/react.ts';
 import { Button, type ButtonProps } from './button.tsx';
 
@@ -123,7 +123,8 @@ const opener = (panel: HTMLElement): HTMLElement | null =>
 
 /**
  * The panel. It grows out of the side of its trigger with a small blur clearing, its children settle one after
- * another, and it leaves quicker than it came. Where CSS anchor positioning is missing, script places it below.
+ * another, and it leaves quicker than it came. Where CSS anchor positioning is missing, script places it on the side
+ * and at the edge asked for.
  */
 export function PopoverContent({
   side = 'below',
@@ -155,13 +156,14 @@ export function PopoverContent({
     else panel.hidePopover();
   }, [open, container, check]);
 
-  // Where CSS anchor positioning is missing, script keeps the open panel by its trigger as the page scrolls.
+  // Where CSS anchor positioning is missing, script keeps the open panel by its trigger as the page scrolls, on the
+  // side and at the edge asked for.
   useLayoutEffect(() => {
     const panel = own.current;
     const trigger = panel ? opener(panel) : null;
     if (!open || !panel || !trigger) return;
-    return follow(trigger, panel);
-  }, [open, container]);
+    return follow(trigger, panel, (target, floating) => placeBelow(target, floating, { side, align }));
+  }, [open, container, side, align]);
 
   // Children settle one after another, each by its place.
   useLayoutEffect(() => {

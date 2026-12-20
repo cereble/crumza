@@ -2,7 +2,25 @@ import { onBackdrop, onCommand } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
 import type { Disposer } from '../lib/motion/env.ts';
-import { opened } from '../lib/overlays.ts';
+import { opened, topModal } from '../lib/overlays.ts';
+
+/**
+ * Holds Escape at the key while `dialog` may not be dismissed and the key is its own: it is the modal on top, and no
+ * popover the browser closes on Escape is open over it. A refused cancel event is not enough: Chrome lets a page
+ * refuse only the first close request after a press, so a second Escape would close the dialog through a cancel event
+ * that cannot be refused, while an Escape whose keydown is refused sends no close request at all.
+ */
+export function holdEscape(dialog: HTMLDialogElement, dismissable: () => boolean, signal: AbortSignal): void {
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || dismissable()) return;
+      if (topModal() !== dialog || document.querySelector(':popover-open:not([popover="manual"])')) return;
+      event.preventDefault();
+    },
+    { signal },
+  );
+}
 
 /**
  * The submit button a click lands on that cancels `dialog`: `value="cancel"` in one of its own `method="dialog"`
@@ -20,8 +38,8 @@ function cancelButton(dialog: HTMLDialogElement, target: EventTarget | null): HT
  * A modal dialog opened by `<button type="button" commandfor="id" command="show-modal">` grows out of that button and
  * shrinks back into it on Escape, a backdrop click, a `command="close"` button or a `method=dialog` form. A dialog
  * opened inside it closes on its own: a submit in the inner one never closes this one. A submit button with
- * `value="cancel"` closes it without checking the fields. `data-no-dismiss` keeps it open on Escape and a backdrop
- * click.
+ * `value="cancel"` closes it without checking the fields. `data-no-dismiss` keeps it open on Escape, however often it
+ * is pressed, and a backdrop click.
  */
 export function dialog(root: HTMLDialogElement): Disposer {
   let from: Element | null = null;
@@ -56,6 +74,7 @@ export function dialog(root: HTMLDialogElement): Disposer {
     },
     { signal },
   );
+  holdEscape(root, dismissable, signal);
   onBackdrop(root, () => dismissable() && close('cancel'), signal);
   // Cancel is taken at the click, before the browser checks the fields and refuses to submit.
   root.addEventListener(

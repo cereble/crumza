@@ -1,4 +1,4 @@
-import { anchor, closest, combine, composing, emit, label, placeBelow, rtl, track } from '../lib/dom.ts';
+import { anchor, closest, combine, composing, emit, label, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
@@ -46,9 +46,18 @@ export function toolbar(root: HTMLElement): Disposer {
   const t = track(signal);
   if (!root.hasAttribute('role')) t.attr(root, 'role', 'toolbar');
 
-  // One Tab stop: the control last used, or the first.
+  // One Tab stop: the control last used, or the first. A control that still says 0 but is no stop any more, such as
+  // one the More menu holds now, says -1, so it is never a second stop when it comes back.
   const rove = (to: HTMLElement | undefined): void => {
     for (const control of controlsOf(root)) t.attr(control, 'tabindex', control === to ? '0' : '-1');
+    for (const stale of root.querySelectorAll<HTMLElement>('[tabindex="0"]')) {
+      if (stale !== to && !stale.closest('.cz-popover')) t.attr(stale, 'tabindex', '-1');
+    }
+  };
+  // After the row changes: the stop stays while it shows and can be used, else the first control takes over.
+  const restop = (): void => {
+    const list = controlsOf(root);
+    rove(list.find((control) => control.getAttribute('tabindex') === '0') ?? list[0]);
   };
   rove(controlsOf(root)[0]);
   root.addEventListener(
@@ -103,16 +112,23 @@ export function toolbar(root: HTMLElement): Disposer {
     { signal },
   );
 
-  if (root.hasAttribute('data-overflow')) undo.push(overflow(root));
+  if (root.hasAttribute('data-overflow')) undo.push(overflow(root, restop));
   return combine([() => controller.abort(), ...undo]);
 }
 
-/** Moves what does not fit into a More menu at the end of the toolbar, and back as the row grows. */
-function overflow(root: HTMLElement): Disposer {
+/**
+ * Moves what does not fit into a More menu at the end of the toolbar, and back as the row grows; `laidOut` runs after
+ * each pass, so the toolbar can keep its one Tab stop on a control that shows.
+ */
+function overflow(root: HTMLElement, laidOut: () => void): Disposer {
+  const controller = new AbortController();
+  const { signal } = controller;
   const id = uniqueId('cz-toolbar-more');
   const more = document.createElement('button');
   more.type = 'button';
   more.className = 'cz-button cz-toolbar-more';
+  // Made after the toolbar chose its stop, so it starts as no stop of its own.
+  more.tabIndex = -1;
   more.dataset.variant = 'ghost';
   more.dataset.icon = '';
   const name = label(root, 'more');
@@ -126,7 +142,10 @@ function overflow(root: HTMLElement): Disposer {
   list.popover = 'auto';
   list.setAttribute('role', 'menu');
   root.append(more);
-  document.body.append(list);
+  // Beside the toolbar, not at the end of the page: inside a modal dialog it is inside the dialog too, where it can be
+  // reached and pressed.
+  root.after(list);
+  const untie = anchor(more, list);
   const undoMenu = combine([menuBehavior(list), popover(list)]);
   const mirrors = new Map<HTMLElement, HTMLElement>();
 
@@ -177,6 +196,11 @@ function overflow(root: HTMLElement): Disposer {
     });
   };
   const layout = (): void => {
+    if (signal.aborted) return;
+    measure();
+    laidOut();
+  };
+  const measure = (): void => {
     if (list.matches(':popover-open')) return;
     const all = items();
     for (const item of all) delete item.dataset.overflowed;
@@ -211,39 +235,38 @@ function overflow(root: HTMLElement): Disposer {
   observer.observe(root);
   for (const item of items()) observer.observe(item);
   void document.fonts?.ready.then(layout);
-  const controller = new AbortController();
   list.addEventListener(
     'cz:select',
     (event) => {
       const row = (event as CustomEvent<{ item: HTMLElement }>).detail.item;
       mirrors.get(row)?.click();
     },
-    { signal: controller.signal },
+    { signal },
   );
   list.addEventListener(
     'beforetoggle',
     (event) => {
       if ((event as ToggleEvent).newState !== 'open') return;
-      anchor(more, list);
       for (const [row, button] of mirrors) {
         const pressed = button.getAttribute('aria-pressed');
         if (pressed !== null) row.setAttribute('aria-checked', pressed);
       }
     },
-    { signal: controller.signal },
+    { signal },
   );
+  // The popover behaviour keeps the open menu under the button; once it closes, the row is measured again.
   list.addEventListener(
     'toggle',
     (event) => {
-      if ((event as ToggleEvent).newState === 'open') placeBelow(more, list);
-      else layout();
+      if ((event as ToggleEvent).newState !== 'open') layout();
     },
-    { signal: controller.signal },
+    { signal },
   );
   return () => {
     controller.abort();
     observer.disconnect();
     undoMenu();
+    untie();
     for (const item of items()) delete item.dataset.overflowed;
     more.remove();
     list.remove();

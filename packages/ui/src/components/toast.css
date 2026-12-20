@@ -5,9 +5,13 @@
    * Toasts: inverted, at the bottom of the inline end. New ones rise from below, older ones tuck behind with a sliver
    * showing, the stack fans out on hover or focus, and a toast swipes away toward the inline end. The --_cz-* values
    * belong to the toaster behaviour.
+   * The list is a manual popover, in the top layer while it holds a toast, so it is drawn against the window even
+   * inside a modal dialog. The browser's popover box comes off: no border, padding, fill or scrolling, and only its
+   * own two sides set.
    */
   .cz-toaster {
     position: fixed;
+    inset: auto;
     inset-inline-end: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     z-index: var(--cz-z-toast);
@@ -15,8 +19,15 @@
     height: 0;
     margin: 0;
     padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
     list-style: none;
     transition: height var(--cz-smooth);
+  }
+  /* Empty, it leaves the top layer but stays on the page, a live region ready to read out the next toast. */
+  .cz-toaster:not(:popover-open) {
+    display: block;
   }
   .cz-toast {
     position: absolute;

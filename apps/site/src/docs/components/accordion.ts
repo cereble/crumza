@@ -128,5 +128,6 @@ export function Example() {
   ],
   notes: [
     '<code>Accordion</code> holds <code>AccordionItem</code>s, each a native <code>&lt;details&gt;</code> whose panel opens on a spring and closes quicker. Under reduced motion they open and close at once.',
+    "An <code>AccordionItem</code>'s <code>onToggle</code> hears only its own item, not an item or a details element nested inside it.",
   ],
 };

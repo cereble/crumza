@@ -3,6 +3,7 @@ import {
   closest,
   composing,
   emit,
+  follow,
   labelOf,
   placeBeside,
   rtl,
@@ -189,6 +190,13 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
   const controller = new AbortController();
   const { signal } = controller;
   const anchored = new Map<HTMLElement, Disposer>();
+  // Where CSS anchor positioning is missing, an open submenu is kept beside its row as the page scrolls, until it
+  // closes.
+  const following = new Map<HTMLElement, Disposer>();
+  const unfollow = (sub: HTMLElement): void => {
+    following.get(sub)?.();
+    following.delete(sub);
+  };
   const mine = (target: EventTarget | null): HTMLElement | null => {
     const row = closest(target, ROW);
     return row && row.parentElement?.closest('.cz-menu') === root ? row : null;
@@ -211,7 +219,8 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
       // Opened by hover, the submenu leaves focus where it is; the keys or a click move it in.
       if (focus === 'none') sub.dataset.quiet = '';
       sub.showPopover();
-      placeBeside(row, sub);
+      unfollow(sub);
+      following.set(sub, follow(row, sub, placeBeside));
     }
     hooks.expanded?.(row, true);
     if (focus === 'first') rowsOf(sub)[0]?.focus();
@@ -262,8 +271,9 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
     (event) => {
       const row = rowFor(event.target);
       if (!row || (event as ToggleEvent).newState !== 'closed') return;
+      const sub = event.target as HTMLElement;
+      unfollow(sub);
       hooks.expanded?.(row, false);
-      const sub = event.target as Element;
       if (hadFocus.has(sub) && isOpen(root)) row.focus({ preventScroll: true });
       hadFocus.delete(sub);
     },
@@ -392,6 +402,8 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
     closeSubmenus();
     for (const undo of anchored.values()) undo();
     anchored.clear();
+    for (const stop of following.values()) stop();
+    following.clear();
     unplace(root);
     plate.destroy();
   };

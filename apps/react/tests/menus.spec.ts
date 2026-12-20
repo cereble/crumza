@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { motionEnds, openPage } from './page.ts';
 
 // The React Menu and Toolbar do what the plain HTML ones do, and the menu bar's behaviour reaches React through
 // useBehavior.
@@ -95,6 +95,57 @@ test('menu bar: wired through useBehavior, its names rove and open their menus',
   await page.keyboard.press('Escape');
   await expect(edit).toBeFocused();
   await expect(edit).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('menu: a disclosure inside a submenu opening and closing leaves the submenu’s row as it was', async ({ page }) => {
+  await openPage(page);
+  const section = page.locator('#menu-sub-own');
+  await section.getByRole('button', { name: 'Share' }).click();
+  const row = section.getByRole('menuitem', { name: 'Send a copy' });
+  await row.click();
+  const sub = section.getByRole('menu', { name: 'Send a copy' });
+  await expect(sub).toBeVisible();
+  await expect(row).toHaveAttribute('aria-expanded', 'true');
+  const details = page.locator('#menu-sub-details');
+  await details.locator('summary').click();
+  await expect(details).toHaveAttribute('open', '');
+  await details.locator('summary').click();
+  await expect(details).not.toHaveAttribute('open');
+  // The details element's toggle comes a task after the click; once the submenu holds still, it has come.
+  await motionEnds(sub);
+  await expect(sub).toBeVisible();
+  await expect(row).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('menu bar: wired through useBehavior, an open menu stays under its name as the page scrolls', async ({ page }) => {
+  await openPage(page);
+  const file = page.locator('#menubar').getByRole('menuitem', { name: 'File' });
+  await file.scrollIntoViewIfNeeded();
+  await file.click();
+  const menu = page.locator('#react-mb-file');
+  await expect(menu).toBeVisible();
+  await motionEnds(menu);
+  const gap = () =>
+    page.evaluate(() => {
+      const item = document.querySelector('[popovertarget="react-mb-file"]')?.getBoundingClientRect();
+      const box = document.getElementById('react-mb-file')?.getBoundingClientRect();
+      return item && box ? { x: box.left - item.left, y: box.top - item.bottom } : null;
+    });
+  const before = await gap();
+  const scrolled = await page.evaluate(async () => {
+    const from = window.scrollY;
+    window.scrollBy(0, 40);
+    // Script placement follows at most once a frame; two frames on, it has.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return window.scrollY - from;
+  });
+  expect(scrolled).toBe(40);
+  const after = await gap();
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  if (!before || !after) return;
+  expect(Math.abs(after.x - before.x)).toBeLessThan(1);
+  expect(Math.abs(after.y - before.y)).toBeLessThan(1);
 });
 
 test('toolbar: one Tab stop, the arrows move and skip what is disabled, and Home and End go to the ends', async ({

@@ -324,12 +324,19 @@
   .cz-tree-drop[data-shown] {
     opacity: 1;
   }
-  /* The ghost the pointer carries: the script moves it by translate from the viewport's top left corner. */
+  /*
+   * The ghost the pointer carries: the script moves it by translate from the viewport's top left corner. It is a
+   * manual popover in the top layer, so the browser's popover box comes off.
+   */
   .cz-tree-ghost {
     position: fixed;
+    inset: auto;
     top: 0;
     left: 0;
     z-index: var(--cz-z-drag);
+    margin: 0;
+    border: 0;
+    overflow: visible;
     display: flex;
     align-items: center;
     gap: 6px;

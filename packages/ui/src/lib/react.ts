@@ -27,10 +27,12 @@ export function useLatest<T>(value: T): { readonly current: T } {
 
 /**
  * A value the parent can control, with `value` and `onChange`, or leave to the component, starting at `fallback`.
- * Returns the value in force and a setter that tells the parent about every change. The setter never changes, and
- * compares against the last value it accepted or rendered: two calls in one event see each other, so the second wins
- * and the same value twice is one change. A parent that lets go of the value (passes undefined after a value) leaves
- * the component at the last value it set; switching between the two warns, as React's own inputs do.
+ * Returns the value in force and a setter that tells the parent about every change. The setter never changes. Within
+ * one event it compares against what that event asked for already: two calls see each other, so the second wins and
+ * the same value twice is one change. After the event it compares against the value in force, so a parent that says
+ * no without rendering again is asked again by the next event. A parent that lets go of the value (passes undefined
+ * after a value) leaves the component at the last value it set; switching between the two warns, as React's own
+ * inputs do.
  */
 export function useControllable<T>(
   value: T | undefined,
@@ -54,18 +56,29 @@ export function useControllable<T>(
   }
   const current = controlled ? value : own;
   const latest = useLatest({ controlled, onChange });
-  // The value the setter compares against: the one rendered, or the one it accepted since, noted at once before React
-  // renders it, so a second call in the same event compares against the first.
-  const accepted = useRef(current);
+  // The value in force: the parent's while it keeps the value, the component's own otherwise. It follows every render,
+  // and a change of the component's own at once, since nobody can refuse that.
+  const inForce = useRef(current);
   useInsertionEffect(() => {
-    accepted.current = current;
+    inForce.current = current;
   });
+  // What the event under way asked for, so a second call in it compares against the first. A microtask forgets it as
+  // the event ends: a parent that refused without rendering again is then asked again, not taken to have agreed.
+  const asked = useRef<{ readonly value: T } | null>(null);
   const set = useCallback(
     (next: T) => {
-      if (Object.is(next, accepted.current)) return;
-      accepted.current = next;
+      if (Object.is(next, asked.current ? asked.current.value : inForce.current)) return;
+      if (!asked.current) {
+        queueMicrotask(() => {
+          asked.current = null;
+        });
+      }
+      asked.current = { value: next };
       const now = latest.current;
-      if (!now.controlled) setOwn(next);
+      if (!now.controlled) {
+        inForce.current = next;
+        setOwn(next);
+      }
       now.onChange?.(next);
     },
     [latest],

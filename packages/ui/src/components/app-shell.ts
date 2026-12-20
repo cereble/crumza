@@ -1,4 +1,4 @@
-import { closest, combine, emit, noop } from '../lib/dom.ts';
+import { closest, combine, emit, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { byKeyboard, calm, type Disposer } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
@@ -122,13 +122,30 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
   const observer = new MutationObserver(() => plate?.select());
   if (body) observer.observe(body, { subtree: true, attributeFilter: ['aria-current'] });
 
+  const controller = new AbortController();
+  const { signal } = controller;
+  // What the shell writes into the page's own markup goes back on dispose.
+  const t = track(signal);
+  // The words a toggle shows sit in a text node of the shell's own, which takes the label's own text out of the page
+  // until dispose puts it back.
+  const shown = new Map<Element, Text>();
   const name = (): void => {
     for (const toggle of toggles) {
       const words = folded() ? toggle.dataset.labelRail : toggle.dataset.labelOpen;
       if (!words) continue;
       const text = toggle.querySelector('.cz-nav-label');
-      if (text) text.textContent = words;
-      else toggle.setAttribute('aria-label', words);
+      if (!text) {
+        t.attr(toggle, 'aria-label', words);
+        continue;
+      }
+      let node = shown.get(text);
+      if (!node) {
+        for (const child of [...text.childNodes]) t.place(child, null);
+        node = t.made(document.createTextNode(''));
+        text.append(node);
+        shown.set(text, node);
+      }
+      node.data = words;
     }
   };
   const peek = (keys: boolean): void => {
@@ -155,8 +172,6 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
     plate?.select({ instant: keys });
   };
 
-  const controller = new AbortController();
-  const { signal } = controller;
   holdDisabled(app, '.cz-nav-item, .cz-tabbar-item', signal);
   sidenav.addEventListener(
     'pointerenter',

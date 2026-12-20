@@ -102,17 +102,19 @@ export function Example() {
     },
     {
       name: 'side (PopoverContent)',
-      html: 'position-area',
+      html: 'data-side',
       values: 'below, above',
       fallback: 'below',
-      description: 'The side of the trigger it opens on. It flips to the other side when there is no room.',
+      description:
+        'The side of the trigger it opens on. It flips to the other side when there is no room. In plain HTML, <code>data-side="above"</code> on the panel.',
     },
     {
       name: 'align (PopoverContent)',
-      html: 'position-area',
+      html: 'data-align',
       values: 'start, center, end',
       fallback: 'start',
-      description: 'The edge of the trigger it lines up with.',
+      description:
+        'The edge of the trigger it lines up with. In plain HTML, <code>data-align="center"</code> or <code>data-align="end"</code> on the panel.',
     },
     {
       name: 'container (PopoverContent)',
@@ -125,7 +127,8 @@ export function Example() {
     `Tie the panel to its trigger: the trigger names the panel's <code>id</code> in <code>popovertarget</code>, and the two share an anchor name, <code>anchor-name</code> on the trigger and <code>position-anchor</code> on the panel.`,
     '<code>enhance()</code> wires every <code>.cz-popover</code>. <code>popover(panel)</code> wires one and returns a function that undoes it.',
     'While the panel is open its trigger carries <code>data-open</code>, so a <code>.cz-chevron</code> icon in the button turns.',
-    'Where CSS anchor positioning is missing, the behaviour places the panel below its trigger by script, or above it where there is no room below, and keeps it there as the page scrolls.',
+    '<code>data-side="above"</code> on the panel opens it above its trigger, and <code>data-align="center"</code> or <code>data-align="end"</code> lines it up with the trigger\'s centre or end; the stylesheet reads both, and so does the behaviour.',
+    'Where CSS anchor positioning is missing, the behaviour places the panel by script, on the side and at the edge asked for, on the other side where there is no room, and keeps it there as the page scrolls.',
     'Undoing the behaviour closes an open panel and takes <code>data-open</code> off its trigger.',
     '<code>data-at</code> on the panel, with no value, says your own script places it, as a <a href="/docs/components/context-menu/">context menu</a> does at the pointer: the behaviour then sets neither the corner it grows from nor its place below the trigger.',
     '<code>data-placed</code> on the panel, with no value, says a script of yours keeps it in place, as a colour field does for its picker beside it: the behaviour still sets the corner it grows from, and leaves the placing to you.',

@@ -129,7 +129,14 @@ export function closeTo(dialog: HTMLDialogElement, trigger?: Element | null, ret
       if (state.cancelled) return;
       closing.delete(dialog);
       dialog.close(returnValue);
-      for (const animation of dialog.getAnimations({ subtree: true })) animation.cancel();
+      // Its own motion and its children's ends here. What it holds in the top layer, such as a toast list moved in
+      // from the page, is drawn apart from it and goes on moving.
+      for (const animation of dialog.getAnimations({ subtree: true })) {
+        const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+        const layer = target?.closest(':popover-open');
+        if (layer && layer !== dialog && dialog.contains(layer)) continue;
+        animation.cancel();
+      }
     }),
   };
   closing.set(dialog, state);

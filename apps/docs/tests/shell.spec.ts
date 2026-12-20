@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs, watchConsole } from './page.ts';
+import { addMarkup, openDocs, watchConsole } from './page.ts';
 
 // The app shell, in the docs' own contained demo (#shell-demo) and in the docs page itself (.doc-app).
 const DEMO = '#shell-demo';
@@ -402,4 +402,32 @@ test('no shell part draws a border, a shadow or a ring, in any state', async ({ 
   await page.locator('.doc-app > .cz-tabbar .cz-tabbar-item').first().focus();
   seen.push(...(await decorations(page)));
   expect([...new Set(seen)]).toEqual([]);
+});
+
+test('undone, the collapse buttons show their own words again', async ({ page }) => {
+  await openDocs(page);
+  await addMarkup(
+    page,
+    `<div class="cz-app" id="late-app" data-cz-sidenav-key="late-shell">
+  <nav class="cz-sidenav" aria-label="Main">
+    <button type="button" class="cz-sidenav-toggle" id="late-worded" data-label-open="Fold the menu" data-label-rail="Open the menu"><span class="cz-nav-label">Menu</span></button>
+    <button type="button" class="cz-sidenav-toggle" id="late-named" aria-label="Menu" data-label-open="Fold the menu" data-label-rail="Open the menu"></button>
+    <div class="cz-sidenav-body"></div>
+  </nav>
+  <main class="cz-main">Main</main>
+</div>`,
+  );
+  await expect(page.locator('#late-worded .cz-nav-label')).toHaveText('Fold the menu');
+  await expect(page.locator('#late-named')).toHaveAttribute('aria-label', 'Fold the menu');
+  const left = await page.evaluate(async () => {
+    const app = document.getElementById('late-app') as HTMLElement;
+    app.remove();
+    // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    return [
+      app.querySelector('#late-worded .cz-nav-label')?.textContent,
+      app.querySelector('#late-named')?.getAttribute('aria-label'),
+    ];
+  });
+  expect(left).toEqual(['Menu', 'Menu']);
 });

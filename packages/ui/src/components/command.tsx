@@ -139,14 +139,16 @@ export function Command({
 
   // The shortcut, from anywhere on the page. The key's place counts as well as its letter, so it works on every
   // keyboard layout; a palette that took the press first marks it, so two palettes never open together.
-  const key = useLatest(shortcut);
+  // The open state, not the element, says which way it goes: while the palette shrinks away the state is already
+  // closed, so the shortcut asks for it again and the motion takes the close back.
+  const key = useLatest({ letter: shortcut, shown });
   useEffect(() => {
     const press = (event: globalThis.KeyboardEvent): void => {
       if (!(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
-      const letter = key.current;
+      const { letter, shown: showing } = key.current;
       if (event.code !== `Key${letter.toUpperCase()}` && event.key.toLowerCase() !== letter) return;
       event.preventDefault();
-      if (own.current?.open) modal.close();
+      if (showing) modal.close();
       else modal.show(null);
     };
     document.addEventListener('keydown', press);
