@@ -27,12 +27,22 @@ const read = (stage: Locator): Promise<string[]> =>
     ),
   );
 
+/** Watches the stage for `ms`: whether what its tiles show stays the same for all of that time. */
+async function holds(stage: Locator, ms: number): Promise<boolean> {
+  const first = JSON.stringify(await read(stage));
+  const until = Date.now() + ms;
+  while (Date.now() < until) if (JSON.stringify(await read(stage)) !== first) return false;
+  return true;
+}
+
+// The stage's beat, as in its script: a turn starts every 1.6 seconds while nobody uses it.
+const BEAT = 1600;
+
 // The components chapter plays its tiles by itself, through their own controls, while nobody uses it; a pointer in the
-// stage takes it over, and nothing moves under it.
+// stage takes it over, and nothing moves under it. It runs on the page's own time: a clock the test drives keeps a
+// stage in WebKit on Linux from ever hearing that it is in view.
 test('the parts stage plays its tiles on its own and holds still under a pointer', async ({ page }) => {
   test.setTimeout(40_000);
-  // Its beats run on the page's clock, which flows on its own until the test moves it on past the hold.
-  await page.clock.install();
   await page.goto('/', { waitUntil: 'networkidle' });
   const stage = page.locator('[data-parts-stage]');
   await stage.evaluate((root) => root.scrollIntoView({ block: 'center' }));
@@ -42,14 +52,12 @@ test('the parts stage plays its tiles on its own and holds still under a pointer
     .toBeGreaterThanOrEqual(2);
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
 
-  // A pointer in the stage, between its tiles. Whatever was under way settles, then nothing changes for two beats.
+  // A pointer in the stage, between its tiles. Whatever was under way settles within a few beats, and then nothing
+  // changes for two more.
   const box = await stage.boundingBox();
   if (!box) throw new Error('The parts stage has no box.');
   await page.mouse.move(box.x + box.width / 2, box.y + 12);
-  await page.clock.runFor(3000);
+  await expect.poll(() => holds(stage, BEAT), { timeout: 12_000 }).toBe(true);
   await motionEnds(stage);
-  const held = await read(stage);
-  await page.clock.runFor(4000);
-  await motionEnds(stage);
-  expect(await read(stage)).toEqual(held);
+  expect(await holds(stage, 2 * BEAT)).toBe(true);
 });
