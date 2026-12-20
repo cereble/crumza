@@ -156,16 +156,7 @@ export function docs(): void {
     }
   }
 
-  // Examples that show a toast: a button with data-toast, and data-toast-action for an undo.
+  // enhance() wires every button with data-toast. An example whose toast offers an undo answers it here.
   const list = document.querySelector<HTMLElement>('.cz-toaster');
-  const triggers = document.querySelectorAll<HTMLElement>('[data-toast]');
-  if (list && triggers.length > 0) {
-    const toasts = toaster(list);
-    for (const trigger of triggers) {
-      trigger.addEventListener('click', () => {
-        const action = trigger.dataset.toastAction;
-        toasts.add(trigger.dataset.toast ?? '', action ? { action, onAction: () => toasts.add('Restored') } : {});
-      });
-    }
-  }
+  if (list) document.addEventListener('cz:toast-action', () => toaster(list).add('Restored'));
 }

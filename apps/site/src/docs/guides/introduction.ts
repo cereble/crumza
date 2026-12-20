@@ -45,7 +45,7 @@ ${code(':root {\n  --cz-brand-primary: #2a78d6;\n}', 'css')}
     {
       title: 'What you get',
       body: `<ul class="docs-list">
-  <li><a href="/docs/components/">${COMPONENT_COUNT} components</a> across actions, forms, navigation, overlays, feedback, display and desktop. The ${DESKTOP_COUNT} <a href="/showcase/desktop/">desktop components</a> have no React component yet: they work in plain HTML.</li>
+  <li><a href="/docs/components/">${COMPONENT_COUNT} components</a> across actions, forms, navigation, overlays, feedback, display and desktop. The ${DESKTOP_COUNT} <a href="/showcase/desktop/">desktop parts</a> are plain HTML with a behaviour, which <code>useBehavior</code> wires in React.</li>
   <li>The core: tokens, the live brand, colour roles, base styles and the shared motion parts.</li>
   <li>Helpers: springs and gliding plates, theme switching, DOM events, React helpers, and the brand recipe as a script.</li>
   <li>The CLI: <code>init</code>, <code>add</code>, <code>remove</code>, <code>list</code>, <code>view</code>, <code>diff</code>, <code>info</code> and <code>build</code>. See <a href="/docs/cli/">CLI</a>.</li>

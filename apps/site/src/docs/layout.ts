@@ -1,4 +1,3 @@
-import { desktopParts } from '../desktop-parts.ts';
 import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
 import { ICON_GROUPS, ICONS, iconGroupLabel } from './icons/index.ts';
@@ -68,12 +67,8 @@ const ICON_LINKS: readonly DocLink[] = [
   ),
 ];
 
-/** Every page, for the search: the docs, the desktop parts in the playground, then the icons. */
-export const LINKS: readonly DocLink[] = [
-  ...DOC_LINKS,
-  ...desktopParts.map((part) => ({ ...part, title: part.name })),
-  ...ICON_LINKS,
-];
+/** Every page, for the search: the docs, then the icons. */
+export const LINKS: readonly DocLink[] = [...DOC_LINKS, ...ICON_LINKS];
 
 const inIcons = (path: string): boolean => path.startsWith('/docs/icons/');
 

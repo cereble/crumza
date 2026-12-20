@@ -1,4 +1,3 @@
-import { desktopParts } from '../desktop-parts.ts';
 import { COMPONENTS } from '../docs/components/index.ts';
 import { svg } from '../docs/icons.ts';
 import { printDefaults, printNames as prints, twistLimit } from '../prints.ts';
@@ -162,7 +161,7 @@ export const playground = `<section class="wrap playground" aria-labelledby="pla
     <h2 class="display" id="play-title">Real screens.<br>All Crumza.</h2>
     <div class="chapter-lede">
       <p>Three small apps built from the kit alone. Twist the print, scrub the chart, swipe the record.</p>
-      <a class="more" href="/docs/components/">All ${COMPONENTS.length + desktopParts.length} components${svg('arrow')}</a>
+      <a class="more" href="/docs/components/">All ${COMPONENTS.length} components${svg('arrow')}</a>
     </div>
   </div>
   <div class="samples">

@@ -327,7 +327,7 @@ export const sourceChapter: string = chapter({
     </div>
     <div class="source-project">
       <p class="source-project-head" id="source-project">Your project</p>
-      <ul class="cz-tree source-tree" role="tree" aria-labelledby="source-project" style="--source-rows: ${tree.rows}">${tree.html.replace('tabindex="-1"', 'tabindex="0"')}</ul>
+      <ul class="cz-tree source-tree" role="tree" aria-labelledby="source-project" data-label-rename="Rename {name}" data-label-moved="{name}, moved to {position} of {total}" style="--source-rows: ${tree.rows}">${tree.html.replace('tabindex="-1"', 'tabindex="0"')}</ul>
     </div>
   </div>`,
 });

@@ -33,6 +33,8 @@ const STEPS: Readonly<Record<string, readonly [number, Step]>> = {
           const typing = document.createElement('div');
           typing.className = 'cz-typing';
           typing.dataset.added = '';
+          // A preview that replays on a loop: its dots are for the eye, so they say nothing to a screen reader.
+          typing.setAttribute('aria-hidden', 'true');
           typing.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
           part.append(typing);
         } else {

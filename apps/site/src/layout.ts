@@ -146,7 +146,7 @@ ${body}
   </main>
   <nav class="cz-tabbar" data-cz-persist="footer" aria-label="Site">${tabs}</nav>
 </div>
-<ol class="cz-toaster" aria-live="polite"></ol>
+<ol class="cz-toaster" aria-label="Notifications" aria-live="polite"></ol>
 ${path === '/showcase/' ? '<script src="/showcase.js" defer></script>' : ''}
 ${path === '/icons/' ? '<script src="/icon-showcase.js" defer></script>' : ''}
 </body>
