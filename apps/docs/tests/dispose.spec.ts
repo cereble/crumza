@@ -1,20 +1,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, type Page, type TestInfo, test } from '@playwright/test';
 import { build } from 'esbuild';
+import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
 
-// Every behaviour's disposer undoes everything it did (C7): enhance() undoes a part that leaves the page and wires it
-// again when it comes back, so a leftover attribute, style, class, element or listener piles up each time. Each
-// behaviour here is attached to its parts on the docs page, then disposed, and the page must read exactly as before;
-// then it is attached again, and must make the same page with no listener left over from the first time.
-// Components on the dispose pending list are expected to fail until their package fixes them: once one passes, this
-// fails too, so it comes off the list.
+// Every behaviour's disposer undoes everything it did: enhance() undoes a part that leaves the page and wires it again
+// when it comes back, so a leftover attribute, style, class, element or listener piles up each time. Each behaviour
+// here is attached to its parts on the docs page, then disposed, and the page must read exactly as before; then it is
+// attached again, and must make the same page with no listener left over from the first time.
 
 const kit = new URL('../src/crumza/', import.meta.url);
-const pending = (
-  JSON.parse(readFileSync(new URL('../../../packages/ui/tests/pending.json', import.meta.url), 'utf8')) as {
-    dispose: string[];
-  }
-).dispose;
 const manifest = JSON.parse(readFileSync(new URL('../../../packages/ui/registry.json', import.meta.url), 'utf8')) as {
   items: { name: string; files?: (string | { path: string })[] }[];
 };
@@ -46,7 +40,7 @@ const bundle = await build({
   bundle: true,
   write: false,
   format: 'iife',
-  target: ['chrome123', 'safari17.5'],
+  target: esbuildTargets(),
   logLevel: 'warning',
 });
 const script = bundle.outputFiles[0]?.text ?? '';
@@ -134,7 +128,6 @@ for (const { item } of wired) {
     const errors: string[] = [];
     tab.on('pageerror', (error) => errors.push(error.message));
     test.skip((await open(tab, item, info)) === 0, 'on none of the pages');
-    if (pending.includes(item)) test.fail(true, 'on the dispose pending list');
     const outcome = await tab.evaluate(async (name): Promise<Outcome> => {
       interface Wiring {
         readonly selector?: string;

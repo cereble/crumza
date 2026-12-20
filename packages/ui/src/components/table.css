@@ -9,6 +9,14 @@
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
   }
+  /*
+   * A table wider or taller than its box takes keyboard focus, so the arrow keys scroll it. Focused, its scroll area
+   * takes a tint of the focus tone and its scrollbar the tone itself, with no ring.
+   */
+  .cz-table-scroll:focus-visible {
+    background: color-mix(in oklab, var(--cz-focus) 14%, transparent);
+    scrollbar-color: var(--cz-focus) transparent;
+  }
   .cz-table-scroll > .cz-glide {
     --_glide: color-mix(in oklab, var(--cz-tone-9) 8%, transparent);
     --_glide-radius: var(--cz-radius-md);
@@ -18,6 +26,12 @@
     border-collapse: separate;
     border-spacing: 0;
     font-variant-numeric: tabular-nums;
+  }
+  /* A caption names the table, lined up with the cells' text. Where the page names the table already, write it cz-sr. */
+  .cz-table caption {
+    padding: 0 12px 8px;
+    color: var(--cz-ink-2);
+    text-align: start;
   }
   .cz-table th {
     /* A finger's height on a touch screen, so a sort button's whole target fits inside the scrolling table. */

@@ -26,6 +26,10 @@
     opacity: 0;
     cursor: text;
   }
+  /* The cell being typed into shows focus, so the input that lies over the cells draws no ring. */
+  .cz-code > input:focus-visible {
+    outline: none;
+  }
   /* On a touch screen the input that takes the taps reaches 44 px tall, past the row of cells it lies over. */
   @media (pointer: coarse) {
     .cz-code > input {

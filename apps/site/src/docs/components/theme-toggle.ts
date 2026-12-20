@@ -51,7 +51,7 @@ ${toggle()}`,
 import { ThemeToggle } from './crumza/components/theme-toggle';
 
 export function Example() {
-  return <ThemeToggle />;
+  return <ThemeToggle aria-label="Dark mode" />;
 }`,
     },
     {
@@ -78,13 +78,20 @@ export function Example() {
       <Button variant="ghost" tone="neutral" icon motion="tilt" aria-label="Notifications" data-tip="Notifications">
         ${jsx('bell')}
       </Button>
-      <ThemeToggle data-tip="Dark mode" />
+      <ThemeToggle aria-label="Dark mode" data-tip="Dark mode" />
     </Toolbar>
   );
 }`,
     },
   ],
   props: [
+    {
+      name: 'aria-label',
+      html: 'aria-label',
+      values: 'Text',
+      description:
+        "The toggle's name, in the page's language, such as Dark mode; pressed means dark. React asks for it, since the kit has no words of its own. In HTML, write it.",
+    },
     {
       name: 'pressed',
       html: '',
@@ -109,7 +116,7 @@ export function Example() {
   ],
   html: [
     "The toggle follows the page's mode, the root's <code>data-mode</code> or the system's when none is set, and keeps <code>aria-pressed</code> in step however the mode changes: another toggle, a script or the system.",
-    '<code>themeToggle(button)</code> wires one toggle and returns a function that undoes it; <code>enhance()</code> does this for every <code>.cz-theme-toggle</code>.',
+    '<code>themeToggle(button)</code> wires one toggle and returns a function that undoes it, leaving the button with the <code>aria-pressed</code> it came with; <code>enhance()</code> does this for every <code>.cz-theme-toggle</code>.',
     `Paste this into the page's <code>&lt;head&gt;</code>, before the stylesheets: <code>${HEAD_SCRIPT}</code>. It sets the remembered mode and corners on <code>&lt;html&gt;</code> before the first paint. Without it, a visitor who chose dark sees the light page flash until the toggle's script runs. It is <code>themeScript</code> from <code>lib/theme</code>.`,
   ],
   keyboard: [
@@ -117,12 +124,15 @@ export function Example() {
     ['Tab', 'Moves focus to the next control; focus shows the way hover does.'],
   ],
   accessibility: [
-    'A native <code>&lt;button&gt;</code> named Dark mode, with <code>aria-pressed</code> true while the page is dark.',
-    'Its icon is hidden from assistive technology. In React, pass <code>aria-label</code> to name it in other words.',
+    'A native <code>&lt;button&gt;</code> named by its <code>aria-label</code>, such as Dark mode, with <code>aria-pressed</code> true while the page is dark.',
+    'Its icon is hidden from assistive technology, so the name is the words alone.',
   ],
   notes: [
     "Every toggle on the page follows the page's mode, so several stay in step. To switch the mode from script, in React or plain HTML, call <code>setMode(mode, options)</code> from <code>lib/theme</code> with <code>'light'</code> or <code>'dark'</code>: it remembers the choice, and every toggle follows. Pass <code>{ x, y }</code>, in viewport pixels, to spread the new theme from that point; without them it spreads from the top of the page, and <code>{ instant: true }</code> switches at once. <code>currentMode()</code> returns the mode in force.",
     "<code>themeScript</code>, also from <code>lib/theme</code>, is the inline script for the document's head. It sets the remembered mode and corners before the first paint, so the page never flashes the wrong theme.",
     "Every colour lands at once, so nothing lags behind in the old theme; only the toggle's own icon moves. The circle needs view transitions: without them, or under reduced motion, the theme switches at once.",
+  ],
+  mistakes: [
+    'A toggle with no <code>aria-label</code> is read as just "toggle button"; name it in the page\'s language, such as Dark mode, and let <code>aria-pressed</code> say whether it is on.',
   ],
 };

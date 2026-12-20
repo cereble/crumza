@@ -133,7 +133,13 @@ function MultiSelectDemo() {
           onValueChange={setLabels}
           placeholder="Add labels"
           search
+          searchLabel="Search"
+          emptyLabel="No matches"
           actions
+          selectAllLabel="Select all"
+          clearLabel="Clear"
+          removeLabel={(label) => `Remove ${label}`}
+          countLabel={(count) => `${count} chosen`}
         />
       </Field>
       <output id="multi-select-value">{labels.join(' ')}</output>
@@ -144,7 +150,14 @@ function MultiSelectDemo() {
         onSubmit={(event) => setForm(sent(event))}
       >
         <Field label="Reviewers" style={{ width: 360 }}>
-          <MultiSelect name="reviewers" options={PEOPLE} defaultValue={['asha']} placeholder="Add reviewers" />
+          <MultiSelect
+            name="reviewers"
+            options={PEOPLE}
+            defaultValue={['asha']}
+            placeholder="Add reviewers"
+            removeLabel={(label) => `Remove ${label}`}
+            countLabel={(count) => `${count} chosen`}
+          />
         </Field>
         <Button type="submit">Save</Button>
         <Button type="reset" variant="soft" tone="neutral">

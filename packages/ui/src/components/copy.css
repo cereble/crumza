@@ -94,6 +94,10 @@
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-pop);
   }
+  /* A copy the browser refused: the mark takes the danger ink while the value stays selected, for a copy by hand. */
+  .cz-copy[data-failed] .cz-copy-icon {
+    color: var(--cz-danger-11);
+  }
   /* On the focus plate the mark takes the plate's ink, copied or not; the tick's shape still says it is done. */
   .cz-copy:focus-visible .cz-copy-icon,
   .cz-copy[data-copied]:focus-visible .cz-copy-icon {

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseSync } from '@babel/core';
 
-// No English in the kit's code (C6): the words a person reads or hears come from the page, as data-label-* attributes
+// No English in the kit's code: the words a person reads or hears come from the page, as data-label-* attributes
 // read with label() or a React `labels` prop, so every page speaks its own language. This finds English string
 // literals where they reach people: aria-label, title, placeholder, aria-valuetext and text content, set by script or
 // written in JSX, and the English fallbacks behind a label (`dataset.searchLabel ?? 'Search'`, `label = 'Clear'`).
@@ -18,7 +18,6 @@ const src = new URL('../src/components/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('../registry.json', import.meta.url), 'utf8')) as {
   items: { name: string; files?: (string | { path: string })[] }[];
 };
-const pending = JSON.parse(readFileSync(new URL('./pending.json', import.meta.url), 'utf8')) as { labels: string[] };
 
 const itemOf = new Map<string, string>();
 for (const item of manifest.items) {
@@ -27,7 +26,8 @@ for (const item of manifest.items) {
 
 const SINK_ATTRIBUTES = new Set(['aria-label', 'title', 'placeholder', 'aria-valuetext']);
 const SINK_PROPERTIES = new Set(['ariaLabel', 'title', 'placeholder', 'ariaValueText', 'textContent', 'innerText']);
-// Strings that name things rather than say them: attribute names asked for, selectors, values compared against.
+// Strings that name things rather than say them: attribute names asked for, selectors, values compared against, and
+// the name of the words label() reads from the page, as in `announce(label(root, 'added'))`.
 const NAMING_CALLS = new Set([
   'getAttribute',
   'hasAttribute',
@@ -35,6 +35,7 @@ const NAMING_CALLS = new Set([
   'querySelector',
   'querySelectorAll',
   'matches',
+  'label',
 ]);
 const LABEL = /label$/i;
 const isEnglish = (text: string): boolean => /[A-Za-z]{2,}/.test(text);
@@ -178,12 +179,8 @@ for (const file of readdirSync(src).filter((name) => /\.tsx?$/.test(name))) {
   if (list.length > 0) found.set(name, [...(found.get(name) ?? []), ...list]);
 }
 
-test('no component puts English from its code in front of people, beyond the ones still on the pending list', () => {
-  const fresh = [...found].filter(([name]) => !pending.labels.includes(name)).flatMap(([, list]) => list);
-  assert.deepEqual(fresh, [], 'Read these from data-label-* with label(), or take them in a labels prop in React.');
-});
-
-test('the labels pending list names only components that still hold English', () => {
-  const fixed = pending.labels.filter((name) => !found.has(name));
-  assert.deepEqual(fixed, [], 'These are clean now: take them off the labels list in tests/pending.json.');
+test('no component puts English from its code in front of people', () => {
+  assert.ok(readdirSync(src).filter((name) => /\.tsx?$/.test(name)).length > 100, 'the components were read');
+  const offences = [...found].flatMap(([, list]) => list);
+  assert.deepEqual(offences, [], 'Read these from data-label-* with label(), or take them in a labels prop in React.');
 });

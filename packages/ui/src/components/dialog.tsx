@@ -3,6 +3,7 @@
 import {
   type ComponentProps,
   type FormEvent,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -13,7 +14,8 @@ import {
 } from 'react';
 import { onBackdrop, onCommand } from '../lib/dom.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
-import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { opened } from '../lib/overlays.ts';
+import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 
 // The element the last click landed on, kept until that task ends, so a dialog the click opens can grow out of it.
 // Focus cannot tell: Safari does not focus a button that is clicked.
@@ -98,10 +100,14 @@ export function useModal(own: RefObject<HTMLDialogElement | null>, options: Moda
   useLayoutEffect(() => {
     const dialog = own.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      trigger.current = from.current === undefined ? opener(dialog) : withBox(from.current);
+    // Opening again while it closes is passed on too: the motion takes the close back and the dialog stays.
+    if (open) {
+      if (!dialog.open || from.current !== undefined) {
+        trigger.current = from.current === undefined ? opener(dialog) : withBox(from.current);
+      }
       latest.current.show(dialog, trigger.current);
-    } else if (!open && dialog.open) {
+      opened(dialog);
+    } else if (dialog.open) {
       latest.current.hide(dialog, value.current, withBox(trigger.current));
     }
     from.current = undefined;
@@ -180,6 +186,10 @@ export function Dialog({
   dismissable = true,
   className,
   children,
+  onClose,
+  onCancel,
+  onToggle,
+  onBeforeToggle,
   ref,
   ...props
 }: DialogProps) {
@@ -195,11 +205,21 @@ export function Dialog({
   });
   const id = useId();
 
-  // A submit button closes it with its value, as method="dialog" would, but after it has shrunk back.
+  // A submit button closes it with its value, as method="dialog" would, but after it has shrunk back. React passes a
+  // submit in a dialog opened inside this one up to this form too; that one is the inner dialog's.
   const submit = (event: FormEvent<HTMLFormElement>): void => {
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     modal.close(submitter?.value ?? '');
+  };
+  // A submit button with value="cancel" closes it at the click, before the browser checks the fields, so an empty
+  // required field never traps it.
+  const cancel = (event: MouseEvent<HTMLFormElement>): void => {
+    const button = event.target instanceof Element ? event.target.closest('button') : null;
+    if (button?.type !== 'submit' || button.value !== 'cancel' || button.form !== event.currentTarget) return;
+    event.preventDefault();
+    modal.close('cancel');
   };
 
   return (
@@ -207,10 +227,16 @@ export function Dialog({
       {...props}
       ref={merged}
       className={cx('cz-dialog', className)}
+      // A dialog or a popover inside this one closes and toggles on its own: those are never this one's events.
+      onClose={ownEvent(onClose)}
+      onCancel={ownEvent(onCancel)}
+      onToggle={ownEvent(onToggle)}
+      onBeforeToggle={ownEvent(onBeforeToggle)}
       aria-labelledby={props['aria-labelledby'] ?? (title === undefined ? undefined : `${id}-title`)}
       aria-describedby={props['aria-describedby'] ?? (description === undefined ? undefined : `${id}-description`)}
     >
-      <form method="dialog" className="cz-dialog-body" onSubmit={submit}>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the click comes from a submit button inside, which the keys press too */}
+      <form method="dialog" className="cz-dialog-body" onSubmit={submit} onClick={cancel}>
         {title === undefined ? null : (
           <h3 id={`${id}-title`} data-stagger="">
             {title}

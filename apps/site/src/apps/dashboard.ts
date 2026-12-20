@@ -31,7 +31,7 @@ const INVOICES: readonly (readonly [Person, string, string, string, number])[] =
 const figure = ([label, value, change, trend, line]: (typeof FIGURES)[number]): string => `
         <div class="cz-stat hb-figure">
           <span class="cz-stat-label">${label}</span>
-          <div class="cz-stat-row"><span class="cz-stat-value">${value}</span><span class="cz-badge cz-stat-delta" data-tone="success"${trend === 'down' ? ' data-trend="down"' : ''}>${icon('i-arrow-up')}${change}</span></div>
+          <div class="cz-stat-row"><span class="cz-stat-value">${value}</span><span class="cz-badge cz-stat-delta" data-tone="success"${trend === 'down' ? ' data-trend="down"' : ''}>${icon('i-arrow-up')}<span class="cz-sr">${trend === 'down' ? 'Down' : 'Up'} </span>${change}</span></div>
           <svg class="cz-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path class="cz-spark-area" d="${line} L100 36 L0 36 Z"/><path class="cz-spark-line" pathLength="1" d="${line}"/></svg>
         </div>`;
 

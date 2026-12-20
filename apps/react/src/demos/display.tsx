@@ -151,6 +151,7 @@ function TableDemo() {
   return (
     <Table
       id="table-invoices"
+      label="Invoices"
       columns={[
         { label: 'Invoice' },
         { label: 'Customer', sort: true },
@@ -192,6 +193,7 @@ function AlertDemo() {
             key={alert.title}
             tone={alert.tone}
             title={alert.title}
+            labels={{ dismiss: 'Dismiss' }}
             onDismiss={() => {
               setOpen((titles) => titles.filter((title) => title !== alert.title));
               setDismissed(alert.title);
@@ -252,7 +254,7 @@ function ProgressDemo() {
 function SpinnerDemo() {
   return (
     <div className="row">
-      <Spinner />
+      <Spinner label="Loading" />
       <Spinner size="lg" label="Loading invoices" />
     </div>
   );
@@ -295,6 +297,8 @@ function SkeletonDemo() {
   );
 }
 
+const STAT_LABELS = { up: 'Up', down: 'Down' };
+
 function StatDemo() {
   return (
     <div className="row" style={{ alignItems: 'stretch' }}>
@@ -305,6 +309,7 @@ function StatDemo() {
         value={48210}
         prefix="$"
         change={{ text: '12%', tone: 'success' }}
+        labels={STAT_LABELS}
         trend={[31, 34, 33, 38, 37, 42, 41, 46, 48]}
       />
       <Stat
@@ -312,6 +317,7 @@ function StatDemo() {
         label="Active members"
         value={1284}
         change={{ text: '4%', tone: 'success' }}
+        labels={STAT_LABELS}
         trend={[1120, 1110, 1160, 1150, 1200, 1190, 1250, 1240, 1284]}
       />
       <Stat
@@ -322,6 +328,7 @@ function StatDemo() {
         places={1}
         suffix="%"
         change={{ text: '0.3%', tone: 'success', trend: 'down' }}
+        labels={STAT_LABELS}
         trend={[3.4, 3.2, 3.5, 3, 3.1, 2.6, 2.8, 2.5, 2.4]}
       />
     </div>
@@ -407,9 +414,13 @@ function ChatDemo() {
             {line.text}
           </ChatMessage>
         ))}
-        {typing ? <ChatTyping aria-label="Pebble is typing" /> : null}
+        {typing ? <ChatTyping label="Pebble is typing" /> : null}
       </Chat>
-      <ChatComposer id="chat-composer" onSend={send} />
+      <ChatComposer
+        id="chat-composer"
+        labels={{ message: 'Message', send: 'Send', placeholder: 'Write a message' }}
+        onSend={send}
+      />
       <output id="chat-value">{sent}</output>
     </div>
   );

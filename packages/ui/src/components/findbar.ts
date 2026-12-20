@@ -1,8 +1,8 @@
-import { closest, composing, emit, reveal } from '../lib/dom.ts';
+import { closest, composing, emit, label, reveal, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { roll } from '../lib/motion/effects.ts';
 import { calm, type Disposer } from '../lib/motion/env.ts';
-import { SPRING, Spring } from '../lib/motion/spring.ts';
+import { edgePlate } from '../lib/motion/plate.ts';
 
 /** What `cz:find` carries after a search: how many matches, and which one is current (from 0, or -1). */
 export interface FindDetail {
@@ -22,7 +22,8 @@ const Highlight = (globalThis as { Highlight?: new (...ranges: Range[]) => unkno
  * Typing finds as you go: matches light up in place and a plate glides to the current one, which Enter and
  * Shift Enter step through (the `[data-find="next"]` and `"prev"` buttons too). `[data-find-option]` toggles (case,
  * word, regex) refine it; `[data-find="replace"]` and `"all"` replace with the `[data-replace]` field's words.
- * Fires `cz:find` with a `FindDetail`.
+ * The count is a status region, its words from `data-label-count` ("{n} of {total}") and `data-label-empty` on the
+ * bar. Fires `cz:find` with a `FindDetail`.
  */
 export function findbar(root: HTMLElement): Disposer {
   const target = (): HTMLElement | null => document.getElementById(root.dataset.target ?? '');
@@ -32,32 +33,25 @@ export function findbar(root: HTMLElement): Disposer {
   if (!field) return () => {};
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track(signal);
   let ranges: Range[] = [];
   let index = -1;
   let returnTo: HTMLElement | null = null;
 
-  const plate = document.createElement('span');
+  const plate = t.made(document.createElement('span'));
   plate.className = 'cz-find-plate';
   plate.setAttribute('aria-hidden', 'true');
-  const box = { l: 0, t: 0, r: 0, b: 0 };
-  let queued = false;
-  const paint = (): void => {
-    queued = false;
-    plate.style.translate = `${box.l}px ${box.t}px`;
-    plate.style.width = `${Math.max(0, box.r - box.l)}px`;
-    plate.style.height = `${Math.max(0, box.b - box.t)}px`;
+  // The plate sits behind the matches' words, inside the searched element, which becomes a layer of its own for it.
+  // That is done once, as the bar is wired, and undone with it, so no search ever moves the page.
+  let prepared: HTMLElement | null = null;
+  const prepare = (host: HTMLElement): void => {
+    if (prepared === host) return;
+    prepared = host;
+    if (getComputedStyle(host).position === 'static') t.style(host, 'position', 'relative');
+    t.style(host, 'isolation', 'isolate');
+    t.place(plate, host);
   };
-  const edge = (key: keyof typeof box): Spring =>
-    new Spring(0, {
-      config: SPRING.lead,
-      onUpdate: (value) => {
-        box[key] = value;
-        if (queued) return;
-        queued = true;
-        queueMicrotask(paint);
-      },
-    });
-  const edges = { l: edge('l'), t: edge('t'), r: edge('r'), b: edge('b') };
+  const glide = edgePlate(plate);
 
   const option = (name: string): boolean =>
     root.querySelector(`[data-find-option="${name}"]`)?.getAttribute('aria-pressed') === 'true';
@@ -83,13 +77,32 @@ export function findbar(root: HTMLElement): Disposer {
     return out;
   };
 
+  // The count is a status region, read out when it changes. While it rolls it is busy, so its words are read once,
+  // as they land, and not again for each step of the roll.
+  const counterNodes = counter ? [...counter.childNodes] : [];
+  if (counter) {
+    if (!counter.hasAttribute('role')) t.attr(counter, 'role', 'status');
+    t.attr(counter, 'data-value', counter.getAttribute('data-value'));
+    t.toggle(counter, 'cz-roll', counter.classList.contains('cz-roll'));
+  }
   let shown = '';
+  let rolling = 0;
   const count = (text: string): void => {
     if (!counter || text === shown) return;
     shown = text;
-    if (calm(root)) counter.textContent = text;
-    else void roll(counter, text);
+    if (calm(root)) {
+      counter.textContent = text;
+      return;
+    }
+    rolling += 1;
+    t.attr(counter, 'aria-busy', 'true');
+    void roll(counter, text).finally(() => {
+      rolling -= 1;
+      if (rolling === 0) t.attr(counter, 'aria-busy', null);
+    });
   };
+  const counted = (): string => label(root, 'count', { n: index + 1, total: ranges.length });
+  const none = (): string => label(root, 'empty');
   const place = (instant: boolean): void => {
     const host = target();
     const range = ranges[index];
@@ -97,6 +110,7 @@ export function findbar(root: HTMLElement): Disposer {
       delete plate.dataset.shown;
       return;
     }
+    prepare(host);
     if (plate.parentElement !== host) host.append(plate);
     const rect = range.getClientRects()[0] ?? range.getBoundingClientRect();
     const outer = host.getBoundingClientRect();
@@ -107,10 +121,7 @@ export function findbar(root: HTMLElement): Disposer {
       b: rect.bottom - outer.top + host.scrollTop,
     };
     const first = !('shown' in plate.dataset);
-    for (const key of ['l', 't', 'r', 'b'] as const) {
-      if (instant || first || calm(root)) edges[key].jump(at[key]);
-      else edges[key].to(at[key], SPRING.lead);
-    }
+    glide.move(at, { instant: instant || first || calm(root) });
     plate.dataset.shown = '';
     // Every match but the current one keeps the light tint; the current one shows the plate under it.
     if (Highlight) highlights()?.set('cz-find', new Highlight(...ranges.filter((other) => other !== range)));
@@ -120,13 +131,9 @@ export function findbar(root: HTMLElement): Disposer {
   const search = (keep = true): void => {
     const host = target();
     const regex = pattern();
-    field.toggleAttribute('aria-invalid', Boolean(field.value) && regex === null);
     const before = ranges[index];
     ranges = [];
     if (host && regex) {
-      // Keep the plate's host a layer of its own, so the plate can sit behind the text.
-      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-      host.style.isolation = 'isolate';
       for (const node of textNodes(host)) {
         for (const match of node.data.matchAll(regex)) {
           if (!match[0]) continue;
@@ -144,7 +151,9 @@ export function findbar(root: HTMLElement): Disposer {
     } else index = ranges.length > 0 ? 0 : -1;
     const store = highlights();
     if (store && Highlight) store.set('cz-find', new Highlight(...ranges));
-    count(!field.value ? '' : ranges.length === 0 ? 'No results' : `${index + 1} of ${ranges.length}`);
+    // A query that finds nothing, or a pattern that cannot be read, marks the field invalid.
+    t.attr(field, 'aria-invalid', field.value && ranges.length === 0 ? 'true' : null);
+    count(!field.value ? '' : ranges.length === 0 ? none() : counted());
     place(true);
     const detail: FindDetail = { query: field.value, count: ranges.length, index };
     emit(root, 'cz:find', detail);
@@ -152,7 +161,7 @@ export function findbar(root: HTMLElement): Disposer {
   const step = (by: number): void => {
     if (ranges.length === 0) return;
     index = (index + by + ranges.length) % ranges.length;
-    count(`${index + 1} of ${ranges.length}`);
+    count(counted());
     place(false);
   };
   const clear = (): void => {
@@ -160,7 +169,6 @@ export function findbar(root: HTMLElement): Disposer {
     index = -1;
     highlights()?.delete('cz-find');
     delete plate.dataset.shown;
-    plate.remove();
   };
   const open = (): void => {
     if (root.hidden) returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -255,12 +263,16 @@ export function findbar(root: HTMLElement): Disposer {
     timer = window.setTimeout(() => search(true), 120);
   });
   const host = target();
-  if (host) watcher.observe(host, { subtree: true, characterData: true, childList: true });
+  if (host) {
+    prepare(host);
+    watcher.observe(host, { subtree: true, characterData: true, childList: true });
+  }
   return () => {
+    counter?.replaceChildren(...counterNodes);
     controller.abort();
     watcher.disconnect();
     window.clearTimeout(timer);
-    for (const spring of Object.values(edges)) spring.stop();
+    glide.stop();
     clear();
   };
 }

@@ -1,4 +1,4 @@
-import { composing } from '../lib/dom.ts';
+import { composing, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { calm, capture, type Disposer } from '../lib/motion/env.ts';
 import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
@@ -79,35 +79,41 @@ const GIVE = 6;
  * move (Shift ×10, Alt ×0.1), with the pointer held in place where the browser allows; past a limit the field leans
  * and springs back. Typing takes sums; Enter or leaving the field keeps it, Escape puts the last value back. The
  * arrows step (Shift ×10, Alt ×0.1), Page Up and Page Down step ten. The input fires `input` while it changes and
- * `change` when a change is kept, as a native field does.
+ * `change` when a change is kept, as a native field does. A disabled or read-only field neither drags nor steps.
  */
 export function scrub(root: HTMLElement): Disposer {
   const input = root.querySelector<HTMLInputElement>('.cz-scrub-input');
   const handle = root.querySelector<HTMLElement>('.cz-scrub-handle');
   if (!input) return () => {};
-  const read = (name: string): number | null => {
-    const raw = input.dataset[name] ?? input.getAttribute(name);
-    return raw === null || raw === undefined || raw === '' ? null : Number(raw);
-  };
-  const min = read('min') ?? Number.NEGATIVE_INFINITY;
-  const max = read('max') ?? Number.POSITIVE_INFINITY;
-  const step = read('step') ?? 1;
+  const controller = new AbortController();
+  const { signal } = controller;
+  // Everything the field writes on the page goes back as it was when it is undone.
+  const t = track(signal);
+  // The limits and the step, from data-min, data-max and data-step on the input, or its own min, max and step.
+  const read = (raw: string | null | undefined): number | null =>
+    raw === null || raw === undefined || raw === '' ? null : Number(raw);
+  const min = read(input.dataset.min ?? input.getAttribute('min')) ?? Number.NEGATIVE_INFINITY;
+  const max = read(input.dataset.max ?? input.getAttribute('max')) ?? Number.POSITIVE_INFINITY;
+  const step = read(input.dataset.step ?? input.getAttribute('step')) ?? 1;
   const bounded = Number.isFinite(min) && Number.isFinite(max);
-  root.toggleAttribute('data-bounded', bounded);
-  input.setAttribute('role', 'spinbutton');
-  input.inputMode = 'decimal';
-  input.autocomplete = 'off';
-  input.spellcheck = false;
-  if (Number.isFinite(min)) input.setAttribute('aria-valuemin', String(min));
-  if (Number.isFinite(max)) input.setAttribute('aria-valuemax', String(max));
-  if (handle && !handle.hasAttribute('aria-hidden')) handle.setAttribute('aria-hidden', 'true');
+  t.attr(root, 'data-bounded', bounded ? '' : null);
+  t.attr(input, 'role', 'spinbutton');
+  t.attr(input, 'inputmode', 'decimal');
+  t.attr(input, 'autocomplete', 'off');
+  t.attr(input, 'spellcheck', 'false');
+  if (Number.isFinite(min)) t.attr(input, 'aria-valuemin', String(min));
+  if (Number.isFinite(max)) t.attr(input, 'aria-valuemax', String(max));
+  if (handle && !handle.hasAttribute('aria-hidden')) t.attr(handle, 'aria-hidden', 'true');
+  const locked = (): boolean => input.disabled || input.readOnly;
 
   const clamp = (value: number): number => Math.min(max, Math.max(min, value));
   let kept = sum(input.value) ?? (Number.isFinite(min) ? min : 0);
+  // The prototype's own setter, so a framework that watches the property (React's onChange) still hears the change.
+  const write = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
   const show = (value: number, precision = step): void => {
-    input.value = formatNumber(value, precision);
-    input.setAttribute('aria-valuenow', input.value);
-    if (bounded) root.style.setProperty('--cz-scrub-at', String((value - min) / (max - min)));
+    write?.call(input, formatNumber(value, precision));
+    t.attr(input, 'aria-valuenow', input.value);
+    if (bounded) t.style(root, '--cz-scrub-at', String((value - min) / (max - min)));
   };
   show(kept);
   const fire = (type: 'input' | 'change'): void => {
@@ -136,25 +142,26 @@ export function scrub(root: HTMLElement): Disposer {
 
   const lean = new Spring(0, {
     config: SPRING.lively,
-    onUpdate: (value) => {
-      root.style.translate = value ? `${value}px 0` : '';
-    },
+    onUpdate: (value) => t.style(root, 'translate', value ? `${value}px 0` : null),
   });
-  const controller = new AbortController();
-  const { signal } = controller;
+  // A drag in progress lets go when the field is undone: its listeners go, and the pointer is released.
+  let letGo = (): void => {};
 
   handle?.addEventListener(
     'pointerdown',
     (event) => {
-      if (event.button !== 0 || input.disabled || input.readOnly) return;
+      if (event.button !== 0 || locked()) return;
       event.preventDefault();
+      letGo();
+      const drag = new AbortController();
+      const options = { signal: drag.signal };
       let raw = kept;
       let moved = 0;
       let lastX = event.clientX;
       // A finger scrubs once it has gone sideways; one heading up or down is the page's, to scroll.
       const start = { x: event.clientX, y: event.clientY };
       let scrubbing = event.pointerType !== 'touch';
-      const locked = (): boolean => document.pointerLockElement === handle;
+      const pinned = (): boolean => document.pointerLockElement === handle;
       // Only a mouse is held in place; a finger or a pen stays where it is on the screen anyway.
       if (event.pointerType === 'mouse') {
         try {
@@ -163,7 +170,15 @@ export function scrub(root: HTMLElement): Disposer {
         } catch {}
       }
       capture(handle, event.pointerId);
-      root.dataset.scrubbing = '';
+      t.attr(root, 'data-scrubbing', '');
+      const release = (): void => {
+        drag.abort();
+        if (pinned()) document.exitPointerLock();
+        if (handle.hasPointerCapture?.(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+        t.attr(root, 'data-scrubbing', null);
+        letGo = () => {};
+      };
+      letGo = release;
       const move = (moving: PointerEvent): void => {
         if (!scrubbing) {
           const across = moving.clientX - start.x;
@@ -174,7 +189,7 @@ export function scrub(root: HTMLElement): Disposer {
           return;
         }
         // Locked, the pointer stays put and only movementX moves; some engines report it as 0, so the position counts too.
-        const dx = locked() && moving.movementX !== 0 ? moving.movementX : moving.clientX - lastX;
+        const dx = pinned() && moving.movementX !== 0 ? moving.movementX : moving.clientX - lastX;
         lastX = moving.clientX;
         if (dx === 0) return;
         moved += Math.abs(dx);
@@ -194,11 +209,7 @@ export function scrub(root: HTMLElement): Disposer {
       // A press with no drag puts the caret in the field. A press the page takes back, to scroll or for the system,
       // leaves the number as it was, and whoever listens hears that it went back.
       const end = (done: PointerEvent): void => {
-        handle.removeEventListener('pointermove', move);
-        handle.removeEventListener('pointerup', end);
-        handle.removeEventListener('pointercancel', end);
-        if (locked()) document.exitPointerLock();
-        delete root.dataset.scrubbing;
+        release();
         lean.to(0);
         if (done.type === 'pointercancel') {
           const was = input.value;
@@ -213,9 +224,9 @@ export function scrub(root: HTMLElement): Disposer {
         }
         keep(sum(input.value) ?? kept, 0.0001);
       };
-      handle.addEventListener('pointermove', move);
-      handle.addEventListener('pointerup', end);
-      handle.addEventListener('pointercancel', end);
+      handle.addEventListener('pointermove', move, options);
+      handle.addEventListener('pointerup', end, options);
+      handle.addEventListener('pointercancel', end, options);
     },
     { signal },
   );
@@ -224,6 +235,8 @@ export function scrub(root: HTMLElement): Disposer {
     'keydown',
     (event) => {
       if (composing(event)) return;
+      // A read-only field is read, not changed: its keys only move the caret.
+      if (locked()) return;
       const scale = event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
       let next: number | null = null;
       if (event.key === 'ArrowUp') next = (sum(input.value) ?? kept) + step * scale;
@@ -235,15 +248,15 @@ export function scrub(root: HTMLElement): Disposer {
       else if (event.key === 'Enter') {
         event.preventDefault();
         const typed = sum(input.value);
-        if (typed === null) input.setAttribute('aria-invalid', 'true');
+        if (typed === null) t.attr(input, 'aria-invalid', 'true');
         else {
-          input.removeAttribute('aria-invalid');
+          t.attr(input, 'aria-invalid', null);
           keep(typed);
           input.select();
         }
         return;
       } else if (event.key === 'Escape') {
-        input.removeAttribute('aria-invalid');
+        t.attr(input, 'aria-invalid', null);
         show(kept);
         input.blur();
         return;
@@ -269,15 +282,16 @@ export function scrub(root: HTMLElement): Disposer {
     'blur',
     () => {
       const typed = sum(input.value);
-      input.removeAttribute('aria-invalid');
-      if (typed === null) show(kept);
+      t.attr(input, 'aria-invalid', null);
+      if (typed === null || locked()) show(kept);
       else keep(typed);
     },
     { signal },
   );
   return () => {
-    controller.abort();
+    letGo();
     lean.stop();
+    controller.abort();
   };
 }
 

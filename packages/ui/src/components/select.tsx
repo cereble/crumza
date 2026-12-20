@@ -16,6 +16,7 @@ import {
   useState,
 } from 'react';
 import { closest, composing, reveal } from '../lib/dom.ts';
+import { byKeyboard } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
 import {
@@ -68,10 +69,10 @@ export interface ListboxOptions {
   readonly isChosen: (value: string) => boolean;
   /** An option is picked, by a click, Enter or Space; `keyboard` is true for a key. */
   readonly onPick: (option: SelectOption, keyboard: boolean) => void;
-  /** A search field above the options. */
+  /** A search field above the options, with its name and the words it says when nothing matches. */
   readonly search: boolean;
-  readonly searchLabel: string;
-  readonly emptyLabel: string;
+  readonly searchLabel: string | undefined;
+  readonly emptyLabel: string | undefined;
   readonly disabled: boolean;
   /** The element around the trigger and the popup: a press or focus outside it closes the list. */
   readonly root: RefObject<HTMLElement | null>;
@@ -80,8 +81,10 @@ export interface ListboxOptions {
   readonly trigger: RefObject<HTMLButtonElement | null>;
   /** The list's name: the labels' ids, or the trigger's aria-label. */
   readonly listName: { readonly 'aria-labelledby'?: string | undefined; readonly 'aria-label'?: string | undefined };
-  /** What goes under the options, such as a multi select's actions. */
-  readonly footer?: ReactNode;
+  /** What goes under the options, such as a multi select's actions, drawn from the options and what a search shows. */
+  readonly footer?:
+    | ((list: { readonly options: readonly SelectOption[]; readonly shown: readonly boolean[] }) => ReactNode)
+    | undefined;
 }
 
 /** What the trigger does, from `useListbox`. */
@@ -121,6 +124,8 @@ export function useListbox(config: ListboxOptions): Listbox {
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [active, setActive] = useState<string | undefined>(undefined);
+  // Whether the keys put the option in hand, which then shows keyboard focus; the pointer's gets the plate only.
+  const [keyed, setKeyed] = useState(false);
   const [query, setQuery] = useState('');
   // Whether the search field has focus: then it, not the trigger, points at the option in hand.
   const [inSearch, setInSearch] = useState(false);
@@ -156,6 +161,7 @@ export function useListbox(config: ListboxOptions): Listbox {
               : first(options, visible);
     setQuery(text);
     setActive(options[index]?.value);
+    setKeyed(byKeyboard());
     setSheet(wantsSheet());
     setOpen(true);
   };
@@ -175,6 +181,7 @@ export function useListbox(config: ListboxOptions): Listbox {
     const option = options[index];
     if (!option) return;
     scroll.current = true;
+    setKeyed(true);
     setActive(option.value);
   };
   // Typing a few letters moves to the option they start; a pause starts the word again.
@@ -237,6 +244,7 @@ export function useListbox(config: ListboxOptions): Listbox {
   };
   const type = (text: string): void => {
     setQuery(text);
+    setKeyed(true);
     setActive(options[first(options, shownFor(options, text))]?.value);
     if (listRef.current) listRef.current.scrollTop = 0;
   };
@@ -245,7 +253,10 @@ export function useListbox(config: ListboxOptions): Listbox {
     if (event.pointerType === 'touch') return;
     const value = closest(event.target, OPTION)?.dataset.value;
     const option = options.find((candidate) => candidate.value === value);
-    if (option && !option.disabled && value !== active) setActive(value);
+    if (option && !option.disabled && value !== active) {
+      setKeyed(false);
+      setActive(value);
+    }
   };
   const choose = (event: MouseEvent<HTMLDivElement>): void => {
     const value = closest(event.target, OPTION)?.dataset.value;
@@ -352,6 +363,7 @@ export function useListbox(config: ListboxOptions): Listbox {
         aria-selected={isChosen(option.value)}
         aria-disabled={option.disabled ? true : undefined}
         data-value={option.value}
+        data-active={keyed && open && visible && i === activeIndex ? '' : undefined}
         hidden={!visible}
         style={visible ? place(row++) : undefined}
       >
@@ -444,7 +456,7 @@ export function useListbox(config: ListboxOptions): Listbox {
           {shown.some(Boolean) ? '' : config.emptyLabel}
         </div>
       ) : null}
-      {config.footer}
+      {config.footer?.({ options, shown })}
     </div>
   );
 
@@ -472,14 +484,14 @@ export function useListbox(config: ListboxOptions): Listbox {
  * The ids of the labels that name a trigger (`<label for>`, as a field gives it), for its aria-labelledby. A click on
  * one of them focuses the trigger without opening the list, as it does on a native select.
  */
-export function useTriggerLabels(trigger: RefObject<HTMLButtonElement | null>, id: string): string {
+export function useTriggerLabels(triggerRef: RefObject<HTMLButtonElement | null>, id: string): string {
   const [ids, setIds] = useState('');
   useLayoutEffect(() => {
-    const element = trigger.current;
+    const element = triggerRef.current;
     if (!element || !id) return;
     setIds(labelIds(element).join(' '));
     return focusFromLabels(element);
-  }, [trigger, id]);
+  }, [triggerRef, id]);
   return ids;
 }
 
@@ -518,9 +530,9 @@ export interface SelectProps
   readonly required?: boolean;
   /** A search field above the options that filters them as you type. Default: false. */
   readonly search?: boolean;
-  /** The search field's name and placeholder. Default: Search. */
+  /** The search field's name and placeholder, in the page's language, such as Search. Needed with `search`. */
   readonly searchLabel?: string;
-  /** What the list says when nothing matches the search. Default: No matches. */
+  /** What the list says when nothing matches the search, such as No matches. Needed with `search`. */
   readonly emptyLabel?: string;
 }
 
@@ -540,8 +552,8 @@ export function Select({
   required = false,
   disabled = false,
   search = false,
-  searchLabel = 'Search',
-  emptyLabel = 'No matches',
+  searchLabel,
+  emptyLabel,
   className,
   style,
   id,

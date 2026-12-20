@@ -221,16 +221,20 @@ test('chip input: a separator or Enter makes a chip and tells the parent, Enter 
   await expect(page.locator('#chip-input-value')).toHaveText('ada@example.com sam@example.org lee@example.net');
   // Only a comma and Enter separate here, so a place keeps its space.
   const form = page.locator('#chip-input-form');
+  // The Places field's own chips: the form holds another chip input too.
+  const chips = form.locator('.cz-chip-input:has(#chip-input-tags) .cz-chip-input-item');
   const places = page.getByLabel('Places');
   await places.click();
   await page.keyboard.type('San Francisco,Lisbon');
   await page.keyboard.press('Enter');
-  await expect(form.locator('.cz-chip-input-item')).toHaveText(['New York', 'Pune', 'San Francisco', 'Lisbon']);
+  await expect(chips).toHaveText(['New York', 'Pune', 'San Francisco', 'Lisbon']);
   await expect(page.locator('#chip-input-sent')).toHaveText('');
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('#chip-input-sent')).toHaveText('New York | Pune | San Francisco | Lisbon');
   await form.getByRole('button', { name: 'Reset' }).click();
-  await expect(form.locator('.cz-chip-input-item:not([data-leaving])')).toHaveText(['New York', 'Pune']);
+  await expect(form.locator('.cz-chip-input:has(#chip-input-tags) .cz-chip-input-item:not([data-leaving])')).toHaveText(
+    ['New York', 'Pune'],
+  );
 });
 
 test('chip input: a pasted list becomes chips at once, and a wrong one is marked and makes the field invalid', async ({
@@ -243,7 +247,10 @@ test('chip input: a pasted list becomes chips at once, and a wrong one is marked
   const wrong = page.locator('#chip-input .cz-chip-input-item[data-value="sam@"]');
   await expect(wrong).toHaveAttribute('data-invalid', '');
   await expect(emails).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('Remove the ones that are not email addresses.')).toBeVisible();
+  // The field's own error, not the announcer that also says it.
+  await expect(
+    page.locator('.cz-field-error', { hasText: 'Remove the ones that are not email addresses.' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Remove sam@' }).click();
   await expect(emails).not.toHaveAttribute('aria-invalid');
 });

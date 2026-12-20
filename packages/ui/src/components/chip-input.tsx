@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { announce } from '../lib/announce.ts';
 import { composing } from '../lib/dom.ts';
 import { cx, useControllable, useFormReset, useMergedRef } from '../lib/react.ts';
 import { addValues, isEmail, measure, SEPARATORS, type Spot, settle, splitDraft, splitValues } from './chip-list.ts';
@@ -34,14 +35,20 @@ export interface ChipInputProps
   readonly separators?: readonly string[];
   /** Which values are good. A wrong value still becomes a chip, in the danger tone, and the input turns invalid. */
   readonly validate?: ChipCheck;
-  /** The name of a chip's remove button. Default: Remove and the value. A wrong chip's name ends in ", not valid". */
-  readonly removeLabel?: (value: string) => string;
+  /** The name of a chip's remove button, made from its value, in the page's language: Remove asha@example.com, for one. */
+  readonly removeLabel: (value: string) => string;
+  /**
+   * The name of a wrong chip's remove button, so a screen reader hears what the colour shows: Remove sam@, not valid,
+   * for one. Left out, it is `removeLabel`'s.
+   */
+  readonly invalidLabel?: (value: string) => string;
+  /** What a screen reader hears as a chip comes, such as asha@example.com added. Left out, nothing is said. */
+  readonly addedLabel?: (value: string) => string;
+  /** What a screen reader hears as a chip goes, such as asha@example.com removed. Left out, nothing is said. */
+  readonly removedLabel?: (value: string) => string;
 }
 
 const NONE: readonly string[] = [];
-const removeWords = (value: string): string => `Remove ${value}`;
-// A wrong chip says so in its remove button's name, so a screen reader hears what the colour shows.
-const WRONG = ', not valid';
 const EMAIL_KEYS = { inputMode: 'email', autoCapitalize: 'off', spellCheck: false } as const;
 
 /**
@@ -49,7 +56,7 @@ const EMAIL_KEYS = { inputMode: 'email', autoCapitalize: 'off', spellCheck: fals
  * or leaving the field makes a chip of the text before it; a pasted list becomes chips at once; Backspace in an empty
  * input takes the last chip off; each value appears once, compared without case. Enter never sends the form around
  * it. className and style go to the field; every other prop goes to its input, so a label, a Field and ARIA reach it.
- * With `name`, each chip goes with the form as a hidden input of that name.
+ * With `name`, each chip goes with the input's form as a hidden input of that name, and not while it is disabled.
  */
 export function ChipInput({
   value,
@@ -57,8 +64,12 @@ export function ChipInput({
   onValueChange,
   separators = SEPARATORS,
   validate,
-  removeLabel = removeWords,
+  removeLabel,
+  invalidLabel = removeLabel,
+  addedLabel,
+  removedLabel,
   name,
+  form,
   required,
   disabled,
   className,
@@ -85,6 +96,8 @@ export function ChipInput({
   const drawn = useRef<Map<HTMLElement, Spot> | null>(null);
   const resting = useRef<Map<HTMLElement, Spot> | null>(null);
   const rendered = useRef(chips);
+  // A change made here is said once it shows, by the chips the parent kept, which may not be those asked for.
+  const heard = useRef(false);
 
   const check = validate === 'email' ? isEmail : validate;
   const wrong = (chip: string): boolean => check !== undefined && !check(chip);
@@ -93,6 +106,7 @@ export function ChipInput({
   const change = (next: readonly string[]): void => {
     if (next === chips) return;
     if (field.current) drawn.current = measure(field.current);
+    heard.current = true;
     setChips(next);
   };
   const add = (text: string): void => change(addValues(chips, splitValues(text, separators)));
@@ -110,6 +124,10 @@ export function ChipInput({
     rendered.current = chips;
     if (before && (chips.length !== last.length || chips.some((chip, i) => chip !== last[i]))) settle(root, before);
     resting.current = measure(root, false);
+    if (!heard.current) return;
+    heard.current = false;
+    for (const chip of chips) if (!last.includes(chip) && addedLabel) announce(addedLabel(chip));
+    for (const chip of last) if (!chips.includes(chip) && removedLabel) announce(removedLabel(chip));
   });
 
   // A form reset brings back the first chips, when the field keeps its own, and empties the text.
@@ -190,7 +208,7 @@ export function ChipInput({
           <button
             className="cz-chip-input-remove"
             type="button"
-            aria-label={wrong(chip) ? `${removeLabel(chip)}${WRONG}` : removeLabel(chip)}
+            aria-label={wrong(chip) ? invalidLabel(chip) : removeLabel(chip)}
             disabled={disabled}
             // The input keeps focus, and the text in it stays.
             onMouseDown={(event) => event.preventDefault()}
@@ -203,7 +221,7 @@ export function ChipInput({
               <path d="M7 7l10 10M17 7L7 17" />
             </svg>
           </button>
-          {name ? <input type="hidden" name={name} value={chip} /> : null}
+          {name ? <input type="hidden" name={name} value={chip} form={form} disabled={disabled} /> : null}
         </span>
       ))}
       <input
@@ -212,6 +230,7 @@ export function ChipInput({
         {...props}
         ref={merged}
         type="text"
+        form={form}
         value={draft}
         disabled={disabled}
         // A required field asks for a chip, not for typed text.

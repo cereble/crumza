@@ -1,8 +1,6 @@
-'use client';
-
-import type { ComponentProps, ElementType, ReactElement, Ref } from 'react';
-import { spotlight } from '../lib/motion/effects.ts';
-import { cx, useMergedRef } from '../lib/react.ts';
+import type { ComponentProps, ElementType, ReactElement, ReactNode, Ref } from 'react';
+import { cx } from '../lib/cx.ts';
+import { CardLight } from './card-light.tsx';
 
 export type CardProps<T extends ElementType = 'div'> = Omit<ComponentProps<T>, 'render'> & {
   /**
@@ -17,17 +15,20 @@ export type CardProps<T extends ElementType = 'div'> = Omit<ComponentProps<T>, '
 interface CardOwnProps {
   readonly render?: ElementType;
   readonly className?: string | undefined;
+  readonly children?: ReactNode;
   readonly ref?: Ref<HTMLElement> | undefined;
 }
 
-// A card that is a link or a button gets a light that follows the pointer, wired on the card itself and undone
-// when it leaves the page. A plain card has nothing to light.
-const light = (element: HTMLElement | null): (() => void) | undefined =>
-  element?.matches('a, button') ? spotlight('a.cz-card, button.cz-card', element) : undefined;
-
-/** Groups related content on a step of tone, with no line and no lift. */
+/**
+ * Groups related content on a step of tone, with no line and no lift. A plain card is a server component; one drawn
+ * as anything else brings the small client part that lights links and buttons under the pointer.
+ */
 export function Card<T extends ElementType = 'div'>(props: CardProps<T>): ReactElement {
-  const { render: Element = 'div', className, ref, ...rest } = props as CardOwnProps;
-  const merged = useMergedRef<HTMLElement>(light, ref);
-  return <Element {...rest} ref={merged} className={cx('cz-card', className)} />;
+  const { render: Element = 'div', className, children, ...rest } = props as CardOwnProps;
+  return (
+    <Element {...rest} className={cx('cz-card', className)}>
+      {children}
+      {Element === 'div' ? null : <CardLight />}
+    </Element>
+  );
 }

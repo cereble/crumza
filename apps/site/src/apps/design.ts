@@ -120,11 +120,13 @@ const objectHtml = (thing: Thing): string => {
         : thing.kind === 'art'
           ? statement
           : (thing.body ?? '');
-  return `<div class="dz dz-${thing.kind?.split(' ')[0] ?? 'box'}${thing.kind?.includes(' p') ? ' dz-small' : ''}" data-cz-select data-id="${thing.id}" style="${place(thing.box)}">${inner}</div>`;
+  return `<div class="dz dz-${thing.kind?.split(' ')[0] ?? 'box'}${thing.kind?.includes(' p') ? ' dz-small' : ''}" data-cz-select data-id="${thing.id}" aria-label="${thing.name}" style="${place(thing.box)}">${inner}</div>`;
 };
 
 const canvasHtml = FRAMES.map(
-  (frame) => `<div class="dz-frame" data-cz-select data-id="${frame.id}" style="${place(frame.box)}">
+  (
+    frame,
+  ) => `<div class="dz-frame" data-cz-select data-id="${frame.id}" aria-label="${frame.name}" style="${place(frame.box)}">
       <span class="cz-canvas-name">${frame.name}</span>
       ${frame.children.map(objectHtml).join('\n      ')}
     </div>`,
@@ -183,13 +185,13 @@ export const designApp = (id = 'design'): string => `
       <button type="button" class="cz-window-button" data-action="maximize" aria-label="Zoom"></button>
     </div>
     <div class="cz-titlebar-start">
-      <button type="button" class="cz-button" data-variant="ghost" data-size="sm" popovertarget="${id}-main">${icon('i-layers')}<span>Harbor site</span>${icon('i-chevron', 'cz-chevron')}</button>
+      <button type="button" class="cz-button" data-variant="ghost" data-size="sm" aria-haspopup="menu" popovertarget="${id}-main">${icon('i-layers')}<span>Harbor site</span>${icon('i-chevron', 'cz-chevron')}</button>
     </div>
     <div class="cz-titlebar-title"><span>Home</span><span class="cz-titlebar-state">Saved</span></div>
     <div class="cz-titlebar-end">
       <div class="cz-zoom" data-controls="${id}-canvas">
         <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-zoom="out" aria-label="Zoom out">${icon('i-minus')}</button>
-        <button type="button" class="cz-button cz-zoom-value" data-variant="ghost" data-size="sm" popovertarget="${id}-zoom"><span data-roll>100%</span></button>
+        <button type="button" class="cz-button cz-zoom-value" data-variant="ghost" data-size="sm" aria-haspopup="menu" popovertarget="${id}-zoom"><span data-roll>100%</span></button>
         <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-zoom="in" aria-label="Zoom in">${icon('i-plus')}</button>
       </div>
       <button type="button" class="cz-button" data-size="sm">Share</button>
@@ -203,7 +205,7 @@ export const designApp = (id = 'design'): string => `
           <div class="cz-sidebar-actions"><button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Search layers">${icon('i-search')}</button></div>
         </div>
         <!-- biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the WAI-ARIA tree pattern on a list, readable without script -->
-        <ul class="cz-tree" role="tree" aria-label="Layers" aria-multiselectable="true" data-toggle="chevron" id="${id}-tree">
+        <ul class="cz-tree" role="tree" aria-label="Layers" aria-multiselectable="true" data-toggle="chevron" id="${id}-tree" data-label-rename="Rename {name}" data-label-moved="{name}, moved to {position} of {total}">
         ${layers}
         </ul>
       </nav>
@@ -211,7 +213,9 @@ export const designApp = (id = 'design'): string => `
     <hr class="cz-split-handle" aria-label="Resize the layers">
 
     <section class="cz-pane app-stage" aria-label="Canvas">
-      <div class="cz-canvas" id="${id}-canvas" aria-label="Canvas" data-loop="canvas">
+      <div class="cz-canvas" id="${id}-canvas" aria-label="Canvas" data-loop="canvas"
+        data-label-selected="{name} selected" data-label-cleared="Selection cleared" data-label-moved="{name} moved to {x}, {y}"
+        data-label-resized="{name} resized to {w} by {h}" data-label-deleted="{name} deleted" data-label-locked="{name} is locked">
         <div class="cz-canvas-world">
     ${canvasHtml}
         </div>
@@ -276,7 +280,7 @@ export const designApp = (id = 'design'): string => `
 </div>
 
 <div class="cz-popover" id="${id}-fill" popover>
-  <div class="cz-color" data-value="#171717">
+  <div class="cz-color" data-value="#171717" data-label-area="Saturation {saturation}%, brightness {brightness}%">
     <div class="cz-color-area" role="slider" tabindex="0" aria-label="Saturation and brightness" aria-valuenow="0"><span class="cz-color-thumb"></span></div>
     <div class="cz-color-bar" data-channel="hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><span class="cz-color-thumb"></span></div>
     <div class="cz-color-bar" data-channel="alpha" role="slider" tabindex="0" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="cz-color-thumb"></span></div>
@@ -287,7 +291,7 @@ export const designApp = (id = 'design'): string => `
       <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-eyedropper aria-label="Pick a colour from the screen">${icon('i-pen')}</button>
     </div>
     <div class="cz-color-swatches">
-      ${SWATCHES.map((hex) => `<button type="button" class="cz-color-chip" data-value="${hex}" style="--c: ${hex}" aria-label="${hex}"></button>`).join('')}
+      ${SWATCHES.map((hex) => `<button type="button" class="cz-color-chip" data-value="${hex}" style="--cz-swatch: ${hex}" aria-label="${hex}"></button>`).join('')}
     </div>
   </div>
 </div>
@@ -368,7 +372,9 @@ export function wireDesign(root: HTMLElement): void {
     }
   };
 
+  // The canvas's own events only: parts placed on it fire theirs under the same names.
   canvas?.addEventListener('cz:select', (event) => {
+    if (event.target !== canvas) return;
     const items = (event as CustomEvent<{ items: HTMLElement[] }>).detail.items;
     fill(items[0] ?? null);
     if (syncing || !tree) return;
@@ -376,7 +382,11 @@ export function wireDesign(root: HTMLElement): void {
       layer.setAttribute('aria-selected', String(items.some((item) => item.dataset.id === layer.dataset.layer)));
     }
   });
-  for (const type of ['cz:move', 'cz:resize']) canvas?.addEventListener(type, () => fill(current));
+  for (const type of ['cz:move', 'cz:resize']) {
+    canvas?.addEventListener(type, (event) => {
+      if (event.target === canvas) fill(current);
+    });
+  }
   tree?.addEventListener('cz:select', (event) => {
     const items = (event as CustomEvent<{ items: HTMLElement[] }>).detail.items;
     syncing = true;

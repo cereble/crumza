@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '../crumza/components/button';
 import { ContextMenu } from '../crumza/components/context-menu';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../crumza/components/hover-card';
-import { Menu, type MenuOption } from '../crumza/components/menu';
+import { Menu, type MenuOption, MenuTrigger } from '../crumza/components/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '../crumza/components/popover';
 import type { Demo } from './index.tsx';
 
@@ -83,12 +83,12 @@ function MenuDemo() {
   return (
     <div className="row">
       <Popover>
-        <PopoverTrigger variant="soft" tone="neutral">
+        <MenuTrigger variant="soft" tone="neutral">
           Actions
           <Icon chevron>
             <path d="M6 9l6 6 6-6" />
           </Icon>
-        </PopoverTrigger>
+        </MenuTrigger>
         <Menu items={ACTIONS} onSelect={(detail) => setChosen(detail.value)} />
       </Popover>
       <output id="menu-value">{chosen}</output>

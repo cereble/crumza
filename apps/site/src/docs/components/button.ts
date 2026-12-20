@@ -173,7 +173,7 @@ export function Example() {
     },
   ],
   html: [
-    "<code>setButtonState(button, 'busy')</code> shows the spinner, <code>'done'</code> the check, and <code>null</code> the label again. It sets <code>aria-busy</code> and <code>aria-disabled</code> to match.",
+    "<code>setButtonState(button, 'busy')</code> shows the spinner, <code>'done'</code> the check, and <code>null</code> the label again. It sets <code>aria-busy</code> and <code>aria-disabled</code> to match, and leaving busy puts back an <code>aria-disabled</code> the button had before.",
     '<code>busyGuard(root = document)</code> cancels every click on a busy <code>.cz-button</code> inside <code>root</code> before it reaches the button, so a double press never sends twice. It returns a function that undoes it. <code>enhance()</code> calls it once for the whole page; call it yourself only without <code>enhance()</code>.',
   ],
   keyboard: [

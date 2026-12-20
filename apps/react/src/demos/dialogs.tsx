@@ -243,6 +243,17 @@ function CommandDemo() {
       <Command
         id="command-palette"
         items={COMMANDS}
+        labels={{
+          title: 'Command palette',
+          search: 'Search',
+          placeholder: 'Search pages, people and actions',
+          results: 'Results',
+          empty: 'Nothing matches. Try another word.',
+          escape: 'Esc',
+          move: 'to move',
+          open: 'to open',
+          close: 'to close',
+        }}
         open={open}
         onOpenChange={setOpen}
         onSelect={(item) => setChosen(item.value ?? item.label)}
@@ -284,7 +295,7 @@ function ToastButtons() {
 
 function ToastDemo() {
   return (
-    <ToastProvider>
+    <ToastProvider label="Notifications">
       <ToastButtons />
     </ToastProvider>
   );

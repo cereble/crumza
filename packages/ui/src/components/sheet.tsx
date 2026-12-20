@@ -4,7 +4,8 @@ import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { rtl } from '../lib/dom.ts';
 import { calm, capture } from '../lib/motion/env.ts';
 import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
-import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { opened } from '../lib/overlays.ts';
+import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 import { useModal } from './dialog.tsx';
 
 // A touch slider receives its pointer events on the wrapper, since the range itself leaves vertical scrolling free.
@@ -39,6 +40,10 @@ export function Sheet({
   dismissable = true,
   className,
   children,
+  onClose,
+  onCancel,
+  onToggle,
+  onBeforeToggle,
   ref,
   ...props
 }: SheetProps) {
@@ -49,48 +54,64 @@ export function Sheet({
   const horizontal = side === 'end';
   const draggable = useLatest(dismissable);
   // The spring holds how far the sheet is along its way out and writes it to the page; size is how long that way
-  // is. The spring lives as long as the component and is left to settle when it goes, so the rehearsal unmount of
-  // strict mode never freezes a sheet halfway in.
+  // is. The spring is made on first use and lives as long as the component, left to settle when it goes, so the
+  // rehearsal unmount of strict mode never freezes a sheet halfway in.
   const size = useRef(0);
-  const [drag] = useState(
-    () =>
-      new Spring(0, {
-        onUpdate: (value) => {
-          const root = own.current;
-          if (!root) return;
-          root.style.setProperty('--cz-drag', `${value}px`);
-          root.style.setProperty(
-            '--cz-drag-progress',
-            String(size.current > 0 ? Math.min(1, Math.max(0, value / size.current)) : 0),
-          );
-        },
-      }),
-  );
-  const closing = useRef(false);
+  const spring = useRef<Spring | null>(null);
+  const springOf = (): Spring => {
+    spring.current ??= new Spring(0, {
+      onUpdate: (value) => {
+        const root = own.current;
+        if (!root) return;
+        root.style.setProperty('--cz-drag', `${value}px`);
+        root.style.setProperty(
+          '--cz-drag-progress',
+          String(size.current > 0 ? Math.min(1, Math.max(0, value / size.current)) : 0),
+        );
+      },
+    });
+    return spring.current;
+  };
+  const drag = useLatest(springOf);
+  // Counts closings: an opening during the slide out takes it back, and the slide that ends then closes nothing.
+  const closing = useRef(0);
+  const closes = useRef(0);
 
   // Slides out past its edge, keeping the speed of a flick, then closes.
   const slideOut = async (root: HTMLDialogElement, value: string | undefined): Promise<void> => {
     if (closing.current) return;
-    closing.current = true;
+    closes.current += 1;
+    const mine = closes.current;
+    closing.current = mine;
     size.current = sizeOf(root, horizontal);
-    if (!calm(root)) await drag.to(size.current + 8, SPRING.snappy).settled();
+    const motion = springOf();
+    if (!calm(root)) await motion.to(size.current + 8, SPRING.snappy).settled();
+    if (closing.current !== mine) return;
+    closing.current = 0;
     root.close(value);
-    drag.jump(0);
-    closing.current = false;
+    motion.jump(0);
   };
   const modal = useModal(own, {
     open: shown,
     setOpen: setShown,
     dismissable,
     show: (root) => {
-      root.showModal();
-      size.current = sizeOf(root, horizontal);
-      if (calm(root)) {
-        drag.jump(0);
+      const motion = springOf();
+      if (root.open) {
+        // Sliding out: it comes back from where it got to.
+        closing.current = 0;
+        motion.to(0, SPRING.smooth);
         return;
       }
-      drag.jump(size.current);
-      drag.to(0, SPRING.smooth);
+      root.showModal();
+      opened(root);
+      size.current = sizeOf(root, horizontal);
+      if (calm(root)) {
+        motion.jump(0);
+        return;
+      }
+      motion.jump(size.current);
+      motion.to(0, SPRING.smooth);
     },
     hide: (root, value) => void slideOut(root, value),
   });
@@ -106,6 +127,7 @@ export function Sheet({
     let decided = false;
     // How fast the hand moves as it lets go, so a flick carries the sheet on at that speed.
     const flight = new Throw();
+    const motion = drag.current();
     const along = (event: PointerEvent): number => {
       const position = horizontal ? event.clientX : event.clientY;
       return horizontal && rtl(root) ? -position : position;
@@ -123,11 +145,11 @@ export function Sheet({
         fromHandle = handle !== null;
         decided = false;
         size.current = sizeOf(root, horizontal);
-        origin = along(event) - drag.value;
+        origin = along(event) - motion.value;
         last = along(event);
         flight.clear();
         flight.add(last, event.timeStamp);
-        drag.stop();
+        motion.stop();
         capture(root, pointer);
         setDragging(true);
       },
@@ -146,14 +168,14 @@ export function Sheet({
             root.releasePointerCapture(pointer);
             pointer = -1;
             setDragging(false);
-            drag.to(0, SPRING.smooth);
+            motion.to(0, SPRING.smooth);
             return;
           }
         }
         last = position;
         flight.add(position, event.timeStamp);
         const distance = position - origin;
-        drag.jump(distance < 0 ? distance * 0.2 : distance);
+        motion.jump(distance < 0 ? distance * 0.2 : distance);
       },
       { signal },
     );
@@ -162,15 +184,15 @@ export function Sheet({
       pointer = -1;
       setDragging(false);
       const velocity = flight.velocity(event.timeStamp);
-      drag.velocity = velocity;
-      if (drag.value > size.current * 0.35 || velocity > 700) {
+      motion.velocity = velocity;
+      if (motion.value > size.current * 0.35 || velocity > 700) {
         modal.close('drag');
         // A parent that keeps it open gets it back at rest.
         requestAnimationFrame(() => {
-          if (!closing.current && root.open) drag.to(0, SPRING.smooth);
+          if (!closing.current && root.open) motion.to(0, SPRING.smooth);
         });
       } else {
-        drag.to(0, SPRING.smooth);
+        motion.to(0, SPRING.smooth);
       }
     };
     root.addEventListener('pointerup', release, { signal });
@@ -191,6 +213,11 @@ export function Sheet({
       {...props}
       ref={merged}
       className={cx('cz-sheet', className)}
+      // A dialog or a popover inside this one closes and toggles on its own: those are never this one's events.
+      onClose={ownEvent(onClose)}
+      onCancel={ownEvent(onCancel)}
+      onToggle={ownEvent(onToggle)}
+      onBeforeToggle={ownEvent(onBeforeToggle)}
       data-side={horizontal ? 'end' : undefined}
       data-dragging={dragging ? '' : undefined}
     >

@@ -66,7 +66,7 @@ test('toolbar: one plate and one tooltip, shared by every button', async ({ page
   await expect(tip).toHaveText('More actions');
 });
 
-test('tooltip: the tip describes its item, keyboard focus brings it at once, Escape hides it', async ({
+test('tooltip: a tip that says more than the name describes its item, keyboard focus brings it at once, Escape hides it', async ({
   page,
   browserName,
 }) => {
@@ -78,18 +78,23 @@ test('tooltip: the tip describes its item, keyboard focus brings it at once, Esc
   await like.hover();
   await expect(tip).toHaveAttribute('data-shown', '');
   await expect(tip).toHaveText('Like');
-  const id = (await tip.getAttribute('id')) ?? '';
-  await expect(like).toHaveAttribute('aria-describedby', id);
+  // This tip only repeats the button's name, so it is not tied to it: a screen reader would say Like twice.
+  await expect(like).not.toHaveAttribute('aria-describedby');
   await page.keyboard.press('Escape');
   await expect(tip).not.toHaveAttribute('data-shown');
-  await expect(like).not.toHaveAttribute('aria-describedby');
 
   await like.focus();
   await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(share).toBeFocused();
   await expect(tip).toHaveAttribute('data-shown', '');
   await expect(tip).toHaveText('Share with a link');
+  // This one says more than the name, so it describes the button while it shows, and lets go once hidden.
+  const id = (await tip.getAttribute('id')) ?? '';
+  expect(id).not.toBe('');
   await expect(share).toHaveAttribute('aria-describedby', id);
+  await page.keyboard.press('Escape');
+  await expect(tip).not.toHaveAttribute('data-shown');
+  await expect(share).not.toHaveAttribute('aria-describedby');
 });
 
 test('theme toggle: a press switches the page, and every toggle follows its mode', async ({ page }) => {

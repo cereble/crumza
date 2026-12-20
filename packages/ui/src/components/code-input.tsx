@@ -1,11 +1,18 @@
 'use client';
 
 import { type ComponentProps, type CSSProperties, useEffect, useRef, useState } from 'react';
+import { announce } from '../lib/announce.ts';
 import { shake } from '../lib/motion/effects.ts';
 import { useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
 
 /** The verdict on a full code. */
 export type CodeState = 'done' | 'error';
+
+/** The words a code input says, in the page's language. */
+export interface CodeInputLabels {
+  /** Said to a screen reader when a code is wrong, such as "That code is not right. Try again." */
+  readonly error: string;
+}
 
 export interface CodeInputProps
   extends Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'maxLength' | 'children'> {
@@ -20,6 +27,8 @@ export interface CodeInputProps
   readonly state?: CodeState | null;
   /** The code at first. A full one is not reported. */
   readonly defaultValue?: string;
+  /** The words it says: `error` is said to a screen reader when a code is wrong. */
+  readonly labels?: CodeInputLabels;
 }
 
 /**
@@ -32,12 +41,14 @@ export function CodeInput({
   onComplete,
   state = null,
   defaultValue = '',
+  labels,
   inputMode = 'numeric',
   autoComplete = 'one-time-code',
   ref,
   onFocus,
   onBlur,
   onPointerUp,
+  'aria-invalid': ariaInvalid,
   ...props
 }: CodeInputProps) {
   const own = useRef<HTMLInputElement>(null);
@@ -48,11 +59,16 @@ export function CodeInput({
   const [code, setCode] = useState(() => clean(defaultValue));
   const [focused, setFocused] = useState(false);
   const full = code.length === length;
+  // A wrong code is invalid until it is edited or cleared.
+  const wrong = state === 'error' && full;
+  const words = labels?.error;
 
-  // A wrong code shakes, then clears for another try. Editing or clearing the code ends its error.
+  // A wrong code shakes, then clears for another try, and a screen reader hears that it was wrong. Editing or clearing
+  // the code ends its error.
   useEffect(() => {
     const element = root.current;
     if (state !== 'error' || !full || !element) return;
+    if (words) announce(words);
     let live = true;
     let timer = 0;
     void shake(element).then(() => {
@@ -62,7 +78,7 @@ export function CodeInput({
       live = false;
       window.clearTimeout(timer);
     };
-  }, [state, full]);
+  }, [state, full, words]);
 
   // A form reset puts the input back without an input event. Once it is done, the cells show the code from the start
   // again, which is not reported.
@@ -87,6 +103,7 @@ export function CodeInput({
         ref={merged}
         inputMode={inputMode}
         autoComplete={autoComplete}
+        aria-invalid={wrong ? true : ariaInvalid}
         value={code}
         onChange={(event) => {
           const next = clean(event.target.value);

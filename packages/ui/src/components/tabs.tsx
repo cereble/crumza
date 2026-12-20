@@ -10,12 +10,14 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import { rtl } from '../lib/dom.ts';
 import { byKeyboard } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { transitionPanel } from '../lib/motion/transitions.ts';
 import { cx, useControllable, useMergedRef } from '../lib/react.ts';
+import { rove } from '../lib/roving.ts';
 
 interface TabsState {
   readonly value: string;
@@ -23,8 +25,11 @@ interface TabsState {
   readonly activation: 'automatic' | 'manual';
   readonly idOf: (value: string, part: 'tab' | 'panel') => string;
   /** The tab chosen before the current one, so the new panel knows which side to come in from. */
-  readonly previous: { current: string | undefined };
+  readonly previous: string | undefined;
 }
+
+/** The tabs a person can choose: not disabled, natively or with aria-disabled. */
+const ENABLED = '[role="tab"]:not(:disabled, [aria-disabled="true"])';
 
 const TabsContext = createContext<TabsState | null>(null);
 
@@ -37,7 +42,7 @@ function useTabs(part: string): TabsState {
 export interface TabsProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
   /** The chosen tab's value, when the parent keeps it. */
   readonly value?: string;
-  /** The tab chosen at first, when the tabs keep their own choice. */
+  /** The tab chosen at first, when the tabs keep their own choice. Default: the first tab that can be chosen. */
   readonly defaultValue?: string;
   readonly onValueChange?: (value: string) => void;
   /** Automatic chooses a tab as the arrow keys reach it; manual waits for Enter or Space. Default: automatic. */
@@ -58,7 +63,13 @@ export function Tabs({
 }: TabsProps) {
   const [current, select] = useControllable(value, defaultValue, onValueChange);
   const base = useId();
-  const previous = useRef<string | undefined>(undefined);
+  // The choice before this one, kept from the last render as React suggests for state that follows a value.
+  const [seen, setSeen] = useState(current);
+  const [previous, setPrevious] = useState<string | undefined>(undefined);
+  if (seen !== current) {
+    setSeen(current);
+    setPrevious(seen);
+  }
   const state = useMemo<TabsState>(
     () => ({
       value: current,
@@ -68,7 +79,7 @@ export function Tabs({
       idOf: (tab, part) => `${base}-${part}-${tab.replace(/[^\w-]/g, '_')}`,
       previous,
     }),
-    [current, select, activation, base],
+    [current, select, activation, base, previous],
   );
   return (
     <TabsContext value={state}>
@@ -102,26 +113,24 @@ export function TabsList({ className, ref, onKeyDown, children, ...props }: Comp
   useLayoutEffect(() => {
     plate.current?.select();
   }, [tabs.value]);
+  // With no choice that matches a tab that can be chosen, the first such tab is chosen, so the row is never left
+  // without a Tab stop and every panel hidden.
+  const { value: chosen, select } = tabs;
+  useLayoutEffect(() => {
+    const list = own.current;
+    if (!list || list.querySelector(`${ENABLED}[aria-selected="true"]`)) return;
+    const first = list.querySelector<HTMLElement>(ENABLED)?.dataset.value;
+    if (first !== undefined && first !== chosen) select(first);
+  }, [chosen, select]);
 
   const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
     onKeyDown?.(event);
     const list = own.current;
     if (event.defaultPrevented || !list) return;
-    const all = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')];
-    const index = all.indexOf(document.activeElement as HTMLButtonElement);
-    if (index < 0) return;
-    const forward = rtl(list) ? 'ArrowLeft' : 'ArrowRight';
-    const back = rtl(list) ? 'ArrowRight' : 'ArrowLeft';
-    const next =
-      event.key === forward
-        ? all[(index + 1) % all.length]
-        : event.key === back
-          ? all[(index - 1 + all.length) % all.length]
-          : event.key === 'Home'
-            ? all[0]
-            : event.key === 'End'
-              ? all.at(-1)
-              : undefined;
+    const all = [...list.querySelectorAll<HTMLButtonElement>(ENABLED)];
+    const active = document.activeElement as HTMLButtonElement;
+    if (!list.contains(active)) return;
+    const next = rove(event, all, all.includes(active) ? active : null, { rtl: rtl(list) });
     if (!next) return;
     event.preventDefault();
     next.focus();
@@ -156,7 +165,9 @@ export function Tab({ value, className, onClick, ...props }: TabProps) {
       tabIndex={chosen ? 0 : -1}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) tabs.select(value);
+        // A tab marked aria-disabled stays focusable, so it can be found, but is never chosen.
+        if (event.defaultPrevented || event.currentTarget.getAttribute('aria-disabled') === 'true') return;
+        tabs.select(value);
       }}
     />
   );
@@ -175,9 +186,8 @@ export function TabsPanel({ value, className, ref, ...props }: TabsPanelProps) {
 
   useLayoutEffect(() => {
     const panel = own.current;
-    const from = tabs.previous.current;
+    const from = tabs.previous;
     if (!shown || !panel) return;
-    tabs.previous.current = value;
     if (from === undefined || from === value || byKeyboard()) return;
     // Compare places in the tab row, read from the document, so the panel enters from the side the choice moved to.
     const list = document.getElementById(tabs.idOf(value, 'tab'))?.closest('[role="tablist"]');

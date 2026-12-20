@@ -82,7 +82,7 @@ export function slidesApp(id = 'slides', initial = 1, art = '/art/'): string {
   </div>
   <div class="cz-split app-body" data-persist="${id}-panes">
     <section class="cz-pane sl-rail-pane" id="${id}-rail" data-size="208" data-min="160" data-max="300" data-collapsible aria-label="Slides">
-      <div class="cz-sortable sl-rail" role="listbox" aria-label="Slides" id="${id}-list" data-loop="slides">
+      <div class="cz-sortable sl-rail" role="listbox" aria-label="Slides" id="${id}-list" data-loop="slides" data-label-moved="{name}, moved to {position} of {total}">
         ${SLIDES.map((s, i) => `<div class="sl-thumb" role="option" aria-selected="${i === initial}" tabindex="${i === initial ? 0 : -1}" aria-label="Slide ${i + 1}, ${s.title}"><span class="sl-number">${i + 1}</span><div class="sl-mini">${slide(s, i, art)}</div></div>`).join('\n        ')}
       </div>
     </section>

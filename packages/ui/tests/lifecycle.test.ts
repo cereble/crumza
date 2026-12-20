@@ -70,6 +70,17 @@ describe('the overlay stack', () => {
     assert.equal(layers.escape(), undefined);
   });
 
+  test('two claims on one element are released one at a time', () => {
+    const layers = stack();
+    open.add('card');
+    const first = layers.open('card', 'claim');
+    layers.open('card', 'claim');
+    first();
+    assert.equal(layers.escape()?.item, 'card', 'the second claim still holds');
+    first();
+    assert.equal(layers.escape()?.item, 'card', 'a release twice takes nothing more');
+  });
+
   test('a claim made again comes to the top, over a dialog opened since', () => {
     const layers = stack();
     opens(layers, 'card', 'claim');

@@ -3,8 +3,13 @@ import type { Disposer } from '../lib/motion/env.ts';
 
 /** Keys drawn with `.cz-kbd[data-key]` press down on the page while that key is held for real. */
 export function keys(root: Document | HTMLElement = document): Disposer {
-  const name = (event: KeyboardEvent): string => (event.key.length === 1 ? event.key.toLowerCase() : event.key);
+  // Letters match in either case. Autofill and some extensions send key events without a key, which match nothing.
+  const name = (event: KeyboardEvent): string => {
+    const key: string | undefined = event.key;
+    return key?.length === 1 ? key.toLowerCase() : (key ?? '');
+  };
   const press = (key: string, down: boolean): void => {
+    if (!key) return;
     for (const element of root.querySelectorAll(`.cz-kbd[data-key="${CSS.escape(key)}"]`)) {
       element.toggleAttribute('data-pressed', down);
     }
@@ -25,7 +30,10 @@ export function keys(root: Document | HTMLElement = document): Disposer {
     { signal },
   );
   window.addEventListener('blur', releaseAll, { signal });
-  return () => controller.abort();
+  return () => {
+    controller.abort();
+    releaseAll();
+  };
 }
 
 /** Wires this component for `enhance()`, once for the whole page. */

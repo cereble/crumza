@@ -96,23 +96,21 @@ export function Input(props: InputProps): ReactElement {
   );
 }
 
+export interface InputClearProps extends ComponentProps<'button'> {
+  /** The button's name, for what it clears, such as Clear search, in the page's language. */
+  readonly 'aria-label': string;
+}
+
 /**
  * A button for an input's trailing part: it empties the input and puts focus back. It shows only while there is
- * text. Name it with aria-label, such as "Clear search"; it says "Clear" otherwise.
+ * text. Name it with aria-label for what it clears, such as "Clear search".
  */
-export function InputClear({
-  className,
-  onClick,
-  children,
-  'aria-label': label = 'Clear',
-  ...props
-}: ComponentProps<'button'>): ReactElement {
+export function InputClear({ className, onClick, children, ...props }: InputClearProps): ReactElement {
   const clear = use(ClearContext);
   return (
     <button
       type="button"
       {...props}
-      aria-label={label}
       className={cx('cz-input-clear', className)}
       onClick={(event) => {
         onClick?.(event);

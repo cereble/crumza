@@ -16,31 +16,58 @@ const BRANDS: Record<string, BrandInput> = {
   blue: { primary: '#2a78d6', accent: '#e11d48', paper: '#f8f7f4', ink: '#35423b', dark: { primary: '#2b4cac' } },
   // Its fill sits just at the dark-label threshold, where rounded and exact luminance weights disagree.
   coral: { primary: '#ff7b50' },
+  // Brands a recipe finds hard: fills too light for a white label, no hue at all, and the two ends of the scale.
+  'pale grey': { primary: '#d4d4d4' },
+  lime: { primary: '#84cc16' },
+  cyan: { primary: '#00ffff' },
+  'near white': { primary: '#fefefe' },
+  'near black': { primary: '#0a0a0a' },
+  'cream paper, black ink': {
+    primary: '#245c46',
+    paper: '#efe9dc',
+    ink: '#000000',
+    dark: { paper: '#3a3a3a', ink: '#ffffff' },
+  },
+  'a hard colour in every role': {
+    primary: '#facc15',
+    secondary: '#00ffff',
+    accent: '#84cc16',
+    danger: '#fefefe',
+    warning: '#d4d4d4',
+    success: '#0a0a0a',
+    info: '#7c3aed',
+  },
 };
+
+/** The names one colour resolves to: its twelve steps, its label, and the indicator with its own label. */
+const stepsOf = (name: string): string[] => [
+  ...Array.from({ length: 12 }, (_, i) => `${name}-${i + 1}`),
+  `on-${name}`,
+  `${name}-indicator`,
+  `${name}-on-indicator`,
+];
 
 /** Every colour the stylesheet resolves for the page's brand, as #rrggbb, read through a canvas. */
 const resolved = (page: Page): Promise<Record<string, string>> =>
-  page.evaluate((names) => {
+  page.evaluate((steps) => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     const probe = document.createElement('div');
     document.body.append(probe);
     const out: Record<string, string> = {};
-    for (const name of names) {
-      for (const step of [...Array.from({ length: 12 }, (_, i) => `${name}-${i + 1}`), `on-${name}`]) {
-        probe.style.color = `var(--cz-${step})`;
-        if (!context) continue;
-        context.clearRect(0, 0, 1, 1);
-        context.fillStyle = getComputedStyle(probe).color;
-        context.fillRect(0, 0, 1, 1);
-        const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
-        out[step] = `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-      }
+    for (const step of steps) {
+      probe.style.color = `var(--cz-${step})`;
+      if (!context) continue;
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = getComputedStyle(probe).color;
+      context.fillRect(0, 0, 1, 1);
+      const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
+      out[step] = `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
     }
     probe.remove();
     return out;
-  }, COLOR_NAMES);
+  }, COLOR_NAMES.flatMap(stepsOf));
 
 const channels = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
@@ -60,9 +87,8 @@ for (const [label, input] of Object.entries(BRANDS)) {
       const off: string[] = [];
       for (const name of COLOR_NAMES) {
         const color = brand.colors[name];
-        const expected = [...color[mode], color.on[mode]];
-        const steps = [...Array.from({ length: 12 }, (_, i) => `${name}-${i + 1}`), `on-${name}`];
-        steps.forEach((step, i) => {
+        const expected = [...color[mode], color.on[mode], color.indicator[mode], color.onIndicator[mode]];
+        stepsOf(name).forEach((step, i) => {
           const a = channels(css[step] ?? '#000000');
           const b = channels(expected[i] ?? '#ffffff');
           // A byte or two of rounding between browser and script; nothing a person could see.

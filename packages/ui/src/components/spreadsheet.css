@@ -110,7 +110,8 @@
   .cz-spreadsheet thead th {
     overflow: visible;
   }
-  .cz-spreadsheet thead th > span {
+  /* The letter, not the resize handle beside it, which is a span too and must stay absolutely placed. */
+  .cz-spreadsheet thead th > span:not(.cz-spreadsheet-resize) {
     position: relative;
   }
 

@@ -4,7 +4,8 @@ import { SPRING, springEasing } from '../lib/motion/spring.ts';
 
 /*
  * A chip input's list: what turns typed or pasted text into values, and how its chips come and go. Shared by the
- * React component and the plain HTML behaviour.
+ * React component and the plain HTML behaviour, and by the multi select's chips. `isEmail` and `SEPARATORS` are public,
+ * for the script that sends a form; the rest is the chip input's own and may change.
  */
 
 /** The keys that turn what is typed into a chip unless a field asks for others: comma, semicolon, space and Enter. */

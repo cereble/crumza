@@ -101,16 +101,20 @@ export async function reorder(items: readonly HTMLElement[], change: () => void)
 // Own only the width animation we started, so a second resize measures the size the content asks for.
 const widths = new WeakMap<HTMLElement, Animation>();
 
+// The computed width follows the element's own box-sizing, so animating it lands on the size the element has at rest,
+// padding or not; an inline element has none to animate.
+const widthOf = (element: HTMLElement): number => Number.parseFloat(getComputedStyle(element).width);
+
 /**
  * Runs `change`, which changes an element's content, and springs its width from the old size to the new one. A
  * resize during another starts from the width painted at that moment. Resolves when the width has settled.
  */
 export async function resize(element: HTMLElement, change: () => void): Promise<void> {
-  const from = element.offsetWidth;
+  const from = widthOf(element);
   widths.get(element)?.cancel();
   change();
-  const to = element.offsetWidth;
-  if (Math.abs(from - to) < 1 || calm(element)) return;
+  const to = widthOf(element);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || Math.abs(from - to) < 1 || calm(element)) return;
   const animation = element.animate({ width: [`${from}px`, `${to}px`] }, springEasing(SPRING.snappy));
   widths.set(element, animation);
   const clean = (): void => {

@@ -4,17 +4,30 @@ import { type ComponentProps, type ReactElement, type ReactNode, useRef, useStat
 import { calm } from '../lib/motion/env.ts';
 import { collapse } from '../lib/motion/layout.ts';
 import { cx, useLatest, useMergedRef } from '../lib/react.ts';
+import { nextFocus } from './alert-focus.ts';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
 
-export interface AlertProps extends Omit<ComponentProps<'div'>, 'title'> {
+/** What every alert takes. */
+export interface AlertOwnProps extends Omit<ComponentProps<'div'>, 'title'> {
   /** Default: info. */
   readonly tone?: AlertTone;
   /** A few words that lead the message. */
   readonly title?: ReactNode;
   /** Shows a close button. Once pressed, the alert folds away while the rest move up, and then this is called. */
   readonly onDismiss?: () => void;
+  /** The words the alert reads out, in the page's language: `dismiss` names the close button. Needed with onDismiss. */
+  readonly labels?: AlertLabels;
 }
+
+/** The words an alert reads out. */
+export interface AlertLabels {
+  /** The close button's name, such as Dismiss. */
+  readonly dismiss: string;
+}
+
+/** An alert's props: with `onDismiss` it has a close button, which `labels` must name. */
+export type AlertProps = AlertOwnProps & ({ readonly onDismiss?: undefined } | { readonly labels: AlertLabels });
 
 const ICONS: Readonly<Record<AlertTone, ReactNode>> = {
   info: (
@@ -43,18 +56,6 @@ const ICONS: Readonly<Record<AlertTone, ReactNode>> = {
   ),
 };
 
-const FOCUSABLE =
-  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
-
-/** Where focus goes when an alert leaves: the next control after it, or else the last one before it. */
-function neighbour(alert: HTMLElement): HTMLElement | undefined {
-  const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (element) => !alert.contains(element) && element.checkVisibility(),
-  );
-  const after = all.find((element) => alert.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
-  return after ?? all.findLast((element) => alert.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING);
-}
-
 /**
  * A message about the page. Its icon pops when it arrives. With `onDismiss` it has a close button: pressed, focus
  * moves on to the next control and the alert folds away while the rest move up.
@@ -63,6 +64,7 @@ export function Alert({
   tone = 'info',
   title,
   onDismiss,
+  labels,
   role,
   className,
   children,
@@ -80,7 +82,7 @@ export function Alert({
     if (!root || leaving.current) return;
     leaving.current = true;
     // The close button leaves with the alert, so focus moves on to what follows it, or what comes before.
-    if (root.contains(document.activeElement)) neighbour(root)?.focus();
+    if (root.contains(document.activeElement)) nextFocus(root)?.focus();
     // The gap after it closes as it folds, so the alerts below move up in one motion.
     const gap = Number.parseFloat(getComputedStyle(root.parentElement ?? root).rowGap) || 0;
     if (!calm(root)) root.animate({ marginBottom: ['0px', `${-gap}px`] }, { duration: 220, fill: 'forwards' });
@@ -103,7 +105,7 @@ export function Alert({
       </svg>
       {title === undefined ? null : <span className="cz-alert-title">{title}</span>}
       {onDismiss ? (
-        <button type="button" className="cz-alert-close" aria-label="Dismiss" onClick={() => void dismiss()}>
+        <button type="button" className="cz-alert-close" aria-label={labels?.dismiss} onClick={() => void dismiss()}>
           <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
           </svg>

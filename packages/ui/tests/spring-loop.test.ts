@@ -19,6 +19,7 @@ Object.assign(globalThis, {
 });
 const { Spring, SPRING } = await import('../src/lib/motion/spring.ts');
 const { countTo, readNumber } = await import('../src/lib/motion/effects.ts');
+const { edgePlate } = await import('../src/lib/motion/plate.ts');
 
 let clock = 0;
 /** Runs the frames asked for, one 60 Hz frame at a time, until none is asked for or `limit` have run. */
@@ -52,10 +53,21 @@ describe('the shared frame loop', () => {
     assert.equal(b.value, -40);
   });
 
+  test('keeps its value and writes nothing for a target that is not a finite number', () => {
+    for (const target of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const seen: number[] = [];
+      const spring = new Spring(4, { onUpdate: (value) => seen.push(value) });
+      spring.to(target);
+      assert.equal(frames.length, 0, `${target}`);
+      assert.ok(spring.resting);
+      assert.equal(spring.value, 4);
+      assert.equal(spring.target, 4);
+      assert.deepEqual(seen, [], `${target} writes nothing`);
+    }
+  });
+
   test('never starts for a spring that could not settle', () => {
     const cases: [number, { stiffness: number; damping: number }][] = [
-      [Number.NaN, SPRING.smooth],
-      [Number.POSITIVE_INFINITY, SPRING.smooth],
       [10, { stiffness: 400, damping: 0 }],
       [10, { stiffness: 0, damping: 30 }],
       [10, { stiffness: -5, damping: 30 }],
@@ -121,6 +133,16 @@ describe('onRest', () => {
     spring.to(80);
     assert.equal(rests, 4, 'reduced motion lands at once');
     assert.equal(frames.length, 0);
+  });
+
+  test('an edge plate lands at once inside a subtree that asks for less motion', async () => {
+    const style: Record<string, string> = {};
+    const element = { ...quiet, style } as unknown as HTMLElement;
+    const plate = edgePlate(element);
+    plate.move({ l: 10, t: 20, r: 110, b: 70 });
+    assert.equal(frames.length, 0, 'no spring runs');
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    assert.deepEqual(style, { translate: '10px 20px', width: '100px', height: '50px' });
   });
 
   test('honours reduced motion on the element a spring moves', () => {

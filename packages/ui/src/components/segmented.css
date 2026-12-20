@@ -44,6 +44,10 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* The label around it shows focus, further down, so the hidden input draws no ring of its own. */
+  .cz-segmented > label > input:focus-visible {
+    outline: none;
+  }
   .cz-segmented > label:has(:checked) {
     background: var(--cz-plate);
     color: color-mix(in oklab, var(--cz-tone-11) 66%, var(--cz-ink));

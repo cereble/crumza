@@ -31,6 +31,7 @@
         "lib/motion/glide.ts",
         "lib/motion/index.ts",
         "lib/motion/layout.ts",
+        "lib/motion/plate.ts",
         "lib/motion/reveal.ts",
         "lib/motion/spring.ts",
         "lib/motion/tooltips.ts",
@@ -42,7 +43,7 @@
       "type": "lib",
       "title": "DOM helpers",
       "description": "Events, labels, anchoring and placement, the overlay stack, the announcer, arrow-key roving, the change recorder behaviours undo with, and enhance().",
-      "files": ["lib/announce.ts", "lib/dom.ts", "lib/enhance.ts", "lib/overlays.ts", "lib/roving.ts"]
+      "files": ["lib/announce.ts", "lib/dom.ts", "lib/enhance.ts", "lib/overlays.ts", "lib/reorder.ts", "lib/roving.ts"]
     },
     {
       "name": "theme",
@@ -130,6 +131,7 @@
       "registryDependencies": ["core", "button", "tooltip", "menu", "popover"],
       "files": [
         "components/toolbar.css",
+        "components/toolbar-core.ts",
         "components/toolbar.tsx",
         {
           "path": "components/toolbar.ts",
@@ -300,7 +302,7 @@
       "title": "Combobox",
       "description": "A text field that filters a list of options as you type.",
       "categories": ["forms"],
-      "registryDependencies": ["core", "popover", "input"],
+      "registryDependencies": ["core", "popover", "input", "select"],
       "files": [
         "components/combobox.css",
         "components/combobox.tsx",
@@ -457,6 +459,7 @@
       "registryDependencies": ["core", "popover"],
       "files": [
         "components/menu.css",
+        "components/menu-core.ts",
         "components/menu.tsx",
         {
           "path": "components/menu.ts",
@@ -487,13 +490,7 @@
       "description": "File, Edit, View: one menu surface that morphs from menu to menu along the bar.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "menu", "popover"],
-      "files": [
-        "components/menubar.css",
-        {
-          "path": "components/menubar.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/menubar.css", "components/menubar.ts"]
     },
     {
       "name": "titlebar",
@@ -610,7 +607,7 @@
       "description": "Cells with formulas, a gliding active cell, ranges, keys, editing and a formula bar.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "scrub"],
-      "files": ["components/spreadsheet.css", "components/spreadsheet.ts"]
+      "files": ["components/spreadsheet.css", "components/spreadsheet-model.ts", "components/spreadsheet.ts"]
     },
     {
       "name": "sortable",
@@ -727,6 +724,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/alert.css",
+        "components/alert-focus.ts",
         "components/alert.tsx",
         {
           "path": "components/alert.ts",
@@ -786,7 +784,7 @@
       "description": "A rounded square with an image or initials, a presence dot and groups.",
       "categories": ["display"],
       "registryDependencies": ["core", "tooltip"],
-      "files": ["components/avatar.css", "components/avatar.tsx"]
+      "files": ["components/avatar.css", "components/avatar.tsx", "components/avatar-group.tsx"]
     },
     {
       "name": "card",
@@ -798,6 +796,7 @@
       "files": [
         "components/card.css",
         "components/card.tsx",
+        "components/card-light.tsx",
         {
           "path": "components/card.ts",
           "framework": "html"
@@ -829,6 +828,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/table.css",
+        "components/table-sort.ts",
         "components/table.tsx",
         {
           "path": "components/table.ts",
@@ -845,6 +845,7 @@
       "registryDependencies": ["core", "badge"],
       "files": [
         "components/stat.css",
+        "components/stat-format.ts",
         "components/stat.tsx",
         {
           "path": "components/stat.ts",
@@ -870,6 +871,7 @@
       "registryDependencies": ["core"],
       "files": [
         "components/chat.css",
+        "components/chat-follow.ts",
         "components/chat.tsx",
         {
           "path": "components/chat.ts",

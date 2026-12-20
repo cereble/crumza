@@ -124,9 +124,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* A busy mark's turn. It is travel too: with reduced motion it stays still. */
   @keyframes cz-spin {
     to {
-      rotate: 1turn;
+      rotate: calc(1turn * var(--cz-travel));
     }
   }
 

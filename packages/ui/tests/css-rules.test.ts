@@ -275,13 +275,6 @@ const ALLOWED: readonly {
   },
   {
     check: 'physical',
-    file: 'components/color-picker.css',
-    selector: '.cz-color-thumb',
-    prop: 'left',
-    why: 'the thumb is placed by a translate from the left in pixels; a colour area and its bars do not mirror',
-  },
-  {
-    check: 'physical',
     file: 'components/findbar.css',
     selector: '.cz-find-plate',
     prop: 'left',

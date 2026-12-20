@@ -55,7 +55,18 @@ describe('docs drift', () => {
       keyboard: [['Tab', 'Moves from button to button.']],
     };
     const problems = drift([stale]).join('\n');
-    for (const missing of ['data-single', 'cz:change', 'ArrowLeft', 'Home', 'orientation']) {
+    // An option only React writes, an event, keys that come through the roving helper, a prop no component declares,
+    // words the part needs, and a prop the table leaves out.
+    const expected = [
+      'data-single',
+      'cz:change',
+      'ArrowLeft',
+      'Home',
+      'orientation',
+      'data-label-more',
+      'onPressedChange',
+    ];
+    for (const missing of expected) {
       assert.match(problems, new RegExp(missing), `the check should report ${missing}`);
     }
   });

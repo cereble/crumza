@@ -62,8 +62,12 @@
       background-color: color-mix(in oklab, var(--cz-tone-indicator) 86%, var(--cz-ink));
     }
   }
-  /* Focus shows the way hover does, a step deeper. It lands at once, but Space still fades the track's colour. */
+  /*
+   * Focus shows the way hover does, a step deeper, in place of the browser's ring on the native control. It lands at
+   * once, but Space still fades the track's colour.
+   */
   .cz-switch > input:focus-visible {
+    outline: none;
     scale: calc(1 + 0.1 * var(--cz-travel));
     transition: background-color var(--cz-hover) var(--cz-ease);
   }

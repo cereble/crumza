@@ -1,6 +1,8 @@
 /*
  * A select's options as data: what a search shows, where typing lands, which option the keys move to, and how a multi
- * select adds and takes off values. Shared by the select and the multi select, in React and plain HTML.
+ * select adds and takes off values. Shared by the select, the multi select and the combobox, in React and plain HTML.
+ * The option types are public, as the components' props use them; the functions are the select family's own and may
+ * change.
  */
 
 /** One option: what it stands for, the words it shows, and whether it can be chosen. */

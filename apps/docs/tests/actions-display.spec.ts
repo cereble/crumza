@@ -1,0 +1,321 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { expect, type Page, type TestInfo, test } from '@playwright/test';
+import { build } from 'esbuild';
+import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
+import { openDocs } from './page.ts';
+
+// The actions and display parts in plain HTML: what they say and select when a copy fails, how a chat log follows,
+// what a stat puts in front of a screen reader, how a table sorts and takes focus, and that each disposer puts back
+// what it set. Most run on a bed page of their own, with the docs' styles and the behaviours handed over unwired, so
+// each test attaches and disposes exactly what it means to.
+
+const kit = new URL('../src/crumza/', import.meta.url);
+const bundle = await build({
+  stdin: {
+    contents: [
+      "import { alert } from './components/alert';",
+      "import { chatLog, composer } from './components/chat';",
+      "import { copy } from './components/copy';",
+      "import { stat } from './components/stat';",
+      "import { table } from './components/table';",
+      "import { themeToggle } from './components/theme-toggle';",
+      'Object.assign(window, { czParts: { alert, chatLog, composer, copy, stat, table, themeToggle } });',
+    ].join('\n'),
+    resolveDir: new URL('.', kit).pathname,
+    loader: 'ts',
+  },
+  bundle: true,
+  write: false,
+  format: 'iife',
+  target: esbuildTargets(),
+  logLevel: 'warning',
+});
+const script = bundle.outputFiles[0]?.text ?? '';
+const styles = new URL('../dist/docs.css', import.meta.url).href;
+
+type Attach = (element: HTMLElement) => () => void;
+interface Parts {
+  readonly alert: Attach;
+  readonly chatLog: Attach;
+  readonly composer: Attach;
+  readonly copy: Attach;
+  readonly stat: Attach;
+  readonly table: Attach;
+  readonly themeToggle: Attach;
+}
+declare global {
+  interface Window {
+    czParts: Parts;
+    czUndo: (() => void)[];
+  }
+}
+
+/** Opens a page holding `body`, with the docs' styles and the behaviours ready on `window.czParts`, none wired. */
+async function bed(page: Page, info: TestInfo, body: string, lang = 'en'): Promise<void> {
+  const file = info.outputPath('bed.html');
+  writeFileSync(
+    file,
+    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><link rel="stylesheet" href="${styles}"></head>` +
+      `<body style="padding: 24px">${body}<script>${script}</script><script>window.czUndo = [];</script></body></html>`,
+  );
+  await page.goto(`file://${file}`, { waitUntil: 'load' });
+}
+
+/** Attaches a behaviour to the element `selector` finds, keeping its disposer in `window.czUndo`. */
+const wire = (page: Page, name: keyof Parts, selector: string): Promise<void> =>
+  page.evaluate(
+    ([behaviour, query]) => {
+      const element = document.querySelector<HTMLElement>(query);
+      if (!element) throw new Error(`no ${query}`);
+      window.czUndo.push(window.czParts[behaviour](element));
+    },
+    [name, selector] as const,
+  );
+
+const disposeAll = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    for (const undo of window.czUndo.splice(0).reverse()) undo();
+  });
+
+test('copy: a refused clipboard is reported, with an event, a state and the text selected for a copy by hand', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new DOMException('Blocked', 'NotAllowedError')) },
+    });
+    document.execCommand = () => false;
+  });
+  await openDocs(page);
+  const button = page.locator('#copy .cz-copy').nth(1);
+  await page.evaluate(() => {
+    const failed: string[] = [];
+    Object.assign(window, { failed });
+    document.addEventListener('cz:copy-failed', (event) =>
+      failed.push((event as CustomEvent<{ value: string }>).detail.value),
+    );
+  });
+  await button.click();
+  await expect(button).toHaveAttribute('data-failed', '');
+  await expect(button).not.toHaveAttribute('data-copied');
+  await expect(button.locator('[aria-live]')).toHaveText('Could not copy. The text is selected.');
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe('https://example.com/mcp');
+  expect(await page.evaluate(() => (window as unknown as { failed: string[] }).failed)).toEqual([
+    'https://example.com/mcp',
+  ]);
+  await expect(button).not.toHaveAttribute('data-failed', { timeout: 3000 });
+  await expect(button.locator('[aria-live]')).toHaveText('');
+});
+
+test('theme toggle: disposing puts back the aria-pressed the button came with', async ({ page }, info) => {
+  await bed(page, info, '<button type="button" class="cz-button cz-theme-toggle" aria-label="Dark mode">x</button>');
+  await wire(page, 'themeToggle', '.cz-theme-toggle');
+  const toggle = page.locator('.cz-theme-toggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await disposeAll(page);
+  await expect(toggle).not.toHaveAttribute('aria-pressed');
+});
+
+test('alert: disposed while it folds, the alert stays on the page as it was', async ({ page }, info) => {
+  await bed(
+    page,
+    info,
+    `<div style="display: grid; gap: 8px">
+      <div class="cz-alert" data-tone="info" role="status"><span class="cz-alert-title">New sign-in</span><button type="button" class="cz-alert-close" aria-label="Dismiss">x</button></div>
+      <button type="button" id="after">After</button>
+    </div>`,
+  );
+  await wire(page, 'alert', '.cz-alert');
+  await page.locator('.cz-alert-close').click();
+  await disposeAll(page);
+  await page.waitForTimeout(500);
+  const alert = page.locator('.cz-alert');
+  await expect(alert).toHaveCount(1);
+  expect(
+    await alert.evaluate((element) => ({
+      style: element.getAttribute('style'),
+      moving: element.getAnimations().length,
+      opacity: getComputedStyle(element).opacity,
+    })),
+  ).toEqual({ style: null, moving: 0, opacity: '1' });
+});
+
+test('chat: disposing the composer leaves its send button as it found it', async ({ page }, info) => {
+  await bed(
+    page,
+    info,
+    '<form class="cz-composer"><textarea rows="1" aria-label="Message"></textarea><button type="submit" aria-label="Send">Send</button></form>',
+  );
+  await wire(page, 'composer', '.cz-composer');
+  const send = page.locator('.cz-composer button');
+  await expect(send).toBeDisabled();
+  await disposeAll(page);
+  await expect(send).toBeEnabled();
+});
+
+/** A chat log 160 px tall, full enough to scroll, with its behaviour wired and scrolled to its end. */
+async function longLog(page: Page, info: TestInfo): Promise<void> {
+  const messages = Array.from(
+    { length: 12 },
+    (_, i) => `<div class="cz-message" data-from="${i % 2 ? 'me' : 'them'}">Message ${i + 1}</div>`,
+  ).join('');
+  await bed(
+    page,
+    info,
+    `<div class="cz-chat" role="log" aria-label="Conversation" style="height: 160px">${messages}</div>`,
+  );
+  await page.evaluate(() => {
+    const log = document.querySelector<HTMLElement>('.cz-chat');
+    if (log) log.scrollTop = log.scrollHeight;
+  });
+  await wire(page, 'chatLog', '.cz-chat');
+}
+
+/** How far the log is from its end, in pixels. */
+const gap = (page: Page): Promise<number> =>
+  page.locator('.cz-chat').evaluate((log) => log.scrollHeight - log.scrollTop - log.clientHeight);
+
+/** Adds a message to the end of the log, as a page does when one arrives. */
+const arrive = (page: Page, text: string): Promise<void> =>
+  page.evaluate((words) => {
+    const message = document.createElement('div');
+    message.className = 'cz-message';
+    message.dataset.from = 'them';
+    message.textContent = words;
+    document.querySelector('.cz-chat')?.append(message);
+  }, text);
+
+test('chat: the log keeps following text that streams into the last message', async ({ page }, info) => {
+  await longLog(page, info);
+  await arrive(page, 'Here');
+  await expect.poll(() => gap(page)).toBeLessThan(2);
+  // A reply that streams in word by word grows the last message, line after line.
+  for (let i = 0; i < 24; i++) {
+    await page.evaluate(() => {
+      const last = document.querySelector('.cz-chat')?.lastElementChild;
+      last?.append(document.createTextNode(' and a few more words'));
+    });
+    await page.waitForTimeout(16);
+  }
+  await expect.poll(() => gap(page)).toBeLessThan(2);
+});
+
+test('chat: a second message during the glide to the first is followed too', async ({ page }, info) => {
+  await longLog(page, info);
+  // A long message, so the glide to it passes well beyond the 48 px that count as the end.
+  await arrive(page, 'A longer message that takes several lines in a narrow log. '.repeat(6));
+  await page.waitForTimeout(60);
+  await arrive(page, 'And one more');
+  await expect.poll(() => gap(page), { timeout: 3000 }).toBeLessThan(2);
+});
+
+test('chat: the log stops following only when the reader scrolls away, and follows again back at the end', async ({
+  page,
+}, info) => {
+  await longLog(page, info);
+  const box = await page.locator('.cz-chat').boundingBox();
+  if (!box) throw new Error('no log');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -400);
+  await expect.poll(() => gap(page)).toBeGreaterThan(100);
+  const away = await gap(page);
+  await arrive(page, 'While you read');
+  await page.waitForTimeout(400);
+  expect(await gap(page)).toBeGreaterThanOrEqual(away);
+
+  await page.mouse.wheel(0, 4000);
+  await expect.poll(() => gap(page)).toBeLessThan(2);
+  await arrive(page, 'Back at the end');
+  await expect.poll(() => gap(page)).toBeLessThan(2);
+});
+
+test('stat: the docs markup holds the real numbers, never a zero waiting for script', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const values = [...html.matchAll(/<span class="cz-stat-value"[^>]*>([^<]*)</g)].map((match) => match[1]);
+  expect(values.length).toBeGreaterThan(0);
+  expect(values.filter((text) => /^\D*0(\.0+)?\D*$/.test(text ?? ''))).toEqual([]);
+});
+
+test('stat: a screen reader hears the real number while the count waits at zero, then the digits as they count', async ({
+  page,
+}, info) => {
+  const stat = (id: string, lang: string): string =>
+    `<div class="cz-stat" id="${id}" lang="${lang}"><span class="cz-stat-label">Revenue</span><div class="cz-stat-row"><span class="cz-stat-value" data-value="48210" data-prefix="$">$48,210</span></div></div>`;
+  await bed(page, info, `<div style="height: 1400px"></div>${stat('en', 'en')}${stat('de', 'de')}`);
+  await wire(page, 'stat', '#en');
+  await wire(page, 'stat', '#de');
+  const english = page.locator('#en');
+  // Out of view, the count waits at zero, hidden from assistive technology, while the real number stands in.
+  await expect(english.locator('.cz-stat-value')).toHaveText('$0');
+  await expect(english.locator('.cz-stat-value')).toHaveAttribute('aria-hidden', 'true');
+  await expect(english.locator('.cz-sr')).toHaveText('$48,210');
+  await english.scrollIntoViewIfNeeded();
+  await expect(english.locator('.cz-stat-value')).toHaveText('$48,210');
+  await expect(english.locator('.cz-stat-value')).not.toHaveAttribute('aria-hidden');
+  await expect(english.locator('.cz-sr')).toHaveCount(0);
+  // Written in the page's language: the nearest lang.
+  const german = page.locator('#de');
+  await german.scrollIntoViewIfNeeded();
+  await expect(german.locator('.cz-stat-value')).toHaveText('$48.210');
+
+  await disposeAll(page);
+  await expect(german.locator('.cz-stat-value')).toHaveText('$48,210');
+  await expect(german).not.toHaveAttribute('data-shown');
+});
+
+test('table: a sort reads numbers the way the page writes them, and puts blank cells last', async ({ page }, info) => {
+  const row = (value: string): string => `<tr><td>${value || 'none'}</td><td data-num>${value}</td></tr>`;
+  await bed(
+    page,
+    info,
+    `<div class="cz-table-scroll"><table class="cz-table" aria-label="Amounts"><thead><tr><th>Name</th><th data-num><button type="button" class="cz-table-sort">Amount</button></th></tr></thead><tbody>${['99,5', '', '1.234,56', '−3,25'].map(row).join('')}</tbody></table></div>`,
+    'de',
+  );
+  await wire(page, 'table', '.cz-table-scroll');
+  const sort = page.locator('.cz-table-sort');
+  const order = (): Promise<string[]> => page.locator('tbody td:first-child').allTextContents();
+  await sort.click();
+  expect(await order()).toEqual(['−3,25', '99,5', '1.234,56', 'none']);
+  await sort.click();
+  expect(await order()).toEqual(['1.234,56', '99,5', '−3,25', 'none']);
+});
+
+test('table: the scroll area takes focus while the table scrolls, named after the table, and gives it back', async ({
+  page,
+  browserName,
+}, info) => {
+  const cells = Array.from({ length: 12 }, (_, i) => `<td>Column ${i + 1}</td>`).join('');
+  await bed(
+    page,
+    info,
+    `<div class="cz-table-scroll" style="width: 240px"><table class="cz-table"><caption>Usage by month</caption><thead><tr>${cells.replaceAll('td>', 'th>')}</tr></thead><tbody><tr>${cells}</tr></tbody></table></div>`,
+  );
+  await wire(page, 'table', '.cz-table-scroll');
+  const area = page.locator('.cz-table-scroll');
+  await expect(area).toHaveAttribute('tabindex', '0');
+  await expect(area).toHaveAttribute('role', 'region');
+  await expect(page.getByRole('region', { name: 'Usage by month' })).toHaveCount(1);
+  await page.keyboard.press('Tab');
+  await expect(area).toBeFocused();
+  // The browser scrolls a focused scroller with the arrow keys; the WebKit build the tests run leaves that to the page.
+  if (browserName === 'chromium') {
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => area.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  }
+
+  // Wide enough for the table, it is no stop for the keyboard any more.
+  await area.evaluate((element) => {
+    element.style.width = '4000px';
+  });
+  await expect(area).not.toHaveAttribute('tabindex');
+  await expect(area).not.toHaveAttribute('role');
+  await area.evaluate((element) => {
+    element.style.width = '240px';
+  });
+  await expect(area).toHaveAttribute('tabindex', '0');
+  await disposeAll(page);
+  await expect(area).not.toHaveAttribute('tabindex');
+  await expect(area).not.toHaveAttribute('aria-labelledby');
+  await expect(page.locator('caption')).not.toHaveAttribute('id');
+});

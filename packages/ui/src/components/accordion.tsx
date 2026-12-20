@@ -81,7 +81,10 @@ export interface AccordionItemProps extends Omit<ComponentProps<'details'>, 'ope
   readonly onOpenChange?: (open: boolean) => void;
 }
 
-/** One item: a native details element whose panel opens on a spring and closes quicker. */
+/**
+ * One item: a native details element whose panel opens on a spring and closes quicker. A press during either takes
+ * it back from where it got to.
+ */
 export function AccordionItem({
   summary,
   open,
@@ -131,9 +134,9 @@ export function AccordionItem({
   }, [moving, shown]);
 
   const toggle = (event: MouseEvent<HTMLElement>): void => {
-    // The item moves on its own springs, so the element is not left to toggle itself.
+    // The item moves on its own springs, so the element is not left to toggle itself. A press during a motion takes
+    // it back from where it got to.
     event.preventDefault();
-    if (moving !== null) return;
     if (!shown && accordion.exclusive) {
       // Every other open item closes, one still opening included, so only one is ever left open.
       for (const item of accordion.items) if (item !== self && item.current.open) item.current.close();

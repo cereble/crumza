@@ -71,7 +71,9 @@ test('multi select: options toggle while the list stays open, chips come and go,
   await page.keyboard.press('Escape');
   await expect(labels).toBeFocused();
   await expect(labels).toHaveAccessibleName('Labels 3 chosen');
-  await expect(labels.locator('xpath=../..').locator(':scope > [role="status"]')).toHaveText('3 chosen');
+  // The count is said in the page's one status region, which says changes made close together at once: the last is
+  // the count now.
+  await expect(page.locator('.cz-sr[aria-live="polite"][aria-atomic="true"]')).toHaveText(/(^| )3 chosen$/);
   await page.keyboard.press('Backspace');
   await expect(page.locator('#multi-select-value')).toHaveText('design research');
   await page.getByRole('button', { name: 'Remove Design' }).click();
@@ -116,15 +118,17 @@ test('multi select: Tab reaches Select all and Clear while the list stays open, 
   const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   await openPage(page);
   const labels = page.getByRole('combobox', { name: /^Labels/ });
+  // The select's own actions, apart from any other button of the same name on the page.
+  const actions = page.locator('.cz-select-actions');
   await labels.click();
   await expect(page.getByRole('combobox', { name: 'Search', exact: true })).toBeFocused();
   await page.keyboard.press(tab);
-  await expect(page.getByRole('button', { name: 'Select all', exact: true })).toBeFocused();
+  await expect(actions.getByRole('button', { name: 'Select all', exact: true })).toBeFocused();
   await expect(labels).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Enter');
   await expect(page.locator('#multi-select-value')).toHaveText('design research bug docs feature security');
   await page.keyboard.press(tab);
-  await expect(page.getByRole('button', { name: 'Clear', exact: true })).toBeFocused();
+  await expect(actions.getByRole('button', { name: 'Clear', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(labels).toHaveAttribute('aria-expanded', 'false');
   await expect(labels).toBeFocused();

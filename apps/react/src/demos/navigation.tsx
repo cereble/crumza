@@ -212,6 +212,7 @@ function AppShellDemo() {
         <Topbar>
           <SidenavToggle />
           <Breadcrumbs
+            aria-label="Breadcrumb"
             items={[
               { label: 'Harbor', href: '#app-shell' },
               { label: PLACES.find(({ id }) => id === place)?.label ?? '' },
@@ -281,6 +282,7 @@ function BreadcrumbsDemo() {
   return (
     <Breadcrumbs
       id="breadcrumbs-demo"
+      aria-label="Breadcrumb"
       items={[
         { label: 'Workspace', href: '#breadcrumbs' },
         { label: 'Billing', href: '#breadcrumbs' },
@@ -291,13 +293,22 @@ function BreadcrumbsDemo() {
   );
 }
 
+const PAGINATION_LABELS = { previous: 'Previous page', next: 'Next page' };
+
 function PaginationDemo() {
   const [page, setPage] = useState(2);
   return (
     <>
-      <Pagination id="pagination-controlled" count={12} page={page} onPageChange={setPage} />
+      <Pagination
+        id="pagination-controlled"
+        aria-label="Pages"
+        labels={PAGINATION_LABELS}
+        count={12}
+        page={page}
+        onPageChange={setPage}
+      />
       <output id="pagination-value">{page}</output>
-      <Pagination id="pagination-own" count={5} defaultPage={3} />
+      <Pagination id="pagination-own" aria-label="Pages" labels={PAGINATION_LABELS} count={5} defaultPage={3} />
     </>
   );
 }

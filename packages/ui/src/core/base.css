@@ -29,10 +29,13 @@
   }
 
   /*
-   * Crumza's own parts never draw a focus ring: each shows focus the way it shows hover. Only they lose it; everything
-   * else on the page keeps the browser's ring until it shows focus its own way.
+   * Crumza's own parts never draw a focus ring: each shows focus the way it shows hover. Only elements with a cz-
+   * class lose it here; a part drawn on a bare native control (a checkbox's box, a switch, an accordion's summary)
+   * drops the ring in its own stylesheet, beside the focus look that replaces it. The page's own inputs, selects and
+   * focusable rows keep the browser's ring, inside a card, a dialog or an app shell too, until the page shows focus
+   * its own way.
    */
-  :where([class*="cz-"], [class*="cz-"] :is(input, select, textarea, summary, label, [tabindex])):focus-visible {
+  :where([class*="cz-"]):focus-visible {
     outline: none;
   }
 

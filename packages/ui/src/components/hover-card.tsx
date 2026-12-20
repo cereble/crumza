@@ -13,7 +13,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { origin, placeBelow } from '../lib/dom.ts';
+import { follow, origin, placeBelow } from '../lib/dom.ts';
+import { claimEscape } from '../lib/overlays.ts';
 import { cx, useLatest, useMergedRef } from '../lib/react.ts';
 import { Popover, PopoverContent, usePopover } from './popover.tsx';
 
@@ -95,12 +96,10 @@ export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps
     };
   }, [timing]);
 
-  // Escape hides the card, or calls off one about to show. The timers end with it.
+  // Escape calls off a card about to show. The timers end with it.
   useEffect(() => {
     const dismiss = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return;
-      window.clearTimeout(wait.current);
-      setOpen(false);
+      if (event.key === 'Escape') window.clearTimeout(wait.current);
     };
     document.addEventListener('keydown', dismiss);
     return () => {
@@ -109,6 +108,12 @@ export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps
       window.clearTimeout(away.current);
     };
   }, []);
+  // A shown card takes Escape and uses it up, so a dialog around it stays open.
+  useEffect(() => {
+    const card = content.current;
+    if (!open || !card) return;
+    return claimEscape(card, () => setOpen(false));
+  }, [open]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -119,7 +124,7 @@ export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps
 
 export type HoverCardTriggerProps = ComponentProps<'a'>;
 
-/** The link the card grows out of. It says whether the card is open with aria-expanded. */
+/** The link the card grows out of. */
 export function HoverCardTrigger({
   href,
   className,
@@ -140,7 +145,6 @@ export function HoverCardTrigger({
       ref={merged}
       href={href}
       className={cx('cz-link', className)}
-      aria-expanded={popover.open}
       style={{ ...style, anchorName: popover.anchor }}
       onPointerEnter={(event) => {
         onPointerEnter?.(event);
@@ -180,10 +184,12 @@ export function HoverCardContent({
   const own = useRef<HTMLDivElement>(null);
   const merged = useMergedRef(own, card.content, ref);
 
-  // Where CSS anchor positioning is missing, script places the card under its link as soon as it shows.
+  // Where CSS anchor positioning is missing, script keeps the card under its link as soon as it shows.
   useLayoutEffect(() => {
     const trigger = card.trigger.current;
-    if (open && trigger && own.current) placeBelow(trigger, own.current, 6);
+    const panel = own.current;
+    if (!open || !trigger || !panel) return;
+    return follow(trigger, panel, (target, floating) => placeBelow(target, floating, 6));
   }, [open, card.trigger]);
 
   return (

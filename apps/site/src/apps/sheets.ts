@@ -84,7 +84,7 @@ export const sheetsApp = (id = 'sheets'): string => `
     end: `<button type="button" class="cz-button" data-size="sm">Share</button>`,
   })}
   <div class="sx-tools">
-    <div class="cz-toolbar" role="toolbar" aria-label="Sheet" data-tips data-overflow>
+    <div class="cz-toolbar" role="toolbar" aria-label="Sheet" data-tips data-overflow data-label-more="More">
       ${tool('i-undo', 'Undo ⌘Z')}${tool('i-redo', 'Redo ⇧⌘Z')}
       <hr class="cz-toolbar-sep" aria-orientation="vertical">
       ${tool('i-money', 'Money')}${tool('i-percent', 'Percent')}
@@ -98,7 +98,7 @@ export const sheetsApp = (id = 'sheets'): string => `
       <hr class="cz-toolbar-sep" aria-orientation="vertical">
       <div class="cz-split-button">
         <button type="button" class="cz-button" data-variant="ghost" data-size="sm" data-sum>${icon('i-sigma')}<span>Sum</span></button>
-        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" popovertarget="${id}-functions" aria-label="More functions">${icon('i-chevron', 'cz-chevron')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" aria-haspopup="menu" popovertarget="${id}-functions" aria-label="More functions">${icon('i-chevron', 'cz-chevron')}</button>
       </div>
       ${tool('i-filter', 'Filter')}${tool('i-chart', 'Chart')}${tool('i-wrap', 'Wrap text')}${tool('i-table', 'Format as table')}
     </div>
@@ -108,7 +108,10 @@ export const sheetsApp = (id = 'sheets'): string => `
     <span class="cz-formula-fx" aria-hidden="true">fx</span>
     <input class="cz-formula-input" aria-label="Cell contents">
   </div>
-  <div class="cz-spreadsheet sx-grid" data-formula="${id}-formula" aria-label="Invoices" data-loop="sheet">
+  <div class="cz-spreadsheet sx-grid" data-formula="${id}-formula" aria-label="Invoices" data-loop="sheet"
+    data-label-edit="Edit {cell}" data-label-changed="{cell}: {value}" data-label-cleared="{range} cleared"
+    data-label-pasted="Pasted into {range}" data-label-selected="{from} to {to} selected"
+    data-label-resized="Column {column}, {width} pixels">
     <table>
       <colgroup>${WIDTHS.map((w) => `<col style="width: ${w}px">`).join('')}</colgroup>
       <thead><tr><th></th>${HEADS.map((_, i) => `<th scope="col"><span>${String.fromCharCode(65 + i)}</span></th>`).join('')}</tr></thead>
@@ -118,7 +121,7 @@ export const sheetsApp = (id = 'sheets'): string => `
     </table>
   </div>
   <div class="sx-foot">
-    <div class="cz-doctabs sx-sheets" role="tablist" aria-label="Sheets" data-place="bottom">
+    <div class="cz-doctabs sx-sheets" role="tablist" aria-label="Sheets" data-place="bottom" data-label-moved="{name}, moved to {position} of {total}">
       <div class="cz-doctab" role="tab" tabindex="0" aria-selected="true">${icon('i-grid')}<span class="cz-doctab-label">Invoices</span></div>
       <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false">${icon('i-grid')}<span class="cz-doctab-label">Clients</span></div>
       <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false">${icon('i-chart')}<span class="cz-doctab-label">Summary</span></div>

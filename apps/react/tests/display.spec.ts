@@ -23,7 +23,10 @@ test('avatar: initials and a name, and one tooltip names each face in a group', 
 
   const group = page.locator('#avatar-group');
   const mira = group.getByRole('img', { name: 'Mira Kale' });
-  await expect(mira).toHaveAttribute('style', /--cz-index:\s*1/);
+  // Its place in the spread comes from the stylesheet, so the server-rendered avatar needs no inline style.
+  await expect
+    .poll(() => mira.evaluate((face) => getComputedStyle(face).getPropertyValue('--cz-index').trim()))
+    .toBe('1');
   await mira.hover();
   const tip = group.locator('.cz-tip');
   await expect(tip).toHaveAttribute('data-shown', '');

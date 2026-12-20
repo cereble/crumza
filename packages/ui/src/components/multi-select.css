@@ -179,6 +179,13 @@
     clip-path: inset(0);
     transition: clip-path var(--cz-draw) var(--cz-ease) var(--cz-beat);
   }
+  /* On the focus plate of the option the keys are on, a chosen box takes the plate's ink and its tick the plate's tone. */
+  .cz-select-list[aria-multiselectable="true"] .cz-select-option[data-active][aria-selected="true"]::before {
+    background: var(--cz-on-focus);
+  }
+  .cz-select-list[aria-multiselectable="true"] .cz-select-option[data-active]::after {
+    background: var(--cz-focus);
+  }
   /* A heading starts on the options' words, past their checkboxes. */
   .cz-select-list[aria-multiselectable="true"] .cz-select-heading {
     padding-inline-start: calc(var(--_row) - var(--cz-leading) + 24px);

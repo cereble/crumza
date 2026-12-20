@@ -126,7 +126,7 @@ export function Example() {
   ],
   notes: [
     'The parts are classes, in React too: <code>cz-card-title</code> for the title, <code>cz-card-text</code> for quieter text and <code>cz-card-actions</code> for a row of buttons.',
-    'In React the light is wired on the card itself when it renders a link or a button, and undone when the card leaves the page.',
+    "In React a plain card is a server component, with no <code>'use client'</code>, so it sends no script. A card drawn as a link, a button or a router's link brings one small client part, which wires the same page-wide light while any such card is on the page.",
     'The light shows only where the device can hover. When the system asks for less motion, the card no longer rises or sinks; its tone and its light still change. On a right-to-left page the arrow points the other way and nudges to the left.',
   ],
 };

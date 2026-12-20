@@ -67,6 +67,7 @@
    * and chevron, an open item's tone included.
    */
   .cz-accordion summary:focus-visible {
+    outline: none;
     --cz-ink-2: var(--cz-on-focus);
     --cz-tone-11: var(--cz-on-focus);
     background: var(--cz-focus);

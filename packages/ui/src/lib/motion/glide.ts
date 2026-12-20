@@ -1,3 +1,4 @@
+import { track } from '../dom.ts';
 import { byKeyboard, byTouch, calm, trackInput } from './env.ts';
 import { SPRING, Spring } from './spring.ts';
 
@@ -67,9 +68,11 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   plate.className = className ? `cz-glide ${className}` : 'cz-glide';
   plate.setAttribute('aria-hidden', 'true');
   host.prepend(plate);
-  // An attribute rather than a class, so a framework that owns the class list cannot wipe it on render.
-  host.setAttribute('data-cz-glide-host', '');
-  if (selected) host.dataset.glide = '';
+  // An attribute rather than a class, so a framework that owns the class list cannot wipe it on render. Host
+  // attributes are recorded, so destroy() leaves the ones the page or another part set.
+  const t = track();
+  t.attr(host, 'data-cz-glide-host', '');
+  if (selected) t.attr(host, 'data-glide', '');
 
   const box: Box = { left: 0, right: 0, top: 0, bottom: 0 };
   let maxWidth = 0;
@@ -147,7 +150,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   // How much the transforms on the host and above it scale it on screen, as while a menu or a list's popup grows in.
   // Read from the transforms themselves, so a host a hair from its full size is measured as exactly as one far from
   // it. The top layer, where popovers and modal dialogs draw, takes no transform from the elements around it.
-  const scale = (): readonly [x: number, y: number] => {
+  const transforms = (): readonly [x: number, y: number] => {
     let x = 1;
     let y = 1;
     for (let node: Element | null = host; node; node = node.parentElement) {
@@ -165,6 +168,20 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       if (node.matches(':popover-open, :modal')) break;
     }
     return [x || 1, y || 1];
+  };
+  // CSS zoom on the host or above it enlarges what is measured on screen but not the plate's own pixels. Browsers
+  // that have currentCSSZoom say how much; elsewhere it is the host's size on screen against its layout size, less
+  // its transforms. That layout size is whole pixels, so a ratio within a hair of 1 is taken as no zoom at all.
+  const zoom = (sx: number): number => {
+    if ('currentCSSZoom' in host && typeof host.currentCSSZoom === 'number') return host.currentCSSZoom || 1;
+    const width = host.offsetWidth;
+    const ratio = width > 0 ? host.getBoundingClientRect().width / width / sx : 1;
+    return Number.isFinite(ratio) && Math.abs(ratio - 1) > 0.02 ? ratio : 1;
+  };
+  const scale = (): readonly [x: number, y: number] => {
+    const [x, y] = transforms();
+    const z = zoom(x);
+    return [x * z, y * z];
   };
 
   // Boxes are measured in the host's own layout space, so a host that is still scaling in (a menu opening) gives
@@ -271,7 +288,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   host.addEventListener(
     'pointerdown',
     (event) => {
-      host.toggleAttribute('data-cz-touch', event.pointerType === 'touch');
+      t.attr(host, 'data-cz-touch', event.pointerType === 'touch' ? '' : null);
     },
     { capture: true, signal },
   );
@@ -325,9 +342,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       observer.disconnect();
       for (const key of EDGES) springs[key].stop();
       plate.remove();
-      host.removeAttribute('data-cz-glide-host');
-      host.removeAttribute('data-cz-touch');
-      delete host.dataset.glide;
+      t();
     },
   };
 }

@@ -78,7 +78,7 @@ export const editorApp = (id = 'editor'): string => `
             <summary class="cz-sidebar-heading">harbor-web</summary>
             <div class="cz-sidebar-body" data-cz-contextmenu="${id}-ctx-tree">
               <!-- biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the WAI-ARIA tree pattern on a list, readable without script -->
-              <ul class="cz-tree" role="tree" aria-label="Files" aria-multiselectable="true" id="${id}-files" data-loop="tree">
+              <ul class="cz-tree" role="tree" aria-label="Files" aria-multiselectable="true" id="${id}-files" data-loop="tree" data-label-rename="Rename {name}" data-label-moved="{name}, moved to {position} of {total}">
                 <li class="cz-tree-item" role="treeitem" tabindex="-1" aria-expanded="true">
                   <span class="cz-tree-row"><svg class="cz-icon" aria-hidden="true"><use href="#i-folder"/></svg><span class="cz-tree-label">src</span></span>
                   <!-- biome-ignore lint/a11y/useSemanticElements: a tree's group of items, as the WAI-ARIA tree pattern writes it -->
@@ -139,7 +139,7 @@ export const editorApp = (id = 'editor'): string => `
       <section class="cz-pane win-center" aria-label="Editor">
         <div class="cz-split win-vsplit" data-orientation="vertical" data-persist="${id}-editor">
           <div class="cz-pane win-editor">
-            <div class="cz-doctabs" role="tablist" aria-label="Open files" id="${id}-tabs" data-loop="tabs">
+            <div class="cz-doctabs" role="tablist" aria-label="Open files" id="${id}-tabs" data-loop="tabs" data-label-moved="{name}, moved to {position} of {total}">
               <div class="cz-doctab" role="tab" tabindex="0" aria-selected="true" data-file="page" data-edited><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg><span class="cz-doctab-label">page.tsx</span><span class="cz-doctab-close"></span></div>
               <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false" data-file="invoices"><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg><span class="cz-doctab-label">invoices.tsx</span><span class="cz-doctab-close"></span></div>
               <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false" data-file="api" data-edited><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg><span class="cz-doctab-label">api.ts</span><span class="cz-doctab-close"></span></div>
@@ -548,6 +548,8 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
       options.setMode?.(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   });
   document.addEventListener('cz:resize', (event) => {
+    // A pane's, from the split view: a canvas fires cz:resize too, with other details.
+    if (!(event.target instanceof HTMLElement) || !event.target.matches('.cz-pane')) return;
     const { pane, collapsed } = (event as CustomEvent<ResizeDetail>).detail;
     const name = Object.entries(PANES).find(([, id]) => id === pane.id)?.[0];
     view?.querySelector(`[data-value="${name}"]`)?.setAttribute('aria-checked', String(!collapsed));

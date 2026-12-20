@@ -249,7 +249,10 @@
     color-scheme: dark;
   }
 
-  /* Reduced motion keeps fades and colour and drops travel, scale and overshoot. */
+  /*
+   * Reduced motion keeps fades and colour and drops travel, scale and overshoot. Loops that say something is still
+   * happening go at half speed; a busy mark stops turning, since cz-spin turns by travel, and at most fades.
+   */
   @media (prefers-reduced-motion: reduce) {
     :root {
       --cz-snappy: 120ms ease-out;
@@ -261,6 +264,9 @@
       --cz-travel: 0;
       --cz-shift: 0s;
       --cz-layout: 0s;
+      --cz-spin: 1.6s;
+      --cz-loop: 2.8s;
+      --cz-breathe: 4.8s;
     }
   }
   [data-motion="reduce"] {
@@ -273,5 +279,8 @@
     --cz-travel: 0;
     --cz-shift: 0s;
     --cz-layout: 0s;
+    --cz-spin: 1.6s;
+    --cz-loop: 2.8s;
+    --cz-breathe: 4.8s;
   }
 }

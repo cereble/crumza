@@ -1,6 +1,6 @@
-import { closest, emit, rtl } from '../lib/dom.ts';
+import { closest, emit, label, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { type Disposer, uniqueId } from '../lib/motion/env.ts';
+import { capture, type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { SPRING, Spring } from '../lib/motion/spring.ts';
 
 /** What `cz:resize` carries when a pane settles at a new size or opens or shuts. */
@@ -39,9 +39,11 @@ const clamp = (value: number, low: number, high: number): number => Math.min(hig
  * A split view. Each `.cz-split-handle` resizes the `.cz-pane[data-size]` beside it (pixels; `data-min`,
  * `data-max`, `data-collapsible`). Dragging past a limit stretches like rubber and springs back on release; past
  * half its minimum a collapsible pane snaps shut, and pulling it back out opens it again. On the handle the arrows
- * move 8 px (Shift 40), Home and End go to the limits and Enter opens or shuts; a double-click restores the first
- * size. A button anywhere with `data-cz-pane-toggle="pane-id"` opens and shuts that pane. Sizes are kept per
- * `data-persist` key. Settling fires `cz:resize` on the pane with a `ResizeDetail`.
+ * move it 8 px the way they point (Shift 40), mirrored on a right-to-left page; Home and End go to the limits and
+ * Enter opens or shuts; a double-click restores the first size. A button anywhere with `data-cz-pane-toggle="pane-id"`
+ * opens and shuts that pane. Sizes are kept per `data-persist` key. Settling fires `cz:resize` on the pane with a
+ * `ResizeDetail`. A handle is named by its own `aria-label`, or else by the split's `data-label-resize`. The disposer
+ * puts back every attribute and size the split wrote, and ends a drag in progress.
  */
 export function split(root: HTMLElement): Disposer {
   const vertical = root.dataset.orientation === 'vertical';
@@ -54,11 +56,13 @@ export function split(root: HTMLElement): Disposer {
   }
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track(signal);
   const all: Sized[] = [];
+  const timers = new Set<number>();
 
   const apply = (s: Sized, size: number): void => {
-    s.pane.style.setProperty('--cz-pane-size', `${Math.max(0, size)}px`);
-    s.handle.setAttribute('aria-valuenow', String(Math.round(s.collapsed ? 0 : size)));
+    t.style(s.pane, '--cz-pane-size', `${Math.max(0, size)}px`);
+    t.attr(s.handle, 'aria-valuenow', String(Math.round(s.collapsed ? 0 : size)));
   };
   const room = (): number => (vertical ? root.clientHeight : root.clientWidth);
   const maxOf = (s: Sized): number => Math.max(s.min, Math.min(s.maxAttr, room() - 160));
@@ -71,27 +75,31 @@ export function split(root: HTMLElement): Disposer {
   };
   const settle = (s: Sized): void => {
     void s.spring.settled().then(() => {
-      if (s.spring.resting) delete s.pane.dataset.moving;
+      if (s.spring.resting) t.attr(s.pane, 'data-moving', null);
     });
     save();
-    for (const toggle of togglesOf(s)) toggle.setAttribute('aria-expanded', String(!s.collapsed));
+    for (const toggle of togglesOf(s)) t.attr(toggle, 'aria-expanded', String(!s.collapsed));
     const detail: ResizeDetail = { pane: s.pane, size: s.collapsed ? 0 : s.size, collapsed: s.collapsed };
     emit(s.pane, 'cz:resize', detail);
   };
   const shut = (s: Sized, collapsed: boolean): void => {
     // A pane coming back marks itself opening for a moment, so what is inside can arrive in turn.
     if (s.collapsed && !collapsed) {
-      s.pane.dataset.opening = '';
-      window.setTimeout(() => delete s.pane.dataset.opening, 600);
+      t.attr(s.pane, 'data-opening', '');
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        t.attr(s.pane, 'data-opening', null);
+      }, 600);
+      timers.add(timer);
     }
     s.collapsed = collapsed;
-    s.pane.toggleAttribute('data-collapsed', collapsed);
-    s.pane.toggleAttribute('inert', collapsed);
+    t.attr(s.pane, 'data-collapsed', collapsed ? '' : null);
+    t.attr(s.pane, 'inert', collapsed ? '' : null);
   };
   /** Opens or shuts a pane on a spring. */
   const toggle = (s: Sized, collapse = !s.collapsed): void => {
     if (collapse && !s.collapsible) return;
-    s.pane.dataset.moving = '';
+    t.attr(s.pane, 'data-moving', '');
     shut(s, collapse);
     s.spring.to(collapse ? 0 : s.size, SPRING.smooth);
     settle(s);
@@ -110,7 +118,7 @@ export function split(root: HTMLElement): Disposer {
           ? next
           : null;
     if (!pane) continue;
-    if (!pane.id) pane.id = uniqueId('cz-pane');
+    if (!pane.id) t.attr(pane, 'id', uniqueId('cz-pane'));
     const initial = Number(pane.dataset.size) || 240;
     const memory = saved[pane.id];
     const s: Sized = {
@@ -126,58 +134,67 @@ export function split(root: HTMLElement): Disposer {
       collapsed: false,
     };
     all.push(s);
-    handle.setAttribute('role', 'separator');
-    handle.setAttribute('aria-orientation', vertical ? 'horizontal' : 'vertical');
-    handle.setAttribute('aria-controls', pane.id);
-    handle.setAttribute('aria-valuemin', String(s.min));
-    if (Number.isFinite(s.maxAttr)) handle.setAttribute('aria-valuemax', String(s.maxAttr));
-    if (!handle.hasAttribute('tabindex')) handle.tabIndex = 0;
-    if (!handle.hasAttribute('aria-label')) handle.setAttribute('aria-label', 'Resize');
+    t.attr(handle, 'role', 'separator');
+    t.attr(handle, 'aria-orientation', vertical ? 'horizontal' : 'vertical');
+    t.attr(handle, 'aria-controls', pane.id);
+    t.attr(handle, 'aria-valuemin', String(s.min));
+    if (Number.isFinite(s.maxAttr)) t.attr(handle, 'aria-valuemax', String(s.maxAttr));
+    if (!handle.hasAttribute('tabindex')) t.attr(handle, 'tabindex', '0');
+    if (!handle.hasAttribute('aria-label') && !handle.hasAttribute('aria-labelledby')) {
+      const words = label(root, 'resize');
+      if (words) t.attr(handle, 'aria-label', words);
+    }
     shut(s, Boolean(memory?.collapsed) && s.collapsible);
     s.spring.jump(s.collapsed ? 0 : s.size);
     for (const toggleButton of togglesOf(s)) {
-      toggleButton.setAttribute('aria-controls', pane.id);
-      toggleButton.setAttribute('aria-expanded', String(!s.collapsed));
+      t.attr(toggleButton, 'aria-controls', pane.id);
+      t.attr(toggleButton, 'aria-expanded', String(!s.collapsed));
     }
 
-    // Dragging. The size follows the pointer on a stiff spring, so it has a little weight without lagging.
+    // Dragging. The size follows the pointer on a stiff spring, so it has a little weight without lagging. The drag
+    // ends when the pointer lifts, the page takes it back, the handle loses it, or the split is undone.
     handle.addEventListener(
       'pointerdown',
       (event) => {
         if (event.button !== 0) return;
         event.preventDefault();
-        handle.setPointerCapture(event.pointerId);
+        capture(handle, event.pointerId);
         handle.focus({ preventScroll: true });
+        const id = event.pointerId;
         const start = vertical ? event.clientY : event.clientX;
         const sign = (s.after ? -1 : 1) * (!vertical && rtl(root) ? -1 : 1);
         const from = s.spring.value;
         const max = maxOf(s);
         let collapse = s.collapsed;
         let size = s.size;
-        handle.dataset.dragging = '';
-        root.dataset.resizing = '';
-        pane.dataset.moving = '';
+        t.attr(handle, 'data-dragging', '');
+        t.attr(root, 'data-resizing', '');
+        t.attr(pane, 'data-moving', '');
         const move = (moved: PointerEvent): void => {
+          if (moved.pointerId !== id) return;
           const raw = from + ((vertical ? moved.clientY : moved.clientX) - start) * sign;
           collapse = s.collapsible && raw < s.min / 2;
           size = raw > max ? max + rubber(raw - max) : raw >= s.min ? raw : collapse ? 0 : s.min - rubber(s.min - raw);
           shut(s, collapse);
           s.spring.to(size, SPRING.lead);
         };
-        const end = (): void => {
+        const end = (ended: PointerEvent): void => {
+          if (ended.pointerId !== id) return;
           handle.removeEventListener('pointermove', move);
           handle.removeEventListener('pointerup', end);
           handle.removeEventListener('pointercancel', end);
-          delete handle.dataset.dragging;
-          delete root.dataset.resizing;
+          handle.removeEventListener('lostpointercapture', end);
+          t.attr(handle, 'data-dragging', null);
+          t.attr(root, 'data-resizing', null);
           if (!collapse) s.size = clamp(size, s.min, max);
           shut(s, collapse);
           s.spring.to(collapse ? 0 : s.size, SPRING.smooth);
           settle(s);
         };
-        handle.addEventListener('pointermove', move);
-        handle.addEventListener('pointerup', end);
-        handle.addEventListener('pointercancel', end);
+        handle.addEventListener('pointermove', move, { signal });
+        handle.addEventListener('pointerup', end, { signal });
+        handle.addEventListener('pointercancel', end, { signal });
+        handle.addEventListener('lostpointercapture', end, { signal });
       },
       { signal },
     );
@@ -185,7 +202,7 @@ export function split(root: HTMLElement): Disposer {
       'dblclick',
       () => {
         s.size = s.initial;
-        s.pane.dataset.moving = '';
+        t.attr(s.pane, 'data-moving', '');
         shut(s, false);
         s.spring.to(s.size, SPRING.smooth);
         settle(s);
@@ -195,6 +212,8 @@ export function split(root: HTMLElement): Disposer {
     handle.addEventListener(
       'keydown',
       (event) => {
+        // The arrows move the handle the way they point, so on a right-to-left page, where the panes run from the
+        // right, left and right swap what they do to the pane.
         const grow = vertical ? 'ArrowDown' : rtl(root) ? 'ArrowLeft' : 'ArrowRight';
         const shrink = vertical ? 'ArrowUp' : rtl(root) ? 'ArrowRight' : 'ArrowLeft';
         const step = event.shiftKey ? 40 : 8;
@@ -211,7 +230,7 @@ export function split(root: HTMLElement): Disposer {
         if (target === null) return;
         event.preventDefault();
         s.size = clamp(target, s.min, maxOf(s));
-        s.pane.dataset.moving = '';
+        t.attr(s.pane, 'data-moving', '');
         shut(s, false);
         s.spring.to(s.size, SPRING.snappy);
         settle(s);
@@ -241,8 +260,10 @@ export function split(root: HTMLElement): Disposer {
   );
 
   return () => {
-    controller.abort();
+    for (const timer of timers) window.clearTimeout(timer);
+    timers.clear();
     for (const s of all) s.spring.stop();
+    controller.abort();
   };
 }
 

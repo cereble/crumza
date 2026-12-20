@@ -75,7 +75,7 @@ export function Example() {
     },
     {
       title: 'With a submenu',
-      description: `The menu takes the same markup as <a href="/docs/components/menu/">Menu</a>, submenus, separators, check and radio rows included. Escape closes an open submenu first. React's ContextMenu takes plain rows only, with no submenus yet: its version lays the Share rows out in the menu itself.`,
+      description: `The menu takes the same markup as <a href="/docs/components/menu/">Menu</a>, submenus, separators, check and radio rows included. Escape closes an open submenu first. In React, a row in <code>items</code> with <code>submenu</code> opens one, and <code>'separator'</code> draws the line.`,
       layout: 'block',
       html: `
 <section class="cz-context" data-cz-contextmenu="context-menu-file" tabindex="0" aria-label="Report, with a context menu">Right-click or long-press the report</section>
@@ -102,10 +102,15 @@ export function Example() {
       items={[
         { label: 'Open', value: 'open', icon: ${jsx('file')} },
         { label: 'Rename', value: 'rename', shortcut: 'F2', icon: ${jsx('edit')} },
-        'gap',
-        { label: 'Copy link', value: 'copy-link', icon: ${jsx('copy')} },
-        { label: 'Invite people', value: 'invite', icon: ${jsx('users')} },
-        'gap',
+        {
+          label: 'Share',
+          icon: ${jsx('share')},
+          submenu: [
+            { label: 'Copy link', value: 'copy-link', icon: ${jsx('copy')} },
+            { label: 'Invite people', value: 'invite', icon: ${jsx('users')} },
+          ],
+        },
+        'separator',
         { label: 'Delete', value: 'delete', tone: 'danger', icon: ${jsx('trash')} },
       ]}
       onSelect={({ value }) => console.log(value)}
@@ -120,14 +125,15 @@ export function Example() {
     {
       name: 'items',
       html: '.cz-menu-item',
-      values: "(MenuOption or 'gap')[]",
-      description: `The menu's rows, as in <a href="/docs/components/menu/">Menu</a>. Required.`,
+      values: "(MenuOption, MenuGroupOption, 'gap' or 'separator')[]",
+      description: `The menu's rows, as in <a href="/docs/components/menu/">Menu</a>: check and radio rows, groups and submenus included. Required.`,
     },
     {
       name: 'onSelect',
       html: 'cz:select',
       values: '(detail) => void',
-      description: 'Called with the chosen row as <code>{ item, value, label }</code>, as in Menu.',
+      description:
+        'Called with the chosen row as <code>{ item, value, label, checked }</code> (the type <code>MenuSelectDetail</code>), as in Menu.',
     },
     {
       name: 'longPress',
@@ -142,7 +148,8 @@ export function Example() {
     'The menu takes all of the markup of <a href="/docs/components/menu/">Menu</a>: key hints, labels, separators, check and radio rows, <code>data-keep-open</code>, and submenus in a <code>.cz-menu-sub</code>, each with <code>popover</code>.',
     '<code>.cz-context</code> gives the area its look: a tinted panel at least 120 px tall that deepens while it shows focus or its menu is open. Any element can carry <code>data-cz-contextmenu</code>.',
     'While its menu is open the area carries <code>data-open</code>. Choosing a row fires <code>cz:select</code> on the menu, not on the area, with the same detail as in Menu.',
-    '<code>enhance()</code> wires every <code>[data-cz-contextmenu]</code>, and every <code>.cz-menu</code> as a menu. <code>contextMenu(region, menu)</code> wires one area to its menu and returns a function that undoes it.',
+    'Several areas may point at one menu. Each opens it at its own pointer, and when it closes focus goes back to the area that opened it.',
+    "<code>enhance()</code> wires every <code>[data-cz-contextmenu]</code>, and every <code>.cz-menu</code> as a menu. <code>contextMenu(region, menu)</code> wires one area to its menu and returns a function that undoes it: a menu it left open closes, and the last area to let go puts back the menu's own <code>popover</code> attribute.",
   ],
   keyboard: [
     [
@@ -160,13 +167,13 @@ export function Example() {
   ],
   accessibility: [
     'The area is a focus stop, so the Menu key and Shift+F10 can open the menu from the keyboard. Name the area with <code>aria-label</code>, and say that it has a context menu.',
-    'However the menu closes, a choice included, focus that was in it comes back to the area.',
+    'However the menu closes, a choice included, focus that was in it comes back to the area that opened it.',
     'The menu has the roles and the keys of <a href="/docs/components/menu/">Menu</a>.',
   ],
   notes: [
     `The menu is a manual popover with its own dismissal: Escape, a press or a wheel outside, resizing the window or leaving it. The browser's own would close it as the button or finger lifts.`,
     'A long press opens it on touch screens; moving the finger more than 10 px first calls it off. Near an edge of the window the menu flips, and grows from the corner that stays by the pointer.',
-    'In React, ContextMenu takes its rows as <code>items</code> only: no submenus, check rows, radio rows, labels or separators yet, with <code>gap</code> as the one divider, and no typing to jump. A React project does not get the plain HTML behaviour, so those parts work only on plain HTML pages for now.',
+    'In React, ContextMenu takes its rows as <code>items</code>, with the same entries as Menu: check and radio rows, groups under a heading, submenus, <code>gap</code> and <code>separator</code>. Its menu runs the keys of Menu, typing to jump included.',
   ],
   mistakes: [
     'An area that cannot take focus, and holds nothing that can, never hears the Menu key or Shift+F10; give it <code>tabindex="0"</code>.',

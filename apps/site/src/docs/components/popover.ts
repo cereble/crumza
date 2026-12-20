@@ -97,7 +97,8 @@ export function Example() {
       name: 'onOpenChange',
       html: '',
       values: '(open) => void',
-      description: 'Called when it opens or closes: by its trigger, a click outside or Escape too.',
+      description:
+        'Called when it opens or closes: by its trigger, a click outside or Escape too. With <code>open</code> given, the panel only asks: it opens and closes as <code>open</code> says, so a parent that ignores the ask keeps it as it is.',
     },
     {
       name: 'side (PopoverContent)',
@@ -124,7 +125,8 @@ export function Example() {
     `Tie the panel to its trigger: the trigger names the panel's <code>id</code> in <code>popovertarget</code>, and the two share an anchor name, <code>anchor-name</code> on the trigger and <code>position-anchor</code> on the panel.`,
     '<code>enhance()</code> wires every <code>.cz-popover</code>. <code>popover(panel)</code> wires one and returns a function that undoes it.',
     'While the panel is open its trigger carries <code>data-open</code>, so a <code>.cz-chevron</code> icon in the button turns.',
-    'Where CSS anchor positioning is missing, the behaviour places the panel below its trigger by script.',
+    'Where CSS anchor positioning is missing, the behaviour places the panel below its trigger by script, or above it where there is no room below, and keeps it there as the page scrolls.',
+    'Undoing the behaviour closes an open panel and takes <code>data-open</code> off its trigger.',
     '<code>data-at</code> on the panel, with no value, says your own script places it, as a <a href="/docs/components/context-menu/">context menu</a> does at the pointer: the behaviour then sets neither the corner it grows from nor its place below the trigger.',
   ],
   keyboard: [
@@ -137,6 +139,6 @@ export function Example() {
   ],
   notes: [
     '<code>Popover</code> holds the open state and draws nothing; <code>PopoverTrigger</code> and <code>PopoverContent</code>, or a <a href="/docs/components/menu/">Menu</a>, go inside. <code>PopoverTrigger</code> is a Button, so it takes <code>variant</code>, <code>tone</code> and <code>size</code>.',
-    'Inside a <code>Popover</code>, <code>usePopover()</code> gives <code>open</code> and <code>setOpen</code>, and the <code>id</code> and <code>anchor</code> that a trigger of your own takes as its <code>popoverTarget</code> and its <code>anchor-name</code>.',
+    'Inside a <code>Popover</code>, <code>usePopover()</code> gives <code>open</code> and <code>setOpen</code>, whether the parent keeps the state (<code>controlled</code>), and the <code>id</code> and <code>anchor</code> that a trigger of your own takes as its <code>popoverTarget</code> and its <code>anchor-name</code>.',
   ],
 };

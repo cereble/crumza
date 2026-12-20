@@ -32,9 +32,22 @@ export function announce(text: string): void {
   region.textContent = '';
   queued.push(text);
   window.clearTimeout(timer);
+  timer = window.setTimeout(say, 100);
+}
+
+/**
+ * Writes the words waiting. The host is chosen again first: words said just before a dialog closes or leaves the page
+ * would go with it, so the region moves to where it is heard now, and the words follow a moment later there.
+ */
+function say(): void {
   const live = region;
-  timer = window.setTimeout(() => {
-    live.textContent = queued.join(' ');
-    queued = [];
-  }, 100);
+  if (!live) return;
+  const host = toastParent(document.body);
+  if (live.parentNode !== host) {
+    host.append(live);
+    timer = window.setTimeout(say, 100);
+    return;
+  }
+  live.textContent = queued.join(' ');
+  queued = [];
 }

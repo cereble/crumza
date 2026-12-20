@@ -1,7 +1,16 @@
-import { emit, noop } from '../lib/dom.ts';
+import { announce } from '../lib/announce.ts';
+import { emit, label, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { shake } from '../lib/motion/effects.ts';
 import type { Disposer } from '../lib/motion/env.ts';
+
+// The clearing a wrong code waits on, per code input, so a new verdict or undoing the part can call it off.
+const clearing = new WeakMap<HTMLElement, number>();
+
+const stopClearing = (root: HTMLElement): void => {
+  window.clearTimeout(clearing.get(root));
+  clearing.delete(root);
+};
 
 /**
  * A code input: one real input under a row of cells, so paste and one-time-code autofill work. Each character pops
@@ -11,12 +20,17 @@ export function codeInput(root: HTMLElement): Disposer {
   const input = root.querySelector<HTMLInputElement>('input');
   const cells = [...root.querySelectorAll<HTMLElement>('.cz-code-cell')];
   if (!input || cells.length === 0) return noop;
-  for (const [i, cell] of cells.entries()) cell.style.setProperty('--cz-index', String(i));
+  const controller = new AbortController();
+  const { signal } = controller;
+  // What the code input writes on the page goes back as it was when it is undone: the cells too.
+  const t = track(signal);
+  const markup = cells.map((cell) => [...cell.childNodes]);
+  for (const [i, cell] of cells.entries()) t.style(cell, '--cz-index', String(i));
   // No maxlength: it would cut a pasted "123 456" before the space is taken out; render() keeps the code to length.
   const digits = input.inputMode === 'numeric';
   let shown = '';
   // A full code is announced when it is typed or pasted, not when the field is wired up already full.
-  const render = (announce = true): void => {
+  const render = (announced = true): void => {
     const value = (digits ? input.value.replace(/\D/g, '') : input.value.replace(/\s/g, '')).slice(0, cells.length);
     if (value !== input.value) input.value = value;
     cells.forEach((cell, i) => {
@@ -26,44 +40,75 @@ export function codeInput(root: HTMLElement): Disposer {
         glyph.textContent = char;
         cell.replaceChildren(...(char ? [glyph] : []));
       }
-      cell.toggleAttribute('data-active', i === value.length);
+      t.attr(cell, 'data-active', i === value.length ? '' : null);
     });
     shown = value;
-    if (root.dataset.state === 'error' && value.length < cells.length) delete root.dataset.state;
-    if (announce && value.length === cells.length) emit(root, 'cz:complete', { value });
+    // Edited or cleared, a wrong code is wrong no more.
+    if (root.dataset.state === 'error' && value.length < cells.length) {
+      delete root.dataset.state;
+      input.removeAttribute('aria-invalid');
+    }
+    if (announced && value.length === cells.length) emit(root, 'cz:complete', { value });
   };
   const toEnd = (): void => input.setSelectionRange(input.value.length, input.value.length);
-  const controller = new AbortController();
-  const { signal } = controller;
+  let resetting = 0;
   input.addEventListener('input', () => render(), { signal });
   // A form reset puts the value back without an input event, so this follows once the reset is done.
-  input.form?.addEventListener('reset', () => window.setTimeout(() => render(false)), { signal });
+  input.form?.addEventListener(
+    'reset',
+    () => {
+      window.clearTimeout(resetting);
+      resetting = window.setTimeout(() => render(false));
+    },
+    { signal },
+  );
   input.addEventListener('pointerup', toEnd, { signal });
   input.addEventListener(
     'focus',
     () => {
-      root.dataset.focus = '';
+      t.attr(root, 'data-focus', '');
       toEnd();
     },
     { signal },
   );
-  input.addEventListener('blur', () => delete root.dataset.focus, { signal });
+  input.addEventListener('blur', () => t.attr(root, 'data-focus', null), { signal });
   render(false);
-  return () => controller.abort();
+  return () => {
+    window.clearTimeout(resetting);
+    stopClearing(root);
+    controller.abort();
+    for (const [i, cell] of cells.entries()) cell.replaceChildren(...(markup[i] ?? []));
+  };
 }
 
-/** Shows a code input's result: done turns it green; error shakes it, then clears it for another try. */
+/**
+ * Shows a code input's result: done turns it green; error shakes it, marks its input invalid, says the words in its
+ * `data-label-error` to a screen reader, then clears it for another try.
+ */
 export function setCodeState(root: HTMLElement, state: 'done' | 'error' | null): void {
+  stopClearing(root);
+  const input = root.querySelector<HTMLInputElement>('input');
   if (state) root.dataset.state = state;
   else delete root.dataset.state;
-  if (state !== 'error') return;
+  if (state !== 'error') {
+    input?.removeAttribute('aria-invalid');
+    return;
+  }
+  input?.setAttribute('aria-invalid', 'true');
+  // The colour and the shake show it; a screen reader hears it in the page's words.
+  const words = label(root, 'error');
+  announce(words);
   void shake(root).then(() => {
-    window.setTimeout(() => {
-      const input = root.querySelector<HTMLInputElement>('input');
-      if (!input || root.dataset.state !== 'error') return;
-      input.value = '';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    }, 500);
+    if (root.dataset.state !== 'error') return;
+    clearing.set(
+      root,
+      window.setTimeout(() => {
+        clearing.delete(root);
+        if (!input || root.dataset.state !== 'error') return;
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }, 500),
+    );
   });
 }
 

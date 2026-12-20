@@ -61,6 +61,25 @@
   .cz-avatar-group > .cz-avatar {
     translate: 0 0;
   }
+  /* Each face's place in the spread, from its place in the group, so markup and server components need not write it. */
+  .cz-avatar-group > .cz-avatar:nth-child(2) {
+    --cz-index: 1;
+  }
+  .cz-avatar-group > .cz-avatar:nth-child(3) {
+    --cz-index: 2;
+  }
+  .cz-avatar-group > .cz-avatar:nth-child(4) {
+    --cz-index: 3;
+  }
+  .cz-avatar-group > .cz-avatar:nth-child(5) {
+    --cz-index: 4;
+  }
+  .cz-avatar-group > .cz-avatar:nth-child(6) {
+    --cz-index: 5;
+  }
+  .cz-avatar-group > .cz-avatar:nth-child(n + 7) {
+    --cz-index: 6;
+  }
   @media (hover: hover) {
     .cz-avatar-group:hover > .cz-avatar {
       translate: calc(min(6, var(--cz-index, 0)) * 4px * var(--cz-dir) * var(--cz-travel)) 0;

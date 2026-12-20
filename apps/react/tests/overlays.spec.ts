@@ -116,18 +116,17 @@ test('hover card: it waits, then grows out of its link and stays while the point
   // A passing pointer does not open it.
   expect(await card.evaluate((element) => element.matches(':popover-open'))).toBe(false);
   await expect(card).toBeVisible();
-  await expect(link).toHaveAttribute('aria-expanded', 'true');
+  // The link goes to its page when pressed, so it says nothing of being expanded.
+  await expect(link).not.toHaveAttribute('aria-expanded');
   // Crossing over to the card keeps it past the grace period.
   await card.hover();
   await page.waitForTimeout(400);
   await expect(card).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(card).toBeHidden();
-  await expect(link).toHaveAttribute('aria-expanded', 'false');
 
   await link.hover();
   await expect(card).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
-  await expect(link).toHaveAttribute('aria-expanded', 'false');
 });

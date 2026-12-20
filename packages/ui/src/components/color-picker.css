@@ -54,12 +54,14 @@
   }
   /*
    * Thumbs are round by nature; a pale rim is drawn into each, with no border or shadow. A colour area does not mirror,
-   * so a thumb sits on its top left corner, less half its size, and the script moves it in pixels from there.
+   * so a thumb runs left to right on every page: it sits on the area's top left corner, less half its size, and the
+   * script moves it in pixels from there.
    */
   .cz-color-thumb {
     position: absolute;
+    direction: ltr;
     top: -8px;
-    left: -8px;
+    inset-inline-start: -8px;
     width: 16px;
     height: 16px;
     border-radius: 50%;
@@ -178,7 +180,8 @@
     height: 100%;
     border-radius: var(--cz-radius-xs);
     corner-shape: var(--cz-shape);
-    background: var(--c);
+    /* A swatch's colour is its own inline --cz-swatch; one written without it draws none. */
+    background: var(--cz-swatch, transparent);
     transition: scale var(--cz-lively);
   }
   @media (hover: hover) {
@@ -244,7 +247,7 @@
     border-radius: var(--cz-radius-xs);
     corner-shape: var(--cz-shape);
     background:
-      linear-gradient(var(--c, #000), var(--c, #000)),
+      linear-gradient(var(--cz-swatch, #000), var(--cz-swatch, #000)),
       repeating-conic-gradient(var(--cz-fill-3) 0 25%, var(--cz-page) 0 50%) 0 0 / 8px 8px;
     transition: background var(--cz-smooth);
   }
@@ -282,6 +285,11 @@
     }
     :where(.cz-color-field, .cz-color-hex, .cz-color-percent) {
       outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    /* The gliding plate is gone, so the swatch of the colour in force rings itself. */
+    .cz-color-chip[aria-pressed="true"] {
+      outline: 2px solid Highlight;
       outline-offset: -1px;
     }
   }

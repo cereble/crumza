@@ -5,8 +5,8 @@ import type { ComponentDoc } from '../types.ts';
 const check = svg('check').replace('class="cz-icon"', 'class="cz-icon cz-option-check"');
 
 /** One option of the list, as plain HTML writes it. */
-const option = (value: string, label: string, selected = false): string =>
-  `<div class="cz-option" role="option" tabindex="-1" aria-selected="${selected}" data-value="${value}"><span class="cz-option-label">${label}</span>${check}</div>`;
+const option = (value: string, label: string, state: { selected?: boolean; disabled?: boolean } = {}): string =>
+  `<div class="cz-option" role="option" tabindex="-1" aria-selected="${state.selected === true}"${state.disabled ? ' aria-disabled="true"' : ''} data-value="${value}"><span class="cz-option-label">${label}</span>${check}</div>`;
 
 export const combobox: ComponentDoc = {
   slug: 'combobox',
@@ -23,6 +23,7 @@ export const combobox: ComponentDoc = {
   <div class="cz-combobox">
     <input class="cz-input" id="combobox-city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="combobox-city-list" aria-labelledby="combobox-city-label" placeholder="Search cities" autocomplete="off">
     <button class="cz-combobox-toggle" type="button" tabindex="-1" aria-label="Show options">${svg('chevron')}</button>
+    <input type="hidden" name="city">
   </div>
   <div class="cz-popover cz-listbox" id="combobox-city-list" role="listbox" popover="manual" aria-labelledby="combobox-city-label">
     ${option('bengaluru', 'Bengaluru')}
@@ -33,7 +34,7 @@ export const combobox: ComponentDoc = {
     ${option('san-francisco', 'San Francisco')}
     ${option('singapore', 'Singapore')}
     ${option('tokyo', 'Tokyo')}
-    <div class="cz-option-empty" hidden>No matching city</div>
+    <div class="cz-option-empty" aria-hidden="true" hidden>No matching city</div>
   </div>
 </div>`,
       react: `
@@ -49,6 +50,8 @@ export function Example() {
         id="combobox-city"
         aria-labelledby="combobox-city-label"
         placeholder="Search cities"
+        name="city"
+        labels={{ toggle: 'Show options' }}
         options={[
           { value: 'bengaluru', label: 'Bengaluru' },
           { value: 'dubai', label: 'Dubai' },
@@ -69,22 +72,22 @@ export function Example() {
     {
       title: 'Options as elements',
       description:
-        'Options can be <code>ComboboxOption</code> children; here <code>value</code> and <code>onValueChange</code> keep the choice in your state, and the field shows its label. In plain HTML, mark the chosen option <code>aria-selected="true"</code> and give the field its label as <code>value</code>.',
+        'Options can be <code>ComboboxOption</code> children; here <code>value</code> and <code>onValueChange</code> keep the choice in your state, and the field shows its label. A <code>disabled</code> option shows but cannot be chosen. In plain HTML, mark the chosen option <code>aria-selected="true"</code>, a disabled one <code>aria-disabled="true"</code>, and give the field its label as <code>value</code>.',
       layout: 'stack',
       html: `
 <div class="cz-field">
   <label class="cz-field-label" id="combobox-owner-label" for="combobox-owner">Owner</label>
   <div class="cz-combobox">
     <input class="cz-input" id="combobox-owner" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="combobox-owner-list" aria-labelledby="combobox-owner-label" placeholder="Search people" autocomplete="off" value="Mira Kale">
-    <button class="cz-combobox-toggle" type="button" tabindex="-1" aria-label="Show options">${svg('chevron')}</button>
+    <button class="cz-combobox-toggle" type="button" tabindex="-1" aria-label="Show people">${svg('chevron')}</button>
   </div>
   <div class="cz-popover cz-listbox" id="combobox-owner-list" role="listbox" popover="manual" aria-labelledby="combobox-owner-label">
     ${option('asha', 'Asha Rao')}
     ${option('dev', 'Dev Iyer')}
     ${option('jon', 'Jon Silva')}
-    ${option('lena', 'Lena Ortiz')}
-    ${option('mira', 'Mira Kale', true)}
-    <div class="cz-option-empty" hidden>No one by that name</div>
+    ${option('lena', 'Lena Ortiz', { disabled: true })}
+    ${option('mira', 'Mira Kale', { selected: true })}
+    <div class="cz-option-empty" aria-hidden="true" hidden>No one by that name</div>
   </div>
 </div>`,
       react: `
@@ -102,13 +105,14 @@ export function Example() {
         id="combobox-owner"
         aria-labelledby="combobox-owner-label"
         placeholder="Search people"
+        labels={{ toggle: 'Show people' }}
         value={owner}
         onValueChange={setOwner}
       >
         <ComboboxOption value="asha">Asha Rao</ComboboxOption>
         <ComboboxOption value="dev">Dev Iyer</ComboboxOption>
         <ComboboxOption value="jon">Jon Silva</ComboboxOption>
-        <ComboboxOption value="lena">Lena Ortiz</ComboboxOption>
+        <ComboboxOption value="lena" disabled>Lena Ortiz</ComboboxOption>
         <ComboboxOption value="mira">Mira Kale</ComboboxOption>
         <ComboboxEmpty>No one by that name</ComboboxEmpty>
       </Combobox>
@@ -121,26 +125,42 @@ export function Example() {
     {
       name: 'options',
       html: '[role="option"]',
-      values: '{ value, label }[]',
-      description: 'The options. <code>ComboboxOption</code> children work too, and come after these.',
+      values: '{ value, label, disabled }[]',
+      description:
+        'The options. A disabled one shows but cannot be chosen. <code>ComboboxOption</code> children work too, and come after these.',
     },
     {
       name: 'value',
       html: 'aria-selected',
       values: 'string',
-      description: "The chosen option's value, when the parent keeps it.",
+      description: "The chosen option's value, when the parent keeps it; an empty string for none.",
     },
     {
       name: 'defaultValue',
       html: 'aria-selected',
       values: 'string',
-      description: 'The option chosen at first, when the combobox keeps its own choice.',
+      description: 'The option chosen at first, when the combobox keeps its own choice. A form reset brings it back.',
     },
     {
       name: 'onValueChange',
       html: '',
       values: '(value: string) => void',
-      description: "Called with the chosen option's value. In plain HTML, follow <code>cz:select</code>.",
+      description:
+        "Called with the chosen option's value, and with an empty string when the field is cleared. In plain HTML, follow <code>cz:change</code>.",
+    },
+    {
+      name: 'name',
+      html: 'input[type="hidden"]',
+      values: 'string',
+      description:
+        'The chosen value goes with a form under this name, in a hidden input; the typed words do not. In plain HTML, put the hidden input with the name in the <code>.cz-combobox</code>.',
+    },
+    {
+      name: 'labels',
+      html: 'aria-label',
+      values: '{ toggle }',
+      description:
+        "Required. The words it reads out, in the page's language: the toggle's name, such as Show options. In plain HTML, the toggle's own <code>aria-label</code>.",
     },
     {
       name: 'filter',
@@ -151,11 +171,19 @@ export function Example() {
         'Which options match the typed text, and where the match is inked: the index the match starts at, or -1. The default, <code>contains</code>, matches anywhere in the label, ignoring case; plain HTML always does.',
     },
     {
+      name: 'required',
+      html: 'required',
+      values: 'true, false',
+      fallback: 'false',
+      description:
+        'The form will not send without a choice: words that name no option give way as the field is left, so the field is empty without one.',
+    },
+    {
       name: 'disabled',
       html: 'disabled',
       values: 'true, false',
       fallback: 'false',
-      description: 'Disables the field and its toggle.',
+      description: 'Disables the field and its toggle; the value does not go with the form.',
     },
     {
       name: 'children',
@@ -171,6 +199,13 @@ export function Example() {
       description: 'What the option stands for; the combobox reports it when the option is chosen.',
     },
     {
+      name: 'disabled (ComboboxOption)',
+      html: 'aria-disabled',
+      values: 'true, false',
+      fallback: 'false',
+      description: 'The option shows, but the keys pass it by and a click does not choose it.',
+    },
+    {
       name: 'children (ComboboxOption)',
       html: '.cz-option-label',
       values: 'string',
@@ -179,32 +214,43 @@ export function Example() {
     },
   ],
   html: [
-    'The input needs <code>role="combobox"</code> and <code>aria-controls</code> with the id of its list: a <code>popover="manual"</code> element with <code>role="listbox"</code>, holding <code>role="option"</code> items with their words in a <code>.cz-option-label</code>. A <code>.cz-option-empty</code> in the list shows when nothing matches.',
-    'Choosing fires <code>cz:select</code> on the <code>.cz-combobox</code>, bubbling, with the option as <code>item</code>, its <code>data-value</code> (or its label) as <code>value</code>, and its <code>label</code>. The option is marked <code>aria-selected="true"</code> and the field takes its label.',
-    'While the list is open, the <code>.cz-combobox</code> carries <code>data-open</code> and the input <code>aria-expanded="true"</code>.',
-    '<code>combobox(root)</code> wires one combobox, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
+    'The input needs <code>role="combobox"</code> and <code>aria-controls</code> with the id of its list: a <code>popover="manual"</code> element with <code>role="listbox"</code>, holding <code>role="option"</code> items with their words in a <code>.cz-option-label</code>. The options are read as the list has them each time, so options added after a fetch count at once. A <code>.cz-option-empty</code> in the list shows when nothing matches.',
+    "A hidden input in the <code>.cz-combobox</code> takes the chosen value for a form, in step with the words: leaving the field with words that name an option chooses it, any other words give way to the chosen option's, and an emptied field, or Escape on a closed list, clears the value. Give the name to the hidden input, not to the field, which would send the words.",
+    'Choosing fires <code>cz:select</code> on the <code>.cz-combobox</code>, bubbling, with the option as <code>item</code>, its <code>data-value</code> (or its label) as <code>value</code>, and its <code>label</code>. The option is marked <code>aria-selected="true"</code> and the field takes its label. Every change of value, a cleared one too, fires <code>cz:change</code> with the value as <code>detail.value</code>.',
+    'While the list is open, the <code>.cz-combobox</code> carries <code>data-open</code> and the input <code>aria-expanded="true"</code>. The option the keys are on carries <code>data-active</code>, which the stylesheet paints as focus.',
+    '<code>combobox(root)</code> wires one combobox, such as one added after <code>enhance()</code> ran, and returns a function that undoes it. A form reset, also after the combobox has left the page and come back, puts back the value it held at first.',
   ],
   keyboard: [
     [
       'Arrow Down or Arrow Up',
-      'Opens the list with the first match in hand; in an open list, moves to the next or previous match, wrapping round at either end.',
+      'Opens the list with the first match in hand, or with Arrow Up the last; in an open list, moves to the next or previous match, wrapping round at either end and passing disabled options by.',
     ],
     [
       'Enter',
-      'Chooses the option in hand. An Enter that commits text from an input method, as in Japanese or Chinese, does not.',
+      'Chooses the option in hand. With none, settles the words as leaving the field does. An Enter that commits text from an input method, as in Japanese or Chinese, does not choose.',
     ],
-    ['Escape', 'Closes the list; with the list closed, clears the text.'],
+    [
+      'Escape',
+      'Closes the list; with the list closed, clears the words and the value. Either way a dialog around it stays open; with nothing to close or clear, Escape is left to the page.',
+    ],
     ['Tab', 'Closes the list and moves focus on.'],
   ],
   accessibility: [
     'The field is an input with <code>role="combobox"</code>, <code>aria-autocomplete="list"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. Focus stays in it: the option in hand is its <code>aria-activedescendant</code>.',
-    'Options have <code>role="option"</code>, with <code>aria-selected="true"</code> on the chosen one; the check is hidden from assistive technology.',
+    'Options have <code>role="option"</code>, with <code>aria-selected="true"</code> on the chosen one and <code>aria-disabled="true"</code> on one that cannot be chosen; the check is hidden from assistive technology.',
+    'A list holds options only, so the words for no match are hidden from it with <code>aria-hidden="true"</code> and said in the page\'s one status region instead, once each time the list runs out of matches.',
     'Name it with <code>aria-labelledby</code> or <code>aria-label</code>. In React the list takes the same name; in plain HTML, name the list too.',
-    'The toggle sits out of the tab order and keeps focus in the field. In React it is named Show options.',
+    "The toggle sits out of the tab order and keeps focus in the field. Name it in the page's words: its <code>aria-label</code>, or <code>labels.toggle</code> in React.",
   ],
   notes: [
     'Every other prop, <code>className</code> included, goes to the input.',
     'With less motion, the plate moves to each option at once.',
+    'Where a browser has no CSS anchor positioning, script places the list under the field and keeps it there as the page scrolls or the window resizes.',
     'The examples lay it out with the classes of a <a href="/docs/components/text-field/">field</a>, from <code>npx crumza add field</code>.',
+  ],
+  mistakes: [
+    'A <code>name</code> on the visible field sends the words typed, not the value; in plain HTML give it to a hidden input in the <code>.cz-combobox</code>, and in React pass <code>name</code> to <code>Combobox</code>.',
+    "A <code>.cz-option-empty</code> with no words leaves a screen reader nothing to say when nothing matches; write them in the page's language.",
+    "In plain HTML, the combobox finds its list only through the input's <code>aria-controls</code>; an id that names nothing leaves the field a plain input.",
   ],
 };

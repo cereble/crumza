@@ -3,18 +3,22 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { type Behavior, enhanceWith } from '../src/lib/enhance.ts';
 
 // A page small enough to hold in a test: each part is an element with one class, and a selector list matches any.
+// Parts are HTML elements as far as enhance() can tell; anything else, such as an SVG match, is passed over.
+class FakeHTMLElement {}
+Object.assign(globalThis, { HTMLElement: FakeHTMLElement });
 interface Part {
   readonly nodeType: 1;
   readonly name: string;
   matches(selector: string): boolean;
   querySelectorAll(selector: string): Part[];
 }
-const part = (name: string): Part => ({
-  nodeType: 1,
-  name,
-  matches: (selector) => selector.split(',').some((one) => one.trim() === `.${name}`),
-  querySelectorAll: () => [],
-});
+const part = (name: string, html = true): Part =>
+  Object.assign(Object.create(html ? FakeHTMLElement.prototype : Object.prototype) as object, {
+    nodeType: 1 as const,
+    name,
+    matches: (selector: string) => selector.split(',').some((one) => one.trim() === `.${name}`),
+    querySelectorAll: () => [],
+  });
 const page = (parts: Part[]) => {
   const searches: string[] = [];
   const html = part('html');
@@ -98,4 +102,27 @@ test('the page is searched once with every selector, and each behaviour still wi
   enhanceWith([behavior('a'), pageLevel, behavior('b'), behavior('c')], root, { watch: false })();
   assert.deepEqual(root.searches, ['.a, .b, .c']);
   assert.deepEqual(log.slice(0, 4), ['attach a a', 'attach a a', 'attach page html', 'attach b b']);
+});
+
+test('two calls over the same markup wire it once, and it stays wired until the last of them is undone', () => {
+  log.length = 0;
+  const one = behavior('a');
+  const root = page([part('a')]);
+  const first = enhanceWith([one], root, { watch: false });
+  const second = enhanceWith([one], root, { watch: false });
+  assert.deepEqual(log, ['attach a a']);
+  first();
+  assert.deepEqual(log, ['attach a a'], 'the second call still holds it');
+  second();
+  assert.deepEqual(log, ['attach a a', 'undo a']);
+  // Undone by both, a later call wires it afresh.
+  enhanceWith([one], root, { watch: false })();
+  assert.deepEqual(log.slice(2), ['attach a a', 'undo a']);
+});
+
+test('an element that is not HTML, such as an SVG match, is passed over', () => {
+  log.length = 0;
+  const root = page([part('a', false), part('a')]);
+  enhanceWith([behavior('a')], root, { watch: false })();
+  assert.deepEqual(log, ['attach a a', 'undo a']);
 });

@@ -156,9 +156,10 @@
   }
 
   /*
-   * Keyboard focus, without a ring: the focused plate or row takes its tone at indicator strength, which stands 3:1 or
-   * more from the page, from fill-3 and so from any resting plate, and what sits on it takes the indicator's own ink.
-   * Written wherever a tone is, so it follows data-tone.
+   * Keyboard focus, without a ring: the focused plate or row takes its tone at indicator strength, and what sits on it
+   * takes the indicator's own ink. The brand holds the indicator at 3:1 or more from the page and from fill-3 only:
+   * plates with more ink (fill-4, a popover's fields at 16 to 20 %) are not promised, and a pale indicator can come
+   * under 3:1 on them. Written wherever a tone is, so it follows data-tone.
    */
   :where(:root, [data-cz-theme], [style*="--cz-brand-"], [data-tone]) {
     --cz-focus: var(--cz-tone-indicator);

@@ -15,14 +15,19 @@ import {
   useRef,
   useState,
 } from 'react';
-import { anchor, composing, placeBelow, reveal } from '../lib/dom.ts';
+import { announce } from '../lib/announce.ts';
+import { composing, reveal } from '../lib/dom.ts';
+import { byKeyboard } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
+import { first, last, step } from './option-list.ts';
+import { type Presenter, presenter } from './select-popup.ts';
 
-/** An option as data: what it stands for and the words it shows. */
+/** An option as data: what it stands for, the words it shows, and whether it can be chosen. */
 export interface ComboboxItem {
   readonly value: string;
   readonly label: string;
+  readonly disabled?: boolean | undefined;
 }
 
 /** Where the typed text matches a label: the index the match starts at, or -1 when it does not match. */
@@ -31,19 +36,30 @@ export type ComboboxFilter = (label: string, query: string) => number;
 /** The default filter: a case-insensitive match anywhere in the label. */
 export const contains: ComboboxFilter = (label, query) => label.toLowerCase().indexOf(query.toLowerCase());
 
+/** The words a combobox reads out, in the page's language. */
+export interface ComboboxLabels {
+  /** The name of the button that opens the list, such as Show options. */
+  readonly toggle: string;
+}
+
 interface ComboboxState {
   /** The typed text, trimmed: what the options are matched against. */
   readonly query: string;
   readonly filter: ComboboxFilter;
   /** The chosen option's value. */
   readonly value: string;
-  /** The option in hand: the one the arrow keys or the pointer are on, while the list is open. */
-  readonly active: string | undefined;
+  /** Which options the typed text shows, by index. */
+  readonly shown: readonly boolean[];
+  /** The option in hand, by index, while the list is open; -1 for none. */
+  readonly active: number;
+  /** Whether the keys put it in hand, so it shows keyboard focus. */
+  readonly keyed: boolean;
   /** True when no option matches the typed text. */
   readonly empty: boolean;
-  readonly idOf: (value: string) => string;
-  readonly choose: (item: ComboboxItem) => void;
-  readonly activate: (value: string) => void;
+  readonly indexOf: (value: string) => number;
+  readonly idOf: (index: number) => string;
+  readonly choose: (index: number) => void;
+  readonly activate: (index: number) => void;
 }
 
 const ComboboxContext = createContext<ComboboxState | null>(null);
@@ -54,15 +70,15 @@ function useCombobox(part: string): ComboboxState {
   return state;
 }
 
-/** The options given as ComboboxOption children, fragments included, as value and label pairs. */
+/** The options given as ComboboxOption children, fragments included, as items. */
 function itemsIn(children: ReactNode): ComboboxItem[] {
   const found: ComboboxItem[] = [];
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return;
     if (child.type === Fragment) found.push(...itemsIn((child.props as { readonly children?: ReactNode }).children));
     else if (child.type === ComboboxOption) {
-      const { value, children: label } = child.props as ComboboxOptionProps;
-      found.push({ value, label });
+      const { value, children: label, disabled } = child.props as ComboboxOptionProps;
+      found.push({ value, label, disabled });
     }
   });
   return found;
@@ -70,23 +86,28 @@ function itemsIn(children: ReactNode): ComboboxItem[] {
 
 export interface ComboboxProps
   extends Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'children'> {
-  /** The options, as value and label pairs. ComboboxOption children work too, and come after these. */
+  /** The options, as value and label pairs, `disabled` for one that cannot be chosen. ComboboxOption children work too, and come after these. */
   readonly options?: readonly ComboboxItem[];
-  /** The chosen option's value, when the parent keeps it. */
+  /** The chosen option's value, when the parent keeps it; an empty string for none. */
   readonly value?: string;
-  /** The option chosen at first, when the combobox keeps its own choice. */
+  /** The option chosen at first, when the combobox keeps its own choice, and after a form reset. */
   readonly defaultValue?: string;
+  /** Called with the chosen option's value, and with an empty string when the field is cleared. */
   readonly onValueChange?: (value: string) => void;
   /** Which options match the typed text, and where the match is inked. Default: contains. */
   readonly filter?: ComboboxFilter;
+  /** The words it reads out: the toggle's name. */
+  readonly labels: ComboboxLabels;
   /** ComboboxOption elements, directly or in fragments, and a ComboboxEmpty that shows when nothing matches. */
   readonly children?: ReactNode;
 }
 
 /**
  * A combobox picks from a long list by typing. The list grows out of the field and filters as you type, inking the
- * part that matches; one plate follows the arrow keys and the pointer, and Enter or a click chooses. Every other prop
- * goes to the field. Name it with aria-label or aria-labelledby, which the list takes too.
+ * part that matches; one plate follows the arrow keys and the pointer, and Enter or a click chooses. With `name`, the
+ * chosen value goes with a form in a hidden input; the words typed do not. Leaving the field with words that name no
+ * option puts back the chosen option's words, and emptying it clears the value. Every other prop goes to the field.
+ * Name it with aria-label or aria-labelledby, which the list takes too.
  */
 export function Combobox({
   options,
@@ -94,9 +115,12 @@ export function Combobox({
   defaultValue = '',
   onValueChange,
   filter = contains,
+  labels,
   children,
   className,
   disabled,
+  name,
+  form,
   ref,
   onKeyDown,
   onBlur,
@@ -107,55 +131,77 @@ export function Combobox({
   const labelFor = (chosen: string): string => items.find((item) => item.value === chosen)?.label ?? '';
   const [text, setText] = useState(() => labelFor(current));
   // The field shows the chosen option's label whenever the choice changes, from inside or from the parent.
-  const [shownFor, setShownFor] = useState(current);
-  if (shownFor !== current) {
-    setShownFor(current);
+  const [following, setFollowing] = useState(current);
+  if (following !== current) {
+    setFollowing(current);
     setText(labelFor(current));
   }
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string | undefined>(undefined);
+  const [active, setActive] = useState(-1);
+  const [keyed, setKeyed] = useState(false);
 
   const base = useId();
   const listId = `${base}-list`;
-  // Values become part of ids, so anything an id cannot hold is swapped out.
-  const idOf = (option: string): string => `${base}-option-${option.replace(/[^\w-]/g, '_')}`;
+  // Ids go by place, so any value, in any script, gives each option an id of its own.
+  const idOf = (index: number): string => `${base}-option-${index}`;
   const own = useRef<HTMLInputElement>(null);
   const merged = useMergedRef(own, ref);
   const list = useRef<HTMLDivElement>(null);
   const plate = useRef<Glide | null>(null);
+  const motion = useRef<Presenter | null>(null);
+  // Keys bring the option in hand into view; the pointer is already on it.
+  const scroll = useRef(false);
 
-  const matching = (typed: string): ComboboxItem[] => {
+  const matching = (typed: string): boolean[] => {
     const query = typed.trim();
-    return query === '' ? items : items.filter((item) => filter(item.label, query) >= 0);
+    return items.map((item) => query === '' || filter(item.label, query) >= 0);
   };
   const query = text.trim();
   const shown = matching(text);
   // Only an open list has an option in hand; a closed one points at nothing.
-  const activeItem = open ? shown.find((item) => item.value === active) : undefined;
-  const activeId = activeItem && idOf(activeItem.value);
+  const activeIndex = open && shown[active] && !items[active]?.disabled ? active : -1;
+  const activeId = activeIndex >= 0 ? idOf(activeIndex) : undefined;
+  const empty = !shown.some(Boolean);
 
   const close = (): void => {
     setOpen(false);
-    setActive(undefined);
+    setActive(-1);
   };
-  // Opening the list, or typing into it, puts the first match in hand.
-  const openWith = (typed: string): void => {
+  // Opening the list, or typing into it, puts the first match that can be chosen in hand, or with Arrow Up the last.
+  const openWith = (typed: string, end: 'first' | 'last' = 'first'): void => {
+    const visible = matching(typed);
     setOpen(true);
-    setActive(matching(typed)[0]?.value);
+    setKeyed(byKeyboard());
+    setActive(end === 'first' ? first(items, visible) : last(items, visible));
   };
-  const choose = (item: ComboboxItem): void => {
+  const choose = (index: number): void => {
+    const item = items[index];
+    if (!item || item.disabled) return;
     setText(item.label);
     close();
     select(item.value);
   };
+  // At either end, the keys go round to the other.
   const move = (by: 1 | -1): void => {
-    if (shown.length === 0) return;
-    const index = activeItem ? shown.indexOf(activeItem) : -1;
-    const next = shown[index < 0 ? (by > 0 ? 0 : shown.length - 1) : (index + by + shown.length) % shown.length];
-    if (!next) return;
-    setActive(next.value);
-    const option = list.current?.querySelector(`#${CSS.escape(idOf(next.value))}`);
-    if (option) reveal(option);
+    let next = step(items, activeIndex, by, shown);
+    if (next === activeIndex && activeIndex >= 0) next = by > 0 ? first(items, shown) : last(items, shown);
+    if (next < 0) return;
+    scroll.current = true;
+    setKeyed(true);
+    setActive(next);
+  };
+  // Words that name no option never stay in a field that is left: words that are an option's become that option, and
+  // anything else gives way to the chosen option's words. An emptied field has no value.
+  const commit = (): void => {
+    const typed = text.trim().toLowerCase();
+    const named = items.find((item) => !item.disabled && item.label.toLowerCase() === typed);
+    if (typed === '') {
+      setText('');
+      select('');
+    } else if (named) {
+      setText(named.label);
+      select(named.value);
+    } else setText(labelFor(current));
   };
   const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
     onKeyDown?.(event);
@@ -166,19 +212,29 @@ export function Combobox({
       case 'ArrowUp':
         event.preventDefault();
         if (open) move(event.key === 'ArrowDown' ? 1 : -1);
-        else openWith(text);
+        else openWith(text, event.key === 'ArrowDown' ? 'first' : 'last');
         break;
       case 'Enter':
-        if (activeItem) {
+        if (activeIndex >= 0) {
           event.preventDefault();
-          choose(activeItem);
+          choose(activeIndex);
+        } else {
+          // The words are settled before the form, if any, is sent.
+          close();
+          commit();
         }
         break;
       case 'Escape':
+        // Escape closes the list, then clears the words and the value; either way it is the combobox's, so a dialog
+        // around it stays open. With nothing to close or clear, it is left to the page.
         if (open) {
           event.preventDefault();
           close();
-        } else if (text) setText('');
+        } else if (text) {
+          event.preventDefault();
+          setText('');
+          select('');
+        }
         break;
       case 'Tab':
         close();
@@ -186,16 +242,22 @@ export function Combobox({
     }
   };
 
+  // The list's springs and placement: under the field, and kept there where script places it.
+  const closing = useLatest(close);
   useLayoutEffect(() => {
-    const input = own.current;
     const popup = list.current;
-    if (!input || !popup) return;
-    anchor(input, popup);
+    if (!popup) return;
+    const made = presenter(
+      popup,
+      () => own.current,
+      () => closing.current(),
+    );
+    motion.current = made;
     return () => {
-      input.style.removeProperty('anchor-name');
-      popup.style.removeProperty('position-anchor');
+      made.destroy();
+      motion.current = null;
     };
-  }, []);
+  }, [closing]);
   useEffect(() => {
     const popup = list.current;
     if (!popup) return;
@@ -206,24 +268,28 @@ export function Combobox({
       plate.current = null;
     };
   }, []);
-  // The open state shows and hides the list, at least as wide as the field and under it.
+  // The open state shows and hides the list.
   useLayoutEffect(() => {
-    const input = own.current;
-    const popup = list.current;
-    if (!input || !popup) return;
-    const showing = popup.matches(':popover-open');
-    if (open && !showing) {
-      popup.style.setProperty('min-width', `${input.offsetWidth}px`);
-      popup.showPopover();
-      placeBelow(input, popup);
-    } else if (!open && showing) popup.hidePopover();
+    if (open) motion.current?.show();
+    else void motion.current?.hide();
   }, [open]);
   // The plate goes to the option in hand once the list shows the current matches; with none in hand, it hides.
   useLayoutEffect(() => {
-    const option = activeId === undefined ? null : list.current?.querySelector(`#${CSS.escape(activeId)}`);
-    if (option) plate.current?.moveTo(option);
-    else plate.current?.hide();
+    const popup = list.current;
+    const option = activeId === undefined ? null : popup?.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`);
+    if (option && popup) {
+      plate.current?.moveTo(option);
+      if (scroll.current) reveal(option, popup);
+    } else plate.current?.hide();
+    scroll.current = false;
   }, [activeId, query]);
+  // Nothing matching is said in the page's status region, once each time the list runs out of matches.
+  const nothing = open && empty;
+  useEffect(() => {
+    if (!nothing) return;
+    const words = list.current?.querySelector('.cz-option-empty')?.textContent?.trim() ?? '';
+    announce(words);
+  }, [nothing]);
 
   // A form reset puts the field back without an input event. Once it is done, a choice the combobox keeps goes back
   // to its default, and the field shows the chosen option's label again.
@@ -238,11 +304,18 @@ export function Combobox({
     query,
     filter,
     value: current,
-    active: activeItem?.value,
-    empty: shown.length === 0,
+    shown,
+    active: activeIndex,
+    keyed,
+    empty,
+    indexOf: (option) => items.findIndex((item) => item.value === option),
     idOf,
     choose,
-    activate: setActive,
+    activate: (index) => {
+      if (items[index]?.disabled || index === activeIndex) return;
+      setKeyed(false);
+      setActive(index);
+    },
   };
   return (
     <>
@@ -252,6 +325,7 @@ export function Combobox({
           ref={merged}
           className={cx('cz-input', className)}
           disabled={disabled}
+          form={form}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}
@@ -260,20 +334,24 @@ export function Combobox({
           autoComplete="off"
           value={text}
           onChange={(event) => {
-            setText(event.target.value);
-            openWith(event.target.value);
+            const typed = event.target.value;
+            setText(typed);
+            if (typed === '') select('');
+            openWith(typed);
           }}
           onKeyDown={keys}
           onBlur={(event) => {
             onBlur?.(event);
             close();
+            // Focus that leaves with the window comes back to the field, with its words still there.
+            if (document.activeElement !== event.currentTarget) commit();
           }}
         />
         <button
           className="cz-combobox-toggle"
           type="button"
           tabIndex={-1}
-          aria-label="Show options"
+          aria-label={labels.toggle}
           disabled={disabled}
           // The toggle keeps focus in the field.
           onPointerDown={(event) => event.preventDefault()}
@@ -290,6 +368,7 @@ export function Combobox({
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
+        {name ? <input type="hidden" name={name} value={current} form={form} disabled={disabled} /> : null}
       </div>
       <div
         ref={list}
@@ -308,7 +387,7 @@ export function Combobox({
       >
         <ComboboxContext value={state}>
           {options?.map((item) => (
-            <ComboboxOption key={item.value} value={item.value}>
+            <ComboboxOption key={item.value} value={item.value} disabled={item.disabled}>
               {item.label}
             </ComboboxOption>
           ))}
@@ -324,18 +403,22 @@ export interface ComboboxOptionProps extends Omit<ComponentProps<'div'>, 'childr
   readonly value: string;
   /** The option's words: what the list shows, what the typed text is matched against, and what the field takes. */
   readonly children: string;
+  /** Shown, but it cannot be chosen. Default: false. */
+  readonly disabled?: boolean | undefined;
 }
 
 /** One option in a combobox's list. The part that matches the typed text is inked. */
 export function ComboboxOption({
   value,
   children: label,
+  disabled,
   className,
   onClick,
   onPointerMove,
   ...props
 }: ComboboxOptionProps) {
   const combobox = useCombobox('ComboboxOption');
+  const index = combobox.indexOf(value);
   const { query } = combobox;
   const at = query === '' ? -1 : combobox.filter(label, query);
   const end = at + query.length;
@@ -343,21 +426,23 @@ export function ComboboxOption({
     // biome-ignore lint/a11y/useKeyWithClickEvents: the keys stay on the field, which points at the option in hand
     <div
       {...props}
-      id={combobox.idOf(value)}
+      id={combobox.idOf(index)}
       className={cx('cz-option', className)}
       role="option"
       tabIndex={-1}
       aria-selected={combobox.value === value}
+      aria-disabled={disabled ? true : undefined}
       data-value={value}
-      hidden={query !== '' && at < 0}
+      data-active={combobox.keyed && combobox.active === index ? '' : undefined}
+      hidden={!combobox.shown[index]}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) combobox.choose({ value, label });
+        if (!event.defaultPrevented) combobox.choose(index);
       }}
       onPointerMove={(event) => {
         onPointerMove?.(event);
         // A finger moving over the list is scrolling it, not reaching for this option.
-        if (event.pointerType !== 'touch' && combobox.active !== value) combobox.activate(value);
+        if (event.pointerType !== 'touch') combobox.activate(index);
       }}
     >
       <span className="cz-option-label">
@@ -378,8 +463,11 @@ export function ComboboxOption({
   );
 }
 
-/** What the list says when nothing matches the typed text. */
+/**
+ * What the list says when nothing matches the typed text. It shows in the list, and is said in the page's status
+ * region, since a list holds options only.
+ */
 export function ComboboxEmpty({ className, ...props }: ComponentProps<'div'>) {
   const combobox = useCombobox('ComboboxEmpty');
-  return <div {...props} className={cx('cz-option-empty', className)} hidden={!combobox.empty} />;
+  return <div {...props} className={cx('cz-option-empty', className)} aria-hidden="true" hidden={!combobox.empty} />;
 }

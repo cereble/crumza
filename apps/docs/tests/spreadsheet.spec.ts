@@ -1,0 +1,236 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+// The spreadsheet on the sheets playground: a grid a keyboard can leave, that assistive technology can read, that
+// mirrors on a right-to-left page and that leaves nothing behind when it is undone.
+
+const SHEETS = new URL('../dist/sheets.html', import.meta.url).href;
+const GRID = '#sheets .cz-spreadsheet';
+
+let errors: string[] = [];
+
+async function open(page: Page): Promise<Locator> {
+  errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => localStorage.clear());
+  await page.goto(SHEETS, { waitUntil: 'networkidle' });
+  // Every cz:select and cz:change the grid fires, in order.
+  await page.evaluate((selector) => {
+    const fired: { type: string; detail: unknown }[] = [];
+    const grid = document.querySelector(selector) as HTMLElement;
+    for (const type of ['cz:select', 'cz:change']) {
+      grid.addEventListener(type, (event) => fired.push({ type, detail: (event as CustomEvent).detail }));
+    }
+    Object.assign(window, { fired });
+  }, GRID);
+  return page.locator(GRID);
+}
+
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+});
+
+/** A cell by its name, such as E3: the row's header cell comes first, so column A is the second child. */
+const cell = (page: Page, ref: string): Locator => {
+  const [, letters = 'A', row = '1'] = /^([A-Z])(\d+)$/.exec(ref) ?? [];
+  return page.locator(`${GRID} tbody tr:nth-child(${row}) td:nth-child(${letters.charCodeAt(0) - 63})`);
+};
+const fired = (page: Page, type: string): Promise<{ range: string; ref: string; cells?: unknown[] }[]> =>
+  page.evaluate(
+    (kind) =>
+      (window as unknown as { fired: { type: string; detail: { range: string; ref: string } }[] }).fired
+        .filter((each) => each.type === kind)
+        .map((each) => each.detail),
+    type,
+  );
+const lastRange = async (page: Page): Promise<string | undefined> => (await fired(page, 'cz:select')).at(-1)?.range;
+const activeRef = (page: Page): Promise<string | null> => page.locator('#sheets-formula .cz-formula-ref').textContent();
+// The page's one polite live region, which announce() fills.
+const spoken = (page: Page): Locator => page.locator('body > div.cz-sr[aria-live="polite"]');
+
+test('Tab leaves the grid at its first and last columns, and moves along between them', async ({ page }) => {
+  const grid = await open(page);
+  await cell(page, 'B3').click();
+  await page.keyboard.press('Tab');
+  expect(await activeRef(page)).toBe('C3');
+  await expect(grid).toBeFocused();
+  await cell(page, 'H3').click();
+  await page.keyboard.press('Tab');
+  await expect(grid).not.toBeFocused();
+  // Back in from the formula bar by the keyboard, to the first column, and out again the other way. (After a click,
+  // WebKit starts Shift Tab from the clicked cell, so it lands on the grid once more before it leaves.)
+  await page.locator('#sheets-formula .cz-formula-input').focus();
+  await page.keyboard.press('Tab');
+  await expect(grid).toBeFocused();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+Tab');
+  await expect(grid).not.toBeFocused();
+  await expect(page.locator('#sheets-formula .cz-formula-input')).toBeFocused();
+});
+
+test('assistive technology reads a grid: headers, the active cell and the selected range', async ({ page }) => {
+  await open(page);
+  const grid = page.getByRole('grid', { name: 'Invoices' });
+  await expect(grid).toHaveAttribute('aria-multiselectable', 'true');
+  await expect(page.locator(`${GRID} > table`)).toHaveAttribute('role', 'presentation');
+  await expect(grid.getByRole('columnheader', { name: 'B', exact: true })).toHaveCount(1);
+  await expect(grid.getByRole('rowheader', { name: '3', exact: true })).toHaveCount(1);
+  await expect(grid.getByRole('row')).toHaveCount(27);
+  await cell(page, 'B3').click();
+  await cell(page, 'C4').click({ modifiers: ['Shift'] });
+  // The grid points at the active cell by its id, and the four cells of the range say they are selected.
+  const active = await grid.evaluate((element) => {
+    const id = element.getAttribute('aria-activedescendant') ?? '';
+    return document.getElementById(id)?.closest('tr')?.querySelector('th')?.textContent ?? null;
+  });
+  expect(active).toBe('4');
+  await expect(grid.locator('td[aria-selected="true"]')).toHaveCount(4);
+  await expect(grid.getByRole('gridcell', { selected: true })).toHaveCount(4);
+  await expect(spoken(page)).toHaveText('B3 to C4 selected');
+  // An edit is read out in the page's words.
+  await cell(page, 'E3').click();
+  await page.keyboard.type('2000');
+  await page.keyboard.press('Enter');
+  await expect(spoken(page)).toHaveText('E3: $2,000.00');
+});
+
+test('arrows and column widths mirror on a right-to-left page', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => document.getElementById('sheets')?.setAttribute('dir', 'rtl'));
+  await cell(page, 'B3').click();
+  await page.keyboard.press('ArrowRight');
+  expect(await activeRef(page)).toBe('A3');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  expect(await activeRef(page)).toBe('C3');
+  // The column's edge is on its left now: dragging it further left widens it. The handle is pressed on the column's
+  // own half, its right one, clear of the next column's header.
+  const col = page.locator(`${GRID} col`).nth(2);
+  const width = (): Promise<number> =>
+    col.evaluate((element) => Number.parseFloat((element as HTMLElement).style.width));
+  const before = await width();
+  const handle = await page.locator(`${GRID} thead th`).nth(2).locator('.cz-spreadsheet-resize').boundingBox();
+  if (!handle) throw new Error('no resize handle');
+  const x = handle.x + handle.width * 0.75;
+  await page.mouse.move(x, handle.y + handle.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(x - i * 5, handle.y + handle.height / 2);
+  await page.mouse.up();
+  expect(await width()).toBeCloseTo(before + 30, 0);
+  // And from the keyboard, the arrow that points out of the column's end side widens it.
+  await cell(page, 'B3').click();
+  const now = await width();
+  await page.keyboard.press('Alt+Shift+ArrowLeft');
+  expect(await width()).toBe(now + 8);
+});
+
+test('a column widens and narrows from the keyboard', async ({ page }) => {
+  await open(page);
+  const col = page.locator(`${GRID} col`).nth(3);
+  const width = (): Promise<number> =>
+    col.evaluate((element) => Number.parseFloat((element as HTMLElement).style.width));
+  const before = await width();
+  await cell(page, 'C3').click();
+  await page.keyboard.press('Alt+Shift+ArrowRight');
+  expect(await width()).toBe(before + 8);
+  await expect(spoken(page)).toHaveText(`Column C, ${before + 8} pixels`);
+  await page.keyboard.press('Alt+Shift+ArrowLeft');
+  await page.keyboard.press('Alt+Shift+ArrowLeft');
+  expect(await width()).toBe(before - 8);
+  expect(await activeRef(page)).toBe('C3');
+});
+
+test('Ctrl Space takes the whole column and Shift Space the whole row', async ({ page }) => {
+  await open(page);
+  await cell(page, 'C5').click();
+  await page.keyboard.press('Control+Space');
+  expect(await lastRange(page)).toBe('C1:C26');
+  await cell(page, 'C5').click();
+  await page.keyboard.press('Shift+Space');
+  expect(await lastRange(page)).toBe('A5:H5');
+  await expect(page.locator(`${GRID} .cz-spreadsheet-editor`)).toHaveCount(0);
+});
+
+test('a paste ignores the newline a spreadsheet ends it with, and cz:change names every cell written', async ({
+  page,
+}) => {
+  const grid = await open(page);
+  // Two rows over the last two clients: the Total row under them keeps its words.
+  await cell(page, 'A10').click();
+  await grid.evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'Kite\t1-20\r\nRivet\t1-21\r\n');
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(cell(page, 'B11')).toHaveText('1-21');
+  await expect(cell(page, 'A12')).toHaveText('Total');
+  let change = (await fired(page, 'cz:change')).at(-1);
+  expect(change?.range).toBe('A10:B11');
+  expect(change?.cells).toHaveLength(4);
+  await expect(spoken(page)).toHaveText('Pasted into A10:B11');
+  // Clearing a range reports the range too.
+  await cell(page, 'A10').click();
+  await cell(page, 'B11').click({ modifiers: ['Shift'] });
+  await page.keyboard.press('Delete');
+  change = (await fired(page, 'cz:change')).at(-1);
+  expect(change?.range).toBe('A10:B11');
+  expect(change?.cells).toHaveLength(4);
+  await expect(cell(page, 'B11')).toHaveText('');
+});
+
+test('a percent typed shows as one, and cells that refer to each other show #CYCLE', async ({ page }) => {
+  await open(page);
+  await cell(page, 'B14').click();
+  await page.keyboard.type('50%');
+  await page.keyboard.press('Enter');
+  await expect(cell(page, 'B14')).toHaveText('50%');
+  await cell(page, 'C14').click();
+  await page.keyboard.type('=D14');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('=C14');
+  await page.keyboard.press('Enter');
+  await expect(cell(page, 'C14')).toHaveText('#CYCLE');
+  await expect(cell(page, 'D14')).toHaveText('#CYCLE');
+});
+
+test('leaving the page and coming back removes the open editor and adds nothing twice', async ({ page }) => {
+  const grid = await open(page);
+  await cell(page, 'B3').click();
+  await page.keyboard.press('F2');
+  await expect(grid.locator('.cz-spreadsheet-editor')).toHaveCount(1);
+  await grid.evaluate(async (element) => {
+    const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 60));
+    const parent = element.parentNode as Node;
+    const next = element.nextSibling;
+    // Out of the page without its editor losing focus first, as a framework that unmounts it would.
+    const input = element.querySelector('.cz-spreadsheet-editor');
+    input?.addEventListener('blur', (event) => event.stopImmediatePropagation(), { capture: true });
+    element.remove();
+    await tick();
+    parent.insertBefore(element, next);
+    await tick();
+  });
+  await expect(grid.locator('.cz-spreadsheet-editor')).toHaveCount(0);
+  await expect(grid.locator('.cz-spreadsheet-resize')).toHaveCount(8);
+  await expect(grid.locator('.cz-spreadsheet-cursor')).toHaveCount(1);
+  await expect(grid.locator('.cz-spreadsheet-value')).toHaveCount(26 * 8);
+});
+
+test('a resize moves the frame to its cell without an event or a scroll', async ({ page }) => {
+  const grid = await open(page);
+  await cell(page, 'F20').click();
+  const scrolled = await grid.evaluate((element) => element.scrollTop);
+  const selects = (await fired(page, 'cz:select')).length;
+  // Column A grows past the grid's width, so the table grows too.
+  await page
+    .locator(`${GRID} col`)
+    .nth(1)
+    .evaluate((col) => {
+      (col as HTMLElement).style.width = '900px';
+    });
+  await page.waitForTimeout(300);
+  expect((await fired(page, 'cz:select')).length).toBe(selects);
+  expect(await grid.evaluate((element) => element.scrollTop)).toBe(scrolled);
+  const frame = await grid.locator('.cz-spreadsheet-cursor').boundingBox();
+  const target = await cell(page, 'F20').boundingBox();
+  expect(Math.abs((frame?.x ?? 0) - (target?.x ?? 0))).toBeLessThan(2);
+});

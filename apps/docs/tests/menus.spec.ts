@@ -1,0 +1,194 @@
+import { expect, type Page, test } from '@playwright/test';
+import { openDocs } from './page.ts';
+
+// Menus, the menu bar, the context menu and the toolbar on the docs page and the desktop playground: what they do
+// with parts added later, with menus shared between areas, and what they leave behind when they are undone.
+
+const PLAYGROUND = (name: string): string => new URL(`../dist/${name}.html`, import.meta.url).href;
+
+async function openPlayground(page: Page, name: string): Promise<void> {
+  await page.addInitScript(() => localStorage.clear());
+  await page.goto(PLAYGROUND(name), { waitUntil: 'networkidle' });
+}
+
+const openMenus = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.cz-menu:popover-open')].map(
+      (menu) => menu.id || menu.getAttribute('aria-label') || '',
+    ),
+  );
+
+/** Puts markup at the end of the page and waits for enhance() to wire it. */
+async function add(page: Page, html: string): Promise<void> {
+  await page.evaluate((markup) => document.body.insertAdjacentHTML('beforeend', markup), html);
+  await page.waitForTimeout(100);
+}
+
+test('a menu bar name added later opens its menu, and Escape gives focus back to it', async ({ page }) => {
+  await openPlayground(page, 'desktop');
+  await page.evaluate(() => {
+    const bar = document.querySelector('.cz-menubar');
+    bar?.insertAdjacentHTML(
+      'beforeend',
+      '<button type="button" class="cz-menubar-item" role="menuitem" popovertarget="late-menu">Tools</button>',
+    );
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="cz-popover cz-menu" id="late-menu" popover role="menu" aria-label="Tools"><button type="button" class="cz-menu-item" role="menuitem">Tasks</button></div>',
+    );
+  });
+  const item = page.locator('[popovertarget="late-menu"]');
+  await expect(item).toHaveAttribute('aria-haspopup', 'menu');
+  await expect(item).toHaveAttribute('tabindex', '-1');
+  await item.click();
+  await expect.poll(() => openMenus(page)).toEqual(['late-menu']);
+  await expect(item).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => openMenus(page)).toEqual([]);
+  await expect(item).toHaveAttribute('aria-expanded', 'false');
+  await expect(item).toBeFocused();
+});
+
+test('Arrow Up on a menu bar name opens its menu on the last row', async ({ page }) => {
+  await openPlayground(page, 'desktop');
+  await page.locator('[popovertarget="editor-mb-go"]').focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('#editor-mb-go .cz-menu-item').last()).toBeFocused();
+  await page.waitForTimeout(150);
+  await expect(page.locator('#editor-mb-go .cz-menu-item').last()).toBeFocused();
+});
+
+test('a menu bar undone with its menu open closes the menu and puts its names back', async ({ page }) => {
+  await openPlayground(page, 'desktop');
+  await page.click('[popovertarget="editor-mb-file"]');
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-file']);
+  const left = await page.evaluate(async () => {
+    const bar = document.querySelector('.cz-menubar') as HTMLElement;
+    bar.remove();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const item = bar.querySelector('.cz-menubar-item') as HTMLElement;
+    return ['aria-expanded', 'aria-haspopup', 'tabindex'].filter((name) => item.hasAttribute(name));
+  });
+  expect(left).toEqual([]);
+  await expect.poll(() => openMenus(page)).toEqual([]);
+});
+
+test('a context menu shared by two areas gives focus back to the one that opened it', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<section class="cz-context" id="area-a" data-cz-contextmenu="shared-menu" tabindex="0" aria-label="First">First</section>
+<section class="cz-context" id="area-b" data-cz-contextmenu="shared-menu" tabindex="0" aria-label="Second">Second</section>
+<div class="cz-popover cz-menu" id="shared-menu" popover role="menu"><button type="button" class="cz-menu-item" role="menuitem">Copy</button></div>`,
+  );
+  await page.locator('#area-a').focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(page.locator('#shared-menu .cz-menu-item')).toBeFocused();
+  await expect(page.locator('#area-a')).toHaveAttribute('data-open', '');
+  await expect(page.locator('#area-b')).not.toHaveAttribute('data-open');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => openMenus(page)).toEqual([]);
+  await expect(page.locator('#area-a')).toBeFocused();
+});
+
+test('a context menu whose area is undone while it is open closes, and its popover attribute comes back', async ({
+  page,
+}) => {
+  await openDocs(page);
+  const area = page.locator('[data-cz-contextmenu="context-actions"]');
+  await area.scrollIntoViewIfNeeded();
+  await area.click({ button: 'right', position: { x: 40, y: 20 } });
+  await expect.poll(() => openMenus(page)).toEqual(['context-actions']);
+  await area.evaluate((element) => element.remove());
+  await expect.poll(() => openMenus(page)).toEqual([]);
+  await expect(page.locator('#context-actions')).toHaveAttribute('popover', '');
+});
+
+test('a menu undone puts back the aria-expanded it gave rows with submenus', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<div class="cz-popover cz-menu" id="sub-host" popover role="menu" aria-label="File">
+  <div class="cz-menu-sub" role="none">
+    <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu">Export as</button>
+    <div class="cz-popover cz-menu" popover role="menu" aria-label="Export as"><button type="button" class="cz-menu-item" role="menuitem">PDF</button></div>
+  </div>
+</div>`,
+  );
+  const row = page.locator('#sub-host [aria-haspopup="menu"]');
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+  const left = await page.evaluate(async () => {
+    const menu = document.getElementById('sub-host') as HTMLElement;
+    menu.remove();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return menu.querySelector('[aria-haspopup]')?.getAttribute('aria-expanded') ?? null;
+  });
+  expect(left).toBeNull();
+});
+
+test('a radio row outside any group leaves the rows of a group alone', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<button type="button" id="radio-trigger" popovertarget="radio-menu" aria-haspopup="menu">View</button>
+<div class="cz-popover cz-menu" id="radio-menu" popover role="menu" aria-label="View" data-keep-open>
+  <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="true" data-value="list">List</button>
+  <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="false" data-value="grid">Grid</button>
+  <div role="group" aria-label="Sort by">
+    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="true" data-value="name">Name</button>
+    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="false" data-value="size">Size</button>
+  </div>
+</div>`,
+  );
+  await page.click('#radio-trigger');
+  await page.locator('#radio-menu [data-value="grid"]').click();
+  const checked = await page
+    .locator('#radio-menu [role="menuitemradio"][aria-checked="true"]')
+    .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-value')));
+  expect(checked).toEqual(['grid', 'name']);
+});
+
+test('Space typed while typing to jump joins the word and does not choose the row', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<button type="button" id="jump-trigger" popovertarget="jump-menu" aria-haspopup="menu">Sort</button>
+<div class="cz-popover cz-menu" id="jump-menu" popover role="menu" aria-label="Sort">
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="name">Name</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="date-added">Date added</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="date-modified">Date modified</button>
+</div>`,
+  );
+  const chosen = await page.evaluateHandle(() => {
+    const values: string[] = [];
+    document.getElementById('jump-menu')?.addEventListener('cz:select', (event) => {
+      values.push((event as CustomEvent<{ value: string }>).detail.value);
+    });
+    return values;
+  });
+  await page.locator('#jump-trigger').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#jump-menu [data-value="name"]')).toBeFocused();
+  await page.keyboard.type('date m');
+  await expect(page.locator('#jump-menu [data-value="date-modified"]')).toBeFocused();
+  expect(await openMenus(page)).toEqual(['jump-menu']);
+  expect(await chosen.evaluate((values) => values)).toEqual([]);
+  // After a pause Space is the row's again, and chooses it.
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Space');
+  await expect.poll(() => openMenus(page)).toEqual([]);
+  expect(await chosen.evaluate((values) => values)).toEqual(['date-modified']);
+});
+
+test('the More button takes its name from data-label-more', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<div class="cz-toolbar" id="label-bar" aria-label="Narrow" data-overflow data-label-more="Plus" style="inline-size: 120px">
+  ${['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((name) => `<button type="button" class="cz-button" data-variant="ghost">${name}</button>`).join('')}
+</div>`,
+  );
+  const more = page.locator('#label-bar .cz-toolbar-more');
+  await expect(more).toBeVisible();
+  await expect(more).toHaveAttribute('aria-label', 'Plus');
+});

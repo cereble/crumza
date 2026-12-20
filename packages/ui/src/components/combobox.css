@@ -122,6 +122,20 @@
   .cz-option:not([aria-selected="true"]):has(mark) {
     color: var(--cz-ink-2);
   }
+  /*
+   * The option the keys are on: focus stays in the field, so the option carries data-active and paints the focus plate
+   * over the gliding one, 3:1 or more from any resting row, its words, marks and check turning to read on it.
+   */
+  .cz-option[data-active] {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-option[aria-disabled="true"] {
+    opacity: var(--cz-disabled);
+    cursor: default;
+  }
   .cz-option mark {
     border-radius: var(--cz-radius-xs);
     corner-shape: var(--cz-shape);
@@ -129,7 +143,7 @@
     color: var(--cz-ink);
     font-weight: var(--cz-w-label);
   }
-  .cz-option[aria-selected="true"] mark {
+  .cz-option:is([aria-selected="true"], [data-active]) mark {
     color: inherit;
   }
   .cz-option[aria-selected="true"] {
@@ -161,6 +175,11 @@
     .cz-option[aria-selected="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+    .cz-option[data-active] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
     }
   }
 }

@@ -26,17 +26,24 @@ export class LayerStack<T> {
   }
 
   /**
-   * Puts `item` on top. A modal or popover already in the stack keeps its place, so a second report of one opening
-   * changes nothing; a claim made again moves to the top, since its part has just opened again.
+   * Puts `item` on top, and returns what takes this opening out again. A modal or popover already in the stack keeps
+   * its place, so a second report of one opening changes nothing. Each claim is its own layer, on top, since its part
+   * has just opened: two on one element are let go one at a time, and letting go twice takes nothing more.
    */
-  open(item: T, kind: LayerKind, close?: () => void): void {
-    const known = this.#layers.some((layer) => layer.item === item && layer.kind === kind);
-    if (known && kind !== 'claim') return;
-    if (known) this.shut(item, kind);
-    this.#layers.push({ item, kind, ...(close ? { close } : {}) });
+  open(item: T, kind: LayerKind, close?: () => void): () => void {
+    if (kind !== 'claim') {
+      const known = this.#layers.some((layer) => layer.item === item && layer.kind === kind);
+      if (!known) this.#layers.push({ item, kind });
+      return () => this.shut(item, kind);
+    }
+    const layer: Layer<T> = { item, kind, ...(close ? { close } : {}) };
+    this.#layers.push(layer);
+    return () => {
+      this.#layers = this.#layers.filter((one) => one !== layer);
+    };
   }
 
-  /** Takes `item` out, wherever it is. */
+  /** Takes `item` out, wherever it is: every layer of it, or of it as `kind`. */
   shut(item: T, kind?: LayerKind): void {
     this.#layers = this.#layers.filter((layer) => layer.item !== item || (kind !== undefined && layer.kind !== kind));
   }
@@ -79,12 +86,31 @@ const stack = new LayerStack<Element>((element, kind) => {
 const listeners = new Set<(top: HTMLDialogElement | null) => void>();
 let shown: HTMLDialogElement | null = null;
 let started = false;
+let removals: MutationObserver | null = null;
+
+/**
+ * A framework that unmounts a modal takes it out of the page without closing it, and no event says so. While a modal
+ * is on top and someone follows it, the page is watched for that, so the listeners hear of it at once.
+ */
+function watchRemoval(): void {
+  if (!shown || listeners.size === 0) {
+    removals?.disconnect();
+    removals = null;
+    return;
+  }
+  if (removals) return;
+  removals = new MutationObserver(() => {
+    if (shown && !(shown.isConnected && isModal(shown))) changed();
+  });
+  removals.observe(document, { childList: true, subtree: true });
+}
 
 /** Tells every listener when the modal on top changes. */
 function changed(): void {
   const top = topModal();
   if (top === shown) return;
   shown = top;
+  watchRemoval();
   for (const listener of [...listeners]) listener(top);
 }
 
@@ -108,7 +134,8 @@ function start(): void {
     },
     options,
   );
-  // A dialog says whether it is modal only once it is open. Older engines send no toggle for dialogs: opened() does.
+  // A dialog says whether it is modal only once it is open. Older engines (Chrome 123 to 131, Firefox 128 to 132,
+  // Safari 17.5) send no toggle for dialogs: opened() reports one, and modals() finds those nobody reported.
   document.addEventListener(
     'toggle',
     (event) => {
@@ -132,6 +159,8 @@ function start(): void {
     'keydown',
     (event) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      // A modal nobody reported is on top of everything claimed before it: the browser closes it, not a claim.
+      modals();
       const owner = stack.escape();
       if (!owner) return;
       // The claim on top owns this Escape: nothing under it, a dialog least of all, closes too.
@@ -161,7 +190,7 @@ export function opened(dialog: HTMLDialogElement): void {
 export function modals(): HTMLDialogElement[] {
   start();
   if (!inBrowser) return [];
-  const known = stack.modals() as HTMLDialogElement[];
+  const known = stack.modals().filter((item): item is HTMLDialogElement => item instanceof HTMLDialogElement);
   const missed = [...document.querySelectorAll('dialog')].filter(
     (dialog) => isModal(dialog) && !known.includes(dialog),
   );
@@ -184,26 +213,29 @@ export function toastParent<T extends ParentNode>(home: T): HTMLDialogElement | 
 
 /**
  * Calls `listener` with the new top modal (or null) whenever it changes: a dialog opened over it, or the top one
- * closed. A toaster follows it to keep its list inside the top modal, and home again when the last one closes.
+ * closed or taken out of the page. A toaster follows it to keep its list inside the top modal, and home again when the last one closes.
  * Returns a disposer.
  */
 export function onModalChange(listener: (top: HTMLDialogElement | null) => void): () => void {
   start();
   if (listeners.size === 0) shown = topModal();
   listeners.add(listener);
+  watchRemoval();
   return () => {
     listeners.delete(listener);
+    watchRemoval();
   };
 }
 
 /**
  * Claims Escape for an open part that closes on Escape by itself, such as a tooltip, a hover card or a manual popover.
  * While it is the top layer, Escape calls `close` and goes no further: a dialog under it stays open. A dialog or
- * popover opened after it takes Escape first. Call it when the part opens; the returned function releases the claim
- * when it closes by other means.
+ * popover opened after it takes Escape first. Call it when the part opens; the returned function releases this claim,
+ * and only this one, when it closes by other means.
  */
 export function claimEscape(element: Element, close: () => void): () => void {
   start();
-  stack.open(element, 'claim', close);
-  return () => stack.shut(element, 'claim');
+  // A modal shown without a report, on an engine that sends no toggle for it, goes under the claim, where it opened.
+  modals();
+  return stack.open(element, 'claim', close);
 }

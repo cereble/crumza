@@ -432,6 +432,7 @@ export function Example() {
     'The state shows on the app as <code>data-cz-sidenav</code>, <code>open</code> or <code>rail</code>, with <code>data-cz-peek</code> while the rail peeks. A press on the collapse button fires <code>cz:sidenav</code> on the app, with <code>{ state }</code>.',
     'The collapse button is a <code>.cz-sidenav-toggle</code>, first in the top bar or in the side nav. Its words go in <code>data-label-open</code> and <code>data-label-rail</code>; the behaviour writes the one for the state into its <code>aria-label</code>, or into its <code>.cz-nav-label</code> when it has one.',
     'Move <code>aria-current</code> when the place changes, and the plate follows it.',
+    'An item with <code>aria-disabled="true"</code>, in the side nav or the tab bar, stays focusable so it can be found, but a press on it goes nowhere, before a router hears of it; the plate passes it by. React\'s <code>NavItem</code> and <code>TabbarItem</code> do the same.',
     "On the rail, each item's tooltip shows its <code>data-tip</code>, else the text of its <code>.cz-nav-label</code>, else its <code>aria-label</code>.",
   ],
   keyboard: [

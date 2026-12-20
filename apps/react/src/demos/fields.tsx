@@ -60,8 +60,17 @@ const CITIES = [
   { value: 'zurich', label: 'Zurich' },
 ];
 
+// Values in any script, and one option that cannot be chosen.
+const STATIONS = [
+  { value: '東京', label: 'Tokyo' },
+  { value: '大阪', label: 'Osaka' },
+  { value: '京都', label: 'Kyoto', disabled: true },
+  { value: '名古屋', label: 'Nagoya' },
+];
+
 function ComboboxDemo() {
   const [city, setCity] = useState('');
+  const [station, setStation] = useState('');
   return (
     <>
       <div className="row">
@@ -76,6 +85,7 @@ function ComboboxDemo() {
             options={CITIES}
             value={city}
             onValueChange={setCity}
+            labels={{ toggle: 'Show cities' }}
           >
             <ComboboxEmpty>No matching city</ComboboxEmpty>
           </Combobox>
@@ -92,6 +102,7 @@ function ComboboxDemo() {
             aria-labelledby="combobox-fruit-label"
             placeholder="Search fruit"
             defaultValue="mango"
+            labels={{ toggle: 'Show fruit' }}
           >
             <ComboboxOption value="apple">Apple</ComboboxOption>
             <ComboboxOption value="banana">Banana</ComboboxOption>
@@ -103,6 +114,30 @@ function ComboboxDemo() {
         <Button type="reset" variant="soft" tone="neutral">
           Reset
         </Button>
+      </form>
+      <form
+        id="combobox-station-form"
+        className="row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setStation(new FormData(event.currentTarget).getAll('station').join(' '));
+        }}
+      >
+        <div className="cz-field" style={{ width: 240 }}>
+          <label className="cz-field-label" id="combobox-station-label" htmlFor="combobox-station">
+            Station
+          </label>
+          <Combobox
+            id="combobox-station"
+            aria-labelledby="combobox-station-label"
+            name="station"
+            required
+            options={STATIONS}
+            labels={{ toggle: 'Show stations' }}
+          />
+        </div>
+        <Button type="submit">Send</Button>
+        <output id="combobox-station-sent">{station}</output>
       </form>
     </>
   );
@@ -125,6 +160,10 @@ function ChipInputDemo() {
             validate="email"
             value={emails}
             onValueChange={setEmails}
+            removeLabel={(value) => `Remove ${value}`}
+            invalidLabel={(value) => `Remove ${value}, not valid`}
+            addedLabel={(value) => `${value} added`}
+            removedLabel={(value) => `${value} removed`}
           />
         </Field>
         <output id="chip-input-value">{emails.join(' ')}</output>
@@ -141,7 +180,25 @@ function ChipInputDemo() {
           <label className="cz-field-label" htmlFor="chip-input-tags">
             Places
           </label>
-          <ChipInput id="chip-input-tags" name="tags" separators={[',', 'Enter']} defaultValue={['New York', 'Pune']} />
+          <ChipInput
+            id="chip-input-tags"
+            name="tags"
+            separators={[',', 'Enter']}
+            defaultValue={['New York', 'Pune']}
+            removeLabel={(value) => `Remove ${value}`}
+          />
+        </div>
+        <div className="cz-field" style={{ width: 200 }}>
+          <label className="cz-field-label" htmlFor="chip-input-locked">
+            Set by your workspace
+          </label>
+          <ChipInput
+            id="chip-input-locked"
+            name="locked"
+            disabled
+            defaultValue={['Lisbon']}
+            removeLabel={(value) => `Remove ${value}`}
+          />
         </div>
         <Button type="submit">Save</Button>
         <Button type="reset" variant="soft" tone="neutral">
@@ -149,6 +206,19 @@ function ChipInputDemo() {
         </Button>
         <output id="chip-input-sent">{sent}</output>
       </form>
+      {/* Outside the form, it names the form it goes with. */}
+      <div className="cz-field" style={{ width: 360 }}>
+        <label className="cz-field-label" htmlFor="chip-input-more">
+          Other cities
+        </label>
+        <ChipInput
+          id="chip-input-more"
+          name="more"
+          form="chip-input-form"
+          defaultValue={['Zurich']}
+          removeLabel={(value) => `Remove ${value}`}
+        />
+      </div>
     </>
   );
 }
@@ -162,16 +232,43 @@ function NumberFieldDemo() {
           <label className="cz-field-label" htmlFor="number-field-seats">
             Seats
           </label>
-          <NumberField id="number-field-seats" min={1} max={20} value={seats} onValueChange={setSeats} />
+          <NumberField
+            id="number-field-seats"
+            min={1}
+            max={20}
+            value={seats}
+            onValueChange={setSeats}
+            labels={{ decrease: 'Fewer seats', increase: 'More seats' }}
+          />
         </div>
         <output id="number-field-value">{seats}</output>
+        <div className="cz-field">
+          <label className="cz-field-label" htmlFor="number-field-locked">
+            Rooms
+          </label>
+          <NumberField
+            id="number-field-locked"
+            min={1}
+            max={9}
+            defaultValue={4}
+            readOnly
+            labels={{ decrease: 'Fewer rooms', increase: 'More rooms' }}
+          />
+        </div>
       </div>
       <form id="number-field-form" className="row">
         <div className="cz-field">
           <label className="cz-field-label" htmlFor="number-field-hours">
             Hours
           </label>
-          <NumberField id="number-field-hours" min={0} max={40} step={0.5} defaultValue={7.5} />
+          <NumberField
+            id="number-field-hours"
+            min={0}
+            max={40}
+            step={0.5}
+            defaultValue={7.5}
+            labels={{ decrease: 'Fewer hours', increase: 'More hours' }}
+          />
         </div>
         <Button type="reset" variant="soft" tone="neutral">
           Reset
@@ -191,6 +288,7 @@ function CodeInputDemo() {
         <CodeInput
           id="code-input-otp"
           aria-label="Verification code"
+          labels={{ error: 'That code is not right. Try again.' }}
           state={state}
           onComplete={(code) => {
             report(code);

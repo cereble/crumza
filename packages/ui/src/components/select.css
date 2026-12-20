@@ -339,6 +339,17 @@
     opacity: var(--cz-disabled);
     cursor: default;
   }
+  /*
+   * The option the keys are on: focus stays in the field, so the option carries data-active and paints the focus plate
+   * over the gliding one, 3:1 or more from any resting row, its words, marks and check turning to read on it. It lands
+   * at once, as keyboard changes do.
+   */
+  .cz-select-option[data-active] {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
   /* While a search is typed, the matching letters are ink and the rest is quiet. */
   .cz-select-option:not([aria-selected="true"]):has(> mark) {
     color: var(--cz-ink-2);
@@ -347,7 +358,7 @@
     background: none;
     color: var(--cz-ink);
   }
-  .cz-select-option[aria-selected="true"] > mark {
+  .cz-select-option:is([aria-selected="true"], [data-active]) > mark {
     color: inherit;
   }
   /* The chosen option's check, at the end of its first line, draws itself in from the start; the one it leaves wipes
@@ -415,6 +426,11 @@
     .cz-select-option[aria-selected="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+    .cz-select-option[data-active] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
     }
   }
 }

@@ -23,7 +23,14 @@ export const pagination: ComponentDoc = {
 import { Pagination } from './crumza/components/pagination';
 
 export function Example() {
-  return <Pagination count={5} defaultPage={2} />;
+  return (
+    <Pagination
+      aria-label="Pages"
+      labels={{ previous: 'Previous page', next: 'Next page' }}
+      count={5}
+      defaultPage={2}
+    />
+  );
 }`,
     },
     {
@@ -48,7 +55,15 @@ import { Pagination } from './crumza/components/pagination';
 
 export function Example() {
   const [page, setPage] = useState(10);
-  return <Pagination count={20} page={page} onPageChange={setPage} />;
+  return (
+    <Pagination
+      aria-label="Pages"
+      labels={{ previous: 'Previous page', next: 'Next page' }}
+      count={20}
+      page={page}
+      onPageChange={setPage}
+    />
+  );
 }`,
     },
   ],
@@ -73,15 +88,21 @@ export function Example() {
       name: 'aria-label',
       html: 'aria-label',
       values: 'words',
-      fallback: 'Pages',
-      description: 'The name of the navigation.',
+      description: 'The name of the navigation, in your language, such as Pages. Required in React.',
+    },
+    {
+      name: 'labels',
+      html: 'aria-label',
+      values: '{ previous, next }',
+      description:
+        "The arrows' names, in your language, such as Previous page and Next page (the type <code>PaginationLabels</code>). In plain HTML, write <code>aria-label</code> on each arrow.",
     },
   ],
   html: [
     'Buttons with <code>data-page</code> become the current page when pressed, and the arrows, <code>data-step="prev"</code> and <code>data-step="next"</code>, step between them. The arrows are disabled at either end.',
     "Each change fires <code>cz:page</code> on the nav, with <code>{ page }</code>: the new page's <code>data-page</code>, as text.",
     'The row is the markup you write: the behaviour moves the current page among its buttons, and never adds pages or moves the gaps. Past seven pages, draw the row again on <code>cz:page</code>, or use links.',
-    'Pages and arrows can be links instead, <code>a.cz-page</code> with an <code>href</code>: they go to their page on their own, and the plate still rests on the one with <code>aria-current="page"</code>.',
+    'Pages and arrows can be links instead, <code>a.cz-page</code> with an <code>href</code>: they go to their page on their own, and the plate still rests on the one with <code>aria-current="page"</code>. A page with <code>aria-disabled="true"</code> goes nowhere when pressed, a link included.',
     '<code>enhance()</code> wires every <code>.cz-pagination</code>. <code>pagination(root)</code> wires one and returns a function that undoes it. <code>nav(root, items)</code>, from the same file, gives any list of links or buttons marked with <code>aria-current</code> the same plate; <code>items</code> is a selector, <code>a, button</code> by default.',
   ],
   keyboard: [
@@ -89,9 +110,13 @@ export function Example() {
     ['Enter or Space', 'Goes to the focused page, or steps with the focused arrow.'],
   ],
   accessibility: [
-    'A <code>&lt;nav&gt;</code> named Pages by default. The current page has <code>aria-current="page"</code>.',
-    'The arrows are named Previous page and Next page. When the arrow in hand turns disabled at an end, focus moves to the page first, so it is never lost.',
+    'A <code>&lt;nav&gt;</code> named by its <code>aria-label</code>. The current page has <code>aria-current="page"</code>.',
+    'The arrows are named by <code>labels</code> in React and by their own <code>aria-label</code> in HTML. When the arrow in hand turns disabled at an end, focus moves to the page first, so it is never lost.',
     'The gaps are hidden from assistive technology.',
   ],
   notes: ['The arrows point the other way on a right-to-left page, and nudge toward where they go on hover and focus.'],
+  mistakes: [
+    "A React <code>Pagination</code> without <code>aria-label</code> and <code>labels</code> does not compile: it has no words of its own. Pass the nav's name and both arrows' names in your language.",
+    'Arrows written without an <code>aria-label</code> in plain HTML are announced as unnamed buttons; name each one, as the example does.',
+  ],
 };

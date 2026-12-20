@@ -207,10 +207,8 @@ $<HTMLDialogElement>('#delete-dialog')?.addEventListener('close', (event) => {
   if ((event.target as HTMLDialogElement).returnValue === 'delete') toast('Project deleted', 'Undo');
 });
 
-// Toasts.
-for (const button of $$('[data-toast]')) {
-  button.addEventListener('click', () => toast(button.dataset.toast ?? '', button.dataset.toastAction));
-}
+// Toasts: enhance() raises a data-toast button's toast; an undo pressed on one says so on its button.
+document.addEventListener('cz:toast-action', () => toast('Restored'));
 $('#toast-three')?.addEventListener('click', async () => {
   for (const message of ['Upload finished', 'Asha joined the board', 'Invoice 2042 sent']) {
     toast(message);
@@ -327,8 +325,10 @@ $('#chat-composer')?.addEventListener('cz:send', async (event) => {
   await wait(450);
   const typing = document.createElement('div');
   typing.className = 'cz-typing';
-  typing.setAttribute('aria-label', 'Pebble is typing');
-  typing.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  const who = document.createElement('span');
+  who.className = 'cz-sr';
+  who.textContent = 'Pebble is typing';
+  typing.append(document.createElement('i'), document.createElement('i'), document.createElement('i'), who);
   log.append(typing);
   await wait(1400);
   typing.replaceWith(message('them', replies[reply % replies.length] ?? ''));

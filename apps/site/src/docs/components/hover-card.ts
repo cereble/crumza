@@ -79,19 +79,23 @@ export function Example() {
     },
   ],
   html: [
-    `Point the link at its card with <code>data-cz-hovercard</code>, naming the card's <code>id</code>. The card is a <code>.cz-popover.cz-hovercard</code> with <code>popover="manual"</code>; the behaviour ties it to the link with an anchor name and keeps the link's <code>aria-expanded</code>.`,
+    `Point the link at its card with <code>data-cz-hovercard</code>, naming the card's <code>id</code>. The card is a <code>.cz-popover.cz-hovercard</code> with <code>popover="manual"</code>; the behaviour ties it to the link with an anchor name.`,
     '<code>enhance()</code> wires every <code>[data-cz-hovercard]</code> with the default timing. <code>hoverCard(trigger, card, { delay, grace })</code> wires one link to its card and returns a function that undoes it.',
-    'Where CSS anchor positioning is missing, the behaviour places the card under its link by script.',
+    'Where CSS anchor positioning is missing, the behaviour places the card under its link by script, or above it where there is no room, and keeps it there as the page scrolls.',
+    'Undoing the behaviour hides an open card, since nothing would close it any more, and unties it from its link.',
   ],
   keyboard: [
     [
       'Tab',
       'Focus from the keyboard on the link shows the card at once. Focus can move on into the card; once it goes anywhere else, the card leaves after the grace period.',
     ],
-    ['Escape', 'Hides the card, or calls off one about to show.'],
+    [
+      'Escape',
+      'Hides the card, or calls off one about to show. The card uses the key up while it shows, so a dialog around it stays open.',
+    ],
   ],
   accessibility: [
-    'The link says whether the card is open with <code>aria-expanded</code>.',
+    'The link stays a plain link: it goes to its page when pressed, so it carries no <code>aria-expanded</code>. The card adds to what the link says; put nothing in it that is found nowhere else.',
     'Focus can move from the link into the card and back, and the card stays while it does. Put the card right after its link, so Tab reaches it next.',
   ],
   notes: [

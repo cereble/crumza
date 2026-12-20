@@ -115,7 +115,9 @@
   border: 0;
   border-radius: inherit;
 }
+/* The page's own colour inputs show focus by growing, so they drop the browser's ring themselves. */
 .doc-color input:focus-visible {
+  outline: none;
   scale: 1.12;
 }
 .doc-swatches {

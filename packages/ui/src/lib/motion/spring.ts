@@ -23,13 +23,16 @@ export const SPRING: Readonly<Record<SpringName, SpringConfig>> = {
 };
 
 const SUBSTEP = 0.004;
-// A frame is at most 64 ms, so this keeps steps of 16 microseconds: stable up to a stiffness of about 4 million.
+// The frame loop hands at most 64 ms, which this cuts into steps of 16 microseconds or less: stable up to a stiffness
+// of about 4 million. A longer dt, from a direct call, gets longer steps.
 const MAX_STEPS = 4096;
 
 /**
  * Advances a damped spring by `dt` seconds. Pure, so it is testable without a browser. Semi-implicit Euler stays
  * stable while each step is shorter than 1 / damping and 1 / sqrt(stiffness), so a stiff or heavily damped spring
- * takes shorter steps instead of growing without bound.
+ * takes shorter steps instead of growing without bound, up to 4096 steps a call. Past that, as for a stiffness of
+ * 100,000 over 30 seconds, it can run away to Infinity or NaN; a Spring never asks for more than 64 ms, and lands any
+ * spring that runs away.
  */
 export function springStep(
   value: number,
@@ -64,7 +67,7 @@ export interface SpringOptions {
   readonly onUpdate?: (value: number) => void;
   /**
    * Called each time the spring comes to rest: when it settles, when `jump()` lands it (as every move does under
-   * reduced motion, off the browser, or toward a target that is not a finite number) and when `stop()` halts it in
+   * reduced motion, off the browser, or with a configuration that could never settle) and when `stop()` halts it in
    * flight. A `stop()` while it already rests calls nothing.
    */
   readonly onRest?: () => void;
@@ -149,10 +152,12 @@ export class Spring {
   }
 
   /**
-   * Heads for `target`. It jumps there under reduced motion, off the browser, and when it could never settle: a
-   * target or a state that is not a finite number, or a configuration without stiffness or damping.
+   * Heads for `target`. It jumps there under reduced motion, off the browser, and when it could never settle: a state
+   * that is not a finite number, or a configuration without stiffness or damping. A target that is not a finite
+   * number is no place to go: the spring keeps its value and course, and nothing is written.
    */
   to(target: number, config?: SpringConfig): this {
+    if (!Number.isFinite(target)) return this;
     this.target = target;
     if (config) this.config = config;
     if (!inBrowser || calm(this.#element) || !settles(this)) return this.jump(target);

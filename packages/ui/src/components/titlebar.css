@@ -1,13 +1,5 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
-@layer crumza.tokens {
-  :root,
-  [data-cz-density] {
-    /* The title bar of a frameless window: a control's height and room above and below it. */
-    --cz-titlebar: calc(var(--cz-h-lg) + 8px);
-  }
-}
-
 @layer crumza.components {
   /*
    * Title bar for a frameless desktop window (a web view shell such as Electron with frame: false). The bar drags the
@@ -21,13 +13,21 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    height: var(--cz-titlebar);
+    /*
+     * A control's height and room above and below it, worked out where the bar sits, so it follows the density there.
+     * A page's own --cz-titlebar, set on the root or anywhere above, holds at every density.
+     */
+    height: var(--cz-titlebar, calc(var(--cz-h-lg) + 8px));
     padding-inline: 8px;
     color: var(--cz-ink);
     font-size: var(--cz-text);
     line-height: var(--cz-leading);
     user-select: none;
     -webkit-user-select: none;
+    /*
+     * What drags the window: -webkit-app-region is the property Electron and Chromium shells read, and --app-region
+     * says the same to shells that read a custom property instead, since their web view drops the first.
+     */
     --app-region: drag;
     -webkit-app-region: drag;
     transition: color var(--cz-smooth);
@@ -93,6 +93,7 @@
     align-self: stretch;
   }
   .cz-window-button {
+    position: relative;
     display: grid;
     place-items: center;
     padding: 0;
@@ -100,6 +101,17 @@
     background: transparent;
     color: var(--cz-ink);
     cursor: default;
+  }
+  /*
+   * On a touch screen each window button takes a finger on an invisible 44 px target about its middle, and the buttons
+   * stand apart by what those targets need, so none covers its neighbour.
+   */
+  @media (pointer: coarse) {
+    .cz-window-button::after {
+      content: "";
+      position: absolute;
+      inset: calc(50% - 22px);
+    }
   }
   .cz-window-button::before {
     content: "";
@@ -123,7 +135,7 @@
     padding-inline-start: 14px;
   }
   .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-controls {
-    gap: 8px;
+    gap: max(8px, calc(var(--cz-touch-row) - 12px));
     margin-inline-end: 12px;
   }
   .cz-titlebar:not([data-platform="windows"], [data-platform="linux"]) .cz-window-button {
@@ -233,7 +245,7 @@
   }
   /* Linux: rounded buttons with a gap, as GNOME places them. */
   .cz-titlebar[data-platform="linux"] .cz-window-controls {
-    gap: 6px;
+    gap: max(6px, calc(var(--cz-touch-row) - var(--cz-h-sm)));
     padding-inline: 4px 10px;
   }
   .cz-titlebar[data-platform="linux"] .cz-window-button {

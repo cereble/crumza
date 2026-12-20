@@ -50,14 +50,14 @@ export function Example() {
     {
       title: 'Group',
       description:
-        'Under the pointer the faces spread apart and the one in hand lifts, while one tooltip glides from face to face. In plain HTML, give each face its words in <code>data-tip</code> and its place in <code>--cz-index</code>; the React group does both.',
+        'Under the pointer the faces spread apart and the one in hand lifts, while one tooltip glides from face to face. In plain HTML, give each face its words in <code>data-tip</code>; the stylesheet gives each its place in the spread.',
       html: `
 <div class="cz-avatar-group" data-tips>
-  <span class="cz-avatar" role="img" aria-label="Asha Rao" data-tip="Asha Rao" style="--cz-index: 0">AR</span>
-  <span class="cz-avatar" data-tone="info" role="img" aria-label="Mira Kale" data-tip="Mira Kale" style="--cz-index: 1">MK</span>
-  <span class="cz-avatar" data-tone="warning" role="img" aria-label="Jon Silva" data-tip="Jon Silva" style="--cz-index: 2">JS</span>
-  <span class="cz-avatar" data-tone="success" role="img" aria-label="Dev Iyer" data-tip="Dev Iyer" style="--cz-index: 3">DI</span>
-  <span class="cz-avatar" data-tone="neutral" role="img" aria-label="4 more" data-tip="4 more" style="--cz-index: 4">+4</span>
+  <span class="cz-avatar" role="img" aria-label="Asha Rao" data-tip="Asha Rao">AR</span>
+  <span class="cz-avatar" data-tone="info" role="img" aria-label="Mira Kale" data-tip="Mira Kale">MK</span>
+  <span class="cz-avatar" data-tone="warning" role="img" aria-label="Jon Silva" data-tip="Jon Silva">JS</span>
+  <span class="cz-avatar" data-tone="success" role="img" aria-label="Dev Iyer" data-tip="Dev Iyer">DI</span>
+  <span class="cz-avatar" data-tone="neutral" role="img" aria-label="4 more" data-tip="4 more">+4</span>
 </div>`,
       react: `
 import { Avatar, AvatarGroup } from './crumza/components/avatar';
@@ -109,15 +109,16 @@ export function Example() {
   ],
   html: [
     'Avatars have no behaviour of their own. Give each one <code>role="img"</code> and the name in <code>aria-label</code>, with the initials or the photo inside.',
-    "A group's tooltip comes from the tooltip behaviour, which wires every <code>[data-tips]</code>; <code>npx crumza add avatar</code> brings it along. Each face takes its words from <code>data-tip</code> and its place in the spread from <code>--cz-index</code>, counting from 0.",
+    "A group's tooltip comes from the tooltip behaviour, which wires every <code>[data-tips]</code>; <code>npx crumza add avatar</code> brings it along. Each face takes its words from <code>data-tip</code>. Its place in the spread comes from the stylesheet, by its place in the group; an inline <code>--cz-index</code>, counting from 0, still wins.",
   ],
   accessibility: [
     'Each avatar is <code>role="img"</code>, named by <code>aria-label</code>, which React takes from <code>name</code>. A photo inside has an empty <code>alt</code>, so the name is read once.',
-    "Avatars take no focus, so a group's tooltip shows on hover only; every name is in its <code>aria-label</code> already.",
+    "Avatars take no focus, so a group's tooltip shows on hover only; every name is in its <code>aria-label</code> already, so the tooltip is never read as a second name.",
     'The presence dot is drawn in CSS and is not announced. Where it matters, say who is online in words.',
   ],
   notes: [
     'Initials sit on a soft tone, primary by default, and <code>data-tone</code> picks another. From a name, React draws the first letters of its first and last words; extra small keeps one.',
     'The presence dot stops breathing under reduced motion.',
+    "In React, <code>Avatar</code> is a server component, with no <code>'use client'</code>, so a standalone avatar sends no script. <code>AvatarGroup</code> is a small client part of its own, for the tooltip; each face's place comes from the stylesheet and its tooltip from its name.",
   ],
 };

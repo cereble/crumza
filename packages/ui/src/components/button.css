@@ -162,6 +162,24 @@
       cz-spin var(--cz-spin) linear infinite,
       cz-fade-in var(--cz-hover) var(--cz-ease) both;
   }
+  /* With less motion the mark stays still and fades slowly instead, so a wait still shows. */
+  @media (prefers-reduced-motion: reduce) {
+    .cz-button[data-state="busy"]::before {
+      animation:
+        cz-button-wait var(--cz-loop) var(--cz-ease-in-out) infinite alternate,
+        cz-fade-in var(--cz-hover) var(--cz-ease) both;
+    }
+  }
+  :where([data-motion="reduce"]) .cz-button[data-state="busy"]::before {
+    animation:
+      cz-button-wait var(--cz-loop) var(--cz-ease-in-out) infinite alternate,
+      cz-fade-in var(--cz-hover) var(--cz-ease) both;
+  }
+  @keyframes cz-button-wait {
+    from {
+      opacity: 0.5;
+    }
+  }
   .cz-button-done {
     display: none;
     fill: none;

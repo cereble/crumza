@@ -1,8 +1,11 @@
-import { combine, composing, emit } from '../lib/dom.ts';
+import { announce } from '../lib/announce.ts';
+import { composing, emit, label, labelOf, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { capture, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, Spring } from '../lib/motion/spring.ts';
+import { moveIndex, planDrag, type Span } from '../lib/reorder.ts';
+import { roveIndex } from '../lib/roving.ts';
 
 /** What `cz:reorder` carries from a sortable: the item that moved and where it landed. */
 export interface SortDetail {
@@ -14,8 +17,8 @@ export interface SortDetail {
  * A sortable list (`.cz-sortable`, its children the items; `data-orientation="horizontal"` for a row). Pressing an
  * item chooses it (`aria-selected`, `cz:select`); dragging lifts it and the others part around where it will land;
  * letting go settles everything (`cz:reorder`). On a touch screen a tap chooses, a quick swipe scrolls the list, and a
- * finger that rests on an item lifts it to drag. The Up and Down arrows (Left and Right in a row) move focus; with Alt
- * they move the item.
+ * finger that rests on an item lifts it to drag. The Up and Down arrows (Left and Right in a row, mirrored on a
+ * right-to-left page) move focus; with Alt they move the item, and `data-label-moved` on the list says where it went.
  */
 export function sortable(root: HTMLElement): Disposer {
   // A responsive rail can move below its workspace. Keep one axis for the duration of each gesture.
@@ -26,13 +29,18 @@ export function sortable(root: HTMLElement): Disposer {
     );
   const chosen = (): HTMLElement | null =>
     items().find((item) => item.getAttribute('aria-selected') === 'true') ?? null;
-  const plate = glide(root, { items: '.cz-sortable > *', selected: chosen, hover: false, press: false });
-  for (const item of items()) {
-    if (!item.hasAttribute('tabindex')) item.tabIndex = item === chosen() ? 0 : -1;
-    if (!item.hasAttribute('aria-selected')) item.setAttribute('aria-selected', 'false');
-  }
   const controller = new AbortController();
   const { signal } = controller;
+  // What wiring sets, put back when the list is disposed.
+  const t = track(signal);
+  const plate = glide(root, { items: '.cz-sortable > *', selected: chosen, hover: false, press: false });
+  for (const item of items()) {
+    if (!item.hasAttribute('tabindex')) t.attr(item, 'tabindex', item === chosen() ? '0' : '-1');
+    if (!item.hasAttribute('aria-selected')) t.attr(item, 'aria-selected', 'false');
+  }
+  // A drag in progress, or one settling, ends here when the list is disposed.
+  const live = new Set<Disposer>();
+  const nameOf = (item: HTMLElement): string => item.getAttribute('aria-label') ?? labelOf(item);
   const choose = (item: HTMLElement): void => {
     for (const other of items()) {
       other.setAttribute('aria-selected', String(other === item));
@@ -41,25 +49,42 @@ export function sortable(root: HTMLElement): Disposer {
     plate.select();
     emit(item, 'cz:select', { item, index: items().indexOf(item) });
   };
+  const spanOf = (one: HTMLElement, horizontal: boolean): Span => {
+    const box = one.getBoundingClientRect();
+    return horizontal ? { start: box.left, end: box.right } : { start: box.top, end: box.bottom };
+  };
+
+  // The springs that carry items from where they showed to their new places after a move.
+  const flying = new Map<HTMLElement, Spring>();
+  const land = (): void => {
+    for (const [one, spring] of flying) {
+      spring.stop();
+      one.style.removeProperty('translate');
+    }
+    flying.clear();
+  };
   /** Moves an item to `to` and lets every item spring from where it showed. */
   const settle = (item: HTMLElement, to: number, shown: Map<HTMLElement, number>, horizontal: boolean): void => {
+    land();
     const list = items();
     const from = list.indexOf(item);
     if (to !== from) {
       const anchor = list[to];
       if (anchor) to > from ? anchor.after(item) : anchor.before(item);
     }
-    const spring = SPRING.smooth;
     for (const one of items()) {
-      const box = one.getBoundingClientRect();
-      const now = horizontal ? box.left : box.top;
+      const now = spanOf(one, horizontal).start;
       const delta = (shown.get(one) ?? now) - now;
       if (Math.abs(delta) < 0.5) continue;
-      const s = new Spring(delta, {
-        config: spring,
+      const spring: Spring = new Spring(delta, {
+        config: SPRING.smooth,
         onUpdate: (v) => (one.style.translate = Math.abs(v) < 0.01 ? '' : horizontal ? `${v}px 0` : `0 ${v}px`),
+        onRest: () => {
+          if (flying.get(one) === spring) flying.delete(one);
+        },
       });
-      s.to(0);
+      flying.set(one, spring);
+      spring.to(0);
     }
     plate.select();
     if (to !== from) emit(item, 'cz:reorder', { item, index: items().indexOf(item) } satisfies SortDetail);
@@ -83,25 +108,22 @@ export function sortable(root: HTMLElement): Disposer {
         target.focus({ preventScroll: true });
       };
       if (!touch) take();
+      // Pressing while items still spring into place lands them, so the drag measures where they are.
+      land();
       const list = items();
       const from = list.indexOf(target);
-      const boxes = list.map((one) => one.getBoundingClientRect());
       const horizontal = across();
+      const spans = list.map((one) => spanOf(one, horizontal));
       const start = horizontal ? event.clientX : event.clientY;
-      const size = (horizontal ? boxes[from]?.width : boxes[from]?.height) ?? 0;
-      const gap =
-        list.length > 1
-          ? ((horizontal ? boxes[1]?.left : boxes[1]?.top) ?? 0) -
-            ((horizontal ? boxes[0]?.right : boxes[0]?.bottom) ?? 0)
-          : 0;
-      const centres = boxes.map((box) => (horizontal ? box.left + box.width / 2 : box.top + box.height / 2));
+      // What the drag sets, put back as it ends or when the list is disposed mid-drag.
+      const gesture = track();
       const springs = new Map<HTMLElement, Spring>();
       const offset = (one: HTMLElement): Spring => {
         let spring = springs.get(one);
         if (!spring) {
           spring = new Spring(0, {
             config: SPRING.smooth,
-            onUpdate: (v) => (one.style.translate = v === 0 ? '' : horizontal ? `${v}px 0` : `0 ${v}px`),
+            onUpdate: (v) => gesture.style(one, 'translate', v === 0 ? null : horizontal ? `${v}px 0` : `0 ${v}px`),
           });
           springs.set(one, spring);
         }
@@ -113,8 +135,8 @@ export function sortable(root: HTMLElement): Disposer {
       let to = from;
       const lift = (): void => {
         dragging = true;
-        target.dataset.lifted = '';
-        root.dataset.dragging = '';
+        gesture.attr(target, 'data-lifted', '');
+        gesture.attr(root, 'data-dragging', '');
         capture(target, event.pointerId);
       };
       const release = hold.press(event, () => {
@@ -123,6 +145,15 @@ export function sortable(root: HTMLElement): Disposer {
         take();
         lift();
       });
+      const stop = (): void => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        release();
+        for (const spring of springs.values()) spring.stop();
+        gesture();
+        live.delete(stop);
+      };
       const move = (moved: PointerEvent): void => {
         if (moved.pointerId !== event.pointerId) return;
         const delta = (horizontal ? moved.clientX : moved.clientY) - start;
@@ -131,43 +162,28 @@ export function sortable(root: HTMLElement): Disposer {
           if (!ready || Math.abs(delta) < 5) return;
           lift();
         }
-        const first = centres[0] ?? 0;
-        const last = centres.at(-1) ?? 0;
-        const own = centres[from] ?? 0;
-        const shift = Math.min(last - own, Math.max(first - own, delta));
-        offset(target).jump(shift);
-        const centre = own + shift;
-        to = from;
+        const plan = planDrag(spans, from, delta);
+        to = plan.to;
         list.forEach((one, i) => {
-          if (one === target) return;
-          const c = centres[i] ?? 0;
-          const passed = i > from ? centre > c : centre < c;
-          if (passed) to = i > from ? Math.max(to, i) : Math.min(to, i);
-          offset(one).to(passed ? (i > from ? -(size + gap) : size + gap) : 0);
+          if (one === target) offset(one).jump(plan.shift);
+          else offset(one).to(plan.offsets[i] ?? 0);
         });
         plate.select({ instant: true });
       };
       const end = (ended: PointerEvent): void => {
         if (ended.pointerId !== event.pointerId) return;
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', end);
-        window.removeEventListener('pointercancel', end);
-        release();
-        if (!dragging) {
+        // Where each item shows now, read before the drag's offsets come off, so each springs on from there.
+        const shown = dragging ? new Map(list.map((one) => [one, spanOf(one, horizontal).start])) : null;
+        stop();
+        if (!shown) {
           if (touch && ended.type === 'pointerup' && !far) take();
           return;
         }
         // A finger lifted after a drag may still send a click, which would press an item that is a link or a button.
         if (touch) swallowClick();
-        delete root.dataset.dragging;
-        const shown = new Map(
-          list.map((one) => [one, horizontal ? one.getBoundingClientRect().left : one.getBoundingClientRect().top]),
-        );
-        for (const spring of springs.values()) spring.stop();
-        for (const one of list) one.style.translate = '';
-        delete target.dataset.lifted;
         settle(target, to, shown, horizontal);
       };
+      live.add(stop);
       window.addEventListener('pointermove', move, { signal });
       window.addEventListener('pointerup', end, { signal });
       window.addEventListener('pointercancel', end, { signal });
@@ -179,45 +195,42 @@ export function sortable(root: HTMLElement): Disposer {
     (event) => {
       const item = event.target instanceof HTMLElement && event.target.parentElement === root ? event.target : null;
       if (!item || composing(event)) return;
-      const horizontal = across();
-      const back = horizontal ? 'ArrowLeft' : 'ArrowUp';
-      const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
-      if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        const list = items();
-        const edge = event.key === 'Home' ? list[0] : list.at(-1);
-        if (edge) {
-          choose(edge);
-          edge.focus();
-        }
-        return;
-      }
-      if (event.key !== back && event.key !== forward && event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      const list = items();
-      const index = list.indexOf(item);
       if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
         choose(item);
         return;
       }
-      const to = Math.max(0, Math.min(list.length - 1, index + (event.key === forward ? 1 : -1)));
+      const horizontal = across();
+      const list = items();
+      const index = list.indexOf(item);
+      const way = { orientation: horizontal ? 'horizontal' : 'vertical', rtl: horizontal && rtl(root) } as const;
       if (event.altKey) {
-        const shown = new Map(
-          list.map((one) => [one, horizontal ? one.getBoundingClientRect().left : one.getBoundingClientRect().top]),
-        );
+        const to = moveIndex(event, index, list.length, way);
+        if (to === null) return;
+        event.preventDefault();
+        if (to === index) return;
+        const shown = new Map(list.map((one) => [one, spanOf(one, horizontal).start]));
         settle(item, to, shown, horizontal);
         item.focus();
-      } else {
-        const next = list[to];
-        if (next) {
-          choose(next);
-          next.focus();
-        }
+        const words = label(root, 'moved', { name: nameOf(item), position: to + 1, total: list.length });
+        announce(words);
+        return;
       }
+      const next = list[roveIndex(event, index, list.length, { ...way, wrap: false }) ?? -1];
+      if (!next) return;
+      event.preventDefault();
+      choose(next);
+      next.focus();
     },
     { signal },
   );
-  return combine([() => controller.abort(), hold.destroy, plate.destroy]);
+  return () => {
+    for (const stop of [...live]) stop();
+    land();
+    controller.abort();
+    hold.destroy();
+    plate.destroy();
+  };
 }
 
 /** Wires this component for `enhance()`. */

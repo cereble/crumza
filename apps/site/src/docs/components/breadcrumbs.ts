@@ -23,6 +23,7 @@ import { Breadcrumbs } from './crumza/components/breadcrumbs';
 export function Example() {
   return (
     <Breadcrumbs
+      aria-label="Breadcrumb"
       items={[
         { label: 'Harbor', href: '#harbor' },
         { label: 'Billing', href: '#billing' },
@@ -50,7 +51,10 @@ import { Breadcrumbs } from './crumza/components/breadcrumbs';
 
 export function Example() {
   return (
-    <Breadcrumbs items={[{ label: 'Harbor', href: '#harbor' }, { label: 'Settings' }, { label: 'Members' }]} />
+    <Breadcrumbs
+      aria-label="Breadcrumb"
+      items={[{ label: 'Harbor', href: '#harbor' }, { label: 'Settings' }, { label: 'Members' }]}
+    />
   );
 }`,
     },
@@ -67,8 +71,7 @@ export function Example() {
       name: 'aria-label',
       html: 'aria-label',
       values: 'words',
-      fallback: 'Breadcrumb',
-      description: 'The name of the navigation.',
+      description: 'The name of the navigation, in your language, such as Breadcrumb. Required in React.',
     },
   ],
   keyboard: [
@@ -76,7 +79,7 @@ export function Example() {
     ['Enter', 'Follows the focused link.'],
   ],
   accessibility: [
-    'A <code>&lt;nav&gt;</code> named Breadcrumb by default, holding an ordered list.',
+    'A <code>&lt;nav&gt;</code> named by its <code>aria-label</code>, holding an ordered list.',
     'The current page is text with <code>aria-current="page"</code>, never a link.',
     'The chevrons are drawn by the stylesheet, so they are not read out.',
     'Focus shows the way hover does, as a wash, with no ring.',

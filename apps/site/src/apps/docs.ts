@@ -15,8 +15,8 @@ const home = [
     'Font',
     `<div class="cz-ribbon-stack">
       <div class="cz-toolbar" role="toolbar" aria-label="Font">
-        <button type="button" class="cz-button" data-variant="soft" data-size="sm" popovertarget="DOC-font">Inter${icon('i-chevron', 'cz-chevron')}</button>
-        <button type="button" class="cz-button" data-variant="soft" data-size="sm" popovertarget="DOC-size">13${icon('i-chevron', 'cz-chevron')}</button>
+        <button type="button" class="cz-button" data-variant="soft" data-size="sm" aria-haspopup="menu" popovertarget="DOC-font">Inter${icon('i-chevron', 'cz-chevron')}</button>
+        <button type="button" class="cz-button" data-variant="soft" data-size="sm" aria-haspopup="menu" popovertarget="DOC-size">13${icon('i-chevron', 'cz-chevron')}</button>
       </div>
       <div class="cz-toolbar" role="toolbar" aria-label="Style" data-tips>
         ${toggle('i-bold', 'Bold ⌘B', false, ' data-command="bold"')}${toggle('i-italic', 'Italic ⌘I', false, ' data-command="italic"')}${toggle('i-underline', 'Underline ⌘U', false, ' data-command="underline"')}${toggle('i-strike', 'Strikethrough', false, ' data-command="strikeThrough"')}
@@ -93,7 +93,7 @@ export const docsApp = (id = 'docs'): string =>
     ['View', view],
   ])}
   <div class="dx-desk">
-    <div class="cz-findbar" data-target="${id}-page" data-loop="find" hidden>
+    <div class="cz-findbar" data-target="${id}-page" data-loop="find" data-label-count="{n} of {total}" data-label-empty="No results" hidden>
       <div class="cz-findbar-row">
         <input class="cz-findbar-input" data-find placeholder="Find in the document" aria-label="Find">
         <span class="cz-findbar-count" data-find-count></span>

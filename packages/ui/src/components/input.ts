@@ -1,4 +1,4 @@
-import { noop } from '../lib/dom.ts';
+import { noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 
@@ -10,13 +10,20 @@ export function clearButton(button: HTMLButtonElement): Disposer {
   const group = button.parentElement;
   const input = group?.querySelector<HTMLInputElement>('.cz-input');
   if (!group || !input) return noop;
-  const sync = (): void => {
-    group.toggleAttribute('data-empty', input.value === '');
-  };
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track(signal);
+  const sync = (): void => t.attr(group, 'data-empty', input.value === '' ? '' : null);
+  let resetting = 0;
   input.addEventListener('input', sync, { signal });
-  input.form?.addEventListener('reset', () => window.setTimeout(sync), { signal });
+  input.form?.addEventListener(
+    'reset',
+    () => {
+      window.clearTimeout(resetting);
+      resetting = window.setTimeout(sync);
+    },
+    { signal },
+  );
   button.addEventListener(
     'click',
     () => {
@@ -28,8 +35,8 @@ export function clearButton(button: HTMLButtonElement): Disposer {
   );
   sync();
   return () => {
+    window.clearTimeout(resetting);
     controller.abort();
-    group.removeAttribute('data-empty');
   };
 }
 

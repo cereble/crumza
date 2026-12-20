@@ -9,10 +9,11 @@ import {
   useId,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { placeBelow, rtl } from '../lib/dom.ts';
+import { follow, rtl } from '../lib/dom.ts';
 import { cx, useControllable, useMergedRef } from '../lib/react.ts';
 import { Button, type ButtonProps } from './button.tsx';
 
@@ -28,6 +29,8 @@ export interface PopoverState {
   readonly open: boolean;
   /** Opens or closes the popover, as a button inside it does when its job is done. */
   readonly setOpen: (open: boolean) => void;
+  /** Whether the parent keeps the open state: then the panel opens and closes only as `open` says. */
+  readonly controlled: boolean;
 }
 
 const PopoverContext = createContext<PopoverState | null>(null);
@@ -57,10 +60,11 @@ export interface PopoverProps {
 export function Popover({ open, defaultOpen = false, onOpenChange, children }: PopoverProps): ReactElement {
   const [current, setOpen] = useControllable(open, defaultOpen, onOpenChange);
   const id = useId();
+  const controlled = open !== undefined;
   const state = useMemo<PopoverState>(
     // An anchor name is a CSS ident, so anything an ident cannot hold is left out of it.
-    () => ({ id, anchor: `--cz-anchor${id.replace(/[^\w-]/g, '')}`, open: current, setOpen }),
-    [id, current, setOpen],
+    () => ({ id, anchor: `--cz-anchor${id.replace(/[^\w-]/g, '')}`, open: current, setOpen, controlled }),
+    [id, current, setOpen, controlled],
   );
   return <PopoverContext value={state}>{children}</PopoverContext>;
 }
@@ -132,9 +136,11 @@ export function PopoverContent({
   children,
   ...props
 }: PopoverContentProps): ReactElement {
-  const { id, anchor, open, setOpen } = usePopover();
+  const { id, anchor, open, setOpen, controlled } = usePopover();
   const own = useRef<HTMLDivElement>(null);
   const merged = useMergedRef(own, ref);
+  // Bumped when the browser closes a panel its parent keeps open, so the state is put back on the page.
+  const [check, recheck] = useReducer((count: number) => count + 1, 0);
 
   // The open state drives the native popover; the browser closing it on its own comes back through toggle. A new
   // container draws a new panel, which opens too if it should.
@@ -143,6 +149,14 @@ export function PopoverContent({
     if (!panel || panel.matches(':popover-open') === open) return;
     if (open) panel.showPopover();
     else panel.hidePopover();
+  }, [open, container, check]);
+
+  // Where CSS anchor positioning is missing, script keeps the open panel by its trigger as the page scrolls.
+  useLayoutEffect(() => {
+    const panel = own.current;
+    const trigger = panel ? opener(panel) : null;
+    if (!open || !panel || !trigger) return;
+    return follow(trigger, panel);
   }, [open, container]);
 
   // Children settle one after another, each by its place.
@@ -162,18 +176,27 @@ export function PopoverContent({
       className={cx('cz-popover', className)}
       style={{ ...style, positionAnchor: anchor, positionArea: area(side, align) }}
       onBeforeToggle={(event) => {
+        // React hands a popover inside this one its toggles too; they are that one's own.
+        if (event.target !== event.currentTarget) return;
         onBeforeToggle?.(event);
+        // A parent that keeps the state decides: its trigger only asks, and the panel opens once open says so.
+        if (event.newState === 'open' && controlled && !open) {
+          event.preventDefault();
+          setOpen(true);
+          return;
+        }
         const trigger = opener(event.currentTarget);
         if (event.newState === 'open' && trigger) {
           event.currentTarget.style.setProperty('--cz-origin', originOf(trigger, side, align));
         }
       }}
       onToggle={(event) => {
+        if (event.target !== event.currentTarget) return;
         onToggle?.(event);
         const shown = event.newState === 'open';
-        const trigger = opener(event.currentTarget);
-        if (shown && trigger) placeBelow(trigger, event.currentTarget);
         setOpen(shown);
+        // Closed by the browser (Escape, a click outside) while the parent keeps it open: it opens again.
+        if (controlled && shown !== open) recheck();
       }}
     >
       {children}

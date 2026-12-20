@@ -1,3 +1,4 @@
+import { opened } from '../overlays.ts';
 import { animate, cancelAnimations, EASE_IN, EASE_OUT } from './animate.ts';
 import { calm } from './env.ts';
 import { SPRING, springEasing } from './spring.ts';
@@ -46,9 +47,10 @@ const closing = new WeakMap<HTMLDialogElement, Closing>();
 
 /**
  * Opens a modal dialog that grows out of `trigger` over a dimming page, or from its own centre when the trigger has
- * no box. Children marked `data-stagger` settle in one after another. Opening a dialog that is closing takes the
- * close back: it grows again from where it had got to. Resolves when the dialog has landed; at once for a dialog
- * already open.
+ * no box, and reports it to the overlay stack (`opened()`), for engines that send no toggle event for dialogs.
+ * Children marked `data-stagger` settle in one after another. Opening a dialog that is closing takes the close back:
+ * it grows again from where it had got to; one the browser closed meanwhile (Escape, `close()`, a form) opens
+ * afresh. Resolves when the dialog has landed; at once for a dialog already open.
  */
 export async function openFrom(dialog: HTMLDialogElement, trigger?: Element | null): Promise<void> {
   const close = closing.get(dialog);
@@ -57,19 +59,23 @@ export async function openFrom(dialog: HTMLDialogElement, trigger?: Element | nu
     closing.delete(dialog);
     const from = frame(dialog);
     cancelOwn(dialog);
-    if (calm(dialog)) return;
-    dialog.animate({ opacity: [from.opacity, '1'] }, { duration: 180, easing: EASE_OUT });
-    dialog.animate({ opacity: [from.dim, '1'] }, { duration: 260, easing: EASE_OUT, pseudoElement: '::backdrop' });
-    await animate(
-      dialog,
-      { transform: [from.transform, 'none'], filter: [from.filter, 'blur(0)'] },
-      springEasing(SPRING.smooth),
-    );
-    return;
+    // Closed by the browser meanwhile, it opens afresh below; the close's held frames, the backdrop's too, are gone.
+    if (dialog.open) {
+      if (calm(dialog)) return;
+      dialog.animate({ opacity: [from.opacity, '1'] }, { duration: 180, easing: EASE_OUT });
+      dialog.animate({ opacity: [from.dim, '1'] }, { duration: 260, easing: EASE_OUT, pseudoElement: '::backdrop' });
+      await animate(
+        dialog,
+        { transform: [from.transform, 'none'], filter: [from.filter, 'blur(0)'] },
+        springEasing(SPRING.smooth),
+      );
+      return;
+    }
   }
   if (dialog.open) return;
   cancelAnimations(dialog);
   dialog.showModal();
+  opened(dialog);
   if (calm(dialog)) return;
   const growing = animate(
     dialog,
@@ -93,7 +99,7 @@ export async function openFrom(dialog: HTMLDialogElement, trigger?: Element | nu
 /**
  * Shrinks a dialog back into `trigger`, or toward its own centre when the trigger has no box, then closes it with
  * `returnValue`. A second call waits for the first. An `openFrom` during the close takes it back: the dialog stays
- * open and the promise still resolves.
+ * open (or opens again, when the browser closed it meanwhile) and the promise still resolves.
  */
 export function closeTo(dialog: HTMLDialogElement, trigger?: Element | null, returnValue?: string): Promise<void> {
   const pending = closing.get(dialog);

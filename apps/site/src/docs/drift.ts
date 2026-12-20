@@ -81,23 +81,27 @@ const NATIVE_KEYS = new Set(['Enter', ' ', 'Escape']);
 const stripComments = (code: string): string =>
   code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
-/** The code of a page's own items, React and plain HTML, comments taken out. */
-function ownCode(names: readonly string[]): string {
+// Every script of an item, and the plain HTML ones alone: behaviours and the modules they share with React.
+const SCRIPTS = /\.tsx?$/;
+const PLAIN = /\.ts$/;
+
+/** The code of a page's own items, React and plain HTML unless `scripts` narrows it, comments taken out. */
+function ownCode(names: readonly string[], scripts: RegExp = SCRIPTS): string {
   const { items, source } = kit();
   return names
     .flatMap((name) => items.get(name)?.files ?? [])
-    .filter((file) => /\.tsx?$/.test(file.path))
+    .filter((file) => scripts.test(file.path))
     .map((file) => stripComments(source(file.path)))
     .join('\n');
 }
 
 /** The code and styles of a page's items and everything they bring. */
-function closureText(names: readonly string[]): { code: string; css: string } {
+function closureText(names: readonly string[], scripts: RegExp = SCRIPTS): { code: string; css: string } {
   const { items, source, closure } = kit();
   const files = [...closure(names)].flatMap((name) => items.get(name)?.files ?? []);
   return {
     code: files
-      .filter((file) => /\.tsx?$/.test(file.path))
+      .filter((file) => scripts.test(file.path))
       .map((file) => stripComments(source(file.path)))
       .join('\n'),
     css: files
@@ -188,7 +192,10 @@ export function checkProps(doc: ComponentDoc, pages: readonly string[] = [doc.sl
   const problems: string[] = [];
   const listed = listedProps(doc);
   if (listed.length === 0) return problems;
-  const closure = [...kit().closure(named(doc))];
+  // What a table may list is declared by the components the page brings. The kit's libraries declare options of their
+  // own, such as the roving helper's orientation, and those are no component's props.
+  const { items, closure: closureOf } = kit();
+  const closure = [...closureOf(named(doc))].filter((name) => items.get(name)?.type !== 'lib');
   const known = new Set([...declaredProps(closure).values()].flatMap((set) => [...set]));
   for (const name of listed) {
     if (known.has(name) || NATIVE_PROPS.has(name) || /^(aria|data)-/.test(name)) continue;
@@ -228,6 +235,11 @@ function attributesIn(code: string): { read: Set<string>; written: Set<string> }
   for (const match of code.matchAll(/(?:set|toggle|remove)Attribute\(\s*['"`](data-[a-z-]+)/g)) {
     written.add(match[1] ?? '');
   }
+  // The kit's own helpers: `track().attr()` writes an attribute, and `label(root, 'name')` reads data-label-name.
+  for (const match of code.matchAll(/\.attr\(\s*[\w.?]+\s*,\s*['"`](data-[a-z-]+)/g)) written.add(match[1] ?? '');
+  for (const match of code.matchAll(/\blabel\(\s*[\w.]+\s*,\s*['"`]([a-z][a-z-]*)['"`]/g)) {
+    read.add(`data-label-${match[1]}`);
+  }
   for (const match of code.matchAll(/\[(data-[a-z-]+)/g)) read.add(match[1] ?? '');
   // In React, an attribute the component renders is its own doing.
   for (const match of code.matchAll(/\s(data-[a-z-]+)=[{"']/g)) written.add(match[1] ?? '');
@@ -236,12 +248,18 @@ function attributesIn(code: string): { read: Set<string>; written: Set<string> }
 
 /**
  * The `data-*` attributes a page's own code reads and nothing among its items writes: the options a page must
- * document. A state attribute another part sets, such as a chip's data-leaving, is not one.
+ * document. A state attribute another part sets, such as a chip's data-leaving, is not one. The plain HTML side is
+ * also judged by itself: an attribute a behaviour reads and only a React component writes follows a prop in React, and
+ * in plain HTML it is the author who writes it, so it is an option there too.
  */
-function attributeInputs(own: string, closure: string): Set<string> {
-  const { read } = attributesIn(own);
-  const { written } = attributesIn(closure);
-  return new Set([...read].filter((name) => !written.has(name) && !GLOBAL_ATTRIBUTES.has(name)));
+function attributeInputs(names: readonly string[]): Set<string> {
+  const { code } = closureText(names);
+  const inputs = (own: string, closure: string): string[] => {
+    const { written } = attributesIn(closure);
+    return [...attributesIn(own).read].filter((name) => !written.has(name) && !GLOBAL_ATTRIBUTES.has(name));
+  };
+  const plain = { own: ownCode(names, PLAIN), closure: closureText(names, PLAIN).code };
+  return new Set([...inputs(ownCode(names), code), ...inputs(plain.own, plain.closure)]);
 }
 
 /** Attributes a behaviour reads that the page never names, and attributes the page names that nothing reads. */
@@ -249,7 +267,7 @@ export function checkAttributes(doc: ComponentDoc): string[] {
   const problems: string[] = [];
   const said = everything(doc);
   const { code, css } = closureText(named(doc));
-  for (const name of attributeInputs(ownCode(named(doc)), code)) {
+  for (const name of attributeInputs(named(doc))) {
     if (!said.includes(name)) problems.push(`${doc.slug}: the code reads ${name}, which the page never mentions.`);
   }
   const { read, written } = attributesIn(code);
@@ -299,6 +317,20 @@ function handledKeys(code: string): Set<string> {
   }
   // A space is often written as a comparison with ' ' only where keys are read; other spaces are join(' ') and the like.
   if (keys.has(' ') && !/key\s*===?\s*' '|case ' ':|\[' '|' ',|, ' '\]/.test(code)) keys.delete(' ');
+  // Keys that reach a part through the kit's roving helper, which names none of them in the part's own code: Home and
+  // End, and the arrows of each orientation the part asks for (left and right when it names none).
+  if (/from\s+['"][^'"]*\/roving(?:\.ts)?['"]/.test(code)) {
+    const named = [...code.matchAll(/orientation:[^,}\n]*/g)].flatMap((match) => [
+      ...match[0].matchAll(/['"`](horizontal|vertical|both|grid)['"`]/g),
+    ]);
+    const ways = new Set(named.map((match) => match[1] ?? ''));
+    if (ways.size === 0) ways.add('horizontal');
+    keys.add('Home').add('End');
+    for (const way of ways) {
+      if (way !== 'vertical') keys.add('ArrowLeft').add('ArrowRight');
+      if (way !== 'horizontal') keys.add('ArrowUp').add('ArrowDown');
+    }
+  }
   return keys;
 }
 

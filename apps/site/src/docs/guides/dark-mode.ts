@@ -5,7 +5,7 @@ const TOGGLE = `
 import { ThemeToggle } from './crumza/components/theme-toggle';
 
 export function Example() {
-  return <ThemeToggle />;
+  return <ThemeToggle aria-label="Dark mode" />;
 }`;
 
 export const darkMode: Guide = {

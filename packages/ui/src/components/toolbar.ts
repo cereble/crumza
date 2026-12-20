@@ -1,39 +1,31 @@
-import { anchor, closest, combine, composing, emit, labelOf, placeBelow, rtl } from '../lib/dom.ts';
+import { anchor, closest, combine, composing, emit, label, placeBelow, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { calm, type Disposer, uniqueId } from '../lib/motion/env.ts';
+import { type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
-import { SPRING, springEasing } from '../lib/motion/spring.ts';
-import { menu } from './menu.ts';
+import { menuBehavior } from './menu-core.ts';
 import { popover } from './popover.ts';
+import {
+  controlsOf,
+  nameOf,
+  overflowStart,
+  pop,
+  type ToolbarChangeDetail,
+  textEntry,
+  toolbarKey,
+} from './toolbar-core.ts';
 
-/** What `cz:change` carries when a toggle in a toolbar turns on or off. */
-export interface ToolbarChangeDetail {
-  readonly item: HTMLElement;
-  readonly pressed: boolean;
-  readonly value: string;
-}
+export type { ToolbarChangeDetail } from './toolbar-core.ts';
 
-const FOCUSABLE = 'button, input, select, textarea, a[href], [tabindex]';
 const MORE_ICON =
   '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25" fill="currentColor"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/><circle cx="12.5" cy="8" r="1.25" fill="currentColor"/></svg>';
-
-const textEntry = (element: Element): boolean =>
-  element.matches('input:not([type="button"], [type="checkbox"], [type="radio"]), textarea, select, [contenteditable]');
-
-/** Pops a toggle's icon as it turns on. */
-function pop(button: HTMLElement): void {
-  const icon = button.querySelector('svg');
-  if (!icon || calm(button)) return;
-  const { duration, easing } = springEasing(SPRING.pop);
-  icon.animate([{ scale: 0.7 }, { scale: 1 }], { duration, easing });
-}
 
 /**
  * A toolbar (`[role=toolbar]`): one Tab stop, with the arrows, Home and End moving between its controls (a text
  * field keeps its own arrows). One plate glides under the pointer. A button with `aria-pressed` toggles; in a
  * `.cz-toolbar-group[data-single]` exactly one stays pressed and the group's own plate slides to it. Either fires
  * `cz:change` with a `ToolbarChangeDetail` (`data-manual` leaves the state to the app). With `data-overflow`, what
- * no longer fits moves into a More menu at the end, as rows that do what the buttons do.
+ * no longer fits moves into a More menu at the end, as rows that do what the buttons do; `data-label-more` on the
+ * toolbar names its button.
  */
 export function toolbar(root: HTMLElement): Disposer {
   const undo: Disposer[] = [];
@@ -49,27 +41,21 @@ export function toolbar(root: HTMLElement): Disposer {
     plates.set(group, plate);
     undo.push(plate.destroy);
   }
-  if (!root.hasAttribute('role')) root.setAttribute('role', 'toolbar');
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track(signal);
+  if (!root.hasAttribute('role')) t.attr(root, 'role', 'toolbar');
 
   // One Tab stop: the control last used, or the first.
-  const controls = (): HTMLElement[] =>
-    [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-      (control) =>
-        !control.closest('.cz-popover, [data-overflowed]') &&
-        !control.matches(':disabled, .cz-glide') &&
-        control.getClientRects().length > 0,
-    );
   const rove = (to: HTMLElement | undefined): void => {
-    for (const control of controls()) control.tabIndex = control === to ? 0 : -1;
+    for (const control of controlsOf(root)) t.attr(control, 'tabindex', control === to ? '0' : '-1');
   };
-  rove(controls()[0]);
+  rove(controlsOf(root)[0]);
   root.addEventListener(
     'focusin',
     (event) => {
       const control = event.target instanceof HTMLElement ? event.target : null;
-      if (control && controls().includes(control)) rove(control);
+      if (control && controlsOf(root).includes(control)) rove(control);
     },
     { signal },
   );
@@ -77,22 +63,15 @@ export function toolbar(root: HTMLElement): Disposer {
     'keydown',
     (event) => {
       const target = event.target instanceof HTMLElement ? event.target : null;
-      if (!target || composing(event) || textEntry(target) || target.closest('.cz-popover')) return;
-      const list = controls();
-      const index = list.indexOf(target);
-      if (index < 0) return;
-      const forward = rtl(root) ? 'ArrowLeft' : 'ArrowRight';
-      const back = rtl(root) ? 'ArrowRight' : 'ArrowLeft';
-      const next =
-        event.key === forward
-          ? list[(index + 1) % list.length]
-          : event.key === back
-            ? list[(index - 1 + list.length) % list.length]
-            : event.key === 'Home'
-              ? list[0]
-              : event.key === 'End'
-                ? list.at(-1)
-                : undefined;
+      if (!target || composing(event) || target.closest('.cz-popover')) return;
+      const list = controlsOf(root);
+      const to = toolbarKey(event.key, {
+        index: list.indexOf(target),
+        count: list.length,
+        rtl: rtl(root),
+        typing: textEntry(target),
+      });
+      const next = to === null ? undefined : list[to];
       if (!next) return;
       event.preventDefault();
       next.focus();
@@ -118,7 +97,7 @@ export function toolbar(root: HTMLElement): Disposer {
         plates.get(group)?.select();
       } else button.setAttribute('aria-pressed', String(pressed));
       if (pressed) pop(button);
-      const detail: ToolbarChangeDetail = { item: button, pressed, value: button.dataset.value ?? labelFor(button) };
+      const detail: ToolbarChangeDetail = { item: button, pressed, value: button.dataset.value ?? nameOf(button) };
       emit(button, 'cz:change', detail);
     },
     { signal },
@@ -126,15 +105,6 @@ export function toolbar(root: HTMLElement): Disposer {
 
   if (root.hasAttribute('data-overflow')) undo.push(overflow(root));
   return combine([() => controller.abort(), ...undo]);
-}
-
-/** A button's name for a menu row: its label, its tooltip without the key hint, or its text. */
-function labelFor(button: HTMLElement): string {
-  return (
-    button.getAttribute('aria-label') ??
-    button.dataset.tip?.replace(/\s+\S*[⌘⌥⇧⌃]\S*$/u, '') ??
-    labelOf(button)
-  ).trim();
 }
 
 /** Moves what does not fit into a More menu at the end of the toolbar, and back as the row grows. */
@@ -145,7 +115,9 @@ function overflow(root: HTMLElement): Disposer {
   more.className = 'cz-button cz-toolbar-more';
   more.dataset.variant = 'ghost';
   more.dataset.icon = '';
-  more.setAttribute('aria-label', 'More');
+  const name = label(root, 'more');
+  more.setAttribute('aria-label', name);
+  more.setAttribute('aria-haspopup', 'menu');
   more.setAttribute('popovertarget', id);
   more.innerHTML = MORE_ICON;
   const list = document.createElement('div');
@@ -155,7 +127,7 @@ function overflow(root: HTMLElement): Disposer {
   list.setAttribute('role', 'menu');
   root.append(more);
   document.body.append(list);
-  const undoMenu = combine([menu(list), popover(list)]);
+  const undoMenu = combine([menuBehavior(list), popover(list)]);
   const mirrors = new Map<HTMLElement, HTMLElement>();
 
   const items = (): HTMLElement[] =>
@@ -173,7 +145,7 @@ function overflow(root: HTMLElement): Disposer {
     if (button.matches(':disabled')) row.disabled = true;
     const icon = pressed === null ? button.querySelector('svg')?.cloneNode(true) : null;
     if (icon) row.append(icon);
-    row.append(labelFor(button));
+    row.append(nameOf(button));
     mirrors.set(row, button);
     return row;
   };
@@ -223,14 +195,12 @@ function overflow(root: HTMLElement): Disposer {
     }
     more.hidden = false;
     box = root.getBoundingClientRect();
-    const room = box.width - more.offsetWidth - 4;
-    const hidden: HTMLElement[] = [];
-    for (const item of placed) {
-      if (hidden.length > 0 || endOf(item) > room) hidden.push(item);
-    }
-    // A separator never ends the row.
-    const shown = placed.filter((item) => !hidden.includes(item));
-    if (shown.at(-1)?.matches('.cz-toolbar-sep')) hidden.unshift(shown.at(-1) as HTMLElement);
+    const cut = overflowStart(
+      placed.map(endOf),
+      box.width - more.offsetWidth - 4,
+      placed.map((item) => item.matches('.cz-toolbar-sep')),
+    );
+    const hidden = placed.slice(cut);
     for (const item of hidden) item.dataset.overflowed = '';
     // A pixel or two over with nothing actually cut off needs no More button.
     more.hidden = hidden.length === 0;

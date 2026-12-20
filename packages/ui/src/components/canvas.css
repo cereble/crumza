@@ -87,6 +87,36 @@
   .cz-selection[data-shown] {
     opacity: 1;
   }
+  /*
+   * Keyboard focus: the object the keys are on wears the focus colour, as a tint with hairline edges, and the plate
+   * follows the keys from object to object. It shows only while the keys drive a focused canvas. The behaviour pins it
+   * to the physical top left and places it by a translate, as it does the selection box.
+   */
+  .cz-canvas-focus {
+    --_c: var(--cz-focus);
+    position: absolute;
+    top: 0;
+    z-index: var(--cz-z-lift);
+    background:
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 100% / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 100% 0 / 1px 100% no-repeat,
+      color-mix(in oklab, var(--_c) 16%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-canvas:focus > .cz-canvas-focus[data-shown] {
+    opacity: 1;
+  }
+  /* Forced colours (Windows High Contrast) drop the tint, so the focused object rings itself in the system colour. */
+  @media (forced-colors: active) {
+    .cz-canvas-focus {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
   .cz-handle {
     position: absolute;
     width: 9px;

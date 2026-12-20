@@ -3,13 +3,16 @@ import {
   type Ref,
   type RefCallback,
   type RefObject,
+  type SyntheticEvent,
   useCallback,
   useEffect,
   useInsertionEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
 } from 'react';
+import type { Behavior, Disposer } from './enhance.ts';
 
 export { cx } from './cx.ts';
 
@@ -25,9 +28,9 @@ export function useLatest<T>(value: T): { readonly current: T } {
 /**
  * A value the parent can control, with `value` and `onChange`, or leave to the component, starting at `fallback`.
  * Returns the value in force and a setter that tells the parent about every change. The setter never changes, and
- * compares against the value in force when it is called, not when it was made. A parent that lets go of the value
- * (passes undefined after a value) leaves the component at the last value it set; switching between the two warns, as
- * React's own inputs do.
+ * compares against the last value it accepted or rendered: two calls in one event see each other, so the second wins
+ * and the same value twice is one change. A parent that lets go of the value (passes undefined after a value) leaves
+ * the component at the last value it set; switching between the two warns, as React's own inputs do.
  */
 export function useControllable<T>(
   value: T | undefined,
@@ -50,17 +53,39 @@ export function useControllable<T>(
     if (!controlled) setOwn(prior as T);
   }
   const current = controlled ? value : own;
-  const latest = useLatest({ current, controlled, onChange });
+  const latest = useLatest({ controlled, onChange });
+  // The value the setter compares against: the one rendered, or the one it accepted since, noted at once before React
+  // renders it, so a second call in the same event compares against the first.
+  const accepted = useRef(current);
+  useInsertionEffect(() => {
+    accepted.current = current;
+  });
   const set = useCallback(
     (next: T) => {
+      if (Object.is(next, accepted.current)) return;
+      accepted.current = next;
       const now = latest.current;
-      if (Object.is(next, now.current)) return;
       if (!now.controlled) setOwn(next);
       now.onChange?.(next);
     },
     [latest],
   );
   return [current, set];
+}
+
+/**
+ * A handler that answers only its own element's event. `close`, `cancel`, `toggle` and `beforetoggle` do not bubble in
+ * the page, but React hands them to the handlers of every element around the one they came from. So a dialog would
+ * hear a dialog, a popover or a details element inside it close as if it had closed itself. A component wraps the
+ * handlers it passes on to its dialog or popover element with this.
+ */
+export function ownEvent<E extends SyntheticEvent>(
+  handler: ((event: E) => void) | undefined,
+): ((event: E) => void) | undefined {
+  if (!handler) return undefined;
+  return (event) => {
+    if (event.target === event.currentTarget) handler(event);
+  };
 }
 
 type Cleanup = () => void;
@@ -90,36 +115,44 @@ function fillAll<T>(refs: readonly (Ref<T> | undefined)[]): RefCallback<T> {
 
 /**
  * One ref callback that fills several refs: a component's own, for its effects, and the one its parent passed in.
- * Ref callbacks that hand back a cleanup, as React 19 allows, get it called. When any ref changes, the callback
- * changes too, so React empties the old refs and fills the new ones: a parent ref that arrives later is filled.
+ * Ref callbacks that hand back a cleanup, as React 19 allows, get it called. The same refs keep the same callback;
+ * when any ref changes, the callback changes too, so React empties the old refs and fills the new ones: a parent ref
+ * that arrives later is filled, and a callback ref written inline is let go and called again on each commit, as
+ * React's own inline refs are. Pass the same number of refs on every render.
  */
 export function useMergedRef<T>(...refs: readonly (Ref<T> | undefined)[]): RefCallback<T> {
-  const [merged, setMerged] = useState(() => ({ refs, fill: fillAll(refs) }));
-  // Kept from the last render as React suggests for state that follows props: the same refs keep the same callback.
-  if (merged.refs.length !== refs.length || merged.refs.some((ref, i) => ref !== refs[i])) {
-    const next = { refs, fill: fillAll(refs) };
-    setMerged(next);
-    return next.fill;
-  }
-  return merged.fill;
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo -- a merge of any number of refs cannot list them literally; the refs are the dependencies.
+  return useMemo(() => fillAll(refs), refs);
 }
 
 /** A plain HTML behaviour's wiring: its `attach` function, its `behavior` export, or a list of them. */
-export interface BehaviorLike {
-  readonly selector?: string;
-  attach(element: HTMLElement): () => void;
+export type BehaviorInput = ((element: HTMLElement) => Disposer) | Behavior | readonly Behavior[];
+
+// Elements useBehavior has warned about, so StrictMode's second run and later renders stay quiet.
+const unmatched = new WeakSet<Element>();
+
+/** The attach functions of the behaviours in `wiring` that take `element`: each one whose selector it matches. */
+function attachesFor(wiring: BehaviorInput, element: HTMLElement): ((root: HTMLElement) => Disposer)[] {
+  if (typeof wiring === 'function') return [wiring];
+  const list: readonly Behavior[] = 'attach' in wiring ? [wiring] : wiring;
+  return list
+    .filter((one) => one.selector === undefined || element.matches(one.selector))
+    .map((one) => (root: HTMLElement) => one.attach(root));
 }
 
-export type BehaviorInput = ((element: HTMLElement) => () => void) | BehaviorLike | readonly BehaviorLike[];
+const sameDeps = (a: DependencyList, b: DependencyList): boolean =>
+  a.length === b.length && a.every((dep, i) => Object.is(dep, b[i]));
 
 /**
  * Wires a plain HTML behaviour to an element React renders, for the parts that have no React component (the desktop
- * parts) and for markup of your own. It attaches after mount and undoes it on unmount; under StrictMode it attaches,
- * undoes and attaches again, which every behaviour's disposer allows. Pass the attach function a part exports
- * (`split`, `tree`), or its `behavior` export: a list of behaviours wires each one whose selector the element matches.
- * The element should be the part's root, as `enhance()` would find it.
+ * parts) and for markup of your own. It attaches once the element is there, after mount or later (`{open && <div
+ * ref={ref}>}`), wires the new element when React renders another, and undoes it on unmount; under StrictMode it
+ * attaches, undoes and attaches again, which every behaviour's disposer allows. Pass the attach function a part
+ * exports (`split`, `tree`), or its `behavior` export: each behaviour whose selector the element matches is wired,
+ * and a warning names an element none matches, once. The element should be the part's root, as `enhance()` would find
+ * it.
  *
- * It wires once per mount; list `deps` to wire again when they change, as markup the behaviour reads only at attach.
+ * List `deps` to wire again when they change, as markup the behaviour reads only at attach.
  */
 export function useBehavior(
   ref: RefObject<HTMLElement | null>,
@@ -127,46 +160,61 @@ export function useBehavior(
   deps: DependencyList = [],
 ): void {
   const latest = useLatest(behavior);
+  const wired = useRef<{ element: HTMLElement | null; deps: DependencyList; undo: Disposer | null }>({
+    element: null,
+    deps,
+    undo: null,
+  });
+  // After every commit: a ref fills or changes without a render of its own, so this looks, and wires again only when
+  // the element or a dependency changed.
+  useEffect(() => {
+    const now = wired.current;
+    const element = ref.current;
+    if (element === now.element && sameDeps(deps, now.deps)) return;
+    const undo = now.undo;
+    now.undo = null;
+    now.element = element;
+    now.deps = deps;
+    undo?.();
+    if (!element) return;
+    const attaches = attachesFor(latest.current, element);
+    if (attaches.length === 0 && !unmatched.has(element)) {
+      unmatched.add(element);
+      console.warn(`Crumza: useBehavior found no behaviour for <${element.localName} class="${element.className}">.`);
+    }
+    const disposers = attaches.map((attach) => attach(element));
+    now.undo = () => {
+      for (const dispose of disposers.reverse()) dispose();
+    };
+  });
   useEffect(
-    () => {
-      const element = ref.current;
-      if (!element) return;
-      const wiring = latest.current;
-      const attaches =
-        typeof wiring === 'function'
-          ? [wiring]
-          : 'attach' in wiring
-            ? [(root: HTMLElement) => wiring.attach(root)]
-            : wiring
-                .filter((one) => one.selector === undefined || element.matches(one.selector))
-                .map((one) => (root: HTMLElement) => one.attach(root));
-      if (attaches.length === 0) {
-        console.warn(`Crumza: useBehavior found no behaviour for <${element.localName} class="${element.className}">.`);
-      }
-      const disposers = attaches.map((attach) => attach(element));
-      return () => {
-        for (const dispose of disposers.reverse()) dispose();
-      };
+    () => () => {
+      const now = wired.current;
+      const undo = now.undo;
+      now.undo = null;
+      now.element = null;
+      undo?.();
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps decide when the behaviour wires again.
-    [ref, latest, ...deps],
+    [],
   );
 }
 
 /**
- * Runs `reset` after the form around a control is reset. A form reset puts native values back on its own, with no
- * change event, so a tick later this brings back a value the component keeps, then renders again so React puts its
- * own values back on the controls.
+ * Runs `reset` after the form a control belongs to is reset: its own `form`, which may be named with form="" (none
+ * when that form does not exist), or for an element that is not a form control, the form around it. A form reset
+ * puts native values back on its own, with no change event, so a tick later this brings back a value the component
+ * keeps, then renders again so React puts its own values back on the controls.
  */
 export function useFormReset(control: RefObject<Element | null>, reset: () => void): void {
   const [, redraw] = useReducer((count: number) => count + 1, 0);
   const latest = useLatest(reset);
   useEffect(() => {
     const element = control.current;
-    // A form control knows its form, even one it names with form=""; anything else looks for the form around it.
-    const owner = element && 'form' in element ? (element.form as HTMLFormElement | null) : null;
-    const form = owner ?? element?.closest('form');
-    if (!form) return;
+    if (!element) return;
+    // A form control knows its form, even one it names with form="", and has none when that form does not exist;
+    // anything else looks for the form around it.
+    const form = 'form' in element ? element.form : element.closest('form');
+    if (!(form instanceof HTMLFormElement)) return;
     let timer = 0;
     const later = (): void => {
       window.clearTimeout(timer);

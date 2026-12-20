@@ -105,6 +105,17 @@ export function Example() {
       </Button>
       <Command
         items={GROUPS}
+        labels={{
+          title: 'Command palette',
+          search: 'Search',
+          placeholder: 'Search pages, people and actions',
+          results: 'Results',
+          empty: 'Nothing matches. Try another word.',
+          escape: 'Esc',
+          move: 'to move',
+          open: 'to open',
+          close: 'to close',
+        }}
         open={open}
         onOpenChange={setOpen}
         onSelect={(item) => console.log(item.value)}
@@ -172,13 +183,32 @@ export function Example() {
         ${jsx('users')}
         Find a person
       </Button>
-      <Command items={PEOPLE} open={open} onOpenChange={setOpen} />
+      <Command
+        items={PEOPLE}
+        labels={{
+          title: 'Find a person',
+          search: 'Search',
+          placeholder: 'Search people',
+          results: 'People',
+          empty: 'Nobody matches. Try another word.',
+          escape: 'Esc',
+        }}
+        open={open}
+        onOpenChange={setOpen}
+      />
     </>
   );
 }`,
     },
   ],
   props: [
+    {
+      name: 'labels',
+      html: '',
+      values: '{ title?, search, placeholder?, results, empty, escape?, move?, open?, close? }',
+      description:
+        "Every word the palette shows or reads out, in your language (the type <code>CommandLabels</code>): its name, the search box's name and hint, the list's name, the empty message, the Escape key's cap, and the foot's words after the keys. Leave out <code>move</code>, <code>open</code> and <code>close</code> for no foot. In HTML these words are your own markup.",
+    },
     {
       name: 'items',
       html: '.cz-command-group',
@@ -188,7 +218,7 @@ export function Example() {
     },
     {
       name: 'shortcut',
-      html: 'commandPalette(root, { shortcut })',
+      html: 'data-shortcut',
       values: 'A letter',
       fallback: 'k',
       description: 'Opens it with ⌘ or Ctrl, matched by its letter and by its place on the keyboard.',
@@ -257,14 +287,15 @@ export function Example() {
   ],
   html: [
     'Open it with <code>&lt;button commandfor="palette-id" command="show-modal"&gt;</code> or the shortcut. Each opening clears the search, makes the first item active and puts focus in the search box.',
-    'Typing filters the items by their text and <code>data-keywords</code>: every word typed must appear. A group with nothing left hides, and <code>.cz-command-empty</code> shows when nothing matches.',
+    'Typing filters the items by their text and <code>data-keywords</code>: every word typed must appear. A group with nothing left hides, and <code>.cz-command-empty</code> shows when nothing matches. Items added to the list later, such as results that arrive from a server, are searched and reached too, and set up with their role and id as they come.',
     "Choosing an item, with Enter or a click, fires <code>cz:select</code> on the dialog with <code>{ item, value, label }</code>: <code>value</code> is the item's <code>data-value</code>, or its label. The palette then closes, leaving that value as its <code>returnValue</code>.",
-    '<code>commandPalette(root, options)</code> wires one palette and returns a function that undoes it. <code>options.shortcut</code> is the letter that opens it, <code>k</code> when left out, which is how <code>enhance()</code> wires every <code>dialog.cz-command</code>.',
+    '<code>data-shortcut="p"</code> on the dialog sets the letter that opens it with ⌘ or Ctrl, <code>k</code> when left out.',
+    '<code>commandPalette(root, options)</code> wires one palette and returns a function that undoes it, putting back every role, id and state it set. <code>options.shortcut</code> wins over <code>data-shortcut</code>. <code>enhance()</code> wires every <code>dialog.cz-command</code>.',
   ],
   keyboard: [
     [
       'Ctrl+K or ⌘+K',
-      'Opens the palette from anywhere on the page, or closes it when it is open. The key counts by its letter and by its place, so it works on every keyboard layout; <code>shortcut</code> sets another letter.',
+      'Opens the palette from anywhere on the page, or closes it when it is open. The key counts by its letter and by its place, so it works on every keyboard layout; <code>shortcut</code> (<code>data-shortcut</code> in HTML) sets another letter.',
     ],
     [
       'Arrow Down or Arrow Up',
@@ -274,12 +305,17 @@ export function Example() {
     ['Escape', 'Closes the palette.'],
   ],
   accessibility: [
-    'A native modal <code>&lt;dialog&gt;</code>, named by <code>aria-label</code>. React names it Command palette unless you pass <code>aria-label</code> or <code>aria-labelledby</code>.',
+    'A native modal <code>&lt;dialog&gt;</code>, named by <code>aria-label</code>. React names it with <code>labels.title</code> unless you pass <code>aria-label</code> or <code>aria-labelledby</code>.',
     'Focus stays in the search box, a <code>combobox</code> whose <code>aria-activedescendant</code> points at the active option. The list is a <code>listbox</code> of options in labelled groups.',
     'In HTML the behaviour sets the roles of the search box, the list and the items, and gives the list and the items ids. Write <code>aria-label</code> on the search box, <code>role="group"</code> and <code>aria-labelledby</code> on each group, and <code>aria-hidden</code> on icons and avatars.',
   ],
   notes: [
     'One palette answers the shortcut: the first one wired takes the press and marks it, so a second palette on the page stays shut. On this page the docs search comes first, so the examples open from their buttons.',
-    'In React the placeholder of the search box is "Search pages, people and actions" and the empty message is "Nothing matches. Try another word."; in HTML both are your own markup. Adding the palette brings menu and kbd along, for its key hints and keys.',
+    'React draws every word from <code>labels</code>; in HTML they are your own markup. Adding the palette brings menu and kbd along, for its key hints and keys.',
+  ],
+  mistakes: [
+    'A React <code>Command</code> without <code>labels</code> does not compile: it has no words of its own. Pass at least <code>search</code>, <code>results</code> and <code>empty</code> in your language.',
+    'A search box without <code>aria-label</code> in the HTML is announced with no name; write one, as the example does.',
+    'A second palette on the page with the same shortcut never opens from the keys: the first one takes the press. Give it another letter with <code>data-shortcut</code>, or open it from a button.',
   ],
 };
