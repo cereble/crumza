@@ -59,6 +59,11 @@ interface Box {
   readonly height: number;
 }
 
+interface View {
+  readonly width: number;
+  readonly height: number;
+}
+
 const box = (page: Page, selector: string): Promise<Box> =>
   page.locator(selector).evaluate((element) => {
     const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
@@ -70,26 +75,36 @@ const box = (page: Page, selector: string): Promise<Box> =>
  * popovers on their trigger. A sheet moves on a spring in script, which no animation list shows, so each is polled.
  */
 async function placements(page: Page): Promise<void> {
-  const view = page.viewportSize() ?? { width: 0, height: 0 };
   const near = (a: number, b: number, by = 2) => Math.abs(a - b) <= by;
-  const overlay = async (trigger: string, target: string, check: (it: Box, from: Box) => string | null) => {
+  // The page's own box while the overlay is open: a modal keeps the scrollbar's room, which on Linux and Windows has
+  // a width, and an overlay is centred in what is left.
+  const viewOf = (): Promise<View> =>
+    page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      height: document.documentElement.clientHeight,
+    }));
+  const overlay = async (trigger: string, target: string, check: (it: Box, from: Box, view: View) => string | null) => {
     await page.locator(trigger).scrollIntoViewIfNeeded();
     const from = await box(page, trigger);
     await page.click(trigger);
     await settle(page);
-    await expect.poll(async () => check(await box(page, target), from), { message: target, timeout: 3000 }).toBeNull();
+    await expect
+      .poll(async () => check(await box(page, target), from, await viewOf()), { message: target, timeout: 3000 })
+      .toBeNull();
     await page.keyboard.press('Escape');
     await settle(page);
   };
-  const centred = (it: Box) => near(it.left + it.width / 2, view.width / 2);
-  await overlay('[commandfor="delete-dialog"][command="show-modal"] >> nth=0', '#delete-dialog', (it) =>
-    centred(it) && near(it.top + it.height / 2, view.height / 2) ? null : `not centred (${it.left}, ${it.top})`,
+  const centred = (it: Box, view: View) => near(it.left + it.width / 2, view.width / 2);
+  await overlay('[commandfor="delete-dialog"][command="show-modal"] >> nth=0', '#delete-dialog', (it, _, view) =>
+    centred(it, view) && near(it.top + it.height / 2, view.height / 2) ? null : `not centred (${it.left}, ${it.top})`,
   );
-  await overlay('[commandfor="sheet-bottom"][command="show-modal"]', '#sheet-bottom', (it) =>
-    centred(it) && near(it.bottom, view.height) ? null : `not on the foot, centred (${it.left}, ${it.bottom})`,
+  await overlay('[commandfor="sheet-bottom"][command="show-modal"]', '#sheet-bottom', (it, _, view) =>
+    centred(it, view) && near(it.bottom, view.height) ? null : `not on the foot, centred (${it.left}, ${it.bottom})`,
   );
-  await overlay('[commandfor="command"][command="show-modal"]', '#command', (it) =>
-    centred(it) && near(it.top, view.height * 0.12) ? null : `not hung centred from the top (${it.left}, ${it.top})`,
+  await overlay('[commandfor="command"][command="show-modal"]', '#command', (it, _, view) =>
+    centred(it, view) && near(it.top, view.height * 0.12)
+      ? null
+      : `not hung centred from the top (${it.left}, ${it.top})`,
   );
   // A popover or menu touches its trigger: above or below it, overlapping it along the line.
   const onTrigger = (it: Box, from: Box) => {

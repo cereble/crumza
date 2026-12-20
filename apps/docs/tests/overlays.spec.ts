@@ -215,13 +215,17 @@ test('activity bar: an action button is never marked as a view that can be press
   await expect(page.locator('#late-bar [aria-label="Files"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-/** Where a toast is drawn against the window: how far its box sits from the bottom and the inline-end edges. */
+/**
+ * Where a toast is drawn against the page's own box: how far it sits from the bottom and the inline-end edges. A
+ * modal keeps the scrollbar's room, which on Linux and Windows has a width, so the page's box is the measure.
+ */
 const fromCorner = (page: Page, text: string): Promise<{ end: number; bottom: number }> =>
   page.evaluate((words) => {
     const toast = [...document.querySelectorAll('.cz-toast')].find((one) => one.textContent?.includes(words));
     const box = toast?.getBoundingClientRect();
     if (!box) return { end: Number.NaN, bottom: Number.NaN };
-    return { end: innerWidth - box.right, bottom: innerHeight - box.bottom };
+    const root = document.documentElement;
+    return { end: root.clientWidth - box.right, bottom: root.clientHeight - box.bottom };
   }, text);
 
 const atCorner = (spot: { end: number; bottom: number }): boolean =>

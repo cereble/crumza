@@ -60,7 +60,7 @@ const serverBundle = await build({
 });
 const serverScript = serverBundle.outputFiles[0]?.text ?? '';
 
-/** Where an element is drawn against the window: how far its box sits from the bottom and the inline-end edges. */
+/** Where an element is drawn against the page's box: how far it sits from the bottom and the inline-end edges. */
 const fromCorner = (
   box: { x: number; y: number; width: number; height: number },
   view: { width: number; height: number },
@@ -187,7 +187,11 @@ test('toast: over a modal dialog it is drawn at the window’s corner, clear of 
   const toast = page.locator('.cz-toast', { hasText: 'Message archived' });
   await expect(toast).toHaveCount(1);
   await motionEnds(page.locator('ol.cz-toaster'));
-  const view = page.viewportSize() ?? { width: 0, height: 0 };
+  // The corner of the page's own box: a modal keeps the scrollbar's room, which on Linux and Windows has a width.
+  const view = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.clientHeight,
+  }));
   const [box, actions] = await Promise.all([toast.boundingBox(), dialog.locator('.cz-dialog-actions').boundingBox()]);
   expect(box && actions).toBeTruthy();
   if (!box || !actions) return;
