@@ -8,10 +8,14 @@ const PLACED = ['position', 'margin', 'top', 'left'] as const;
 const opener = (popover: HTMLElement): HTMLElement | null =>
   popover.id ? document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(popover.id)}"]`) : null;
 
+/** True for a popover something else places: a context menu at the pointer, a colour field's picker beside it. */
+const placedElsewhere = (popover: HTMLElement): boolean => 'at' in popover.dataset || 'placed' in popover.dataset;
+
 /**
  * A popover grows out of the side of its trigger and settles its children one after another. Its trigger shows
  * `data-open` while it is open, so a chevron can turn. Where CSS anchor positioning is missing, script keeps it
- * under its trigger, or above it where there is no room, as the page scrolls.
+ * under its trigger, or above it where there is no room, as the page scrolls. A popover marked `data-placed` is left
+ * to the part that places it.
  */
 export function popover(root: HTMLElement): Disposer {
   const controller = new AbortController();
@@ -44,7 +48,7 @@ export function popover(root: HTMLElement): Disposer {
       if (trigger) t.attr(trigger, 'data-open', open ? '' : null);
       unfollow();
       unfollow = noop;
-      if (!open || !trigger || 'at' in root.dataset) return;
+      if (!open || !trigger || placedElsewhere(root)) return;
       // Script placement writes these on the popover; noting them first puts them back on dispose.
       for (const property of PLACED) t.style(root, property, root.style.getPropertyValue(property) || null);
       unfollow = follow(trigger, root);

@@ -128,6 +128,7 @@ export function Example() {
     'Where CSS anchor positioning is missing, the behaviour places the panel below its trigger by script, or above it where there is no room below, and keeps it there as the page scrolls.',
     'Undoing the behaviour closes an open panel and takes <code>data-open</code> off its trigger.',
     '<code>data-at</code> on the panel, with no value, says your own script places it, as a <a href="/docs/components/context-menu/">context menu</a> does at the pointer: the behaviour then sets neither the corner it grows from nor its place below the trigger.',
+    '<code>data-placed</code> on the panel, with no value, says a script of yours keeps it in place, as a colour field does for its picker beside it: the behaviour still sets the corner it grows from, and leaves the placing to you.',
   ],
   keyboard: [
     ['Enter or Space', 'On the trigger, opens or closes the popover.'],

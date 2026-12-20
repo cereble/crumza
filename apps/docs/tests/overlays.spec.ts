@@ -101,7 +101,7 @@ test('hover card: Escape closes the card and leaves the dialog around it open', 
     page,
     `<dialog class="cz-dialog" id="card-host" aria-label="People"><form method="dialog" class="cz-dialog-body">
       <a class="cz-link" href="#people" id="card-link" data-cz-hovercard="late-card">Asha Rao</a>
-      <div class="cz-hovercard" id="late-card" popover="manual"><p>Design lead</p></div>
+      <div class="cz-popover cz-hovercard" id="late-card" popover="manual"><p>Design lead</p></div>
     </form></dialog>`,
   );
   await page.evaluate(() => (document.getElementById('card-host') as HTMLDialogElement).showModal());

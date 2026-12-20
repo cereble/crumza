@@ -396,6 +396,8 @@ export function colorField(root: HTMLElement): Disposer {
   };
   show(root.dataset.value ?? '#6666cc');
   const untie = anchor(root, popover);
+  // The picker opens beside its field, not under it, so the popover leaves its placing to this part.
+  t.attr(popover, 'data-placed', '');
   // Beside the field, toward the middle of the window: before it, or after it where there is no room.
   const beside = (field: Element, popup: HTMLElement): void => {
     const box = field.getBoundingClientRect();
