@@ -184,16 +184,30 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     return [x * z, y * z];
   };
 
+  // An item's own scale on this frame: sunk while it is pressed, lifted while it is dragged.
+  const own = (item: Element): readonly [x: number, y: number] => {
+    const value = getComputedStyle(item).scale;
+    if (value === 'none') return [1, 1];
+    const [x = 1, y = x] = value.split(' ').map(Number.parseFloat);
+    return [x || 1, y || 1];
+  };
   // Boxes are measured in the host's own layout space, so a host that is still scaling in (a menu opening) gives
-  // the size its items will have, not the size they have on this frame.
+  // the size its items will have, not the size they have on this frame. The same goes for the item itself: chosen
+  // while its press still shows, it is measured at the size it rests at, about the middle it scales from, or the plate
+  // would stay a hair small once the press lets go.
   const measure = (item: Element): Box => {
     const outer = host.getBoundingClientRect();
     const inner = item.getBoundingClientRect();
     const [sx, sy] = scale();
+    const [ix, iy] = own(item);
     const [slideX, slideY] = settling(item);
-    const left = (inner.left - outer.left) / sx - host.clientLeft + host.scrollLeft - slideX;
-    const top = (inner.top - outer.top) / sy - host.clientTop + host.scrollTop - slideY;
-    return { left, top, right: left + inner.width / sx, bottom: top + inner.height / sy };
+    const width = inner.width / ix;
+    const height = inner.height / iy;
+    const x = inner.left + (inner.width - width) / 2;
+    const y = inner.top + (inner.height - height) / 2;
+    const left = (x - outer.left) / sx - host.clientLeft + host.scrollLeft - slideX;
+    const top = (y - outer.top) / sy - host.clientTop + host.scrollTop - slideY;
+    return { left, top, right: left + width / sx, bottom: top + height / sy };
   };
   const show = (): void => {
     shown = true;

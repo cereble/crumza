@@ -310,6 +310,23 @@ test('tabs: the plate lands on the tab the keys and the pointer choose, and back
   await landsOn(list, tabs.nth(1), '[role="tab"]');
 });
 
+test('tabs: a tab chosen by a press held until it shows gets the plate at its resting size', async ({ page }) => {
+  await openDocs(page);
+  const list = page.locator('#tabs .cz-tabs-list');
+  await list.scrollIntoViewIfNeeded();
+  const tab = list.getByRole('tab').nth(2);
+  const box = await tab.boundingBox();
+  if (!box) throw new Error('no tab');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // A person holds the button longer than a script does: until the tab has sunk under the press.
+  await expect
+    .poll(() => tab.evaluate((element) => Number.parseFloat(getComputedStyle(element).scale)))
+    .toBeLessThan(0.99);
+  await page.mouse.up();
+  await landsOn(list, tab, '[role="tab"]');
+});
+
 test('segmented: the plate lands on the option the pointer and the keys choose', async ({ page }) => {
   await openDocs(page);
   const control = page.locator('#segmented .cz-segmented').first();
