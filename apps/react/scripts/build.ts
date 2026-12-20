@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { build } from 'esbuild';
+import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
 
 const root = new URL('../', import.meta.url).pathname;
 
@@ -14,7 +15,7 @@ crumza('init', '--yes', '--force', '--no-agents', '--framework', 'react', '--typ
 crumza('add', '--all', '--icons', '--yes');
 
 // Opened straight from disk by the tests, so React and the page are bundled into classic files.
-const target = ['chrome123', 'edge123', 'safari17.5', 'firefox128'];
+const target = esbuildTargets();
 rmSync(`${root}dist`, { recursive: true, force: true });
 await Promise.all([
   build({

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { build, type Metafile } from 'esbuild';
+import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
 import { COMPONENTS } from '../src/docs/components/index.ts';
 import { GUIDES } from '../src/docs/guides/index.ts';
 import { iconSheet } from '../src/docs/icons/assets.ts';
@@ -110,7 +111,7 @@ async function site(): Promise<void> {
   // (_headers says so) and a page always gets the files it was built with. Pages name them by their plain address,
   // such as /site.css, and the build writes the hashed one in its place.
   const assets = join(out, 'assets');
-  const target = ['chrome123', 'edge123', 'safari17.5', 'firefox128'];
+  const target = esbuildTargets();
   const hashed = { outdir: assets, entryNames: '[dir]/[name]-[hash]', metafile: true, absWorkingDir: root } as const;
   const [scripts, styles, restore] = await Promise.all([
     build({

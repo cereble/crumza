@@ -1,3 +1,4 @@
+import { floorWords } from '../../../../../packages/ui/scripts/targets.ts';
 import { code, frameworks, note } from '../render.ts';
 import type { Guide } from '../types.ts';
 
@@ -38,7 +39,7 @@ export const installation: Guide = {
       body: `<ul class="docs-list">
   <li>Node 22.18 or later, to run the CLI.</li>
   <li>For React: React 19, since the components take <code>ref</code> as a prop.</li>
-  <li>A current browser. Crumza uses cascade layers, <code>light-dark()</code> and relative colours. It is tested in Chromium and WebKit, and builds here target Chrome and Edge 123, Safari 17.5 and Firefox 128.</li>
+  <li>A current browser: ${floorWords()} or later. Crumza uses cascade layers, <code>light-dark()</code> and relative colours, and those are the oldest versions its colours work in. It is tested in Chromium, WebKit and Firefox, and on exactly those oldest versions.</li>
 </ul>`,
     },
     {

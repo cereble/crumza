@@ -57,7 +57,7 @@ The markup works on its own; `enhance()` adds the motion and the keyboard handli
 
 - `npx crumza view <name>` prints an item's docs: what it is for, an example in your framework, its props, keys and
   accessibility notes. `--json` gives the same for scripts.
-- `npx crumza mcp` is an MCP server with `search`, `view` and `add`. In Claude Code:
+- `npx crumza mcp` is an MCP server with `search`, `view`, `add` and `info`. In Claude Code:
   `claude mcp add crumza -- npx crumza mcp`.
 - `init` writes a short Crumza section into your `AGENTS.md` (and `CLAUDE.md` when you have one), between markers, so
   a later `init` rewrites only that part. `--no-agents` leaves both files alone.
@@ -65,8 +65,10 @@ The markup works on its own; `enhance()` adds the motion and the keyboard handli
 
 ## Browser support
 
-Chrome and Edge 123, Safari 17.5 and Firefox 128 or later. Newer features are used where they exist and replaced where
-they do not: squircle corners fall back to round ones, and anchor positioning falls back to script.
+Chrome and Edge 125, Safari 18 and Firefox 128 or later: the oldest versions the colour system works in, and the
+versions the floor tests run on. Newer features are used where they exist and replaced where they do not: squircle
+corners fall back to round ones, and anchor positioning, invoker commands and a dialog's toggle events fall back to
+script.
 
 ## This repository
 
@@ -88,4 +90,6 @@ How to set up, the house rules and how to add a component or an icon: [CONTRIBUT
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). One drawing comes from another project, under its own licence:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The brand icons draw other companies' marks: those names and marks
+belong to their owners, the licence gives no right to them, and Crumza is not affiliated with any of them.
