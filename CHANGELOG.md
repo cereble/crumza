@@ -5,7 +5,8 @@ GitHub release, so keep each heading to the bare version.
 
 ## 0.1.0-beta.0
 
-The first beta: 544 animated icons, React that works in server components, and docs that coding agents can read.
+The first beta: 544 animated icons, React that works in server components, a command line and docs made for coding
+agents, and every part checked again for keyboards, screen readers, touch and other languages.
 
 - **Animated icons**: 544 icons for React and plain HTML, in line and solid styles, each moving on the kit's springs
   and each with its own docs page. `npx crumza add icon-<name>` adds one.
@@ -13,23 +14,41 @@ The first beta: 544 animated icons, React that works in server components, and d
   opens on a stage with live controls.
 - **React in Next.js server components**: components that keep state or handle events start with `'use client'`;
   the rest, and every icon, stay server components and send no script.
-- **Plain HTML parts in React**: `useBehavior(ref, behavior)` wires a part's behaviour to a rendered element and undoes
-  it on unmount, so the desktop parts work in React too.
-- **Your words, in any language**: behaviours read every word they show from the markup, and React components take a
-  `labels` prop.
-- **Docs for coding agents**: `npx crumza view <name>` prints an item's docs, showing only your project's framework;
-  guides read the same way (`npx crumza view theming`). `npx crumza mcp` serves `search`, `view` and `add` over MCP,
-  and `init` writes a short Crumza section into `AGENTS.md`.
-- **`enhance()` keeps watching**: parts added to the page later are wired as they land, and parts that leave are undone.
+- **Desktop parts in React**: `useBehavior(ref, behavior)` wires a part's behaviour to an element React renders and
+  undoes it on unmount. Every desktop part now has its own docs page, with its React use beside the plain HTML.
+- **Your words, in any language**: no part puts English of its own on the page. Behaviours read every word they show
+  or say from `data-label-*` attributes, and React components take them as props.
+- **Docs for coding agents**: `npx crumza view <name>` prints an item's docs with every example, showing only your
+  project's framework; guides and the libraries read the same way (`npx crumza view theming`). `npx crumza mcp` serves
+  `search`, `view`, `add` and `info` over MCP, `init` writes a short Crumza section into `AGENTS.md`, and every docs
+  page on crumza.com has a Markdown copy.
+- **A command line agents can drive**: every command answers `--json` with one document, errors included, with a
+  code, a message and a hint; exit codes say what happened; `crumza --help --json` describes every command and flag;
+  a misspelt name gets a suggestion, and plain words such as `dropdown` find the part.
+- **A command line that distrusts what it is given**: registries are reached over https only, files land only inside
+  your Crumza folder and never through a link, a `crumza.json` from someone else cannot send your app's secrets
+  anywhere, and text from another registry reaches an agent marked as outside text.
+- **`enhance()` keeps watching**: parts added to the page later are wired as they land, parts that leave are undone,
+  and every behaviour puts back what it changed.
+- **Keyboards and screen readers across the kit**: the spreadsheet is a grid you can work without a mouse, the canvas
+  moves and resizes by keys, tables sort and scroll from the keyboard, focus always shows, changes are said aloud,
+  and Windows High Contrast and right-to-left pages are drawn properly.
 - **Touch across the kit**: hover belongs to a mouse or a pen, controls answer touch-down in the first frame, every
   target reaches 44 px, drags in scrolling lists wait for a resting finger, and thrown sheets and toasts keep their
   speed.
 - **A select family drawn by the kit**: `select` with optional search, a new `multi-select` with chips, and
-  `native-select` for the system picker. Both open as a bottom sheet on phones.
+  `native-select` for the system picker. Both open as a bottom sheet on phones, and a combobox reads its options
+  live.
 - **Lists in their field's colour**: select, multi-select and combobox lists open in the colour of their field, through
   the new `--cz-list` and `--cz-list-plate` tokens.
+- **Colours that hold on any brand**: checks, switches, progress and counts take new indicator colours that keep their
+  contrast whatever brand colour you choose.
+- **Toasts and dialogs from markup alone**: a button with `data-toast` raises a toast, and a dialog's Cancel closes it
+  even while a required field is empty.
 - **Tab bars that answer the finger**: a tapped tab takes its place before the next page loads, and peer pages fade
   through.
+- **Browsers**: Chrome and Edge 125, Safari 18 and Firefox 128 or later, the oldest versions the colour system works
+  in.
 - **Verifiable releases**: each release is published to npm from CI with provenance, from a tag in this repository.
 - Bug fixes.
 
