@@ -4,6 +4,9 @@ import { desktopParts } from '../src/desktop-parts.ts';
 import { COMPONENTS } from '../src/docs/components/index.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { renderPrint } from '../src/prints.ts';
+import { watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 // Every component the docs list, the desktop parts among them, has one tile in the gallery.
 const GALLERY = COMPONENTS.length;
@@ -228,6 +231,7 @@ test('the filter shares a moving plate and a single keyboard stop in both direct
 test('gallery links serve the full documentation with scripting disabled', async ({ browser, baseURL }) => {
   if (!baseURL) throw new Error('Playwright needs the local site URL');
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  watchConsole(page);
   try {
     await page.goto('/docs/components/');
     await expect(page.locator('a[data-item][href]')).toHaveCount(GALLERY);

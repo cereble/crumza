@@ -4,6 +4,9 @@ import { play, stop } from '../src/crumza/icons/icon';
 import { iconSvg } from '../src/docs/icons/assets.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { matchesIcon, searchTerms } from '../src/icon-search.ts';
+import { watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 test('every family, export and alternate can be found in the rendered field', async ({ page }) => {
   await page.goto('/icons/');
@@ -102,11 +105,15 @@ test('a single surviving numbered design still shows its preview and both code s
 
 test('motion-only details stay hidden even before a category stylesheet arrives', () => {
   const missing: string[] = [];
-  for (const doc of ICONS) {
-    if (doc.group === 'Brands and social') continue;
+  // Counted, so drawings the pattern below could no longer read fail the test rather than pass it with nothing checked.
+  let parts = 0;
+  const animated = ICONS.filter((doc) => doc.group !== 'Brands and social');
+  expect(animated.length).toBeGreaterThan(ICONS.length / 2);
+  for (const doc of animated) {
     const css = readFileSync(new URL(`../../../packages/ui/src/icons/${doc.slug}.css`, import.meta.url), 'utf8');
     for (const design of doc.designs) {
       for (const [tag, part] of iconSvg(doc, design).matchAll(/<[^>]+data-part="([^"]+)"[^>]*>/g)) {
+        parts++;
         const rules = css.split(`.cz-ani-${design.id} [data-part="${part}"]`).slice(1);
         if (
           rules.some((rule) => /\bopacity:\s*0\s*(?:;|$)/.test(rule.split('}')[0] ?? '')) &&
@@ -117,6 +124,7 @@ test('motion-only details stay hidden even before a category stylesheet arrives'
       }
     }
   }
+  expect(parts).toBeGreaterThan(animated.length * 2);
   expect(missing).toEqual([]);
 });
 
@@ -472,6 +480,7 @@ test('paperclip catches a sheet in both styles and goes back to one wire', async
     await expect(preview).toHaveAttribute('data-variant', style);
     const poses = await preview.evaluate((svg) => {
       const tracks = svg.getAnimations({ subtree: true }).filter((track) => track instanceof CSSAnimation);
+      // Each track held at a set point of its loop, a still frame rather than a wait.
       const pose = (progress: number) => {
         for (const track of tracks) {
           track.pause();

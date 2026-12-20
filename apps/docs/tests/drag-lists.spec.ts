@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { expect, type Page, type TestInfo, test } from '@playwright/test';
 import { build } from 'esbuild';
 import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
+import { holdsStill, motionEnds, watchConsole } from './page.ts';
 
 // The drag lists: document tabs, the sortable list and the tree, on a right-to-left page, where the first tab sits on
 // the right. Each part is wired by hand from the kit the docs build installs, so a test holds its disposer: a drag
@@ -62,6 +63,7 @@ async function open(
   info: TestInfo,
   { dir = 'rtl', calm = true }: { dir?: 'rtl' | 'ltr'; calm?: boolean } = {},
 ): Promise<void> {
+  watchConsole(page);
   if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
   const file = info.outputPath('lists.html');
   writeFileSync(file, PAGE(dir));
@@ -238,7 +240,8 @@ test('items added later are set up: a tree lays them out, and tabs are wired and
       'beforeend',
       '<div class="cz-doctab" data-name="five"><span class="cz-doctab-label">five</span><span class="cz-doctab-close"></span></div>',
     );
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // Each part hears items arrive and sets them up at once; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     const lazy = tree.querySelector<HTMLElement>('[data-name="lazy"]');
     const five = strip.querySelector<HTMLElement>('[data-name="five"]');
     const before = {
@@ -290,7 +293,9 @@ test('disposing in the middle of a drag ends it and leaves nothing behind', asyn
   );
   await expect(page.locator('.cz-tree-ghost')).toHaveCount(1);
   await expect(page.locator('#tree .cz-tree-drop[data-shown]')).toHaveCount(1);
-  await page.waitForTimeout(400);
+  // The line is measured where it comes to rest.
+  await motionEnds(page.locator('#tree'));
+  await holdsStill(page.locator('#tree .cz-tree-drop'));
   const [line, tree] = await Promise.all([
     page.locator('#tree .cz-tree-drop').boundingBox(),
     page.locator('#tree').boundingBox(),
@@ -311,9 +316,20 @@ test('disposing in the middle of a drag ends it and leaves nothing behind', asyn
   await undo('row');
   await page.mouse.up();
 
-  // Nothing is left, and nothing comes back once the springs would have run on.
+  // Nothing is left, and nothing comes back on any of the frames a spring would have run on: half a second of them
+  // at sixty a second, and more time than that on a slow machine, whose frames each step a spring further.
   expect(await leftovers()).toEqual({ marks: 0, made: 0, moved: 0 });
-  await page.waitForTimeout(500);
-  expect(await leftovers()).toEqual({ marks: 0, made: 0, moved: 0 });
+  const after = await page.evaluate(async () => {
+    let most = 0;
+    for (let frame = 0; frame < 30; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const marks = document.querySelectorAll('[data-dragging], [data-dragged], [data-lifted], [data-drop-into]');
+      const made = document.querySelectorAll('.cz-tree-ghost, .cz-tree-drop');
+      const moved = [...document.querySelectorAll<HTMLElement>('[data-name]')].filter((one) => one.style.translate);
+      most = Math.max(most, marks.length + made.length + moved.length);
+    }
+    return most;
+  });
+  expect(after).toBe(0);
   expect(await order(page, 'tree')).toEqual(['src', 'b.ts', 'c.ts']);
 });

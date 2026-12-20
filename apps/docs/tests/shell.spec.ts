@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs } from './page.ts';
+import { openDocs, watchConsole } from './page.ts';
 
 // The app shell, in the docs' own contained demo (#shell-demo) and in the docs page itself (.doc-app).
 const DEMO = '#shell-demo';
@@ -39,6 +39,7 @@ async function pointAt(page: Page, selector: string, steps = 1): Promise<void> {
  */
 async function reloadWhenStored(page: Page, key: string, value: string): Promise<void> {
   const other = await page.context().newPage();
+  watchConsole(other);
   await other.goto(page.url());
   await expect.poll(() => other.evaluate((name) => localStorage.getItem(name), key)).toBe(value);
   await other.close();
@@ -379,6 +380,8 @@ const decorations = (page: Page) =>
 test('no shell part draws a border, a shadow or a ring, in any state', async ({ page, browserName }) => {
   const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   await openShell(page);
+  // Two shells' worth of parts are read each time, so selectors that found none would check nothing.
+  expect(await page.locator('.cz-app > :is(.cz-sidenav, .cz-topbar, .cz-tabbar) *').count()).toBeGreaterThan(40);
   const seen: string[] = [...(await decorations(page))];
   // Hover and keyboard focus, open.
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="design"]`);

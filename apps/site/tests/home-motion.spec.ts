@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 // The motion chapter: a spring's numbers follow the choice, and Launch carries the puck to the far end on that spring
 // while its line draws, frame by frame.

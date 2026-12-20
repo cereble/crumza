@@ -5,7 +5,9 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { useBehavior, useControllable, useFormReset, useMergedRef } from '../../../packages/ui/src/lib/react.ts';
 
-const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
+// Two frames, by which React has run the effects of what it committed and the renders those set off.
+const tick = (): Promise<void> =>
+  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
 function mount(node: React.ReactNode): { box: HTMLElement; errors: string[]; done: () => void } {
   const box = document.createElement('div');

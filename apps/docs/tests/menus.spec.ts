@@ -1,14 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs } from './page.ts';
+import { addMarkup as add, motionEnds, openPlayground as open, openDocs } from './page.ts';
 
 // Menus, the menu bar, the context menu and the toolbar on the docs page and the desktop playground: what they do
 // with parts added later, with menus shared between areas, and what they leave behind when they are undone.
 
-const PLAYGROUND = (name: string): string => new URL(`../dist/${name}.html`, import.meta.url).href;
-
+/** Opens a desktop playground with nothing remembered from before. */
 async function openPlayground(page: Page, name: string): Promise<void> {
   await page.addInitScript(() => localStorage.clear());
-  await page.goto(PLAYGROUND(name), { waitUntil: 'networkidle' });
+  await open(page, name);
 }
 
 const openMenus = (page: Page): Promise<string[]> =>
@@ -17,12 +16,6 @@ const openMenus = (page: Page): Promise<string[]> =>
       (menu) => menu.id || menu.getAttribute('aria-label') || '',
     ),
   );
-
-/** Puts markup at the end of the page and waits for enhance() to wire it. */
-async function add(page: Page, html: string): Promise<void> {
-  await page.evaluate((markup) => document.body.insertAdjacentHTML('beforeend', markup), html);
-  await page.waitForTimeout(100);
-}
 
 test('a menu bar name added later opens its menu, and Escape gives focus back to it', async ({ page }) => {
   await openPlayground(page, 'desktop');
@@ -54,7 +47,8 @@ test('Arrow Up on a menu bar name opens its menu on the last row', async ({ page
   await page.locator('[popovertarget="editor-mb-go"]').focus();
   await page.keyboard.press('ArrowUp');
   await expect(page.locator('#editor-mb-go .cz-menu-item').last()).toBeFocused();
-  await page.waitForTimeout(150);
+  // Focus enters a menu in the task after it opens; once the menu has grown in, that has long run and left it here.
+  await motionEnds(page.locator('#editor-mb-go'));
   await expect(page.locator('#editor-mb-go .cz-menu-item').last()).toBeFocused();
 });
 
@@ -65,7 +59,8 @@ test('a menu bar undone with its menu open closes the menu and puts its names ba
   const left = await page.evaluate(async () => {
     const bar = document.querySelector('.cz-menubar') as HTMLElement;
     bar.remove();
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     const item = bar.querySelector('.cz-menubar-item') as HTMLElement;
     return ['aria-expanded', 'aria-haspopup', 'tabindex'].filter((name) => item.hasAttribute(name));
   });
@@ -120,7 +115,7 @@ test('a menu undone puts back the aria-expanded it gave rows with submenus', asy
   const left = await page.evaluate(async () => {
     const menu = document.getElementById('sub-host') as HTMLElement;
     menu.remove();
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     return menu.querySelector('[aria-haspopup]')?.getAttribute('aria-expanded') ?? null;
   });
   expect(left).toBeNull();
@@ -149,6 +144,8 @@ test('a radio row outside any group leaves the rows of a group alone', async ({ 
 });
 
 test('Space typed while typing to jump joins the word and does not choose the row', async ({ page }) => {
+  // The pause that ends a word is measured on the page's clock, which the test moves.
+  await page.clock.install();
   await openDocs(page);
   await add(
     page,
@@ -167,14 +164,17 @@ test('Space typed while typing to jump joins the word and does not choose the ro
     return values;
   });
   await page.locator('#jump-trigger').focus();
+  // Stopped, the clock gives every key the same moment, however long the machine takes between them.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.keyboard.press('Enter');
   await expect(page.locator('#jump-menu [data-value="name"]')).toBeFocused();
   await page.keyboard.type('date m');
   await expect(page.locator('#jump-menu [data-value="date-modified"]')).toBeFocused();
   expect(await openMenus(page)).toEqual(['jump-menu']);
   expect(await chosen.evaluate((values) => values)).toEqual([]);
-  // After a pause Space is the row's again, and chooses it.
-  await page.waitForTimeout(700);
+  // After the 600 ms pause Space is the row's again, and chooses it.
+  await page.clock.runFor(700);
+  await page.clock.resume();
   await page.keyboard.press('Space');
   await expect.poll(() => openMenus(page)).toEqual([]);
   expect(await chosen.evaluate((values) => values)).toEqual(['date-modified']);

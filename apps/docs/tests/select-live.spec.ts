@@ -1,21 +1,9 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { openDocs } from './page.ts';
+import { nextFrame, openDocs } from './page.ts';
 
 // The select family, the combobox and the chip input in plain HTML: options read live, values that stay in step with
 // what the field shows, keys, announcements, placement without anchor positioning, and parts that leave the page and
 // come back.
-
-let errors: string[] = [];
-
-test.beforeEach(async ({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-});
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 /** What a form would send, as name=value pairs in order. */
 const sent = (form: Locator): Promise<string[]> =>
@@ -29,9 +17,6 @@ const announced = (page: Page): Promise<string> =>
         .map((region) => region.textContent ?? '')
         .join(' ') ?? '',
   );
-
-/** Waits until enhance() has had a chance to wire, or undo, what the page just changed. */
-const tick = (page: Page): Promise<void> => page.evaluate(() => new Promise<void>((done) => setTimeout(done, 60)));
 
 test('combobox: options added after it is wired are filtered, reached by the keys and chosen with their words', async ({
   page,
@@ -118,7 +103,8 @@ test('combobox: Arrow Up opens on the last match, the keys skip and a click refu
       inputs.push((event.target as HTMLInputElement).value);
     });
   });
-  await tick(page);
+  // enhance() wires or undoes what the page changed as it hears it; a frame on, that has run.
+  await nextFrame(page);
   const dialog = page.locator('#combo-dialog');
   const input = page.locator('#dialog-city');
   const inHand = (): Promise<string | null | undefined> =>
@@ -219,10 +205,12 @@ test('a select, a multi select and a chip input that leave the page and come bac
     ] as HTMLElement[];
     const homes = parts.map((part) => [part, part.parentElement as HTMLElement, part.nextSibling] as const);
     for (const part of parts) part.remove();
-    await new Promise((done) => setTimeout(done, 60));
+    // A frame apart, so enhance() hears them leave and come back as two changes, not as one move.
+    await new Promise((done) => requestAnimationFrame(done));
     for (const [part, parent, next] of homes) parent.insertBefore(part, next);
   });
-  await tick(page);
+  // enhance() wires or undoes what the page changed as it hears it; a frame on, that has run.
+  await nextFrame(page);
   await expect(page.locator('#country-value')).toHaveText('Brazil');
   await expect(page.locator('#country-trigger')).toHaveAttribute('aria-haspopup', 'listbox');
   await page.locator('#select-form').getByRole('button', { name: 'Reset' }).click();

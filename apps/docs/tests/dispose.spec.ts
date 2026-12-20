@@ -1,7 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, type Page, type TestInfo, test } from '@playwright/test';
 import { build } from 'esbuild';
 import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
+import { watchConsole } from './page.ts';
 
 // Every behaviour's disposer undoes everything it did: enhance() undoes a part that leaves the page and wires it again
 // when it comes back, so a leftover attribute, style, class, element or listener piles up each time. Each behaviour
@@ -23,6 +24,16 @@ const wired = [
     /import \{ behavior as (\w+) \} from '\.\/components\/([\w-]+)'/g,
   ),
 ].map(([, id = '', file = '']) => ({ id, file, item: itemOf.get(`components/${file}.ts`) ?? file }));
+
+// The tests below are written from that file, so a file the pattern cannot read would leave nothing to test and pass.
+test('the list holds every behaviour the docs kit has', () => {
+  const components = new URL('components/', kit);
+  const behaviours = readdirSync(components).filter(
+    (file) => file.endsWith('.ts') && readFileSync(new URL(file, components), 'utf8').includes('export const behavior'),
+  );
+  expect(behaviours.length).toBeGreaterThan(40);
+  expect(wired.map(({ file }) => `${file}.ts`).sort()).toEqual(behaviours.sort());
+});
 
 // One script that hands the page every behaviour by item name, without wiring anything.
 const bundle = await build({
@@ -125,8 +136,7 @@ interface Outcome {
 
 for (const { item } of wired) {
   test(`${item}: dispose restores the page, and attaching again wires once`, async ({ page: tab }, info) => {
-    const errors: string[] = [];
-    tab.on('pageerror', (error) => errors.push(error.message));
+    watchConsole(tab);
     test.skip((await open(tab, item, info)) === 0, 'on none of the pages');
     const outcome = await tab.evaluate(async (name): Promise<Outcome> => {
       interface Wiring {
@@ -143,9 +153,29 @@ for (const { item } of wired) {
           ? [{ behavior, element: document.documentElement }]
           : [...document.querySelectorAll<HTMLElement>(behavior.selector)].map((element) => ({ behavior, element })),
       );
+      // Until the page holds still: nothing on it changes and nothing animates for ten frames in a row. That covers
+      // what a part does a moment after it attaches or goes, and takes as long as a busy machine needs.
       const settle = async (): Promise<void> => {
-        for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
-        await new Promise((resolve) => setTimeout(resolve, 120));
+        let changed = false;
+        const watch = new MutationObserver(() => {
+          changed = true;
+        });
+        watch.observe(document.documentElement, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+        let quiet = 0;
+        for (let frame = 0; frame < 600 && quiet < 10; frame++) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          const moving = document
+            .getAnimations()
+            .some((one) => one.playState === 'running' && one.effect?.getComputedTiming().endTime !== Infinity);
+          quiet = changed || moving ? 0 : quiet + 1;
+          changed = false;
+        }
+        watch.disconnect();
       };
       // The page as a string: attributes in order, a style's or class's parts sorted, empty ones as none.
       const read = (): string => {
@@ -209,7 +239,6 @@ for (const { item } of wired) {
       await settle();
       return { parts: targets.length, restored, repeated, leftover: czListeners() - listening };
     }, item);
-    expect(errors, 'errors in the page').toEqual([]);
     expect(outcome.restored, 'the page after attach and dispose').toBeNull();
     expect(outcome.repeated, 'the page after a second attach').toBeNull();
     expect(outcome.leftover, 'listeners left from the first attach').toBe(0);

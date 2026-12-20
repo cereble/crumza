@@ -24,17 +24,11 @@ declare global {
   }
 }
 
-let errors: string[] = [];
-
 async function run(page: Page, name: string): Promise<unknown> {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
   await openPage(page);
   await page.addScriptTag({ content: script });
   return page.evaluate((key) => window.reactCases[key]?.(), name);
 }
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 test('useMergedRef: an inline callback ref is detached and attached again on each commit, with no render loop', async ({
   page,

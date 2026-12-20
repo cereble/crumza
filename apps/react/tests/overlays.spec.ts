@@ -109,23 +109,32 @@ test('context menu: Shift+F10 opens it on the first row; a choice calls onSelect
 test('hover card: it waits, then grows out of its link and stays while the pointer is on it; leaving or Escape hides it', async ({
   page,
 }) => {
+  // Its wait and its grace period run on the page's clock, which the test moves.
+  await page.clock.install();
   await openPage(page);
   const link = page.locator('#hover-card').getByRole('link', { name: 'Asha Rao' });
   const card = page.locator('#hover-card .cz-hovercard');
+  const open = (): Promise<boolean> => card.evaluate((element) => element.matches(':popover-open'));
+  // Stopped, the clock moves only as far as the test moves it.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await link.hover();
-  // A passing pointer does not open it.
-  expect(await card.evaluate((element) => element.matches(':popover-open'))).toBe(false);
+  // A passing pointer does not open it: it waits half a second.
+  await page.clock.runFor(499);
+  expect(await open()).toBe(false);
+  await page.clock.runFor(1);
   await expect(card).toBeVisible();
   // The link goes to its page when pressed, so it says nothing of being expanded.
   await expect(link).not.toHaveAttribute('aria-expanded');
-  // Crossing over to the card keeps it past the grace period.
+  // Crossing over to the card keeps it past the quarter second of grace.
   await card.hover();
-  await page.waitForTimeout(400);
-  await expect(card).toBeVisible();
+  await page.clock.runFor(400);
+  expect(await open()).toBe(true);
   await page.mouse.move(0, 0);
+  await page.clock.runFor(250);
   await expect(card).toBeHidden();
 
   await link.hover();
+  await page.clock.runFor(500);
   await expect(card).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();

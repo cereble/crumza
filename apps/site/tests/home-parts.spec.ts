@@ -1,4 +1,7 @@
 import { expect, type Locator, test } from '@playwright/test';
+import { motionEnds, watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 /** What every tile of the parts stage shows: its controls' choices, values and states, one string a tile. */
 const read = (stage: Locator): Promise<string[]> =>
@@ -28,6 +31,8 @@ const read = (stage: Locator): Promise<string[]> =>
 // stage takes it over, and nothing moves under it.
 test('the parts stage plays its tiles on its own and holds still under a pointer', async ({ page }) => {
   test.setTimeout(40_000);
+  // Its beats run on the page's clock, which flows on its own until the test moves it on past the hold.
+  await page.clock.install();
   await page.goto('/', { waitUntil: 'networkidle' });
   const stage = page.locator('[data-parts-stage]');
   await stage.evaluate((root) => root.scrollIntoView({ block: 'center' }));
@@ -41,8 +46,10 @@ test('the parts stage plays its tiles on its own and holds still under a pointer
   const box = await stage.boundingBox();
   if (!box) throw new Error('The parts stage has no box.');
   await page.mouse.move(box.x + box.width / 2, box.y + 12);
-  await page.waitForTimeout(3000);
+  await page.clock.runFor(3000);
+  await motionEnds(stage);
   const held = await read(stage);
-  await page.waitForTimeout(4000);
+  await page.clock.runFor(4000);
+  await motionEnds(stage);
   expect(await read(stage)).toEqual(held);
 });

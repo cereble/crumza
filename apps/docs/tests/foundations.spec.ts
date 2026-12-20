@@ -48,19 +48,13 @@ declare global {
   }
 }
 
-let errors: string[] = [];
-
 async function open(page: Page): Promise<void> {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
   await openDocs(page);
   await page.addScriptTag({ content: script });
   await page.evaluate(() => {
     window.czProbe = {};
   });
 }
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 const probe = <T>(page: Page, key: string): Promise<T> =>
   page.evaluate((name) => window.czProbe[name], key) as Promise<T>;
@@ -290,16 +284,20 @@ test('a dialog closed natively while it shrinks opens again when asked', async (
     document.body.append(dialog);
     await openFrom(dialog, trigger);
     const closing = closeTo(dialog, trigger);
+    // Held part of the way through its close, a still frame rather than a wait.
     for (const animation of dialog.getAnimations({ subtree: true })) {
       animation.pause();
       animation.currentTime = 60;
     }
     dialog.close();
     const opening = openFrom(dialog, trigger);
-    const settled = await Promise.race([
-      Promise.all([closing, opening]).then(() => 'settled'),
-      new Promise((resolve) => setTimeout(() => resolve('pending'), 3000)),
-    ]);
+    // A deadline, not a wait: frames until 3 s have passed, which only a close or open that never ends reaches.
+    const deadline = async (): Promise<string> => {
+      const until = performance.now() + 3000;
+      while (performance.now() < until) await new Promise((resolve) => requestAnimationFrame(resolve));
+      return 'pending';
+    };
+    const settled = await Promise.race([Promise.all([closing, opening]).then(() => 'settled'), deadline()]);
     await Promise.allSettled(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished));
     return {
       settled,
@@ -324,6 +322,7 @@ test('a resize on a content-box element with padding starts from its painted wid
       chip.textContent = 'abcdefghijkl';
     });
     const animation = chip.getAnimations()[0];
+    // Held at its first and last frames in turn, still frames rather than waits.
     animation?.pause();
     if (animation) animation.currentTime = 0;
     const first = chip.getBoundingClientRect().width;
@@ -341,7 +340,8 @@ test('enhance: two calls over the same markup keep it wired until the last one g
   await open(page);
   const log = await page.evaluate(async () => {
     const { enhanceWith } = window.czLib.enhance;
-    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    // A frame on, in a task of its own, the watch has heard what changed.
+    const tick = () => new Promise((resolve) => requestAnimationFrame(resolve));
     const log: string[] = [];
     const part = {
       selector: '.twice-part',
@@ -375,7 +375,8 @@ test('enhance: a part moved out and then removed, or removed by another part as 
   await open(page);
   await page.evaluate(async () => {
     const { enhanceWith } = window.czLib.enhance;
-    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    // A frame on, in a task of its own, the watch has heard what changed.
+    const tick = () => new Promise((resolve) => requestAnimationFrame(resolve));
     const log: string[] = [];
     const logged = (selector: string, also?: () => void) => ({
       selector,

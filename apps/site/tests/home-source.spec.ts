@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 // The source chapter plays once it comes into view: the terminal runs init and add and ends on what add wrote, the
 // project's tree takes the select's files, and the agent's tab gives the command that hands it the MCP server.

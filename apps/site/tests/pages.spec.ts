@@ -2,7 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { COMPONENTS } from '../src/docs/components/index.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
-import { allPaths, iconPaths, browserPaths as paths } from './site-pages.ts';
+import { allPaths, iconPaths, browserPaths as paths, watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 const dist = new URL('../dist/', import.meta.url);
 
@@ -40,9 +42,6 @@ const answered = new Set<string>();
 
 for (const path of paths) {
   test(`${path} loads clean, with its title, description, one h1 and working links`, async ({ page, request }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(String(error)));
-    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
     const response = await page.goto(path, { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);
@@ -58,6 +57,8 @@ for (const path of paths) {
     const links = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')].map((link) => link.getAttribute('href') ?? ''),
     );
+    // Every page carries the site's bar and footer, so a page with no links read is a page the check missed.
+    expect(links.length, `${path} links`).toBeGreaterThan(5);
     for (const href of new Set(links.map((link) => link.split('#')[0] ?? ''))) {
       if (!href || href.endsWith('.txt') || answered.has(href)) continue;
       expect((await request.get(href)).status(), href).toBe(200);
@@ -95,7 +96,6 @@ for (const path of paths) {
         'export function',
       );
     }
-    expect(errors).toEqual([]);
   });
 }
 

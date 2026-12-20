@@ -1,27 +1,17 @@
 import { expect, type Page, test } from '@playwright/test';
+import { holdsStill, motionEnds, openPlayground } from './page.ts';
 
 // The find bar on the document playground: a count assistive technology hears in the page's words, a field that says
 // when nothing matches, and a searched page that never moves and is left as it was.
 
-const DOCS_APP = new URL('../dist/docs-app.html', import.meta.url).href;
-
-let errors: string[] = [];
-
 async function open(page: Page): Promise<void> {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => localStorage.clear());
-  await page.goto(DOCS_APP, { waitUntil: 'networkidle' });
+  await openPlayground(page, 'docs-app');
 }
 
-test.afterEach(() => {
-  expect(errors).toEqual([]);
-});
-
-const find = async (page: Page, query: string): Promise<void> => {
-  await page.locator('#docs .cz-findbar-input[data-find]').fill(query);
-  await page.waitForTimeout(300);
-};
+/** Types a query; the bar searches a moment later, so each call is followed by a check that waits for its answer. */
+const find = (page: Page, query: string): Promise<void> =>
+  page.locator('#docs .cz-findbar-input[data-find]').fill(query);
 
 test('the count is a status region in the page’s words, and a query that finds nothing marks the field', async ({
   page,
@@ -41,6 +31,7 @@ test('the count is a status region in the page’s words, and a query that finds
   await expect(field).not.toHaveAttribute('aria-invalid');
   // A rolling count is busy until its words land, so they are read once.
   await find(page, 'invoice');
+  await expect(count).toHaveText('1 of 7');
   await expect(count).not.toHaveAttribute('aria-busy');
 });
 
@@ -57,15 +48,21 @@ test('searching moves nothing on the page, and undoing the bar leaves the page a
     });
   const before = await boxes();
   await page.click('[data-open-find] >> nth=0');
+  const count = page.locator('#docs [data-find-count]');
   await find(page, 'invoice');
+  await expect(count).toHaveText('1 of 7');
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
+  await expect(count).toHaveText('2 of 7');
+  // Read once the plate has glided to the next match and nothing on the page moves.
+  await motionEnds(page.locator('#docs-page'));
+  await holdsStill(page.locator('#docs-page .cz-find-plate'));
   expect(await boxes()).toBe(before);
   // Out of the page, the bar's behaviour is undone: the searched element has no style of its own again, and no plate.
   const host = await page.evaluate(async () => {
     const bar = document.querySelector('#docs .cz-findbar') as HTMLElement;
     bar.remove();
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     const element = document.getElementById('docs-page') as HTMLElement;
     return { style: element.getAttribute('style'), plates: element.querySelectorAll('.cz-find-plate').length };
   });

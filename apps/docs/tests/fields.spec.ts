@@ -1,22 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs } from './page.ts';
+import { openDocs, openPlayground } from './page.ts';
 
 // The plain HTML form parts outside the select family: what they say to a screen reader, what they leave behind when
 // undone, and the states they once got wrong.
-
-const PLAYGROUND = (name: string): string => new URL(`../dist/${name}.html`, import.meta.url).href;
-
-let errors: string[] = [];
-
-test.beforeEach(({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-});
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 /** What the page's one polite announcer says now. */
 const heard = (page: Page): Promise<string> =>
@@ -28,8 +14,7 @@ const heard = (page: Page): Promise<string> =>
 
 async function openDesign(page: Page): Promise<void> {
   await page.addInitScript(() => localStorage.clear());
-  await page.goto(PLAYGROUND('design'), { waitUntil: 'networkidle' });
-  await page.waitForTimeout(300);
+  await openPlayground(page, 'design');
 }
 
 /** Opens the design playground's colour picker from its fill field. */
@@ -113,7 +98,8 @@ test('a scrub field undone mid-drag lets go: no more changes, no scrubbing mark'
     const home = label.parentElement as HTMLElement;
     // Out of the page, enhance() undoes it.
     label.remove();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     const { left, top } = handle.getBoundingClientRect();
     for (let i = 1; i <= 5; i++) {
       handle.dispatchEvent(
@@ -210,7 +196,7 @@ test('a colour picker undone mid-drag lets go: no more changes, no dragging mark
     let changes = 0;
     picker.addEventListener('cz:input', () => changes++);
     picker.remove();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     for (let i = 1; i <= 5; i++) {
       surface.dispatchEvent(new PointerEvent('pointermove', { clientX: 10 + i * 10, clientY: 10, bubbles: true }));
     }

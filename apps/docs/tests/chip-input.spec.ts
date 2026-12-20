@@ -1,19 +1,10 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { openDocs } from './page.ts';
 
-let errors: string[] = [];
-
 test.beforeEach(async ({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
   await openDocs(page);
   await page.locator('#chip-input').scrollIntoViewIfNeeded();
 });
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 const settles = { timeout: 3000 } as const;
 const chips = (page: Page): Locator => page.locator('#invite-chips > .cz-chip-input-item:not([data-leaving])');

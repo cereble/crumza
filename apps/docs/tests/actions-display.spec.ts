@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, type Page, type TestInfo, test } from '@playwright/test';
 import { build } from 'esbuild';
 import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
-import { openDocs } from './page.ts';
+import { motionEnds, openDocs, watchConsole } from './page.ts';
 
 // The actions and display parts in plain HTML: what they say and select when a copy fails, how a chat log follows,
 // what a stat puts in front of a screen reader, how a table sorts and takes focus, and that each disposer puts back
@@ -52,6 +52,7 @@ declare global {
 
 /** Opens a page holding `body`, with the docs' styles and the behaviours ready on `window.czParts`, none wired. */
 async function bed(page: Page, info: TestInfo, body: string, lang = 'en'): Promise<void> {
+  watchConsole(page);
   const file = info.outputPath('bed.html');
   writeFileSync(
     file,
@@ -129,8 +130,9 @@ test('alert: disposed while it folds, the alert stays on the page as it was', as
   await wire(page, 'alert', '.cz-alert');
   await page.locator('.cz-alert-close').click();
   await disposeAll(page);
-  await page.waitForTimeout(500);
   const alert = page.locator('.cz-alert');
+  // Once anything still running has run out, the fold has not gone on.
+  await motionEnds(alert);
   await expect(alert).toHaveCount(1);
   expect(
     await alert.evaluate((element) => ({
@@ -190,14 +192,13 @@ test('chat: the log keeps following text that streams into the last message', as
   await longLog(page, info);
   await arrive(page, 'Here');
   await expect.poll(() => gap(page)).toBeLessThan(2);
-  // A reply that streams in word by word grows the last message, line after line.
-  for (let i = 0; i < 24; i++) {
-    await page.evaluate(() => {
-      const last = document.querySelector('.cz-chat')?.lastElementChild;
-      last?.append(document.createTextNode(' and a few more words'));
-    });
-    await page.waitForTimeout(16);
-  }
+  // A reply that streams in word by word grows the last message, line after line, a few words a frame.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 24; i++) {
+      document.querySelector('.cz-chat')?.lastElementChild?.append(document.createTextNode(' and a few more words'));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
   await expect.poll(() => gap(page)).toBeLessThan(2);
 });
 
@@ -205,7 +206,15 @@ test('chat: a second message during the glide to the first is followed too', asy
   await longLog(page, info);
   // A long message, so the glide to it passes well beyond the 48 px that count as the end.
   await arrive(page, 'A longer message that takes several lines in a narrow log. '.repeat(6));
-  await page.waitForTimeout(60);
+  // The second comes while the log glides to the first: as soon as it has started to move.
+  const gliding = await page.locator('.cz-chat').evaluate(async (log) => {
+    const from = log.scrollTop;
+    for (let frame = 0; frame < 120 && log.scrollTop === from; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return log.scrollTop !== from && log.scrollHeight - log.scrollTop - log.clientHeight > 48;
+  });
+  expect(gliding, 'the log is on its way to the first message').toBe(true);
   await arrive(page, 'And one more');
   await expect.poll(() => gap(page), { timeout: 3000 }).toBeLessThan(2);
 });
@@ -221,7 +230,16 @@ test('chat: the log stops following only when the reader scrolls away, and follo
   await expect.poll(() => gap(page)).toBeGreaterThan(100);
   const away = await gap(page);
   await arrive(page, 'While you read');
-  await page.waitForTimeout(400);
+  // A log that followed would glide on every frame; this one holds still where the reader left it.
+  await page.locator('.cz-chat').evaluate(async (log) => {
+    let still = 0;
+    let last = log.scrollTop;
+    while (still < 3) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      still = log.scrollTop === last ? still + 1 : 0;
+      last = log.scrollTop;
+    }
+  });
   expect(await gap(page)).toBeGreaterThanOrEqual(away);
 
   await page.mouse.wheel(0, 4000);

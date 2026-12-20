@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { browserPaths as paths } from './site-pages.ts';
+import { browserPaths as paths, watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 // Layout faults no page may have, at a phone, a tablet and a laptop width: a word or a piece of code broken inside
 // itself, a page that scrolls sideways, a table column with nothing in it, and two plates on one host. Read from the

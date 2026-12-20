@@ -1,19 +1,10 @@
 import { expect, type Locator, test } from '@playwright/test';
-import { openDocs } from './page.ts';
-
-let errors: string[] = [];
+import { holdsStill, motionEnds, openDocs } from './page.ts';
 
 test.beforeEach(async ({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
   await openDocs(page);
   await page.locator('#select').scrollIntoViewIfNeeded();
 });
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 /** The words of the option a trigger or a search field has in hand. */
 const inHand = (holder: Locator): Promise<string | null | undefined> =>
@@ -66,7 +57,9 @@ test('as a list opens, its plate lands on the option in hand, not where that opt
   const misses = async (trigger: string, list: string): Promise<number> => {
     await page.locator(trigger).click();
     await expect(page.locator(list)).toBeVisible();
-    await page.waitForTimeout(900);
+    // Read once the options have come to rest and the plate, which a spring in script moves, holds still on one.
+    await motionEnds(page.locator(list));
+    await holdsStill(page.locator(`${list} > .cz-glide`));
     const miss = await page.locator(list).evaluate((element) => {
       const plate = element.querySelector(':scope > .cz-glide')?.getBoundingClientRect();
       const row = document
@@ -88,13 +81,20 @@ test('as a list opens, its plate lands on the option in hand, not where that opt
 });
 
 test('typing goes to the option it starts, and one letter over and over goes round', async ({ page }) => {
+  // The pause that starts a word again is measured on the page's clock, which the test moves, so the page opens again
+  // with that clock in place.
+  await page.clock.install();
+  await openDocs(page);
+  await page.locator('#select').scrollIntoViewIfNeeded();
   const trigger = page.locator('#country-trigger');
   await trigger.focus();
+  // Stopped, the clock gives every key the same moment, however long the machine takes between them.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.keyboard.type('ke');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect.poll(() => inHand(trigger)).toBe('Kenya');
-  // A pause starts the word again.
-  await page.waitForTimeout(700);
+  // A pause of more than half a second starts the word again.
+  await page.clock.runFor(700);
   await page.keyboard.press('u');
   await expect.poll(() => inHand(trigger)).toBe('United Arab Emirates');
   await page.keyboard.press('u');

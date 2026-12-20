@@ -1,29 +1,14 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { openDocs, pause } from './page.ts';
+import { openDocs, openPlayground } from './page.ts';
 
 // Every part that glides one plate between its items, driven the way people drive it, often while something is still
 // moving: a list growing in, rows sliding in, a pane folding, rows sorting. Once everything has stopped, the plate
 // sits exactly on its item and no item is left transformed. One test per family, so a failure names the part.
 
-const PLAYGROUND = (name: string): string => new URL(`../dist/${name}.html`, import.meta.url).href;
 /** How far any edge of a plate may be from its item's, in pixels. */
 const EXACT = 0.5;
 const OPTION = '[role="option"]';
 const ROW = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
-
-let errors: string[] = [];
-
-test.beforeEach(({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-});
-
-test.afterEach(() => expect(errors).toEqual([]));
-
-async function openPlayground(page: Page, name: string): Promise<void> {
-  await page.goto(PLAYGROUND(name), { waitUntil: 'networkidle' });
-  await pause(300);
-}
 
 /** Moves the mouse onto an item where it is at this moment: a hand does not wait for motion to end. */
 async function point(page: Page, item: Locator): Promise<void> {
@@ -261,13 +246,14 @@ test('menu bar: the plate follows the open menu along the bar, and the menu it m
   const bar = page.locator('.cz-menubar');
   await page.locator('[popovertarget="editor-mb-file"]').click();
   await point(page, page.locator('[popovertarget="editor-mb-edit"]'));
-  await pause(60);
+  // The pointer moves on as soon as the bar has moved to Edit, while its plate and menu are still on the way.
+  await expect(page.locator('#editor-mb-edit')).toBeVisible();
   const name = page.locator('[popovertarget="editor-mb-view"]');
   await point(page, name);
   await landsOn(bar, name, '.cz-menubar-item');
   await point(page, page.locator('[popovertarget="editor-mb-go"]'));
-  await pause(60);
   const menu = page.locator('#editor-mb-go');
+  await expect(menu).toBeVisible();
   const row = menu.getByRole('menuitem').nth(2);
   await point(page, row);
   await landsOn(menu, row, ROW);
@@ -415,8 +401,9 @@ test('sidebar: the plate lands on the heading under the pointer, and on a row ar
   await point(page, heading);
   await landsOn(sidebar, heading, items);
   await heading.click();
-  await pause(100);
   const row = sidebar.locator('.cz-sidebar-item').first();
+  // The pointer goes to the row as soon as it shows, while its section is still opening.
+  await expect(row).toBeVisible();
   await point(page, row);
   await landsOn(sidebar, row, items);
 });
@@ -431,8 +418,9 @@ test('tree: the plate lands on the row under the pointer, and on a row sliding i
   await landsOn(tree, rows.nth(2), '.cz-tree-row');
   // The closed components folder, and its first file.
   await tree.locator('.cz-tree-row:has(> .cz-tree-label:text-is("components"))').click();
-  await pause(100);
   const child = tree.locator('[data-file="invoices"] > .cz-tree-row');
+  // The pointer goes to the row as soon as it shows, while it is still sliding in.
+  await expect(child).toBeVisible();
   await point(page, child);
   await landsOn(tree, child, '.cz-tree-row');
 });

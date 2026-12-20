@@ -1,18 +1,14 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { holdsStill, openPlayground } from './page.ts';
 
 // The spreadsheet on the sheets playground: a grid a keyboard can leave, that assistive technology can read, that
 // mirrors on a right-to-left page and that leaves nothing behind when it is undone.
 
-const SHEETS = new URL('../dist/sheets.html', import.meta.url).href;
 const GRID = '#sheets .cz-spreadsheet';
 
-let errors: string[] = [];
-
 async function open(page: Page): Promise<Locator> {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => localStorage.clear());
-  await page.goto(SHEETS, { waitUntil: 'networkidle' });
+  await openPlayground(page, 'sheets');
   // Every cz:select and cz:change the grid fires, in order.
   await page.evaluate((selector) => {
     const fired: { type: string; detail: unknown }[] = [];
@@ -24,10 +20,6 @@ async function open(page: Page): Promise<Locator> {
   }, GRID);
   return page.locator(GRID);
 }
-
-test.afterEach(() => {
-  expect(errors).toEqual([]);
-});
 
 /** A cell by its name, such as E3: the row's header cell comes first, so column A is the second child. */
 const cell = (page: Page, ref: string): Locator => {
@@ -198,7 +190,8 @@ test('leaving the page and coming back removes the open editor and adds nothing 
   await page.keyboard.press('F2');
   await expect(grid.locator('.cz-spreadsheet-editor')).toHaveCount(1);
   await grid.evaluate(async (element) => {
-    const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 60));
+    // A frame apart, so enhance() hears the grid leave and come back as two changes, not as one move.
+    const tick = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
     const parent = element.parentNode as Node;
     const next = element.nextSibling;
     // Out of the page without its editor losing focus first, as a framework that unmounts it would.
@@ -227,10 +220,12 @@ test('a resize moves the frame to its cell without an event or a scroll', async 
     .evaluate((col) => {
       (col as HTMLElement).style.width = '900px';
     });
-  await page.waitForTimeout(300);
+  const cursor = grid.locator('.cz-spreadsheet-cursor');
+  const off = async (): Promise<number> =>
+    Math.abs(((await cursor.boundingBox())?.x ?? 0) - ((await cell(page, 'F20').boundingBox())?.x ?? 0));
+  await expect.poll(off).toBeLessThan(2);
+  await holdsStill(cursor);
+  expect(await off()).toBeLessThan(2);
   expect((await fired(page, 'cz:select')).length).toBe(selects);
   expect(await grid.evaluate((element) => element.scrollTop)).toBe(scrolled);
-  const frame = await grid.locator('.cz-spreadsheet-cursor').boundingBox();
-  const target = await cell(page, 'F20').boundingBox();
-  expect(Math.abs((frame?.x ?? 0) - (target?.x ?? 0))).toBeLessThan(2);
 });

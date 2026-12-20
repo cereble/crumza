@@ -1,15 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs } from './page.ts';
+import { addMarkup as add, motionEnds, openDocs } from './page.ts';
 
 // Dialogs, toasts, hover cards, tabs, the command palette, the accordion and the activity bar on the docs page, at
 // their edges: nested dialogs, a cancel with a required field, toasts that follow the top dialog, Escape owned by what
 // is on top, parts added later, presses during motion, and declarative toasts.
-
-/** Puts markup at the end of the page and waits for enhance() to wire it. */
-async function add(page: Page, html: string): Promise<void> {
-  await page.evaluate((markup) => document.body.insertAdjacentHTML('beforeend', markup), html);
-  await page.waitForTimeout(100);
-}
 
 const isOpen = (page: Page, id: string): Promise<boolean> =>
   page.evaluate((which) => (document.getElementById(which) as HTMLDialogElement | null)?.open ?? false, id);
@@ -42,7 +36,8 @@ test('dialog: a submit in a dialog opened inside it closes only the inner one', 
   await expect(page.locator('#inner')).toBeVisible();
   await page.click('#inner-done');
   await expect.poll(() => isOpen(page, 'inner')).toBe(false);
-  await page.waitForTimeout(300);
+  // Once nothing in it moves, the outer dialog has not started to close.
+  await motionEnds(page.locator('#outer'));
   expect(await isOpen(page, 'outer')).toBe(true);
   expect(await page.evaluate(() => (document.getElementById('inner') as HTMLDialogElement).returnValue)).toBe('done');
 });
@@ -82,17 +77,46 @@ test('toast: it follows the top dialog through a stack and comes home when the l
 test('toast: a data-toast button raises exactly one toast, and one with an action never leaves on its own', async ({
   page,
 }) => {
+  // The stack's 4 s run on the page's clock, which the test moves on, so nothing waits them out.
+  await page.clock.install();
   await openDocs(page);
   await page.locator('#toast').scrollIntoViewIfNeeded();
+  // Stopped, the clock moves only as far as the test moves it, however long the clicks take.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.click('[data-toast="Changes saved"]');
   await page.click('[data-toast-action="Undo"]');
+  const plain = page.locator('.cz-toast', { hasText: 'Changes saved' });
   const toast = page.locator('.cz-toast', { hasText: 'Message archived' });
+  await expect(plain).toHaveCount(1);
   await expect(toast).toHaveCount(1);
-  // Past the stack's 4 s, with the pointer and focus elsewhere, it is still there.
+  await expect(page.locator('.cz-toaster')).toHaveAttribute('aria-live', 'polite');
+  // Past the stack's 4 s, with the pointer and focus elsewhere, the plain toast has left and this one is still there.
   await page.mouse.move(5, 5);
-  await page.waitForTimeout(4600);
+  await page.clock.runFor(4600);
+  await expect(plain).toHaveCount(0);
+  await expect(toast).toHaveCount(1);
+  // A keyboard user resting on it changes nothing.
+  await toast.locator('.cz-toast-action').focus();
+  await page.clock.runFor(4600);
   await expect(toast).toHaveCount(1);
   await toast.locator('.cz-toast-action').click();
   await expect(page.locator('.cz-toast', { hasText: 'Restored' })).toHaveCount(1);
+});
+
+test('hover card: a pointer resting on its link opens it after half a second, not before', async ({ page }) => {
+  await page.clock.install();
+  await openDocs(page);
+  await page.locator('#hover-card').scrollIntoViewIfNeeded();
+  const open = () => page.evaluate(() => document.getElementById('card-asha')?.matches(':popover-open'));
+  // Stopped, the page's clock moves only as far as the test moves it.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.evaluate(() =>
+    document.querySelector('[data-cz-hovercard]')?.dispatchEvent(new PointerEvent('pointerenter')),
+  );
+  await page.clock.runFor(499);
+  expect(await open()).toBe(false);
+  await page.clock.runFor(1);
+  expect(await open()).toBe(true);
 });
 
 test('hover card: Escape closes the card and leaves the dialog around it open', async ({ page }) => {
@@ -109,7 +133,8 @@ test('hover card: Escape closes the card and leaves the dialog around it open', 
   await expect(page.locator('#late-card')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#late-card')).toBeHidden();
-  await page.waitForTimeout(300);
+  // Once nothing in it moves, the dialog has not started to close.
+  await motionEnds(page.locator('#card-host'));
   expect(await isOpen(page, 'card-host')).toBe(true);
 });
 
@@ -169,7 +194,7 @@ test('accordion: a press while an item opens takes it back instead of being lost
   const wasOpen = await item.evaluate((details) => (details as HTMLDetailsElement).open);
   await item.locator('summary').click();
   await item.locator('summary').click({ delay: 0 });
-  await page.waitForTimeout(700);
+  await motionEnds(item);
   expect(await item.evaluate((details) => (details as HTMLDetailsElement).open)).toBe(wasOpen);
 });
 

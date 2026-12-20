@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { motionEnds, nextFrame, openPage } from './page.ts';
 
 // Overlays and tabs in React at their edges: a dialog opened from a dialog, a dialog asked open again while it closes,
 // a popover its parent keeps shut, and tabs given no choice.
@@ -33,7 +33,8 @@ test('dialog: asked open again while it shrinks away, it stays open', async ({ p
   await page.click('#reopen-open');
   await expect(page.locator('#reopen-dialog')).toBeVisible();
   await page.click('#reopen-again');
-  await page.waitForTimeout(700);
+  // Once its motion has ended, it has not gone on to close.
+  await motionEnds(page.locator('#reopen-dialog'));
   await expect(page.locator('#reopen-state')).toHaveText('open');
   expect(await page.locator('#reopen-dialog').evaluate((dialog) => (dialog as HTMLDialogElement).open)).toBe(true);
 });
@@ -42,7 +43,8 @@ test('popover: a parent that keeps it shut keeps it shut, and still hears the as
   await openPage(page);
   await page.click('#shut-trigger');
   await expect(page.locator('#shut-asked')).toHaveText('1');
-  await page.waitForTimeout(100);
+  // React has answered the press by the next frame.
+  await nextFrame(page);
   expect(await page.locator('[data-demo="shut-panel"]').evaluate((panel) => panel.matches(':popover-open'))).toBe(
     false,
   );

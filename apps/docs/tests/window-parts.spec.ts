@@ -1,26 +1,14 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { nextFrame, openPlayground as open } from './page.ts';
 
 // The canvas, the split view, the ribbon and the title bar: what a keyboard and a screen reader get from them, what
 // they leave behind once undone, and the events they hear from each other when they nest.
 
-const PLAYGROUND = (name: string): string => new URL(`../dist/${name}.html`, import.meta.url).href;
-
-let errors: string[] = [];
-
 test.beforeEach(async ({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
   // Motion lands at once, so what is checked is where things end up.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => localStorage.clear());
 });
-
-test.afterEach(() => expect(errors).toEqual([]));
-
-async function open(page: Page, name: string): Promise<void> {
-  await page.goto(PLAYGROUND(name), { waitUntil: 'networkidle' });
-  await page.waitForTimeout(300);
-}
 
 /** What the page's one polite announcer says now. */
 const heard = (page: Page): Promise<string> =>
@@ -129,7 +117,8 @@ test.describe('canvas', () => {
     await share.evaluate((button) => {
       button.addEventListener(
         'keydown',
-        (event) => setTimeout(() => button.setAttribute('data-probe', String(!event.defaultPrevented))),
+        // A frame on, the key has been through every listener.
+        (event) => requestAnimationFrame(() => button.setAttribute('data-probe', String(!event.defaultPrevented))),
         { once: true },
       );
     });
@@ -203,7 +192,8 @@ test.describe('canvas', () => {
       await Promise.resolve();
       const wired = copy.querySelector('.cz-selection') !== null;
       copy.remove();
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      // Twenty frames, any of which a loop left running would have fired on.
+      for (let frame = 0; frame < 20; frame++) await new Promise((resolve) => requestAnimationFrame(resolve));
       return { wired, zooms };
     });
     expect(outcome).toEqual({ wired: true, zooms: 0 });
@@ -235,19 +225,20 @@ test.describe('canvas', () => {
 
   test('its listeners take only their own events, not ones bubbling from what it holds', async ({ page }) => {
     await open(page, 'design');
-    const zoom = await page.locator('#design-canvas').evaluate(
-      (root) =>
-        new Promise<number>((resolve) => {
-          const before = getComputedStyle(root).getPropertyValue('--cz-canvas-zoom');
-          root
-            .querySelector('[data-id="title"]')
-            ?.dispatchEvent(new CustomEvent('cz:zoom-to', { bubbles: true, detail: 4 }));
-          setTimeout(
-            () => resolve(Number(getComputedStyle(root).getPropertyValue('--cz-canvas-zoom')) - Number(before)),
-            200,
-          );
-        }),
-    );
+    // The zoom read on each of a dozen frames: a zoom the event set off would show on one of them.
+    const zoom = await page.locator('#design-canvas').evaluate(async (root) => {
+      const read = (): number => Number(getComputedStyle(root).getPropertyValue('--cz-canvas-zoom'));
+      const before = read();
+      root
+        .querySelector('[data-id="title"]')
+        ?.dispatchEvent(new CustomEvent('cz:zoom-to', { bubbles: true, detail: 4 }));
+      let most = 0;
+      for (let frame = 0; frame < 12; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        most = Math.max(most, Math.abs(read() - before));
+      }
+      return most;
+    });
     expect(zoom).toBe(0);
   });
 });
@@ -279,11 +270,13 @@ test.describe('split', () => {
     const size = await handle.evaluate(async (element) => {
       const pane = document.getElementById('design-layers');
       element.closest('.cz-split')?.remove();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       element.dispatchEvent(
         new PointerEvent('pointermove', { clientX: 600, clientY: 200, pointerId: 1, bubbles: true }),
       );
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      // A frame on, anything the move set off has run.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       return pane?.style.getPropertyValue('--cz-pane-size') ?? null;
     });
     expect(size).toBe('');
@@ -318,7 +311,8 @@ test.describe('split', () => {
       split.innerHTML =
         '<section class="cz-pane" data-size="200"></section><hr class="cz-split-handle"><section class="cz-pane"></section>';
       document.body.append(split);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // enhance() wires it as it hears it arrive; a frame on, that has run.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       const label = split.querySelector('.cz-split-handle')?.getAttribute('aria-label');
       split.remove();
       return label;
@@ -360,6 +354,8 @@ test.describe('events', () => {
         .querySelector('.cz-split')
         ?.dispatchEvent(new CustomEvent('cz:resize', { bubbles: true, detail: { items: [] } }));
     });
-    await page.waitForTimeout(100);
+    // A handler that took the canvas's event for its own would throw by the next frame, and the watched console fails
+    // the test.
+    await nextFrame(page);
   });
 });

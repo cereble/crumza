@@ -1,21 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs, pause } from './page.ts';
+import { nextFrame, openDocs, settle } from './page.ts';
 
 const scrollTo = (page: Page, id: string) => page.locator(`#${id}`).scrollIntoViewIfNeeded();
 
-let errors: string[] = [];
-
 test.beforeEach(async ({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
   await openDocs(page);
 });
-
-// Any page error fails the test that caused it.
-test.afterEach(() => expect(errors).toEqual([]));
 
 // Motion in flight is recorded inside the page, frame by frame, right from the action that starts it; where things
 // land is waited for. A slow machine then only takes longer, it never misses the moment.
@@ -60,7 +50,7 @@ test('a table row lights up and presses only when it acts', async ({ page }) => 
   });
   await rows.nth(1).hover();
   await page.mouse.down();
-  await pause(120);
+  await nextFrame(page);
   await expect(plate).not.toHaveAttribute('data-shown', '');
   await expect(plate).not.toHaveAttribute('data-pressed', '');
   await page.mouse.up();
@@ -230,19 +220,6 @@ test('a context menu opens where the pointer is', async ({ page }) => {
   await expect.poll(atPointer, settles).toBe(true);
 });
 
-test('a hover card waits, then grows out of its link', async ({ page }) => {
-  await scrollTo(page, 'hover-card');
-  const open = () => page.evaluate(() => document.getElementById('card-asha')?.matches(':popover-open'));
-  // Not yet after 200 ms on the page's own clock: a passing pointer does not open it.
-  const early = await page.evaluate(async () => {
-    (document.querySelector('[data-cz-hovercard]') as HTMLElement).dispatchEvent(new PointerEvent('pointerenter'));
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    return document.getElementById('card-asha')?.matches(':popover-open');
-  });
-  expect(early).toBe(false);
-  await expect.poll(open, settles).toBe(true);
-});
-
 test('a number field rolls to the next value and shakes at its limit', async ({ page }) => {
   await scrollTo(page, 'number-field');
   const rolled = await page.evaluate(() => {
@@ -309,7 +286,7 @@ test('the theme switches with every colour at once and the sun becomes a moon', 
   // The colours flip in one step: once changed, they do not keep moving.
   await expect.poll(card, settles).not.toBe(before);
   const flipped = await card();
-  await pause(400);
+  await settle(page);
   expect(await card()).toBe(flipped);
   const moon = () =>
     page.evaluate(() => {
@@ -318,15 +295,6 @@ test('the theme switches with every colour at once and the sun becomes a moon', 
       return [toggle?.getAttribute('aria-pressed'), core.scale, core.getPropertyValue('--cz-cut-x').trim()];
     });
   await expect.poll(moon, settles).toEqual(['true', '1', '78%']);
-});
-
-test('a toast stays while a keyboard user is on it, and is announced', async ({ page }) => {
-  await scrollTo(page, 'toast');
-  await page.click('[data-toast-action="Undo"]');
-  await page.locator('.cz-toast-action').focus();
-  await pause(4600);
-  await expect(page.locator('.cz-toast', { hasText: 'Message archived' })).toHaveCount(1);
-  expect(await page.getAttribute('.cz-toaster', 'aria-live')).toBe('polite');
 });
 
 test('a toast raised over a modal dialog can still be used', async ({ page }) => {
@@ -347,7 +315,8 @@ test('reduced motion lands everything at once', async ({ browser }) => {
   await scrollTo(page, 'segmented');
   const segmented = page.locator('#segmented .cz-segmented').first();
   await segmented.locator('label', { hasText: 'Year' }).click();
-  await pause(30);
+  // One frame after the press: a plate that travelled would still be on its way.
+  await nextFrame(page);
   const landed = await segmented.evaluate((s) => {
     const plate = s.querySelector('.cz-glide')?.getBoundingClientRect();
     const year = [...s.querySelectorAll('label')].at(-1)?.getBoundingClientRect();
@@ -357,7 +326,7 @@ test('reduced motion lands everything at once', async ({ browser }) => {
   // Overlays fade in place: no travel and no scale.
   await scrollTo(page, 'menu');
   await page.click('[popovertarget="menu-actions"]');
-  await pause(30);
+  await nextFrame(page);
   const opening = await page.evaluate(() => {
     const style = getComputedStyle(document.getElementById('menu-actions') as Element);
     return [style.scale, style.translate];

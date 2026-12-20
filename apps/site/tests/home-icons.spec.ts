@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 // The home page's icon wall: a few dozen of the icons, a spotlight on the one picked, and the two styles.
 

@@ -245,6 +245,7 @@ test('expanding a panel that is collapsing starts from the height it had reached
     panel.textContent = 'A panel';
     document.body.prepend(panel);
     void window.czMotion.collapse(panel);
+    // Held at a set point of its collapse, a still frame rather than a wait.
     for (const animation of panel.getAnimations()) {
       animation.pause();
       animation.currentTime = 90;

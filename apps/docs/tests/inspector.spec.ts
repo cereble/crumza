@@ -1,9 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
+import { motionEnds, openPlayground } from './page.ts';
 
 // An inspector's heading actions are buttons of their own: a popover button opens its popover and a submit button
 // submits its form, with motion on or off, and the section they sit in stays as it is.
-
-const DESIGN = new URL('../dist/design.html', import.meta.url).href;
 
 const FIXTURE = `
 <form id="probe-form" style="position: fixed; z-index: 2147483000; inset-block-start: 8px; inset-inline-start: 8px; inline-size: 260px">
@@ -21,11 +20,9 @@ const FIXTURE = `
 </form>
 <div id="probe-pop" popover>Fills</div>`;
 
-async function open(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(DESIGN, { waitUntil: 'networkidle' });
-  await page.evaluate((html) => {
+async function open(page: Page): Promise<void> {
+  await openPlayground(page, 'design');
+  await page.evaluate(async (html) => {
     document.body.insertAdjacentHTML('beforeend', html);
     const counts = { submitted: 0 };
     document.getElementById('probe-form')?.addEventListener('submit', (event) => {
@@ -33,10 +30,9 @@ async function open(page: Page): Promise<string[]> {
       counts.submitted += 1;
     });
     Object.assign(window, { counts });
+    // enhance() wires the inspector as it arrives; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
   }, FIXTURE);
-  // enhance() wires the inspector as it arrives.
-  await page.waitForTimeout(200);
-  return errors;
 }
 
 for (const motion of ['no-preference', 'reduce'] as const) {
@@ -44,7 +40,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: motion });
-    const errors = await open(page);
+    await open(page);
     await page.getByRole('button', { name: 'Add a fill' }).click();
     expect(await page.locator('#probe-pop').evaluate((pop) => pop.matches(':popover-open'))).toBe(true);
     await page.keyboard.press('Escape');
@@ -52,11 +48,11 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     expect(await page.evaluate(() => (window as unknown as { counts: { submitted: number } }).counts.submitted)).toBe(
       1,
     );
-    await page.waitForTimeout(400);
+    // Once nothing in it moves, the section has not started to fold.
+    await motionEnds(page.locator('#probe-fill'));
     await expect(page.locator('#probe-fill')).toHaveAttribute('open', '');
     // The heading itself still folds the section.
     await page.locator('#probe-fill > summary').click({ position: { x: 12, y: 8 } });
     await expect(page.locator('#probe-fill')).not.toHaveAttribute('open', '');
-    expect(errors).toEqual([]);
   });
 }

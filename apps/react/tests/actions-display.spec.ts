@@ -79,11 +79,13 @@ test('chat: the log keeps following text that streams into the last message', as
   await log.scrollIntoViewIfNeeded();
   const gap = (): Promise<number> =>
     log.evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);
-  // A reply streaming in word by word grows the last message, line after line.
-  for (let i = 0; i < 30; i++) {
-    await log.evaluate((element) => element.lastElementChild?.append(document.createTextNode(' and a few more words')));
-    await page.waitForTimeout(16);
-  }
+  // A reply streaming in word by word grows the last message, line after line, a few words a frame.
+  await log.evaluate(async (element) => {
+    for (let i = 0; i < 30; i++) {
+      element.lastElementChild?.append(document.createTextNode(' and a few more words'));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
   await expect.poll(gap).toBeLessThan(2);
 });
 

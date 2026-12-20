@@ -1,16 +1,12 @@
 import { expect, type Page, test } from '@playwright/test';
+import { holdsStill, motionEnds, openPlayground } from './page.ts';
 
 // The desktop playgrounds that the docs build writes into dist: whole app windows made of the desktop parts.
-const PAGE = (name: string): string => new URL(`../dist/${name}.html`, import.meta.url).href;
-const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function open(page: Page, name: string): Promise<string[]> {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(String(error)));
+/** Opens a playground with nothing remembered from before. */
+async function open(page: Page, name: string): Promise<void> {
   await page.addInitScript(() => localStorage.clear());
-  await page.goto(PAGE(name), { waitUntil: 'networkidle' });
-  await pause(400);
-  return errors;
+  await openPlayground(page, name);
 }
 
 const openMenus = (page: Page): Promise<string[]> =>
@@ -21,39 +17,34 @@ const openMenus = (page: Page): Promise<string[]> =>
   );
 
 test('the menu bar moves its one menu along, submenus open on hover, and Escape closes one level', async ({ page }) => {
-  const errors = await open(page, 'desktop');
+  await open(page, 'desktop');
   await page.click('[popovertarget="editor-mb-file"]');
-  await pause(300);
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-file']);
   const view = page.locator('[popovertarget="editor-mb-view"]');
   await view.hover();
-  await pause(300);
-  expect(await openMenus(page)).toEqual(['editor-mb-view']);
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-view']);
   await page.locator('#editor-mb-view .cz-menu-sub > .cz-menu-item').hover();
-  await pause(400);
-  expect(await openMenus(page)).toEqual(['editor-mb-view', 'Zoom']);
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-view', 'Zoom']);
+  // Escape goes where focus is, which a menu takes as it finishes opening.
+  await motionEnds(page.locator('#editor-mb-view'));
   await page.keyboard.press('Escape');
-  await pause(200);
-  expect(await openMenus(page)).toEqual(['editor-mb-view']);
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-view']);
   await page.keyboard.press('Escape');
-  await pause(200);
-  expect(await openMenus(page)).toEqual([]);
-  expect(errors).toEqual([]);
+  await expect.poll(() => openMenus(page)).toEqual([]);
 });
 
 test('a check row ticks and a radio row picks one of its group', async ({ page }) => {
   await open(page, 'desktop');
+  const menu = page.locator('#editor-mb-view');
   await page.click('[popovertarget="editor-mb-view"]');
-  await pause(300);
+  await expect(menu).toBeVisible();
   const wrap = page.locator('#editor-mb-view [data-value="wrap"]');
   await wrap.click();
   await expect(wrap).toHaveAttribute('aria-checked', 'true');
   await page.click('[popovertarget="editor-mb-view"]');
-  await pause(300);
+  await expect(menu).toBeVisible();
   await page.locator('#editor-mb-view [data-value="dark"]').click();
-  await page.click('[popovertarget="editor-mb-view"]');
-  await pause(300);
-  const checked = await page.locator('#editor-mb-view [role="menuitemradio"][aria-checked="true"]').allTextContents();
-  expect(checked).toEqual(['Dark']);
+  await expect(page.locator('#editor-mb-view [role="menuitemradio"][aria-checked="true"]')).toHaveText(['Dark']);
 });
 
 test('the context menu opens where the pointer is, and Escape in its submenu closes only the submenu', async ({
@@ -64,39 +55,43 @@ test('the context menu opens where the pointer is, and Escape in its submenu clo
   const box = await row.boundingBox();
   if (!box) throw new Error('no row');
   await page.mouse.click(box.x + 40, box.y + 10, { button: 'right' });
-  await pause(400);
-  const menu = await page.locator('#editor-ctx-tree').boundingBox();
-  expect(Math.abs((menu?.x ?? 0) - (box.x + 40))).toBeLessThan(2);
+  const menu = page.locator('#editor-ctx-tree');
+  const off = async (): Promise<number> => Math.abs(((await menu.boundingBox())?.x ?? 0) - (box.x + 40));
+  await expect.poll(off).toBeLessThan(2);
   await page.locator('#editor-ctx-tree .cz-menu-sub > .cz-menu-item').hover();
-  await pause(400);
+  await expect.poll(async () => (await openMenus(page)).length).toBe(2);
+  // Escape goes where focus is, which a menu takes as it finishes opening.
+  await motionEnds(menu);
   await page.keyboard.press('Escape');
-  await pause(200);
-  expect(await openMenus(page)).toEqual(['editor-ctx-tree']);
+  await expect.poll(() => openMenus(page)).toEqual(['editor-ctx-tree']);
 });
 
 test('a file dragged onto a folder moves into it', async ({ page }) => {
   await open(page, 'desktop');
   await page.locator('.cz-tree-item:has(> .cz-tree-row .cz-tree-label:text-is("components")) > .cz-tree-row').click();
-  await pause(500);
-  const from = await page.locator('[data-file="invoices"] > .cz-tree-row').boundingBox();
-  const to = await page
-    .locator('.cz-tree-item:has(> .cz-tree-row .cz-tree-label:text-is("lib")) > .cz-tree-row')
-    .boundingBox();
+  const invoices = page.locator('[data-file="invoices"] > .cz-tree-row');
+  const lib = page.locator('.cz-tree-item:has(> .cz-tree-row .cz-tree-label:text-is("lib")) > .cz-tree-row');
+  // The folder opens with its rows sliding in; the drag starts from where they come to rest.
+  await motionEnds(page.locator('#editor-files'));
+  await holdsStill(invoices);
+  await holdsStill(lib);
+  const from = await invoices.boundingBox();
+  const to = await lib.boundingBox();
   if (!from || !to) throw new Error('no rows');
   await page.mouse.move(from.x + 40, from.y + 12);
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(from.x + 40, from.y + 12 + ((to.y - from.y) * i) / 10);
   await page.mouse.up();
-  await pause(500);
-  const parent = await page.evaluate(
-    () =>
-      document
-        .querySelector('[data-file="invoices"]')
-        ?.parentElement?.closest('[role="treeitem"]')
-        ?.textContent?.trim()
-        .split(/\s/)[0],
-  );
-  expect(parent).toBe('lib');
+  const parent = () =>
+    page.evaluate(
+      () =>
+        document
+          .querySelector('[data-file="invoices"]')
+          ?.parentElement?.closest('[role="treeitem"]')
+          ?.textContent?.trim()
+          .split(/\s/)[0],
+    );
+  await expect.poll(parent).toBe('lib');
 });
 
 test('a tab dragged past its neighbours lands among them, and closing folds one away', async ({ page }) => {
@@ -108,12 +103,10 @@ test('a tab dragged past its neighbours lands among them, and closing folds one 
   await page.mouse.down();
   for (let i = 1; i <= 12; i++) await page.mouse.move(api.x + 20 - ((api.x - first.x + 10) * i) / 12, api.y + 12);
   await page.mouse.up();
-  await pause(600);
-  expect(
-    await page.locator('.cz-doctab').evaluateAll((tabs) => tabs.map((tab) => (tab as HTMLElement).dataset.file)),
-  ).toEqual(['api', 'page', 'invoices', 'globals']);
+  const order = () =>
+    page.locator('.cz-doctab').evaluateAll((tabs) => tabs.map((tab) => (tab as HTMLElement).dataset.file));
+  await expect.poll(order).toEqual(['api', 'page', 'invoices', 'globals']);
   await page.locator('.cz-doctab[data-file="globals"] .cz-doctab-close').click();
-  await pause(500);
   await expect(page.locator('.cz-doctab')).toHaveCount(3);
 });
 
@@ -125,19 +118,15 @@ test('a pane dragged past half its minimum snaps shut, and its toggle opens it a
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(handle.x + 1 - i * 22, 400);
   await page.mouse.up();
-  await pause(600);
-  await expect(page.locator('#editor-pane-side')).toHaveAttribute('data-collapsed', '');
+  const pane = page.locator('#editor-pane-side');
+  await expect(pane).toHaveAttribute('data-collapsed', '');
   await page.click('[data-cz-pane-toggle="editor-pane-side"]');
-  await pause(600);
-  await expect(page.locator('#editor-pane-side')).not.toHaveAttribute('data-collapsed', '');
-  expect(
-    await page.locator('#editor-pane-side').evaluate((pane) => pane.getBoundingClientRect().width),
-  ).toBeGreaterThan(200);
+  await expect(pane).not.toHaveAttribute('data-collapsed', '');
+  await expect.poll(() => pane.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(200);
 });
 
 test('a toolbar with room shows no More button', async ({ page }) => {
   await open(page, 'sheets');
-  await pause(300);
   await expect(page.locator('.sx-tools .cz-toolbar-more')).toBeHidden();
 });
 
@@ -177,9 +166,7 @@ test('a scrub field takes a typed sum, and dragging its label changes the number
 test('a swatch in the colour picker becomes the field’s colour', async ({ page }) => {
   await open(page, 'design');
   await page.click('.cz-color-field');
-  await pause(400);
   await page.click('.cz-color-chip[data-value="#2563eb"]');
-  await pause(600);
   await expect(page.locator('.cz-color-field .cz-color-text')).toHaveText('2563EB');
 });
 
@@ -187,10 +174,8 @@ test('the find bar counts the matches and steps through them', async ({ page }) 
   await open(page, 'docs-app');
   await page.click('[data-open-find] >> nth=0');
   await page.keyboard.type('invoice');
-  await pause(300);
   await expect(page.locator('[data-find-count]')).toHaveText('1 of 7');
   await page.keyboard.press('Enter');
-  await pause(500);
   await expect(page.locator('[data-find-count]')).toHaveText('2 of 7');
 });
 
@@ -203,9 +188,9 @@ test('a slide dragged down the rail lands below the ones it passed', async ({ pa
   await page.mouse.down();
   for (let i = 1; i <= 12; i++) await page.mouse.move(first.x + 60, first.y + 40 + ((third.y - first.y + 30) * i) / 12);
   await page.mouse.up();
-  await pause(600);
-  const titles = await page.locator('.sl-thumb .sl-title').allTextContents();
-  expect(titles.slice(0, 3)).toEqual(['Revenue up 32%', 'What shipped', 'Q1 review']);
+  const titles = async (): Promise<string[]> =>
+    (await page.locator('.sl-thumb .sl-title').allTextContents()).slice(0, 3);
+  await expect.poll(titles).toEqual(['Revenue up 32%', 'What shipped', 'Q1 review']);
 });
 
 test('no part scrolls anything but its own container', async ({ page }) => {

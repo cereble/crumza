@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs, pause } from './page.ts';
+import { openDocs, settle } from './page.ts';
 
 // The kit under a project's CSS reset. A new Next.js or Vite project starts with Tailwind's preflight, which zeroes every
 // margin, padding and border and makes every box border-box; Crumza must not lean on the browser's defaults it removes.
@@ -46,20 +46,8 @@ async function reset(page: Page, css: string, layered: boolean): Promise<void> {
     },
     { css, layered },
   );
-  await pause(100);
-}
-
-/** Waits until every finite animation and transition has finished. */
-async function settled(page: Page): Promise<void> {
-  await pause(300);
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
-        .map((animation) => animation.finished.catch(() => undefined)),
-    ),
-  );
+  // Plates measure their items again as the boxes change; the page is read once everything has landed.
+  await settle(page);
 }
 
 interface Box {
@@ -88,10 +76,10 @@ async function placements(page: Page): Promise<void> {
     await page.locator(trigger).scrollIntoViewIfNeeded();
     const from = await box(page, trigger);
     await page.click(trigger);
-    await settled(page);
+    await settle(page);
     await expect.poll(async () => check(await box(page, target), from), { message: target, timeout: 3000 }).toBeNull();
     await page.keyboard.press('Escape');
-    await settled(page);
+    await settle(page);
   };
   const centred = (it: Box) => near(it.left + it.width / 2, view.width / 2);
   await overlay('[commandfor="delete-dialog"][command="show-modal"] >> nth=0', '#delete-dialog', (it) =>
