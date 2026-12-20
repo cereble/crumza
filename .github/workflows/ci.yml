@@ -149,7 +149,8 @@ jobs:
   # through the old Playwright that ships it, and the docs suite runs whole on the floor's Chromium.
   floor:
     name: Browser floor
-    runs-on: ubuntu-latest
+    # The newest Ubuntu the floor's two Playwright releases have browser builds for.
+    runs-on: ubuntu-24.04
     # The whole docs suite, one test at a time, after the three old engines are downloaded and checked.
     timeout-minutes: 45
     steps:
