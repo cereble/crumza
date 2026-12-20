@@ -1,4 +1,4 @@
-import { anchor, anchors, follow, labelOf, origin, placement, rtl, type Tracker, track } from '../lib/dom.ts';
+import { anchor, follow, labelOf, origin, placeBelow, type Tracker, track } from '../lib/dom.ts';
 import { EASE_OUT } from '../lib/motion/animate.ts';
 import { byKeyboard, calm, capture, type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { SPRING, Spring, springEasing, Throw } from '../lib/motion/spring.ts';
@@ -156,20 +156,10 @@ export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null
   const unplace = (): void => {
     for (const property of ['min-width', 'position', 'margin', 'top', 'left']) t.style(popup, property, null);
   };
-  // Without anchor positioning, the popup goes under its anchor by script, inside the viewport.
+  // Without anchor positioning, the popup goes under its anchor by script, inside the viewport. What placeBelow
+  // writes, follow() takes back once the popup has faded out.
   const place = (target: Element, floating: HTMLElement): void => {
-    if (anchors()) return;
-    const at = placement(
-      target.getBoundingClientRect(),
-      floating.offsetWidth,
-      floating.offsetHeight,
-      { width: innerWidth, height: innerHeight },
-      { rtl: rtl(target) },
-    );
-    t.style(floating, 'position', 'fixed');
-    t.style(floating, 'margin', '0');
-    t.style(floating, 'top', `${at.top}px`);
-    t.style(floating, 'left', `${at.left}px`);
+    placeBelow(target, floating);
   };
   const unplaced = (): void => {
     unfollow?.();
@@ -212,14 +202,16 @@ export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null
   const hide = async (): Promise<void> => {
     if (!open()) return;
     const mine = ++turn;
-    unplaced();
     if (sheet() && !calm(popup)) {
+      unplaced();
       size = popup.offsetHeight;
       await drag.to(size + 8, SPRING.snappy).settled();
       // Opened again while it was on its way out, or undone.
       if (mine !== turn) return;
     }
     if (open()) popup.hidePopover();
+    // Once the fade has begun, so a popup placed by script keeps its place until it has faded out.
+    unplaced();
     t.attr(popup, 'data-dragging', null);
     drag.jump(0);
     lift();

@@ -1,0 +1,14 @@
+{
+  "name": "@crumza/floor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "browsers": "node scripts/browsers.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-concurrency=1 tests/*.test.ts"
+  },
+  "devDependencies": {
+    "chromium-floor": "npm:playwright-core@1.44.1",
+    "gecko-webkit-floor": "npm:playwright-core@1.46.1"
+  }
+}

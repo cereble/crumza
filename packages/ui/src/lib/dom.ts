@@ -309,9 +309,13 @@ const named = new WeakMap<Element, { readonly name: string; users: number }>();
 /**
  * Ties a floating element to its anchor with a unique anchor name, so several on a page never mix, and returns a
  * disposer that unties it. A name the anchor already had, inline or from a stylesheet, is kept (the first, when it
- * has a list); one given here goes when its last user lets go.
+ * has a list); one given here goes when its last user lets go. Where anchor positioning does not work, script places
+ * the element and nothing is tied.
  */
 export function anchor(target: HTMLElement, floating: HTMLElement): Disposer {
+  // A tie would only be read by anchor positioning. Chrome 125 knows position-anchor without position-area, and a tied
+  // popup that script placed hangs or crashes its tab as it leaves the top layer.
+  if (!anchors()) return noop;
   let name = target.style.getPropertyValue('anchor-name');
   if (!name) {
     const sheet = getComputedStyle(target).getPropertyValue('anchor-name').trim();
@@ -399,7 +403,16 @@ export function placement(
 }
 
 // The inline styles script placement writes, margin by its sides, so a page's own margin-top comes back on its own.
-const PLACING = ['position', 'top', 'left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left'] as const;
+const PLACING = [
+  'position',
+  'top',
+  'left',
+  'margin-top',
+  'margin-right',
+  'margin-bottom',
+  'margin-left',
+  'position-anchor',
+] as const;
 
 interface Unplaced {
   readonly had: boolean;
@@ -426,6 +439,10 @@ function placeAt(floating: HTMLElement, top: number, left: number): void {
   style.setProperty('margin', '0');
   style.setProperty('top', `${top}px`);
   style.setProperty('left', `${left}px`);
+  // Chrome 125 knows position-anchor but not position-area, and its tab hangs or crashes when a popup tied to an anchor,
+  // as a page's own markup may tie it, fades out of the top layer placed by these insets. Script places it here, so
+  // the tie is let go until it is unplaced.
+  style.setProperty('position-anchor', 'initial');
 }
 
 /**

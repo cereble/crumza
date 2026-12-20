@@ -126,6 +126,51 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # The oldest browsers Crumza supports, from packages/ui/browsers.json: the floor package checks each engine's build
+  # through the old Playwright that ships it, and the docs suite runs whole on the floor's Chromium.
+  floor:
+    name: Browser floor
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Read the floor's Playwright versions
+        id: floor
+        working-directory: apps/floor
+        run: |
+          echo "chromium=$(node -p "require('chromium-floor/package.json').version")" >>"$GITHUB_OUTPUT"
+          echo "gecko-webkit=$(node -p "require('gecko-webkit-floor/package.json').version")" >>"$GITHUB_OUTPUT"
+      - name: Cache the floor browsers
+        id: browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-floor-${{ runner.os }}-${{ runner.arch }}-${{ steps.floor.outputs.chromium }}-${{ steps.floor.outputs.gecko-webkit }}
+      # The system libraries come from the workspace's own Playwright, which knows this Ubuntu; the floor's older
+      # Playwright releases would ask for packages it has renamed, so they only download their browser builds.
+      - run: pnpm exec playwright install-deps chromium firefox webkit
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm --filter @crumza/floor browsers
+      - run: pnpm --filter @crumza/floor test
+      - run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure
+      - name: Upload the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-floor
+          path: apps/docs/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   pack:
     name: Packed CLI
     runs-on: ubuntu-latest

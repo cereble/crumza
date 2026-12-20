@@ -27,3 +27,8 @@ updates:
       # Types for the oldest Node we support, so code that needs a newer Node does not typecheck.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The floor tests pin two old Playwright libraries to the browser builds named in packages/ui/browsers.json;
+      # they move only when the floor does.
+      - dependency-name: "playwright-core"
+      - dependency-name: "chromium-floor"
+      - dependency-name: "gecko-webkit-floor"

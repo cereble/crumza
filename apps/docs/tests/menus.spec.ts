@@ -263,6 +263,27 @@ test('toolbar: inside a modal dialog its More menu can be reached and its rows p
   await expect(bar.locator('[data-value="quote"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('menu: a row a script focuses as it opens the menu keeps focus', async ({ page }) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<div class="cz-popover cz-menu" id="pick-menu" popover role="menu" aria-label="Pick">
+  <button type="button" class="cz-menu-item" role="menuitem">One</button>
+  <button type="button" class="cz-menu-item" role="menuitem">Two</button>
+</div>`,
+  );
+  // Shown and focused in one task, ahead of the toggle event that tells the menu it opened.
+  const focused = await page.evaluate(async () => {
+    const menu = document.getElementById('pick-menu') as HTMLElement;
+    const opened = new Promise((resolve) => menu.addEventListener('toggle', resolve, { once: true }));
+    menu.showPopover();
+    menu.querySelectorAll<HTMLElement>('.cz-menu-item')[1]?.focus();
+    await opened;
+    return document.activeElement?.textContent;
+  });
+  expect(focused).toBe('Two');
+});
+
 test('toolbar: its More menu is tied to its button once, and untied when the toolbar is undone', async ({ page }) => {
   await openDocs(page);
   await add(

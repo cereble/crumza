@@ -568,7 +568,6 @@ test('tooltips and the plate leave host attributes the page set, and a destroyed
 test('anchor() ties a popup to the name a stylesheet gave its anchor', async ({ page }) => {
   await open(page);
   const result = await page.evaluate(() => {
-    if (!CSS.supports('anchor-name: --a')) return null;
     const style = document.createElement('style');
     style.textContent = '#sheet-anchor { anchor-name: --page-own; }';
     document.head.append(style);
@@ -577,12 +576,23 @@ test('anchor() ties a popup to the name a stylesheet gave its anchor', async ({ 
     document.body.prepend(target);
     const floating = document.createElement('div');
     document.body.append(floating);
-    const untie = window.czLib.dom.anchor(target, floating);
-    const tied = { inline: target.style.getPropertyValue('anchor-name'), popup: floating.style.positionAnchor };
+    const { anchor, anchors } = window.czLib.dom;
+    const untie = anchor(target, floating);
+    const tied = {
+      anchors: anchors(),
+      inline: target.style.getPropertyValue('anchor-name'),
+      popup: floating.style.getPropertyValue('position-anchor'),
+    };
     untie();
-    return { ...tied, untied: floating.style.positionAnchor };
+    return { ...tied, untied: floating.style.getPropertyValue('position-anchor') };
   });
-  if (result) expect(result).toEqual({ inline: '', popup: '--page-own', untied: '' });
+  // Where script places popups, as at the browser floor, nothing is tied: Chrome 125 crashes on a tied popup leaving.
+  expect(result).toEqual({
+    anchors: result.anchors,
+    inline: '',
+    popup: result.anchors ? '--page-own' : '',
+    untied: '',
+  });
 });
 
 test('reveal() keeps the margin clear at the inline start, right to left too', async ({ page }) => {

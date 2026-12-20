@@ -200,6 +200,15 @@ importers:
         specifier: workspace:*
         version: link:../../packages/crumza
 
+  apps/floor:
+    devDependencies:
+      chromium-floor:
+        specifier: npm:playwright-core@1.44.1
+        version: playwright-core@1.44.1
+      gecko-webkit-floor:
+        specifier: npm:playwright-core@1.46.1
+        version: playwright-core@1.46.1
+
   apps/react:
     dependencies:
       crumza:
@@ -1536,6 +1545,16 @@ packages:
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
+  playwright-core@1.44.1:
+    resolution: {integrity: sha512-wh0JWtYTrhv1+OSsLPgFzGzt67Y7BE/ZS3jEqgGBlp2ppp1ZDj8c+9IARNW4dwf1poq5MgHreEM2KV/GuR4cFA==}
+    engines: {node: '>=16'}
+    hasBin: true
+
+  playwright-core@1.46.1:
+    resolution: {integrity: sha512-h9LqIQaAv+CYvWzsZ+h3RsrqCStkBHlgo6/TJlFst3cOTlLghBQlJwPOZKQJTKNaD3QIB7aAVQ+gfWbN3NXB7A==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   playwright-core@1.63.0:
     resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
     engines: {node: '>=20'}
@@ -2835,6 +2854,10 @@ snapshots:
   pathe@2.0.3: {}
 
   picocolors@1.1.1: {}
+
+  playwright-core@1.44.1: {}
+
+  playwright-core@1.46.1: {}
 
   playwright-core@1.63.0: {}
 

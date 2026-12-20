@@ -70,6 +70,19 @@ describe('the overlay stack', () => {
     assert.equal(layers.escape(), undefined);
   });
 
+  test('names a popover over a modal, which the page closes alone on Escape', () => {
+    const layers = stack();
+    opens(layers, 'menu', 'popover');
+    assert.equal(layers.popoverOverModal(), undefined, 'no modal under it');
+    open.delete('menu');
+    opens(layers, 'dialog', 'modal');
+    assert.equal(layers.popoverOverModal(), undefined, 'a modal on top');
+    opens(layers, 'menu', 'popover');
+    assert.equal(layers.popoverOverModal(), 'menu');
+    opens(layers, 'tip', 'claim');
+    assert.equal(layers.popoverOverModal(), undefined, 'a claim on top answers instead');
+  });
+
   test('two claims on one element are released one at a time', () => {
     const layers = stack();
     open.add('card');

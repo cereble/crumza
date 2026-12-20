@@ -68,6 +68,16 @@ export class LayerStack<T> {
     const top = this.#prune().at(-1);
     return top?.kind === 'claim' ? top : undefined;
   }
+
+  /**
+   * The popover on top, when a modal dialog is under it. Chrome 125 and Safari 18.0 close the dialog too with the
+   * Escape that closes the popover, so the page closes that popover itself and the dialog stays.
+   */
+  popoverOverModal(): T | undefined {
+    const layers = this.#prune();
+    const top = layers.at(-1);
+    return top?.kind === 'popover' && layers.some((layer) => layer.kind === 'modal') ? top.item : undefined;
+  }
 }
 
 const isModal = (element: Element): boolean =>
@@ -162,7 +172,15 @@ function start(): void {
       // A modal nobody reported is on top of everything claimed before it: the browser closes it, not a claim.
       modals();
       const owner = stack.escape();
-      if (!owner) return;
+      if (!owner) {
+        const popover = stack.popoverOverModal();
+        if (!(popover instanceof HTMLElement)) return;
+        // Only the popover closes: some engines would close the dialog under it with the same Escape.
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        popover.hidePopover();
+        return;
+      }
       // The claim on top owns this Escape: nothing under it, a dialog least of all, closes too.
       event.preventDefault();
       event.stopImmediatePropagation();

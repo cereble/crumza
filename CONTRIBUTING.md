@@ -21,6 +21,13 @@ component on one page.
 Linux wraps text differently from macOS, and the house rules test catches it. If you can, run the CI workflow under
 Linux with [act](https://github.com/nektos/act) before you push.
 
+### The browser floor
+
+The oldest browsers Crumza supports are set once, in `packages/ui/browsers.json`: the builds target them, the READMEs
+state them, and a CI job of its own, which `pnpm validate` leaves out, tests on exactly those versions. To run it
+yourself after `pnpm build`, download the floor's browsers once with `pnpm --filter @crumza/floor browsers`, then run
+`pnpm --filter @crumza/floor test` and `pnpm --filter @crumza/docs e2e:floor`.
+
 ## House rules
 
 `AGENTS.md` holds the full list; these are the ones a pull request most often trips over. The browser tests enforce most

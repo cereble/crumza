@@ -1,4 +1,9 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+
+// The oldest Chromium Crumza supports, from the floor tests' own install (`pnpm e2e:floor` finds it). The whole suite
+// runs on it as a project of its own, only when it is there.
+const floor = process.env.CRUMZA_FLOOR_CHROMIUM;
 
 export default defineConfig({
   testDir: 'tests',
@@ -21,5 +26,17 @@ export default defineConfig({
       testMatch: '**/alignment.spec.ts',
       use: { ...devices['Desktop Firefox'], viewport: { width: 1360, height: 900 } },
     },
+    ...(floor && existsSync(floor)
+      ? [
+          {
+            name: 'chromium-floor',
+            use: {
+              ...devices['Desktop Chrome'],
+              viewport: { width: 1360, height: 900 },
+              launchOptions: { executablePath: floor },
+            },
+          },
+        ]
+      : []),
   ],
 });

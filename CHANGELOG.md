@@ -54,6 +54,8 @@ agents, and every part checked again for keyboards, screen readers, touch and ot
   through.
 - **Browsers**: Chrome and Edge 125, Safari 18 and Firefox 128 or later, the oldest versions the colour system works
   in.
+- **A tested browser floor**: every change is tested on those oldest engines too, with the docs suite on Chromium 125
+  and colours, placement, dialogs and motion checked on Firefox 128 and WebKit 18.0.
 - **Verifiable releases**: each release is published to npm from CI with provenance, from a tag in this repository.
 - Bug fixes.
 

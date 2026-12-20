@@ -223,12 +223,12 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
       following.set(sub, follow(row, sub, placeBeside));
     }
     hooks.expanded?.(row, true);
-    if (focus === 'first') rowsOf(sub)[0]?.focus();
+    if (focus === 'first') rowsOf(sub)[0]?.focus({ preventScroll: true });
   };
   for (const row of rowsOf(root)) if (submenuOf(row)) hooks.expanded?.(row, isOpen(submenuOf(row)));
 
   // Opening brings focus in: onto the first row from the keyboard, onto the menu itself otherwise, unless whoever
-  // opened it asked for quiet. Closing puts the plate, the submenus and the search away.
+  // opened it asked for quiet or put focus in it already. Closing puts the plate, the submenus and the search away.
   root.addEventListener(
     'toggle',
     (event) => {
@@ -242,8 +242,15 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
         unplace(root);
         return;
       }
-      if ('quiet' in root.dataset) delete root.dataset.quiet;
-      else if (byKeyboard()) rowsOf(root)[0]?.focus();
+      if ('quiet' in root.dataset) {
+        delete root.dataset.quiet;
+        return;
+      }
+      // Focus already in the menu stays where it was put, as when a script opens it on the chosen row.
+      if (root.contains(document.activeElement)) return;
+      // The menu is placed on screen, so the page never scrolls to its row. Chrome 125 would scroll it far away when
+      // focus lands before script has placed the menu.
+      if (byKeyboard()) rowsOf(root)[0]?.focus({ preventScroll: true });
       else {
         if (!root.hasAttribute('tabindex')) hooks.focusable?.(root);
         root.focus({ preventScroll: true });

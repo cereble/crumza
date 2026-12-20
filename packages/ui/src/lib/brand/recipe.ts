@@ -235,6 +235,12 @@ export function recipe<C>(kit: Kit<C>, mode: Mode): Record<ColorName, Scale<C>> 
 export const LABEL = {
   /** A colour lighter than this luminance carries dark labels; darker ones carry white. */
   dark: 0.36,
+  /**
+   * How steep the switch at `dark` is. A formula has no step, only a ramp, and a colour inside the ramp would get a
+   * fill in between, too light for the white label it carries. At this slope the ramp is a billionth of luminance
+   * wide, far less than engines differ in rounding: a brand at the threshold lands whole on one side or the other.
+   */
+  sharp: 1_000_000_000,
   /** The most luminance a fill under white labels may have: 4.55:1. */
   white: 0.181,
   /** The least luminance a fill on a dark page may have: 3:1 against it. */

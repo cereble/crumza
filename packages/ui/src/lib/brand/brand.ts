@@ -133,7 +133,7 @@ class NumberKit implements Kit<Linear> {
   }
 
   fill(from: Linear, mode: Mode): Linear {
-    const k = Math.min(1, Math.max(LABEL.white / safe(from), (luma(from) - LABEL.dark) * 10_000));
+    const k = Math.min(1, Math.max(LABEL.white / safe(from), (luma(from) - LABEL.dark) * LABEL.sharp));
     const darkened = each(from, (v) => v * k);
     if (mode === 'light') return darkened;
     return towardWhite(darkened, Math.max(0, (LABEL.floor - luma(darkened)) / Math.max(1 - luma(darkened), 1e-4)));

@@ -31,6 +31,22 @@ function frame(dialog: HTMLDialogElement): { transform: string; filter: string; 
   return { transform: style.transform, filter: style.filter, opacity: style.opacity, dim };
 }
 
+/**
+ * Fades the dialog's backdrop. Firefox 128 cannot animate ::backdrop from script and throws, which would stop the
+ * dialog opening or closing with it; there the backdrop comes and goes with the dialog instead.
+ */
+function fadeBackdrop(
+  dialog: HTMLDialogElement,
+  opacity: string[] | number[],
+  options: KeyframeAnimationOptions,
+): void {
+  try {
+    dialog.animate({ opacity }, { ...options, pseudoElement: '::backdrop' });
+  } catch {
+    // Nothing to do: the backdrop simply does not fade.
+  }
+}
+
 /** Cancels the dialog's own motion and its backdrop's; children still settling in carry on. */
 function cancelOwn(dialog: HTMLDialogElement): void {
   for (const animation of dialog.getAnimations({ subtree: true })) {
@@ -63,7 +79,7 @@ export async function openFrom(dialog: HTMLDialogElement, trigger?: Element | nu
     if (dialog.open) {
       if (calm(dialog)) return;
       dialog.animate({ opacity: [from.opacity, '1'] }, { duration: 180, easing: EASE_OUT });
-      dialog.animate({ opacity: [from.dim, '1'] }, { duration: 260, easing: EASE_OUT, pseudoElement: '::backdrop' });
+      fadeBackdrop(dialog, [from.dim, '1'], { duration: 260, easing: EASE_OUT });
       await animate(
         dialog,
         { transform: [from.transform, 'none'], filter: [from.filter, 'blur(0)'] },
@@ -86,7 +102,7 @@ export async function openFrom(dialog: HTMLDialogElement, trigger?: Element | nu
     springEasing(SPRING.smooth),
   );
   dialog.animate({ opacity: [0, 1] }, { duration: 180, easing: EASE_OUT });
-  dialog.animate({ opacity: [0, 1] }, { duration: 260, easing: EASE_OUT, pseudoElement: '::backdrop' });
+  fadeBackdrop(dialog, [0, 1], { duration: 260, easing: EASE_OUT });
   dialog.querySelectorAll('[data-stagger]').forEach((child, i) => {
     child.animate(
       { opacity: [0, 1], translate: ['0 6px', '0 0'] },
@@ -115,10 +131,7 @@ export function closeTo(dialog: HTMLDialogElement, trigger?: Element | null, ret
   cancelOwn(dialog);
   const transform = towards(dialog, boxed(trigger));
   dialog.animate({ opacity: [from.opacity, from.opacity, '0'] }, { duration: 170, easing: EASE_IN, fill: 'forwards' });
-  dialog.animate(
-    { opacity: [from.dim, '0'] },
-    { duration: 200, easing: EASE_IN, fill: 'forwards', pseudoElement: '::backdrop' },
-  );
+  fadeBackdrop(dialog, [from.dim, '0'], { duration: 200, easing: EASE_IN, fill: 'forwards' });
   const state: Closing = {
     cancelled: false,
     done: animate(
