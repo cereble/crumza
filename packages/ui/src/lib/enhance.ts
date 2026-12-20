@@ -49,10 +49,22 @@ function quietly(work: () => void): void {
   }
 }
 
+const isElement = (node: ParentNode): node is Element => (node as Node).nodeType === 1;
+
 /** Whether an ancestor of `node` is one of `nodes`. */
 function within(node: Element, nodes: ReadonlySet<Element>): boolean {
   for (let up = node.parentElement; up; up = up.parentElement) if (nodes.has(up)) return true;
   return false;
+}
+
+/**
+ * Reports an error from one behaviour's attach or undo without stopping the rest of the page from being wired or
+ * undone: it is thrown again on its own, where the console and error reporting still see it.
+ */
+function report(error: unknown): void {
+  queueMicrotask(() => {
+    throw error;
+  });
 }
 
 /**
@@ -62,6 +74,7 @@ function within(node: Element, nodes: ReadonlySet<Element>): boolean {
  *
  * Unless `watch` is false, it keeps watching `root`: parts added later are wired as they arrive, parts taken out of the
  * page are undone, and a part that only moves keeps its wiring. No behaviour wires an element twice, across calls too.
+ * A behaviour that throws as it attaches or undoes is reported and skipped; the others carry on.
  */
 export function enhanceWith(
   behaviors: readonly (Behavior | readonly Behavior[])[],
@@ -74,29 +87,57 @@ export function enhanceWith(
   const wire = (behavior: Behavior, element: HTMLElement): void => {
     const holding = held.get(behavior) ?? new WeakSet<Element>();
     if (holding.has(element)) return;
-    const undo = behavior.attach(element);
+    let undo: Disposer | undefined;
+    try {
+      undo = behavior.attach(element);
+    } catch (error) {
+      report(error);
+      return;
+    }
     held.set(behavior, holding.add(element));
-    live.add({ behavior, element, undo });
+    live.add({ behavior, element, undo: undo ?? (() => {}) });
   };
   const unwire = (attachment: Attachment): void => {
     live.delete(attachment);
     held.get(attachment.behavior)?.delete(attachment.element);
-    attachment.undo();
-  };
-  quietly(() => {
-    for (const behavior of all) {
-      if (behavior.selector === undefined) {
-        if (root instanceof Document) wire(behavior, root.documentElement);
-        continue;
-      }
-      for (const element of root.querySelectorAll<HTMLElement>(behavior.selector)) wire(behavior, element);
+    try {
+      attachment.undo();
+    } catch (error) {
+      report(error);
     }
-  });
+  };
 
   const parts = all.filter((behavior): behavior is Behavior & { selector: string } => behavior.selector !== undefined);
+  const any = parts.map((behavior) => behavior.selector).join(', ');
+  /**
+   * Wires the parts in and under `nodes`, and the page-level behaviours on `page`: one search per subtree with every
+   * selector at once, then each match tested against each behaviour. Behaviours run in their order, each over its
+   * parts in page order. What the search did not find, such as what a behaviour makes as it wires, is not wired.
+   */
+  const wireIn = (nodes: readonly ParentNode[], page: HTMLElement | null): void => {
+    const found: Element[] = [];
+    if (parts.length > 0) {
+      for (const node of nodes) {
+        if (isElement(node) && node.matches(any)) found.push(node);
+        found.push(...node.querySelectorAll(any));
+      }
+    }
+    for (const behavior of all) {
+      if (behavior.selector === undefined) {
+        if (page) wire(behavior, page);
+        continue;
+      }
+      for (const element of found) {
+        if (element.matches(behavior.selector) && root.contains(element)) wire(behavior, element as HTMLElement);
+      }
+    }
+  };
+
+  // A behaviour with no selector takes the whole page, so only a call over the whole document runs it.
+  quietly(() => wireIn([root], (root as Node).nodeType === 9 ? (root as Document).documentElement : null));
+
   let watch: Watch | undefined;
   if (options.watch !== false && parts.length > 0) {
-    const any = parts.map((behavior) => behavior.selector).join(', ');
     const update = (records: readonly MutationRecord[]): void => {
       const added = new Set<Element>();
       let removed = false;
@@ -111,15 +152,10 @@ export function enhanceWith(
         }
       }
       // Each new part and the parts inside it, once: a node inside another added node comes with it.
-      const fresh = [...added].filter(
-        (node) => root.contains(node) && !within(node, added) && (node.matches(any) || node.querySelector(any)),
+      wireIn(
+        [...added].filter((node) => root.contains(node) && !within(node, added)),
+        null,
       );
-      for (const behavior of parts) {
-        for (const node of fresh) {
-          if (node.matches(behavior.selector)) wire(behavior, node as HTMLElement);
-          for (const element of node.querySelectorAll<HTMLElement>(behavior.selector)) wire(behavior, element);
-        }
-      }
     };
     watch = { observer: new MutationObserver((records) => quietly(() => update(records))), update };
     watch.observer.observe(root, { childList: true, subtree: true });

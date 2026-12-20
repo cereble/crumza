@@ -41,14 +41,8 @@
       "name": "dom",
       "type": "lib",
       "title": "DOM helpers",
-      "description": "Events, anchoring and the pieces behaviours share; in plain HTML projects, enhance().",
-      "files": [
-        "lib/dom.ts",
-        {
-          "path": "lib/enhance.ts",
-          "framework": "html"
-        }
-      ]
+      "description": "Events, labels, anchoring and placement, the overlay stack, the announcer, arrow-key roving, the change recorder behaviours undo with, and enhance().",
+      "files": ["lib/announce.ts", "lib/dom.ts", "lib/enhance.ts", "lib/overlays.ts", "lib/roving.ts"]
     },
     {
       "name": "theme",
@@ -74,7 +68,7 @@
       "name": "react",
       "type": "lib",
       "title": "React helpers",
-      "description": "Class names, refs and values a parent may control, shared by the React components.",
+      "description": "Class names, refs, values a parent may control, and useBehavior, which wires a plain HTML behaviour to an element React renders.",
       "files": [
         {
           "path": "lib/cx.ts",
@@ -508,13 +502,7 @@
       "description": "The bar of a frameless window: drag region, the platform's window buttons, title and state.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/titlebar.css",
-        {
-          "path": "components/titlebar.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/titlebar.css", "components/titlebar.ts"]
     },
     {
       "name": "split",
@@ -523,13 +511,7 @@
       "description": "Resizable panes that stretch past their limits, spring back and snap shut.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/split.css",
-        {
-          "path": "components/split.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/split.css", "components/split.ts"]
     },
     {
       "name": "sidebar",
@@ -538,13 +520,7 @@
       "description": "A desktop side panel: folding sections and rows that arrive in turn as it opens.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "button"],
-      "files": [
-        "components/sidebar.css",
-        {
-          "path": "components/sidebar.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/sidebar.css", "components/sidebar.ts"]
     },
     {
       "name": "activity-bar",
@@ -553,13 +529,7 @@
       "description": "The rail of views at a window's edge, its plate gliding and its panel folding away.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "split", "tooltip", "count"],
-      "files": [
-        "components/activity-bar.css",
-        {
-          "path": "components/activity-bar.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/activity-bar.css", "components/activity-bar.ts"]
     },
     {
       "name": "tree",
@@ -568,13 +538,7 @@
       "description": "Files, outlines and layers: keys, multi-select, rename in place, drag to move.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "badge"],
-      "files": [
-        "components/tree.css",
-        {
-          "path": "components/tree.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/tree.css", "components/tree.ts"]
     },
     {
       "name": "doc-tabs",
@@ -583,13 +547,7 @@
       "description": "Open documents above an editor: close, reorder by dragging, an edited mark.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/doc-tabs.css",
-        {
-          "path": "components/doc-tabs.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/doc-tabs.css", "components/doc-tabs.ts"]
     },
     {
       "name": "statusbar",
@@ -598,13 +556,7 @@
       "description": "The strip at a window's foot, its values rolling as they change.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/statusbar.css",
-        {
-          "path": "components/statusbar.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/statusbar.css", "components/statusbar.ts"]
     },
     {
       "name": "scrub",
@@ -613,13 +565,7 @@
       "description": "A number you drag sideways to change, or type as a sum; it leans at its limits.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/scrub.css",
-        {
-          "path": "components/scrub.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/scrub.css", "components/scrub.ts"]
     },
     {
       "name": "color-picker",
@@ -628,13 +574,7 @@
       "description": "Area, hue and opacity, hex and percent, swatches and an eyedropper, all on springs.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "popover"],
-      "files": [
-        "components/color-picker.css",
-        {
-          "path": "components/color-picker.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/color-picker.css", "components/color-picker.ts"]
     },
     {
       "name": "inspector",
@@ -643,13 +583,7 @@
       "description": "The property panel of a design tool: folding sections of labelled rows.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/inspector.css",
-        {
-          "path": "components/inspector.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/inspector.css", "components/inspector.ts"]
     },
     {
       "name": "canvas",
@@ -658,13 +592,7 @@
       "description": "Pan and zoom with momentum, a gliding selection, snapping guides, handles and a marquee.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/canvas.css",
-        {
-          "path": "components/canvas.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/canvas.css", "components/canvas.ts"]
     },
     {
       "name": "ribbon",
@@ -673,13 +601,7 @@
       "description": "Tabbed command groups that slide in from the side you move to, and fold to their tabs.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "button"],
-      "files": [
-        "components/ribbon.css",
-        {
-          "path": "components/ribbon.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/ribbon.css", "components/ribbon.ts"]
     },
     {
       "name": "spreadsheet",
@@ -688,13 +610,7 @@
       "description": "Cells with formulas, a gliding active cell, ranges, keys, editing and a formula bar.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "scrub"],
-      "files": [
-        "components/spreadsheet.css",
-        {
-          "path": "components/spreadsheet.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/spreadsheet.css", "components/spreadsheet.ts"]
     },
     {
       "name": "sortable",
@@ -703,13 +619,7 @@
       "description": "A list you reorder by dragging, the others parting around where it lands.",
       "categories": ["desktop"],
       "registryDependencies": ["core"],
-      "files": [
-        "components/sortable.css",
-        {
-          "path": "components/sortable.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/sortable.css", "components/sortable.ts"]
     },
     {
       "name": "findbar",
@@ -718,13 +628,7 @@
       "description": "Find and replace in place: matches light up, a plate glides to the current one.",
       "categories": ["desktop"],
       "registryDependencies": ["core", "button"],
-      "files": [
-        "components/findbar.css",
-        {
-          "path": "components/findbar.ts",
-          "framework": "html"
-        }
-      ]
+      "files": ["components/findbar.css", "components/findbar.ts"]
     },
     {
       "name": "dialog",

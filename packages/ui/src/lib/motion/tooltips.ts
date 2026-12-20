@@ -13,7 +13,10 @@ export interface TooltipOptions {
   readonly skip?: number;
   /** Where the tip sits: above its item, or beside it on the inline end (the right, or the left right to left). */
   readonly side?: 'top' | 'end';
-  /** Ties the tip to its item with `aria-describedby`. Turn it off when the tip only repeats the item's own name. */
+  /**
+   * Ties the tip to its item with `aria-describedby`, except where the tip's words are the item's own accessible
+   * name, which a screen reader would then read twice. Turn it off when every tip repeats its item's name.
+   */
   readonly describe?: boolean;
   /** The tip's words for an item. By default, its `data-tip`. */
   readonly text?: (item: HTMLElement) => string;
@@ -24,6 +27,24 @@ export interface Tooltips {
   hide(): void;
   destroy(): void;
 }
+
+/** The text a screen reader takes from an element's content: hidden parts and tips left out. */
+const textOf = (node: Node): string => {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  if (node instanceof Element && node.matches('[aria-hidden="true"], [role="tooltip"]')) return '';
+  return [...node.childNodes].map(textOf).join('');
+};
+
+/** An item's accessible name as most items get it: aria-labelledby, aria-label, then its own text. */
+function nameOf(item: HTMLElement): string {
+  const ids = item.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? [];
+  const labelled = ids.map((id) => item.ownerDocument.getElementById(id)?.textContent ?? '').join(' ');
+  return labelled.trim() || item.getAttribute('aria-label')?.trim() || textOf(item);
+}
+
+/** Whether two strings read the same: case and runs of white space aside. */
+export const sameWords = (a: string, b: string): boolean =>
+  a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /** Adds or takes the tip's id in an item's own aria-describedby, keeping any description the item already had. */
 function describedBy(item: HTMLElement, id: string, on: boolean): void {
@@ -59,6 +80,8 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   host.setAttribute('data-cz-tip-host', '');
 
   let visible = false;
+  // Counts every show, so a fade that ends after the tip came back leaves it where it is.
+  let shown = 0;
   let hiddenAt = Number.NEGATIVE_INFINITY;
   let wait = 0;
   let leave = 0;
@@ -71,18 +94,21 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
     tip.style.width = `${place.width}px`;
   };
   const x = new Spring(0, {
+    element: tip,
     onUpdate: (value) => {
       place.x = value;
       paint();
     },
   });
   const width = new Spring(0, {
+    element: tip,
     onUpdate: (value) => {
       place.width = value;
       paint();
     },
   });
   const y = new Spring(0, {
+    element: tip,
     onUpdate: (value) => {
       place.y = value;
       paint();
@@ -90,15 +116,18 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   });
 
   const show = (item: HTMLElement): void => {
+    // An item taken off the page while its tip waited has nowhere to show it.
+    if (!item.isConnected) return;
     window.clearTimeout(leave);
-    if (owner !== item) {
-      if (describe && owner) describedBy(owner, tip.id, false);
-      owner = item;
-      if (describe) describedBy(item, tip.id, true);
-    }
     const text = words(item);
+    if (owner !== item) {
+      if (owner) describedBy(owner, tip.id, false);
+      owner = item;
+      if (describe && !sameWords(text, nameOf(item))) describedBy(item, tip.id, true);
+    }
     const changed = label.textContent !== text;
     label.textContent = text;
+    shown += 1;
     try {
       if (!tip.matches(':popover-open')) tip.showPopover();
     } catch {
@@ -140,8 +169,16 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
     hiddenAt = performance.now();
     delete tip.dataset.shown;
     delete tip.dataset.held;
-    if (describe && owner) describedBy(owner, tip.id, false);
+    if (owner) describedBy(owner, tip.id, false);
     owner = null;
+    // Once it has faded, the tip leaves the top layer, so it shows next above anything opened since, such as a
+    // dialog. Showing again before then keeps it there.
+    const mine = shown;
+    const leaveTopLayer = (): void => {
+      if (mine !== shown || visible || !tip.matches(':popover-open')) return;
+      tip.hidePopover();
+    };
+    void Promise.allSettled(tip.getAnimations().map((animation) => animation.finished)).then(leaveTopLayer);
   };
   const itemAt = (target: EventTarget | null): HTMLElement | null => {
     const item = target instanceof Element ? target.closest(selector) : null;
@@ -198,7 +235,17 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
   // Pinned to the window, a shown tip would drift off its item as anything scrolls, so it goes; a tip still waiting
   // to show measures where its item is when it does.
   window.addEventListener('scroll', () => visible && hide(), { capture: true, passive: true, signal });
-  window.addEventListener('keydown', (event) => event.key === 'Escape' && hide(), { signal });
+  // Escape hides a shown tip and is used up doing it: the dialog or menu around the item stays for the next one.
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape' || !visible) return;
+      event.preventDefault();
+      event.stopPropagation();
+      hide();
+    },
+    { capture: true, signal },
+  );
 
   // A tap never shows a tip, and a tip a finger brought lets every tap through. A finger that rests on an item for the
   // wait shows its tip, which stays a moment after the finger lifts; that press was to read, so it does not also
@@ -270,7 +317,7 @@ export function tooltips(host: HTMLElement, options: TooltipOptions = {}): Toolt
       x.stop();
       y.stop();
       width.stop();
-      if (describe && owner) describedBy(owner, tip.id, false);
+      if (owner) describedBy(owner, tip.id, false);
       tip.remove();
       host.removeAttribute('data-cz-tip-host');
     },

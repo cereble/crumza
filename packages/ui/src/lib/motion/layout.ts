@@ -17,15 +17,37 @@ function extent(element: HTMLElement): Extent {
   return { height, paddingTop, paddingBottom };
 }
 
-/** Opens an element from nothing on a spring, padding included. Leftover animations are cleared first. */
+/**
+ * Opens an element on a spring, padding included: from nothing, or from the size a collapse or an earlier expand
+ * cut short had reached, so taking a close back never snaps.
+ */
 export async function expand(element: HTMLElement): Promise<void> {
+  // Read before the leftovers are cleared: while they run, the computed style is the painted frame. A collapse that
+  // has finished leaves it at nothing, where a fresh open starts anyway.
+  const moving = element.getAnimations().some((animation) => animation.playState === 'running');
+  const painted = getComputedStyle(element);
+  const from = moving
+    ? {
+        ...extent(element),
+        opacity: painted.opacity,
+        translate: painted.translate === 'none' ? '0 0' : painted.translate,
+      }
+    : { ...NOTHING, opacity: '0', translate: '0 -4px' };
   cancelAnimations(element);
   if (calm(element)) return;
   const full = extent(element);
   element.style.overflow = 'hidden';
   await Promise.all([
-    animate(element, [{ ...NOTHING }, { ...full }], springEasing(SPRING.smooth)),
-    animate(element, { opacity: [0, 1], translate: ['0 -4px', '0 0'] }, { duration: 260, easing: EASE_OUT }),
+    animate(
+      element,
+      [{ height: from.height, paddingTop: from.paddingTop, paddingBottom: from.paddingBottom }, { ...full }],
+      springEasing(SPRING.smooth),
+    ),
+    animate(
+      element,
+      { opacity: [from.opacity, '1'], translate: [from.translate, '0 0'] },
+      { duration: 260, easing: EASE_OUT },
+    ),
   ]);
   // A collapse that cut this short keeps the overflow hidden it needs.
   if (element.getAnimations().length === 0) element.style.removeProperty('overflow');
@@ -76,14 +98,23 @@ export async function reorder(items: readonly HTMLElement[], change: () => void)
   );
 }
 
+// Own only the width animation we started, so a second resize measures the size the content asks for.
+const widths = new WeakMap<HTMLElement, Animation>();
+
 /**
- * Runs `change`, which changes an element's content, and springs its width from the old size to the new one.
- * Resolves when the width has settled.
+ * Runs `change`, which changes an element's content, and springs its width from the old size to the new one. A
+ * resize during another starts from the width painted at that moment. Resolves when the width has settled.
  */
 export async function resize(element: HTMLElement, change: () => void): Promise<void> {
   const from = element.offsetWidth;
+  widths.get(element)?.cancel();
   change();
   const to = element.offsetWidth;
-  if (Math.abs(from - to) < 1) return;
-  await animate(element, { width: [`${from}px`, `${to}px`] }, springEasing(SPRING.snappy));
+  if (Math.abs(from - to) < 1 || calm(element)) return;
+  const animation = element.animate({ width: [`${from}px`, `${to}px`] }, springEasing(SPRING.snappy));
+  widths.set(element, animation);
+  const clean = (): void => {
+    if (widths.get(element) === animation) widths.delete(element);
+  };
+  await animation.finished.then(clean, clean);
 }

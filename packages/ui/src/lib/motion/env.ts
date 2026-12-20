@@ -275,10 +275,19 @@ export function slideRange(wrap: HTMLElement, input: HTMLInputElement, hooks: Sl
   };
 }
 
+// Two copies of the kit on one page (two bundles, or a widget inside an app) each count from one, so each copy also
+// carries a random tag of its own: their ids never meet, and an aria-controls never points into the other copy.
+const copy = Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 let ids = 0;
 
-/** A document-unique id with a readable prefix. */
+/**
+ * A document-unique id with a readable prefix, such as `cz-tip-k3x9q0-1`. It is unique to this copy of the kit, and
+ * one already in the document, from the server or another script, is never handed out again.
+ */
 export function uniqueId(prefix: string): string {
-  ids += 1;
-  return `${prefix}-${ids}`;
+  for (;;) {
+    ids += 1;
+    const id = `${prefix}-${copy}-${ids}`;
+    if (typeof document === 'undefined' || !document.getElementById(id)) return id;
+  }
 }

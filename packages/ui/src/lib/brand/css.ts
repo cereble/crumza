@@ -130,6 +130,16 @@ function formulas(): { readonly shared: string; readonly lines: readonly string[
       write(`--cz-${name}-${i + 1}`, `light-dark(${step}, ${d.steps[i]})`, `var(--cz-${stand ?? name}-${i + 1})`);
     });
     write(`--cz-on-${name}`, `light-dark(${l.on}, ${d.on})`, `var(--cz-on-${stand ?? name})`);
+    write(
+      `--cz-${name}-indicator`,
+      `light-dark(${l.indicator}, ${d.indicator})`,
+      `var(--cz-${stand ?? name}-indicator)`,
+    );
+    write(
+      `--cz-${name}-on-indicator`,
+      `light-dark(${l.onIndicator}, ${d.onIndicator})`,
+      `var(--cz-${stand ?? name}-on-indicator)`,
+    );
   }
   const shared = [...kit.shared].map(([property, value]) => `  ${property}: ${value};`).join('\n');
   return { shared, lines };

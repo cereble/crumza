@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "pnpm --filter @crumza/ui build && pnpm --filter crumza build && pnpm --filter @crumza/docs build && pnpm --filter @crumza/react-check build && pnpm --filter @crumza/site build",
-    "check": "biome check --error-on-warnings .",
+    "check": "biome check --error-on-warnings . && pnpm --filter @crumza/ui lint:react",
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
