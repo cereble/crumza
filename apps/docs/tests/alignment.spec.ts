@@ -497,6 +497,8 @@ test('sortable: the plate lands on the slide chosen, follows one dragged and lan
   });
   expect(held).toBeLessThan(4);
   await page.mouse.up();
+  // Dropped, the slide is let go: until then it rests lifted, a little larger than the plate, and would be measured so.
+  await expect(rail.locator(':scope > [data-lifted]')).toHaveCount(0);
   await landsOn(rail, dragged, items);
   // The keys move it on.
   await page.keyboard.press('Alt+ArrowDown');

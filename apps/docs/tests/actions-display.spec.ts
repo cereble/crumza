@@ -275,18 +275,34 @@ test('chat: the log keeps following text that streams into the last message', as
 
 test('chat: a second message during the glide to the first is followed too', async ({ page }, info) => {
   await longLog(page, info);
-  // A long message, so the glide to it passes well beyond the 48 px that count as the end.
-  await arrive(page, 'A longer message that takes several lines in a narrow log. '.repeat(6));
-  // The second comes while the log glides to the first: as soon as it has started to move.
-  const gliding = await page.locator('.cz-chat').evaluate(async (log) => {
-    const from = log.scrollTop;
-    for (let frame = 0; frame < 120 && log.scrollTop === from; frame++) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-    return log.scrollTop !== from && log.scrollHeight - log.scrollTop - log.clientHeight > 48;
-  });
-  expect(gliding, 'the log is on its way to the first message').toBe(true);
-  await arrive(page, 'And one more');
+  // The second message comes in the task of the glide's first step, the log's first scroll after the first message,
+  // so it always lands while the log is on its way, however fast or slow the machine is.
+  const setOff = await page.locator('.cz-chat').evaluate(
+    (log) =>
+      new Promise<boolean>((resolve) => {
+        const add = (words: string): void => {
+          const message = document.createElement('div');
+          message.className = 'cz-message';
+          message.dataset.from = 'them';
+          message.textContent = words;
+          log.append(message);
+        };
+        // A log that never moves answers too, so the test fails here and names it, not at its own time limit.
+        const never = window.setTimeout(() => resolve(false), 4000);
+        log.addEventListener(
+          'scroll',
+          () => {
+            window.clearTimeout(never);
+            add('And one more');
+            resolve(true);
+          },
+          { once: true },
+        );
+        // A long message, so the glide to it has far to go.
+        add('A longer message that takes several lines in a narrow log. '.repeat(6));
+      }),
+  );
+  expect(setOff, 'the log sets off for the first message').toBe(true);
   await expect.poll(() => gap(page), { timeout: 3000 }).toBeLessThan(2);
 });
 
