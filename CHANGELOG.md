@@ -18,6 +18,9 @@ agents, and every part checked again for keyboards, screen readers, touch and ot
   undoes it on unmount. Every desktop part now has its own docs page, with its React use beside the plain HTML.
 - **Your words, in any language**: no part puts English of its own on the page. Behaviours read every word they show
   or say from `data-label-*` attributes, and React components take them as props.
+- **Numbers as the page writes them**: a spreadsheet cell opens for editing with the page's decimal mark and reads
+  digits of any script, tables sort amounts written with a currency, a minus or brackets, and the canvas writes sizes
+  in the page's digits.
 - **Docs for coding agents**: `npx crumza view <name>` prints an item's docs with every example, showing only your
   project's framework; guides and the libraries read the same way (`npx crumza view theming`). `npx crumza mcp` serves
   `search`, `view`, `add` and `info` over MCP, `init` writes a short Crumza section into `AGENTS.md`, and every docs
@@ -45,6 +48,8 @@ agents, and every part checked again for keyboards, screen readers, touch and ot
   contrast whatever brand colour you choose.
 - **Toasts and dialogs from markup alone**: a button with `data-toast` raises a toast, and a dialog's Cancel closes it
   even while a required field is empty.
+- **Popovers and menus placed from markup**: `data-side` and `data-align` open a plain HTML popover or menu above its
+  trigger, centred on it or at its end, as `side` and `align` do in React, and it still flips to stay on screen.
 - **Tab bars that answer the finger**: a tapped tab takes its place before the next page loads, and peer pages fade
   through.
 - **Browsers**: Chrome and Edge 125, Safari 18 and Firefox 128 or later, the oldest versions the colour system works
