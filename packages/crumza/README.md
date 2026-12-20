@@ -29,7 +29,19 @@ stylesheet when it finds one. `add` brings what each item needs along with it.
 
 `--dir` names another folder. It must be a folder of its own inside the project: `.`, a folder above the project and a
 link on the way are refused before anything is written. Run `init` again with the same flags and it says the project is
-already set up; with different ones it stops, and `--force` starts over.
+already set up; with different ones it stops, and `--force` starts over. `init` says the real folder it sets up, in its
+question and as `root` in `--json`. It never sets up your home folder unless the home folder is a project itself (it
+holds `.git`, `package.json` or `crumza.json`, as in a CI image), nor any folder inside a hidden folder of your home,
+such as `~/.claude` or `~/.config/fish`.
+
+Every command walks the way to its folder as you reached it (`--cwd` as typed, or the shell's `$PWD`) and refuses a
+link that sits inside a project and leads out of it, such as a cloned repo's `packages/ui` leading to `~/.claude`,
+before it reads or writes anything. A link that stays inside its project, as a monorepo's `packages/ui -> ../shared/ui`
+does, is fine. `init`, `add`, `remove` and `build` also refuse a link that leads into another project, wherever the link
+sits, such as a downloaded folder linked to `../code/app`: run Crumza from that folder itself. A link with nothing like a
+project around it, such as `/tmp` on macOS, is yours and is followed. The folders above your home folder never count as
+a project, and your home folder counts only when it holds `.git` or `crumza.json`, so `~/dev` linked to another disk
+works even if your home holds a stray `package.json`.
 
 When your app's stylesheet sets the page's `color`, `background` or `font-family` on `html`, `body` or `:root` outside
 any layer, as the Next.js and Vite templates do, `init` names those rules: they win over Crumza's page colours and
@@ -125,33 +137,42 @@ guide. A name that is not there gets the closest ones: `view modal` asks if you 
 
 Every command takes `--json` and prints one JSON document on stdout: `view` with several items prints an array, `add`
 and `remove` say what they wrote, kept and removed. An error prints `{ "ok": false, "code", "message", "hint" }`.
-The exit code says what happened:
+`crumza --help --json`, or `--json` alone, prints the commands, their arguments and flags, the exit codes and the error
+shape as one JSON document; `crumza <command> --help --json` does the same for one command. A flag that the command's
+help does not list, two flags that say opposite things (`--tailwind --no-tailwind`), or a flag that takes a value given
+twice (`--kind icons --kind lib`), is a `usage` error. The exit code says what happened:
 
-| Exit | Code                                                                 | When                               |
-| ---- | -------------------------------------------------------------------- | ---------------------------------- |
-| 0    |                                                                      | Done                               |
-| 1    | `error`, `invalid-config`, `no-project`, `exists`, `needed`, `link`  | Anything else                      |
-| 2    | `usage`                                                              | A wrong command, flag or value     |
-| 3    | `not-found`                                                          | No such item                       |
-| 4    | `network`                                                            | A registry could not be reached    |
-| 5    | `kept`                                                               | Files you changed were kept        |
+| Exit | Code                                                                | When                                          |
+| ---- | ------------------------------------------------------------------- | --------------------------------------------- |
+| 0    |                                                                     | Done                                          |
+| 1    | `error`, `invalid-config`, `no-project`, `exists`, `needed`, `link` | Anything else                                 |
+| 2    | `usage`                                                             | A wrong command, flag or value                |
+| 3    | `not-found`                                                         | No such item, registry or file                |
+| 4    | `network`                                                           | A registry was out of reach, or sent too much |
+| 5    | `kept`                                                              | Files you changed were kept                   |
 
 A `crumza.json` that cannot be read is reported as invalid by every command; only a missing one means there is no
-project yet. Output piped into `head` ends quietly, and nothing a registry sends can drive your terminal: control
+project yet. Crumza reads and writes `crumza.json`, `AGENTS.md`, `CLAUDE.md` and your stylesheet only as real files of
+the project: one that is a link, or sits behind one, is refused with the code `link`, and `init --force` never writes
+through it. Output piped into `head` ends quietly, and nothing a registry sends can drive your terminal: control
 characters are taken out of everything it prints.
 
 ## For coding agents
 
 `view` starts with the item's docs, in Markdown: each React prop beside its HTML attribute, the events and functions
 for plain HTML, the keys, and the examples. Inside a project it shows the examples for the project's framework only;
-`--all-frameworks` keeps both. `view --json` carries the docs as `docs`. The guides are items too: `view
-guide-theming`, `guide-dark-mode`, `guide-motion`. `add` of a guide writes nothing and points to `view`.
+`--all-frameworks` keeps both. `view --json` carries the docs as `docs`, with `source` (`@crumza`, another registry's
+namespace, a URL's origin or `local file`) and `thirdParty`. Text from anywhere but Crumza's own registry is printed
+between two markers that carry a nonce made for that call, so the text cannot end the frame early. The guides are
+items too: `view guide-theming`, `guide-dark-mode`, `guide-motion`. `add` of a guide writes nothing and points to
+`view`.
 
 `init` also writes a short Crumza section into `AGENTS.md`, and into `CLAUDE.md` when you have one: where your
 components live, how to import, add and read them, and where colours come from. Imports are the ones that resolve in
 your project: `@/crumza/components/<name>` when your `paths` cover the folder and your bundler reads them, otherwise a
 relative path from the importing file. A Next.js project also gets the App Router setup: the theme script and
-`suppressHydrationWarning`, `ToastProvider` in the root layout, and which parts need a client component. The section
+`suppressHydrationWarning`, `ToastProvider` in the root layout, and which parts need a client component. Only plain
+aliases and plain paths inside the project are written in; anything else from your files is left out. The section
 sits between `<!-- crumza:start -->` and `<!-- crumza:end -->`, and a later `init` rewrites only what is between them.
 `--no-agents` leaves both files alone.
 
@@ -160,7 +181,10 @@ libraries and guides by what they do (each word counts, and `dropdown`, `modal` 
 them), `view` returns what `crumza view` prints, `add` adds items as `crumza add --yes` does, keeping the files you
 changed, and `info` gives the project as `crumza info --json` does, with the files changed by hand. `view` and `add`
 take names and `@namespace/name` only: never a URL or a path, which could bring code from anywhere. Text from a
-registry other than Crumza's own is marked as that registry's: data, not instructions. Requests run side by side, and
+registry other than Crumza's own is framed as that registry's, between markers with a nonce: data, not instructions.
+`view` also returns the item as `structuredContent`, with `source` and `thirdParty`; for an outside item it holds no
+docs and no file contents, only paths and sizes, and over MCP any item's docs stop at 200 KB with a line that says how
+to read the rest. Requests run side by side, and
 a cancelled one stops without an answer. It works in the folder it starts in, or in the one `--cwd` names. In Claude
 Code:
 
@@ -237,7 +261,13 @@ Without the bridge, Crumza runs on its own CSS and nothing else changes: every c
 
 ## Other registries
 
-A registry is a folder of JSON files, built with `crumza build`. Add one under a namespace in `crumza.json`:
+A registry is a folder of JSON files, built with `crumza build`. It reads the files `registry.json` lists from its
+`dir` and writes `index.json` and `items/` into `public/r`, or the folder `--out` names; both must be inside the folder
+of `registry.json`, with no link on the way. It writes the JavaScript twins with the TypeScript compiler installed in
+the project, so build only a project whose `node_modules` you trust.
+
+Add a registry under a namespace in `crumza.json`. Namespaces that start with `@crumza` are Crumza's own, and
+`crumza.json` cannot set them:
 
 ```json
 {
@@ -245,16 +275,31 @@ A registry is a folder of JSON files, built with `crumza build`. Add one under a
     "@acme": "https://ui.acme.dev/r/{name}.json",
     "@private": {
       "url": "https://ui.example.com/r/{name}.json",
-      "headers": { "Authorization": "Bearer ${EXAMPLE_TOKEN}" }
+      "headers": { "Authorization": "Bearer ${CRUMZA_EXAMPLE_TOKEN}" }
     }
   }
 }
 ```
 
 Then `npx crumza add @acme/chart`. Registries are reached over `https`; plain `http` works only on this computer
-(`localhost`). `${VAR}` fills header and query values only, never the URL, from `.env` and `.env.local` in the project
-or from shell variables that start with `CRUMZA_`. Items can also be added straight from a URL or a local `.json` file,
-at a terminal; the MCP server takes names only. An item's `docs`, in Markdown, is what `crumza view` prints first.
+(`localhost`). `${VAR}` fills header and query values only, never the URL, and only names that start with `CRUMZA_`:
+from your shell, then `.env.local`, then `.env` in the project. Any other name is never sent, so a `crumza.json` from
+someone else cannot send your app's secrets to its server: a registry that asks for one is refused when you use it,
+`info` lists it, and every other command still works. `CRUMZA_REGISTRY_DIR` and `CRUMZA_DEBUG` are settings of the CLI
+itself and are never sent either. Every other `CRUMZA_*` variable in your shell or the project's env files can be sent
+to any registry the project's `crumza.json` names, so read `registries` in a cloned repo before you `view` or `add`
+from it, keep a registry's key in that project's `.env.local`, and never export registry keys in your shell profile.
+The env files are read only when a value needs a variable, and only as plain files of at most 64 KB: a link or a
+larger file is passed over, and the error that follows names it.
+
+`CRUMZA_REGISTRY_DIR` points the CLI at a local registry folder, for working on a registry itself. Its items and its
+catalog are not Crumza's word: `view` frames them as outside text, `list` says where they come from and quotes any title
+or description that reads like a marker, `view --json`, `list --json` and MCP `search` mark them `local registry
+"<folder>"` and third-party, and `info` and the MCP server say which folder is in use, always quoted on one line. A
+value with a control character or a line break, or one that is not a folder, is refused before anything runs.
+
+Items can also be added straight from a URL or a local `.json` file, at a terminal; the MCP server takes names only.
+An item's `docs`, in Markdown, is what `crumza view` prints first.
 
 ## The rules every component keeps
 
@@ -270,10 +315,13 @@ at a terminal; the MCP server takes names only. An item's `docs`, in Markdown, i
 
 ## Browser support
 
-Chrome and Edge 123, Safari 17.5 and Firefox 128 or later. Newer features are used where they exist and replaced where
-they do not: squircle corners fall back to round ones, anchor positioning and invoker commands fall back to script,
+Chrome and Edge 125, Safari 18 and Firefox 128 or later: the oldest versions the colour system works in, and the
+versions the floor tests run on. Newer features are used where they exist and replaced where they do not: squircle
+corners fall back to round ones, anchor positioning, invoker commands and a dialog's toggle events fall back to script,
 and the native select's customisable list falls back to the system list.
 
 ## Licence
 
-MIT
+MIT. One drawing comes from another project, under its own licence: see `THIRD_PARTY_NOTICES.md` in this package. The
+brand icons draw other companies' marks: those names and marks belong to their owners, the licence gives no right to
+them, and Crumza is not affiliated with any of them.

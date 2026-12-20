@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { lstat, mkdir, open, readdir, readFile, realpath, unlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, readdir, readFile, realpath } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, posix as posixPath, resolve } from 'node:path';
-import { inside, writeInside } from './fs-safe.ts';
+import { basename, dirname, join, posix as posixPath, relative, resolve } from 'node:path';
+import { checkProjectFolder, inside, LinkError, readProjectFile, removeInside, writeInside } from './fs-safe.ts';
 import { BUILTIN, Registries } from './registry.ts';
 import {
   type Catalog,
@@ -53,6 +53,13 @@ export interface BuildOptions {
   readonly guides?: readonly Guide[] | undefined;
   /** Other names for items, such as docs page slugs, written into the catalog for the CLI to resolve. */
   readonly aliases?: Readonly<Record<string, string>> | undefined;
+  /**
+   * Lets `out` lie outside the manifest's folder, and the manifest be read as it is. Without it, as `crumza build`
+   * runs, the manifest must be a real file, and its `dir` and `out` real folders inside the manifest's folder with no
+   * link on the way, since a registry from someone else could point either at files elsewhere on the computer. Only
+   * for a build of sources you trust, such as this repository's own, which writes into a sibling package.
+   */
+  readonly allowOutside?: boolean | undefined;
 }
 
 export interface BuildResult {
@@ -242,19 +249,86 @@ async function earlierBuild(out: string): Promise<string[]> {
   return names;
 }
 
+/** Where `path` really is: its nearest existing folder resolved, as the disk spells it, then the rest as written. */
+async function whereReally(path: string): Promise<string> {
+  const rest: string[] = [];
+  for (let at = path; ; at = dirname(at)) {
+    try {
+      return join(await realpath(at), ...rest);
+    } catch {
+      if (dirname(at) === at) return path;
+      rest.unshift(basename(at));
+    }
+  }
+}
+
+/**
+ * The folder `path` names inside `home`, refused when it is outside it, or a link or a file is on the way: a build
+ * reads its sources from here or writes the registry here, and must not be steered elsewhere. A path written in
+ * another case of a folder inside, on a disk that ignores case, is compared by where it really is.
+ */
+async function folderInside(home: string, path: string, what: string): Promise<void> {
+  if (relative(home, path) === '') return;
+  let base = home;
+  let rel = relative(home, path);
+  if (!inside(home, path)) {
+    base = await realpath(home).catch(() => home);
+    const real = await whereReally(path);
+    if (real !== base && !inside(base, real)) {
+      throw new CliError(`The ${what} ${path} is outside the project, ${home}, where registry.json is.`, {
+        code: 'usage',
+        hint: 'Use a folder inside it: --out public/r, for example.',
+      });
+    }
+    rel = relative(base, real);
+    if (rel === '') return;
+  }
+  // Each folder on the way, the last one too, is checked as a folder with no link. The registry's own folder may be
+  // reached through one: that is the person's choice.
+  await checkProjectFolder(base, rel.split(/[\\/]/).join('/'));
+}
+
+/** The manifest's text: a real file in its folder when the build is not trusted, or as it is when it is. */
+async function manifestText(path: string, trusted: boolean): Promise<string> {
+  let text: string | undefined;
+  try {
+    text = trusted ? await readFile(path, 'utf8') : await readProjectFile(dirname(path), basename(path));
+  } catch (error) {
+    if (error instanceof LinkError || code(error) !== 'ENOENT') throw error;
+  }
+  if (text === undefined) {
+    throw new CliError(`There is no ${basename(path)} in ${dirname(path)}.`, {
+      code: 'not-found',
+      hint: 'Run build in the folder of your registry.json, or name the manifest: "npx crumza build path/registry.json".',
+    });
+  }
+  return text;
+}
+
+const code = (error: unknown): string | undefined =>
+  error instanceof Error && 'code' in error ? String(error.code) : undefined;
+
 /** Builds a registry from its source manifest: index.json for listing, and one JSON file per item. */
 export async function buildRegistry(options: BuildOptions): Promise<BuildResult> {
   const manifestPath = resolve(options.manifest);
+  const trusted = options.allowOutside === true;
+  const home = dirname(manifestPath);
   let json: unknown;
   try {
-    json = JSON.parse(await readFile(manifestPath, 'utf8'));
-  } catch {
-    throw new CliError(`Cannot read ${manifestPath} as JSON.`);
+    json = JSON.parse(await manifestText(manifestPath, trusted));
+  } catch (error) {
+    if (error instanceof CliError) throw error;
+    throw new CliError(`${manifestPath} is not valid JSON.`);
   }
   const manifest: Manifest = parseManifest(json, 'registry.json');
   const own = manifest.name === 'crumza';
   const namespace = own ? BUILTIN : manifest.namespace;
-  const sourceDir = resolve(dirname(manifestPath), manifest.dir ?? '.');
+  const sourceDir = resolve(home, manifest.dir ?? '.');
+  const out = resolve(options.out);
+  if (!trusted) {
+    await folderInside(home, sourceDir, 'source folder');
+    await folderInside(home, out, 'output folder');
+  }
   const realSource = await realpath(sourceDir).catch(() => sourceDir);
   const warnings: string[] = [];
 
@@ -291,7 +365,11 @@ export async function buildRegistry(options: BuildOptions): Promise<BuildResult>
       }
       // Build publishes what it reads: a link to a file elsewhere (a key, a credentials file) must not ride along.
       if (!inside(realSource, real)) {
-        throw new CliError(`${path} is a link to a file outside ${sourceDir}. Put the file itself there instead.`);
+        throw new LinkError(
+          `${path} is a link to a file outside ${sourceDir}, so it was not published.`,
+          'If you did not make that link yourself, remove it.',
+          'link',
+        );
       }
       try {
         text = await readFile(real, 'utf8');
@@ -312,7 +390,7 @@ export async function buildRegistry(options: BuildOptions): Promise<BuildResult>
   let bundled: { names: Set<string>; owners: Map<string, Item> } | undefined;
   const loadBundled = async (): Promise<{ names: Set<string>; owners: Map<string, Item> }> => {
     if (!bundled) {
-      const registries = new Registries({ root: sourceDir, env: {}, bundled: options.bundled });
+      const registries = new Registries({ root: sourceDir, bundled: options.bundled });
       const catalog = await registries.catalog();
       bundled = { names: new Set(catalog.items.map((entry) => entry.name)), owners: new Map() };
       for (const entry of catalog.items) {
@@ -394,7 +472,6 @@ export async function buildRegistry(options: BuildOptions): Promise<BuildResult>
   const aliases =
     options.aliases === undefined ? undefined : checkAliases(options.aliases, names, 'The aliases for the catalog');
 
-  const out = resolve(options.out);
   const earlier = await earlierBuild(out);
   await mkdir(join(out, 'items'), { recursive: true });
   const written = new Set<string>();
@@ -444,7 +521,7 @@ export async function buildRegistry(options: BuildOptions): Promise<BuildResult>
     });
   }
   // Items gone from the manifest go from the registry; only files an earlier build wrote are here to delete.
-  for (const name of earlier) if (!written.has(name)) await unlink(join(out, 'items', name));
+  for (const name of earlier) if (!written.has(name)) await removeInside(join(out, 'items'), name);
   const catalog: Catalog = {
     name: manifest.name,
     ...(manifest.version === undefined ? {} : { version: manifest.version }),
@@ -452,6 +529,6 @@ export async function buildRegistry(options: BuildOptions): Promise<BuildResult>
     items: entries,
     ...(aliases === undefined ? {} : { aliases }),
   };
-  await writeFile(join(out, 'index.json'), `${JSON.stringify(catalog, null, 2)}\n`);
+  await writeInside(out, 'index.json', `${JSON.stringify(catalog, null, 2)}\n`);
   return { items: entries.length, files: sources.length, warnings };
 }

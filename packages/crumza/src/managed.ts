@@ -1,7 +1,4 @@
-import { existsSync } from 'node:fs';
-import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
-import { readInside, writeInside } from './fs-safe.ts';
+import { listInside, readInside, writeInside } from './fs-safe.ts';
 import { posix } from './project.ts';
 import type { Config } from './schema.ts';
 
@@ -21,19 +18,6 @@ const CORE_ORDER = [
 ];
 
 export const LAYERS = '@layer crumza.tokens, crumza.base, crumza.components;';
-
-async function walk(dir: string, base = ''): Promise<string[]> {
-  if (!existsSync(dir)) return [];
-  const out: string[] = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    // A link is never followed: what it points at is not the folder's own.
-    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.isSymbolicLink()) continue;
-    const path = base ? `${base}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) out.push(...(await walk(join(dir, entry.name), path)));
-    else out.push(path);
-  }
-  return out;
-}
 
 /** Every stylesheet in the folder, core first in its order, then the rest by path. */
 export function indexCss(files: readonly string[]): string {
@@ -94,7 +78,7 @@ export function enhanceSource(behaviors: readonly string[], typescript: boolean)
 
 /** Rewrites crumza.css, and enhance for HTML projects, from the folder's files. Returns the files that changed. */
 export async function writeManaged(dir: string, config: Config): Promise<string[]> {
-  const files = (await walk(dir)).map(posix);
+  const files = (await listInside(dir)).map(posix);
   const changed: string[] = [];
   const put = async (name: string, text: string): Promise<void> => {
     if ((await readInside(dir, name)) !== text) {

@@ -25,7 +25,7 @@
     },
     "registries": {
       "type": "object",
-      "description": "More registries by namespace, such as \"@acme\". Each URL is https (plain http only for localhost) and has {name} in its path or query. ${VAR} fills header and query values only, from .env or .env.local in the project or from shell variables that start with CRUMZA_.",
+      "description": "More registries by namespace, such as \"@acme\". Each URL is https (plain http only for localhost) and has {name} in its path or query. ${VAR} fills header and query values only, and only names that start with CRUMZA_: from the shell, then .env.local, then .env in the project. Any other name is refused before a request is sent. Keep a registry's key in the project's .env.local.",
       "propertyNames": {
         "pattern": "^@[a-z0-9][a-z0-9-]*$"
       },
@@ -49,16 +49,21 @@
               "headers": {
                 "type": "object",
                 "additionalProperties": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(?:[^$]|\\$(?!\\{)|\\$\\{CRUMZA_\\w+\\})*$"
                 },
-                "description": "Sent with every request to this registry. ${VAR} fills values from .env, .env.local or CRUMZA_ shell variables."
+                "description": "Sent with every request to this registry. ${VAR} fills values, never names, and only from variables that start with CRUMZA_: in the shell, .env.local or .env.",
+                "propertyNames": {
+                  "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$"
+                }
               },
               "params": {
                 "type": "object",
                 "additionalProperties": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(?:[^$]|\\$(?!\\{)|\\$\\{CRUMZA_\\w+\\})*$"
                 },
-                "description": "Added to the URL's query. ${VAR} fills values from .env, .env.local or CRUMZA_ shell variables; a missing one leaves the parameter out."
+                "description": "Added to the URL's query. ${VAR} fills values from variables that start with CRUMZA_, in the shell, .env.local or .env; a missing one leaves the parameter out."
               }
             }
           }

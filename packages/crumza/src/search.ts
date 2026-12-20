@@ -40,7 +40,8 @@ export function terms(query: string): Term[] {
   for (let i = 0; i < words.length; ) {
     const phrase = PHRASES.find((parts) => parts.every((part, j) => words[i + j] === part));
     const text = phrase ? phrase.join(' ') : (words[i] ?? '');
-    out.push({ text, names: SYNONYMS[text] ?? [] });
+    // Own keys only: "constructor" is no synonym, whatever every object inherits.
+    out.push({ text, names: Object.hasOwn(SYNONYMS, text) ? (SYNONYMS[text] ?? []) : [] });
     i += phrase ? phrase.length : 1;
   }
   return out;

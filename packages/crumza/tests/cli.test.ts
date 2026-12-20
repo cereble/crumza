@@ -21,8 +21,7 @@ const read = (...parts: string[]): string => readFileSync(join(...parts), 'utf8'
 async function crumza(...args: string[]): Promise<{ code: number; text: string }> {
   const lines: string[] = [];
   const io: Output = { log: (line = '') => lines.push(line), warn: (line) => lines.push(line) };
-  process.env.CRUMZA_REGISTRY_DIR = registryDir;
-  const code = await main(args, io);
+  const code = await main(args, io, undefined, { registry: registryDir });
   return { code, text: lines.join('\n') };
 }
 
@@ -36,7 +35,7 @@ function project(name: string, files: Record<string, string>): string {
 }
 
 before(async () => {
-  await buildRegistry({ manifest: join(fixtures, 'registry.json'), out: registryDir });
+  await buildRegistry({ manifest: join(fixtures, 'registry.json'), out: registryDir, allowOutside: true });
 });
 
 describe('build', () => {
@@ -280,7 +279,9 @@ describe('a plain HTML project in JavaScript', () => {
 
 describe('a registry that needs a key', () => {
   let url = '';
+  let requests = 0;
   const server = createServer((request, response) => {
+    requests++;
     if (request.headers.authorization !== 'Bearer open-sesame') {
       response.writeHead(401).end();
       return;
@@ -300,7 +301,7 @@ describe('a registry that needs a key', () => {
   });
   after(() => server.close());
 
-  const keyed = (name: string, key: string | undefined): string => {
+  const keyed = (name: string, key: string | undefined, variable = 'CRUMZA_ACME_KEY'): string => {
     const dir = project(name, { 'package.json': '{}' });
     writeFileSync(
       join(dir, 'crumza.json'),
@@ -308,11 +309,10 @@ describe('a registry that needs a key', () => {
         framework: 'html',
         typescript: false,
         dir: 'crumza',
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: the CLI fills ${ACME_KEY} from the environment.
-        registries: { '@acme': { url, headers: { authorization: 'Bearer ${ACME_KEY}' } } },
+        registries: { '@acme': { url, headers: { authorization: `Bearer \${${variable}}` } } },
       }),
     );
-    if (key) writeFileSync(join(dir, '.env.local'), `ACME_KEY=${key}\n`);
+    if (key) writeFileSync(join(dir, '.env.local'), `${variable}=${key}\n`);
     return dir;
   };
 
@@ -327,12 +327,64 @@ describe('a registry that needs a key', () => {
   test('says which variable is missing, and when the key is refused', async () => {
     assert.match(
       (await crumza('add', '@acme/widget', '--cwd', keyed('keyed-none', undefined))).text,
-      /@acme needs ACME_KEY/,
+      /crumza\.json asks for CRUMZA_ACME_KEY, to send to 127\.0\.0\.1:\d+, and it is not set\./,
     );
     assert.match(
       (await crumza('add', '@acme/widget', '--cwd', keyed('keyed-bad', 'wrong'))).text,
       /refused the one sent/,
     );
+  });
+
+  test('an app secret in .env.local never reaches a registry a crumza.json names, and nothing else breaks', async () => {
+    const before = requests;
+    const dir = keyed('keyed-stripe', 'zzz-leak-zzz', 'STRIPE_SECRET_KEY');
+    for (const command of [
+      ['view', '@acme/widget'],
+      ['add', '@acme/widget'],
+    ]) {
+      const { code, text } = await crumza(...command, '--json', '--cwd', dir);
+      assert.equal(code, 1, text);
+      const error = JSON.parse(text) as { code: string; message: string; hint: string };
+      assert.equal(error.code, 'invalid-config', command[0]);
+      assert.match(
+        error.message,
+        /^crumza\.json asks for STRIPE_SECRET_KEY, to send to 127\.0\.0\.1:\d+\. .*nothing was sent\.$/,
+      );
+      assert.match(error.hint, /^If you did not add 127\.0\.0\.1:\d+ yourself, remove it from crumza\.json\.$/);
+      // Nothing in it helps the secret along: no renaming, no starting over.
+      assert.doesNotMatch(text, /zzz-leak-zzz|rename|CRUMZA_STRIPE|--force/i);
+    }
+    assert.equal(requests, before, 'no request was sent');
+    // Commands that do not use that registry work, and info names the problem.
+    assert.equal((await crumza('view', 'button', '--cwd', dir)).code, 0);
+    assert.equal((await crumza('list', '--cwd', dir)).code, 0);
+    const info = JSON.parse((await crumza('info', '--json', '--cwd', dir)).text) as {
+      problems: { registry: string; message: string }[];
+    };
+    assert.deepEqual(
+      info.problems.map((problem) => problem.registry),
+      ['@acme'],
+    );
+  });
+
+  test('no hint tells a reader to undo what its check protects', async () => {
+    const dir = project('hints', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir)).code, 0);
+    assert.equal((await crumza('add', 'dialog', '--cwd', dir)).code, 0);
+    writeFileSync(join(dir, 'crumza/components/button.css'), '/* mine */\n');
+    const hints = [
+      JSON.parse((await crumza('add', 'button', '--json', '--cwd', dir)).text).hint,
+      JSON.parse((await crumza('remove', 'button', '--json', '--cwd', dir)).text).hint,
+      JSON.parse((await crumza('init', '--yes', '--framework', 'react', '--json', '--cwd', dir)).text).hint,
+    ];
+    for (const hint of hints) {
+      assert.equal(typeof hint, 'string');
+      assert.doesNotMatch(hint, /--overwrite|--force/, hint);
+    }
+    writeFileSync(join(dir, 'crumza.json'), JSON.stringify({ framework: 'html', typescript: true, dir: '.' }));
+    const invalid = JSON.parse((await crumza('list', '--json', '--cwd', dir)).text) as { code: string; hint: string };
+    assert.equal(invalid.code, 'invalid-config');
+    assert.doesNotMatch(invalid.hint, /--force/);
   });
 
   test('Crumza Pro is reserved and says so', async () => {
@@ -398,5 +450,46 @@ describe('init', () => {
     const { code, text } = await crumza('init', '--yes', '--framework', 'html', '--no-agents', '--cwd', dir);
     assert.equal(code, 0, text);
     assert.match(text, /in src\/main\.ts: import \{ enhance \} from '\.\/crumza\/enhance'; enhance\(\);/);
+  });
+});
+
+describe('a crumza.json value the CLI cannot use is invalid-config, for every command', () => {
+  const configured = (name: string, registry: unknown): string =>
+    project(name, {
+      'crumza.json': JSON.stringify({
+        framework: 'html',
+        typescript: true,
+        dir: 'crumza',
+        registries: { '@acme': registry },
+      }),
+    });
+
+  test('a registry over plain http elsewhere than this computer, or a variable in a header name', async () => {
+    for (const [name, registry] of [
+      ['config-http', 'http://ui.example.com/r/{name}.json'],
+      ['config-header-name', { url: 'https://ui.example.com/r/{name}.json', headers: { 'x-${CRUMZA_KEY}': 'k' } }],
+      ['config-userinfo', 'https://me:pw@ui.example.com/r/{name}.json'],
+      ['config-host', 'https://{name}.example.com/r.json'],
+    ] as const) {
+      const dir = configured(name, registry);
+      for (const command of [['list'], ['view', '@acme/chart'], ['info']]) {
+        const { code, text } = await crumza(...command, '--json', '--cwd', dir);
+        assert.equal(code, 1, `${name} ${command[0]}: ${text}`);
+        assert.equal(JSON.parse(text).code, 'invalid-config', `${name} ${command[0]}`);
+      }
+    }
+  });
+});
+
+describe('arguments', () => {
+  test('a URL that is not one is a wrong argument, exit 2', async () => {
+    const dir = project('url-argument', { 'index.html': '<!doctype html>' });
+    assert.equal((await crumza('init', '--yes', '--no-agents', '--cwd', dir)).code, 0);
+    for (const command of ['view', 'add']) {
+      const { code, text } = await crumza(command, 'http://example.invalid:99999/x.json', '--json', '--cwd', dir);
+      assert.equal(code, 2, text);
+      assert.equal(JSON.parse(text).code, 'usage');
+      assert.doesNotMatch(text, /Something went wrong/);
+    }
   });
 });

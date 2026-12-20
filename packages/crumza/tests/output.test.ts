@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { clean } from '../src/ui.ts';
+import { COMMANDS, GLOBAL_FLAGS, OPTIONS } from '../src/help.ts';
+import { CLI_VARIABLES } from '../src/registry.ts';
+import { terms } from '../src/search.ts';
+import { clean, EXIT_CODES } from '../src/ui.ts';
 import { bench } from './helpers.ts';
 
 const ESC = '\u001b';
@@ -182,6 +185,140 @@ describe('list', () => {
     assert.match(icons, /^ {2}icon-bell/m);
     assert.doesNotMatch(icons, /button/);
     assert.equal((await crumza('list', '--kind', 'widgets')).code, 2);
+  });
+});
+
+describe('names that are also properties of every object', () => {
+  test('are no items and no commands', async () => {
+    const dir = html('object-names');
+    assert.equal((await crumza('init', '--yes', '--no-agents', '--cwd', dir)).code, 0);
+    for (const command of [
+      ['view', 'constructor'],
+      ['view', '__proto__'],
+      ['view', 'toString'],
+      ['view', 'hasOwnProperty'],
+      ['add', 'constructor'],
+      ['add', '__proto__'],
+      ['remove', 'constructor'],
+    ]) {
+      const { code, text } = await crumza(...command, '--json', '--cwd', dir);
+      assert.equal(code, 3, `${command.join(' ')}: ${text}`);
+      assert.equal(parsed(text).code, 'not-found', command.join(' '));
+    }
+    for (const command of ['constructor', '__proto__', 'toString']) {
+      const { code, text } = await crumza(command, '--json');
+      assert.equal(code, 2, `${command}: ${text}`);
+      assert.equal(parsed(text).code, 'usage');
+    }
+    assert.deepEqual(terms('constructor')[0]?.names, []);
+  });
+});
+
+describe('help for agents', () => {
+  interface Doc {
+    commands: { name: string; summary: string; arguments: unknown[]; flags: { name: string; about: string }[] }[];
+    flags: { name: string; about: string }[];
+    exitCodes: { code: string | null; exit: number; when: string }[];
+    error: Record<string, unknown>;
+  }
+
+  test('--json alone, --help --json and <command> --help --json each print one JSON document', async () => {
+    for (const args of [['--json'], ['--help', '--json'], ['-h', '--json']]) {
+      const { code, text } = await crumza(...args);
+      assert.equal(code, 0, text);
+      const doc = JSON.parse(text) as Doc;
+      assert.deepEqual(
+        doc.commands.map((command) => command.name),
+        ['init', 'add', 'remove', 'list', 'view', 'diff', 'info', 'mcp', 'build'],
+      );
+      for (const command of doc.commands) {
+        assert.ok(command.summary && Array.isArray(command.arguments) && Array.isArray(command.flags), command.name);
+      }
+      for (const [name, exit] of Object.entries(EXIT_CODES)) {
+        assert.ok(
+          doc.exitCodes.some((row) => row.code === name && row.exit === exit),
+          name,
+        );
+      }
+      assert.deepEqual(Object.keys(doc.error), ['ok', 'code', 'message', 'hint']);
+    }
+    const add = JSON.parse((await crumza('add', '--help', '--json')).text) as Doc;
+    assert.deepEqual(
+      add.commands.map((command) => command.name),
+      ['add'],
+    );
+    const flags = add.commands[0]?.flags.map((flag) => flag.name) ?? [];
+    for (const flag of ['--all', '--icons', '--overwrite']) assert.ok(flags.includes(flag), flag);
+  });
+
+  test('the text help and the JSON name every flag the parser takes', async () => {
+    const doc = JSON.parse((await crumza('--json')).text) as Doc;
+    const named = new Set([...doc.flags, ...doc.commands.flatMap((command) => command.flags)].map((flag) => flag.name));
+    const text = (await crumza('--help')).text;
+    const perCommand = (
+      await Promise.all(doc.commands.map(async (command) => (await crumza(command.name, '--help')).text))
+    ).join('\n');
+    for (const name of Object.keys(OPTIONS)) {
+      assert.ok(named.has(`--${name}`), `--${name} in the JSON`);
+      assert.ok(text.includes(`--${name}`) || perCommand.includes(`--${name}`), `--${name} in the text`);
+    }
+  });
+});
+
+describe('flags', () => {
+  test('every command takes the flags its help lists, and refuses every other one', async () => {
+    for (const command of COMMANDS) {
+      for (const [name, flag] of Object.entries(OPTIONS)) {
+        const args = [command.name, `--${name}`, ...(flag.type === 'string' ? ['x'] : []), '--help', '--json'];
+        const { code, text } = await crumza(...args);
+        const listed =
+          (GLOBAL_FLAGS as readonly string[]).includes(name) || (command.flags as readonly string[]).includes(name);
+        if (listed) {
+          assert.equal(code, 0, `${command.name} --${name}: ${text}`);
+        } else {
+          assert.equal(code, 2, `${command.name} --${name}: ${text}`);
+          const error = parsed(text);
+          assert.equal(error.code, 'usage');
+          assert.match(String(error.message), new RegExp(`--${name}.*${command.name}`));
+        }
+      }
+    }
+  });
+
+  test('a flag that takes a value, given twice, is refused by name; a switch given twice is fine', async () => {
+    for (const args of [
+      ['list', '--kind', 'icons', '--kind', 'component'],
+      ['init', '--dir=ui', '--dir=src/ui'],
+    ]) {
+      const { code, text } = await crumza(...args, '--json', '--cwd', html('repeated-flags'));
+      assert.equal(code, 2, text);
+      assert.equal(parsed(text).code, 'usage');
+      assert.match(String(parsed(text).message), new RegExp(`--${args[1]?.replace(/^--|=.*$/g, '')}`));
+    }
+    assert.equal((await crumza('list', '--json', '--json')).code, 0);
+  });
+
+  test('flags that say opposite things are refused together', async () => {
+    for (const pair of [
+      ['--tailwind', '--no-tailwind'],
+      ['--typescript', '--javascript'],
+    ]) {
+      const { code, text } = await crumza('init', ...pair, '--json', '--cwd', html('opposite-flags'));
+      assert.equal(code, 2, text);
+      assert.equal(parsed(text).code, 'usage');
+    }
+  });
+});
+
+describe("the CLI's own variables", () => {
+  test('every CRUMZA_ variable the source reads is on the list that is never sent to a registry', () => {
+    const source = fileURLToPath(new URL('../src/', import.meta.url));
+    const read = readdirSync(source)
+      .filter((file) => file.endsWith('.ts'))
+      .flatMap((file) => [...readFileSync(join(source, file), 'utf8').matchAll(/env(?:\.|\[')(CRUMZA_\w+)/g)])
+      .map((match) => match[1]);
+    assert.ok(read.length > 0);
+    for (const name of read) assert.ok((CLI_VARIABLES as readonly (string | undefined)[]).includes(name), name);
   });
 });
 

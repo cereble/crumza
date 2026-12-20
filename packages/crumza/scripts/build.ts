@@ -41,6 +41,8 @@ const aliases = itemAliases(COMPONENTS, GUIDES);
 const result = await buildRegistry({
   manifest: path('../ui/registry.json'),
   out: path('registry'),
+  // This repository's own sources, built into this package, beside the manifest's.
+  allowOutside: true,
   format,
   docs,
   guides,

@@ -1,7 +1,6 @@
-import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { existsSync, lstatSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { crumzaFolder } from './fs-safe.ts';
+import { crumzaFolder, present, readProjectFile, writeProjectFile } from './fs-safe.ts';
 import { type Config, type Framework, parseConfig } from './schema.ts';
 import { CliError } from './ui.ts';
 
@@ -15,30 +14,46 @@ export interface Project {
   readonly dir: string;
 }
 
-/** The nearest folder at or above `cwd` that holds a crumza.json. */
+/** Whether anything, even a link, is at `path`: a crumza.json that is a link is found, then refused when read. */
+const found = (path: string): boolean => {
+  try {
+    return lstatSync(path, { throwIfNoEntry: false }) !== undefined;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The nearest folder at or above `cwd` that holds a crumza.json. Not `existsSync`, which follows links: a crumza.json
+ * linked to nowhere would read as no project, and init would then write through it.
+ */
 export function findRoot(cwd: string): string | undefined {
   for (let dir = resolve(cwd); ; dir = dirname(dir)) {
-    if (existsSync(join(dir, CONFIG_FILE))) return dir;
+    if (found(join(dir, CONFIG_FILE))) return dir;
     if (dirname(dir) === dir) return undefined;
   }
 }
 
+/** The project's crumza.json, read only as a real file of the project's own: a link is refused, never followed. */
 export async function readProject(cwd: string): Promise<Project> {
   const root = findRoot(cwd);
-  if (!root) throw new CliError('No crumza.json here or above. Run "npx crumza init" first.');
-  const path = join(root, CONFIG_FILE);
+  if (!root) throw new CliError('No crumza.json here or above. Run "npx crumza init" first.', { code: 'no-project' });
+  const text = await readProjectFile(root, CONFIG_FILE);
+  if (text === undefined) {
+    throw new CliError(`${CONFIG_FILE} went away while Crumza was reading it.`, { code: 'no-project' });
+  }
   let json: unknown;
   try {
-    json = JSON.parse(await readFile(path, 'utf8'));
+    json = JSON.parse(text);
   } catch {
-    throw new CliError(`${path} is not valid JSON.`);
+    throw new CliError(`${join(root, CONFIG_FILE)} is not valid JSON.`);
   }
   const config = parseConfig(json, CONFIG_FILE);
   return { root, config, dir: await crumzaFolder(root, config.dir) };
 }
 
 export async function writeConfig(root: string, config: Config): Promise<void> {
-  await writeFile(join(root, CONFIG_FILE), `${JSON.stringify({ $schema: SCHEMA_URL, ...config }, null, 2)}\n`);
+  await writeProjectFile(root, CONFIG_FILE, `${JSON.stringify({ $schema: SCHEMA_URL, ...config }, null, 2)}\n`);
 }
 
 export type PackageManager = 'npm' | 'pnpm' | 'yarn' | 'bun';
@@ -91,25 +106,53 @@ function manager(root: string): PackageManager {
   }
 }
 
-export async function detect(root: string): Promise<Detected> {
-  let pkg: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> } = {};
+/** The project's dependencies from package.json, read as a real file of its own; none when there is no such file. */
+async function dependenciesOf(root: string): Promise<Readonly<Record<string, string>>> {
+  // A link or a named pipe in place of package.json is refused here, not followed.
+  const text = await readProjectFile(root, 'package.json');
+  let pkg: unknown;
   try {
-    pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+    pkg = JSON.parse(text ?? '{}');
   } catch {
-    // A plain HTML site may have no package.json.
+    // A package.json that is not JSON tells nothing.
+    return {};
   }
-  const dependencies = { ...pkg.devDependencies, ...pkg.dependencies };
-  const has = (file: string): boolean => existsSync(join(root, file));
-  const tailwindRange = dependencies.tailwindcss;
+  const listed = (key: string): Record<string, string> => {
+    const value = typeof pkg === 'object' && pkg !== null && Object.hasOwn(pkg, key) ? Reflect.get(pkg, key) : {};
+    return typeof value === 'object' && value !== null ? (value as Record<string, string>) : {};
+  };
+  // No prototype: a package named like one of Object's own properties is only found when it is listed.
+  return Object.assign(
+    Object.create(null) as Record<string, string>,
+    listed('devDependencies'),
+    listed('dependencies'),
+  );
+}
+
+/** Whether the project lists `name` among its dependencies. */
+export const depends = (dependencies: Readonly<Record<string, string>>, name: string): boolean =>
+  Object.hasOwn(dependencies, name);
+
+export async function detect(root: string): Promise<Detected> {
+  const dependencies = await dependenciesOf(root);
+  const tailwindRange = depends(dependencies, 'tailwindcss') ? String(dependencies.tailwindcss) : undefined;
   const tailwindMajor = tailwindRange ? Number(/(\d+)/.exec(tailwindRange)?.[1]) : undefined;
+  let cssEntry: string | undefined;
+  for (const file of CSS_ENTRIES) {
+    // Found even when it is a link, so that it is refused when init wires it, rather than passed over for another.
+    if (await present(root, file)) {
+      cssEntry = file;
+      break;
+    }
+  }
   return {
-    framework: 'react' in dependencies ? 'react' : 'html',
-    typescript: has('tsconfig.json') || 'typescript' in dependencies,
-    dir: has('src') ? 'src/crumza' : 'crumza',
+    framework: depends(dependencies, 'react') ? 'react' : 'html',
+    typescript: (await present(root, 'tsconfig.json')) || depends(dependencies, 'typescript'),
+    dir: (await present(root, 'src')) ? 'src/crumza' : 'crumza',
     tailwind: Number.isNaN(tailwindMajor) ? undefined : tailwindMajor,
     packageManager: manager(root),
     dependencies,
-    cssEntry: CSS_ENTRIES.find(has),
+    cssEntry,
   };
 }
 

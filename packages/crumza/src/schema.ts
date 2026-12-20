@@ -46,7 +46,7 @@ export interface Catalog {
 
 /**
  * A registry's address: a URL with `{name}`, or one with headers and query values. `${VAR}` fills header and query
- * values only, from the project's .env files or shell variables that start with CRUMZA_.
+ * values only, and only from variables that start with CRUMZA_: in the shell, the project's .env.local or its .env.
  */
 export type RegistryConfig =
   | string
@@ -136,6 +136,11 @@ export const quoted = (text: string): string =>
 const SEGMENT = /^[a-z0-9][a-z0-9._-]*$/;
 // Names Windows keeps for devices, whatever the extension.
 const DEVICE = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/;
+// Windows drops a trailing dot or space, so `components.` and `components` would be one folder there.
+const TRAILING = /[. ]$/;
+
+/** A folder Node resolves packages from: a file there would stand in for a package the project imports. */
+const packagesFolder = (part: string): boolean => part.toLowerCase() === 'node_modules';
 
 /**
  * A path inside the crumza folder: relative, lowercase segments of letters, digits, dots, dashes and underscores,
@@ -143,7 +148,9 @@ const DEVICE = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/;
  */
 export function safePath(path: string, where: string): string {
   const parts = path.split('/');
-  if (path.length > 200 || !parts.every((part) => SEGMENT.test(part) && !DEVICE.test(part))) {
+  const plain = (part: string): boolean =>
+    SEGMENT.test(part) && !DEVICE.test(part) && !TRAILING.test(part) && !packagesFolder(part);
+  if (path.length > 200 || !parts.every(plain)) {
     fail(where, `${quoted(path)} must be lowercase letters, digits, dots, dashes and underscores, in folders`);
   }
   const ext = /\.([a-z]+)$/.exec(path)?.[1];
@@ -161,10 +168,113 @@ const FOLDER = /^[A-Za-z0-9_@+-](?:[A-Za-z0-9 ._@+-]*[A-Za-z0-9_@+-])?$/;
 /** A folder inside the project, relative to its root: never the root itself (`.`), never above it. */
 export function safeDir(dir: string, where: string): string {
   if (dir === '.' || dir === '') fail(where, 'Crumza needs a folder of its own, such as "src/crumza"');
-  if (dir.length > 200 || !dir.split('/').every((part) => FOLDER.test(part) && !DEVICE.test(part.toLowerCase()))) {
+  const plain = (part: string): boolean =>
+    FOLDER.test(part) && !DEVICE.test(part.toLowerCase()) && !packagesFolder(part);
+  if (dir.length > 200 || !dir.split('/').every(plain)) {
     fail(where, `${quoted(dir)} must be a folder inside the project, such as "src/crumza"`);
   }
   return dir;
+}
+
+/** Plain http reaches only this computer; anything else must be https. */
+export const secure = (url: URL): boolean =>
+  url.protocol === 'https:' ||
+  (url.protocol === 'http:' &&
+    (url.hostname === 'localhost' ||
+      url.hostname.endsWith('.localhost') ||
+      url.hostname === '[::1]' ||
+      /^127(\.\d{1,3}){3}$/.test(url.hostname)));
+
+/** Every variable a registry may read starts with this, so no other secret in the shell or an env file can be sent. */
+export const VARIABLE_PREFIX = 'CRUMZA_';
+
+/** The CLI's own settings. They start with the prefix too, but are never filled into a request. */
+export const CLI_VARIABLES: readonly string[] = ['CRUMZA_REGISTRY_DIR', 'CRUMZA_DEBUG'];
+
+/** `${NAME}` in a header or query value. */
+export const VARIABLE: RegExp = /\$\{(\w+)\}/g;
+
+// Stands in for {name} while a registry's URL is checked; lowercase, as hosts are.
+const PROBE = 'crumzanameprobe';
+
+/** Why a registry's URL cannot be used, or undefined: checked when crumza.json is read, and again before a request. */
+export function urlProblem(url: string): string | undefined {
+  if (url.includes('${')) return 'the URL holds a variable, which Crumza never fills there';
+  if (!url.includes('{name}')) return `the URL ${quoted(url)} must contain {name}`;
+  let probe: URL;
+  try {
+    probe = new URL(url.replaceAll('{name}', PROBE));
+  } catch {
+    return `${quoted(url)} is not a URL`;
+  }
+  if (probe.host.includes(PROBE) || probe.username || probe.password) {
+    return 'the URL puts {name} in its host, or a user name or password before it, which Crumza refuses';
+  }
+  if (!secure(probe)) return 'registries are reached over https; plain http works only on this computer (localhost)';
+  return undefined;
+}
+
+// A header's name, as HTTP allows it.
+const TOKEN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: a header or query value is one line of text.
+const BREAK = /[\u0000-\u0008\u000a-\u001f\u007f]/;
+
+/** Whether `text` is one line without control characters, as a header or query value must be. */
+export const oneLine = (text: string): boolean => !BREAK.test(text);
+
+/** Why a header or query parameter cannot be sent as written, or undefined. Its variables are checked on their own. */
+export function fieldProblem(kind: 'header' | 'param', name: string, value: string): string | undefined {
+  if (name.includes('${')) return `the ${kind} name ${quoted(name)} holds a variable, which Crumza never fills there`;
+  if (kind === 'header' && !TOKEN.test(name)) return `${quoted(name)} is not a header name`;
+  return oneLine(value) ? undefined : 'a value is one line, with no control characters';
+}
+
+/** The first variable in `value` that is never sent: one without the prefix, or one of the CLI's own settings. */
+export function refusedVariable(value: string): string | undefined {
+  for (const [, name = ''] of value.matchAll(VARIABLE)) {
+    if (!name.startsWith(VARIABLE_PREFIX) || CLI_VARIABLES.includes(name)) return name;
+  }
+  return undefined;
+}
+
+/** The host a registry's URL reaches, as the messages name it. */
+export const registryHost = (url: string): string =>
+  URL.canParse(url.replaceAll('{name}', PROBE)) ? new URL(url.replaceAll('{name}', PROBE)).host : url;
+
+/**
+ * What to say when crumza.json asks for a variable that is never sent. It names the host the value would go to and
+ * says nothing was sent; it never says how the variable could be made to go, since a crumza.json from someone else is
+ * exactly what asks for an app's secret this way.
+ */
+export function variableRefusal(name: string, host: string): { readonly message: string; readonly hint: string } {
+  const why = CLI_VARIABLES.includes(name)
+    ? `${name} is a setting of the CLI itself, never a registry key`
+    : `Crumza sends a registry only variables whose names start with ${VARIABLE_PREFIX}`;
+  return {
+    message: `crumza.json asks for ${name}, to send to ${host}. ${why}, so nothing was sent.`,
+    hint: `If you did not add ${host} yourself, remove it from crumza.json.`,
+  };
+}
+
+/** A registry in crumza.json that reads, but cannot be used as written. */
+export interface RegistryProblem {
+  readonly registry: string;
+  readonly message: string;
+  readonly hint: string;
+}
+
+/**
+ * The registries in crumza.json that ask for a variable that is never sent. They do not make the whole file invalid:
+ * every command that does not use them works, info lists them, and using one is refused.
+ */
+export function registryProblems(config: Config): RegistryProblem[] {
+  const problems: RegistryProblem[] = [];
+  for (const [registry, entry] of Object.entries(config.registries ?? {})) {
+    const { url, headers = {}, params = {} } = typeof entry === 'string' ? { url: entry } : entry;
+    const name = [...Object.values(headers), ...Object.values(params)].map(refusedVariable).find(Boolean);
+    if (name) problems.push({ registry, ...variableRefusal(name, registryHost(url)) });
+  }
+  return problems;
 }
 
 /**
@@ -280,19 +390,33 @@ export function checkAliases(
 }
 
 function parseRegistryConfig(value: unknown, where: string): RegistryConfig {
-  const hasName = (url: string): string =>
-    url.includes('{name}') ? url : fail(where, `the URL "${url}" must contain {name}`);
-  if (typeof value === 'string') return hasName(value);
+  const usable = (url: string, at: string): string => {
+    const problem = urlProblem(url);
+    return problem === undefined ? url : fail(at, problem);
+  };
+  if (typeof value === 'string') return usable(value, where);
   const json = objectAt(value, where);
   const out: { url: string; headers?: Readonly<Record<string, string>>; params?: Readonly<Record<string, string>> } = {
-    url: hasName(stringAt(json.url, `${where}.url`)),
+    url: usable(stringAt(json.url, `${where}.url`), `${where}.url`),
   };
   const headers = recordAt(json.headers, `${where}.headers`);
   const params = recordAt(json.params, `${where}.params`);
+  for (const [kind, fields] of [
+    ['header', headers],
+    ['param', params],
+  ] as const) {
+    for (const [name, entry] of Object.entries(fields ?? {})) {
+      const problem = fieldProblem(kind, name, entry);
+      if (problem) fail(`${where}.${kind}s[${quoted(name)}]`, problem);
+    }
+  }
   if (headers) out.headers = headers;
   if (params) out.params = params;
   return out;
 }
+
+// Crumza's own registry, Crumza Pro and any name that could pass for them: no crumza.json may point them elsewhere.
+const RESERVED_PREFIX = '@crumza';
 
 export function parseConfig(value: unknown, source: string): Config {
   const json = objectAt(value, source);
@@ -310,6 +434,9 @@ export function parseConfig(value: unknown, source: string): Config {
   if (json.registries !== undefined) {
     const registries: Record<string, RegistryConfig> = {};
     for (const [name, entry] of Object.entries(objectAt(json.registries, `${source}.registries`))) {
+      if (name.toLowerCase().startsWith(RESERVED_PREFIX)) {
+        fail(`${source}.registries`, `${quoted(name)} is Crumza's own namespace, which crumza.json cannot set`);
+      }
       if (!NAMESPACE.test(name)) fail(`${source}.registries`, `${quoted(name)} must look like @name`);
       registries[name] = parseRegistryConfig(entry, `${source}.registries.${name}`);
     }

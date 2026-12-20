@@ -11,7 +11,9 @@ import {
   parseConfig,
   parseItem,
   parseManifest,
+  registryProblems,
   SchemaError,
+  safeDir,
   safePath,
 } from '../src/schema.ts';
 
@@ -58,6 +60,22 @@ describe('item paths', () => {
       () => safePath('components/x\u001b[2J\u009b31m.css', 'file'),
       (error: Error) => !error.message.includes('\u001b') && !error.message.includes('\u009b'),
     );
+  });
+
+  test('refuse a node_modules folder in any case, and any segment that ends in a dot or a space', () => {
+    for (const path of [
+      'node_modules/left-pad/index.js',
+      'components/node_modules/x/index.js',
+      'components./w.css',
+      'a./b/c.css',
+      'components /w.css',
+      'components/w.css.',
+    ]) {
+      refused(path);
+    }
+    for (const dir of ['node_modules/crumza', 'src/Node_Modules', 'NODE_MODULES', 'src./crumza', 'src /crumza']) {
+      assert.throws(() => safeDir(dir, 'dir'), SchemaError, dir);
+    }
   });
 
   test('refuse files agents and tools read: config files, Markdown, JSON', () => {
@@ -111,6 +129,40 @@ describe('crumza.json', () => {
     }
   });
 
+  test('reads a registry that asks for a variable without the prefix, and names the problem without coaching it', () => {
+    const keyed = (header: string): unknown => ({
+      framework: 'html',
+      typescript: false,
+      dir: 'crumza',
+      registries: { '@acme': { url: 'https://ui.example.com/r/{name}.json', headers: { authorization: header } } },
+    });
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the CLI fills ${CRUMZA_ACME_KEY}.
+    assert.deepEqual(registryProblems(parseConfig(keyed('Bearer ${CRUMZA_ACME_KEY}'), 'crumza.json')), []);
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a variable the CLI must refuse to send.
+    const problems = registryProblems(parseConfig(keyed('Bearer ${ACME_KEY}'), 'crumza.json'));
+    assert.deepEqual(problems, [
+      {
+        registry: '@acme',
+        message:
+          'crumza.json asks for ACME_KEY, to send to ui.example.com. Crumza sends a registry only variables whose ' +
+          'names start with CRUMZA_, so nothing was sent.',
+        hint: 'If you did not add ui.example.com yourself, remove it from crumza.json.',
+      },
+    ]);
+  });
+
+  test('refuses the namespaces Crumza keeps for itself, in any case', () => {
+    for (const name of ['@crumza', '@crumza-pro', '@Crumza', '@CRUMZA-PRO', '@crumza-pro2', '@crumzax', '@crumza-ui']) {
+      const config = {
+        framework: 'html',
+        typescript: false,
+        dir: 'crumza',
+        registries: { [name]: 'https://x.example/{name}.json' },
+      };
+      assert.throws(() => parseConfig(config, 'crumza.json'), SchemaError, name);
+    }
+  });
+
   test('takes a folder of its own inside the project, in any case', () => {
     assert.equal(parseConfig(config('src/crumza'), 'crumza.json').dir, 'src/crumza');
     assert.equal(parseConfig(config('src/UI'), 'crumza.json').dir, 'src/UI');
@@ -151,6 +203,7 @@ describe('build', () => {
     await buildRegistry({
       manifest: here('./fixtures/registry.json'),
       out,
+      allowOutside: true,
       guides: [{ name: 'guide-theming', title: 'Theming', docs: '# Theming\n' }],
       aliases: { theming: 'guide-theming', 'push-button': 'button' },
     });
@@ -161,7 +214,12 @@ describe('build', () => {
     assert.deepEqual(catalog.aliases, { theming: 'guide-theming', 'push-button': 'button' });
     assert.deepEqual(catalog.items.find((item) => item.name === 'guide-theming')?.frameworks, ['react', 'html']);
     await assert.rejects(
-      buildRegistry({ manifest: here('./fixtures/registry.json'), out, aliases: { tabs: 'nothing' } }),
+      buildRegistry({
+        manifest: here('./fixtures/registry.json'),
+        out,
+        allowOutside: true,
+        aliases: { tabs: 'nothing' },
+      }),
       /nothing/,
     );
   });

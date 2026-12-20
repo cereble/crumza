@@ -15,11 +15,13 @@ import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../src/build.ts';
+import { main } from '../src/cli.ts';
 import { crumzaFolder, writeInside } from '../src/fs-safe.ts';
 import { apply, plan, removeFiles } from '../src/install.ts';
 import { readProject } from '../src/project.ts';
 import type { Resolved } from '../src/registry.ts';
 import type { Config, Item } from '../src/schema.ts';
+import type { Output } from '../src/ui.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'crumza-security-'));
 after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -81,7 +83,7 @@ describe('writes never leave the crumza folder through a link', () => {
     const { dir, outside } = setup();
     writeFileSync(join(outside, 'bashrc'), 'mine\n');
     linkSync(join(outside, 'bashrc'), join(dir, 'crumza.css'));
-    await assert.rejects(writeInside(dir, 'crumza.css', '@import "x";'), /linked/);
+    await assert.rejects(writeInside(dir, 'crumza.css', '@import "x";'), /second name elsewhere/);
     assert.equal(readFileSync(join(outside, 'bashrc'), 'utf8'), 'mine\n');
   });
 
@@ -205,8 +207,89 @@ describe('build', () => {
   test('the JavaScript twins come from the TypeScript in the project', async () => {
     const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
     const out = join(scratch, 'twins');
-    await buildRegistry({ manifest: join(fixtures, 'registry.json'), out });
+    await buildRegistry({ manifest: join(fixtures, 'registry.json'), out, allowOutside: true });
     const util = JSON.parse(readFileSync(join(out, 'items/util.json'), 'utf8')) as { files: { js?: string }[] };
     assert.ok(util.files[0]?.js);
+  });
+
+  /** Runs `crumza build` in `dir`, and returns its exit code and its JSON answer. */
+  const crumzaBuild = async (
+    dir: string,
+    ...args: string[]
+  ): Promise<{ code: number; answer: Record<string, unknown> }> => {
+    const lines: string[] = [];
+    const io: Output = { log: (line = '') => lines.push(line), warn: (line) => lines.push(line) };
+    const code = await main(['build', ...args, '--json', '--cwd', dir], io);
+    return { code, answer: JSON.parse(lines.join('\n')) as Record<string, unknown> };
+  };
+
+  test('a source folder that links out of the registry is refused, and nothing is published', async () => {
+    const other = join(scratch, 'build-other-project');
+    mkdirSync(join(other, 'components'), { recursive: true });
+    writeFileSync(join(other, 'components/card.css'), '/* zzz-leak-zzz */\n');
+    const dir = source('build-linked-dir', {}, card);
+    link(other, join(dir, 'cfg'));
+    writeFileSync(
+      join(dir, 'registry.json'),
+      JSON.stringify({ name: 'acme', namespace: '@acme', dir: 'cfg', items: card }),
+    );
+    const { code, answer } = await crumzaBuild(dir);
+    assert.equal(code, 1, JSON.stringify(answer));
+    assert.equal(answer.code, 'link');
+    assert.ok(!existsSync(join(dir, 'public')));
+    await assert.rejects(buildRegistry({ manifest: join(dir, 'registry.json'), out: join(dir, 'out') }), /link/);
+  });
+
+  test('an output folder that links out of the registry is refused, and nothing is written there', async () => {
+    const target = join(scratch, 'build-pubtarget');
+    mkdirSync(target, { recursive: true });
+    const dir = source('build-linked-out', { 'components/card.css': '.card {}\n' }, card);
+    link(target, join(dir, 'public'));
+    const { code, answer } = await crumzaBuild(dir);
+    assert.equal(code, 1, JSON.stringify(answer));
+    assert.equal(answer.code, 'link');
+    assert.deepEqual(readdirSync(target), []);
+  });
+
+  test('--out outside the registry is a wrong argument, unless the build is trusted to write there', async () => {
+    const dir = source('build-out-outside', { 'components/card.css': '.card {}\n' }, card);
+    const { code, answer } = await crumzaBuild(dir, '--out', '../build-escaped');
+    assert.equal(code, 2, JSON.stringify(answer));
+    assert.equal(answer.code, 'usage');
+    assert.match(String(answer.message), /outside/);
+    assert.ok(!existsSync(join(scratch, 'build-escaped')));
+    await assert.rejects(buildRegistry({ manifest: join(dir, 'registry.json'), out: join(scratch, 'build-escaped') }), {
+      code: 'usage',
+    });
+    await buildRegistry({
+      manifest: join(dir, 'registry.json'),
+      out: join(scratch, 'build-escaped'),
+      allowOutside: true,
+    });
+    assert.ok(existsSync(join(scratch, 'build-escaped/items/card.json')));
+  });
+
+  // Only where the disk ignores case, as macOS and Windows do by default.
+  const caseBlind = (() => {
+    const probe = join(scratch, 'Case-Probe');
+    mkdirSync(probe, { recursive: true });
+    return existsSync(join(scratch, 'case-probe'));
+  })();
+
+  test('--out written in another case of a folder inside lands inside, where the disk ignores case', {
+    skip: caseBlind ? false : 'this disk tells cases apart',
+  }, async () => {
+    const dir = source('Build-Case', { 'components/card.css': '.card {}\n' }, card);
+    const { code, answer } = await crumzaBuild(dir, '--out', join(scratch, 'build-case', 'out'));
+    assert.equal(code, 0, JSON.stringify(answer));
+    assert.ok(existsSync(join(dir, 'out/items/card.json')));
+  });
+
+  test('a folder without registry.json is not found, exit 3', async () => {
+    const empty = join(scratch, 'build-empty');
+    mkdirSync(empty, { recursive: true });
+    const { code, answer } = await crumzaBuild(empty);
+    assert.equal(code, 3, JSON.stringify(answer));
+    assert.equal(answer.code, 'not-found');
   });
 });

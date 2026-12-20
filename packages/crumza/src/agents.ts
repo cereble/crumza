@@ -1,8 +1,9 @@
-import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
+import { present, projectFile, projectFolder, readProjectFile, writeProjectFile } from './fs-safe.ts';
 import { enhanceFile, INDEX_CSS } from './managed.ts';
-import type { Config } from './schema.ts';
+import { depends } from './project.ts';
+import { type Config, quoted } from './schema.ts';
+import { CliError } from './ui.ts';
 
 // The section init writes into a project's AGENTS.md, between these markers. A later init rewrites what is between
 // them and nothing else.
@@ -57,13 +58,46 @@ function jsonc(text: string): unknown {
  * or a tsconfig-paths plugin. Elsewhere a path alias satisfies TypeScript and then fails at run time.
  */
 async function readsPaths(root: string, dependencies: Readonly<Record<string, string>>): Promise<boolean> {
-  if ('next' in dependencies) return true;
+  if (depends(dependencies, 'next')) return true;
   for (const file of ['vite.config.ts', 'vite.config.js', 'vite.config.mts', 'vite.config.mjs']) {
-    const text = await readFile(join(root, file), 'utf8').catch(() => '');
-    if (/\balias\b|tsconfigPaths|tsconfig-paths/.test(text)) return true;
+    // Only a yes or no comes of it, so a config that cannot be read safely counts as no alias.
+    const text = await readProjectFile(root, file).catch(() => undefined);
+    if (text && /\balias\b|tsconfigPaths|tsconfig-paths/.test(text)) return true;
   }
   return false;
 }
+
+// The head of a path alias as projects write it: a sigil and at most one short word, such as @, ~ or #app. Anything
+// longer could be a sentence an agent reads as an order.
+const ALIAS_HEAD = /^[@~#][a-z0-9-]{0,16}$/;
+
+// A segment after the head: lower case, no leading dot, no brackets, short. Words an agent could read as an order,
+// such as Run_npx_this, or a hidden file such as .env, never fit.
+const ALIAS_PART = /^[a-z0-9][a-z0-9._-]{0,31}$/;
+
+/** Whether `alias` is a plain path alias: a short head, then one or two plain segments, such as `@/crumza`. */
+export const plainAlias = (alias: string): boolean => {
+  const [head = '', ...rest] = alias.split('/');
+  return ALIAS_HEAD.test(head) && rest.length >= 1 && rest.length <= 2 && rest.every((part) => ALIAS_PART.test(part));
+};
+
+// One segment of a path the section may name: no spaces, nothing a Markdown code span or a shell reads specially.
+const PATH_SEGMENT = /^[A-Za-z0-9._()[\]@+-]{1,48}$/;
+
+// Folders the section never names, in any case: they hold a tool's own files.
+const NEVER_NAMED = new Set(['.git', 'node_modules']);
+
+/** Whether `path` is a short plain relative path inside the project: at most 6 segments and 160 characters. */
+export const plainPath = (path: string): boolean => {
+  const parts = path.split('/');
+  return (
+    path.length <= 160 &&
+    parts.length <= 6 &&
+    parts.every(
+      (part) => PATH_SEGMENT.test(part) && part !== '.' && part !== '..' && !NEVER_NAMED.has(part.toLowerCase()),
+    )
+  );
+};
 
 /**
  * The specifier that reaches `dir` through the `paths` in tsconfig.json or jsconfig.json, such as `@/crumza` when
@@ -76,9 +110,12 @@ export async function importAlias(
 ): Promise<string | undefined> {
   if (!(await readsPaths(root, dependencies))) return undefined;
   for (const file of ['tsconfig.json', 'jsconfig.json']) {
+    // A link in place of the file is refused here: what it says would reach AGENTS.md.
+    const text = await readProjectFile(root, file);
+    if (text === undefined) continue;
     let config: unknown;
     try {
-      config = jsonc(await readFile(join(root, file), 'utf8'));
+      config = jsonc(text);
     } catch {
       continue;
     }
@@ -91,7 +128,10 @@ export async function importAlias(
         if (typeof target !== 'string' || !target.endsWith('*')) continue;
         const folder = posix.normalize(posix.join(base, target.slice(0, -1)));
         const prefix = folder === '.' || folder === './' ? '' : folder.replace(/\/?$/, '/');
-        if (`${dir}/`.startsWith(prefix)) return `${key.slice(0, -2)}/${dir.slice(prefix.length)}`;
+        if (!`${dir}/`.startsWith(prefix)) continue;
+        // A key is the project's text: one that is not a plain alias never reaches the section.
+        const alias = `${key.slice(0, -2)}/${dir.slice(prefix.length)}`;
+        return plainAlias(alias) ? alias : undefined;
       }
     }
   }
@@ -100,13 +140,23 @@ export async function importAlias(
 
 const SCRIPT_ENTRIES = ['src/main.ts', 'src/main.js', 'src/index.ts', 'src/index.js', 'main.ts', 'main.js'];
 
-/** Where a plain HTML app starts: the module script index.html loads, a usual entry file, or the page itself. */
+/**
+ * Where a plain HTML app starts: the module script index.html loads, a usual entry file, or the page itself. A script
+ * index.html names that is not a plain file inside the project is never named: undefined, and the section says to
+ * import from the entry script without naming it.
+ */
 export async function scriptEntry(root: string): Promise<string | undefined> {
-  const page = await readFile(join(root, 'index.html'), 'utf8').catch(() => undefined);
+  // A link in place of index.html is refused here: the path it names would reach AGENTS.md.
+  const page = await readProjectFile(root, 'index.html');
   const loaded = page && /<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["']/i.exec(page)?.[1];
   const local = loaded?.replace(/^\.?\//, '');
-  if (local && !/^[a-z]+:/i.test(local) && existsSync(join(root, local))) return local;
-  return SCRIPT_ENTRIES.find((file) => existsSync(join(root, file))) ?? (page === undefined ? undefined : 'index.html');
+  if (local && !/^[a-z]+:/i.test(local)) {
+    // Outside the project, or not written as a plain path: the section names no file for it.
+    if (!plainPath(local)) return undefined;
+    if (await projectFile(root, local)) return local;
+  }
+  for (const file of SCRIPT_ENTRIES) if (await projectFile(root, file)) return file;
+  return page === undefined ? undefined : 'index.html';
 }
 
 /** The import that brings `enhance` into `entry`, by a relative path from it. */
@@ -118,18 +168,30 @@ export function enhanceImport(config: Config, entry: string): string {
   return `import { enhance } from '${path}';`;
 }
 
-/** The App Router's root layout in a Next.js project, where it is or where it goes. */
-export function nextLayout(
+/**
+ * The App Router's root layout in a Next.js project, where it is or where it goes: in a real folder of the project,
+ * never one reached through a link.
+ */
+export async function nextLayout(
   root: string,
   config: Config,
   dependencies: Readonly<Record<string, string>>,
-): string | undefined {
-  if (!('next' in dependencies)) return undefined;
-  const app = ['src/app', 'app'].find((dir) => existsSync(join(root, dir)));
+): Promise<string | undefined> {
+  if (!depends(dependencies, 'next')) return undefined;
+  let app: string | undefined;
+  for (const dir of ['src/app', 'app']) {
+    if (await projectFolder(root, dir)) {
+      app = dir;
+      break;
+    }
+    // A link where the app folder should be: name neither it nor the one after it.
+    if (await present(root, dir)) return undefined;
+  }
   if (!app) return undefined;
-  const names = ['layout.tsx', 'layout.jsx', 'layout.js'];
-  const found = names.find((name) => existsSync(join(root, app, name)));
-  return `${app}/${found ?? (config.typescript ? 'layout.tsx' : 'layout.jsx')}`;
+  for (const name of ['layout.tsx', 'layout.jsx', 'layout.js']) {
+    if (await projectFile(root, `${app}/${name}`)) return `${app}/${name}`;
+  }
+  return `${app}/${config.typescript ? 'layout.tsx' : 'layout.jsx'}`;
 }
 
 const PAGE = /^(html|body|:root)$/;
@@ -186,12 +248,42 @@ export function pageOverrides(css: string): string[] {
   return found;
 }
 
+// A rule pageOverrides found: selectors and property names, as it writes them.
+const RULE = /^[\w:, -]+ \{ [\w, -]+ \}$/;
+
+/**
+ * The setup with every value that came from the project's files checked once more: a value that is not a plain alias,
+ * a plain relative path or a rule as pageOverrides writes it is left out, and the section words that part without it.
+ */
+function plainSetup(setup: Setup): Setup {
+  const path = (value: string | undefined): string | undefined => (value && plainPath(value) ? value : undefined);
+  const overrides =
+    setup.overrides && plainPath(setup.overrides.file) && setup.overrides.rules.every((rule) => RULE.test(rule))
+      ? setup.overrides
+      : undefined;
+  return {
+    tailwind: setup.tailwind,
+    enhance: setup.enhance,
+    alias: setup.alias && plainAlias(setup.alias) ? setup.alias : undefined,
+    entry: path(setup.entry),
+    nextLayout: path(setup.nextLayout),
+    overrides,
+  };
+}
+
 /**
  * How to use Crumza in this project, for coding agents: where the components live, how to import, add and read them,
- * where colours come from, and the MCP server. Filled in with what init found out about the project.
+ * where colours come from, and the MCP server. Filled in with what init found out about the project, once each value
+ * is known to be plain: nothing from the project's files is copied in raw.
  */
-export function agentsSection(config: Config, setup: Setup): string {
-  const at = (path: string): string => (config.dir === '.' ? path : `${config.dir}/${path}`);
+export function agentsSection(config: Config, found: Setup): string {
+  if (!plainPath(config.dir)) {
+    throw new CliError(`The crumza folder ${quoted(config.dir)} is not a plain folder inside the project.`, {
+      code: 'invalid-config',
+    });
+  }
+  const setup = plainSetup(found);
+  const at = (path: string): string => `${config.dir}/${path}`;
   const react = config.framework === 'react';
   // The folder as a file in `from` imports it.
   const folderFrom = (from: string): string => {
@@ -259,11 +351,14 @@ export function withSection(text: string, section: string): string {
   return text.trim() === '' ? `${section}\n` : `${text.replace(/\n*$/, '\n\n')}${section}\n`;
 }
 
-/** Where the section goes: AGENTS.md, and CLAUDE.md when there is one that does not already read AGENTS.md. */
+/**
+ * Where the section goes: AGENTS.md, and CLAUDE.md when there is one that does not already read AGENTS.md. Both are
+ * read and written only as real files of the project: a link in place of either is refused.
+ */
 export async function agentFiles(root: string): Promise<string[]> {
-  const claude = join(root, 'CLAUDE.md');
-  if (!existsSync(claude)) return ['AGENTS.md'];
-  const imports = /(^|\s)@(\.\/)?AGENTS\.md\b/m.test(await readFile(claude, 'utf8'));
+  const claude = await readProjectFile(root, 'CLAUDE.md');
+  if (claude === undefined) return ['AGENTS.md'];
+  const imports = /(^|\s)@(\.\/)?AGENTS\.md\b/m.test(claude);
   return imports ? ['AGENTS.md'] : ['AGENTS.md', 'CLAUDE.md'];
 }
 
@@ -271,10 +366,9 @@ export async function agentFiles(root: string): Promise<string[]> {
 export async function writeAgents(root: string, section: string): Promise<string[]> {
   const files = await agentFiles(root);
   for (const file of files) {
-    const path = join(root, file);
-    const before = existsSync(path) ? await readFile(path, 'utf8') : '';
+    const before = (await readProjectFile(root, file)) ?? '';
     const after = withSection(before, section);
-    if (after !== before) await writeFile(path, after);
+    if (after !== before) await writeProjectFile(root, file, after);
   }
   return files;
 }

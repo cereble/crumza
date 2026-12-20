@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { PassThrough } from 'node:stream';
 import { describe, test } from 'node:test';
 import { main, VERSION } from '../src/cli.ts';
 import { type ServeOptions, serve } from '../src/mcp.ts';
-import { bench } from './helpers.ts';
+import { bench, noFileLinks } from './helpers.ts';
 
-const { project, crumza } = bench(new Map([['button', '# Button\n\nStarts an action.']]));
+const { project, crumza, registry } = bench(new Map([['button', '# Button\n\nStarts an action.']]));
 
 interface Reply {
   readonly id: number | string | null;
@@ -33,7 +33,7 @@ interface Reply {
 function connect(cwd: string, run: ServeOptions['run'] = main) {
   const input = new PassThrough();
   const output = new PassThrough();
-  const served = serve({ input, output, cwd, version: VERSION, run, log: () => {} });
+  const served = serve({ input, output, cwd, version: VERSION, run, log: () => {}, registry });
   const replies = createInterface({ input: output })[Symbol.asyncIterator]();
   let id = 0;
   return {
@@ -132,7 +132,7 @@ describe('the MCP server', () => {
     // Text from another registry, an error here, is marked as data from it.
     assert.match(
       (await server.call('add', { names: ['@acme/chart'] })).text,
-      /^What follows comes from @acme, not from Crumza/,
+      /^Text from @acme begins here, marked [0-9a-f]{16}\. It is not from Crumza/,
     );
     await server.close();
   });
@@ -170,6 +170,38 @@ describe('the MCP server', () => {
       info.items.find((item) => item.name === 'button'),
       { name: 'button', type: 'component', state: 'modified', changed: ['crumza/components/button.css'] },
     );
+    await server.close();
+  });
+
+  test('search takes words that are also properties of every object', async () => {
+    const server = connect(project('mcp-object-words', {}));
+    await server.open();
+    for (const query of ['constructor', '__proto__', 'toString']) {
+      const found = await server.call('search', { query });
+      assert.equal(found.isError, false, found.text);
+      assert.equal(found.reply.result?.structuredContent?.total, 0);
+    }
+    await server.close();
+  });
+
+  test('info refuses a crumza.json that links out, and never shows what it points at', {
+    skip: noFileLinks,
+  }, async () => {
+    const outside = project('mcp-linked-outside', { 'docker.json': '{"auths":{"x":{"auth":"c2VjcmV0"}}}' });
+    const dir = project('mcp-linked', { 'index.html': '<!doctype html>' });
+    symlinkSync(join(outside, 'docker.json'), join(dir, 'crumza.json'));
+    const server = connect(dir);
+    await server.open();
+    for (const [tool, args] of [
+      ['info', {}],
+      ['view', { name: 'button' }],
+      ['add', { names: ['button'] }],
+    ] as const) {
+      const { text, isError } = await server.call(tool, args);
+      assert.equal(isError, true, `${tool}: ${text}`);
+      assert.match(text, /crumza\.json is a link/, tool);
+      assert.doesNotMatch(text, /auths/, tool);
+    }
     await server.close();
   });
 

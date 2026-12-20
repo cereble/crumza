@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import { type Address, dependencyAddress, projectEnv, Registries, resolveTree } from '../src/registry.ts';
+import { gzipSync } from 'node:zlib';
+import {
+  type Address,
+  CLI_VARIABLES,
+  dependencyAddress,
+  type Env,
+  LIMITS,
+  projectEnv,
+  Registries,
+  resolveTree,
+} from '../src/registry.ts';
 import type { Config, RegistryConfig } from '../src/schema.ts';
+import { fifo, noFileLinks, noUnixFiles, serve } from './helpers.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'crumza-registry-'));
 after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -41,11 +52,11 @@ const component = (name: string, more: object = {}): object => ({
 function registries(
   config: Record<string, RegistryConfig>,
   get: typeof fetch,
-  env: Readonly<Record<string, string | undefined>> = {},
-  shell: Record<string, string> = {},
+  values: Readonly<Record<string, string>> = {},
+  load: () => Promise<Env> = async () => ({ values, skipped: [] }),
 ): Registries {
   const project: Config = { framework: 'html', typescript: true, dir: 'crumza', registries: config };
-  return new Registries({ root: scratch, config: project, env, shell, fetch: get });
+  return new Registries({ root: scratch, config: project, env: load, fetch: get });
 }
 
 const acme = (name: string): Address => ({ kind: 'name', namespace: '@acme', name });
@@ -98,36 +109,169 @@ describe('where a registry may be', () => {
 });
 
 describe('variables', () => {
-  test('come from .env, .env.local and shell variables that start with CRUMZA_', async () => {
+  test('come from the shell, .env.local and .env, in that order, and only with the CRUMZA_ prefix', async () => {
     const root = mkdtempSync(join(scratch, 'env-'));
-    writeFileSync(join(root, '.env'), 'FILE_KEY=from-env\nOTHER=1\n');
-    writeFileSync(join(root, '.env.local'), 'FILE_KEY=from-local\n');
-    const env = await projectEnv(root, { HOME: '/home/me', AWS_SECRET: 's3cret', CRUMZA_KEY: 'k' });
-    assert.deepEqual({ ...env }, { FILE_KEY: 'from-local', OTHER: '1', CRUMZA_KEY: 'k' });
+    writeFileSync(join(root, '.env'), 'FILE_KEY=from-env\nCRUMZA_A=env\nCRUMZA_B=env\nCRUMZA_C=env\n');
+    writeFileSync(join(root, '.env.local'), 'CRUMZA_A=local\nCRUMZA_B=local\nSTRIPE_SECRET_KEY=s3cret\n');
+    const env = await projectEnv(root, { HOME: '/home/me', AWS_SECRET: 's3cret', CRUMZA_A: 'shell' });
+    assert.deepEqual({ ...env.values }, { CRUMZA_A: 'shell', CRUMZA_B: 'local', CRUMZA_C: 'env' });
+    assert.deepEqual(env.skipped, []);
   });
 
-  test('a shell variable without the prefix is refused, plainly and without its value', async () => {
+  test("the CLI's own settings are never registry keys, wherever they are set", async () => {
+    const root = mkdtempSync(join(scratch, 'env-own-'));
+    writeFileSync(join(root, '.env.local'), 'CRUMZA_DEBUG=1\nCRUMZA_REGISTRY_DIR=/from/the/project\n');
+    const env = await projectEnv(root, { CRUMZA_REGISTRY_DIR: '/home/me/registry', CRUMZA_KEY: 'k' });
+    assert.deepEqual({ ...env.values }, { CRUMZA_KEY: 'k' });
     const server = fake(() => Response.json(component('chart')));
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: a variable the CLI must refuse to fill.
-    const config = { url: 'https://ui.example.com/r/{name}.json', headers: { 'x-api-key': '${AWS_SECRET}' } };
-    const remote = registries({ '@acme': config }, server.fetch, {}, { AWS_SECRET: 's3cret' });
-    await assert.rejects(remote.item(acme('chart')), (error: Error) => {
-      assert.match(error.message, /AWS_SECRET is set in your shell/);
-      assert.match(error.message, /CRUMZA_/);
-      assert.doesNotMatch(error.message, /s3cret/);
+    for (const name of CLI_VARIABLES) {
+      const config = { url: 'https://ui.example.com/r/{name}.json', headers: { 'x-mark': `\${${name}}` } };
+      const remote = registries({ '@acme': config }, server.fetch, { [name]: '/home/me/registry' });
+      await assert.rejects(remote.item(acme('chart')), { code: 'invalid-config' }, name);
+    }
+    assert.equal(server.calls.length, 0);
+  });
+
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: a variable the CLI must refuse to fill.
+  const leak = { url: 'https://ui.example.com/r/{name}.json', headers: { 'x-mark': '${STRIPE_SECRET_KEY}' } };
+
+  test('any other name is refused before a request, by its name and never its value', async () => {
+    const server = fake(() => Response.json(component('chart')));
+    const remote = registries({ '@acme': leak }, server.fetch, { STRIPE_SECRET_KEY: 's3cret' });
+    await assert.rejects(remote.item(acme('chart')), (error: Error & { code?: string; hint?: string }) => {
+      assert.equal(error.code, 'invalid-config');
+      assert.equal(
+        error.message,
+        'crumza.json asks for STRIPE_SECRET_KEY, to send to ui.example.com. Crumza sends a registry only variables ' +
+          'whose names start with CRUMZA_, so nothing was sent.',
+      );
+      assert.equal(error.hint, 'If you did not add ui.example.com yourself, remove it from crumza.json.');
       return true;
     });
     assert.equal(server.calls.length, 0);
   });
 
-  test('a CRUMZA_ shell variable is used', async () => {
+  test('a CRUMZA_ variable is filled; the env files are read only when a value needs one, and once', async () => {
     const server = fake(() => Response.json(component('chart')));
-    const root = mkdtempSync(join(scratch, 'env-'));
-    const env = await projectEnv(root, { CRUMZA_ACME_KEY: 'k-123' });
+    let loads = 0;
+    const load = async (): Promise<Env> => {
+      loads++;
+      return { values: { CRUMZA_ACME_KEY: 'k-123' }, skipped: [] };
+    };
+    await registries({ '@plain': 'https://plain.example/r/{name}.json' }, server.fetch, {}, load).item({
+      kind: 'name',
+      namespace: '@plain',
+      name: 'chart',
+    });
+    assert.equal(loads, 0, 'nothing to fill, nothing read');
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the CLI fills ${CRUMZA_ACME_KEY}.
     const config = { url: 'https://ui.example.com/r/{name}.json', headers: { 'x-api-key': '${CRUMZA_ACME_KEY}' } };
-    await registries({ '@acme': config }, server.fetch, { ...env }).item(acme('chart'));
-    assert.equal(server.calls[0]?.headers['x-api-key'], 'k-123');
+    const keyed = registries({ '@acme': config }, server.fetch, {}, load);
+    await keyed.item(acme('chart'));
+    await keyed.item(acme('table'));
+    assert.equal(loads, 1);
+    assert.equal(server.calls.at(-1)?.headers['x-api-key'], 'k-123');
+  });
+
+  test('an env file that is a link, not a plain file, or over 64 KB is passed over, and named when a value is missing', {
+    skip: noFileLinks || noUnixFiles,
+  }, async () => {
+    const outside = mkdtempSync(join(scratch, 'env-outside-'));
+    writeFileSync(join(outside, 'secrets'), 'CRUMZA_KEY=from-outside\n');
+    const linked = mkdtempSync(join(scratch, 'env-linked-'));
+    symlinkSync(join(outside, 'secrets'), join(linked, '.env'));
+    fifo(join(linked, '.env.local'));
+    const big = mkdtempSync(join(scratch, 'env-big-'));
+    writeFileSync(join(big, '.env'), 'CRUMZA_KEY=big\n');
+    // Sparse: 8 MB on paper, nothing on the disk.
+    truncateSync(join(big, '.env'), 8 * 1024 * 1024);
+
+    const fromLinked = await projectEnv(linked, {});
+    assert.deepEqual({ ...fromLinked.values }, {});
+    assert.deepEqual(fromLinked.skipped, [
+      '.env.local is not a regular file, so it was not read.',
+      '.env is a link, so it was not read.',
+    ]);
+    const fromBig = await projectEnv(big, {});
+    assert.deepEqual(fromBig.skipped, ['.env is over 64 KB, so it was not read.']);
+
+    const server = fake(() => Response.json(component('chart')));
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the CLI fills ${CRUMZA_KEY}.
+    const config = { url: 'https://ui.example.com/r/{name}.json', headers: { 'x-api-key': '${CRUMZA_KEY}' } };
+    await assert.rejects(
+      registries({ '@acme': config }, server.fetch, {}, () => projectEnv(linked, {})).item(acme('chart')),
+      {
+        code: 'invalid-config',
+        message: /asks for CRUMZA_KEY, to send to ui\.example\.com[\s\S]*\.env is a link, so it was not read/,
+      },
+    );
+    assert.equal(server.calls.length, 0);
+  });
+});
+
+describe('limits on what registries send', () => {
+  test('all the answers in one run stay under 50 MB together', async () => {
+    // Each answer is under the 5 MB limit; twelve of them are not under the budget for the run.
+    const docs = 'a'.repeat(Math.floor(4.5 * 1024 * 1024));
+    const server = fake((url) => Response.json({ ...component(/(\w+)\.json$/.exec(url.pathname)?.[1] ?? 'x'), docs }));
+    const remote = registries({ '@acme': 'https://ui.example.com/r/{name}.json' }, server.fetch);
+    let error: unknown;
+    for (let i = 0; i < 12 && error === undefined; i++) {
+      await remote.item(acme(`x${i}`)).catch((caught: unknown) => {
+        error = caught;
+      });
+    }
+    assert.ok(error instanceof Error, 'the budget ran out');
+    assert.match(error.message, /50 MB/);
+    assert.equal((error as Error & { code?: string }).code, 'network');
+    assert.ok(server.calls.length <= Math.ceil(LIMITS.total / (4.5 * 1024 * 1024)) + 1);
+    // Once it is spent, nothing more is sent.
+    const sent = server.calls.length;
+    await assert.rejects(remote.item(acme('after')), { message: /50 MB/, code: 'network' });
+    assert.equal(server.calls.length, sent);
+  });
+
+  test('the 5 MB limit counts the bytes after gzip is undone', async () => {
+    const bomb = gzipSync(Buffer.alloc(20 * 1024 * 1024, 0x20));
+    const served = await serve((_, response) => {
+      response.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip' }).end(bomb);
+    });
+    try {
+      const remote = registries({ '@bomb': `${served.origin}/r/{name}.json` }, fetch);
+      await assert.rejects(remote.item({ kind: 'name', namespace: '@bomb', name: 'x' }), {
+        message: /5 MB/,
+        code: 'network',
+      });
+    } finally {
+      await served.close();
+    }
+  });
+
+  test('an answer that stops halfway says the registry stopped sending', async () => {
+    const served = await serve((_, response) => {
+      response.writeHead(200, { 'content-type': 'application/json', 'content-length': '1000' });
+      response.write('{"name":');
+      setTimeout(() => response.destroy(), 20);
+    });
+    try {
+      const remote = registries({ '@cut': `${served.origin}/r/{name}.json` }, fetch);
+      await assert.rejects(remote.item({ kind: 'name', namespace: '@cut', name: 'x' }), (error: Error) => {
+        assert.match(error.message, /stopped sending/);
+        assert.doesNotMatch(error.message, /connection/);
+        return true;
+      });
+    } finally {
+      await served.close();
+    }
+  });
+
+  test('a URL that is not one, or plain http elsewhere than this computer, is a wrong argument', async () => {
+    const server = fake(() => Response.json(component('chart')));
+    const remote = registries({}, server.fetch);
+    for (const url of ['http://example.invalid:99999/x.json', 'http://ui.example.com/r/chart.json']) {
+      await assert.rejects(remote.item({ kind: 'url', url }), { code: 'usage' }, url);
+    }
+    assert.equal(server.calls.length, 0);
   });
 });
 
