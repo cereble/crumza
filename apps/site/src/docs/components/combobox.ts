@@ -231,7 +231,7 @@ export function Example() {
     'The field is an input with <code>role="combobox"</code>, <code>aria-autocomplete="list"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. Focus stays in it: the option in hand is its <code>aria-activedescendant</code>.',
     'Options have <code>role="option"</code>, with <code>aria-selected="true"</code> on the chosen one and <code>aria-disabled="true"</code> on one that cannot be chosen; the check is hidden from assistive technology.',
     'A list holds options only, so the words for no match are hidden from it with <code>aria-hidden="true"</code> and said in the page\'s one status region instead, once each time the list runs out of matches.',
-    'Name it with a label: in React, a <a href="/docs/components/field/">Field</a> around it, or <code>aria-labelledby</code> or <code>aria-label</code>, and the list takes the same name. In plain HTML, the label points at the field with <code>for</code>, and <code>aria-labelledby</code> names the field and the list.',
+    'Name it with a label: in React, a <a href="/docs/components/text-field/">Field</a> around it, or <code>aria-labelledby</code> or <code>aria-label</code>, and the list takes the same name. In plain HTML, the label points at the field with <code>for</code>, and <code>aria-labelledby</code> names the field and the list.',
     "The toggle sits out of the tab order and keeps focus in the field. Name it in the page's words: its <code>aria-label</code>, or <code>labels.toggle</code> in React.",
   ],
   notes: [
