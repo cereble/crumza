@@ -42,8 +42,17 @@
       "name": "dom",
       "type": "lib",
       "title": "DOM helpers",
-      "description": "Events, labels, anchoring and placement, the overlay stack, the announcer, arrow-key roving, the change recorder behaviours undo with, and enhance().",
-      "files": ["lib/announce.ts", "lib/dom.ts", "lib/enhance.ts", "lib/overlays.ts", "lib/reorder.ts", "lib/roving.ts"]
+      "description": "Events, labels, key presses, anchoring and placement, the overlay stack, the announcer, folding, arrow-key roving, the change recorder behaviours undo with, and enhance().",
+      "files": [
+        "lib/announce.ts",
+        "lib/dom.ts",
+        "lib/enhance.ts",
+        "lib/fold.ts",
+        "lib/keys.ts",
+        "lib/overlays.ts",
+        "lib/reorder.ts",
+        "lib/roving.ts"
+      ]
     },
     {
       "name": "theme",
@@ -427,6 +436,7 @@
       "registryDependencies": ["core", "button"],
       "files": [
         "components/app-shell.css",
+        "components/app-shell-core.ts",
         "components/app-shell.tsx",
         {
           "path": "components/app-shell.ts",
@@ -476,6 +486,7 @@
       "registryDependencies": ["core", "menu"],
       "files": [
         "components/context-menu.css",
+        "components/context-menu-core.ts",
         "components/context-menu.tsx",
         {
           "path": "components/context-menu.ts",
@@ -652,6 +663,7 @@
       "registryDependencies": ["core", "dialog"],
       "files": [
         "components/sheet.css",
+        "components/sheet-drag.ts",
         "components/sheet.tsx",
         {
           "path": "components/sheet.ts",
@@ -668,6 +680,7 @@
       "registryDependencies": ["core", "menu", "kbd"],
       "files": [
         "components/command.css",
+        "components/command-core.ts",
         "components/command.tsx",
         {
           "path": "components/command.ts",

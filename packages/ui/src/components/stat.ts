@@ -1,7 +1,7 @@
-import { localeOf, noop, track } from '../lib/dom.ts';
+import { noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { countTo } from '../lib/motion/effects.ts';
-import { calm, type Disposer } from '../lib/motion/env.ts';
+import { calm, type Disposer, localeOf } from '../lib/motion/env.ts';
 import { formatStat } from './stat-format.ts';
 
 /**

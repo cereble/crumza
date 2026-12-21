@@ -12,16 +12,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { localeOf } from '../lib/dom.ts';
 import { animate } from '../lib/motion/animate.ts';
+import { localeOf } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
-import { nextDirection, type SortCell, type SortDirection, sortRows } from './table-sort.ts';
-
-// Only a row that acts reacts: one holding a link, a button or a field, or one marked data-interactive. A row of data
-// stays still under the pointer and under a press, so it never reads as something to click.
-const ACTING = 'tbody tr:is([data-interactive], :has(a[href], button, [role="button"], input, select, textarea))';
+import { ACTING, nextDirection, type SortCell, type SortDirection, sortRows } from './table-sort.ts';
 
 export interface TableColumn {
   /** The header's words. */

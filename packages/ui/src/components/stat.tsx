@@ -10,9 +10,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { localeOf } from '../lib/dom.ts';
 import { countTo } from '../lib/motion/effects.ts';
-import { calm } from '../lib/motion/env.ts';
+import { calm, localeOf } from '../lib/motion/env.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 import type { BadgeTone } from './badge.tsx';
 import { formatStat } from './stat-format.ts';

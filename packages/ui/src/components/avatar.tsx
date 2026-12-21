@@ -20,7 +20,8 @@ function initials(name: string, size: AvatarProps['size']): string {
   const letter = (word: string | undefined): string => (word ? ([...word][0] ?? '') : '');
   const first = letter(words[0]);
   const last = words.length > 1 && size !== 'xs' ? letter(words.at(-1)) : '';
-  return `${first}${last}`.toLocaleUpperCase();
+  // Not in the browser's own language, which the server does not know, so both draw the same letters.
+  return `${first}${last}`.toUpperCase();
 }
 
 /**

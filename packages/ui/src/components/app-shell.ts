@@ -1,11 +1,22 @@
 import { closest, combine, emit, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { byKeyboard, calm, type Disposer } from '../lib/motion/env.ts';
-import { type Glide, glide } from '../lib/motion/glide.ts';
 import { tooltips } from '../lib/motion/tooltips.ts';
+import {
+  currentPlate,
+  inRail,
+  itemName,
+  menuOpen,
+  parseState,
+  RAIL_ITEMS,
+  recall,
+  remember,
+  type SidenavState,
+  TABLET,
+} from './app-shell-core.ts';
 
 /** The side nav's two lasting states: open, or folded to a rail of icons. */
-export type Sidenav = 'open' | 'rail';
+export type Sidenav = SidenavState;
 
 export interface ShellOptions {
   /** Where the choice is remembered in localStorage. Default: the app's `data-cz-sidenav-key`, else `cz-sidenav`. */
@@ -13,38 +24,6 @@ export interface ShellOptions {
   /** How long the pointer rests on the rail before it peeks, in milliseconds. Default 100. */
   readonly delay?: number;
 }
-
-/** Tablet widths, where the side nav starts as a rail until someone chooses otherwise. */
-const TABLET = '(min-width: 720px) and (max-width: 1023.98px)';
-
-const CURRENT = '.cz-nav-item[aria-current]:not([aria-current="false"])';
-
-// Tooltips name the items only while the rail shows icons alone.
-const RAIL_ITEMS = '.cz-app[data-cz-sidenav="rail"]:not([data-cz-peek]) > .cz-sidenav :is(.cz-nav-item, .cz-switcher)';
-
-const parse = (value: string | null | undefined): Sidenav | null =>
-  value === 'open' || value === 'rail' ? value : null;
-
-const recall = (key: string): Sidenav | null => {
-  try {
-    return parse(localStorage.getItem(key));
-  } catch {
-    return null;
-  }
-};
-
-const remember = (key: string, value: Sidenav): void => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Private windows and blocked storage: the choice simply is not remembered.
-  }
-};
-
-const hasIcon = (item: Element): boolean => item.querySelector(':scope > svg, :scope > .cz-avatar') !== null;
-
-const nameOf = (item: HTMLElement): string =>
-  item.dataset.tip || item.querySelector('.cz-nav-label')?.textContent?.trim() || item.getAttribute('aria-label') || '';
 
 const runs = new WeakMap<HTMLElement, number>();
 
@@ -94,7 +73,7 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
   const delay = options.delay ?? 100;
   // The page's own default for wide screens. The attribute then shows the live state, and goes back on dispose.
   const authored = app.getAttribute('data-cz-sidenav');
-  const fallback = parse(authored) ?? 'open';
+  const fallback = parseState(authored) ?? 'open';
   const tablet = matchMedia(TABLET);
   const body = sidenav.querySelector<HTMLElement>('.cz-sidenav-body');
   const toggles = [...app.querySelectorAll<HTMLElement>(':scope > :is(.cz-sidenav, .cz-topbar) .cz-sidenav-toggle')];
@@ -109,18 +88,8 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
 
   const folded = (): boolean => state === 'rail';
   const peeking = (): boolean => app.hasAttribute('data-cz-peek');
-  // A menu opened from the side nav keeps it peeking while the menu is open.
-  const menuOpen = (): boolean =>
-    [...sidenav.querySelectorAll('[popovertarget]')].some(
-      (button) =>
-        document.getElementById(button.getAttribute('popovertarget') ?? '')?.matches(':popover-open') ?? false,
-    );
-  // The plate rests on the deepest current item that shows: in the rail, a sub-item's own group.
-  const current = (): Element | undefined =>
-    [...(body?.querySelectorAll(CURRENT) ?? [])].filter((item) => !folded() || hasIcon(item)).at(-1);
-  const plate: Glide | null = body ? glide(body, { items: '.cz-nav-item', selected: current, hover: true }) : null;
-  const observer = new MutationObserver(() => plate?.select());
-  if (body) observer.observe(body, { subtree: true, attributeFilter: ['aria-current'] });
+  // In the rail the plate rests on a current sub-item's own group.
+  const plate = body ? currentPlate(body, '.cz-nav-item', (item) => !folded() || inRail(item)) : null;
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -149,7 +118,7 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
     }
   };
   const peek = (keys: boolean): void => {
-    const want = folded() && ((hovered && !quietPointer) || (keyed && !quietFocus) || menuOpen());
+    const want = folded() && ((hovered && !quietPointer) || (keyed && !quietFocus) || menuOpen(sidenav));
     if (want === peeking()) return;
     const change = (): void => {
       app.toggleAttribute('data-cz-peek', want);
@@ -218,7 +187,7 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
   sidenav.addEventListener(
     'keydown',
     (event) => {
-      if (event.key !== 'Escape' || !peeking() || menuOpen()) return;
+      if (event.key !== 'Escape' || !peeking() || menuOpen(sidenav)) return;
       quietFocus = keyed;
       quietPointer = hovered;
       peek(true);
@@ -252,7 +221,7 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
   );
 
   // Created after the listeners above, so a peek starts before a tooltip would show.
-  const tips = tooltips(sidenav, { selector: RAIL_ITEMS, side: 'end', describe: false, text: nameOf });
+  const tips = tooltips(sidenav, { selector: RAIL_ITEMS, side: 'end', describe: false, text: itemName });
   set(recall(key) ?? (tablet.matches ? 'rail' : fallback), false);
 
   return combine([
@@ -260,7 +229,6 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
     tips.destroy,
     () => {
       controller.abort();
-      observer.disconnect();
       window.clearTimeout(wait);
       app.removeAttribute('data-cz-peek');
       if (authored === null) app.removeAttribute('data-cz-sidenav');
@@ -269,24 +237,16 @@ export function shell(app: HTMLElement, options: ShellOptions = {}): Disposer {
   ]);
 }
 
-const TABBAR_CURRENT = '.cz-tabbar-item[aria-current]:not([aria-current="false"])';
-
 /**
  * A tab bar (`.cz-tabbar` of `.cz-tabbar-item` places): one plate rests on the current place (`aria-current`, any
  * value but "false") and glides to the next one the moment it becomes current, by a router or a page transition. It
  * lands without motion on first paint, and at once from the keys or under reduced motion; a finger never drags it.
  */
 export function tabbar(bar: HTMLElement): Disposer {
-  const plate = glide(bar, {
-    items: '.cz-tabbar-item',
-    selected: () => bar.querySelector(TABBAR_CURRENT),
-    hover: true,
-  });
-  const observer = new MutationObserver(() => plate.select());
-  observer.observe(bar, { subtree: true, attributeFilter: ['aria-current'] });
+  const plate = currentPlate(bar, '.cz-tabbar-item');
   const controller = new AbortController();
   holdDisabled(bar, '.cz-tabbar-item', controller.signal);
-  return combine([() => controller.abort(), () => observer.disconnect(), plate.destroy]);
+  return combine([() => controller.abort(), plate.destroy]);
 }
 
 /** Wires this component for `enhance()`: the shell, and its tab bar. */

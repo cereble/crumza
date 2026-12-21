@@ -1,5 +1,6 @@
-import { composing, emit, noop, track } from '../lib/dom.ts';
+import { emit, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 import { followLog } from './chat-follow.ts';
 

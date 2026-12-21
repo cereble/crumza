@@ -15,49 +15,22 @@ import {
   useState,
 } from 'react';
 import { byKeyboard, calm } from '../lib/motion/env.ts';
-import { type Glide, glide } from '../lib/motion/glide.ts';
+import type { Glide } from '../lib/motion/glide.ts';
 import { type Tooltips, tooltips } from '../lib/motion/tooltips.ts';
 import { cx, useControllable, useMergedRef } from '../lib/react.ts';
+import {
+  currentPlate,
+  inRail,
+  itemName,
+  menuOpen,
+  RAIL_ITEMS,
+  recall,
+  remember,
+  type SidenavState,
+  TABLET,
+} from './app-shell-core.ts';
 
-/** The side nav's two lasting states: open, or folded to a rail of icons. */
-export type SidenavState = 'open' | 'rail';
-
-/** Tablet widths, where the side nav starts as a rail until someone chooses otherwise. */
-const TABLET = '(min-width: 720px) and (max-width: 1023.98px)';
-
-const CURRENT = '.cz-nav-item[aria-current]:not([aria-current="false"])';
-
-// Tooltips name the items only while the rail shows icons alone.
-const RAIL_ITEMS = '.cz-app[data-cz-sidenav="rail"]:not([data-cz-peek]) > .cz-sidenav :is(.cz-nav-item, .cz-switcher)';
-
-const parse = (value: string | null): SidenavState | null => (value === 'open' || value === 'rail' ? value : null);
-
-const recall = (key: string): SidenavState | null => {
-  try {
-    return parse(localStorage.getItem(key));
-  } catch {
-    return null;
-  }
-};
-
-const remember = (key: string, value: SidenavState): void => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Private windows and blocked storage: the choice simply is not remembered.
-  }
-};
-
-const hasIcon = (item: Element): boolean => item.querySelector(':scope > svg, :scope > .cz-avatar') !== null;
-
-const nameOf = (item: HTMLElement): string =>
-  item.dataset.tip || item.querySelector('.cz-nav-label')?.textContent?.trim() || item.getAttribute('aria-label') || '';
-
-// A menu opened from the side nav keeps it peeking while the menu is open.
-const menuOpen = (sidenav: HTMLElement): boolean =>
-  [...sidenav.querySelectorAll('[popovertarget]')].some(
-    (button) => document.getElementById(button.getAttribute('popovertarget') ?? '')?.matches(':popover-open') ?? false,
-  );
+export type { SidenavState } from './app-shell-core.ts';
 
 /** What the peek reads. It changes with every pointer move and focus, so it lives outside renders. */
 interface Live {
@@ -321,7 +294,7 @@ export function Sidenav({ className, ref, ...props }: ComponentProps<'div'>) {
     // A menu closing may end the peek; toggle events do not bubble, so they are caught on the way down.
     document.addEventListener('toggle', () => peek(false), { capture: true, signal });
     // Made after the listeners above, so a peek starts before a tooltip would show.
-    const tips = tooltips(element, { selector: RAIL_ITEMS, side: 'end', describe: false, text: nameOf });
+    const tips = tooltips(element, { selector: RAIL_ITEMS, side: 'end', describe: false, text: itemName });
     live.tips = tips;
     return () => {
       controller.abort();
@@ -362,16 +335,10 @@ export function SidenavBody({ className, ref, ...props }: ComponentProps<'nav'>)
   useEffect(() => {
     const body = own.current;
     if (!body) return;
-    // The deepest current item that shows: in the rail, a sub-item's own group.
-    const current = (): Element | undefined =>
-      [...body.querySelectorAll(CURRENT)].filter((item) => !folded() || hasIcon(item)).at(-1);
-    const glider = glide(body, { items: '.cz-nav-item', selected: current, hover: true });
-    // Items become current by the app's own renders; the plate follows them there.
-    const observer = new MutationObserver(() => glider.select());
-    observer.observe(body, { subtree: true, attributeFilter: ['aria-current'] });
+    // In the rail the plate rests on a current sub-item's own group.
+    const glider = currentPlate(body, '.cz-nav-item', (item) => !folded() || inRail(item));
     plate.current = glider;
     return () => {
-      observer.disconnect();
       glider.destroy();
       plate.current = null;
     };
@@ -510,8 +477,6 @@ export function Main({ className, ...props }: ComponentProps<'div'>) {
   return <div {...props} className={cx('cz-main', className)} />;
 }
 
-const TABBAR_CURRENT = '.cz-tabbar-item[aria-current]:not([aria-current="false"])';
-
 /**
  * The phone's navigation: a few places at the foot, shown where the side nav is not. Give it an aria-label. One plate
  * rests on the current place and glides to the next one as it becomes current; a finger never drags it.
@@ -521,20 +486,8 @@ export function Tabbar({ className, ref, ...props }: ComponentProps<'nav'>) {
   const merged = useMergedRef(own, ref);
 
   useEffect(() => {
-    const bar = own.current;
-    if (!bar) return;
-    const glider = glide(bar, {
-      items: '.cz-tabbar-item',
-      selected: () => bar.querySelector(TABBAR_CURRENT),
-      hover: true,
-    });
-    // Places become current by the app's own renders, or a page transition; the plate follows them there.
-    const observer = new MutationObserver(() => glider.select());
-    observer.observe(bar, { subtree: true, attributeFilter: ['aria-current'] });
-    return () => {
-      observer.disconnect();
-      glider.destroy();
-    };
+    const plate = own.current && currentPlate(own.current, '.cz-tabbar-item');
+    return () => plate?.destroy();
   }, []);
 
   return <nav {...props} ref={merged} className={cx('cz-tabbar', className)} />;
