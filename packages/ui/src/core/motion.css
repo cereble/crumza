@@ -23,6 +23,9 @@
     pointer-events: none;
     /* Its size changes every frame while it travels; containment keeps that from reaching the page's layout. */
     contain: strict;
+    /* Nor may a browser hold the page's scroll by it. A plate that follows the pointer while the page scrolls under
+       it would pull the scroll after itself: each item it moves to scrolls the next one under the pointer. */
+    overflow-anchor: none;
     transition:
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively),

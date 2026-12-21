@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { openDocs, openPlayground } from './page.ts';
+import { openDocs, openPlayground, settle } from './page.ts';
 
 // Every part that glides one plate between its items, driven the way people drive it, often while something is still
 // moving: a list growing in, rows sliding in, a pane folding, rows sorting. Once everything has stopped, the plate
@@ -270,6 +270,35 @@ test('accordion: the wash lands on the header under the pointer, and stays on on
   await landsOn(accordion, headers.nth(1), 'summary');
   await point(page, headers.nth(2));
   await landsOn(accordion, headers.nth(2), 'summary');
+});
+
+test('a wash that follows the pointer leaves the scroll where the wheel put it', async ({ page }) => {
+  await openDocs(page);
+  // A long accordion at the top of the page: as the page scrolls under a pointer at rest, header after header
+  // passes beneath it and takes the wash.
+  await page.evaluate(() => {
+    const long = document.createElement('div');
+    long.className = 'cz-accordion';
+    long.id = 'long-accordion';
+    long.innerHTML = Array.from(
+      { length: 80 },
+      (_, i) =>
+        `<details><summary>Question ${i + 1}</summary><div class="cz-accordion-panel"><div class="cz-accordion-body">Answer ${i + 1}</div></div></details>`,
+    ).join('');
+    document.querySelector('.doc-section')?.before(long);
+    scrollTo(0, 0);
+  });
+  const accordion = page.locator('#long-accordion');
+  await point(page, accordion.locator('summary').nth(6));
+  await expect(accordion.locator(':scope > .cz-glide')).toHaveAttribute('data-shown', '');
+  for (let step = 0; step < 30; step++) {
+    await page.mouse.wheel(0, 20);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  }
+  await settle(page);
+  // A browser that holds what is in view in place while the page changes must not hold it by the wash: it would
+  // scroll on to keep up with it, which brings the next header under the pointer, and so on down the page.
+  expect(await page.evaluate(() => Math.round(scrollY))).toBe(600);
 });
 
 test('table: the wash lands on the row under the pointer, and is never left where a sorted row was', async ({
