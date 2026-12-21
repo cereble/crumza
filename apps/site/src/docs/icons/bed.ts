@@ -6,11 +6,5 @@ export const bed: IconDoc = {
   group: 'Objects',
   summary: 'Finds a room or a place to sleep.',
   tags: ['bed', 'finds', 'room', 'place', 'sleep'],
-  designs: [
-    {
-      id: 'bed',
-      label: 'Bed',
-      motion: 'The pillow springs up, bounces once and settles beside the rocking duvet.',
-    },
-  ],
+  motion: 'The pillow springs up, bounces once and settles beside the rocking duvet.',
 };

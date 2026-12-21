@@ -1,0 +1,72 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Iris scan. */
+  .cz-ani-iris-scan {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-iris-scan [data-part="scope"] {
+    --cz-ani-track: cz-ani-iris-scan-scope;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.44, 1);
+  }
+  @keyframes cz-ani-iris-scan-scope {
+    0%,
+    5%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    23% {
+      transform: rotate(-30deg);
+    }
+    29%,
+    37% {
+      transform: rotate(-26deg);
+    }
+    57% {
+      transform: rotate(30deg);
+    }
+    63%,
+    70% {
+      transform: rotate(26deg);
+    }
+    85% {
+      transform: rotate(-3.6deg);
+    }
+    91% {
+      transform: rotate(1deg);
+    }
+  }
+  .cz-ani-iris-scan [data-part="sights"] {
+    --cz-ani-track: cz-ani-iris-scan-sights;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.44, 1);
+  }
+  @keyframes cz-ani-iris-scan-sights {
+    0%,
+    2%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    20% {
+      transform: rotate(-28deg);
+    }
+    26%,
+    34% {
+      transform: rotate(-26deg);
+    }
+    54% {
+      transform: rotate(28deg);
+    }
+    60%,
+    67% {
+      transform: rotate(26deg);
+    }
+    82% {
+      transform: rotate(-2.6deg);
+    }
+    89% {
+      transform: rotate(0.7deg);
+    }
+  }
+}

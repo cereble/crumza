@@ -6,11 +6,5 @@ export const gitCommit: IconDoc = {
   group: 'Development',
   summary: 'Marks a saved change in revision history.',
   tags: ['git', 'commit', 'saved', 'change', 'revision', 'history'],
-  designs: [
-    {
-      id: 'git-commit',
-      label: 'Git commit',
-      motion: 'The timeline bows under the commit and springs back with a check.',
-    },
-  ],
+  motion: 'The timeline bows under the commit and springs back with a check.',
 };

@@ -6,11 +6,5 @@ export const filePlus: IconDoc = {
   group: 'Files',
   summary: 'Creates a file.',
   tags: ['file', 'plus', 'creates'],
-  designs: [
-    {
-      id: 'file-plus',
-      label: 'File plus',
-      motion: 'The plus dips as a new sheet joins the stack.',
-    },
-  ],
+  motion: 'The plus dips as a new sheet joins the stack.',
 };

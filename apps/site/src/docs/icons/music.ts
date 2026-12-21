@@ -6,11 +6,5 @@ export const music: IconDoc = {
   group: 'Media',
   summary: 'Plays a song or opens a playlist.',
   tags: ['music', 'note', 'song', 'tune', 'melody'],
-  designs: [
-    {
-      id: 'music',
-      label: 'Music',
-      motion: 'The notes swing from their shared beam and land on alternating beats.',
-    },
-  ],
+  motion: 'The notes swing from their shared beam and land on alternating beats.',
 };

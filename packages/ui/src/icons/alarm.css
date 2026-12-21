@@ -1,0 +1,209 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Alarm. */
+  .cz-ani-alarm {
+    --cz-ani-span: 1530ms;
+  }
+  .cz-ani-alarm [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.27, 1);
+  }
+  .cz-ani-alarm [data-part="case"] {
+    --cz-ani-track: cz-ani-alarm-case;
+    transform-origin: 12px 13.59px;
+  }
+  @keyframes cz-ani-alarm-case {
+    0%,
+    13%,
+    98%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: translate(0.21px, -0.25px) rotate(2.5deg);
+    }
+    28% {
+      transform: translate(-0.48px, -0.58px) rotate(-6.2deg);
+    }
+    32% {
+      transform: translate(0.05px, -1.62px) rotate(0.55deg);
+    }
+    37% {
+      transform: translate(0.53px, -0.63px) rotate(6.6deg);
+    }
+    46% {
+      transform: translate(-0.47px, -0.57px) rotate(-6deg);
+    }
+    50% {
+      transform: translate(0.03px, -1.4px) rotate(0.35deg);
+    }
+    55% {
+      transform: translate(0.43px, -0.55px) rotate(5.8deg);
+    }
+    64% {
+      transform: translate(-0.4px, -0.48px) rotate(-5deg);
+    }
+    68% {
+      transform: translate(0.01px, -1.11px) rotate(0.15deg);
+    }
+    73% {
+      transform: translate(0.32px, -0.36px) rotate(3.7deg);
+    }
+    82% {
+      transform: translate(-0.21px, -0.23px) rotate(-2.3deg);
+    }
+    90% {
+      transform: translate(0.11px, -0.11px) rotate(1.1deg);
+    }
+  }
+  .cz-ani-alarm [data-part="left-bell"] {
+    --cz-ani-track: cz-ani-alarm-left-bell;
+    transform-origin: 5px 5.34px;
+  }
+  @keyframes cz-ani-alarm-left-bell {
+    0%,
+    23%,
+    39%,
+    57%,
+    76%,
+    100% {
+      transform: none;
+    }
+    27% {
+      transform: translate(-0.26px, 0.02px) rotate(-12deg);
+    }
+    33% {
+      transform: translate(0.09px, 0.09px) rotate(4deg);
+    }
+    41% {
+      transform: rotate(-1deg);
+    }
+    45% {
+      transform: translate(-0.24px, 0.02px) rotate(-11deg);
+    }
+    51% {
+      transform: translate(0.08px, 0.07px) rotate(4deg);
+    }
+    59% {
+      transform: rotate(-1deg);
+    }
+    63% {
+      transform: translate(-0.2px, 0.02px) rotate(-8deg);
+    }
+    70% {
+      transform: rotate(3deg);
+    }
+  }
+  .cz-ani-alarm [data-part="right-bell"] {
+    --cz-ani-track: cz-ani-alarm-right-bell;
+    transform-origin: 19px 5.34px;
+  }
+  @keyframes cz-ani-alarm-right-bell {
+    0%,
+    32%,
+    48%,
+    66%,
+    85%,
+    100% {
+      transform: none;
+    }
+    36% {
+      transform: translate(0.26px, 0.02px) rotate(12deg);
+    }
+    42% {
+      transform: translate(-0.09px, 0.09px) rotate(-4deg);
+    }
+    50% {
+      transform: rotate(1deg);
+    }
+    54% {
+      transform: translate(0.24px, 0.02px) rotate(11deg);
+    }
+    60% {
+      transform: translate(-0.08px, 0.07px) rotate(-4deg);
+    }
+    68% {
+      transform: rotate(1deg);
+    }
+    72% {
+      transform: translate(0.2px, 0.02px) rotate(8deg);
+    }
+    79% {
+      transform: rotate(-3deg);
+    }
+  }
+  .cz-ani-alarm [data-part="hammer"] {
+    --cz-ani-track: cz-ani-alarm-hammer;
+    transform-origin: 12px 6.24px;
+  }
+  @keyframes cz-ani-alarm-hammer {
+    0%,
+    12%,
+    96%,
+    100% {
+      transform: none;
+    }
+    17% {
+      transform: rotate(14deg);
+    }
+    23%,
+    41%,
+    59% {
+      transform: rotate(-53.5deg);
+    }
+    32%,
+    50%,
+    68% {
+      transform: rotate(53.5deg);
+    }
+    77% {
+      transform: rotate(-31deg);
+    }
+    84% {
+      transform: rotate(14deg);
+    }
+    90% {
+      transform: rotate(-5deg);
+    }
+  }
+  .cz-ani-alarm [data-part="minute"] {
+    --cz-ani-track: cz-ani-alarm-minute;
+    transform-origin: 12px 13.59px;
+  }
+  @keyframes cz-ani-alarm-minute {
+    0%,
+    24%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(-60deg);
+    }
+    16% {
+      transform: rotate(7.2deg);
+    }
+    20% {
+      transform: rotate(-1.8deg);
+    }
+  }
+  .cz-ani-alarm [data-part="hour"] {
+    --cz-ani-track: cz-ani-alarm-hour;
+    transform-origin: 12px 13.59px;
+  }
+  @keyframes cz-ani-alarm-hour {
+    0%,
+    24%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(-5deg);
+    }
+    16% {
+      transform: rotate(0.6deg);
+    }
+    20% {
+      transform: rotate(-0.15deg);
+    }
+  }
+}

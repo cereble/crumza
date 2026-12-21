@@ -6,11 +6,5 @@ export const diamond: IconDoc = {
   group: 'Shopping',
   summary: 'Shows a premium benefit.',
   tags: ['diamond', 'premium', 'benefit'],
-  designs: [
-    {
-      id: 'diamond',
-      label: 'Diamond',
-      motion: 'The diamond tilts as light sweeps across its facets.',
-    },
-  ],
+  motion: 'The diamond tilts as light sweeps across its facets.',
 };

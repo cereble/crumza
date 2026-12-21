@@ -6,11 +6,5 @@ export const bomb: IconDoc = {
   group: 'Play',
   summary: 'Signals an explosive hazard in a game.',
   tags: ['bomb', 'signals', 'explosive', 'hazard', 'game'],
-  designs: [
-    {
-      id: 'bomb',
-      label: 'Bomb',
-      motion: 'The fuse sputters as the bomb rocks, hops and bounces back.',
-    },
-  ],
+  motion: 'The fuse sputters as the bomb rocks, hops and bounces back.',
 };

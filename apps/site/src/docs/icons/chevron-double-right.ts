@@ -6,11 +6,5 @@ export const chevronDoubleRight: IconDoc = {
   group: 'Navigation',
   summary: 'Skips ahead several items.',
   tags: ['chevron', 'double', 'right', 'skips', 'ahead', 'several', 'items'],
-  designs: [
-    {
-      id: 'chevron-double-right',
-      label: 'Chevron double right',
-      motion: 'The front chevron springs right and the other folds to follow.',
-    },
-  ],
+  motion: 'The front chevron springs right and the other folds to follow.',
 };

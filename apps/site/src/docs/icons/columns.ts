@@ -6,11 +6,5 @@ export const columns: IconDoc = {
   group: 'Layout',
   summary: 'Splits a layout into columns.',
   tags: ['columns', 'splits', 'layout'],
-  designs: [
-    {
-      id: 'columns',
-      label: 'Columns',
-      motion: 'The columns tilt into rising steps, reverse direction and spring upright.',
-    },
-  ],
+  motion: 'The columns tilt into rising steps, reverse direction and spring upright.',
 };

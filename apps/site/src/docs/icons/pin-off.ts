@@ -6,11 +6,5 @@ export const pinOff: IconDoc = {
   group: 'Actions',
   summary: 'Removes an item from its pinned position.',
   tags: ['pin', 'off', 'removes', 'item', 'pinned', 'position'],
-  designs: [
-    {
-      id: 'pin-off',
-      label: 'Pin off',
-      motion: 'The tack lifts free and tips sideways before the slash returns.',
-    },
-  ],
+  motion: 'The tack lifts free and tips sideways before the slash returns.',
 };

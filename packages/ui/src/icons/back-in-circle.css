@@ -1,0 +1,167 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Back in circle. */
+  .cz-ani-back-in-circle {
+    --cz-ani-span: 1160ms;
+  }
+  .cz-ani-back-in-circle [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.23, 1);
+  }
+  .cz-ani-back-in-circle [data-part="ring"] {
+    --cz-ani-track: cz-ani-back-in-circle-ring;
+  }
+  .cz-ani-back-in-circle [data-part="point"] {
+    --cz-ani-track: cz-ani-back-in-circle-point;
+  }
+  .cz-ani-back-in-circle [data-part="shaft"] {
+    --cz-ani-track: cz-ani-back-in-circle-shaft;
+  }
+  .cz-ani-back-in-circle [data-part="tail"] {
+    --cz-ani-track: cz-ani-back-in-circle-tail;
+    opacity: 0;
+  }
+  /* Leave the folded parts open for X-ray when motion is reduced. */
+  .cz-ani-back-in-circle [data-part="upper"] {
+    --cz-ani-track: cz-ani-back-in-circle-upper;
+    transform-origin: 11.5px 12px;
+    transform: rotate(-46deg);
+  }
+  .cz-ani-back-in-circle [data-part="lower"] {
+    --cz-ani-track: cz-ani-back-in-circle-lower;
+    transform-origin: 11.5px 12px;
+    transform: rotate(46deg);
+  }
+  @keyframes cz-ani-back-in-circle-ring {
+    0%,
+    97%,
+    100% {
+      transform: translateX(0);
+    }
+    17% {
+      transform: translateX(1.06px);
+    }
+    37% {
+      transform: translateX(-1.49px);
+    }
+    51% {
+      transform: translateX(0.51px);
+    }
+    66% {
+      transform: translateX(-0.58px);
+    }
+    80% {
+      transform: translateX(0.18px);
+    }
+  }
+  @keyframes cz-ani-back-in-circle-point {
+    0%,
+    95%,
+    100% {
+      transform: translateX(0);
+    }
+    13% {
+      transform: translateX(1.47px);
+    }
+    31% {
+      transform: translateX(-2px);
+    }
+    47% {
+      transform: translateX(-0.58px);
+    }
+    59% {
+      transform: translateX(-1.29px);
+    }
+    76% {
+      transform: translateX(0.43px);
+    }
+    86% {
+      transform: translateX(-0.14px);
+    }
+  }
+  @keyframes cz-ani-back-in-circle-shaft {
+    0%,
+    14%,
+    73%,
+    100% {
+      opacity: 1;
+    }
+    18%,
+    68% {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-back-in-circle-tail {
+    0%,
+    9%,
+    81%,
+    100% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    15.5% {
+      opacity: 0;
+      transform: translateX(1.56px);
+    }
+    20% {
+      opacity: 1;
+      transform: translateX(1.1px);
+    }
+    30% {
+      opacity: 1;
+      transform: translateX(1.01px);
+    }
+    43% {
+      opacity: 1;
+      transform: translateX(1.56px);
+    }
+    58% {
+      opacity: 1;
+      transform: translateX(0.86px);
+    }
+    66% {
+      opacity: 1;
+      transform: translateX(0.56px);
+    }
+    70.5% {
+      opacity: 0;
+      transform: translateX(0.43px);
+    }
+  }
+  @keyframes cz-ani-back-in-circle-upper {
+    0%,
+    11%,
+    78%,
+    100% {
+      transform: rotate(0deg);
+    }
+    33% {
+      transform: rotate(-50deg);
+    }
+    45% {
+      transform: rotate(-44deg);
+    }
+    56%,
+    62% {
+      transform: rotate(-46deg);
+    }
+  }
+  @keyframes cz-ani-back-in-circle-lower {
+    0%,
+    11%,
+    78%,
+    100% {
+      transform: rotate(0deg);
+    }
+    33% {
+      transform: rotate(50deg);
+    }
+    45% {
+      transform: rotate(44deg);
+    }
+    56%,
+    62% {
+      transform: rotate(46deg);
+    }
+  }
+}

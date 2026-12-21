@@ -6,11 +6,5 @@ export const starHalf: IconDoc = {
   group: 'Status',
   summary: 'Displays a half point in a rating.',
   tags: ['star', 'half', 'displays', 'point', 'rating'],
-  designs: [
-    {
-      id: 'star-half',
-      label: 'Star half',
-      motion: 'A glint skips between the two halves as the star rocks.',
-    },
-  ],
+  motion: 'A glint skips between the two halves as the star rocks.',
 };

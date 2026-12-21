@@ -6,11 +6,5 @@ export const mailbox: IconDoc = {
   group: 'Communication',
   summary: 'Opens a postal mailbox.',
   tags: ['mailbox', 'postal'],
-  designs: [
-    {
-      id: 'mailbox',
-      label: 'Mailbox',
-      motion: 'The flag swings down on its hinge and snaps back up, rocking the mailbox.',
-    },
-  ],
+  motion: 'The flag swings down on its hinge and snaps back up, rocking the mailbox.',
 };

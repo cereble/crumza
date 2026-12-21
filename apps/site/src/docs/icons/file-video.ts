@@ -6,11 +6,5 @@ export const fileVideo: IconDoc = {
   group: 'Files',
   summary: 'Plays a video file.',
   tags: ['file', 'video', 'plays'],
-  designs: [
-    {
-      id: 'file-video',
-      label: 'File video',
-      motion: 'One edge of the play triangle swings upright to form pause bars.',
-    },
-  ],
+  motion: 'One edge of the play triangle swings upright to form pause bars.',
 };

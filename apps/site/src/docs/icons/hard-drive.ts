@@ -6,11 +6,5 @@ export const hardDrive: IconDoc = {
   group: 'Devices',
   summary: 'Shows local storage.',
   tags: ['hard', 'drive', 'local', 'storage'],
-  designs: [
-    {
-      id: 'hard-drive',
-      label: 'Hard drive',
-      motion: 'The bar slides to unlock the bay. Three contacts appear before it slides home.',
-    },
-  ],
+  motion: 'The bar slides to unlock the bay. Three contacts appear before it slides home.',
 };

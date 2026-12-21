@@ -1,5 +1,5 @@
-/** Message square plus 3. */
-export const messageSquarePlusIcon3: string = `<svg class="cz-ani cz-ani-message-square-plus-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+/** Message square plus. */
+export const messageSquarePlusIcon: string = `<svg class="cz-ani cz-ani-message-square-plus" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <path data-part="bubble" data-fill="solid" d="M9 3H15C19.8 3 21 4.2 21 9V10.5Q21 12 19.5 12H16.25C13.25 12 12.25 13 12.25 16V17Q12.25 18.5 10.75 18.5H10Q9 18.5 8.1 19.1L5.3 21Q3 22.5 3 19.8V9C3 4.2 4.2 3 9 3Z"/>
   <path data-part="first" data-fill="cutout" d="M6.75 8.25H16.5"/>
   <path data-part="last" data-fill="cutout" d="M6.75 13.25H8.75"/>

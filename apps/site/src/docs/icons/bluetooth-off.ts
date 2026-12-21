@@ -6,11 +6,5 @@ export const bluetoothOff: IconDoc = {
   group: 'Devices',
   summary: 'Disconnects Bluetooth accessories.',
   tags: ['bluetooth', 'off', 'disconnects', 'accessories'],
-  designs: [
-    {
-      id: 'bluetooth-off',
-      label: 'Bluetooth off',
-      motion: 'The slash slides through the symbol, pushing the two halves apart.',
-    },
-  ],
+  motion: 'The slash slides through the symbol, pushing the two halves apart.',
 };

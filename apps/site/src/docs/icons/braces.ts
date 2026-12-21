@@ -6,11 +6,5 @@ export const braces: IconDoc = {
   group: 'Typography',
   summary: 'Opens a structured data or code view.',
   tags: ['braces', 'structured', 'data', 'code', 'view'],
-  designs: [
-    {
-      id: 'braces',
-      label: 'Braces',
-      motion: 'The braces spring apart as a cursor drops in and skips ahead.',
-    },
-  ],
+  motion: 'The braces spring apart as a cursor drops in and skips ahead.',
 };

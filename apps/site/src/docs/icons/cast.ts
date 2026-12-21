@@ -6,11 +6,5 @@ export const cast: IconDoc = {
   group: 'Devices',
   summary: 'Sends a stream to another screen.',
   tags: ['cast', 'sends', 'stream', 'another', 'screen'],
-  designs: [
-    {
-      id: 'cast',
-      label: 'Cast',
-      motion: 'Two pulses cross the corner of the screen as the play button turns into place.',
-    },
-  ],
+  motion: 'Two pulses cross the corner of the screen as the play button turns into place.',
 };

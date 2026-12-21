@@ -119,10 +119,8 @@ test('the icon field narrows to a search, opens an icon on its stage and gives t
   await page.goto('/icons/');
   const icons = page.getByRole('group', { name: 'Icons' }).getByRole('button');
   await expect(icons).toHaveCount(ICONS.length);
-  // An icon is found by its name, its tags and its designs' names, and the search lives in the address.
-  const found = ICONS.filter((doc) =>
-    [doc.name, ...doc.tags, ...doc.designs.map((design) => design.label)].join(' ').toLowerCase().includes('arrow'),
-  );
+  // An icon is found by its name and its tags, and the search lives in the address.
+  const found = ICONS.filter((doc) => [doc.name, ...doc.tags].join(' ').toLowerCase().includes('arrow'));
   const search = page.getByRole('searchbox', { name: 'Search icons' });
   await search.fill('arrow');
   await expect(icons).toHaveCount(found.length);
@@ -130,12 +128,15 @@ test('the icon field narrows to a search, opens an icon on its stage and gives t
   await expect(search).toHaveValue('arrow');
   await expect(icons).toHaveCount(found.length);
   // The field is one tab stop that the arrows move; Enter opens the focused icon, and Escape hands the focus back.
-  const chosen = found[1];
-  if (!chosen) throw new Error('The search needs two icons');
+  expect(found.length).toBeGreaterThan(1);
   await icons.first().focus();
   await page.keyboard.press('ArrowRight');
   const icon = icons.nth(1);
   await expect(icon).toBeFocused();
+  // The field ranks what the words find, so the second icon is read from the field itself.
+  const slug = await icon.getAttribute('data-slug');
+  const chosen = found.find((doc) => doc.slug === slug);
+  if (!chosen) throw new Error(`The second icon, ${slug}, is not one the search finds`);
   await page.keyboard.press('Enter');
   const stage = page.getByRole('dialog', { name: chosen.name });
   await expect(stage).toBeVisible();
@@ -235,6 +236,8 @@ const APPS = ['editor', 'design', 'docs', 'sheets', 'slides'];
 
 test('the showcase holds the five desktop apps alone, one below the other, all of them live', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
+  // Where things stand is measured, so nothing may be on its way in: with less motion every part is simply there.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/showcase/');
   const apps = page.locator('[data-show] > .show-app');
   expect(await apps.evaluateAll((all) => all.map((each) => each.id))).toEqual(APPS);
@@ -300,13 +303,22 @@ test("an app's icon plays once as its name comes into view", async ({ page }) =>
     }).observe(document, { subtree: true, attributeFilter: ['data-playing'] });
   });
   await page.goto('/showcase/');
+  // What is in view is worked out as the page is drawn. Two drawn frames after a move the page has looked, so each
+  // step waits for the page's own turn and not for a length of time a busy machine might outlast.
+  const drawn = () =>
+    page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
   const played = () => page.evaluate(() => (window as Window & { played?: string[] }).played);
-  const land = (app: string) => page.evaluate((id) => document.getElementById(id)?.scrollIntoView(), app);
+  const land = async (app: string) => {
+    await page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }), app);
+    await drawn();
+  };
+  await drawn();
   await expect.poll(played).toEqual(['editor']);
   await land('design');
   await expect.poll(played).toEqual(['editor', 'design']);
   // Back at the first app, then on to a third: neither of the two already seen plays again.
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await drawn();
   await expect(page.locator('#editor .show-title')).toBeInViewport({ ratio: 1 });
   await land('docs');
   await expect.poll(played).toEqual(['editor', 'design', 'docs']);

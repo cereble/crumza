@@ -6,11 +6,5 @@ export const ban: IconDoc = {
   group: 'Status',
   summary: 'Marks a restricted action.',
   tags: ['ban', 'restricted', 'action'],
-  designs: [
-    {
-      id: 'ban',
-      label: 'Ban',
-      motion: 'The bar swings upright to block a dot, then snaps back.',
-    },
-  ],
+  motion: 'The bar swings upright to block a dot, then snaps back.',
 };

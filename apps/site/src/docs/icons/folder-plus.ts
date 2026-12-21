@@ -6,11 +6,5 @@ export const folderPlus: IconDoc = {
   group: 'Files',
   summary: 'Creates a folder.',
   tags: ['folder', 'plus', 'creates'],
-  designs: [
-    {
-      id: 'folder-plus',
-      label: 'Folder plus',
-      motion: 'Two arms of the plus slide back. The corner tips into a check mark as the folder lands.',
-    },
-  ],
+  motion: 'Two arms of the plus slide back. The corner tips into a check mark as the folder lands.',
 };

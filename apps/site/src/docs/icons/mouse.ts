@@ -6,11 +6,5 @@ export const mouse: IconDoc = {
   group: 'Devices',
   summary: 'Adjusts pointer and scrolling preferences.',
   tags: ['mouse', 'adjusts', 'pointer', 'scrolling', 'preferences'],
-  designs: [
-    {
-      id: 'mouse',
-      label: 'Mouse',
-      motion: 'The mouse glides to the right, scrolls down twice and returns.',
-    },
-  ],
+  motion: 'The mouse glides to the right, scrolls down twice and returns.',
 };

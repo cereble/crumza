@@ -1,0 +1,92 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Battery charging. */
+  .cz-ani-battery-charging {
+    --cz-ani-span: 1520ms;
+  }
+  .cz-ani-battery-charging [data-part="bolt"] {
+    --cz-ani-track: cz-ani-battery-charging-bolt;
+    transform-origin: 10.18px 12px;
+  }
+  .cz-ani-battery-charging [data-part="first"] {
+    --cz-ani-track: cz-ani-battery-charging-first;
+  }
+  .cz-ani-battery-charging [data-part="second"] {
+    --cz-ani-track: cz-ani-battery-charging-second;
+  }
+  @keyframes cz-ani-battery-charging-bolt {
+    0% {
+      transform: translateX(0) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.38, 1);
+    }
+    15% {
+      transform: translateX(-3.06px) rotate(-6deg);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.28, 1);
+    }
+    48% {
+      transform: translateX(3.24px) rotate(7deg);
+      animation-timing-function: cubic-bezier(0.29, 0, 0.31, 1);
+    }
+    58%,
+    73% {
+      transform: translateX(3.15px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0, 0.32, 1);
+    }
+    91% {
+      transform: translateX(-0.31px) rotate(-3deg);
+      animation-timing-function: cubic-bezier(0.29, 0, 0.36, 1);
+    }
+    100% {
+      transform: translateX(0) rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-battery-charging-first {
+    0%,
+    29% {
+      transform: translateY(0.83px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.2, 0, 0.25, 1);
+    }
+    38% {
+      transform: translateY(-0.26px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.35, 0, 0.4, 1);
+    }
+    46%,
+    75% {
+      transform: translateY(0);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0, 0.41, 1);
+    }
+    85%,
+    100% {
+      transform: translateY(0.83px);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-battery-charging-second {
+    0%,
+    41% {
+      transform: translateY(0.83px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.2, 0, 0.25, 1);
+    }
+    50% {
+      transform: translateY(-0.26px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.35, 0, 0.4, 1);
+    }
+    58%,
+    66% {
+      transform: translateY(0);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0, 0.41, 1);
+    }
+    76%,
+    100% {
+      transform: translateY(0.83px);
+      opacity: 0;
+    }
+  }
+}

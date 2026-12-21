@@ -59,18 +59,11 @@ const named = (slug: string): IconDoc => {
 
 const compact = (markup: string): string => markup.replace(/>\s+</g, '><');
 
-/** An icon's first design, as the wall and the spotlight draw it. */
-const drawing = (doc: IconDoc, size?: number): string => {
-  const [design] = doc.designs;
-  if (!design) throw new Error(`${doc.slug} has no design`);
-  return compact(iconSvg(doc, design, size ? { size } : {}));
-};
+/** An icon as the wall and the spotlight draw it. */
+const drawing = (doc: IconDoc, size?: number): string => compact(iconSvg(doc, size ? { size } : {}));
 
-const cell = (doc: IconDoc, i: number): string => {
-  const [design] = doc.designs;
-  const ms = design ? iconDuration(doc, design) : 1000;
-  return `<button type="button" class="wall-cell" data-slug="${doc.slug}" data-name="${doc.name}" data-ms="${ms}" aria-label="${doc.name}" aria-pressed="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${drawing(doc)}</button>`;
-};
+const cell = (doc: IconDoc, i: number): string =>
+  `<button type="button" class="wall-cell" data-slug="${doc.slug}" data-name="${doc.name}" data-ms="${iconDuration(doc)}" aria-label="${doc.name}" aria-pressed="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${drawing(doc)}</button>`;
 
 const [first] = WALL.map(named);
 

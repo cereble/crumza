@@ -6,11 +6,5 @@ export const award: IconDoc = {
   group: 'Objects',
   summary: 'Recognises an achievement with a ribbon.',
   tags: ['award', 'recognises', 'achievement', 'ribbon'],
-  designs: [
-    {
-      id: 'award',
-      label: 'Award',
-      motion: 'The medal lifts and tilts as the two ribbon tails fan out beneath it.',
-    },
-  ],
+  motion: 'The medal lifts and tilts as the two ribbon tails fan out beneath it.',
 };

@@ -1,0 +1,96 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Paper dart. */
+  .cz-ani-paper-dart {
+    --cz-ani-span: 1210ms;
+  }
+  /* Offset the pivot below the nose to pitch up before accelerating along the arc. */
+  .cz-ani-paper-dart [data-part="dart"] {
+    --cz-ani-track: cz-ani-paper-dart-dart;
+    transform-origin: 21px 20px;
+  }
+  @keyframes cz-ani-paper-dart-dart {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    15% {
+      transform: translate(-2.11px, 1.72px) rotate(7deg);
+      animation-timing-function: cubic-bezier(0.52, 0.01, 0.4, 1);
+    }
+    37% {
+      transform: translate(5.63px, -9.69px) rotate(-36deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    53% {
+      transform: translate(3.63px, -4.54px) rotate(-17deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    63% {
+      transform: translate(4.24px, -6.01px) rotate(-23deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    83% {
+      transform: translate(-0.89px, 1.07px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-paper-dart [data-part="slipstream"] {
+    --cz-ani-track: cz-ani-paper-dart-slipstream;
+    transform-origin: 4px 14px;
+  }
+  @keyframes cz-ani-paper-dart-slipstream {
+    0%,
+    31% {
+      transform: translate(0.92px, -0.37px) rotate(5deg);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    40% {
+      transform: translate(-0.22px, -0.4px) rotate(1deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    51% {
+      transform: translate(-0.79px, -0.89px) rotate(-6deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    66%,
+    100% {
+      transform: translate(-0.75px, -1.41px) rotate(-12deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-paper-dart [data-part="wake"] {
+    --cz-ani-track: cz-ani-paper-dart-wake;
+    transform-origin: 4px 18px;
+  }
+  @keyframes cz-ani-paper-dart-wake {
+    0%,
+    35% {
+      transform: translate(0.93px, -0.47px) rotate(2deg);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    45% {
+      transform: translate(-0.24px, -0.2px) rotate(-3deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    51% {
+      transform: translate(-0.91px, 0.15px) rotate(-3deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    61%,
+    100% {
+      transform: translate(-1.4px, 0.52px) rotate(-4deg);
+      opacity: 0;
+    }
+  }
+}

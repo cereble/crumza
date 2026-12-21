@@ -1,0 +1,116 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Twinkle. */
+  .cz-ani-twinkle {
+    --cz-ani-span: 1340ms;
+  }
+  .cz-ani-twinkle [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.28, 1);
+  }
+  .cz-ani-twinkle [data-part="core"] {
+    --cz-ani-track: cz-ani-twinkle-core;
+    transform-origin: 10.2px 13.1px;
+  }
+  .cz-ani-twinkle [data-part="glint"] {
+    --cz-ani-track: cz-ani-twinkle-glint;
+    transform-origin: 10.2px 13.1px;
+  }
+  .cz-ani-twinkle [data-part="leader"] {
+    --cz-ani-track: cz-ani-twinkle-leader;
+    transform-origin: 18px 6px;
+  }
+  .cz-ani-twinkle [data-part="follower"] {
+    --cz-ani-track: cz-ani-twinkle-follower;
+    transform-origin: 19px 19.2px;
+  }
+  @keyframes cz-ani-twinkle-core {
+    0%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translate(-0.47px, 0.42px) rotate(-8deg);
+    }
+    31% {
+      transform: translate(-0.56px, 0.22px) rotate(22deg);
+    }
+    54% {
+      transform: translate(-0.83px, -0.5px) rotate(-23deg);
+    }
+    72% {
+      transform: translate(0.24px, 0.5px) rotate(8deg);
+    }
+    86% {
+      transform: translate(-0.22px, -0.42px) rotate(-4deg);
+    }
+  }
+  @keyframes cz-ani-twinkle-glint {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    26% {
+      opacity: 0;
+      transform: rotate(-10deg);
+    }
+    35% {
+      opacity: 1;
+      transform: rotate(-7deg);
+    }
+    42% {
+      opacity: 0.18;
+    }
+    50%,
+    56% {
+      opacity: 1;
+      transform: rotate(9deg);
+    }
+    66% {
+      opacity: 0;
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes cz-ani-twinkle-leader {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(-2px, -0.64px) rotate(-28deg);
+    }
+    28% {
+      transform: translate(1.18px, 2.57px) rotate(22deg);
+    }
+    47% {
+      transform: translate(0.84px, -1px) rotate(2deg);
+    }
+    57% {
+      transform: translate(1.11px, -0.85px) rotate(-33deg);
+    }
+    80% {
+      transform: translate(-0.92px, -0.34px) rotate(9deg);
+    }
+  }
+  @keyframes cz-ani-twinkle-follower {
+    0%,
+    100% {
+      transform: none;
+    }
+    16% {
+      transform: translate(0.4px, -1px) rotate(16deg);
+    }
+    35% {
+      transform: translate(0.64px, 0.61px) rotate(-24deg);
+    }
+    54% {
+      transform: translate(0.35px, -4.38px) rotate(-5deg);
+    }
+    75% {
+      transform: translate(0.81px, -0.5px) rotate(34deg);
+    }
+    86% {
+      transform: translate(-0.52px, 0.24px) rotate(-6deg);
+    }
+  }
+}

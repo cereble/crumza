@@ -6,11 +6,5 @@ export const shirt: IconDoc = {
   group: 'Shopping',
   summary: 'Browses clothing and apparel.',
   tags: ['shirt', 'browses', 'clothing', 'apparel'],
-  designs: [
-    {
-      id: 'shirt',
-      label: 'Shirt',
-      motion: 'The sleeves tuck behind the shirt and a heart appears on the chest.',
-    },
-  ],
+  motion: 'The sleeves tuck behind the shirt and a heart appears on the chest.',
 };

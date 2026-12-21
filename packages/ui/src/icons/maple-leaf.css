@@ -1,0 +1,86 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Maple leaf. */
+  .cz-ani-maple-leaf {
+    --cz-ani-span: 1680ms;
+  }
+  .cz-ani-maple-leaf [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.26, 1);
+  }
+  .cz-ani-maple-leaf [data-part="drift"] {
+    --cz-ani-track: cz-ani-maple-leaf-drift;
+  }
+  @keyframes cz-ani-maple-leaf-drift {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translate(-0.5px, 0.55px);
+    }
+    24% {
+      transform: translate(1.3px, -0.88px);
+    }
+    44% {
+      transform: translate(-1.32px, -0.32px);
+    }
+    63% {
+      transform: translate(0.84px, 0.69px);
+    }
+    80% {
+      transform: translate(-0.41px, 0.41px);
+    }
+  }
+  .cz-ani-maple-leaf [data-part="blade"] {
+    --cz-ani-track: cz-ani-maple-leaf-blade;
+    transform-origin: 12px 11.7px;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.45, 1);
+  }
+  @keyframes cz-ani-maple-leaf-blade {
+    0%,
+    100% {
+      transform: none;
+    }
+    7% {
+      transform: rotate(-4deg);
+    }
+    27% {
+      transform: rotate(34deg);
+    }
+    53% {
+      transform: rotate(-26deg);
+    }
+    72% {
+      transform: rotate(13deg);
+    }
+    87% {
+      transform: rotate(-5deg);
+    }
+  }
+  .cz-ani-maple-leaf [data-part="stem"] {
+    --cz-ani-track: cz-ani-maple-leaf-stem;
+    transform-origin: 12px 18px;
+  }
+  @keyframes cz-ani-maple-leaf-stem {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: rotate(8deg);
+    }
+    31% {
+      transform: rotate(-21deg);
+    }
+    60% {
+      transform: rotate(17deg);
+    }
+    80% {
+      transform: rotate(-9deg);
+    }
+    92% {
+      transform: rotate(4deg);
+    }
+  }
+}

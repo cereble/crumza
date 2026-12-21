@@ -1,0 +1,65 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Photo. */
+  .cz-ani-photo {
+    --cz-ani-span: 1410ms;
+  }
+  .cz-ani-photo [data-part="frame"] {
+    --cz-ani-track: cz-ani-photo-frame;
+    transform-origin: 12px 3.15px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  .cz-ani-photo [data-part="sun"] {
+    --cz-ani-track: cz-ani-photo-sun;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.34, 1);
+  }
+  @keyframes cz-ani-photo-frame {
+    0%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: rotate(-5deg);
+    }
+    26% {
+      transform: rotate(9.45deg);
+    }
+    43% {
+      transform: rotate(-7.83deg);
+    }
+    60% {
+      transform: rotate(5.3deg);
+    }
+    76% {
+      transform: rotate(-2.85deg);
+    }
+    90% {
+      transform: rotate(1.2deg);
+    }
+  }
+  @keyframes cz-ani-photo-sun {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(-0.66px, 0.23px);
+    }
+    31% {
+      transform: translate(4.28px, -0.57px);
+    }
+    50% {
+      transform: translate(-0.72px, 0.24px);
+    }
+    66% {
+      transform: translate(2.48px, -0.28px);
+    }
+    81% {
+      transform: translate(-0.35px, 0.08px);
+    }
+    92% {
+      transform: translate(0.56px, -0.04px);
+    }
+  }
+}

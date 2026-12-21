@@ -6,11 +6,5 @@ export const borderStyle: IconDoc = {
   group: 'Typography',
   summary: 'Chooses a solid, dashed or dotted rule.',
   tags: ['border', 'style', 'chooses', 'solid', 'dashed', 'dotted', 'rule'],
-  designs: [
-    {
-      id: 'border-style',
-      label: 'Border style',
-      motion: 'The lines and dots fold into a border around a checkmark.',
-    },
-  ],
+  motion: 'The lines and dots fold into a border around a checkmark.',
 };

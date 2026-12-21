@@ -6,11 +6,5 @@ export const fastForward: IconDoc = {
   group: 'Media',
   summary: 'Scans forward through the current track.',
   tags: ['fast', 'forward', 'scans', 'through', 'current', 'track'],
-  designs: [
-    {
-      id: 'fast-forward',
-      label: 'Fast forward',
-      motion: 'The trailing arrow vaults over the leader, then the pair race through a quicker second pass.',
-    },
-  ],
+  motion: 'The trailing arrow vaults over the leader, then the pair race through a quicker second pass.',
 };

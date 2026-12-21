@@ -6,11 +6,5 @@ export const tools: IconDoc = {
   group: 'Objects',
   summary: 'Opens the toolkit or maintenance panel.',
   tags: ['tools', 'toolkit', 'maintenance', 'panel'],
-  designs: [
-    {
-      id: 'tools',
-      label: 'Tools',
-      motion: 'The wrench leads a turn before the screwdriver catches up and both swing back.',
-    },
-  ],
+  motion: 'The wrench leads a turn before the screwdriver catches up and both swing back.',
 };

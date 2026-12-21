@@ -1,0 +1,70 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sale tag. */
+  .cz-ani-sale-tag {
+    --cz-ani-span: 1360ms;
+  }
+  .cz-ani-sale-tag [data-part="price"] {
+    --cz-ani-track: cz-ani-sale-tag-price;
+    transform-origin: 7.1px 7.1px;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.44, 1);
+  }
+  @keyframes cz-ani-sale-tag-price {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(-5deg);
+    }
+    34% {
+      transform: rotate(13deg);
+    }
+    50% {
+      transform: rotate(8deg);
+    }
+    61% {
+      transform: rotate(10deg);
+    }
+    78% {
+      transform: rotate(-5deg);
+    }
+    89% {
+      transform: rotate(1.6deg);
+    }
+  }
+  .cz-ani-sale-tag [data-part="back"] {
+    --cz-ani-track: cz-ani-sale-tag-back;
+    transform-origin: 7.1px 7.1px;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.44, 1);
+  }
+  @keyframes cz-ani-sale-tag-back {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(-5deg);
+    }
+    30% {
+      transform: rotate(-40deg);
+    }
+    42% {
+      transform: rotate(-33deg);
+    }
+    58% {
+      transform: rotate(-36deg);
+    }
+    78% {
+      transform: rotate(-5deg);
+    }
+    89% {
+      transform: rotate(1.6deg);
+    }
+  }
+}

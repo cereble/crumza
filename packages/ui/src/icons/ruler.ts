@@ -7,31 +7,3 @@ export const rulerIcon: string = `<svg class="cz-ani cz-ani-ruler" data-trigger=
   </g>
   <path data-part="cursor" opacity="0" data-fill="always" fill="currentColor" stroke="none" d="M10.62 4.18H13.38C14.81 4.18 15.21 4.78 14.44 5.87L12.97 7.98C12.35 8.85 11.65 8.85 11.03 7.98L9.56 5.87C8.79 4.78 9.19 4.18 10.62 4.18Z"/>
 </svg>`;
-
-/** Measure. */
-export const rulerIcon2: string = `<svg class="cz-ani cz-ani-ruler-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="measure">
-    <path data-fill="ink" d="M6.41 6.06H17.59"/>
-    <g data-part="start">
-      <path data-fill="ink" d="M5.72 3.94V8.79"/>
-    </g>
-    <g data-part="end">
-      <path data-fill="ink" d="M18.28 3.94V8.79"/>
-    </g>
-  </g>
-  <g data-part="ruler">
-    <path data-fill="solid" d="M5.72 12.9H18.28C20.57 12.9 21.31 13.64 21.31 15.93V17.82C21.31 20.11 20.57 20.85 18.28 20.85H5.72C3.43 20.85 2.69 20.11 2.69 17.82V15.93C2.69 13.64 3.43 12.9 5.72 12.9Z"/>
-    <path data-fill="cutout" d="M5.72 13.84V17.22M8.86 13.84V15.13M12 13.84V17.22M15.14 13.84V15.13M18.28 13.84V17.22"/>
-  </g>
-</svg>`;
-
-/** Set square. */
-export const rulerIcon3: string = `<svg class="cz-ani cz-ani-ruler-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="square">
-    <path data-fill="solid" d="M3.23 5.76C3.23 3.37 4.17 2.98 5.86 4.67L19.33 18.14C21.02 19.83 20.63 20.77 18.24 20.77H6.43C4.06 20.77 3.23 19.94 3.23 17.57Z"/>
-    <path data-fill="hole" d="M6.56 11.9Q6.56 9.95 7.94 11.33L12.67 16.06Q14.05 17.44 12.1 17.44H8.03Q6.56 17.44 6.56 15.97Z"/>
-  </g>
-  <g data-part="pencil">
-    <path data-fill="solid" d="M14.95 9.05L15.34 6.93Q15.48 6.27 15.96 5.79L18.32 3.43C19.15 2.6 19.57 2.57 20.5 3.5S21.4 4.85 20.57 5.68L18.21 8.04Q17.73 8.52 17.07 8.66Z"/>
-  </g>
-</svg>`;

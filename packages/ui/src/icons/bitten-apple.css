@@ -1,0 +1,200 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bitten apple. */
+  .cz-ani-bitten-apple {
+    --cz-ani-span: 1360ms;
+  }
+  .cz-ani-bitten-apple [data-part="apple"] {
+    --cz-ani-track: cz-ani-bitten-apple-apple;
+    transform-origin: 12.25px 14px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bitten-apple-apple {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    17% {
+      transform: translate(-0.85px, 0.33px) rotate(-5.62deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    33% {
+      transform: translate(1.38px, -0.21px) rotate(13.44deg);
+    }
+    41% {
+      transform: translate(1.08px, -0.59px) rotate(9.26deg);
+    }
+    54% {
+      transform: translate(-0.29px, 0.48px) rotate(-5.96deg);
+    }
+    64% {
+      transform: translate(0.14px, -0.12px) rotate(2.61deg);
+    }
+    76% {
+      transform: translate(0.09px, 0.12px) rotate(-1.05deg);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-bitten-apple [data-part="stem"] {
+    --cz-ani-track: cz-ani-bitten-apple-stem;
+    transform-origin: 11.65px 8.53px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bitten-apple-stem {
+    0%,
+    4% {
+      transform: rotate(0deg);
+    }
+    23% {
+      transform: rotate(-2.15deg);
+    }
+    31% {
+      transform: rotate(-5.31deg);
+    }
+    41% {
+      transform: rotate(2.6deg);
+    }
+    54% {
+      transform: rotate(-3.76deg);
+    }
+    67% {
+      transform: rotate(2.18deg);
+    }
+    81% {
+      transform: rotate(-0.71deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-bitten-apple [data-part="leaf"] {
+    --cz-ani-track: cz-ani-bitten-apple-leaf;
+    transform-origin: 11.16px 4.74px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bitten-apple-leaf {
+    0%,
+    7% {
+      transform: rotate(0deg);
+    }
+    19% {
+      transform: rotate(2.19deg);
+    }
+    33% {
+      transform: rotate(-10.53deg);
+    }
+    41% {
+      transform: rotate(-1.29deg);
+    }
+    49% {
+      transform: rotate(-5.25deg);
+    }
+    58% {
+      transform: rotate(2.14deg);
+    }
+    70% {
+      transform: rotate(-2.43deg);
+    }
+    83% {
+      transform: rotate(1.06deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-bitten-apple [data-part="gleam"] {
+    --cz-ani-track: cz-ani-bitten-apple-gleam;
+    transform-origin: 15.62px 13.38px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bitten-apple-gleam {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    18% {
+      transform: translate(0.15px, 0.19px) rotate(12.36deg);
+    }
+    36% {
+      transform: translate(-1.03px, 0.2px) rotate(-18.13deg);
+    }
+    55% {
+      transform: translate(0.19px, -0.04px) rotate(1.16deg);
+    }
+    70% {
+      transform: translate(-0.18px, 0.08px) rotate(-2.12deg);
+    }
+    94%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-bitten-apple [data-part="dew"] {
+    --cz-ani-track: cz-ani-bitten-apple-dew;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bitten-apple-dew {
+    0%,
+    25% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.285, 0.46, 0.51, 1);
+    }
+    32% {
+      transform: translate(-1.02px, -2.14px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.36, 0.12, 0.62, 1);
+    }
+    37% {
+      transform: translate(-1.58px, -2.25px);
+      opacity: 0.95;
+      animation-timing-function: cubic-bezier(0.49, 0, 0.72, 0.55);
+    }
+    47% {
+      transform: translate(-1.81px, -0.23px);
+      opacity: 0;
+    }
+    77%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-bitten-apple [data-part="pip"] {
+    --cz-ani-track: cz-ani-bitten-apple-pip;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bitten-apple-pip {
+    0%,
+    28% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.285, 0.46, 0.51, 1);
+    }
+    35% {
+      transform: translate(-0.99px, -0.11px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.36, 0.12, 0.62, 1);
+    }
+    43% {
+      transform: translate(-1.58px, 0.99px);
+      opacity: 0.91;
+      animation-timing-function: cubic-bezier(0.49, 0, 0.72, 0.55);
+    }
+    59% {
+      transform: translate(-2.07px, 5.29px);
+      opacity: 0;
+    }
+    90%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 0;
+    }
+  }
+}

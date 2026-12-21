@@ -6,11 +6,5 @@ export const collapse: IconDoc = {
   group: 'Layout',
   summary: 'Returns a view to its compact size.',
   tags: ['collapse', 'returns', 'view', 'compact', 'size'],
-  designs: [
-    {
-      id: 'collapse',
-      label: 'Collapse',
-      motion: 'The corners pull in from the sides, then squeeze together and rebound.',
-    },
-  ],
+  motion: 'The corners pull in from the sides, then squeeze together and rebound.',
 };

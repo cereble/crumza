@@ -6,11 +6,5 @@ export const bookmarkPlus: IconDoc = {
   group: 'Actions',
   summary: 'Adds this page to your bookmarks.',
   tags: ['bookmark', 'plus', 'page', 'bookmarks'],
-  designs: [
-    {
-      id: 'bookmark-plus',
-      label: 'Bookmark plus',
-      motion: 'The plus folds into a checkmark as the ribbon swings.',
-    },
-  ],
+  motion: 'The plus folds into a checkmark as the ribbon swings.',
 };

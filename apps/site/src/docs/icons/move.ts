@@ -6,11 +6,5 @@ export const move: IconDoc = {
   group: 'Navigation',
   summary: 'Drags an object in any direction.',
   tags: ['move', 'drags', 'object', 'any', 'direction'],
-  designs: [
-    {
-      id: 'move',
-      label: 'Move',
-      motion: 'The arrows drag right, up, left and down before springing back.',
-    },
-  ],
+  motion: 'The arrows drag right, up, left and down before springing back.',
 };

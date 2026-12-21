@@ -6,11 +6,5 @@ export const lamp: IconDoc = {
   group: 'Buildings',
   summary: 'Controls a room light.',
   tags: ['lamp', 'controls', 'room', 'light'],
-  designs: [
-    {
-      id: 'lamp',
-      label: 'Lamp',
-      motion: 'A tug on the chain tips the shade and switches on a pool of light.',
-    },
-  ],
+  motion: 'A tug on the chain tips the shade and switches on a pool of light.',
 };

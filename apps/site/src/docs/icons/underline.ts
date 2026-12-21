@@ -6,11 +6,5 @@ export const underline: IconDoc = {
   group: 'Typography',
   summary: 'Adds an underline beneath selected text.',
   tags: ['underline', 'beneath', 'selected', 'text'],
-  designs: [
-    {
-      id: 'underline',
-      label: 'Underline',
-      motion: 'The U hops as the underline sweeps from left to right.',
-    },
-  ],
+  motion: 'The U hops as the underline sweeps from left to right.',
 };

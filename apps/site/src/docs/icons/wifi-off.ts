@@ -6,11 +6,5 @@ export const wifiOff: IconDoc = {
   group: 'Devices',
   summary: 'Indicates that wireless networking is off.',
   tags: ['wifi', 'off', 'indicates', 'wireless', 'networking'],
-  designs: [
-    {
-      id: 'wifi-off',
-      label: 'Wi-Fi off',
-      motion: 'The slash slides through the signal as the waves pull apart.',
-    },
-  ],
+  motion: 'The slash slides through the signal as the waves pull apart.',
 };

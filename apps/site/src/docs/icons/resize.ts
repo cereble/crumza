@@ -6,11 +6,5 @@ export const resize: IconDoc = {
   group: 'Design',
   summary: 'Resizes an object from opposite corners.',
   tags: ['resize', 'resizes', 'object', 'opposite', 'corners'],
-  designs: [
-    {
-      id: 'resize',
-      label: 'Resize',
-      motion: 'The handles slide together, then pull the diagonal taut again.',
-    },
-  ],
+  motion: 'The handles slide together, then pull the diagonal taut again.',
 };

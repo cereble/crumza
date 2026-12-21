@@ -7,7 +7,7 @@ import { iconHref } from '../docs/layout.ts';
 import { frameworks, slugify } from '../docs/render.ts';
 import type { IconDoc } from '../docs/types.ts';
 import { searchTerms } from '../icon-search.ts';
-import { type DesignSource, htmlCode, reactCode, STAGE_LOOK } from './icon-code.ts';
+import { htmlCode, type IconSource, reactCode, STAGE_LOOK } from './icon-code.ts';
 import { copy } from './parts.ts';
 
 /**
@@ -29,39 +29,21 @@ const named = (slug: string): IconDoc => {
 };
 
 /** An animated icon for one of the page's own controls, at the size the control draws it. */
-const glyph = (slug: string, size: number): string => {
-  const doc = named(slug);
-  const [first] = doc.designs;
-  if (!first) throw new Error(`${slug} has no design`);
-  return compact(iconSvg(doc, first, { size }));
-};
+const glyph = (slug: string, size: number): string => compact(iconSvg(named(slug), { size }));
 
 /** A category's name in the strip: the first word of its group, "Navigation" for "Navigation and layout". */
 const short = (group: string): string => group.split(/[ ,]/)[0] ?? group;
 
-/** The words the search finds an icon by: its name, its tags and its designs' names. */
+/** The words the search finds an icon by: its slug, its name, its React name and its tags. */
 const keywords = (doc: IconDoc): string =>
-  [
-    ...new Set(
-      searchTerms(
-        [
-          doc.slug,
-          doc.name,
-          ...doc.tags,
-          ...doc.designs.flatMap((design) => [design.id, design.label, reactName(doc, design)]),
-        ].join(' '),
-      ),
-    ),
-  ].join(' ');
+  [...new Set(searchTerms([doc.slug, doc.name, reactName(doc), ...doc.tags].join(' ')))].join(' ');
 
 /**
  * An icon in the field, as a link to its docs page: that is what it is without script, with its name under it. The
  * script turns each into a button named "<name> icon" that opens the stage.
  */
 function cell(doc: IconDoc): string {
-  const [first] = doc.designs;
-  if (!first) throw new Error(`${doc.slug} has no design`);
-  return `<a class="icon-cell" href="${iconHref(doc.slug)}" data-slug="${doc.slug}" data-name="${doc.name}" data-group="${slugify(doc.group)}" data-variants="${doc.designs.map((d) => searchTerms(d.label).join(' ')).join('|')}" data-labels="${doc.designs.map((d) => d.label.replaceAll('"', '&quot;').replaceAll('|', ' ')).join('|')}" data-designs="${doc.designs.map((d) => d.id).join('|')}" ${highlights.includes(doc) ? '' : `data-motion-sheet="${iconSheet(doc)}"`} data-keywords="${keywords(doc)}" data-ms="${iconDuration(doc, first)}">${compact(iconSvg(doc, first))}<span class="icon-name">${doc.name}</span></a>`;
+  return `<a class="icon-cell" href="${iconHref(doc.slug)}" data-slug="${doc.slug}" data-name="${doc.name}" data-group="${slugify(doc.group)}" ${highlights.includes(doc) ? '' : `data-motion-sheet="${iconSheet(doc)}"`} data-keywords="${keywords(doc)}" data-ms="${iconDuration(doc)}">${compact(iconSvg(doc))}<span class="icon-name">${doc.name}</span></a>`;
 }
 
 /** A slider in the stage: its name, the range and the value as it reads. */
@@ -79,7 +61,7 @@ const COLOURS: readonly (readonly [string, string | null])[] = [
 ];
 const title = (key: string): string => key.charAt(0).toUpperCase() + key.slice(1);
 
-/** The stage: the icon large on its well, its designs, X-ray, the controls, the install command and the code. */
+/** The stage: the icon large on its well, X-ray, the controls, the install command and the code. */
 function styles(name: string): string {
   return `<div class="cz-segmented icon-styles" role="radiogroup" aria-label="Icon style">
    <label><input type="radio" data-icon-style name="${name}" value="line" checked>${glyph('circle', 16)}Line</label>
@@ -87,13 +69,11 @@ function styles(name: string): string {
  </div>`;
 }
 function stage(doc: IconDoc, revision: string): string {
-  const [first] = doc.designs;
-  if (!first) throw new Error(`${doc.slug} has no design`);
-  const source: DesignSource = {
+  const source: IconSource = {
     slug: doc.slug,
     name: doc.name,
-    component: reactName(doc, first),
-    markup: iconSvg(doc, first),
+    component: reactName(doc),
+    markup: iconSvg(doc),
   };
   return `<dialog class="icon-stage" aria-labelledby="icon-stage-name" aria-describedby="icon-stage-summary" data-icon-stage data-icon-revision="${revision}" data-icon-data="${STAGE_DATA}" tabindex="-1" autofocus>
   <span class="icon-stage-surface" aria-hidden="true"></span>
@@ -107,7 +87,7 @@ function stage(doc: IconDoc, revision: string): string {
     <div class="icon-stage-show">
       <div class="icon-screen" data-stagger>
       <button type="button" class="icon-well" aria-label="Play ${doc.name}" data-ani-trigger data-icon-well>
-        <span class="icon-well-glyph" data-icon-big>${compact(iconSvg(doc, first, { size: STAGE_LOOK.size }))}</span>
+        <span class="icon-well-glyph" data-icon-big>${compact(iconSvg(doc, { size: STAGE_LOOK.size }))}</span>
         <span class="icon-xray" data-icon-xray hidden></span>
       </button>
       <div class="icon-timeline">
@@ -119,17 +99,9 @@ function stage(doc: IconDoc, revision: string): string {
       </div>
       </div>
       <div class="icon-show-bar" data-stagger>
-        <div class="cz-segmented icon-designs" role="radiogroup" aria-label="Design" data-icon-designs>
-          ${[0, 1, 2]
-            .map(
-              (i) =>
-                `<label><input type="radio" name="icon-design" value="${i}"${i === 0 ? ' checked' : ''}><span class="icon-design-glyph" data-icon-design-glyph></span><span class="cz-sr" data-icon-design-name>${doc.designs[i]?.label ?? ''}</span></label>`,
-            )
-            .join('')}
-        </div>
         <label class="cz-switch icon-xray-switch"><input type="checkbox" role="switch" data-icon-xray-toggle>X-ray</label>
       </div>
-      <p class="icon-motion" data-icon-motion data-stagger>${first.motion}</p>
+      <p class="icon-motion" data-icon-motion data-stagger>${doc.motion}</p>
       <a data-icon-refresh href="" hidden>Reload to get the updated animation and source</a>
     </div>
     <div class="icon-controls" data-stagger>
@@ -222,7 +194,7 @@ export function iconShowcase({ restore, revision }: { readonly restore: string; 
 <section class="icon-showcase" aria-labelledby="icons-title" data-icon-showcase>
   <header class="icon-head wrap">
     <div><h1 id="icons-title">Icons in <em>motion.</em></h1>
-    <p>${ICONS.reduce((n, doc) => n + doc.designs.length, 0)} animated SVG designs for HTML and React. Pick a style, play the motion and copy the code.</p></div>
+    <p>${COUNT} animated SVG icons for HTML and React. Pick a style, play the motion and copy the code.</p></div>
     <div class="icon-fan" aria-label="Featured icons">
       ${['music', 'camera', 'heart', 'sparkles', 'bell']
         .map((slug, i) => {
@@ -265,22 +237,19 @@ export function iconShowcase({ restore, revision }: { readonly restore: string; 
 ${stage(lead, revision)}`;
 }
 
-/** One design, as the stage draws it and writes its code. */
-export interface StageDesign {
-  readonly id: string;
-  readonly label: string;
-  readonly motion: string;
-  readonly component: string;
-  readonly markup: string;
-  readonly duration: number;
-}
-
 /** What the stage knows of an icon beyond the field's own drawing, fetched once someone shows interest in it. */
 export interface StageIcon {
   readonly revision?: string;
   readonly sheet: string;
   readonly summary: string;
-  readonly designs: readonly StageDesign[];
+  /** One sentence: what moves when it plays. */
+  readonly motion: string;
+  /** Its React component, for the code. */
+  readonly component: string;
+  /** Its markup, as the stage draws it and writes its HTML. */
+  readonly markup: string;
+  /** How long one play lasts, in milliseconds. */
+  readonly duration: number;
 }
 
 /** Where the stage finds each icon's data: a file named for its slug. */
@@ -292,14 +261,10 @@ export function iconStageData(): [href: string, json: string][] {
     const icon: StageIcon = {
       sheet: iconSheet(doc),
       summary: doc.summary,
-      designs: doc.designs.map((design) => ({
-        id: design.id,
-        label: design.label,
-        motion: design.motion,
-        component: reactName(doc, design),
-        markup: iconSvg(doc, design),
-        duration: iconDuration(doc, design),
-      })),
+      motion: doc.motion,
+      component: reactName(doc),
+      markup: iconSvg(doc),
+      duration: iconDuration(doc),
     };
     return [`${STAGE_DATA}${doc.slug}.json`, JSON.stringify(icon)];
   });
@@ -312,15 +277,15 @@ export function iconStageData(): [href: string, json: string][] {
  */
 export function restingIconStyles(): string {
   const dir = new URL('../../../../packages/ui/src/icons/', import.meta.url);
-  const eager = new Set(highlights.map((doc) => doc.designs[0]?.id));
+  const eager = new Set(highlights.map((doc) => doc.slug));
   const rules: string[] = [];
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.css') && name !== 'icon.css')) {
     const css = readFileSync(new URL(file, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const tracks = new Set<string>();
     // Icon rules are flat inside their layer. A keyframes block contains a single nested level.
     for (const match of css.matchAll(/(\.cz-ani-([\w-]+)[^{}]*?)\{([^{}]*)\}/g)) {
-      const [, selector, design, declarations = ''] = match;
-      if (eager.has(design)) {
+      const [, selector, slug = '', declarations = ''] = match;
+      if (eager.has(slug)) {
         rules.push(match[0]);
         const track = /--cz-ani-track:\s*([\w-]+)/.exec(declarations)?.[1];
         if (track) tracks.add(track);

@@ -1,0 +1,140 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Railway. */
+  .cz-ani-railway {
+    --cz-ani-span: 1430ms;
+  }
+  .cz-ani-railway [data-part="engine"] {
+    --cz-ani-track: cz-ani-railway-engine;
+    transform-origin: 17.16px 18.43px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-railway-engine {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    15% {
+      transform: translate(-0.91px, 0px);
+    }
+    44% {
+      transform: translate(1.2px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    76% {
+      transform: translate(-0.21px, 0px);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-railway [data-part="wagon"] {
+    --cz-ani-track: cz-ani-railway-wagon;
+    transform-origin: 6.02px 18.43px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-railway-wagon {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    19% {
+      transform: translate(-1.09px, 0px);
+    }
+    49% {
+      transform: translate(0.97px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    80% {
+      transform: translate(-0.16px, 0px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  /* Time the rigid coupling halfway between the engine and the following carriage. */
+  .cz-ani-railway [data-part="link"] {
+    --cz-ani-track: cz-ani-railway-link;
+    transform-origin: 11.21px 12.76px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-railway-link {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    17% {
+      transform: translate(-0.99px, 0px);
+    }
+    46.5% {
+      transform: translate(1.08px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    78% {
+      transform: translate(-0.19px, 0px);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  /* Opposite angles keep the contact strip level as the pantograph lifts. */
+  .cz-ani-railway [data-part="arm"] {
+    --cz-ani-track: cz-ani-railway-arm;
+    transform-origin: 15.5px 7.16px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-railway-arm {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    21% {
+      transform: rotate(-11.75deg);
+    }
+    46% {
+      transform: rotate(11.4deg);
+    }
+    62% {
+      transform: rotate(-5.35deg);
+    }
+    80% {
+      transform: rotate(1.75deg);
+    }
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-railway [data-part="contact"] {
+    --cz-ani-track: cz-ani-railway-contact;
+    transform-origin: 11.16px 2.84px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-railway-contact {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    21% {
+      transform: rotate(11.75deg);
+    }
+    46% {
+      transform: rotate(-11.4deg);
+    }
+    62% {
+      transform: rotate(5.35deg);
+    }
+    80% {
+      transform: rotate(-1.75deg);
+    }
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

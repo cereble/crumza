@@ -6,11 +6,5 @@ export const list: IconDoc = {
   group: 'Typography',
   summary: 'Formats a bulleted list.',
   tags: ['list', 'formats', 'bulleted'],
-  designs: [
-    {
-      id: 'list',
-      label: 'List',
-      motion: 'The bullets hop over their lines and sweep back underneath.',
-    },
-  ],
+  motion: 'The bullets hop over their lines and sweep back underneath.',
 };

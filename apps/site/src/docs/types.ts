@@ -86,16 +86,6 @@ export interface Section {
 /** The kind an icon is filed under: "Navigation and layout", "Food and lifestyle". */
 export type IconGroup = string;
 
-/** One design of an icon: menu, menu-2, menu-3. */
-export interface IconDesign {
-  /** Its name in the class and the keyframes: "menu-2" is cz-ani-menu-2. */
-  readonly id: string;
-  /** As it reads on the page: "Menu 2". */
-  readonly label: string;
-  /** One sentence: what moves when it plays. */
-  readonly motion: string;
-}
-
 export interface IconDoc {
   /** The page's address under /docs/icons/. */
   readonly slug: string;
@@ -106,8 +96,8 @@ export interface IconDoc {
   readonly summary: string;
   /** The words the search finds it by. */
   readonly tags: readonly string[];
-  /** The first is the icon's own design; the rest follow it, two and three. */
-  readonly designs: readonly IconDesign[];
+  /** One sentence: what moves when it plays. */
+  readonly motion: string;
   /** Anything else worth knowing, as paragraphs of HTML. */
   readonly notes?: readonly string[];
 }

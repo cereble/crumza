@@ -6,11 +6,5 @@ export const mathFunction: IconDoc = {
   group: 'Typography',
   summary: 'Inserts a mathematical expression.',
   tags: ['function', 'fx', 'f(x)', 'formula', 'equation', 'inserts', 'mathematical', 'expression'],
-  designs: [
-    {
-      id: 'function',
-      label: 'Function',
-      motion: 'The x folds into a greater-than sign, then opens into an equals sign.',
-    },
-  ],
+  motion: 'The x folds into a greater-than sign, then opens into an equals sign.',
 };

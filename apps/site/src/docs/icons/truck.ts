@@ -6,11 +6,5 @@ export const truck: IconDoc = {
   group: 'Travel',
   summary: 'Tracks a shipment or a delivery vehicle.',
   tags: ['truck', 'delivery', 'shipping', 'lorry', 'logistics'],
-  designs: [
-    {
-      id: 'truck',
-      label: 'Truck',
-      motion: 'The truck backs under a falling parcel and dips on its springs before pulling away.',
-    },
-  ],
+  motion: 'The truck backs under a falling parcel and dips on its springs before pulling away.',
 };

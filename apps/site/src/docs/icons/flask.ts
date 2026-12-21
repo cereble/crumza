@@ -6,11 +6,5 @@ export const flask: IconDoc = {
   group: 'Health',
   summary: 'Opens experiments or laboratory results.',
   tags: ['flask', 'experiments', 'laboratory', 'results'],
-  designs: [
-    {
-      id: 'flask',
-      label: 'Flask',
-      motion: 'The flask rocks, swirling the liquid as a bubble rises into the neck.',
-    },
-  ],
+  motion: 'The flask rocks, swirling the liquid as a bubble rises into the neck.',
 };

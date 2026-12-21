@@ -6,11 +6,5 @@ export const timeline: IconDoc = {
   group: 'Business',
   summary: 'Arranges events in chronological order.',
   tags: ['timeline', 'arranges', 'events', 'chronological', 'order'],
-  designs: [
-    {
-      id: 'timeline',
-      label: 'Timeline',
-      motion: 'The middle milestone swings into line with each end in turn.',
-    },
-  ],
+  motion: 'The middle milestone swings into line with each end in turn.',
 };

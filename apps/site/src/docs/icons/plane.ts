@@ -18,21 +18,5 @@ export const plane: IconDoc = {
     'jet',
     'banking',
   ],
-  designs: [
-    {
-      id: 'plane',
-      label: 'Plane',
-      motion: 'Two contrails form behind the plane as it banks and levels out.',
-    },
-    {
-      id: 'plane-2',
-      label: 'Takeoff',
-      motion: 'Runway markings sweep past as the jet lifts its nose and climbs.',
-    },
-    {
-      id: 'plane-3',
-      label: 'Landing',
-      motion: 'The jet banks, lowers its wheels and settles onto the runway.',
-    },
-  ],
+  motion: 'Two contrails form behind the plane as it banks and levels out.',
 };

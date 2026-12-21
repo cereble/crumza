@@ -1,0 +1,242 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Checklist. */
+  .cz-ani-checklist {
+    --cz-ani-span: 1580ms;
+  }
+  .cz-ani-checklist [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.26, 1);
+  }
+  .cz-ani-checklist [data-part="swing"] {
+    --cz-ani-track: cz-ani-checklist-swing;
+    transform-origin: 12px 7.15px;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.51, 1);
+  }
+  @keyframes cz-ani-checklist-swing {
+    0%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(0, 0.23px) rotate(-4deg);
+    }
+    24% {
+      transform: translate(0.09px, -0.19px) rotate(13deg);
+    }
+    41% {
+      transform: translate(-0.12px, -0.23px) rotate(-11.5deg);
+    }
+    57% {
+      transform: translate(0.16px, -0.1px) rotate(8deg);
+    }
+    72% {
+      transform: rotate(-4deg);
+    }
+    85% {
+      transform: rotate(2deg);
+    }
+  }
+  .cz-ani-checklist [data-part="clasp"] {
+    --cz-ani-track: cz-ani-checklist-clasp;
+  }
+  @keyframes cz-ani-checklist-clasp {
+    0%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translateY(-0.49px);
+    }
+    22% {
+      transform: translateY(0.19px);
+    }
+    32% {
+      transform: translateY(-0.1px);
+    }
+    43%,
+    67% {
+      transform: none;
+    }
+    75% {
+      transform: translateY(-0.42px);
+    }
+    82% {
+      transform: translateY(0.37px);
+    }
+    91% {
+      transform: translateY(-0.16px);
+    }
+  }
+  .cz-ani-checklist [data-part="top-dot"] {
+    --cz-ani-track: cz-ani-checklist-top-dot;
+  }
+  @keyframes cz-ani-checklist-top-dot {
+    0%,
+    13%,
+    85%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    17% {
+      transform: translate(-0.33px, 0.46px);
+      opacity: 1;
+    }
+    22% {
+      transform: translate(-0.38px, 0.73px);
+      opacity: 0;
+    }
+    76% {
+      transform: translate(-0.39px, 0.78px);
+      opacity: 0;
+    }
+    81% {
+      transform: translate(-0.36px, 0.52px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-checklist [data-part="top-tick"] {
+    --cz-ani-track: cz-ani-checklist-top-tick;
+    transform-origin: 8.35px 10.26px;
+    opacity: 0;
+  }
+  @keyframes cz-ani-checklist-top-tick {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    14% {
+      transform: translate(-0.02px, -0.35px) rotate(11deg);
+      opacity: 0;
+    }
+    22% {
+      transform: translate(0, 0.08px) rotate(-6deg);
+      opacity: 1;
+    }
+    31%,
+    78% {
+      transform: none;
+      opacity: 1;
+    }
+    85% {
+      transform: translate(-0.03px, -0.17px) rotate(9deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-checklist [data-part="middle-dot"] {
+    --cz-ani-track: cz-ani-checklist-middle-dot;
+  }
+  @keyframes cz-ani-checklist-middle-dot {
+    0%,
+    29%,
+    88%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    33% {
+      transform: translate(-0.33px, 0.46px);
+      opacity: 1;
+    }
+    38% {
+      transform: translate(-0.38px, 0.73px);
+      opacity: 0;
+    }
+    79% {
+      transform: translate(-0.39px, 0.78px);
+      opacity: 0;
+    }
+    84% {
+      transform: translate(-0.36px, 0.52px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-checklist [data-part="middle-tick"] {
+    --cz-ani-track: cz-ani-checklist-middle-tick;
+    transform-origin: 8.35px 14.18px;
+    opacity: 0;
+  }
+  @keyframes cz-ani-checklist-middle-tick {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    30% {
+      transform: translate(-0.02px, -0.35px) rotate(11deg);
+      opacity: 0;
+    }
+    38% {
+      transform: translate(0, 0.08px) rotate(-6deg);
+      opacity: 1;
+    }
+    47%,
+    81% {
+      transform: none;
+      opacity: 1;
+    }
+    88% {
+      transform: translate(-0.03px, -0.17px) rotate(9deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-checklist [data-part="bottom-dot"] {
+    --cz-ani-track: cz-ani-checklist-bottom-dot;
+  }
+  @keyframes cz-ani-checklist-bottom-dot {
+    0%,
+    45%,
+    91%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    49% {
+      transform: translate(-0.33px, 0.46px);
+      opacity: 1;
+    }
+    54% {
+      transform: translate(-0.38px, 0.73px);
+      opacity: 0;
+    }
+    82% {
+      transform: translate(-0.39px, 0.78px);
+      opacity: 0;
+    }
+    87% {
+      transform: translate(-0.36px, 0.52px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-checklist [data-part="bottom-tick"] {
+    --cz-ani-track: cz-ani-checklist-bottom-tick;
+    transform-origin: 8.35px 18.11px;
+    opacity: 0;
+  }
+  @keyframes cz-ani-checklist-bottom-tick {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    46% {
+      transform: translate(-0.02px, -0.35px) rotate(11deg);
+      opacity: 0;
+    }
+    54% {
+      transform: translate(0, 0.08px) rotate(-6deg);
+      opacity: 1;
+    }
+    63%,
+    84% {
+      transform: none;
+      opacity: 1;
+    }
+    91% {
+      transform: translate(-0.03px, -0.17px) rotate(9deg);
+      opacity: 0;
+    }
+  }
+}

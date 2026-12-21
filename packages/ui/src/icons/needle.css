@@ -1,0 +1,70 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Needle. */
+  .cz-ani-needle {
+    --cz-ani-span: 1510ms;
+  }
+  .cz-ani-needle [data-part="case"] {
+    --cz-ani-track: cz-ani-needle-case;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.27, 1);
+  }
+  @keyframes cz-ani-needle-case {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.56px, 0.35px) rotate(-6deg);
+    }
+    33% {
+      transform: translate(1.12px, -0.58px) rotate(13deg);
+    }
+    46% {
+      transform: translate(0.62px, -0.27px) rotate(8deg);
+    }
+    65% {
+      transform: translate(-1.04px, 0.74px) rotate(-11deg);
+    }
+    78% {
+      transform: translate(0.21px, -0.33px) rotate(3.5deg);
+    }
+    88% {
+      transform: translate(-0.09px, 0.12px) rotate(-1.3deg);
+    }
+  }
+  .cz-ani-needle [data-part="needle"] {
+    --cz-ani-track: cz-ani-needle-needle;
+    animation-timing-function: cubic-bezier(0.39, 0, 0.56, 1);
+  }
+  @keyframes cz-ani-needle-needle {
+    0%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: rotate(20deg);
+    }
+    35% {
+      transform: rotate(-159deg);
+    }
+    44% {
+      transform: rotate(-135deg);
+    }
+    48% {
+      transform: rotate(-142deg);
+    }
+    70% {
+      transform: rotate(30deg);
+    }
+    80% {
+      transform: rotate(-15deg);
+    }
+    88% {
+      transform: rotate(6deg);
+    }
+    94% {
+      transform: rotate(-2deg);
+    }
+  }
+}

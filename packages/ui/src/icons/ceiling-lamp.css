@@ -1,0 +1,167 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Lamp. */
+  .cz-ani-ceiling-lamp {
+    --cz-ani-span: 1800ms;
+  }
+  /* The first rotation follows the cord. Offset the pivot to turn the reflection and beams independently. */
+  .cz-ani-ceiling-lamp [data-part] {
+    animation-timing-function: cubic-bezier(0.364, 0, 0.636, 1);
+  }
+  .cz-ani-ceiling-lamp [data-part="cord"] {
+    --cz-ani-track: cz-ani-ceiling-lamp-cord;
+    transform-origin: 12px 1.95px;
+  }
+  @keyframes cz-ani-ceiling-lamp-cord {
+    0% {
+      transform: rotate(0deg);
+    }
+    10% {
+      transform: rotate(-6deg);
+    }
+    27% {
+      transform: rotate(18.3deg);
+    }
+    46% {
+      transform: rotate(-14.8deg);
+    }
+    64% {
+      transform: rotate(7.7deg);
+    }
+    80% {
+      transform: rotate(-3.1deg);
+    }
+    91% {
+      transform: rotate(0.76deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-ceiling-lamp [data-part="sheen"] {
+    --cz-ani-track: cz-ani-ceiling-lamp-sheen;
+    transform-origin: 12px 1.95px;
+  }
+  @keyframes cz-ani-ceiling-lamp-sheen {
+    0% {
+      transform: rotate(0deg) translateY(10.65px) rotate(0deg) translateY(-10.65px);
+    }
+    10% {
+      transform: rotate(-6deg) translateY(10.65px) rotate(-8deg) translateY(-10.65px);
+    }
+    27% {
+      transform: rotate(18.3deg) translateY(10.65px) rotate(52deg) translateY(-10.65px);
+    }
+    46% {
+      transform: rotate(-14.8deg) translateY(10.65px) rotate(-9deg) translateY(-10.65px);
+    }
+    64% {
+      transform: rotate(7.7deg) translateY(10.65px) rotate(17deg) translateY(-10.65px);
+    }
+    80% {
+      transform: rotate(-3.1deg) translateY(10.65px) rotate(-4deg) translateY(-10.65px);
+    }
+    91% {
+      transform: rotate(0.76deg) translateY(10.65px) rotate(1deg) translateY(-10.65px);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg) translateY(10.65px) rotate(0deg) translateY(-10.65px);
+    }
+  }
+  .cz-ani-ceiling-lamp [data-part="west"] {
+    --cz-ani-track: cz-ani-ceiling-lamp-west;
+    transform-origin: 12px 1.95px;
+  }
+  @keyframes cz-ani-ceiling-lamp-west {
+    0% {
+      transform: rotate(0deg) translateY(11.55px) rotate(0deg) translateY(-11.55px);
+    }
+    10% {
+      transform: rotate(-6deg) translateY(11.55px) rotate(-10deg) translateY(-11.55px);
+    }
+    27% {
+      transform: rotate(18.3deg) translateY(11.55px) rotate(-15deg) translateY(-11.55px);
+    }
+    46% {
+      transform: rotate(-14.8deg) translateY(11.55px) rotate(7deg) translateY(-11.55px);
+    }
+    64% {
+      transform: rotate(7.7deg) translateY(11.55px) rotate(-5deg) translateY(-11.55px);
+    }
+    80% {
+      transform: rotate(-3.1deg) translateY(11.55px) rotate(4deg) translateY(-11.55px);
+    }
+    91% {
+      transform: rotate(0.76deg) translateY(11.55px) rotate(-2deg) translateY(-11.55px);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg) translateY(11.55px) rotate(0deg) translateY(-11.55px);
+    }
+  }
+  .cz-ani-ceiling-lamp [data-part="south"] {
+    --cz-ani-track: cz-ani-ceiling-lamp-south;
+    transform-origin: 12px 1.95px;
+  }
+  @keyframes cz-ani-ceiling-lamp-south {
+    0% {
+      transform: rotate(0deg) translateY(11.55px) rotate(0deg) translateY(-11.55px);
+    }
+    10% {
+      transform: rotate(-6deg) translateY(11.55px) rotate(2deg) translateY(-11.55px);
+    }
+    27% {
+      transform: rotate(18.3deg) translateY(11.55px) rotate(-4deg) translateY(-11.55px);
+    }
+    46% {
+      transform: rotate(-14.8deg) translateY(11.55px) rotate(9deg) translateY(-11.55px);
+    }
+    64% {
+      transform: rotate(7.7deg) translateY(11.55px) rotate(-7deg) translateY(-11.55px);
+    }
+    80% {
+      transform: rotate(-3.1deg) translateY(11.55px) rotate(4deg) translateY(-11.55px);
+    }
+    91% {
+      transform: rotate(0.76deg) translateY(11.55px) rotate(-1deg) translateY(-11.55px);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg) translateY(11.55px) rotate(0deg) translateY(-11.55px);
+    }
+  }
+  .cz-ani-ceiling-lamp [data-part="east"] {
+    --cz-ani-track: cz-ani-ceiling-lamp-east;
+    transform-origin: 12px 1.95px;
+  }
+  @keyframes cz-ani-ceiling-lamp-east {
+    0% {
+      transform: rotate(0deg) translateY(11.55px) rotate(0deg) translateY(-11.55px);
+    }
+    10% {
+      transform: rotate(-6deg) translateY(11.55px) rotate(11deg) translateY(-11.55px);
+    }
+    27% {
+      transform: rotate(18.3deg) translateY(11.55px) rotate(8deg) translateY(-11.55px);
+    }
+    46% {
+      transform: rotate(-14.8deg) translateY(11.55px) rotate(13deg) translateY(-11.55px);
+    }
+    64% {
+      transform: rotate(7.7deg) translateY(11.55px) rotate(-8deg) translateY(-11.55px);
+    }
+    80% {
+      transform: rotate(-3.1deg) translateY(11.55px) rotate(2deg) translateY(-11.55px);
+    }
+    91% {
+      transform: rotate(0.76deg) translateY(11.55px) rotate(-2deg) translateY(-11.55px);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg) translateY(11.55px) rotate(0deg) translateY(-11.55px);
+    }
+  }
+}

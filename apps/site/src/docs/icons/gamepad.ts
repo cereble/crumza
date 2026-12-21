@@ -6,11 +6,5 @@ export const gamepad: IconDoc = {
   group: 'Play',
   summary: 'Connects a game controller.',
   tags: ['gamepad', 'controller', 'game', 'gaming', 'console'],
-  designs: [
-    {
-      id: 'gamepad',
-      label: 'Gamepad',
-      motion: 'A roll of the D-pad tilts the controller, then two taps kick it back.',
-    },
-  ],
+  motion: 'A roll of the D-pad tilts the controller, then two taps kick it back.',
 };

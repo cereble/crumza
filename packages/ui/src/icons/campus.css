@@ -1,0 +1,181 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Campus. */
+  .cz-ani-campus {
+    --cz-ani-span: 1620ms;
+  }
+  .cz-ani-campus [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-campus [data-part="sun"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-campus-sun;
+  }
+  @keyframes cz-ani-campus-sun {
+    0%,
+    100% {
+      transform: translate(-2.52px, 9px);
+      opacity: 0;
+    }
+    8% {
+      transform: translate(-2.52px, 7.23px);
+      opacity: 0;
+    }
+    24% {
+      transform: translate(-1.33px, 1.16px);
+      opacity: 1;
+    }
+    37% {
+      transform: translate(-0.36px, 0.52px);
+      opacity: 1;
+    }
+    57% {
+      transform: translate(0.21px, 0.46px);
+      opacity: 1;
+    }
+    74% {
+      transform: translate(1.26px, 1.11px);
+      opacity: 1;
+    }
+    91% {
+      transform: translate(-0.43px, 8.17px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-campus [data-part="pennant"] {
+    --cz-ani-track: cz-ani-campus-pennant;
+    transform-origin: 3.28px 5.57px;
+  }
+  @keyframes cz-ani-campus-pennant {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0px, 0.51px) rotate(2deg);
+    }
+    27% {
+      transform: translate(0px, -0.37px) rotate(-12deg);
+    }
+    37% {
+      transform: translate(0px, -0.12px) rotate(6deg);
+    }
+    51% {
+      transform: translate(0px, -0.19px) rotate(-11deg);
+    }
+    63% {
+      transform: translate(0px, 0.21px) rotate(6deg);
+    }
+    76% {
+      transform: translate(0px, -0.18px) rotate(-8deg);
+    }
+    87% {
+      transform: translate(0px, 0.19px) rotate(2deg);
+    }
+  }
+  .cz-ani-campus [data-part="west"] {
+    --cz-ani-track: cz-ani-campus-west;
+  }
+  @keyframes cz-ani-campus-west {
+    0%,
+    8%,
+    59%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    18%,
+    28% {
+      transform: translate(0px, 0.64px);
+      opacity: 0;
+    }
+    39% {
+      transform: translate(0px, -0.48px);
+      opacity: 1;
+    }
+    50% {
+      transform: translate(0px, 0.07px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-campus [data-part="middle"] {
+    --cz-ani-track: cz-ani-campus-middle;
+  }
+  @keyframes cz-ani-campus-middle {
+    0%,
+    12%,
+    63%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    22%,
+    32% {
+      transform: translate(0px, 0.64px);
+      opacity: 0;
+    }
+    43% {
+      transform: translate(0px, -0.48px);
+      opacity: 1;
+    }
+    54% {
+      transform: translate(0px, 0.07px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-campus [data-part="east"] {
+    --cz-ani-track: cz-ani-campus-east;
+  }
+  @keyframes cz-ani-campus-east {
+    0%,
+    16%,
+    67%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    26%,
+    36% {
+      transform: translate(0px, 0.64px);
+      opacity: 0;
+    }
+    47% {
+      transform: translate(0px, -0.48px);
+      opacity: 1;
+    }
+    58% {
+      transform: translate(0px, 0.07px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-campus [data-part="rays"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-campus-rays;
+    transform-origin: 16.83px 5.91px;
+  }
+  @keyframes cz-ani-campus-rays {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    29% {
+      transform: rotate(-11deg);
+      opacity: 0;
+    }
+    39%,
+    56% {
+      transform: rotate(2deg);
+      opacity: 1;
+    }
+    50% {
+      transform: rotate(-6deg);
+      opacity: 1;
+    }
+    65% {
+      transform: rotate(5deg);
+      opacity: 0;
+    }
+  }
+}

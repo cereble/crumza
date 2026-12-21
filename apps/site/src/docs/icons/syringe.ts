@@ -6,11 +6,5 @@ export const syringe: IconDoc = {
   group: 'Health',
   summary: 'Records an injection or vaccination.',
   tags: ['syringe', 'records', 'injection', 'vaccination'],
-  designs: [
-    {
-      id: 'syringe',
-      label: 'Syringe',
-      motion: 'The plunger presses in and a drop falls from the tip.',
-    },
-  ],
+  motion: 'The plunger presses in and a drop falls from the tip.',
 };

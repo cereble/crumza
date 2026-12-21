@@ -6,11 +6,5 @@ export const tablet: IconDoc = {
   group: 'Devices',
   summary: 'Previews a layout at tablet size.',
   tags: ['tablet', 'previews', 'layout', 'size'],
-  designs: [
-    {
-      id: 'tablet',
-      label: 'Tablet',
-      motion: 'The tablet turns to landscape. The home bar swings to the new bottom edge and back.',
-    },
-  ],
+  motion: 'The tablet turns to landscape. The home bar swings to the new bottom edge and back.',
 };

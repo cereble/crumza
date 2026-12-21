@@ -1,0 +1,124 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Round brush. */
+  .cz-ani-round-brush {
+    --cz-ani-span: 1400ms;
+  }
+  .cz-ani-round-brush [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+  }
+  .cz-ani-round-brush [data-part="sweep"] {
+    --cz-ani-track: cz-ani-round-brush-sweep;
+    transform-origin: 10px 13.8px;
+  }
+  .cz-ani-round-brush [data-part="press"] {
+    --cz-ani-track: cz-ani-round-brush-press;
+  }
+  .cz-ani-round-brush [data-part="brush"] {
+    --cz-ani-track: cz-ani-round-brush-brush;
+    transform-origin: 12.21px 11.68px;
+  }
+  @keyframes cz-ani-round-brush-sweep {
+    0%,
+    8%,
+    71%,
+    100% {
+      transform: rotate(0);
+    }
+    34%,
+    40% {
+      transform: rotate(92deg);
+    }
+  }
+  /* During the sweep the tip at (12.21, 11.68) stays on the arc endpoint at (16.981, 14.781). */
+  @keyframes cz-ani-round-brush-press {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.21px, -0.17px);
+    }
+    34%,
+    71% {
+      transform: translate(4.771px, 3.101px);
+    }
+    85% {
+      transform: translate(-0.46px, -0.38px);
+    }
+    93% {
+      transform: translate(0.17px, 0.14px);
+    }
+  }
+  @keyframes cz-ani-round-brush-brush {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    8% {
+      transform: rotate(-2deg);
+    }
+    34%,
+    40% {
+      transform: rotate(-106deg);
+    }
+    71% {
+      transform: rotate(-31deg);
+    }
+    85% {
+      transform: rotate(1deg);
+    }
+    93% {
+      transform: rotate(-1deg);
+    }
+  }
+  .cz-ani-round-brush [data-part="flick"] {
+    --cz-ani-track: cz-ani-round-brush-flick;
+  }
+  .cz-ani-round-brush [data-part="drop"] {
+    --cz-ani-track: cz-ani-round-brush-drop;
+  }
+  @keyframes cz-ani-round-brush-flick {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    76% {
+      opacity: 0;
+      transform: translate(-1.12px, 1.3px);
+    }
+    85% {
+      opacity: 1;
+      transform: none;
+    }
+    94% {
+      opacity: 0;
+      transform: translate(0.48px, -0.79px);
+    }
+  }
+  @keyframes cz-ani-round-brush-drop {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    73% {
+      opacity: 0;
+      transform: translate(-0.68px, -1.55px);
+    }
+    79% {
+      opacity: 1;
+      transform: translate(-0.3px, -0.6px);
+    }
+    83% {
+      opacity: 1;
+      transform: none;
+    }
+    90% {
+      opacity: 0;
+      transform: translate(0.44px, 1.3px);
+    }
+  }
+}

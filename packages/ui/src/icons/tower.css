@@ -1,0 +1,165 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Tower. */
+  .cz-ani-tower {
+    --cz-ani-span: 1480ms;
+  }
+  /* Slide the two faces along their shared corner without changing the window spacing. */
+  .cz-ani-tower [data-part="front"] {
+    --cz-ani-track: cz-ani-tower-front;
+    transform-origin: 8.43px 12px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-tower-front {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    15% {
+      transform: translate(0px, -0.55px);
+    }
+    42% {
+      transform: translate(0px, 1.19px);
+    }
+    53% {
+      transform: translate(0px, 1.12px);
+    }
+    79% {
+      transform: translate(0px, -0.24px);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-tower [data-part="side"] {
+    --cz-ani-track: cz-ani-tower-side;
+    transform-origin: 17.1px 12px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-tower-side {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    15% {
+      transform: translate(0px, 0.66px);
+    }
+    42% {
+      transform: translate(0px, -1.25px);
+    }
+    53% {
+      transform: translate(0px, -1.18px);
+    }
+    79% {
+      transform: translate(0px, 0.32px);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-tower [data-part="lift"] {
+    --cz-ani-track: cz-ani-tower-lift;
+    transform-origin: 17.1px 14.14px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-tower-lift {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    14% {
+      transform: translate(0px, 0.22px);
+    }
+    44% {
+      transform: translate(0px, -4.37px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    53% {
+      transform: translate(0px, -4.27px);
+    }
+    84% {
+      transform: translate(0px, 0.14px);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  /* Start each shade as the lift passes its floor. */
+  .cz-ani-tower [data-part="upper"] {
+    --cz-ani-track: cz-ani-tower-upper;
+    transform-origin: 8.43px 8.42px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-tower-upper {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    18% {
+      transform: rotate(-4deg);
+    }
+    45% {
+      transform: rotate(29deg);
+    }
+    80% {
+      transform: rotate(-5deg);
+    }
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-tower [data-part="middle"] {
+    --cz-ani-track: cz-ani-tower-middle;
+    transform-origin: 8.43px 12px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-tower-middle {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    14% {
+      transform: rotate(-12deg);
+    }
+    41% {
+      transform: rotate(17deg);
+    }
+    76% {
+      transform: rotate(-5deg);
+    }
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-tower [data-part="lower"] {
+    --cz-ani-track: cz-ani-tower-lower;
+    transform-origin: 8.43px 15.58px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-tower-lower {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    10% {
+      transform: rotate(-17deg);
+    }
+    37% {
+      transform: rotate(6deg);
+    }
+    72% {
+      transform: rotate(-5deg);
+    }
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

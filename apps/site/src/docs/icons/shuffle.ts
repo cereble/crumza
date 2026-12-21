@@ -6,11 +6,5 @@ export const shuffle: IconDoc = {
   group: 'Media',
   summary: 'Plays tracks in a random order.',
   tags: ['shuffle', 'plays', 'tracks', 'random', 'order'],
-  designs: [
-    {
-      id: 'shuffle',
-      label: 'Shuffle',
-      motion: 'Each arrow swings toward the other and springs back into its lane.',
-    },
-  ],
+  motion: 'Each arrow swings toward the other and springs back into its lane.',
 };

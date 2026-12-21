@@ -6,11 +6,5 @@ export const crosshair: IconDoc = {
   group: 'Places',
   summary: 'Positions a target precisely.',
   tags: ['crosshair', 'positions', 'target', 'precisely'],
-  designs: [
-    {
-      id: 'crosshair',
-      label: 'Crosshair',
-      motion: 'The four sights twist open around a growing point, then snap back into focus.',
-    },
-  ],
+  motion: 'The four sights twist open around a growing point, then snap back into focus.',
 };

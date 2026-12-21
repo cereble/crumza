@@ -6,11 +6,5 @@ export const currencyDollar: IconDoc = {
   group: 'Shopping',
   summary: 'Displays a price in dollars.',
   tags: ['currency', 'dollar', 'displays', 'price', 'dollars'],
-  designs: [
-    {
-      id: 'currency-dollar',
-      label: 'Currency dollar',
-      motion: 'The dollar rocks back as its stem splits in two, then the strokes snap together.',
-    },
-  ],
+  motion: 'The dollar rocks back as its stem splits in two, then the strokes snap together.',
 };

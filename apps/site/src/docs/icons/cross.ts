@@ -6,11 +6,5 @@ export const cross: IconDoc = {
   group: 'Objects',
   summary: 'Marks a Christian landmark or service.',
   tags: ['cross', 'christian', 'landmark', 'service'],
-  designs: [
-    {
-      id: 'cross',
-      label: 'Cross',
-      motion: 'The cross traces a downward stroke, then sweeps from left to right.',
-    },
-  ],
+  motion: 'The cross traces a downward stroke, then sweeps from left to right.',
 };

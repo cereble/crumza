@@ -6,11 +6,5 @@ export const repeat: IconDoc = {
   group: 'Media',
   summary: 'Cycles through the queue again.',
   tags: ['repeat', 'cycles', 'through', 'queue', 'again'],
-  designs: [
-    {
-      id: 'repeat',
-      label: 'Repeat',
-      motion: 'The top arrow darts right, then the lower one springs left.',
-    },
-  ],
+  motion: 'The top arrow darts right, then the lower one springs left.',
 };

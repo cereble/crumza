@@ -40,8 +40,13 @@ export function tally(icons: Iterable<Searchable>, words: readonly string[]): Ma
   return found;
 }
 
-/** Where a found icon ranks by its names, each as its words: 0 for an exact name, 1 for a name the query starts. */
+/**
+ * Where a found icon ranks by its names, each as its words: 0 for an exact name, 1 for a name the query starts, 2
+ * for a name that holds every word of the query, and 3 for an icon only its tags found.
+ */
 export function nameRank(names: readonly string[], words: readonly string[]): number {
   const key = words.join(' ');
-  return names.includes(key) ? 0 : names.some((name) => name.startsWith(key)) ? 1 : 2;
+  if (names.includes(key)) return 0;
+  if (names.some((name) => name.startsWith(key))) return 1;
+  return names.some((name) => matchesIcon(name, words)) ? 2 : 3;
 }

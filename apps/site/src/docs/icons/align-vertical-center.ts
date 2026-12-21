@@ -6,11 +6,5 @@ export const alignVerticalCenter: IconDoc = {
   group: 'Typography',
   summary: 'Lines up objects at their vertical midpoints.',
   tags: ['align', 'vertical', 'center', 'lines', 'objects', 'their', 'midpoints'],
-  designs: [
-    {
-      id: 'align-vertical-center',
-      label: 'Align vertical center',
-      motion: 'The bars slide past each other, then their midpoints spring back into alignment.',
-    },
-  ],
+  motion: 'The bars slide past each other, then their midpoints spring back into alignment.',
 };

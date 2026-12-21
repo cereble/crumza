@@ -6,11 +6,5 @@ export const fileX: IconDoc = {
   group: 'Files',
   summary: 'Discards a file.',
   tags: ['file', 'x', 'discards'],
-  designs: [
-    {
-      id: 'file-x',
-      label: 'File x',
-      motion: 'The cross darts left and right, tipping the page with each bounce.',
-    },
-  ],
+  motion: 'The cross darts left and right, tipping the page with each bounce.',
 };

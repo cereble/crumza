@@ -6,11 +6,5 @@ export const caretDown: IconDoc = {
   group: 'Navigation',
   summary: 'Opens a list of options.',
   tags: ['caret', 'down', 'list', 'options'],
-  designs: [
-    {
-      id: 'caret-down',
-      label: 'Caret down',
-      motion: 'The wedge tips back, drops point first and rocks to a stop.',
-    },
-  ],
+  motion: 'The wedge tips back, drops point first and rocks to a stop.',
 };

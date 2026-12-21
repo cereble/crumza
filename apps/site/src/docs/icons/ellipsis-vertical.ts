@@ -6,11 +6,5 @@ export const ellipsisVertical: IconDoc = {
   group: 'Navigation',
   summary: 'Opens more actions for the selected item.',
   tags: ['ellipsis', 'vertical', 'more', 'actions', 'selected', 'item'],
-  designs: [
-    {
-      id: 'ellipsis-vertical',
-      label: 'Ellipsis vertical',
-      motion: 'Three dots reveal a menu and the middle row nudges its chevron forward.',
-    },
-  ],
+  motion: 'Three dots reveal a menu and the middle row nudges its chevron forward.',
 };

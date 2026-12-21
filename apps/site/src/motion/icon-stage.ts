@@ -13,7 +13,7 @@ import {
 } from '../crumza/lib/motion';
 import { highlight } from '../docs/highlight';
 import { ensureMotionSheet } from '../icon-motion';
-import { type DesignSource, htmlCode, type IconLook, reactCode, STAGE_LOOK } from '../pages/icon-code';
+import { htmlCode, type IconLook, type IconSource, reactCode, STAGE_LOOK } from '../pages/icon-code';
 import type { StageIcon } from '../pages/icon-showcase';
 import { choices } from './choices';
 import type { FieldIcon, IconField } from './icon-field';
@@ -31,7 +31,7 @@ export interface IconStage {
 /** Below this width the stage is a bottom sheet, as the site's phone layout begins. */
 const PHONE = '(max-width: 719.98px)';
 
-/** A design's markup as it is drawn, without what this page set on it. */
+/** An icon's markup as it is drawn, without what this page set on it. */
 const markupOf = (svg: SVGSVGElement): string => {
   const copy = svg.cloneNode(true) as SVGSVGElement;
   copy.removeAttribute('data-playing');
@@ -42,8 +42,8 @@ const markupOf = (svg: SVGSVGElement): string => {
 
 /**
  * The stage: a dialog on wider screens, a bottom sheet with the kit's sheet motion on phones. The chosen icon travels
- * from the field into it and back. Live controls set its size, style, colour, speed and what plays it, the designs
- * switch, X-ray pulls it apart into its named parts, and the install command and code follow every change.
+ * from the field into it and back. Live controls set its size, style, colour, speed and what plays it, X-ray pulls it
+ * apart into its named parts, and the install command and code follow every change.
  */
 export function iconStage(dialog: HTMLDialogElement): IconStage {
   const find = <T extends Element>(selector: string): T => {
@@ -58,7 +58,6 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
   const big = find<HTMLElement>('[data-icon-big]');
   const xrayBox = find<HTMLElement>('[data-icon-xray]');
   const xrayToggle = find<HTMLInputElement>('[data-icon-xray-toggle]');
-  const designs = find<HTMLElement>('[data-icon-designs]');
   const name = find<HTMLElement>('[data-icon-name]');
   const summary = find<HTMLElement>('[data-icon-summary]');
   const motion = find<HTMLElement>('[data-icon-motion]');
@@ -72,7 +71,6 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
 
   let field: IconField | null = null;
   let icon: FieldIcon | null = null;
-  let design = 0;
   let look: IconLook = { ...STAGE_LOOK };
   let xray = false;
   let mode: 'dialog' | 'sheet' = 'dialog';
@@ -85,7 +83,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
   const drawn = (): SVGSVGElement | null => big.querySelector('svg');
   const player = iconPlayer(dialog, big);
   const { replay } = player;
-  // Each icon's designs, words and code come in a small file of its own, fetched once and kept.
+  // Each icon's words and code come in a small file of its own, fetched once and kept.
   const where = dialog.dataset.iconData ?? '/icons/data/';
   const known = new Map<string, StageIcon>();
   const revision = dialog.dataset.iconRevision;
@@ -108,7 +106,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
         }
         if (arrived) {
           known.set(slug, arrived);
-          if (arrived.designs.length > 1) ensureMotionSheet(arrived.sheet);
+          ensureMotionSheet(arrived.sheet);
         }
         // A request that failed may be asked again.
         else asked.delete(slug);
@@ -118,11 +116,9 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     return request;
   };
   const info = (): StageIcon | undefined => (icon ? known.get(icon.slug) : undefined);
-  const source = (): DesignSource | null => {
-    const chosen = info()?.designs[design];
-    return icon && chosen
-      ? { slug: icon.slug, name: chosen.label, component: chosen.component, markup: chosen.markup }
-      : null;
+  const source = (): IconSource | null => {
+    const data = info();
+    return icon && data ? { slug: icon.slug, name: icon.name, component: data.component, markup: data.markup } : null;
   };
 
   // The code follows every change, once a frame.
@@ -137,8 +133,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
         reactPanel.textContent = '';
         return;
       }
-      if (icon)
-        docs.href = `/docs/icons/${icon.slug}/${look.variant === 'fill' ? '?style=solid' : ''}${design ? `#${info()?.designs[design]?.id ?? ''}` : ''}`;
+      if (icon) docs.href = `/docs/icons/${icon.slug}/${look.variant === 'fill' ? '?style=solid' : ''}`;
       htmlPanel.innerHTML = highlight(htmlCode(chosen, look), 'html');
       reactPanel.innerHTML = highlight(reactCode(chosen, look), 'tsx');
     });
@@ -146,17 +141,12 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
 
   /** Sets the look on the drawing and on what draws beside it: the well's parts, and the copy in flight. */
   const dress = (): void => {
-    player.setDuration((info()?.designs[design]?.duration ?? Number(icon?.button.dataset.ms ?? 0)) / look.speed);
+    player.setDuration((info()?.duration ?? Number(icon?.button.dataset.ms ?? 0)) / look.speed);
     for (const host of [well, flyer]) {
       host.style.setProperty('--cz-ani-speed', String(look.speed));
       host.style.setProperty('--stage-ink', look.colour ?? 'var(--cz-ink)');
     }
-    for (const sprite of [
-      drawn(),
-      flyer.querySelector('svg'),
-      ...designs.querySelectorAll('svg'),
-      ...xrayBox.querySelectorAll('svg'),
-    ]) {
+    for (const sprite of [drawn(), flyer.querySelector('svg'), ...xrayBox.querySelectorAll('svg')]) {
       if (sprite) sprite.dataset.variant = look.variant;
     }
     for (const svg of [drawn(), flyer.querySelector('svg')]) {
@@ -167,24 +157,23 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     }
   };
 
-  /** Draws the chosen design large, from the stage's data, or from the field's own drawing until that arrives. */
+  /** Draws the icon large, from the stage's data, or from the field's own drawing until that arrives. */
   const draw = (): void => {
-    const chosen = info()?.designs[design];
+    const data = info();
     player.reset();
-    big.innerHTML = chosen?.markup ?? (icon ? markupOf(icon.glyph) : '');
+    big.innerHTML = data?.markup ?? (icon ? markupOf(icon.glyph) : '');
     dress();
-    motion.textContent = chosen?.motion ?? '';
-    if (icon) name.textContent = design === 0 ? icon.name : (chosen?.label ?? icon.name);
+    motion.textContent = data?.motion ?? '';
     if (xray) apart(true);
     code();
   };
 
-  /** The words, the designs and the commands of the open icon. */
+  /** The words and the commands of the open icon. */
   const fill = (): void => {
     if (!icon) return;
     const data = info();
     refresh.hidden = !stale.has(icon.slug);
-    name.textContent = design === 0 ? icon.name : (data?.designs[design]?.label ?? icon.name);
+    name.textContent = icon.name;
     summary.textContent = data?.summary ?? '';
     well.setAttribute('aria-label', `Play ${icon.name}`);
     const command = `npx crumza add icon-${icon.slug}`;
@@ -193,24 +182,6 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     install.setAttribute('aria-label', `Copy ${command}`);
     docs.href = `/docs/icons/${icon.slug}/${look.variant === 'fill' ? '?style=solid' : ''}`;
     docsLabel.textContent = `${icon.name} in the docs`;
-    const labels = [...designs.querySelectorAll('label')];
-    labels.forEach((label, i) => {
-      const each = data?.designs[i];
-      label.hidden = !each;
-      const radio = label.querySelector('input');
-      if (radio) radio.checked = i === design;
-      const glyph = label.querySelector('[data-icon-design-glyph]');
-      const words = label.querySelector('[data-icon-design-name]');
-      if (!each || !glyph || !words) return;
-      glyph.innerHTML = each.markup.replace('<svg ', '<svg style="--cz-ani-size: 20px" ');
-      words.textContent = each.label;
-      label.title = each.label;
-      const thumbnail = glyph.querySelector('svg');
-      if (thumbnail) thumbnail.dataset.variant = look.variant;
-    });
-    designs.hidden = (data?.designs.length ?? 1) < 2;
-    // The plate finds the chosen design once the stage has its size.
-    designs.querySelector('input:checked')?.dispatchEvent(new Event('change', { bubbles: true }));
     code();
   };
 
@@ -409,7 +380,6 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     if (dialog.open || !field) return;
     const mine = ++generation;
     icon = target;
-    design = Number(target.button.dataset.design ?? 0);
     setXray(false, true);
     fill();
     draw();
@@ -418,13 +388,8 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       void prepare(target.slug).then((arrived) => {
         if (!arrived || icon !== target || mine !== generation) return;
         fill();
-        if (design !== 0) {
-          draw();
-          if (flyer.childElementCount && drawn()) big.querySelector('svg')?.style.setProperty('visibility', 'hidden');
-        } else {
-          dress();
-          motion.textContent = info()?.designs[design]?.motion ?? '';
-        }
+        dress();
+        motion.textContent = arrived.motion;
       });
     }
     mode = matchMedia(PHONE).matches ? 'sheet' : 'dialog';
@@ -566,19 +531,6 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     if (svg && !xray && look.plays !== 'loop') replay(svg);
   });
 
-  designs.addEventListener('change', (event) => {
-    const chosen = Number((event.target as HTMLInputElement).value);
-    if (!icon || closing || chosen === design || !info()?.designs[chosen]) return;
-    // Retire the incoming copy before drawing a different design. The surface can finish opening.
-    if (flyer.childElementCount) land();
-    design = chosen;
-    draw();
-    const svg = drawn();
-    if (!svg || byKeyboard() || calm()) return;
-    void animate(svg, { scale: [0.55, 1] }, springEasing(SPRING.pop));
-    void animate(svg, { opacity: [0, 1] }, { duration: 160, easing: EASE_OUT });
-    if (look.plays !== 'loop' && !xray) replay(svg);
-  });
   xrayToggle.addEventListener('change', () => {
     if (closing) return;
     if (flyer.childElementCount) land();

@@ -6,11 +6,5 @@ export const info: IconDoc = {
   group: 'Status',
   summary: 'Opens a short explanation.',
   tags: ['info', 'short', 'explanation'],
-  designs: [
-    {
-      id: 'info',
-      label: 'Info',
-      motion: 'The stem lifts to let the dot loop underneath, then catches it.',
-    },
-  ],
+  motion: 'The stem lifts to let the dot loop underneath, then catches it.',
 };

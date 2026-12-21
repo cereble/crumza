@@ -6,11 +6,5 @@ export const zoomOut: IconDoc = {
   group: 'Actions',
   summary: 'Reduces the magnification of the current view.',
   tags: ['zoom', 'out', 'reduces', 'magnification', 'current', 'view'],
-  designs: [
-    {
-      id: 'zoom-out',
-      label: 'Zoom out',
-      motion: 'The minus sign contracts as the lens sweeps down and left.',
-    },
-  ],
+  motion: 'The minus sign contracts as the lens sweeps down and left.',
 };

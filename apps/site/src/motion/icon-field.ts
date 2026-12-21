@@ -1,7 +1,7 @@
 import { reveal } from '../crumza/lib/dom';
 import { animate, byKeyboard, calm, EASE_OUT, glide, roll, SPRING, Spring } from '../crumza/lib/motion';
 import { swallowClick } from '../crumza/lib/motion/env';
-import { tally as countFound, inSet, queryWords } from '../icon-search';
+import { tally as countFound, inSet, nameRank, queryWords, searchTerms } from '../icon-search';
 import type { StageIcon } from '../pages/icon-showcase';
 
 /** An icon in the field, as the stage takes it. */
@@ -33,7 +33,7 @@ class Cell implements FieldIcon {
   readonly group: string;
   readonly keywords: string;
   /** How long one play lasts. */
-  ms: number;
+  readonly ms: number;
   /** In the current set; a cell on its way out is not. */
   shown: boolean;
   /** Shrinking away, pinned where it was drawn, out of the grid. */
@@ -162,32 +162,6 @@ export function iconField(
     link.replaceWith(button);
     cells.push(new Cell(button, glyph, changed, gone));
   }
-  const originals = new WeakMap<Cell, SVGSVGElement>();
-  const preview = (cell: Cell, index: number) => {
-    if (cell.button.dataset.design === String(index)) return;
-    cell.button.dataset.design = String(index);
-    const original = originals.get(cell);
-    if (!index) {
-      cell.ms = Number(cell.button.dataset.ms) || 1500;
-      if (original) {
-        cell.glyph.innerHTML = original.innerHTML;
-        cell.glyph.setAttribute('class', original.getAttribute('class') ?? '');
-      }
-      return;
-    }
-    if (!original) originals.set(cell, cell.glyph.cloneNode(true) as SVGSVGElement);
-    void stage.interest(cell.slug).then((data) => {
-      const choice = data?.designs[index];
-      if (!choice || cell.button.dataset.design !== String(index)) return;
-      const holder = document.createElement('template');
-      holder.innerHTML = choice.markup;
-      const glyph = holder.content.querySelector('svg');
-      if (!glyph) return;
-      cell.ms = choice.duration;
-      cell.glyph.setAttribute('class', glyph.getAttribute('class') ?? '');
-      cell.glyph.replaceChildren(...glyph.childNodes);
-    });
-  };
   const byButton = new Map<HTMLElement, Cell>(cells.map((cell) => [cell.button, cell]));
   const cellAt = (target: EventTarget | null): Cell | undefined => {
     const button = target instanceof Element ? target.closest<HTMLButtonElement>('.icon-cell') : null;
@@ -576,21 +550,7 @@ export function iconField(
           cell.leaving = false;
           unpin(cell);
         }
-        const slug = cell.slug.replaceAll('-', ' ');
-        const labels = cell.button.dataset.variants?.split('|') ?? [];
-        // The search terms find a design; its own name, accents and all, is what the cell shows.
-        const names = cell.button.dataset.labels?.split('|') ?? labels;
-        const ids = cell.button.dataset.designs?.split('|') ?? [];
-        const id = ids.indexOf(words.join('-'));
-        const alt = id >= 0 ? id : labels.indexOf(typed);
-        const exact = typed === slug || typed === cell.name.toLowerCase();
-        preview(cell, Math.max(0, alt));
-        const named = alt > 0 ? `${names[alt]} icon` : `${cell.name} icon`;
-        if (cell.button.getAttribute('aria-label') !== named) cell.button.setAttribute('aria-label', named);
-        if (typed) score.set(cell, exact ? 0 : alt >= 0 ? 1 : slug.startsWith(typed) ? 2 : 3);
-        const label = cell.button.querySelector('.icon-name');
-        const text = alt > 0 ? (names[alt] ?? cell.name).replace(/^./, (c) => c.toUpperCase()) : cell.name;
-        if (label && label.textContent !== text) label.textContent = text;
+        if (typed) score.set(cell, nameRank([cell.slug.replaceAll('-', ' '), searchTerms(cell.name).join(' ')], words));
         cell.shown = true;
         cell.button.hidden = false;
         continue;

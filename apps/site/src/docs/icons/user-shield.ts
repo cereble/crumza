@@ -6,11 +6,5 @@ export const userShield: IconDoc = {
   group: 'People',
   summary: 'Manages account permissions.',
   tags: ['user', 'shield', 'manages', 'account', 'permissions'],
-  designs: [
-    {
-      id: 'user-shield',
-      label: 'User shield',
-      motion: 'The shield rises to catch a check, then settles beside the person.',
-    },
-  ],
+  motion: 'The shield rises to catch a check, then settles beside the person.',
 };

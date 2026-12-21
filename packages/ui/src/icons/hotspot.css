@@ -1,0 +1,135 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Hotspot. Keep the box planted and let the two bands trail the antenna hinge. */
+  .cz-ani-hotspot {
+    --cz-ani-span: 1210ms;
+  }
+  .cz-ani-hotspot [data-part] {
+    transform-origin: 12px 14.4px;
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-hotspot [data-part="antenna"] {
+    --cz-ani-track: cz-ani-hotspot-antenna;
+  }
+  @keyframes cz-ani-hotspot-antenna {
+    0%,
+    1% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1);
+    }
+    24% {
+      transform: rotate(27deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    35% {
+      transform: rotate(23deg);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.2, 1);
+    }
+    49% {
+      transform: rotate(-5deg);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+    }
+    63% {
+      transform: rotate(1.4deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    77%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-hotspot [data-part="near-band"] {
+    --cz-ani-track: cz-ani-hotspot-near-band;
+  }
+  @keyframes cz-ani-hotspot-near-band {
+    0%,
+    3% {
+      transform: rotate(0deg) translateY(0px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1);
+    }
+    27% {
+      transform: rotate(25deg) translateY(0.15px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    37% {
+      transform: rotate(22deg) translateY(0.1px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.2, 1);
+    }
+    52% {
+      transform: rotate(-4deg) translateY(-0.23px);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+    }
+    63% {
+      transform: rotate(1deg) translateY(-0.82px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    84%,
+    100% {
+      transform: rotate(0deg) translateY(0px);
+    }
+  }
+  .cz-ani-hotspot [data-part="far-band"] {
+    --cz-ani-track: cz-ani-hotspot-far-band;
+  }
+  @keyframes cz-ani-hotspot-far-band {
+    0%,
+    6% {
+      transform: rotate(0deg) translateY(0px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1);
+    }
+    30% {
+      transform: rotate(23deg) translateY(0.3px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    39% {
+      transform: rotate(21deg) translateY(0.18px);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.2, 1);
+    }
+    55% {
+      transform: rotate(-3deg) translateY(-0.22px);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+    }
+    72% {
+      transform: rotate(0.73deg) translateY(-1.32px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    95%,
+    100% {
+      transform: rotate(0deg) translateY(0px);
+    }
+  }
+  .cz-ani-hotspot [data-part="power"] {
+    --cz-ani-track: cz-ani-hotspot-power;
+  }
+  .cz-ani-hotspot [data-part="link"] {
+    --cz-ani-track: cz-ani-hotspot-link;
+  }
+  @keyframes cz-ani-hotspot-power {
+    0%,
+    7%,
+    29%,
+    100% {
+      opacity: 1;
+    }
+    18% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes cz-ani-hotspot-link {
+    0%,
+    24%,
+    47%,
+    62%,
+    86%,
+    100% {
+      opacity: 1;
+    }
+    35% {
+      opacity: 0.5;
+    }
+    74% {
+      opacity: 0.56;
+    }
+  }
+}

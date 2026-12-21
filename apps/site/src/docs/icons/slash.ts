@@ -6,11 +6,5 @@ export const slash: IconDoc = {
   group: 'Status',
   summary: 'Separates two choices or marks an unavailable value.',
   tags: ['slash', 'separates', 'two', 'choices', 'unavailable', 'value'],
-  designs: [
-    {
-      id: 'slash',
-      label: 'Slash',
-      motion: 'Two strokes spring apart, slide side by side and rejoin.',
-    },
-  ],
+  motion: 'Two strokes spring apart, slide side by side and rejoin.',
 };

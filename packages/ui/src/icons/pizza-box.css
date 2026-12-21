@@ -1,0 +1,81 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Pizza box. */
+  .cz-ani-pizza-box {
+    --cz-ani-span: 1560ms;
+  }
+  /* A pivot below the tip lets the slice travel over the rim in a single arc. */
+  .cz-ani-pizza-box [data-part="wedge"] {
+    --cz-ani-track: cz-ani-pizza-box-wedge;
+    transform-origin: 12px 19.33px;
+  }
+  @keyframes cz-ani-pizza-box-wedge {
+    0%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.44, 1);
+    }
+    13% {
+      transform: translate(-0.0169px, 0.693px) rotate(-2deg);
+      animation-timing-function: cubic-bezier(0.47, 0, 0.28, 1);
+    }
+    32% {
+      transform: translate(-2.4869px, -2.9847px) rotate(17deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    53% {
+      transform: translate(1.9714px, -2.9824px) rotate(-12deg);
+      animation-timing-function: cubic-bezier(0.57, 0, 0.72, 0.56);
+    }
+    65% {
+      transform: translate(0.4773px, -0.4233px) rotate(-6deg);
+      animation-timing-function: cubic-bezier(0.32, 0.74, 0.5, 1);
+    }
+    72% {
+      transform: translate(-0.1055px, 0.7842px) rotate(-3deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    86% {
+      transform: translate(-0.7057px, -0.5881px) rotate(4deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.44, 1);
+    }
+  }
+  .cz-ani-pizza-box [data-part="carton"] {
+    --cz-ani-track: cz-ani-pizza-box-carton;
+    transform-origin: 12px 18px;
+  }
+  @keyframes cz-ani-pizza-box-carton {
+    0%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.44, 1);
+    }
+    13% {
+      transform: translate(-0.42px, 0.52px) rotate(-1.9deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.44, 1);
+    }
+    26% {
+      transform: translate(0.45px, -0.82px) rotate(3deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.44, 1);
+    }
+    43% {
+      transform: translate(0.38px, 0.7px) rotate(-0.3deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.44, 1);
+    }
+    62% {
+      transform: translate(-0.68px, -0.44px) rotate(-1.1deg);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    72% {
+      transform: translate(-0.72px, 0.51px) rotate(0.39deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    86% {
+      transform: translate(0.17px, -0.21px) rotate(1deg);
+      animation-timing-function: cubic-bezier(0.39, 0, 0.44, 1);
+    }
+  }
+}

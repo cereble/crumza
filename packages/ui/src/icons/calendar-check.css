@@ -1,0 +1,187 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Calendar check. */
+  .cz-ani-calendar-check {
+    --cz-ani-span: 1430ms;
+  }
+  .cz-ani-calendar-check [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.26, 1);
+  }
+  .cz-ani-calendar-check [data-part="book"] {
+    --cz-ani-track: cz-ani-calendar-check-book;
+    transform-origin: 12px 12px;
+  }
+  @keyframes cz-ani-calendar-check-book {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(-0.47px, 0.54px) rotate(-4.4deg);
+    }
+    28% {
+      transform: translate(0.48px, -0.24px) rotate(5.4deg);
+    }
+    39% {
+      transform: translate(0.15px, 0.66px) rotate(-3.5deg);
+    }
+    47% {
+      transform: translate(-0.28px, 0.14px) rotate(1.5deg);
+    }
+    61% {
+      transform: translate(-0.47px, 0.04px) rotate(2.2deg);
+    }
+    74% {
+      transform: translate(0.49px, -0.39px) rotate(-5deg);
+    }
+    82% {
+      transform: translate(0.28px, 0.62px) rotate(4.3deg);
+    }
+    92% {
+      transform: translate(-0.13px, -0.1px) rotate(-1.5deg);
+    }
+  }
+  .cz-ani-calendar-check [data-part="left-tab"] {
+    --cz-ani-track: cz-ani-calendar-check-left-tab;
+    transform-origin: 7.81px 6.01px;
+  }
+  @keyframes cz-ani-calendar-check-left-tab {
+    0%,
+    51%,
+    65%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translate(0px, 0.19px) rotate(-8deg);
+    }
+    28% {
+      transform: translate(0px, -0.17px) rotate(9deg);
+    }
+    41% {
+      transform: translate(0px, 0.18px) rotate(-7deg);
+    }
+    76% {
+      transform: translate(0px, -0.17px) rotate(-9deg);
+    }
+    85% {
+      transform: translate(0px, 0.19px) rotate(7deg);
+    }
+    94% {
+      transform: translate(0px, -0.08px) rotate(-2deg);
+    }
+  }
+  .cz-ani-calendar-check [data-part="right-tab"] {
+    --cz-ani-track: cz-ani-calendar-check-right-tab;
+    transform-origin: 16.19px 6.01px;
+  }
+  @keyframes cz-ani-calendar-check-right-tab {
+    0%,
+    49%,
+    62%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(0px, 0.19px) rotate(-7deg);
+    }
+    27% {
+      transform: translate(0px, -0.21px) rotate(9deg);
+    }
+    38% {
+      transform: translate(0px, 0.18px) rotate(-7deg);
+    }
+    73% {
+      transform: translate(0px, -0.21px) rotate(-8deg);
+    }
+    82% {
+      transform: translate(0px, 0.19px) rotate(7deg);
+    }
+    94% {
+      transform: translate(0px, -0.08px) rotate(-3deg);
+    }
+  }
+  .cz-ani-calendar-check [data-part="seven"] {
+    --cz-ani-track: cz-ani-calendar-check-seven;
+    transform-origin: 15.59px 12.92px;
+  }
+  @keyframes cz-ani-calendar-check-seven {
+    0%,
+    97%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.57px, 0.22px) rotate(5deg);
+    }
+    29% {
+      transform: translate(1.25px, -0.52px) rotate(-17.9deg);
+    }
+    39%,
+    61% {
+      transform: translate(1.13px, -0.44px) rotate(-16deg);
+    }
+    72% {
+      transform: translate(0.31px, -0.2px) rotate(-7deg);
+    }
+    81% {
+      transform: translate(-0.31px, 0.25px) rotate(2deg);
+    }
+    89% {
+      transform: translate(0.11px, -0.09px) rotate(-2deg);
+    }
+  }
+  .cz-ani-calendar-check [data-part="arm"] {
+    --cz-ani-track: cz-ani-calendar-check-arm;
+    transform-origin: 10.94px 17.57px;
+  }
+  @keyframes cz-ani-calendar-check-arm {
+    0%,
+    95%,
+    100% {
+      transform: none;
+    }
+    10%,
+    86% {
+      transform: translate(0px, 0px) rotate(-3deg);
+    }
+    26%,
+    63% {
+      transform: translate(4.65px, -4.65px) rotate(-29deg);
+    }
+    78% {
+      transform: translate(0px, 0px) rotate(5deg);
+    }
+  }
+  .cz-ani-calendar-check [data-part="one"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-calendar-check-one;
+    transform-origin: 9.03px 15.53px;
+  }
+  @keyframes cz-ani-calendar-check-one {
+    0%,
+    78%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    18% {
+      transform: translate(-0.47px, -0.21px) rotate(-17deg);
+      opacity: 0;
+    }
+    30% {
+      transform: translate(0.11px, -0.06px) rotate(6deg);
+      opacity: 1;
+    }
+    41%,
+    58% {
+      transform: none;
+      opacity: 1;
+    }
+    65% {
+      transform: translate(-0.49px, -0.22px) rotate(-18deg);
+      opacity: 0;
+    }
+  }
+}

@@ -6,11 +6,5 @@ export const chevronUp: IconDoc = {
   group: 'Navigation',
   summary: 'Collapses an expanded section.',
   tags: ['chevron', 'up', 'collapses', 'expanded', 'section'],
-  designs: [
-    {
-      id: 'chevron-up',
-      label: 'Chevron up',
-      motion: 'The arms draw in as the tip springs up, then fan out to slow its return.',
-    },
-  ],
+  motion: 'The arms draw in as the tip springs up, then fan out to slow its return.',
 };

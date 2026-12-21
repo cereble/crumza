@@ -6,11 +6,5 @@ export const skipBack: IconDoc = {
   group: 'Media',
   summary: 'Returns to the previous track.',
   tags: ['skip', 'back', 'returns', 'previous', 'track'],
-  designs: [
-    {
-      id: 'skip-back',
-      label: 'Skip back',
-      motion: 'The bar lifts as the triangle skips left, then swings back into place.',
-    },
-  ],
+  motion: 'The bar lifts as the triangle skips left, then swings back into place.',
 };

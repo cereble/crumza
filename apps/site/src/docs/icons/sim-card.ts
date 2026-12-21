@@ -6,11 +6,5 @@ export const simCard: IconDoc = {
   group: 'Devices',
   summary: 'Manages a cellular plan.',
   tags: ['sim', 'card', 'manages', 'cellular', 'plan'],
-  designs: [
-    {
-      id: 'sim-card',
-      label: 'SIM card',
-      motion: 'A second SIM fans out from behind the first, then slides back into the stack.',
-    },
-  ],
+  motion: 'A second SIM fans out from behind the first, then slides back into the stack.',
 };

@@ -1,0 +1,124 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Shooting star. */
+  .cz-ani-shooting-star {
+    --cz-ani-span: 1350ms;
+  }
+  .cz-ani-shooting-star [data-part="comet"] {
+    --cz-ani-track: cz-ani-shooting-star-comet;
+    transform-origin: 15.47px 9.42px;
+    animation-timing-function: cubic-bezier(0.47, 0, 0.38, 1);
+  }
+  @keyframes cz-ani-shooting-star-comet {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    16% {
+      transform: translate(-1.48px, 1.31px) rotate(12deg);
+    }
+    35% {
+      transform: translate(1.42px, -2.82px) rotate(-17deg);
+    }
+    57% {
+      transform: translate(-0.53px, 0.6px) rotate(7deg);
+    }
+    71% {
+      transform: translate(0.41px, -0.27px) rotate(-3.8deg);
+    }
+    84% {
+      transform: translate(-0.18px, 0.16px) rotate(1.51deg);
+    }
+    92% {
+      transform: translate(0.06px, -0.08px) rotate(-0.65deg);
+    }
+  }
+  .cz-ani-shooting-star [data-part="upper-trail"] {
+    --cz-ani-track: cz-ani-shooting-star-upper-trail;
+    transform-origin: 5.53px 10.62px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.45, 1);
+  }
+  @keyframes cz-ani-shooting-star-upper-trail {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-0.35px, 1.5px) rotate(-3deg);
+    }
+    23% {
+      transform: translate(-0.41px, 1.65px) rotate(-5deg);
+    }
+    39% {
+      transform: translate(1.47px, -2.13px) rotate(10deg);
+    }
+    54% {
+      transform: translate(-0.2px, 0.84px) rotate(-3deg);
+    }
+    76% {
+      transform: translate(0.33px, -0.31px) rotate(2deg);
+    }
+    89% {
+      transform: translate(-0.12px, 0.11px) rotate(-1deg);
+    }
+  }
+  .cz-ani-shooting-star [data-part="long-trail"] {
+    --cz-ani-track: cz-ani-shooting-star-long-trail;
+    transform-origin: 9.04px 15.93px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.46, 1);
+  }
+  @keyframes cz-ani-shooting-star-long-trail {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    15% {
+      transform: translate(-1.44px, 1.01px) rotate(-2deg);
+    }
+    25% {
+      transform: translate(-1.55px, 1.09px) rotate(-2deg);
+    }
+    41% {
+      transform: translate(1.66px, -1.86px) rotate(9deg);
+    }
+    54% {
+      transform: translate(-0.76px, 0.69px) rotate(-4deg);
+    }
+    77% {
+      transform: translate(0.21px, -0.34px) rotate(1.91deg);
+    }
+    89% {
+      transform: translate(-0.16px, 0.11px) rotate(-0.98deg);
+    }
+  }
+  .cz-ani-shooting-star [data-part="lower-trail"] {
+    --cz-ani-track: cz-ani-shooting-star-lower-trail;
+    transform-origin: 13.49px 18.94px;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.45, 1);
+  }
+  @keyframes cz-ani-shooting-star-lower-trail {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-1.7px, 0.91px) rotate(6deg);
+    }
+    20% {
+      transform: translate(-1.86px, 1.04px) rotate(12deg);
+    }
+    37% {
+      transform: translate(2.38px, -1.96px) rotate(-13deg);
+    }
+    52% {
+      transform: translate(-0.85px, 0.7px) rotate(7deg);
+    }
+    75% {
+      transform: translate(0.28px, -0.31px) rotate(-3deg);
+    }
+    87% {
+      transform: translate(-0.08px, 0.11px) rotate(1deg);
+    }
+  }
+}

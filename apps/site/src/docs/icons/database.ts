@@ -6,11 +6,5 @@ export const database: IconDoc = {
   group: 'Development',
   summary: 'Opens a collection of stored records.',
   tags: ['database', 'data', 'storage', 'sql', 'records'],
-  designs: [
-    {
-      id: 'database',
-      label: 'Database',
-      motion: 'The top layer slides aside to reveal the disk beneath.',
-    },
-  ],
+  motion: 'The top layer slides aside to reveal the disk beneath.',
 };

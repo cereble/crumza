@@ -5,7 +5,7 @@ import { inSet, matchesIcon, nameRank, queryWords, searchTerms, tally } from '..
 // The search the icon gallery, its first paint and the icon docs share: one vocabulary and one way to count.
 // Keywords come as the field carries them: already split into words.
 const ICONS = [
-  { keywords: 'lock 2 padlock secure', group: 'security' },
+  { keywords: 'lock padlock secure', group: 'security' },
   { keywords: 'clock time hour', group: 'time' },
   { keywords: 'blocks build lego', group: 'shapes' },
   { keywords: 'lock open unlock', group: 'security' },
@@ -13,7 +13,7 @@ const ICONS = [
 
 test('a query reads as its words, without the item prefix an add command names', () => {
   assert.deepEqual(queryWords('  Icon-Lock-Open '), ['lock', 'open']);
-  assert.deepEqual(queryWords('lock icon-2'), ['lock', 'icon', '2']);
+  assert.deepEqual(queryWords('lock icon-open'), ['lock', 'icon', 'open']);
   assert.deepEqual(queryWords(''), []);
   assert.deepEqual(searchTerms('Zoom in, 2×'), ['zoom', 'in', '2']);
 });
@@ -47,9 +47,14 @@ test('the counts follow the words in every category, whichever is chosen', () =>
   assert.deepEqual(Object.fromEntries(tally(ICONS, ['nothing'])), { all: 0 });
 });
 
-test('an exact name ranks first, then a name it starts, then the rest', () => {
-  assert.equal(nameRank(['lock', 'lock 2'], ['lock']), 0);
+test('an exact name ranks first, then a name it starts, then a name that holds its words, then the rest', () => {
+  assert.equal(nameRank(['lock', 'lock icon'], ['lock']), 0);
   assert.equal(nameRank(['lock open'], ['lock']), 1);
-  assert.equal(nameRank(['padlock'], ['lock']), 2);
   assert.equal(nameRank(['lock open'], ['lock', 'open']), 0);
+  // "camera" finds Instant camera by its name before it finds Video by a tag.
+  assert.equal(nameRank(['instant camera'], ['camera']), 2);
+  assert.equal(nameRank(['instant camera'], ['cam']), 2);
+  assert.equal(nameRank(['instant camera'], ['camera', 'inst']), 2);
+  assert.equal(nameRank(['video'], ['camera']), 3);
+  assert.equal(nameRank(['padlock'], ['lock']), 3);
 });

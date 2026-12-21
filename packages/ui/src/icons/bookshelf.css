@@ -1,0 +1,195 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bookshelf. */
+  /* The leaning books pivot on the shelf. The lower row starts a tenth of a cycle later. */
+  .cz-ani-bookshelf {
+    --cz-ani-span: 1480ms;
+  }
+  .cz-ani-bookshelf [data-part="upper-volume"] {
+    --cz-ani-track: cz-ani-bookshelf-upper-volume;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bookshelf-upper-volume {
+    0% {
+      transform: translateX(0px);
+    }
+    12% {
+      transform: translateX(-0.49px);
+    }
+    38% {
+      transform: translateX(3.34px);
+    }
+    50% {
+      transform: translateX(2.97px);
+    }
+    67% {
+      transform: translateX(-0.48px);
+    }
+    80% {
+      transform: translateX(0.24px);
+    }
+    95%,
+    100% {
+      transform: translateX(0px);
+    }
+  }
+  .cz-ani-bookshelf [data-part="upper-spine"] {
+    --cz-ani-track: cz-ani-bookshelf-upper-spine;
+    transform-origin: 11.97px 10.18px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bookshelf-upper-spine {
+    0% {
+      transform: translateX(0px) rotate(0deg);
+    }
+    11% {
+      transform: translateX(-0.31px) rotate(-0.89deg);
+    }
+    34% {
+      transform: translateX(3.34px) rotate(5.77deg);
+    }
+    48% {
+      transform: translateX(3.1px) rotate(-0.69deg);
+    }
+    55% {
+      transform: translateX(2.94px) rotate(-3.2deg);
+    }
+    71% {
+      transform: translateX(-0.39px) rotate(-1.77deg);
+    }
+    83% {
+      transform: translateX(0.18px) rotate(0.79deg);
+    }
+    97%,
+    100% {
+      transform: translateX(0px) rotate(0deg);
+    }
+  }
+  .cz-ani-bookshelf [data-part="upper-lean"] {
+    --cz-ani-track: cz-ani-bookshelf-upper-lean;
+    transform-origin: 19.31px 10.18px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bookshelf-upper-lean {
+    0% {
+      transform: translateX(0px) rotate(0deg);
+    }
+    9% {
+      transform: translateX(-0.13px) rotate(-0.98deg);
+    }
+    28% {
+      transform: translateX(0.61px) rotate(33.76deg);
+    }
+    43% {
+      transform: translateX(0.54px) rotate(24.16deg);
+    }
+    55% {
+      transform: translateX(0.56px) rotate(25.16deg);
+    }
+    74% {
+      transform: translateX(-0.08px) rotate(-1.93deg);
+    }
+    85% {
+      transform: translateX(0.19px) rotate(1.99deg);
+    }
+    98%,
+    100% {
+      transform: translateX(0px) rotate(0deg);
+    }
+  }
+  .cz-ani-bookshelf [data-part="lower-volume"] {
+    --cz-ani-track: cz-ani-bookshelf-lower-volume;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bookshelf-lower-volume {
+    0%,
+    10% {
+      transform: translateX(0px);
+    }
+    22% {
+      transform: translateX(0.49px);
+    }
+    48% {
+      transform: translateX(-3.34px);
+    }
+    60% {
+      transform: translateX(-2.97px);
+    }
+    77% {
+      transform: translateX(0.48px);
+    }
+    86% {
+      transform: translateX(-0.24px);
+    }
+    96%,
+    100% {
+      transform: translateX(0px);
+    }
+  }
+  .cz-ani-bookshelf [data-part="lower-spine"] {
+    --cz-ani-track: cz-ani-bookshelf-lower-spine;
+    transform-origin: 12.03px 21.16px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bookshelf-lower-spine {
+    0%,
+    10% {
+      transform: translateX(0px) rotate(0deg);
+    }
+    21% {
+      transform: translateX(0.31px) rotate(0.89deg);
+    }
+    44% {
+      transform: translateX(-3.34px) rotate(-5.77deg);
+    }
+    58% {
+      transform: translateX(-3.1px) rotate(0.69deg);
+    }
+    65% {
+      transform: translateX(-2.94px) rotate(3.2deg);
+    }
+    79% {
+      transform: translateX(0.39px) rotate(1.77deg);
+    }
+    88% {
+      transform: translateX(-0.18px) rotate(-0.79deg);
+    }
+    98%,
+    100% {
+      transform: translateX(0px) rotate(0deg);
+    }
+  }
+  .cz-ani-bookshelf [data-part="lower-lean"] {
+    --cz-ani-track: cz-ani-bookshelf-lower-lean;
+    transform-origin: 4.83px 21.16px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bookshelf-lower-lean {
+    0%,
+    10% {
+      transform: translateX(0px) rotate(0deg);
+    }
+    19% {
+      transform: translateX(0.07px) rotate(0.92deg);
+    }
+    38% {
+      transform: translateX(-0.69px) rotate(-36.5deg);
+    }
+    53% {
+      transform: translateX(-0.57px) rotate(-26.47deg);
+    }
+    65% {
+      transform: translateX(-0.69px) rotate(-27.62deg);
+    }
+    82% {
+      transform: translateX(0.08px) rotate(1.83deg);
+    }
+    89% {
+      transform: translateX(-0.19px) rotate(-1.66deg);
+    }
+    100% {
+      transform: translateX(0px) rotate(0deg);
+    }
+  }
+}

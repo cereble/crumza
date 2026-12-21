@@ -22,13 +22,13 @@ export const DEFAULTS: IconLook = { size: 24, variant: 'line', speed: 1, colour:
 /** The stage's look when it first opens: large enough to see each part move. */
 export const STAGE_LOOK: IconLook = { ...DEFAULTS, size: 152 };
 
-/** One design of an icon, as the code names it. */
-export interface DesignSource {
+/** An icon, as the code names it. */
+export interface IconSource {
   /** The icon's page and file: menu. */
   readonly slug: string;
   /** The icon's name, for the label of a button that plays it: Menu. */
   readonly name: string;
-  /** Its React component: MenuIcon2. */
+  /** Its React component: MenuIcon. */
   readonly component: string;
   /** Its markup for plain HTML, as the icon's own file writes it, with data-trigger="hover". */
   readonly markup: string;
@@ -51,18 +51,18 @@ const indent = (text: string, by: string): string =>
     .join('\n');
 
 /** The markup for plain HTML. A press is a button with a few lines of script that call play(). */
-export function htmlCode(design: DesignSource, look: IconLook): string {
+export function htmlCode(icon: IconSource, look: IconLook): string {
   const style = [
     ...(look.size === DEFAULTS.size ? [] : [`--cz-ani-size: ${number(look.size)}px`]),
     ...styling(look).map(([property, value]) => `${property}: ${value}`),
   ].join('; ');
   const trigger = look.plays === 'press' ? '' : ` data-trigger="${look.plays}"`;
-  const svg = design.markup.replace(
+  const svg = icon.markup.replace(
     ' data-trigger="hover"',
     `${trigger}${look.variant === 'fill' ? ' data-variant="fill"' : ''}${style ? ` style="${style}"` : ''}`,
   );
   if (look.plays !== 'press') return svg;
-  return `<button type="button" aria-label="${design.name}" data-play-on-press>
+  return `<button type="button" aria-label="${icon.name}" data-play-on-press>
 ${indent(svg, '  ')}
 </button>
 <script type="module">
@@ -76,7 +76,7 @@ ${indent(svg, '  ')}
 }
 
 /** A React module with one exported component named Example, as the docs write every example. */
-export function reactCode(design: DesignSource, look: IconLook): string {
+export function reactCode(icon: IconSource, look: IconLook): string {
   const pairs = styling(look);
   const custom = pairs.some(([property]) => property.startsWith('--'));
   const style = pairs.length
@@ -92,16 +92,16 @@ export function reactCode(design: DesignSource, look: IconLook): string {
   ];
   // One line while it reads as one; past that, a prop a line.
   const depth = press ? '      ' : '    ';
-  const inline = `<${design.component}${props.map((prop) => ` ${prop}`).join('')} />`;
+  const inline = `<${icon.component}${props.map((prop) => ` ${prop}`).join('')} />`;
   const element =
     depth.length + inline.length <= 96
       ? inline
-      : `<${design.component}\n${props.map((prop) => `${depth}  ${prop}`).join('\n')}\n${depth}/>`;
+      : `<${icon.component}\n${props.map((prop) => `${depth}  ${prop}`).join('\n')}\n${depth}/>`;
   const react = [...(custom ? ['type CSSProperties'] : []), ...(press ? ['useState'] : [])];
   const imports = [
     ...(react.length === 1 && custom ? ["import type { CSSProperties } from 'react';"] : []),
     ...(react.length > 1 || press ? [`import { ${react.join(', ')} } from 'react';`] : []),
-    `import { ${design.component} } from './crumza/icons/${design.slug}';`,
+    `import { ${icon.component} } from './crumza/icons/${icon.slug}';`,
   ].join('\n');
   if (!press) {
     return `${imports}
@@ -117,7 +117,7 @@ ${imports}
 export function Example() {
   const [presses, setPresses] = useState(0);
   return (
-    <button type="button" aria-label="${design.name}" onClick={() => setPresses(presses + 1)}>
+    <button type="button" aria-label="${icon.name}" onClick={() => setPresses(presses + 1)}>
       ${element}
     </button>
   );

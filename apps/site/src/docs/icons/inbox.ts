@@ -6,11 +6,5 @@ export const inbox: IconDoc = {
   group: 'Communication',
   summary: 'Opens incoming messages.',
   tags: ['inbox', 'incoming', 'messages'],
-  designs: [
-    {
-      id: 'inbox',
-      label: 'Inbox',
-      motion: 'An envelope tips into the inbox and the tray dips to catch it.',
-    },
-  ],
+  motion: 'An envelope tips into the inbox and the tray dips to catch it.',
 };

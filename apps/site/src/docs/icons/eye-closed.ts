@@ -6,11 +6,5 @@ export const eyeClosed: IconDoc = {
   group: 'Actions',
   summary: 'Hides sensitive content.',
   tags: ['eye', 'closed', 'hides', 'sensitive', 'content'],
-  designs: [
-    {
-      id: 'eye-closed',
-      label: 'Eye closed',
-      motion: 'The eye glances right and left, then closes with a flutter.',
-    },
-  ],
+  motion: 'The eye glances right and left, then closes with a flutter.',
 };

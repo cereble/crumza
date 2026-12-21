@@ -6,11 +6,5 @@ export const toggleRight: IconDoc = {
   group: 'Actions',
   summary: 'Shows a setting that is switched on.',
   tags: ['toggle', 'right', 'setting', 'switched'],
-  designs: [
-    {
-      id: 'toggle-right',
-      label: 'Toggle right',
-      motion: 'The thumb rolls left, rocks the track and clicks back into place.',
-    },
-  ],
+  motion: 'The thumb rolls left, rocks the track and clicks back into place.',
 };

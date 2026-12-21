@@ -6,11 +6,5 @@ export const ghost: IconDoc = {
   group: 'Play',
   summary: 'Represents a ghost or an invisible player.',
   tags: ['ghost', 'represents', 'invisible', 'player'],
-  designs: [
-    {
-      id: 'ghost',
-      label: 'Ghost',
-      motion: 'The ghost peers left, squints and swoops up with a startled gasp.',
-    },
-  ],
+  motion: 'The ghost peers left, squints and swoops up with a startled gasp.',
 };

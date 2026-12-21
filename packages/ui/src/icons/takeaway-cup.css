@@ -1,0 +1,105 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Takeaway cup. */
+  .cz-ani-takeaway-cup {
+    --cz-ani-span: 1260ms;
+  }
+  /* The lid slips along the rim. Only the Solid version needs a gap under the lip. */
+  .cz-ani-takeaway-cup [data-part="cup"] {
+    --cz-ani-track: cz-ani-takeaway-cup-cup;
+  }
+  @keyframes cz-ani-takeaway-cup-cup {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    15% {
+      transform: translate(-0.7px, 0.2px) rotate(-7deg);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    32% {
+      transform: translate(0.71px, 0.1px) rotate(12deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    47% {
+      transform: translate(0.1px, 0.14px) rotate(-5deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    62% {
+      transform: translate(-0.18px, -0.13px) rotate(2deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    74% {
+      transform: translate(0.08px, 0.04px) rotate(-0.6deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    88%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-takeaway-cup [data-part="lid"] {
+    --cz-ani-track: cz-ani-takeaway-cup-lid;
+  }
+  @keyframes cz-ani-takeaway-cup-lid {
+    0% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    12% {
+      transform: translate(0.52px, 0px);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    29% {
+      transform: translate(-0.72px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    41% {
+      transform: translate(0.57px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    55% {
+      transform: translate(-0.22px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    76%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-takeaway-cup [data-part="heart"] {
+    --cz-ani-track: cz-ani-takeaway-cup-heart;
+    transform-origin: 12px 15px;
+  }
+  @keyframes cz-ani-takeaway-cup-heart {
+    0% {
+      transform: rotate(0deg) scale(1);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    17% {
+      transform: rotate(11deg) scale(0.71);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    33% {
+      transform: rotate(-15deg) scale(1.19);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    47% {
+      transform: rotate(8deg) scale(0.82);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    58% {
+      transform: rotate(-4deg) scale(1.13);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    74% {
+      transform: rotate(1deg) scale(0.98);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    88%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+  }
+}

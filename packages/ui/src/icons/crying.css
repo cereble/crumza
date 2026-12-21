@@ -1,0 +1,229 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Crying. Move the tear back up the cheek only while fully transparent. */
+  .cz-ani-crying {
+    --cz-ani-span: 1810ms;
+  }
+  .cz-ani-crying [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.36, 1);
+  }
+  .cz-ani-crying [data-part="head"] {
+    --cz-ani-track: cz-ani-crying-sob;
+  }
+  .cz-ani-crying [data-part="left"] {
+    --cz-ani-track: cz-ani-crying-left;
+    transform-origin: 8.21px 8.465px;
+  }
+  .cz-ani-crying [data-part="right"] {
+    --cz-ani-track: cz-ani-crying-right;
+    transform-origin: 14.94px 8.465px;
+  }
+  .cz-ani-crying [data-part="mouth"] {
+    --cz-ani-track: cz-ani-crying-quiver;
+    transform-origin: 10.515px 16.36px;
+  }
+  .cz-ani-crying [data-part="tear"] {
+    --cz-ani-track: cz-ani-crying-fall;
+    transform-origin: 16.58px 13.25px;
+  }
+  @keyframes cz-ani-crying-sob {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    13% {
+      translate: 0.1px -0.8px;
+      rotate: -3deg;
+    }
+    26% {
+      translate: 0.24px 0.75px;
+      rotate: 6deg;
+    }
+    35% {
+      translate: 0.31px -0.27px;
+      rotate: 4deg;
+    }
+    46% {
+      translate: 0.24px 0.86px;
+      rotate: 8deg;
+    }
+    55% {
+      translate: 0.21px 0.04px;
+      rotate: 6deg;
+    }
+    64%,
+    73% {
+      translate: 0.14px 0.85px;
+      rotate: 7deg;
+    }
+    88% {
+      translate: -0.05px -0.31px;
+      rotate: -2deg;
+    }
+  }
+  @keyframes cz-ani-crying-left {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: -0.11px -0.8px;
+      rotate: -3deg;
+    }
+    25% {
+      translate: 0.16px 0.39px;
+      rotate: 83deg;
+    }
+    34% {
+      translate: 0.19px -0.4px;
+      rotate: 73deg;
+    }
+    45% {
+      translate: 0.27px 0.78px;
+      rotate: 88deg;
+    }
+    55% {
+      translate: 0.23px 0.04px;
+      rotate: 73deg;
+    }
+    64%,
+    72% {
+      translate: 0.22px 1px;
+      rotate: 88deg;
+    }
+    87% {
+      translate: -0.17px -0.4px;
+      rotate: -2deg;
+    }
+  }
+  @keyframes cz-ani-crying-right {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    12% {
+      translate: -0.11px -1.26px;
+      rotate: -5deg;
+    }
+    25% {
+      translate: 0.16px 1.09px;
+      rotate: -71deg;
+    }
+    34% {
+      translate: 0.19px 0.06px;
+      rotate: -65deg;
+    }
+    45% {
+      translate: 0.27px 1.72px;
+      rotate: -72deg;
+    }
+    55% {
+      translate: 0.23px 0.74px;
+      rotate: -61deg;
+    }
+    64%,
+    72% {
+      translate: 0.22px 1.82px;
+      rotate: -74deg;
+    }
+    87% {
+      translate: -0.17px -0.64px;
+      rotate: -2deg;
+    }
+  }
+  @keyframes cz-ani-crying-quiver {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    13% {
+      translate: 0.1px -1.17px;
+      rotate: -4deg;
+    }
+    25% {
+      translate: -0.49px 0.68px;
+      rotate: 6deg;
+    }
+    35% {
+      translate: -0.47px -0.63px;
+      rotate: 1deg;
+    }
+    46% {
+      translate: -0.72px 0.83px;
+      rotate: 8deg;
+    }
+    55% {
+      translate: -0.69px -0.22px;
+      rotate: 3deg;
+    }
+    65%,
+    74% {
+      translate: -0.82px 1.04px;
+      rotate: 7deg;
+    }
+    89% {
+      translate: 0.11px -0.45px;
+      rotate: -2deg;
+    }
+  }
+  @keyframes cz-ani-crying-fall {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+      opacity: 1;
+    }
+    13% {
+      translate: 0.32px -1.01px;
+      rotate: -3deg;
+      opacity: 1;
+    }
+    26% {
+      translate: 0.13px 1.5px;
+      rotate: 6deg;
+      opacity: 1;
+    }
+    35% {
+      translate: 0.32px 0.74px;
+      rotate: 4deg;
+      opacity: 1;
+    }
+    46% {
+      translate: -0.04px 2.73px;
+      rotate: 8deg;
+      opacity: 1;
+    }
+    55% {
+      translate: -0.11px 2.27px;
+      rotate: 6deg;
+      opacity: 1;
+    }
+    64% {
+      translate: -0.52px 3.48px;
+      rotate: 7deg;
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.58, 0.48);
+    }
+    73% {
+      translate: -0.61px 3.78px;
+      rotate: 7deg;
+      opacity: 0;
+    }
+    74% {
+      translate: 0.07px 1.71px;
+      rotate: 7deg;
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.25, 0.45, 0.35, 1);
+    }
+    88% {
+      translate: -0.01px -0.47px;
+      rotate: -2deg;
+      opacity: 1;
+    }
+  }
+}

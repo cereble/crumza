@@ -6,11 +6,5 @@ export const gripVertical: IconDoc = {
   group: 'Actions',
   summary: 'Drag this handle to reorder an item.',
   tags: ['grip', 'vertical', 'drag', 'handle', 'reorder', 'item'],
-  designs: [
-    {
-      id: 'grip-vertical',
-      label: 'Grip vertical',
-      motion: 'The bottom pair splits, moves to the top, then rolls back.',
-    },
-  ],
+  motion: 'The bottom pair splits, moves to the top, then rolls back.',
 };

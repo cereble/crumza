@@ -19,21 +19,5 @@ export const salad: IconDoc = {
     'vegetarian',
     'greens',
   ],
-  designs: [
-    {
-      id: 'salad',
-      label: 'Salad',
-      motion: 'The bowl flips a tomato into the air and the lettuce sways as it lands.',
-    },
-    {
-      id: 'salad-2',
-      label: 'Salad plate',
-      motion: 'The tomato rolls and the leaf pivots as the plate turns.',
-    },
-    {
-      id: 'salad-3',
-      label: 'Fork',
-      motion: 'The fork lifts a leaf and a bead of water falls.',
-    },
-  ],
+  motion: 'The bowl flips a tomato into the air and the lettuce sways as it lands.',
 };

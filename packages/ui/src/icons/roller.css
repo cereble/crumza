@@ -1,0 +1,143 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Roller. */
+  .cz-ani-roller {
+    --cz-ani-span: 1480ms;
+  }
+  .cz-ani-roller [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.26, 1);
+  }
+  .cz-ani-roller [data-part="coat"] {
+    --cz-ani-track: cz-ani-roller-coat;
+    opacity: 0;
+  }
+  .cz-ani-roller [data-part="drop"] {
+    --cz-ani-track: cz-ani-roller-drop;
+    opacity: 0;
+  }
+  .cz-ani-roller [data-part="tool"],
+  .cz-ani-roller [data-part="roller"] {
+    --cz-ani-track: cz-ani-roller-tool;
+  }
+  .cz-ani-roller [data-part="arm"] {
+    --cz-ani-track: cz-ani-roller-arm;
+    transform-origin: 16.89px 6.31px;
+  }
+  .cz-ani-roller [data-part="grip"] {
+    --cz-ani-track: cz-ani-roller-grip;
+    transform-origin: 11.32px 15.83px;
+  }
+  @keyframes cz-ani-roller-tool {
+    0%,
+    97%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translateY(-1.25px);
+    }
+    34% {
+      transform: translateY(3.17px);
+    }
+    42% {
+      transform: translateY(2.95px);
+    }
+    62% {
+      transform: translateY(-1.59px);
+    }
+    72% {
+      transform: translateY(0.48px);
+    }
+    84% {
+      transform: translateY(-0.26px);
+    }
+  }
+  @keyframes cz-ani-roller-arm {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: rotate(-6deg);
+    }
+    30% {
+      transform: rotate(14deg);
+    }
+    44% {
+      transform: rotate(12deg);
+    }
+    61% {
+      transform: rotate(-9deg);
+    }
+    75% {
+      transform: rotate(3deg);
+    }
+    83% {
+      transform: rotate(-1deg);
+    }
+  }
+  @keyframes cz-ani-roller-grip {
+    0%,
+    96%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(-7deg);
+    }
+    29% {
+      transform: rotate(36deg);
+    }
+    42% {
+      transform: rotate(31deg);
+    }
+    59% {
+      transform: rotate(-15deg);
+    }
+    74% {
+      transform: rotate(4deg);
+    }
+    84% {
+      transform: rotate(-2deg);
+    }
+  }
+  @keyframes cz-ani-roller-coat {
+    0%,
+    33%,
+    82%,
+    100% {
+      opacity: 0;
+    }
+    43%,
+    69% {
+      opacity: 0.52;
+    }
+  }
+  @keyframes cz-ani-roller-drop {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    58% {
+      opacity: 0;
+      transform: translateY(0.98px);
+    }
+    65% {
+      opacity: 0.67;
+      transform: translateY(1.74px);
+      animation-timing-function: ease-in;
+    }
+    76% {
+      opacity: 1;
+      transform: translateY(3.9px);
+      animation-timing-function: linear;
+    }
+    83% {
+      opacity: 0;
+      transform: translateY(5.93px);
+    }
+  }
+}

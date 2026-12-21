@@ -6,11 +6,5 @@ export const keyboardOff: IconDoc = {
   group: 'Devices',
   summary: 'Dismisses the on-screen keyboard.',
   tags: ['keyboard', 'off', 'dismisses', 'screen'],
-  designs: [
-    {
-      id: 'keyboard-off',
-      label: 'Keyboard off',
-      motion: 'The spacebar dips and the keyboard slides apart along the slash.',
-    },
-  ],
+  motion: 'The spacebar dips and the keyboard slides apart along the slash.',
 };

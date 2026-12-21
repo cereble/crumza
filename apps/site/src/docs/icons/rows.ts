@@ -6,11 +6,5 @@ export const rows: IconDoc = {
   group: 'Layout',
   summary: 'Splits a layout into rows.',
   tags: ['rows', 'splits', 'layout'],
-  designs: [
-    {
-      id: 'rows',
-      label: 'Rows',
-      motion: 'The outer rows tilt as the middle row slides from side to side.',
-    },
-  ],
+  motion: 'The outer rows tilt as the middle row slides from side to side.',
 };

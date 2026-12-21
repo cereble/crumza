@@ -6,11 +6,5 @@ export const filePdf: IconDoc = {
   group: 'Files',
   summary: 'Opens a PDF document.',
   tags: ['file', 'pdf', 'document'],
-  designs: [
-    {
-      id: 'file-pdf',
-      label: 'PDF file',
-      motion: 'The page slides across the label as the letters tilt.',
-    },
-  ],
+  motion: 'The page slides across the label as the letters tilt.',
 };

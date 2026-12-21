@@ -15,34 +15,3 @@ export const bookOpenIcon: string = `<svg class="cz-ani cz-ani-book-open" data-t
     </g>
   </g>
 </svg>`;
-
-/** Flying pages. */
-export const bookOpenIcon2: string = `<svg class="cz-ani cz-ani-book-open-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="spine">
-    <g data-part="left"><path data-fill="solid" d="M12 12.69Q9.13 10.33 5.04 10.33c-2.12 0-2.89.8-2.89 2.93v3.14c0 2.13.77 2.93 2.89 2.93c3.56 0 4.96 2.27 6.96 2.27"/></g>
-    <g data-part="right"><path data-fill="solid" d="M12 12.69q2.87-2.36 6.96-2.36c2.12 0 2.89.8 2.89 2.93v3.14c0 2.13-.77 2.93-2.89 2.93c-3.56 0-4.96 2.27-6.96 2.27"/></g>
-    <path d="M12 12.69v8.52"/>
-    <path data-fill="cutout" stroke="none" d="M12 9.72v9.51"/>
-  </g>
-  <g data-part="star"><path data-fill="solid" d="M12 2.17c.76 1.66 1.57 2.35 3.52 3.09-1.95.74-2.76 1.43-3.52 3.09-.76-1.66-1.57-2.35-3.52-3.09 1.95-.74 2.76-1.43 3.52-3.09Z"/></g>
-</svg>`;
-
-/** Reading. */
-export const bookOpenIcon3: string = `<svg class="cz-ani cz-ani-book-open-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="book">
-    <path data-fill="solid" d="M12 5.19c-1.87-1.27-4.1-1.98-6.74-1.98-2.37 0-3.1.82-3.1 3.18v9.34c0 2.28.73 3.11 3.1 3.11 2.64 0 4.87.71 6.74 1.98 1.87-1.27 4.1-1.98 6.74-1.98 2.37 0 3.1-.83 3.1-3.11V6.39c0-2.36-.73-3.18-3.1-3.18-2.64 0-4.87.71-6.74 1.98Z"/>
-    <path d="M12 18.45v2.37"/>
-    <path data-fill="cutout" d="M12 5.19v13.26"/>
-    <path data-fill="cutout" stroke="none" d="M12 3.8v2.36"/>
-    <g data-part="title"><path data-fill="cutout" d="M5.3 6.95c1.46 0 2.53.16 3.61.54"/></g>
-    <g data-part="middle"><path data-fill="cutout" d="M5.3 10.91c1.46 0 2.53.16 3.61.54"/></g>
-    <g data-part="end"><path data-fill="cutout" d="M5.3 14.87q1.19 0 2.06.16"/></g>
-    <g data-part="opening"><path data-fill="cutout" d="M15.09 7.49c1.08-.38 2.15-.54 3.61-.54"/></g>
-    <g data-part="line"><path data-fill="cutout" d="M15.09 11.45c1.08-.38 2.15-.54 3.61-.54"/></g>
-    <g data-part="last"><path data-fill="cutout" d="M15.09 15.41q.97-.34 2.1-.46"/></g>
-    <g data-part="bookmark" opacity="0">
-      <path data-fill="hole" d="M15.09 3.72v7.53l1.8-1.46 1.81 1.38V3.21q-1.96 0-3.61.51Z"/>
-      <path data-fill="cutout" stroke="none" d="M18.7 2.78q-1.95 0-3.61.51"/>
-    </g>
-  </g>
-</svg>`;

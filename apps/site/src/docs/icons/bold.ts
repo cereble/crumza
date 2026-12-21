@@ -6,11 +6,5 @@ export const bold: IconDoc = {
   group: 'Typography',
   summary: 'Gives selected text more emphasis.',
   tags: ['bold', 'gives', 'selected', 'text', 'more', 'emphasis'],
-  designs: [
-    {
-      id: 'bold',
-      label: 'Bold',
-      motion: 'The B narrows as it rises and widens as it lands.',
-    },
-  ],
+  motion: 'The B narrows as it rises and widens as it lands.',
 };

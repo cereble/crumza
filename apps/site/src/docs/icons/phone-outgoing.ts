@@ -6,11 +6,5 @@ export const phoneOutgoing: IconDoc = {
   group: 'Devices',
   summary: 'Shows a call you made.',
   tags: ['phone', 'outgoing', 'call', 'you', 'made'],
-  designs: [
-    {
-      id: 'phone-outgoing',
-      label: 'Phone outgoing',
-      motion: 'The arrow darts out toward the corner and the handset lifts behind it.',
-    },
-  ],
+  motion: 'The arrow darts out toward the corner and the handset lifts behind it.',
 };

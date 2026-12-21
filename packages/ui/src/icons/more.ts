@@ -21,32 +21,3 @@ export const moreIcon: string = `<svg class="cz-ani cz-ani-more" data-trigger="h
     </g>
   </g>
 </svg>`;
-
-/** More in circle. */
-export const moreIcon2: string = `<svg class="cz-ani cz-ani-more-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="case">
-    <path data-fill="solid" d="M2.75 12A9.25 9.25 0 1 1 21.25 12A9.25 9.25 0 1 1 2.75 12Z"/>
-    <path data-part="left-center" opacity="0" data-fill="hole" stroke="none" fill="currentColor" d="M7.85 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="left-base" opacity="0" data-fill="hole" stroke="none" fill="currentColor" d="M7.85 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="middle-center" opacity="0" data-fill="hole" stroke="none" fill="currentColor" d="M12 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="middle-base" opacity="0" data-fill="hole" stroke="none" fill="currentColor" d="M12 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="right-center" opacity="0" data-fill="hole" stroke="none" fill="currentColor" d="M16.15 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="right-base" opacity="0" data-fill="hole" stroke="none" fill="currentColor" d="M16.15 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="left" data-fill="hole" stroke="none" fill="currentColor" d="M7.28 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="middle" data-fill="hole" stroke="none" fill="currentColor" d="M12 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-    <path data-part="right" data-fill="hole" stroke="none" fill="currentColor" d="M16.72 10.5c.92 0 1.5 .58 1.5 1.5s-.58 1.5-1.5 1.5-1.5-.58-1.5-1.5 .58-1.5 1.5-1.5Z"/>
-  </g>
-</svg>`;
-
-/** More in square. */
-export const moreIcon3: string = `<svg class="cz-ani cz-ani-more-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="case">
-    <path data-fill="solid" d="M9 2.9h6c4.5 0 6.1 1.6 6.1 6.1v6c0 4.5-1.6 6.1-6.1 6.1H9c-4.5 0-6.1-1.6-6.1-6.1V9c0-4.5 1.6-6.1 6.1-6.1Z"/>
-    <path data-part="upper-rail" opacity="0" data-fill="cutout" d="M6.75 7.25H17.25"/>
-    <path data-part="middle-rail" opacity="0" data-fill="cutout" d="M6.75 12H17.25"/>
-    <path data-part="lower-rail" opacity="0" data-fill="cutout" d="M6.75 16.75H17.25"/>
-    <path data-part="left" data-fill="hole" stroke="none" fill="currentColor" d="M7.18 10.34c1.02 0 1.66 .64 1.66 1.66s-.64 1.66-1.66 1.66-1.66-.64-1.66-1.66 .64-1.66 1.66-1.66Z"/>
-    <path data-part="middle" data-fill="hole" stroke="none" fill="currentColor" d="M12 10.34c1.02 0 1.66 .64 1.66 1.66s-.64 1.66-1.66 1.66-1.66-.64-1.66-1.66 .64-1.66 1.66-1.66Z"/>
-    <path data-part="right" data-fill="hole" stroke="none" fill="currentColor" d="M16.82 10.34c1.02 0 1.66 .64 1.66 1.66s-.64 1.66-1.66 1.66-1.66-.64-1.66-1.66 .64-1.66 1.66-1.66Z"/>
-  </g>
-</svg>`;

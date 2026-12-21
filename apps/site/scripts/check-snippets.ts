@@ -45,7 +45,7 @@ const own: Snippet[] = pages.flatMap((doc) =>
 const whole = (file: string, source: string): Snippet =>
   [`all/snippet-${file}.tsx`, source.replace(/from '\.\/crumza\//g, "from '../../src/crumza/")] as const;
 const shared: Snippet[] = [
-  // The icon pages' examples are written from each icon's designs, so every icon is checked the same way.
+  // The icon pages' examples are written from each icon's data, so every icon is checked the same way.
   ...(files.length > 0 ? [] : ICONS).flatMap((doc) =>
     iconExamples(doc).map((example, i) => whole(`icon-${doc.slug}-${i}`, example.react)),
   ),
@@ -53,13 +53,13 @@ const shared: Snippet[] = [
     (guide.snippets ?? []).map((source, i) => whole(`guide-${guide.slug}-${i}`, source)),
   ),
   // The icon showcase writes its React as the stage changes: each way an icon plays, plain and with every look set,
-  // for each design of an icon that has three.
+  // for the icon the stage is first drawn with.
   ...(files.length > 0 ? [] : stageSnippets()).map(([file, source]) => whole(file, source)),
 ];
 const snippets = [...own, ...shared];
 
 function stageSnippets(): [string, string][] {
-  const doc = ICONS.find((icon) => icon.designs.length === 3);
+  const [doc] = ICONS;
   if (!doc) return [];
   const looks: IconLook[] = [
     DEFAULTS,
@@ -68,15 +68,10 @@ function stageSnippets(): [string, string][] {
     { ...DEFAULTS, plays: 'press' },
     { ...STAGE_LOOK, plays: 'press', variant: 'fill', speed: 0.5, colour: '#ff6027' },
   ];
-  return looks.flatMap((look, i) =>
-    doc.designs.map(
-      (design, j) =>
-        [
-          `stage-${doc.slug}-${j}-${i}`,
-          reactCode({ slug: doc.slug, name: doc.name, component: reactName(doc, design), markup: '' }, look),
-        ] as [string, string],
-    ),
-  );
+  return looks.map((look, i) => [
+    `stage-${doc.slug}-${i}`,
+    reactCode({ slug: doc.slug, name: doc.name, component: reactName(doc), markup: '' }, look),
+  ]);
 }
 
 // A folder and a project of this run's own, outside the app's sources, so runs side by side, and the app's own type

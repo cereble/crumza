@@ -1,0 +1,139 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Keep the match head on the striker through the scrape. The flame catches as the stick lifts. */
+  .cz-ani-match {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-match [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-match [data-part="strike"] {
+    --cz-ani-track: cz-ani-match-strike;
+    transform-origin: 12px 19.46px;
+    opacity: 0;
+  }
+  .cz-ani-match [data-part="match"] {
+    --cz-ani-track: cz-ani-match-match;
+    transform-origin: 14.75px 10.25px;
+  }
+  .cz-ani-match [data-part="fire"] {
+    --cz-ani-track: cz-ani-match-fire;
+    transform-origin: 14.75px 10.25px;
+  }
+  .cz-ani-match [data-part="head"] {
+    --cz-ani-track: cz-ani-match-head;
+    opacity: 0;
+  }
+  @keyframes cz-ani-match-strike {
+    0%,
+    100% {
+      transform: translateY(0px) scale(1);
+      opacity: 0;
+    }
+    19% {
+      transform: translate(-0.73px, 0.89px) scale(0.69);
+      opacity: 0;
+    }
+    30% {
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    46% {
+      transform: translate(0.63px, 0.17px) scale(1, 0.99);
+      opacity: 1;
+    }
+    53% {
+      transform: translate(-0.6px, 0.66px) scale(0.77);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-match-match {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    6% {
+      transform: translate(-0.4px, -0.31px) rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.71, 0.69);
+    }
+    20% {
+      transform: translate(3.7px, 1.51px) rotate(48deg);
+      animation-timing-function: linear;
+    }
+    33% {
+      transform: translate(-1.85px, 3.52px) rotate(96deg);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    46% {
+      transform: translate(4.32px, 3.73px) rotate(75deg);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    58% {
+      transform: translate(2.7px, 0.97px) rotate(39deg);
+    }
+    73% {
+      transform: translate(0.17px, 0.05px) rotate(-4deg);
+    }
+    84% {
+      transform: translate(0.19px, 0.13px) rotate(3deg);
+    }
+  }
+  @keyframes cz-ani-match-fire {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    6% {
+      transform: rotate(7deg) scale(1.04, 0.92);
+      opacity: 1;
+    }
+    14% {
+      transform: rotate(-33deg) scale(0.54, 0.56);
+      opacity: 1;
+    }
+    16% {
+      transform: rotate(-47deg) scale(0.29, 0.26);
+      opacity: 0;
+    }
+    46% {
+      transform: rotate(-81deg) scale(0.33);
+      opacity: 0;
+    }
+    48% {
+      transform: rotate(-76deg) scale(0.52, 0.49);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    54% {
+      transform: rotate(-57deg) scale(0.69, 0.72);
+      opacity: 1;
+    }
+    63% {
+      transform: rotate(-26deg) scale(0.89, 1.09);
+      opacity: 1;
+    }
+    77% {
+      transform: rotate(-10deg) scale(0.93, 0.82);
+      opacity: 1;
+    }
+    87% {
+      transform: rotate(5deg) scale(0.98, 1.04);
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-match-head {
+    0%,
+    11%,
+    50%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    47% {
+      opacity: 1;
+    }
+  }
+}

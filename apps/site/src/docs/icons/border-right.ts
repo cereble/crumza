@@ -6,11 +6,5 @@ export const borderRight: IconDoc = {
   group: 'Typography',
   summary: 'Adds a rule along the right edge.',
   tags: ['border', 'right', 'rule', 'along', 'edge'],
-  designs: [
-    {
-      id: 'border-right',
-      label: 'Border right',
-      motion: 'The right edge presses inward and sends a ripple through the columns.',
-    },
-  ],
+  motion: 'The right edge presses inward and sends a ripple through the columns.',
 };

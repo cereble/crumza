@@ -1,0 +1,172 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Each blade pivots 8.61 units from the centre. The dash keeps its arc touching the next blade. */
+  .cz-ani-aperture {
+    --cz-ani-span: 1260ms;
+  }
+  .cz-ani-aperture [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-aperture [data-part="barrel"] {
+    --cz-ani-track: cz-ani-aperture-barrel;
+    transform-origin: 12px 12px;
+  }
+  .cz-ani-aperture [data-part="blade"] {
+    --cz-ani-track: cz-ani-aperture-blade;
+    transform-origin: 20.61px 12px;
+  }
+  .cz-ani-aperture [data-part="pupil"] {
+    --cz-ani-track: cz-ani-aperture-pupil;
+    transform-origin: 12px 12px;
+  }
+  @keyframes cz-ani-aperture-barrel {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    16% {
+      transform: rotate(5deg) scale(0.97);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    31% {
+      transform: rotate(-9deg) scale(0.89);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    39% {
+      transform: rotate(-7deg) scale(0.946);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.25, 1);
+    }
+    50% {
+      transform: rotate(9deg) scale(1.084);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    61% {
+      transform: rotate(-3deg) scale(0.98);
+    }
+    70% {
+      transform: rotate(2.1deg) scale(1.032);
+    }
+    86% {
+      transform: rotate(-1deg) scale(0.993);
+    }
+  }
+  @keyframes cz-ani-aperture-blade {
+    0%,
+    100% {
+      stroke-dashoffset: 0;
+      transform: rotate(0deg);
+    }
+    12% {
+      stroke-dashoffset: 0;
+      transform: rotate(-8.936deg);
+    }
+    18% {
+      stroke-dashoffset: 0;
+      transform: rotate(-8.137deg);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    24% {
+      stroke-dashoffset: 0.024;
+      transform: rotate(5.417deg);
+      animation-timing-function: linear;
+    }
+    28% {
+      stroke-dashoffset: 0.126;
+      transform: rotate(19.025deg);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    32% {
+      stroke-dashoffset: 0.185;
+      transform: rotate(24.887deg);
+    }
+    37% {
+      stroke-dashoffset: 0.189;
+      transform: rotate(25.227deg);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    40% {
+      stroke-dashoffset: 0.15;
+      transform: rotate(21.508deg);
+      animation-timing-function: linear;
+    }
+    44% {
+      stroke-dashoffset: 0.027;
+      transform: rotate(6.02deg);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    51% {
+      stroke-dashoffset: 0;
+      transform: rotate(-10.924deg);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    59% {
+      stroke-dashoffset: 0;
+      transform: rotate(-2.479deg);
+    }
+    67% {
+      stroke-dashoffset: 0;
+      transform: rotate(-4.223deg);
+    }
+    76% {
+      stroke-dashoffset: 0.002;
+      transform: rotate(0.479deg);
+    }
+    87% {
+      stroke-dashoffset: 0.01;
+      transform: rotate(2.586deg);
+    }
+  }
+  @keyframes cz-ani-aperture-pupil {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    12% {
+      transform: scale(1.325);
+    }
+    18% {
+      transform: scale(1.297);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    24% {
+      transform: scale(0.795);
+      animation-timing-function: linear;
+    }
+    28% {
+      transform: scale(0.274);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    32% {
+      transform: scale(0.051);
+    }
+    37% {
+      transform: scale(0.038);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    40% {
+      transform: scale(0.179);
+      animation-timing-function: linear;
+    }
+    44% {
+      transform: scale(0.772);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    51% {
+      transform: scale(1.394);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    59% {
+      transform: scale(1.092);
+    }
+    67% {
+      transform: scale(1.156);
+    }
+    76% {
+      transform: scale(0.982);
+    }
+    87% {
+      transform: scale(0.903);
+    }
+  }
+}

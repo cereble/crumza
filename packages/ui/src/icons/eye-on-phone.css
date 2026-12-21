@@ -1,0 +1,121 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Eye on phone. */
+  .cz-ani-eye-on-phone {
+    --cz-ani-span: 1550ms;
+  }
+  .cz-ani-eye-on-phone [data-part="phone"] {
+    --cz-ani-track: cz-ani-eye-on-phone-phone;
+  }
+  @keyframes cz-ani-eye-on-phone-phone {
+    0%,
+    5% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    15% {
+      transform: rotate(-8deg);
+      animation-timing-function: cubic-bezier(0.42, 0.02, 0.41, 1);
+    }
+    36% {
+      transform: rotate(96deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    44%,
+    57% {
+      transform: rotate(90deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    64% {
+      transform: rotate(96deg);
+      animation-timing-function: cubic-bezier(0.42, 0.02, 0.41, 1);
+    }
+    85% {
+      transform: rotate(-6deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    91% {
+      transform: rotate(2deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-eye-on-phone [data-part="eye"] {
+    --cz-ani-track: cz-ani-eye-on-phone-eye;
+  }
+  @keyframes cz-ani-eye-on-phone-eye {
+    0%,
+    5% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    15% {
+      transform: translate(-0.2px, 0px);
+      animation-timing-function: cubic-bezier(0.42, 0.02, 0.41, 1);
+    }
+    36% {
+      transform: translate(1.46px, 1.25px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    44%,
+    57% {
+      transform: translate(1.36px, 1.14px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    64% {
+      transform: translate(1.46px, 1.25px);
+      animation-timing-function: cubic-bezier(0.42, 0.02, 0.41, 1);
+    }
+    85% {
+      transform: translate(-0.14px, 0px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-eye-on-phone [data-part="pupil"] {
+    --cz-ani-track: cz-ani-eye-on-phone-pupil;
+  }
+  @keyframes cz-ani-eye-on-phone-pupil {
+    0%,
+    5% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    15% {
+      transform: translate(-1.04px, 0px);
+      animation-timing-function: cubic-bezier(0.42, 0.02, 0.41, 1);
+    }
+    36% {
+      transform: translate(0.61px, 1.25px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    44% {
+      transform: translate(0.5px, 1.14px);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    52%,
+    57% {
+      transform: translate(2.22px, 1.14px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    64% {
+      transform: translate(2.3px, 1.25px);
+      animation-timing-function: cubic-bezier(0.42, 0.02, 0.41, 1);
+    }
+    85% {
+      transform: translate(-0.81px, 0.04px);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    94%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+}

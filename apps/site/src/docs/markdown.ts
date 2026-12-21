@@ -72,10 +72,6 @@ const table = (head: readonly string[], rows: readonly (readonly string[])[]): s
 
 const list = (items: readonly string[]): string => items.map((item) => `- ${inline(item)}`).join('\n');
 
-/** Names in a sentence: "a", "a and b", "a, b and c". */
-const series = (names: readonly string[]): string =>
-  names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-
 /** The React props beside their HTML attributes. A column shows only when some prop fills it. */
 function propsTable(props: readonly Prop[]): string {
   const columns: [string, (prop: Prop) => string][] = [['Prop', (prop) => span(plain(prop.name))]];
@@ -160,14 +156,12 @@ export function componentMarkdown(doc: ComponentDoc): string {
 export function iconMarkdown(icons: readonly IconDoc[]): string {
   const sample = icons.find((doc) => doc.slug === 'bell') ?? icons[0];
   if (!sample) return '';
-  const designs = icons.reduce((sum, doc) => sum + doc.designs.length, 0);
-  const names = sample.designs.map((design) => span(reactName(sample, design)));
   const example = iconExamples(sample).find((each) => each.title === 'In a button');
   return [
     '# Animated icons',
-    `${designs} animated icons, each plain SVG moved by CSS in line and solid styles, for React and plain HTML. Each of the ${icons.length} icons is an item with all its designs, such as \`icon-${sample.slug}\`, and brings this one, \`icon\`, with what every icon shares: the drawing, the two styles, and \`play()\` for plain HTML.`,
+    `${icons.length} animated icons, each plain SVG moved by CSS in line and solid styles, for React and plain HTML. Each icon is an item of its own, such as \`icon-${sample.slug}\`, and brings this one, \`icon\`, with what every icon shares: the drawing, the two styles, and \`play()\` for plain HTML.`,
     fence(addLine([`icon-${sample.slug}`], example ? [example] : []), 'sh'),
-    `\`npx crumza list --kind icons\` lists them all, and \`npx crumza add --icons\` adds every one. In React, each design is a component from the icon's file, such as ${series(names)} from \`./crumza/icons/${sample.slug}\`. In plain HTML, the markup is the whole icon: with its stylesheet it plays on a hover or in a loop, with no script.`,
+    `\`npx crumza list --kind icons\` lists them all, and \`npx crumza add --icons\` adds every one. In React, each icon is one component from its own file, such as ${span(reactName(sample))} from \`./crumza/icons/${sample.slug}\`. In plain HTML, the markup is the whole icon: with its stylesheet it plays on a hover or in a loop, with no script.`,
     ...section('Examples', example ? exampleMarkdown(example, 0).join('\n\n') : ''),
     ...section('Props', propsTable(ICON_PROPS)),
     ...section(
@@ -180,7 +174,7 @@ export function iconMarkdown(icons: readonly IconDoc[]): string {
     ...section(
       'In plain HTML',
       list([
-        `Each design's markup is a string in the icon's file, such as ${series(sample.designs.map((design) => `<code>${htmlName(sample, design)}</code>`))} in <code>icons/${sample.slug}</code>: copy it into the page, or put it there from a script.`,
+        `Each icon's markup is a string in its own file, such as <code>${htmlName(sample)}</code> in <code>icons/${sample.slug}</code>: copy it into the page, or put it there from a script.`,
         ...ICON_HTML,
       ]),
     ),
@@ -189,10 +183,10 @@ export function iconMarkdown(icons: readonly IconDoc[]): string {
   ].join('\n\n');
 }
 
-/** An icon item's docs: its React components, where the docs every icon shares are, and its notes. */
+/** An icon item's docs: its React component and markup, where the docs every icon shares are, and its notes. */
 const iconLine = (doc: IconDoc): string =>
   [
-    `${series(doc.designs.map((design) => span(reactName(doc, design))))} in React, and the markup ${series(doc.designs.map((design) => span(htmlName(doc, design))))} for plain HTML, from \`./crumza/icons/${doc.slug}\`. How to use an icon: \`npx crumza view icon\`.`,
+    `${span(reactName(doc))} in React, and the markup ${span(htmlName(doc))} for plain HTML, from \`./crumza/icons/${doc.slug}\`. How to use an icon: \`npx crumza view icon\`.`,
     ...iconNotes(doc).map(inline),
   ].join('\n\n');
 

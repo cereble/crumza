@@ -1,0 +1,169 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Star shield. */
+  .cz-ani-star-shield {
+    --cz-ani-span: 1430ms;
+  }
+  .cz-ani-star-shield [data-part="crest"] {
+    --cz-ani-track: cz-ani-star-shield-crest;
+    transform-origin: 12px 12.6px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-star-shield-crest {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(-0.1px, 0.48px) rotate(-4.2deg);
+    }
+    34% {
+      transform: translate(0.12px, -2.06px) rotate(3.3deg);
+    }
+    46% {
+      transform: translate(0px, -1.71px) rotate(-1deg);
+    }
+    64% {
+      transform: translate(0px, -1.9px) rotate(0deg);
+    }
+    82% {
+      transform: translate(0px, 0.53px) rotate(2deg);
+    }
+    93% {
+      transform: translate(0px, -0.15px) rotate(0deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-star-shield [data-part="star"] {
+    --cz-ani-track: cz-ani-star-shield-star;
+    transform-origin: 12px 11.96px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-star-shield-star {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(0px, 0.32px) rotate(-3deg);
+    }
+    29% {
+      transform: translate(0px, 0.18px) rotate(-7deg);
+    }
+    47% {
+      transform: translate(0px, -0.22px) rotate(7deg);
+    }
+    61% {
+      transform: translate(0px, 0.1px) rotate(-3deg);
+    }
+    76% {
+      transform: translate(0px, -0.17px) rotate(0deg);
+    }
+    88% {
+      transform: translate(0px, 0.18px) rotate(-2deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-star-shield [data-part="seam"] {
+    --cz-ani-track: cz-ani-star-shield-seam;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-star-shield-seam {
+    0%,
+    31% {
+      transform: translateY(-2px);
+      opacity: 0;
+    }
+    41%,
+    63% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+    71%,
+    100% {
+      transform: translateY(-2px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-star-shield [data-part="left"] {
+    --cz-ani-track: cz-ani-star-shield-left;
+    transform-origin: 8px 14px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-star-shield-left {
+    0%,
+    14% {
+      transform: translate(3.52px, -6.57px) rotate(0deg);
+      opacity: 0;
+    }
+    17% {
+      transform: translate(3.52px, -6.57px) rotate(0deg);
+      opacity: 1;
+    }
+    44% {
+      transform: translate(-0.22px, -0.43px) rotate(6deg);
+      opacity: 1;
+    }
+    54% {
+      transform: translate(0.1px, -0.52px) rotate(-2.5deg);
+      opacity: 1;
+    }
+    64% {
+      transform: translate(0px, -0.6px) rotate(0deg);
+      opacity: 1;
+    }
+    83% {
+      transform: translate(3.52px, -6.57px) rotate(0deg);
+      opacity: 1;
+    }
+    86%,
+    100% {
+      transform: translate(3.52px, -6.57px) rotate(0deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-star-shield [data-part="right"] {
+    --cz-ani-track: cz-ani-star-shield-right;
+    transform-origin: 16px 14px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-star-shield-right {
+    0%,
+    14% {
+      transform: translate(-3.52px, -6.57px) rotate(0deg);
+      opacity: 0;
+    }
+    17% {
+      transform: translate(-3.52px, -6.57px) rotate(0deg);
+      opacity: 1;
+    }
+    44% {
+      transform: translate(0.22px, -0.43px) rotate(-6deg);
+      opacity: 1;
+    }
+    54% {
+      transform: translate(-0.1px, -0.52px) rotate(2.5deg);
+      opacity: 1;
+    }
+    64% {
+      transform: translate(0px, -0.6px) rotate(0deg);
+      opacity: 1;
+    }
+    83% {
+      transform: translate(-3.52px, -6.57px) rotate(0deg);
+      opacity: 1;
+    }
+    86%,
+    100% {
+      transform: translate(-3.52px, -6.57px) rotate(0deg);
+      opacity: 0;
+    }
+  }
+}

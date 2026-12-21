@@ -6,11 +6,5 @@ export const mailX: IconDoc = {
   group: 'Communication',
   summary: 'Rejects an incoming email.',
   tags: ['mail', 'x', 'rejects', 'incoming', 'email'],
-  designs: [
-    {
-      id: 'mail-x',
-      label: 'Mail x',
-      motion: 'The cross taps the corner and the envelope shakes from side to side.',
-    },
-  ],
+  motion: 'The cross taps the corner and the envelope shakes from side to side.',
 };

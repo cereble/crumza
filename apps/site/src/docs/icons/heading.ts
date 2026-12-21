@@ -6,11 +6,5 @@ export const heading: IconDoc = {
   group: 'Typography',
   summary: 'Formats a title or section heading.',
   tags: ['heading', 'formats', 'title', 'section'],
-  designs: [
-    {
-      id: 'heading',
-      label: 'Heading',
-      motion: 'The crossbar climbs and the uprights tip to catch it.',
-    },
-  ],
+  motion: 'The crossbar climbs and the uprights tip to catch it.',
 };

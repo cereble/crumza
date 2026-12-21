@@ -6,11 +6,5 @@ export const memory: IconDoc = {
   group: 'Devices',
   summary: 'Shows installed memory and usage.',
   tags: ['memory', 'installed', 'usage'],
-  designs: [
-    {
-      id: 'memory',
-      label: 'Memory',
-      motion: 'The left edge clicks in first, then the three memory chips pulse in turn.',
-    },
-  ],
+  motion: 'The left edge clicks in first, then the three memory chips pulse in turn.',
 };

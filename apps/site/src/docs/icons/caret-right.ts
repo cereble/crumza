@@ -6,11 +6,5 @@ export const caretRight: IconDoc = {
   group: 'Navigation',
   summary: 'Reveals a nested section.',
   tags: ['caret', 'right', 'reveals', 'nested', 'section'],
-  designs: [
-    {
-      id: 'caret-right',
-      label: 'Caret right',
-      motion: 'The caret pulls back, springs right and rocks gently into place.',
-    },
-  ],
+  motion: 'The caret pulls back, springs right and rocks gently into place.',
 };

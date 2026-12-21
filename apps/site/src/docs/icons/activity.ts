@@ -6,11 +6,5 @@ export const activity: IconDoc = {
   group: 'Business',
   summary: 'Shows a live signal or recent activity.',
   tags: ['activity', 'live', 'signal', 'recent'],
-  designs: [
-    {
-      id: 'activity',
-      label: 'Activity',
-      motion: 'A dot traces the pulse as it rises and falls.',
-    },
-  ],
+  motion: 'A dot traces the pulse as it rises and falls.',
 };

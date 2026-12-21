@@ -1,0 +1,12 @@
+/** Chef badge. */
+export const chefBadgeIcon: string = `<svg class="cz-ani cz-ani-chef-badge" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g data-part="badge">
+    <path data-fill="solid" d="M22.14 12C22.14 13.33 21.1 14.44 20.63 15.57S20.11 18.23 19.17 19.17 16.7 20.16 15.57 20.63 13.33 22.14 12 22.14 9.56 21.1 8.43 20.63 5.77 20.11 4.83 19.17 3.84 16.7 3.37 15.57 1.86 13.33 1.86 12 2.9 9.56 3.37 8.43 3.89 5.77 4.83 4.83 7.3 3.84 8.43 3.37 10.67 1.86 12 1.86 14.44 2.9 15.57 3.37 18.23 3.89 19.17 4.83 20.16 7.3 20.63 8.43 22.14 10.67 22.14 12Z"/>
+    <g data-part="hat">
+      <path data-fill="hole" d="M8.03 13.26c-3.75-.83-3.02-6.07.95-5.36C9.52 6.43 10.49 5.62 12 5.62s2.48.81 3.02 2.28c3.97-.71 4.7 4.53.95 5.36v2.42c0 1.54-.63 2.21-2.26 2.21h-3.42c-1.63 0-2.26-.67-2.26-2.21Z"/>
+      <g data-part="band"><path d="M10.8 14.58h2.4"/></g>
+    </g>
+    <g data-part="downstroke" opacity="0"><path data-fill="cutout" d="M9.24 16.9l1.99 1.93"/></g>
+    <g data-part="upstroke" opacity="0"><path data-fill="cutout" d="M11.23 18.83l3.93-3.91"/></g>
+  </g>
+</svg>`;

@@ -6,11 +6,5 @@ export const mailCheck: IconDoc = {
   group: 'Communication',
   summary: 'Marks an email as handled.',
   tags: ['mail', 'check', 'email', 'handled'],
-  designs: [
-    {
-      id: 'mail-check',
-      label: 'Mail check',
-      motion: 'The envelope lifts and the checkmark swings up, then taps into place.',
-    },
-  ],
+  motion: 'The envelope lifts and the checkmark swings up, then taps into place.',
 };

@@ -6,11 +6,5 @@ export const text: IconDoc = {
   group: 'Typography',
   summary: 'Inserts a block of text.',
   tags: ['text', 'inserts', 'block'],
-  designs: [
-    {
-      id: 'text',
-      label: 'Text',
-      motion: 'The T stamps a line, then rocks back onto its foot.',
-    },
-  ],
+  motion: 'The T stamps a line, then rocks back onto its foot.',
 };

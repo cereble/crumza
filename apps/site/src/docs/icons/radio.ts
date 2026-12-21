@@ -6,11 +6,5 @@ export const radio: IconDoc = {
   group: 'Media',
   summary: 'Tunes to a radio station.',
   tags: ['radio', 'tunes', 'station'],
-  designs: [
-    {
-      id: 'radio',
-      label: 'Radio',
-      motion: 'The antenna extends as the dial turns and the marker finds a station.',
-    },
-  ],
+  motion: 'The antenna extends as the dial turns and the marker finds a station.',
 };

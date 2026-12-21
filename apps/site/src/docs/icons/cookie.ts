@@ -6,11 +6,5 @@ export const cookie: IconDoc = {
   group: 'Food',
   summary: 'Opens cookie settings for this site.',
   tags: ['cookie', 'settings', 'site'],
-  designs: [
-    {
-      id: 'cookie',
-      label: 'Cookie',
-      motion: 'A crumb taps both edges of the bite, rocking the cookie.',
-    },
-  ],
+  motion: 'A crumb taps both edges of the bite, rocking the cookie.',
 };

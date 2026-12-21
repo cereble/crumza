@@ -6,11 +6,5 @@ export const chevronDoubleLeft: IconDoc = {
   group: 'Navigation',
   summary: 'Jumps back several items.',
   tags: ['chevron', 'double', 'left', 'jumps', 'back', 'several', 'items'],
-  designs: [
-    {
-      id: 'chevron-double-left',
-      label: 'Chevron double left',
-      motion: 'The front chevron springs left and the other folds to follow.',
-    },
-  ],
+  motion: 'The front chevron springs left and the other folds to follow.',
 };

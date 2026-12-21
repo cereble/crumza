@@ -1,0 +1,227 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Snow showers. */
+  .cz-ani-snow-showers {
+    --cz-ani-span: 1680ms;
+  }
+  .cz-ani-snow-showers [data-part="bank"] {
+    --cz-ani-track: cz-ani-snow-showers-bank;
+    transform-origin: 12px 7.6px;
+    animation-timing-function: cubic-bezier(0.34, 0, 0.41, 1);
+  }
+  @keyframes cz-ani-snow-showers-bank {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(-1.62px, -0.56px) rotate(-3.45deg);
+    }
+    43% {
+      transform: translate(1.77px, 0.35px) rotate(3.7deg);
+    }
+    72% {
+      transform: translate(-1.02px, -0.29px) rotate(-2.6deg);
+    }
+    87% {
+      transform: translate(0.28px, 0.06px) rotate(0.68deg);
+    }
+  }
+  /* Stagger the landings. Each flake drifts sideways on its own arc and returns to the cloud out of sight. */
+  .cz-ani-snow-showers [data-part="near"] {
+    --cz-ani-track: cz-ani-snow-showers-near;
+  }
+  @keyframes cz-ani-snow-showers-near {
+    0%,
+    1% {
+      translate: 0px 0;
+      transform: translateY(0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    12% {
+      opacity: 1;
+    }
+    23% {
+      translate: -2.46px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    24% {
+      transform: translateY(1.93px);
+      opacity: 0;
+    }
+    29% {
+      transform: translateY(-1.59px);
+      opacity: 0;
+    }
+    41% {
+      opacity: 1;
+    }
+    46% {
+      translate: 1.42px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    61% {
+      opacity: 1;
+    }
+    72% {
+      transform: translateY(1.94px);
+      opacity: 0;
+    }
+    74% {
+      translate: -1.75px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    77% {
+      transform: translateY(-1.75px);
+      opacity: 0;
+    }
+    89% {
+      opacity: 1;
+    }
+    99%,
+    100% {
+      translate: 0px 0;
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-snow-showers [data-part="middle"] {
+    --cz-ani-track: cz-ani-snow-showers-middle;
+  }
+  @keyframes cz-ani-snow-showers-middle {
+    0%,
+    1% {
+      translate: 0px 0;
+      transform: translateY(0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    11% {
+      transform: translateY(0.81px);
+      opacity: 0;
+    }
+    16% {
+      translate: -1.88px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    17% {
+      transform: translateY(-3.05px);
+      opacity: 0;
+    }
+    28% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 1;
+    }
+    52% {
+      translate: 2.5px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    56% {
+      transform: translateY(1.41px);
+      opacity: 0;
+    }
+    61% {
+      transform: translateY(-2.73px);
+      opacity: 0;
+    }
+    72% {
+      opacity: 1;
+    }
+    80% {
+      translate: -1.38px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    99%,
+    100% {
+      translate: 0px 0;
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-snow-showers [data-part="far"] {
+    --cz-ani-track: cz-ani-snow-showers-far;
+  }
+  @keyframes cz-ani-snow-showers-far {
+    0%,
+    1% {
+      translate: 0px 0;
+      transform: translateY(0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    14% {
+      translate: -1.56px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    28% {
+      opacity: 1;
+    }
+    36% {
+      translate: 2.06px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    40% {
+      transform: translateY(2.9px);
+      opacity: 0;
+    }
+    45% {
+      transform: translateY(0.46px);
+      opacity: 0;
+    }
+    56% {
+      opacity: 1;
+    }
+    65% {
+      translate: 0.55px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    75% {
+      opacity: 1;
+    }
+    85% {
+      translate: -1.99px 0;
+      animation-timing-function: cubic-bezier(0.39, 0, 0.52, 1);
+    }
+    87% {
+      transform: translateY(3.65px);
+      opacity: 0;
+    }
+    92% {
+      transform: translateY(-0.33px);
+      opacity: 0;
+    }
+    99%,
+    100% {
+      translate: 0px 0;
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-snow-showers [data-part="powder"] {
+    --cz-ani-track: cz-ani-snow-showers-powder;
+    animation-timing-function: cubic-bezier(0.49, 0, 0.46, 1);
+  }
+  @keyframes cz-ani-snow-showers-powder {
+    0%,
+    1%,
+    98%,
+    100% {
+      transform: translateX(0px);
+    }
+    26% {
+      transform: translateX(-1.17px);
+    }
+    57% {
+      transform: translateX(1.28px);
+    }
+    84% {
+      transform: translateX(-0.4px);
+    }
+  }
+}

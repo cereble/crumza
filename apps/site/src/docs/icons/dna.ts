@@ -6,11 +6,5 @@ export const dna: IconDoc = {
   group: 'Health',
   summary: 'Identifies a genetic test or a biology topic.',
   tags: ['dna', 'identifies', 'genetic', 'test', 'biology', 'topic'],
-  designs: [
-    {
-      id: 'dna',
-      label: 'DNA',
-      motion: 'The links open in a wave along the helix, then snap back together.',
-    },
-  ],
+  motion: 'The links open in a wave along the helix, then snap back together.',
 };

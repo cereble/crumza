@@ -424,7 +424,7 @@ Every docs page has a Markdown copy at its address followed by index.md, such as
 - [Docs](${url('/docs/')}): introduction, installation, Tailwind, theming, dark mode, the CLI.
 - [Components](${url('/docs/components/')}): every component, with examples in React and HTML and its props.
 - [Icons](${url('/icons/')}): every animated icon in one field that plays as you pass, each open on a stage with its code.
-- [Icon docs](${url('/docs/icons/')}): animated icons, with their designs, examples in React and HTML and their props.
+- [Icon docs](${url('/docs/icons/')}): every animated icon, with what moves when it plays, examples in React and HTML and its props.
 - [All the docs in one file](${url('/llms-full.txt')}): the guides, every component's props, HTML attributes, keys and examples, the libraries' exports and the core's tokens.
 - [Crumza and shadcn/ui](${url('/compare/shadcn-ui/')}): how they differ and when to pick each.
 - [Showcase](${url('/showcase/')}): five live desktop apps made from Crumza, and what each is made of.

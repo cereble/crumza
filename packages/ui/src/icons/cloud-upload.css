@@ -1,0 +1,196 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Cloud upload. */
+  .cz-ani-cloud-upload {
+    --cz-ani-span: 1580ms;
+  }
+  /* At 71% the rising chevron becomes the new arrow tip before the shaft returns. */
+  .cz-ani-cloud-upload [data-part="cloud"] {
+    --cz-ani-track: cz-ani-cloud-upload-cloud;
+    transform-origin: 12px 9px;
+  }
+  @keyframes cz-ani-cloud-upload-cloud {
+    0%,
+    3% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    16% {
+      transform: translate(0px, 0.93px) rotate(2.6deg);
+      animation-timing-function: cubic-bezier(0.58, 0, 0.28, 1);
+    }
+    32% {
+      transform: translate(0px, -1.77px) rotate(-2.6deg);
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    45% {
+      transform: translate(0px, -1px) rotate(2.7deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    62% {
+      transform: translate(0px, -1.81px) rotate(-1.65deg);
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    71% {
+      transform: translate(0px, 0.42px) rotate(4.2deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    81% {
+      transform: translate(0px, -1.45px) rotate(-2.8deg);
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    91% {
+      transform: translate(0px, 0.29px) rotate(1deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-cloud-upload [data-part="tip"] {
+    --cz-ani-track: cz-ani-cloud-upload-tip;
+  }
+  @keyframes cz-ani-cloud-upload-tip {
+    0%,
+    1% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    16% {
+      transform: translate(0px, 0.93px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.58, 0, 0.28, 1);
+    }
+    32% {
+      transform: translate(0px, -1.38px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    45% {
+      transform: translate(0px, -0.91px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    55% {
+      transform: translate(0px, -1.46px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.58, 0, 0.28, 1);
+    }
+    63% {
+      transform: translate(0px, -2.21px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    70% {
+      transform: translate(0px, 1.16px);
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    71% {
+      transform: translate(0px, 1.16px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    81% {
+      transform: translate(0px, -0.77px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    91% {
+      transform: translate(0px, 0.28px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-cloud-upload [data-part="shaft"] {
+    --cz-ani-track: cz-ani-cloud-upload-shaft;
+  }
+  @keyframes cz-ani-cloud-upload-shaft {
+    0%,
+    1% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    16% {
+      transform: translate(0px, 0.93px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.58, 0, 0.28, 1);
+    }
+    32% {
+      transform: translate(0px, -1.38px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    71% {
+      transform: translate(0px, 1.16px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    81% {
+      transform: translate(0px, -0.77px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+    }
+    91% {
+      transform: translate(0px, 0.28px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-cloud-upload [data-part="next"] {
+    --cz-ani-track: cz-ani-cloud-upload-next;
+    transform: translateY(5.84px);
+  }
+  @keyframes cz-ani-cloud-upload-next {
+    0%,
+    32% {
+      transform: translate(0px, 5.84px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.58, 0, 0.28, 1);
+    }
+    41% {
+      transform: translate(0px, 5.62px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    46% {
+      transform: translate(0px, 5.81px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.58, 0, 0.28, 1);
+    }
+    58% {
+      transform: translate(0px, 4.62px);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.52, 1);
+    }
+    70% {
+      transform: translate(0px, 1.16px);
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+    71% {
+      transform: translate(0px, 1.16px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.42, 0, 0.34, 1);
+    }
+    91%,
+    100% {
+      transform: translate(0px, 5.84px);
+      opacity: 0;
+    }
+  }
+}

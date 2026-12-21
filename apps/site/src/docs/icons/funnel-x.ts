@@ -6,11 +6,5 @@ export const funnelX: IconDoc = {
   group: 'Typography',
   summary: 'Clears the active filter.',
   tags: ['funnel', 'x', 'clear', 'clears', 'active', 'filter', 'filters', 'reset', 'remove'],
-  designs: [
-    {
-      id: 'funnel-x',
-      label: 'Clear filter',
-      motion: 'The cross folds under the spout and three drops shoot upward.',
-    },
-  ],
+  motion: 'The cross folds under the spout and three drops shoot upward.',
 };

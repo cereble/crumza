@@ -6,11 +6,5 @@ export const bellRing: IconDoc = {
   group: 'Actions',
   summary: 'Turns on notifications for new activity.',
   tags: ['bell', 'ring', 'turns', 'notifications', 'activity'],
-  designs: [
-    {
-      id: 'bell-ring',
-      label: 'Bell ring',
-      motion: 'The clapper trails each swing, sending a sound wave out on alternate sides.',
-    },
-  ],
+  motion: 'The clapper trails each swing, sending a sound wave out on alternate sides.',
 };

@@ -6,11 +6,5 @@ export const cloudCheck: IconDoc = {
   group: 'Development',
   summary: 'Confirms that changes have synced.',
   tags: ['cloud', 'check', 'confirms', 'changes', 'have', 'synced'],
-  designs: [
-    {
-      id: 'cloud-check',
-      label: 'Cloud check',
-      motion: 'The check turns into an upload arrow, lifts the cloud and snaps back into place.',
-    },
-  ],
+  motion: 'The check turns into an upload arrow, lifts the cloud and snaps back into place.',
 };

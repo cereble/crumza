@@ -6,11 +6,5 @@ export const cornerRightUp: IconDoc = {
   group: 'Navigation',
   summary: 'Turns right and then up.',
   tags: ['corner', 'right', 'up', 'turns', 'then'],
-  designs: [
-    {
-      id: 'corner-right-up',
-      label: 'Corner right up',
-      motion: 'The tail sweeps right and the tip springs upward with a small rebound.',
-    },
-  ],
+  motion: 'The tail sweeps right and the tip springs upward with a small rebound.',
 };

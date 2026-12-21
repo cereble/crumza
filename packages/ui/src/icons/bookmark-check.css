@@ -1,0 +1,139 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bookmark check. */
+  .cz-ani-bookmark-check {
+    --cz-ani-span: 1410ms;
+  }
+  .cz-ani-bookmark-check [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.24, 1);
+  }
+  .cz-ani-bookmark-check [data-part="ribbon"] {
+    --cz-ani-track: cz-ani-bookmark-check-ribbon;
+  }
+  .cz-ani-bookmark-check [data-part="check"] {
+    --cz-ani-track: cz-ani-bookmark-check-check;
+    transform-origin: 12px 10.49px;
+  }
+  .cz-ani-bookmark-check [data-part="snippet"] {
+    --cz-ani-track: cz-ani-bookmark-check-snippet;
+  }
+  .cz-ani-bookmark-check [data-part="line"] {
+    --cz-ani-track: cz-ani-bookmark-check-line;
+  }
+  .cz-ani-bookmark-check [data-part="end"] {
+    --cz-ani-track: cz-ani-bookmark-check-end;
+  }
+  @keyframes cz-ani-bookmark-check-ribbon {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(-1.81px, -0.28px) rotate(8deg);
+    }
+    25% {
+      transform: translate(-0.7px, 0.68px) rotate(-3deg);
+    }
+    38% {
+      transform: translate(0.29px, -0.74px) rotate(2deg);
+    }
+    52% {
+      transform: translate(1.83px, 0.58px) rotate(-3deg);
+    }
+    64% {
+      transform: translateX(1.24px);
+    }
+    76% {
+      transform: translate(-1.07px, -0.33px) rotate(-6deg);
+    }
+    86% {
+      transform: translate(0.47px, 0.21px) rotate(3deg);
+    }
+    94% {
+      transform: translateX(-0.12px) rotate(-1deg);
+    }
+  }
+  @keyframes cz-ani-bookmark-check-check {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(0.42px, -1.17px) rotate(-7deg);
+    }
+    26% {
+      transform: translate(-0.34px, 1.68px) rotate(6deg);
+    }
+    39% {
+      transform: translate(0.26px, 1.24px) rotate(-3deg);
+    }
+    54% {
+      transform: translate(-0.23px, 2.57px) rotate(3deg);
+    }
+    63%,
+    71% {
+      transform: translateY(2.35px);
+    }
+    82% {
+      transform: translate(-0.48px, -1.22px) rotate(-15deg);
+    }
+    91% {
+      transform: translateY(0.41px) rotate(4deg);
+    }
+  }
+  @keyframes cz-ani-bookmark-check-snippet {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    17% {
+      opacity: 0;
+      transform: translate(3.35px, -0.37px);
+    }
+    27% {
+      opacity: 1;
+      transform: translateY(0.2px);
+    }
+    38% {
+      transform: none;
+    }
+    51% {
+      transform: translateY(3.32px);
+    }
+    59%,
+    66% {
+      opacity: 1;
+      transform: translateY(3.12px);
+    }
+    73% {
+      opacity: 0;
+      transform: translateY(3.12px);
+    }
+  }
+  @keyframes cz-ani-bookmark-check-line {
+    0%,
+    46%,
+    72%,
+    100% {
+      opacity: 0;
+    }
+    51%,
+    67% {
+      opacity: 1;
+    }
+  }
+  /* Two overlapping strokes slide apart to print a longer line with round ends. */
+  @keyframes cz-ani-bookmark-check-end {
+    0%,
+    47%,
+    72%,
+    100% {
+      transform: translateX(-3.5px);
+    }
+    57%,
+    65% {
+      transform: none;
+    }
+  }
+}

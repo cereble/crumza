@@ -86,9 +86,8 @@ const playground = (app: Workspace): string =>
 
 const appIcon = (app: Workspace): string => {
   const doc = ICONS.find((icon) => icon.slug === APP_ICONS[app]);
-  const design = doc?.designs[0];
-  if (!doc || !design) throw new Error(`The showcase names the icon ${APP_ICONS[app]}, which the kit does not have.`);
-  return iconSvg(doc, design, { size: 32 }).replace(/>\s+</g, '><');
+  if (!doc) throw new Error(`The showcase names the icon ${APP_ICONS[app]}, which the kit does not have.`);
+  return iconSvg(doc, { size: 32 }).replace(/>\s+</g, '><');
 };
 
 const note = (app: Workspace): string => {

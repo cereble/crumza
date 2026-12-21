@@ -1,0 +1,122 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sub. */
+  .cz-ani-sub {
+    --cz-ani-span: 1630ms;
+  }
+  .cz-ani-sub [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.21, 1);
+  }
+  .cz-ani-sub [data-part="roll"] {
+    --cz-ani-track: cz-ani-sub-roll;
+  }
+  .cz-ani-sub [data-part="greens"] {
+    --cz-ani-track: cz-ani-sub-greens;
+  }
+  .cz-ani-sub [data-part="steam-one"] {
+    --cz-ani-track: cz-ani-sub-steam-one;
+    transform-origin: 5.04px 2.1px;
+    stroke-dasharray: 1.1 1.5;
+  }
+  .cz-ani-sub [data-part="steam-two"] {
+    --cz-ani-track: cz-ani-sub-steam-two;
+    transform-origin: 9.04px 2.14px;
+    stroke-dasharray: 1.1 1.5;
+  }
+  @keyframes cz-ani-sub-roll {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(-3deg);
+    }
+    28% {
+      transform: translateY(2.01px) rotate(27deg);
+    }
+    39% {
+      transform: translateY(1.93px) rotate(24deg);
+    }
+    57% {
+      transform: translateY(2.02px) rotate(28deg);
+    }
+    69% {
+      transform: translateY(1.78px) rotate(26deg);
+    }
+    87% {
+      transform: rotate(-3deg);
+    }
+    94% {
+      transform: rotate(1deg);
+    }
+  }
+  @keyframes cz-ani-sub-greens {
+    0%,
+    100% {
+      transform: none;
+    }
+    17% {
+      transform: translate(0.439px, -0.296px);
+    }
+    29% {
+      transform: translate(-0.373px, 0.252px);
+    }
+    36% {
+      transform: translate(0.298px, -0.201px);
+    }
+    45% {
+      transform: none;
+    }
+    74% {
+      transform: translate(-0.456px, 0.308px);
+    }
+    89% {
+      transform: translate(0.622px, -0.419px);
+    }
+  }
+  @keyframes cz-ani-sub-steam-one {
+    0%,
+    27% {
+      stroke-dashoffset: 1.11;
+      opacity: 0;
+      transform: translateX(-0.28px);
+    }
+    34%,
+    47% {
+      opacity: 1;
+    }
+    41% {
+      stroke-dashoffset: 0.05;
+      transform: translateX(0.21px);
+    }
+    59%,
+    100% {
+      stroke-dashoffset: -1.01;
+      opacity: 0;
+      transform: translateX(-1.08px) rotate(-17deg);
+    }
+  }
+  @keyframes cz-ani-sub-steam-two {
+    0%,
+    34% {
+      stroke-dashoffset: 1.11;
+      opacity: 0;
+      transform: translateX(-0.22px);
+    }
+    40%,
+    59% {
+      opacity: 1;
+    }
+    49% {
+      stroke-dashoffset: 0.05;
+      transform: translateX(0.18px);
+    }
+    70%,
+    100% {
+      stroke-dashoffset: -1.01;
+      opacity: 0;
+      transform: translateX(-1.09px) rotate(-22deg);
+    }
+  }
+}

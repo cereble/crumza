@@ -6,11 +6,5 @@ export const wrench: IconDoc = {
   group: 'Objects',
   summary: 'Opens repair or maintenance tools.',
   tags: ['wrench', 'repair', 'maintenance', 'tools'],
-  designs: [
-    {
-      id: 'wrench',
-      label: 'Wrench',
-      motion: 'The wrench catches a bolt and tightens it in two short pulls.',
-    },
-  ],
+  motion: 'The wrench catches a bolt and tightens it in two short pulls.',
 };

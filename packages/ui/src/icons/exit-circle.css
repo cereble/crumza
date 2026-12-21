@@ -1,0 +1,146 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Exit circle. */
+  .cz-ani-exit-circle {
+    --cz-ani-span: 1250ms;
+  }
+  /* The two halves rotate around the same centre so the rim stays round as it opens. */
+  .cz-ani-exit-circle [data-part="upper"] {
+    --cz-ani-track: cz-ani-exit-circle-upper;
+    transform-origin: 10.88px 12px;
+  }
+  @keyframes cz-ani-exit-circle-upper {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    9% {
+      transform: rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    25%,
+    33% {
+      transform: rotate(56deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    51% {
+      transform: rotate(-19deg);
+      animation-timing-function: cubic-bezier(0.14, 0.72, 0.32, 1);
+    }
+    64% {
+      transform: rotate(4deg);
+      animation-timing-function: var(--cz-ani-release);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-exit-circle [data-part="lower"] {
+    --cz-ani-track: cz-ani-exit-circle-lower;
+    transform-origin: 10.88px 12px;
+  }
+  @keyframes cz-ani-exit-circle-lower {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    9% {
+      transform: rotate(4deg);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    25%,
+    33% {
+      transform: rotate(-56deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    51% {
+      transform: rotate(19deg);
+      animation-timing-function: cubic-bezier(0.14, 0.72, 0.32, 1);
+    }
+    64% {
+      transform: rotate(-4deg);
+      animation-timing-function: var(--cz-ani-release);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-exit-circle [data-part="arrow"] {
+    --cz-ani-track: cz-ani-exit-circle-arrow;
+    transform-origin: 15.45px 12px;
+  }
+  @keyframes cz-ani-exit-circle-arrow {
+    0% {
+      transform: translate(0px, 0px) scale(1);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    6% {
+      transform: translate(0.65px, 0px) scale(1);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    19% {
+      transform: translate(-4.8px, 0px) scale(0.91);
+      animation-timing-function: cubic-bezier(0.14, 0.72, 0.32, 1);
+    }
+    29% {
+      transform: translate(-4.39px, 0px) scale(0.94);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    37% {
+      transform: translate(-4.85px, 0px) scale(0.94);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    54% {
+      transform: translate(1.53px, 0px) scale(1.025);
+      animation-timing-function: cubic-bezier(0.14, 0.72, 0.32, 1);
+    }
+    64% {
+      transform: translate(0.91px, 0px) scale(0.97);
+      animation-timing-function: var(--cz-ani-release);
+    }
+    81% {
+      transform: translate(0px, 0px) scale(1);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1);
+    }
+  }
+  .cz-ani-exit-circle [data-part="shaft"] {
+    --cz-ani-track: cz-ani-exit-circle-shaft;
+    transform-origin: 19.7px 12px;
+  }
+  @keyframes cz-ani-exit-circle-shaft {
+    0% {
+      transform: scaleX(1);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    8% {
+      transform: scaleX(0.9);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    23% {
+      transform: scaleX(0.94);
+      animation-timing-function: var(--cz-ani-release);
+    }
+    36% {
+      transform: scaleX(0.94);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    42% {
+      transform: scaleX(0.99);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    51% {
+      transform: scaleX(1.23);
+      animation-timing-function: cubic-bezier(0.14, 0.72, 0.32, 1);
+    }
+    63% {
+      transform: scaleX(0.77);
+      animation-timing-function: var(--cz-ani-release);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+}

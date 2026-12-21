@@ -6,11 +6,5 @@ export const gitPullRequest: IconDoc = {
   group: 'Development',
   summary: 'Proposes changes to another branch.',
   tags: ['git', 'pull', 'request', 'proposes', 'changes', 'another', 'branch'],
-  designs: [
-    {
-      id: 'git-pull-request',
-      label: 'Git pull request',
-      motion: 'The new branch draws back, then reaches across to light up the receiving commit.',
-    },
-  ],
+  motion: 'The new branch draws back, then reaches across to light up the receiving commit.',
 };

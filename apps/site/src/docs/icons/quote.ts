@@ -6,11 +6,5 @@ export const quote: IconDoc = {
   group: 'Typography',
   summary: 'Sets a passage apart as a quotation.',
   tags: ['quote', 'sets', 'passage', 'apart', 'quotation'],
-  designs: [
-    {
-      id: 'quote',
-      label: 'Quote',
-      motion: 'The opening marks fold into a stack, then swing apart as closing marks.',
-    },
-  ],
+  motion: 'The opening marks fold into a stack, then swing apart as closing marks.',
 };

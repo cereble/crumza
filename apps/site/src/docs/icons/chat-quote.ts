@@ -6,11 +6,5 @@ export const chatQuote: IconDoc = {
   group: 'Communication',
   summary: 'Quotes a previous message.',
   tags: ['chat', 'quote', 'quotes', 'previous', 'message'],
-  designs: [
-    {
-      id: 'chat-quote',
-      label: 'Chat quote',
-      motion: 'The quotation marks hop in turn, tipping the bubble as they land.',
-    },
-  ],
+  motion: 'The quotation marks hop in turn, tipping the bubble as they land.',
 };

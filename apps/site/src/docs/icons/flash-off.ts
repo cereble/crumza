@@ -6,11 +6,5 @@ export const flashOff: IconDoc = {
   group: 'Media',
   summary: 'Disables the camera flash.',
   tags: ['flash', 'off', 'disables', 'camera'],
-  designs: [
-    {
-      id: 'flash-off',
-      label: 'Flash off',
-      motion: 'The slash snaps across the bolt. The two ends kick apart and settle.',
-    },
-  ],
+  motion: 'The slash snaps across the bolt. The two ends kick apart and settle.',
 };

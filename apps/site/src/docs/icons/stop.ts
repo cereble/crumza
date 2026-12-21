@@ -6,11 +6,5 @@ export const stop: IconDoc = {
   group: 'Media',
   summary: 'Ends playback or recording.',
   tags: ['stop', 'ends', 'playback', 'recording'],
-  designs: [
-    {
-      id: 'stop',
-      label: 'Stop',
-      motion: 'Three bars form a wave that flattens as the button lands.',
-    },
-  ],
+  motion: 'Three bars form a wave that flattens as the button lands.',
 };

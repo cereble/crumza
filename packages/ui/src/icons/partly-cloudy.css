@@ -1,0 +1,81 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Partly cloudy. */
+  .cz-ani-partly-cloudy {
+    --cz-ani-span: 1780ms;
+  }
+  /* Separate the vertical arc from the sweep so the sun keeps moving across the crest. */
+  .cz-ani-partly-cloudy [data-part="daylight"] {
+    --cz-ani-track: cz-ani-partly-cloudy-daylight;
+    transform-origin: 9.36px 9.52px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.43, 1);
+  }
+  @keyframes cz-ani-partly-cloudy-daylight {
+    0%,
+    1%,
+    98%,
+    100% {
+      translate: 0 0px;
+      transform: translateX(0px) rotate(0deg);
+    }
+    14% {
+      translate: 0 0.31px;
+      transform: translateX(-0.41px) rotate(-5deg);
+    }
+    32% {
+      translate: 0 -0.1px;
+    }
+    51% {
+      translate: 0 0.16px;
+      transform: translateX(5.31px) rotate(95deg);
+    }
+    61% {
+      translate: 0 0.51px;
+      transform: translateX(5.17px) rotate(89deg);
+    }
+    75% {
+      translate: 0 -0.1px;
+    }
+    90% {
+      translate: 0 0.02px;
+      transform: translateX(-0.08px) rotate(-3deg);
+    }
+  }
+  .cz-ani-partly-cloudy [data-part="bank"] {
+    --cz-ani-track: cz-ani-partly-cloudy-bank;
+    transform-origin: 13.34px 16.1px;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.43, 1);
+  }
+  @keyframes cz-ani-partly-cloudy-bank {
+    0%,
+    1%,
+    98%,
+    100% {
+      translate: 0 0px;
+      transform: translateX(0px) rotate(0deg);
+    }
+    15% {
+      translate: 0 -0.3px;
+      transform: translateX(0.66px) rotate(-3.2deg);
+    }
+    33% {
+      translate: 0 0.94px;
+    }
+    52% {
+      translate: 0 -0.31px;
+      transform: translateX(-3.08px) rotate(4.4deg);
+    }
+    63% {
+      translate: 0 -0.07px;
+      transform: translateX(-2.83px) rotate(1.3deg);
+    }
+    77% {
+      translate: 0 0.9px;
+    }
+    91% {
+      translate: 0 0.14px;
+      transform: translateX(0.33px) rotate(-1.3deg);
+    }
+  }
+}

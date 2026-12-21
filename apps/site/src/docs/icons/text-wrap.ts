@@ -6,11 +6,5 @@ export const textWrap: IconDoc = {
   group: 'Typography',
   summary: 'Wraps long lines onto the next line.',
   tags: ['text', 'wrap', 'wraps', 'long', 'lines', 'onto', 'next', 'line'],
-  designs: [
-    {
-      id: 'text-wrap',
-      label: 'Text wrap',
-      motion: 'The arrow swings up to catch the last word and drops it onto the next line.',
-    },
-  ],
+  motion: 'The arrow swings up to catch the last word and drops it onto the next line.',
 };

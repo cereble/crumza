@@ -1,0 +1,109 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sign form. The nib tracks the signature from 30% to 62%, including the slight movement of the board. */
+  .cz-ani-sign-form {
+    --cz-ani-span: 1650ms;
+  }
+  .cz-ani-sign-form [data-part] {
+    animation-timing-function: cubic-bezier(0.39, 0, 0.32, 1);
+  }
+  .cz-ani-sign-form [data-part="board"] {
+    --cz-ani-track: cz-ani-sign-form-press;
+  }
+  .cz-ani-sign-form [data-part="pen"] {
+    --cz-ani-track: cz-ani-sign-form-write;
+    transform-origin: 13.16px 21.14px;
+  }
+  @keyframes cz-ani-sign-form-press {
+    0%,
+    24%,
+    40%,
+    62%,
+    100% {
+      translate: 0px 0px;
+    }
+    30% {
+      translate: 0px 0.2px;
+    }
+    52% {
+      translate: 0px 0.19px;
+    }
+  }
+  @keyframes cz-ani-sign-form-write {
+    0%,
+    100% {
+      translate: 0px 0px;
+      rotate: 0deg;
+    }
+    9% {
+      translate: 0.41px -0.72px;
+      rotate: -7deg;
+      animation-timing-function: cubic-bezier(0.38, 0, 0.51, 0.68);
+    }
+    20% {
+      translate: -4.32px -4.58px;
+      rotate: 20deg;
+      animation-timing-function: cubic-bezier(0.35, 0.23, 0.4, 1);
+    }
+    30% {
+      translate: -6.8px -4.36px;
+      rotate: 28deg;
+      animation-timing-function: cubic-bezier(0.36, 0.08, 0.62, 0.68);
+    }
+    35% {
+      translate: -6.04px -5.56px;
+      rotate: 32deg;
+      animation-timing-function: cubic-bezier(0.32, 0.44, 0.66, 0.79);
+    }
+    40% {
+      translate: -5.31px -6.01px;
+      rotate: 35deg;
+      animation-timing-function: cubic-bezier(0.36, 0.24, 0.63, 0.63);
+    }
+    43% {
+      translate: -4.78px -5.75px;
+      rotate: 34deg;
+      animation-timing-function: linear;
+    }
+    46% {
+      translate: -4.21px -4.96px;
+      rotate: 30deg;
+      animation-timing-function: linear;
+    }
+    49% {
+      translate: -3.73px -4.37px;
+      rotate: 27deg;
+      animation-timing-function: cubic-bezier(0.34, 0.5, 0.68, 0.83);
+    }
+    52% {
+      translate: -3.28px -4.24px;
+      rotate: 24deg;
+      animation-timing-function: cubic-bezier(0.35, 0.22, 0.66, 0.56);
+    }
+    56% {
+      translate: -2.6px -4.74px;
+      rotate: 21deg;
+      animation-timing-function: cubic-bezier(0.29, 0.32, 0.65, 0.81);
+    }
+    62% {
+      translate: -1.8px -5.8px;
+      rotate: 17deg;
+      animation-timing-function: cubic-bezier(0.3, 0.16, 0.43, 1);
+    }
+    72% {
+      translate: 1.49px -6.93px;
+      rotate: -11deg;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.62, 0.72);
+    }
+    84% {
+      translate: 0.99px -1.17px;
+      rotate: -9deg;
+      animation-timing-function: cubic-bezier(0.39, 0.42, 0.37, 1);
+    }
+    92% {
+      translate: -0.12px 0.11px;
+      rotate: 1deg;
+    }
+  }
+}

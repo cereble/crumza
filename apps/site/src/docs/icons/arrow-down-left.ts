@@ -6,11 +6,5 @@ export const arrowDownLeft: IconDoc = {
   group: 'Navigation',
   summary: 'Marks an incoming transfer.',
   tags: ['arrow', 'down', 'left', 'incoming', 'transfer'],
-  designs: [
-    {
-      id: 'arrow-down-left',
-      label: 'Arrow down left',
-      motion: 'The arrowhead narrows as it darts down and left, then opens to brake.',
-    },
-  ],
+  motion: 'The arrowhead narrows as it darts down and left, then opens to brake.',
 };

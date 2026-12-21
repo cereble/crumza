@@ -6,11 +6,5 @@ export const mosque: IconDoc = {
   group: 'Places',
   summary: 'Marks a mosque on a map.',
   tags: ['mosque', 'map'],
-  designs: [
-    {
-      id: 'mosque',
-      label: 'Mosque',
-      motion: 'The minarets rise as a crescent crosses the sky above the dome.',
-    },
-  ],
+  motion: 'The minarets rise as a crescent crosses the sky above the dome.',
 };

@@ -6,11 +6,5 @@ export const gitMerge: IconDoc = {
   group: 'Development',
   summary: 'Combines changes from separate branches.',
   tags: ['git', 'merge', 'combines', 'changes', 'separate', 'branches'],
-  designs: [
-    {
-      id: 'git-merge',
-      label: 'Git merge',
-      motion: 'The two source commits light up, then the branches swing into a single merge commit.',
-    },
-  ],
+  motion: 'The two source commits light up, then the branches swing into a single merge commit.',
 };

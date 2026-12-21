@@ -6,11 +6,5 @@ export const scissors: IconDoc = {
   group: 'Actions',
   summary: 'Cuts the selection to the clipboard.',
   tags: ['scissors', 'cuts', 'selection', 'clipboard'],
-  designs: [
-    {
-      id: 'scissors',
-      label: 'Scissors',
-      motion: 'The blades draw back, snap shut twice and spring open.',
-    },
-  ],
+  motion: 'The blades draw back, snap shut twice and spring open.',
 };

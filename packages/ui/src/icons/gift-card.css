@@ -1,0 +1,150 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Gift card. */
+  .cz-ani-gift-card {
+    --cz-ani-span: 1520ms;
+  }
+  .cz-ani-gift-card [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-gift-card [data-part="sleeve"] {
+    --cz-ani-track: cz-ani-gift-card-sleeve;
+  }
+  @keyframes cz-ani-gift-card-sleeve {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(-0.27px, -0.6px) rotate(-3.7deg);
+    }
+    20% {
+      transform: translate(0.1px, 2.52px) rotate(2.4deg);
+    }
+    28% {
+      transform: translate(-0.06px, 2.98px) rotate(0.8deg);
+    }
+    38% {
+      transform: translate(-0.21px, 2.97px) rotate(-0.9deg);
+    }
+    54% {
+      transform: translate(0px, 2.96px) rotate(0deg);
+    }
+    62% {
+      transform: translate(-0.16px, 2.83px) rotate(-1.5deg);
+    }
+    74% {
+      transform: translate(0.15px, 3.15px) rotate(1.1deg);
+    }
+    85% {
+      transform: translate(0.15px, -0.49px) rotate(2deg);
+    }
+    93% {
+      transform: translate(-0.11px, 0.16px) rotate(-1deg);
+    }
+  }
+  .cz-ani-gift-card [data-part="voucher"] {
+    --cz-ani-track: cz-ani-gift-card-voucher;
+    transform-origin: 16.84px 12.26px;
+  }
+  @keyframes cz-ani-gift-card-voucher {
+    0%,
+    11%,
+    93%,
+    100% {
+      transform: none;
+    }
+    30% {
+      transform: translate(0.52px, -9.28px) rotate(3.1deg);
+    }
+    39% {
+      transform: translate(0.46px, -9.04px) rotate(-1.6deg);
+    }
+    49% {
+      transform: translate(0.43px, -9.19px) rotate(1.3deg);
+    }
+    58% {
+      transform: translate(0.35px, -9.14px) rotate(0.35deg);
+    }
+    65% {
+      transform: translate(0.35px, -9.18px) rotate(2.3deg);
+    }
+    75% {
+      transform: translate(-0.04px, -0.13px) rotate(1.3deg);
+    }
+    84% {
+      transform: translate(-0.44px, -0.45px) rotate(0deg);
+    }
+  }
+  .cz-ani-gift-card [data-part="loop-left"] {
+    --cz-ani-track: cz-ani-gift-card-loop-left;
+    transform-origin: 8.03px 8.47px;
+  }
+  @keyframes cz-ani-gift-card-loop-left {
+    0%,
+    55%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: rotate(-8deg);
+    }
+    24% {
+      transform: rotate(15deg);
+    }
+    33% {
+      transform: rotate(-6deg);
+    }
+    43% {
+      transform: rotate(4deg);
+    }
+    62% {
+      transform: rotate(9deg);
+    }
+    76% {
+      transform: rotate(-15deg);
+    }
+    84% {
+      transform: rotate(8deg);
+    }
+    92% {
+      transform: rotate(-4deg);
+    }
+  }
+  .cz-ani-gift-card [data-part="loop-right"] {
+    --cz-ani-track: cz-ani-gift-card-loop-right;
+    transform-origin: 8.03px 8.47px;
+  }
+  @keyframes cz-ani-gift-card-loop-right {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: rotate(4deg);
+    }
+    20% {
+      transform: rotate(-35deg);
+    }
+    33%,
+    54% {
+      transform: rotate(-31deg);
+    }
+    45% {
+      transform: rotate(-32deg);
+    }
+    70% {
+      transform: rotate(-36deg);
+    }
+    80% {
+      transform: rotate(9deg);
+    }
+    89% {
+      transform: rotate(-6deg);
+    }
+    95% {
+      transform: rotate(3deg);
+    }
+  }
+}

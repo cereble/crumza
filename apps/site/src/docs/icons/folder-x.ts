@@ -6,11 +6,5 @@ export const folderX: IconDoc = {
   group: 'Files',
   summary: 'Discards a folder.',
   tags: ['folder', 'x', 'discards'],
-  designs: [
-    {
-      id: 'folder-x',
-      label: 'Folder x',
-      motion: 'The cross folds into a bin and the lid snaps shut.',
-    },
-  ],
+  motion: 'The cross folds into a bin and the lid snaps shut.',
 };

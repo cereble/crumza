@@ -1,0 +1,211 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sunglasses. */
+  .cz-ani-sunglasses {
+    --cz-ani-span: 1690ms;
+  }
+  .cz-ani-sunglasses [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.37, 1);
+  }
+  .cz-ani-sunglasses [data-part="face"] {
+    --cz-ani-track: cz-ani-sunglasses-face;
+  }
+  @keyframes cz-ani-sunglasses-face {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.02px, -0.41px) rotate(4.8deg);
+    }
+    24% {
+      transform: translate(-0.34px, 0.69px) rotate(-6deg);
+    }
+    32% {
+      transform: translate(-0.49px, 0.43px) rotate(-6.7deg);
+    }
+    44% {
+      transform: translate(-0.48px, 0.5px) rotate(-6.4deg);
+    }
+    55% {
+      transform: translate(0.44px, 0.47px) rotate(6.8deg);
+    }
+    63% {
+      transform: translate(0.48px, 0.53px) rotate(6.6deg);
+    }
+    74% {
+      transform: translate(0px, -0.71px) rotate(-4.2deg);
+    }
+    84% {
+      transform: translate(-0.06px, 0.24px) rotate(1.8deg);
+    }
+    91% {
+      transform: translate(0.04px, -0.08px) rotate(-0.55deg);
+    }
+  }
+  .cz-ani-sunglasses [data-part="eyes"] {
+    --cz-ani-track: cz-ani-sunglasses-eyes;
+  }
+  @keyframes cz-ani-sunglasses-eyes {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+      translate: none;
+      opacity: 0;
+    }
+    17%,
+    68% {
+      translate: none;
+    }
+    19.5%,
+    64.75% {
+      opacity: 0;
+    }
+    23%,
+    61.5% {
+      opacity: 1;
+    }
+    24% {
+      transform: translate(-0.345px, 0.64px) rotate(-6deg);
+    }
+    30%,
+    41% {
+      translate: -1.39px 0.1px;
+    }
+    32% {
+      transform: translate(-0.49px, 0.43px) rotate(-6.7deg);
+    }
+    44% {
+      transform: translate(-0.48px, 0.5px) rotate(-6.4deg);
+    }
+    50%,
+    62% {
+      translate: 1.39px 0.1px;
+    }
+    55% {
+      transform: translate(0.44px, 0.47px) rotate(6.8deg);
+    }
+    63% {
+      transform: translate(0.475px, 0.57px) rotate(6.6deg);
+    }
+  }
+  .cz-ani-sunglasses [data-part="mouth"] {
+    --cz-ani-track: cz-ani-sunglasses-mouth;
+  }
+  @keyframes cz-ani-sunglasses-mouth {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.032px, -0.55px) rotate(2.8deg);
+    }
+    24% {
+      transform: translate(-0.227px, 1.764px) rotate(-5.5deg);
+    }
+    32% {
+      transform: translate(-0.414px, 1.508px) rotate(-6.2deg);
+    }
+    44% {
+      transform: translate(-0.409px, 1.579px) rotate(-5.9deg);
+    }
+    55% {
+      transform: translate(0.378px, 1.58px) rotate(6.4deg);
+    }
+    63% {
+      transform: translate(0.422px, 1.641px) rotate(6.2deg);
+    }
+    74% {
+      transform: translate(-0.034px, -1.169px) rotate(-8.7deg);
+    }
+    84% {
+      transform: translate(-0.065px, 0.39px) rotate(3.8deg);
+    }
+    91% {
+      transform: translate(0.039px, -0.17px) rotate(-1.05deg);
+    }
+  }
+  .cz-ani-sunglasses [data-part="shades"] {
+    --cz-ani-track: cz-ani-sunglasses-shades;
+  }
+  @keyframes cz-ani-sunglasses-shades {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.035px, -0.589px) rotate(4.8deg);
+    }
+    24% {
+      transform: translate(-0.101px, 2.967px) rotate(-5deg);
+    }
+    32% {
+      transform: translate(-0.243px, 2.536px) rotate(-6.7deg);
+    }
+    44% {
+      transform: translate(-0.236px, 2.676px) rotate(-6.3deg);
+    }
+    55% {
+      transform: translate(0.181px, 2.645px) rotate(6.68deg);
+    }
+    63% {
+      transform: translate(0.219px, 2.785px) rotate(6.6deg);
+    }
+    74% {
+      transform: translate(-0.031px, -1.129px) rotate(-5deg);
+    }
+    84% {
+      transform: translate(-0.067px, 0.45px) rotate(2.25deg);
+    }
+    91% {
+      transform: translate(0.039px, -0.16px) rotate(-0.55deg);
+    }
+  }
+  .cz-ani-sunglasses [data-part="reflection"] {
+    --cz-ani-track: cz-ani-sunglasses-reflection;
+  }
+  @keyframes cz-ani-sunglasses-reflection {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.125px, -0.582px) rotate(4.8deg);
+    }
+    24% {
+      transform: translate(0.826px, 2.886px) rotate(-5deg);
+    }
+    32% {
+      transform: translate(0.681px, 2.427px) rotate(-6.7deg);
+    }
+    44% {
+      transform: translate(0.619px, 2.582px) rotate(-6.3deg);
+    }
+    55% {
+      transform: translate(0.31px, 2.66px) rotate(6.68deg);
+    }
+    63% {
+      transform: translate(0.259px, 2.79px) rotate(6.6deg);
+    }
+    74% {
+      transform: translate(0.736px, -1.196px) rotate(-5deg);
+    }
+    84% {
+      transform: translate(0.093px, 0.456px) rotate(2.25deg);
+    }
+    91% {
+      transform: translate(0.419px, -0.164px) rotate(-0.55deg);
+    }
+  }
+}

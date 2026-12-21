@@ -9,26 +9,3 @@ export const shipIcon: string = `<svg class="cz-ani cz-ani-ship" data-trigger="h
   </g>
   <path data-part="swell" d="M3.26 21.02C6.35 22.34 8.82 20.46 12 20.46S17.65 22.34 20.74 21.02"/>
 </svg>`;
-
-/** Sailing. */
-export const shipIcon2: string = `<svg class="cz-ani cz-ani-ship-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="wave" opacity="0"><path d="M3.55 21.68c3.58 0 5.19-1.44 7.65-1.44 2.99 0 4.7 1.56 6.76 1.56q1.27 0 2.38-.5"/></g>
-  <g data-part="boat">
-    <path d="M11.86 2.65V16.82"/>
-    <g data-part="mainsail"><path data-fill="solid" d="M11.74 2.66C8.14 3.92 5.24 7.05 3.87 12.14q-.44 1.68 1.31 1.49 2.89-.3 6.46.18"/></g>
-    <g data-part="jib"><path data-fill="solid" d="M14.95 4.67c3.55 1.72 5.22 4.49 5.86 7.1.24.98-.12 1.42-1.26 1.37q-2.32-.1-4.6.31Z"/></g>
-    <path data-fill="solid" d="M2.52 17h9.54c4.87 0 7.02-.41 9.48-.97-1.3 3.62-4.18 5.14-8.18 5.14H9.03q-5.45 0-6.51-4.17Z"/>
-  </g>
-</svg>`;
-
-/** Boat. */
-export const shipIcon3: string = `<svg class="cz-ani cz-ani-ship-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="boat">
-    <path d="M9.57 5.86 7.64 2.63M7.29 5.86Q5.88 5.86 4.8 6.14"/>
-    <path d="M5.56 11.605 7.29 5.86H10.14C12.29 5.86 13.48 6.373 15.02 7.91L17.24 10.126M10.14 5.86Q10.42 8.67 11.5 11.177"/>
-    <path data-fill="solid" d="M4.16 11.62C10.6 11.62 15.41 10.69 19.6 9.51C20.96 9.13 21.29 9.61 20.73 10.89C18.9 15.05 16.22 17.03 11.57 17.03H7.58C5.27 17.03 4.66 16.62 3.9 14.83L3.24 13.33C2.7 12.1 2.86 11.62 4.16 11.62Z"/>
-    <path data-fill="cutout" d="M7.23 14.27h.61M10.98 14.04q1.47-.1 2.75-.33"/>
-  </g>
-  <g data-part="wake"><path d="M3.1 21.21C4.8 21.21 5.61 20.07 7.55 20.07C9.28 20.07 9.92 21.21 11.18 21.21"/></g>
-  <g data-part="crest"><path d="M14.62 20.62C17.08 19.3 18.08 21.21 20.87 21.21"/></g>
-</svg>`;

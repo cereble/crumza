@@ -6,11 +6,5 @@ export const paintBucket: IconDoc = {
   group: 'Design',
   summary: 'Fills an area with the selected colour.',
   tags: ['paint', 'bucket', 'fills', 'area', 'selected', 'colour'],
-  designs: [
-    {
-      id: 'paint-bucket',
-      label: 'Paint bucket',
-      motion: 'The bucket tips, the paint stays level and a puddle spreads below.',
-    },
-  ],
+  motion: 'The bucket tips, the paint stays level and a puddle spreads below.',
 };

@@ -1,0 +1,59 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Desk globe. */
+  .cz-ani-desk-globe {
+    --cz-ani-span: 1430ms;
+  }
+  .cz-ani-desk-globe [data-part] {
+    transform-origin: 15.67px 21.8px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.45, 1);
+  }
+  /* The right end of the foot stays planted. The inner rotation slides the cradle around the globe center. */
+  .cz-ani-desk-globe [data-part="post"] {
+    --cz-ani-track: cz-ani-desk-globe-post;
+  }
+  .cz-ani-desk-globe [data-part="cradle"] {
+    --cz-ani-track: cz-ani-desk-globe-cradle;
+  }
+  @keyframes cz-ani-desk-globe-post {
+    0%,
+    33%,
+    55%,
+    100% {
+      transform: rotate(0deg);
+    }
+    43% {
+      transform: rotate(7.5deg);
+    }
+  }
+  @keyframes cz-ani-desk-globe-cradle {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(0deg) translate(4.4px, 11.44px);
+    }
+    12% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(-14deg) translate(4.4px, 11.44px);
+    }
+    33% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(33deg) translate(4.4px, 11.44px);
+    }
+    43% {
+      transform: rotate(7.5deg) translate(-4.4px, -11.44px) rotate(37deg) translate(4.4px, 11.44px);
+    }
+    55% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(17deg) translate(4.4px, 11.44px);
+    }
+    68% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(-10deg) translate(4.4px, 11.44px);
+    }
+    79% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(4.5deg) translate(4.4px, 11.44px);
+    }
+    90% {
+      transform: rotate(0deg) translate(-4.4px, -11.44px) rotate(-1.5deg) translate(4.4px, 11.44px);
+    }
+  }
+}

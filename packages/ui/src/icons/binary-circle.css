@@ -1,0 +1,200 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Binary circle. */
+  .cz-ani-binary-circle {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-binary-circle [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.29, 1);
+  }
+  .cz-ani-binary-circle [data-part="disc"] {
+    --cz-ani-track: cz-ani-binary-circle-disc;
+  }
+  @keyframes cz-ani-binary-circle-disc {
+    0%,
+    100% {
+      transform: none;
+    }
+    6%,
+    52% {
+      transform: translate(-0.24px, 0.42px) rotate(-4deg);
+    }
+    15%,
+    61% {
+      transform: translate(0.55px, -0.54px) rotate(5.6deg);
+    }
+    23%,
+    69% {
+      transform: translateY(0.14px) rotate(-0.7deg);
+    }
+    29%,
+    75% {
+      transform: translateY(0.31px) rotate(1.7deg);
+    }
+    36%,
+    82% {
+      transform: translate(-0.52px, -0.48px) rotate(-3.4deg);
+    }
+    45%,
+    91% {
+      transform: translateY(0.08px) rotate(0.8deg);
+    }
+  }
+  .cz-ani-binary-circle [data-part="left-zero"] {
+    --cz-ani-track: cz-ani-binary-circle-left-zero;
+  }
+  @keyframes cz-ani-binary-circle-left-zero {
+    0%,
+    4%,
+    66%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    9% {
+      opacity: 1;
+      transform: translateY(-0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375% {
+      opacity: 0;
+      transform: translateY(-0.77px);
+    }
+    55% {
+      opacity: 0;
+      transform: translateY(0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    56.25% {
+      opacity: 1;
+      transform: translateY(0.77px);
+    }
+    61% {
+      opacity: 1;
+      transform: translateY(-0.33px);
+    }
+  }
+  .cz-ani-binary-circle [data-part="left-one"] {
+    --cz-ani-track: cz-ani-binary-circle-left-one;
+  }
+  @keyframes cz-ani-binary-circle-left-one {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    9% {
+      opacity: 0;
+      transform: translateY(0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375% {
+      opacity: 1;
+      transform: translateY(0.77px);
+    }
+    15% {
+      opacity: 1;
+      transform: translateY(-0.33px);
+    }
+    20%,
+    50% {
+      opacity: 1;
+      transform: none;
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(-0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    56.25% {
+      opacity: 0;
+      transform: translateY(-0.77px);
+    }
+  }
+  .cz-ani-binary-circle [data-part="right-zero"] {
+    --cz-ani-track: cz-ani-binary-circle-right-zero;
+  }
+  @keyframes cz-ani-binary-circle-right-zero {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    9%,
+    55% {
+      opacity: 0;
+      transform: translateY(0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375%,
+    56.25% {
+      opacity: 1;
+      transform: translateY(0.77px);
+    }
+    15%,
+    61% {
+      opacity: 1;
+      transform: translateY(-0.33px);
+    }
+    20%,
+    27%,
+    66%,
+    73% {
+      opacity: 1;
+      transform: none;
+    }
+    32%,
+    78% {
+      opacity: 1;
+      transform: translateY(-0.77px);
+      animation-timing-function: steps(1, end);
+    }
+    32.8125%,
+    79.6875% {
+      opacity: 0;
+      transform: translateY(-0.77px);
+    }
+  }
+  .cz-ani-binary-circle [data-part="right-one"] {
+    --cz-ani-track: cz-ani-binary-circle-right-one;
+  }
+  @keyframes cz-ani-binary-circle-right-one {
+    0%,
+    4%,
+    43%,
+    50%,
+    89%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    9%,
+    55% {
+      opacity: 1;
+      transform: translate(-0.27px, -0.6px);
+      animation-timing-function: steps(1, end);
+    }
+    9.375%,
+    56.25% {
+      opacity: 0;
+      transform: translate(-0.27px, -0.6px);
+    }
+    32%,
+    78% {
+      opacity: 0;
+      transform: translate(-0.27px, 0.6px);
+      animation-timing-function: steps(1, end);
+    }
+    32.8125%,
+    79.6875% {
+      opacity: 1;
+      transform: translate(-0.27px, 0.6px);
+    }
+    38%,
+    84% {
+      opacity: 1;
+      transform: translateY(-0.33px);
+    }
+  }
+}

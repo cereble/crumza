@@ -6,11 +6,5 @@ export const shieldX: IconDoc = {
   group: 'Security',
   summary: 'Shows that a security check failed.',
   tags: ['shield', 'x', 'security', 'check', 'failed'],
-  designs: [
-    {
-      id: 'shield-x',
-      label: 'Shield x',
-      motion: 'The cross folds into an exclamation mark and snaps open again.',
-    },
-  ],
+  motion: 'The cross folds into an exclamation mark and snaps open again.',
 };

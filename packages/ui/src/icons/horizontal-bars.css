@@ -1,0 +1,192 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Horizontal bars. Only the straight sides and fill change length. The ends meet at x = 15.9. */
+  .cz-ani-horizontal-bars {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-horizontal-bars [data-part] {
+    transform-origin: 7.2px 12px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.32, 1);
+  }
+  .cz-ani-horizontal-bars [data-part="first"] {
+    --cz-ani-track: cz-ani-horizontal-bars-first;
+  }
+  @keyframes cz-ani-horizontal-bars-first {
+    0%,
+    6%,
+    99%,
+    100% {
+      transform: translateX(0px);
+    }
+    14% {
+      transform: translateX(0.6px);
+    }
+    29%,
+    35% {
+      transform: translateX(-4.8px);
+    }
+    52% {
+      transform: translateX(-8.4px);
+    }
+    62% {
+      transform: translateX(-7.8px);
+    }
+    79% {
+      transform: translateX(0.72px);
+    }
+    90% {
+      transform: translateX(-0.24px);
+    }
+  }
+  .cz-ani-horizontal-bars [data-part="first-sides"] {
+    --cz-ani-track: cz-ani-horizontal-bars-first-sides;
+  }
+  @keyframes cz-ani-horizontal-bars-first-sides {
+    0%,
+    6%,
+    99%,
+    100% {
+      transform: scaleX(1);
+    }
+    14% {
+      transform: scaleX(1.05);
+    }
+    29%,
+    35% {
+      transform: scaleX(0.6);
+    }
+    52% {
+      transform: scaleX(0.3);
+    }
+    62% {
+      transform: scaleX(0.35);
+    }
+    79% {
+      transform: scaleX(1.06);
+    }
+    90% {
+      transform: scaleX(0.98);
+    }
+  }
+  .cz-ani-horizontal-bars [data-part="second"] {
+    --cz-ani-track: cz-ani-horizontal-bars-second;
+  }
+  @keyframes cz-ani-horizontal-bars-second {
+    0%,
+    4%,
+    96%,
+    100% {
+      transform: translateX(0px);
+    }
+    11% {
+      transform: translateX(-1.5px);
+    }
+    29%,
+    35% {
+      transform: translateX(1.2px);
+    }
+    51% {
+      transform: translateX(2.7px);
+    }
+    60% {
+      transform: translateX(2.4px);
+    }
+    75% {
+      transform: translateX(-0.48px);
+    }
+    86% {
+      transform: translateX(0.18px);
+    }
+  }
+  .cz-ani-horizontal-bars [data-part="second-sides"] {
+    --cz-ani-track: cz-ani-horizontal-bars-second-sides;
+  }
+  @keyframes cz-ani-horizontal-bars-second-sides {
+    0%,
+    4%,
+    96%,
+    100% {
+      transform: scaleX(1);
+    }
+    11% {
+      transform: scaleX(0.75);
+    }
+    29%,
+    35% {
+      transform: scaleX(1.2);
+    }
+    51% {
+      transform: scaleX(1.45);
+    }
+    60% {
+      transform: scaleX(1.4);
+    }
+    75% {
+      transform: scaleX(0.92);
+    }
+    86% {
+      transform: scaleX(1.03);
+    }
+  }
+  .cz-ani-horizontal-bars [data-part="third"] {
+    --cz-ani-track: cz-ani-horizontal-bars-third;
+  }
+  @keyframes cz-ani-horizontal-bars-third {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: translateX(0px);
+    }
+    9% {
+      transform: translateX(0.9px);
+    }
+    29%,
+    35% {
+      transform: translateX(-1.8px);
+    }
+    49% {
+      transform: translateX(3.6px);
+    }
+    58% {
+      transform: translateX(3.15px);
+    }
+    73% {
+      transform: translateX(-0.63px);
+    }
+    84% {
+      transform: translateX(0.18px);
+    }
+  }
+  .cz-ani-horizontal-bars [data-part="third-sides"] {
+    --cz-ani-track: cz-ani-horizontal-bars-third-sides;
+  }
+  @keyframes cz-ani-horizontal-bars-third-sides {
+    0%,
+    1%,
+    95%,
+    100% {
+      transform: scaleX(1);
+    }
+    9% {
+      transform: scaleX(1.1);
+    }
+    29%,
+    35% {
+      transform: scaleX(0.8);
+    }
+    49% {
+      transform: scaleX(1.4);
+    }
+    58% {
+      transform: scaleX(1.35);
+    }
+    73% {
+      transform: scaleX(0.93);
+    }
+    84% {
+      transform: scaleX(1.02);
+    }
+  }
+}
