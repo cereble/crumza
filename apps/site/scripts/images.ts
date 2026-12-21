@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { build } from 'esbuild';
 import { MARK } from '../src/layout.ts';
@@ -10,9 +10,14 @@ const dist = new URL('../dist/', import.meta.url).pathname;
 const out = new URL('../public/', import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 
+// The build names each stylesheet by its content, so the site's own is looked up in what it wrote.
+const sheet = readdirSync(`${dist}assets`).find((name) => /^site-[A-Z0-9]{8}\.css$/.test(name));
+if (!sheet) throw new Error('No site stylesheet in dist/assets. Build the site first.');
+const styles = `<link rel="stylesheet" href="/assets/${sheet}">`;
+
 const card = (width: number, height: number): string => `<!doctype html>
 <html lang="en" data-mode="light"><head><meta charset="utf-8">
-<link rel="stylesheet" href="/site.css">
+${styles}
 <style>
   body { margin:0; width:${width}px; height:${height}px; position:relative; overflow:hidden;
     background: var(--cz-page); color:var(--cz-ink); font-family:var(--cz-font); }
@@ -35,7 +40,7 @@ const card = (width: number, height: number): string => `<!doctype html>
 </body></html>`;
 
 const icon = (size: number, inset: number): string => `<!doctype html>
-<html lang="en" data-mode="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/site.css">
+<html lang="en" data-mode="light"><head><meta charset="utf-8">${styles}
 <style>body { margin: 0; width: ${size}px; height: ${size}px; display: grid; place-items: center; background: var(--cz-page); }
 svg.site-mark { width: ${size - inset * 2}px; height: ${size - inset * 2}px; fill: var(--cz-primary-9); }</style></head>
 <body>${MARK}</body></html>`;

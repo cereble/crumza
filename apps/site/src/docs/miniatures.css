@@ -571,14 +571,12 @@
 .m-chat {
   gap: 12px;
 }
-.m-chat .m-active {
-  height: 36px;
-}
 .m-chat .m-slot {
   height: 36px;
   border-end-start-radius: var(--cz-radius-xs);
 }
 .m-chat .m-active {
+  height: 36px;
   border-end-end-radius: var(--cz-radius-xs);
 }
 

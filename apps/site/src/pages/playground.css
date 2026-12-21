@@ -234,15 +234,13 @@
     transform var(--cz-lively);
 }
 .layout-preview button:focus-visible img {
+  filter: brightness(0.84);
   transform: scale(calc(1 + 0.018 * var(--cz-travel)));
 }
 @media (hover: hover) {
   .layout-preview button:hover img {
     transform: scale(calc(1 + 0.018 * var(--cz-travel)));
   }
-}
-.layout-preview button:focus-visible img {
-  filter: brightness(0.84);
 }
 .layout-preview :is(span, svg),
 .layout-preview[data-layout-choice="canvas"] button:not([data-current], [data-outgoing]) {

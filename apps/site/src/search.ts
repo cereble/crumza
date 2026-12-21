@@ -1,4 +1,5 @@
 import type { SelectDetail } from './crumza/lib/dom';
+import { isShortcut } from './crumza/lib/keys';
 import type { SearchIndex } from './docs/layout';
 
 // The site's search, opened with ⌘K or Ctrl+K anywhere or from the bar's button. The page carries only its empty
@@ -95,8 +96,7 @@ export function search(): void {
   window.addEventListener(
     'keydown',
     (event) => {
-      if (!(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
-      if (event.code !== 'KeyK' && event.key.toLowerCase() !== 'k') return;
+      if (event.defaultPrevented || !isShortcut(event, 'k')) return;
       event.preventDefault();
       const shown = document.getElementById(ID);
       if (shown instanceof HTMLDialogElement && shown.open) {

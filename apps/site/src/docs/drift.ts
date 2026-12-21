@@ -8,6 +8,7 @@
 import { addItems, kit, needs } from './kit.ts';
 import { componentMarkdown } from './markdown.ts';
 import { declared, type ExportDoc, exportsOf } from './reference.ts';
+import { decode } from './render.ts';
 import type { ComponentDoc } from './types.ts';
 
 /** Attributes the core reads on any element, and the motion parts' own markers. */
@@ -110,13 +111,6 @@ function closureText(names: readonly string[], scripts: RegExp = SCRIPTS): { cod
       .join('\n'),
   };
 }
-
-const decode = (html: string): string =>
-  html
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&');
 
 /** Everything a page says in words, without its examples. */
 const prose = (doc: ComponentDoc): string =>

@@ -75,6 +75,24 @@
   color: var(--cz-primary-11);
   font-weight: var(--cz-w-label);
 }
+.docs-nav-link[aria-current="page"]:focus-visible {
+  background: var(--cz-primary-4);
+}
+@media (hover: hover) {
+  .docs-nav-link[aria-current="page"]:hover {
+    background: var(--cz-primary-4);
+  }
+}
+.docs-nav .cz-glide {
+  --_glide: var(--cz-wash);
+}
+/* Forced colours (Windows High Contrast) drop the fill, so there the page someone is on rings itself. */
+@media (forced-colors: active) {
+  .docs-nav-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
 
 /*
  * The article: trail, title, lede, the lead example, then sections. Its prose rules stop at the edge of a live
@@ -84,6 +102,28 @@
   min-width: 0;
   max-width: 850px;
   padding: 28px 0 0;
+}
+.docs-trail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--quiet);
+}
+.docs-trail a {
+  color: var(--cz-primary-11);
+  text-decoration: none;
+}
+.docs-trail a:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .docs-trail a:hover {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .docs-mobile-bar {
   display: none;
@@ -95,6 +135,7 @@
   max-width: 640px;
   margin: 12px 0 0;
   color: var(--quiet);
+  line-height: 1.6;
 }
 .docs-lead {
   margin-top: 32px;
@@ -102,21 +143,20 @@
 .docs-section {
   margin-top: 48px;
 }
-.docs-h2 {
+.docs-h2,
+.docs-h3 {
   margin: 0 0 16px;
   font-size: var(--cz-text);
   font-weight: var(--cz-w-label);
   line-height: var(--cz-leading);
+  /* Clear of the bar already, by the page's own scroll padding. */
+  scroll-margin-top: 18px;
 }
 .docs-h3 {
   margin: 40px 0 8px;
-  font-size: var(--cz-text);
-  font-weight: var(--cz-w-label);
-  line-height: var(--cz-leading);
 }
-.docs-h2,
-.docs-h3 {
-  scroll-margin-top: calc(var(--cz-bar) + 24px);
+.docs-article .docs-h2 {
+  color: var(--cz-primary-11);
 }
 .docs-article p:not(:is(.docs-preview, .docs-brand-stage, .docs-inline-demo) *) {
   max-width: 680px;
@@ -183,6 +223,9 @@
   border-radius: var(--cz-radius-xl);
   corner-shape: var(--cz-shape);
   background: var(--cz-page);
+  color: var(--cz-ink);
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
   overflow-x: auto;
 }
 .docs-preview-inner {
@@ -264,12 +307,17 @@
   font: inherit;
 }
 /* Code stays at the text weight; tokens differ by tone alone, so a block never reads as a bigger size. */
-.t-s,
-.t-a {
-  color: var(--cz-ink-2);
+.docs-code :is(.t-k, .t-t) {
+  color: var(--cz-primary-11);
 }
-.t-c {
-  color: var(--cz-ink-3);
+.docs-code .t-s {
+  color: var(--cz-success-11);
+}
+.docs-code :is(.t-a, .t-n) {
+  color: var(--cz-info-11);
+}
+.docs-code .t-c {
+  color: var(--quiet);
 }
 /* Only script can choose between the two, so without it an example shows both, each under its name. */
 :root.js:not([data-code-for="react"]) .docs-code-panel[data-framework="react"],
@@ -297,14 +345,16 @@
 :root[data-pm="bun"] .docs-code-panel[data-pm="bun"] {
   display: block;
 }
-.docs-copy .docs-copy-done {
-  opacity: 0;
+.docs-copy[data-copied] {
+  color: var(--cz-success-11);
 }
+.docs-copy .docs-copy-done,
 .docs-copy[data-copied] .docs-copy-idle {
   opacity: 0;
 }
 .docs-copy[data-copied] .docs-copy-done {
   opacity: 1;
+  animation: cz-pop-in var(--cz-pop);
 }
 .docs-copy-glyph g,
 .docs-copy-glyph path {
@@ -322,6 +372,12 @@
 .docs-table th {
   font-size: var(--cz-text);
   white-space: nowrap;
+}
+.docs-table td {
+  height: auto;
+  padding-block: 10px;
+  line-height: var(--cz-leading);
+  vertical-align: baseline;
 }
 .docs-table code,
 .docs-prop {
@@ -417,20 +473,23 @@
   color: var(--cz-ink);
   font-weight: var(--cz-w-label);
   text-decoration: none;
-  transition: background-color var(--cz-hover) var(--cz-ease);
+  transition:
+    translate var(--cz-snappy),
+    background-color var(--cz-hover) var(--cz-ease);
 }
 .docs-pager-link[data-next] {
   justify-items: end;
   text-align: end;
 }
 .docs-pager-link:focus-visible {
-  background: var(--cz-fill-2);
+  translate: 0 calc(-3px * var(--cz-travel));
+  background: var(--cz-primary-3);
   outline: none;
 }
 @media (hover: hover) {
   .docs-pager-link:hover {
-    background: var(--cz-fill-2);
-    outline: none;
+    translate: 0 calc(-3px * var(--cz-travel));
+    background: var(--cz-primary-3);
   }
 }
 .docs-pager-label {
@@ -469,14 +528,8 @@
   text-decoration: none;
   transition: color var(--cz-hover) var(--cz-ease);
 }
-.docs-toc-link:focus-visible,
 .docs-toc-link[aria-current="true"] {
   color: var(--cz-ink);
-}
-@media (hover: hover) {
-  .docs-toc-link:hover {
-    color: var(--cz-ink);
-  }
 }
 .docs-toc-link:focus-visible,
 .docs-toc:not([data-glide]) .docs-toc-link[aria-current="true"] {
@@ -519,6 +572,8 @@
     display: none;
   }
   .docs-article {
+    width: 100%;
+    margin-inline: auto;
     padding-top: 16px;
   }
   .docs-mobile-bar {
@@ -543,9 +598,6 @@
 @media (max-width: 599.98px) {
   .docs-pager {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .docs-preview {
-    padding: 32px 16px;
   }
   .docs-search-keys {
     display: none;
@@ -581,6 +633,7 @@
 }
 .docs-brand-stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 40px 24px;
   border-radius: var(--cz-radius-xl);
@@ -589,6 +642,7 @@
   color: var(--cz-ink);
 }
 .docs-brand-card {
+  box-sizing: border-box;
   display: grid;
   gap: 18px;
   width: min(400px, 100%);
@@ -629,62 +683,12 @@
   background: var(--surface);
 }
 
-.docs-trail {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--quiet);
-}
-.docs-trail a {
-  color: var(--cz-primary-11);
-  text-decoration: none;
-}
-.docs-trail a:focus-visible {
-  outline: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (hover: hover) {
-  .docs-trail a:hover {
-    outline: none;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-.docs-nav-link[aria-current]:focus-visible {
-  background: var(--cz-primary-4);
-}
-@media (hover: hover) {
-  .docs-nav-link[aria-current]:hover {
-    background: var(--cz-primary-4);
-  }
-}
-.docs-nav .cz-glide {
-  --_glide: var(--cz-wash);
-}
 .docs-article :is(.docs-code, .docs-preview, .cz-table-scroll, .docs-note) {
   min-width: 0;
 }
 .docs-section,
 .docs-lede {
   overflow-wrap: break-word;
-}
-.docs-lede {
-  line-height: 1.6;
-}
-.docs-table td {
-  height: auto;
-  padding-block: 10px;
-  line-height: var(--cz-leading);
-  vertical-align: baseline;
-}
-.docs-article .docs-h2 {
-  color: var(--cz-primary-11);
-}
-.docs-preview {
-  font-size: var(--cz-text);
-  line-height: var(--cz-leading);
-  color: var(--cz-ink);
 }
 .preview-tools {
   display: flex;
@@ -725,63 +729,10 @@
   overflow: auto;
   overscroll-behavior-inline: contain;
 }
-.docs-code .t-k,
-.docs-code .t-t {
-  color: var(--cz-primary-11);
-}
-.docs-code .t-s {
-  color: var(--cz-success-11);
-}
-.docs-code .t-a,
-.docs-code .t-n {
-  color: var(--cz-info-11);
-}
-.docs-code .t-c {
-  color: var(--quiet);
-}
-.docs-copy[data-copied] {
-  color: var(--cz-success-11);
-}
-.docs-copy[data-copied] .docs-copy-done {
-  animation: cz-pop-in var(--cz-pop);
-}
-.docs-h2,
-.docs-h3 {
-  scroll-margin-top: 18px;
-}
-.docs-article .docs-brand-card {
-  box-sizing: border-box;
-}
-.docs-brand-stage {
-  grid-template-columns: minmax(0, 1fr);
-}
-.docs .docs-pager a {
-  transition:
-    translate var(--cz-snappy),
-    background-color var(--cz-hover) var(--cz-ease);
-}
-.docs .docs-pager a:focus-visible {
-  translate: 0 calc(-3px * var(--cz-travel));
-  background: var(--cz-primary-3);
-}
-@media (hover: hover) {
-  .docs .docs-pager a:hover {
-    translate: 0 calc(-3px * var(--cz-travel));
-    background: var(--cz-primary-3);
-  }
-}
-@media (max-width: 959.98px) {
-  .docs-trail {
-    display: none;
-  }
-  .docs-article {
-    margin-inline: auto;
-    width: 100%;
-  }
-}
 @media (max-width: 599.98px) {
   .docs-preview {
     grid-template-columns: minmax(0, 1fr);
+    padding: 32px 16px;
   }
   .docs-preview-inner {
     min-width: 0;

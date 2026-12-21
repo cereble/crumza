@@ -6,7 +6,7 @@ const COMPARE_ROWS: readonly (readonly [string, string, string])[] = [
   ['Theming', 'Palette generated from one colour', 'Colour variables you write'],
   ['Behaviour', 'Native elements and custom behaviour', 'Radix UI, Base UI or React Aria'],
   ['Motion', 'Spring presets and CSS transitions', 'CSS animations'],
-  ['Maturity', 'Alpha', 'Mature, with a large community'],
+  ['Maturity', 'Beta', 'Mature, with a large community'],
 ];
 
 /** The comparison: a band a row, the topic on one line, and the two kits in columns of the same width. */

@@ -1,5 +1,6 @@
 import { sum } from '../crumza/components/scrub';
 import { byKeyboard, calm, roll, SPRING, Spring, springEasing, transitionPanel } from '../crumza/lib/motion';
+import { rove } from '../crumza/lib/roving';
 import { printDefaults as defaults, printNames, renderPrint, twistLimit } from '../prints';
 import { curve, curveHeight, heights } from '../sales';
 import { player } from './player';
@@ -281,22 +282,11 @@ function gallery(root: HTMLElement): void {
   for (const [i, button] of picks.entries()) {
     button.addEventListener('click', () => pick(i));
     button.addEventListener('keydown', (event) => {
-      const direction = layout.matches(':dir(rtl)') ? -1 : 1;
-      const next =
-        event.key === 'Home'
-          ? 0
-          : event.key === 'End'
-            ? picks.length - 1
-            : event.key === 'ArrowRight'
-              ? i + direction
-              : event.key === 'ArrowLeft'
-                ? i - direction
-                : null;
-      if (next === null) return;
+      const next = rove(event, picks, button, { rtl: layout.matches(':dir(rtl)') });
+      if (!next) return;
       event.preventDefault();
-      const item = picks[(next + picks.length) % picks.length];
-      item?.focus({ preventScroll: true });
-      item?.click();
+      next.focus({ preventScroll: true });
+      next.click();
     });
   }
   const setValue = (field: HTMLInputElement, value: number) => {

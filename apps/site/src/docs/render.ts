@@ -212,6 +212,19 @@ export function wrappable(html: string): string {
     .join('');
 }
 
+const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/** Text with its HTML entities turned back into the characters they stand for. */
+export const decode = (text: string): string =>
+  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
+    if (!name.startsWith('#')) return ENTITIES[name.toLowerCase()] ?? whole;
+    const point = /^#x/i.test(name) ? Number.parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return String.fromCodePoint(point);
+  });
+
+/** Text without its tags, entities decoded. */
+export const plain = (html: string): string => decode(html.replace(/<[^>]+>/g, ''));
+
 /** An address-safe id from a title. */
 export const slugify = (text: string): string =>
   text

@@ -9,21 +9,9 @@ import { iconExamples } from './icons/examples.ts';
 import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS, iconNotes } from './icons/shared.ts';
 import { addItems, kit } from './kit.ts';
 import { exportsMarkdown, importPaths, modulesOf, stringConstant } from './reference.ts';
-import { dedent } from './render.ts';
+import { decode, dedent, plain } from './render.ts';
 import { coreMarkdown } from './tokens.ts';
 import type { ComponentDoc, Example, Guide, IconDoc, Prop } from './types.ts';
-
-const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-
-const decode = (text: string): string =>
-  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
-    if (!name.startsWith('#')) return ENTITIES[name.toLowerCase()] ?? whole;
-    const point = /^#x/i.test(name) ? Number.parseInt(name.slice(2), 16) : Number(name.slice(1));
-    return String.fromCodePoint(point);
-  });
-
-/** Text without its tags, entities decoded. */
-const plain = (html: string): string => decode(html.replace(/<[^>]+>/g, ''));
 
 /**
  * Decoded text made safe for Markdown: a `<` that was `&lt;` in the HTML must stay text, never become a tag or an

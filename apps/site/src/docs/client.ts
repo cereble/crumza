@@ -1,4 +1,6 @@
+import { platform } from '../crumza/components/titlebar';
 import { toaster } from '../crumza/components/toaster';
+import { announce } from '../crumza/lib/announce';
 import { toClipboard } from '../crumza/lib/dom';
 import { glide, transitionPanel } from '../crumza/lib/motion';
 import { choices } from '../motion/choices';
@@ -12,8 +14,17 @@ const CHOICES = [
   { input: '[data-pm-choice]', key: 'crumza-pm', field: 'pm', fallback: 'npm' },
 ] as const;
 
-/** Before the kit is wired: every choice on the page starts on the visitor's own, so the gliding plates land on it. */
+/**
+ * Before the kit is wired: every choice on the page starts on the visitor's own, so the gliding plates land on it, and
+ * a keycap for the command key names the key this keyboard has.
+ */
 export function docsBefore(): void {
+  if (platform() !== 'mac') {
+    for (const key of document.querySelectorAll<HTMLElement>('.cz-kbd[data-mod]')) {
+      key.dataset.key = 'Control';
+      key.textContent = 'Ctrl';
+    }
+  }
   for (const choice of CHOICES) {
     const value = document.documentElement.dataset[choice.field] ?? choice.fallback;
     for (const input of document.querySelectorAll<HTMLInputElement>(choice.input))
@@ -82,14 +93,15 @@ export function docs(): void {
     const text = shown?.textContent ?? '';
     if (button.hasAttribute('data-copied')) return;
     void toClipboard(text).then((ok) => {
-      if (!ok) return;
+      if (!ok) {
+        // A browser that refuses the clipboard leaves the code selected, ready for a copy by hand.
+        if (shown) getSelection()?.selectAllChildren(shown);
+        announce('Could not copy. The code is selected.');
+        return;
+      }
+      announce('Copied');
       button.setAttribute('data-copied', '');
-      const label = button.getAttribute('aria-label') ?? 'Copy code';
-      button.setAttribute('aria-label', 'Copied');
-      window.setTimeout(() => {
-        button.removeAttribute('data-copied');
-        button.setAttribute('aria-label', label);
-      }, 1400);
+      window.setTimeout(() => button.removeAttribute('data-copied'), 1400);
     });
   });
 
@@ -165,7 +177,7 @@ export function docs(): void {
       const { values } = event.detail as { values: readonly (readonly (number | string)[])[] };
       const cells = values.flat().filter((value) => value !== '');
       const numbers = cells.filter((value): value is number => typeof value === 'number');
-      sum.value = numbers.reduce((total, n) => total + n, 0).toLocaleString();
+      sum.value = numbers.reduce((total, n) => total + n, 0).toLocaleString(root.lang);
       count.value = String(cells.length);
     });
   }
