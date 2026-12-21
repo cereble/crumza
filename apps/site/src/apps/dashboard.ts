@@ -1,5 +1,5 @@
 import { avatar, icon, mark, money, nameOf, type Person } from '../blocks/kit.ts';
-import { browser, titlebar, tool } from './chrome.ts';
+import { titlebar, tool } from './chrome.ts';
 
 /**
  * Harbor's desktop app: the overview of a small business's money. A sidebar that folds away (the title bar's button,
@@ -38,8 +38,8 @@ const figure = ([label, value, change, trend, line]: (typeof FIGURES)[number]): 
 const item = (name: string, label: string, extra = '', count = ''): string =>
   `<a class="cz-sidebar-item" href="#${label.toLowerCase()}"${extra}>${icon(name)}<span>${label}</span>${count ? `<span class="cz-sidebar-count">${count}</span>` : ''}</a>`;
 
-/** Harbor's window: a desktop app, or a web app in a browser. */
-export const dashboardApp = (id = 'harbor', frame: 'desktop' | 'browser' = 'desktop'): string => {
+/** Harbor's window, a desktop app. */
+export const dashboardApp = (id = 'harbor'): string => {
   const top = titlebar({
     start: tool('i-sidebar', 'Toggle the sidebar ⌘B', ` data-cz-pane-toggle="${id}-side"`),
     title: 'Overview',
@@ -108,10 +108,10 @@ export const dashboardApp = (id = 'harbor', frame: 'desktop' | 'browser' = 'desk
         </section>
       </div>
     </section>`;
-  const panes = frame === 'browser' ? overview : `${sidebar}${overview}</div>`;
   return `
-<div class="app app-harbor${frame === 'browser' ? ' app-browser' : ''}" data-app="harbor" id="${id}">
-  ${frame === 'browser' ? browser('harbor.app/overview', panes) : `${top}\n  ${panes}`}
+<div class="app app-harbor" data-app="harbor" id="${id}">
+  ${top}
+  ${sidebar}${overview}</div>
 </div>`;
 };
 

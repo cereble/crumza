@@ -1,5 +1,5 @@
 import { icon } from '../blocks/kit.ts';
-import { group, large, ribbon, small, titlebar, toggle, tool } from './chrome.ts';
+import { group, large, ribbon, share, small, titlebar, toasts, toggle, tool, wireWindow } from './chrome.ts';
 
 /**
  * A document editor: a ribbon of commands over a page you can type into, a find bar that slides down over it and a
@@ -9,14 +9,13 @@ import { group, large, ribbon, small, titlebar, toggle, tool } from './chrome.ts
 const home = [
   group(
     'Clipboard',
-    `${large('i-clipboard', 'Paste')}<div class="cz-ribbon-stack">${small('i-scissors', 'Cut')}${small('i-copy', 'Copy')}</div>`,
+    `<div class="cz-ribbon-stack">${small('i-scissors', 'Cut', ' data-command="cut"')}${small('i-copy', 'Copy', ' data-command="copy"')}</div>`,
   ),
   group(
     'Font',
     `<div class="cz-ribbon-stack">
       <div class="cz-toolbar" role="toolbar" aria-label="Font">
-        <button type="button" class="cz-button" data-variant="soft" data-size="sm" aria-haspopup="menu" popovertarget="DOC-font">Inter${icon('i-chevron', 'cz-chevron')}</button>
-        <button type="button" class="cz-button" data-variant="soft" data-size="sm" aria-haspopup="menu" popovertarget="DOC-size">13${icon('i-chevron', 'cz-chevron')}</button>
+        <button type="button" class="cz-button" data-variant="soft" data-size="sm" aria-haspopup="menu" popovertarget="DOC-font"><span data-font-name>Inter</span>${icon('i-chevron', 'cz-chevron')}</button>
       </div>
       <div class="cz-toolbar" role="toolbar" aria-label="Style" data-tips>
         ${toggle('i-bold', 'Bold ⌘B', false, ' data-command="bold"')}${toggle('i-italic', 'Italic ⌘I', false, ' data-command="italic"')}${toggle('i-underline', 'Underline ⌘U', false, ' data-command="underline"')}${toggle('i-strike', 'Strikethrough', false, ' data-command="strikeThrough"')}
@@ -48,31 +47,25 @@ const home = [
 ].join('');
 
 const insert = [
-  group('Tables', large('i-table', 'Table')),
-  group('Pictures', `${large('i-image', 'Image')}${large('i-shapes', 'Shapes')}${large('i-chart', 'Chart')}`),
-  group('Links', `${large('i-link', 'Link')}${large('i-comment', 'Comment')}`),
-].join('');
-
-const layout = [
-  group('Page', `${large('i-frame', 'Margins')}${large('i-split', 'Columns')}${large('i-wrap', 'Breaks')}`),
-  group('Arrange', `${large('i-layers', 'Bring forward')}${large('i-align-center', 'Align')}`),
+  group('Tables', large('i-table', 'Table', ' data-insert="table"')),
+  group(
+    'Text',
+    `${large('i-quote', 'Quote', ' data-block="blockquote"')}${large('i-wrap', 'Break', ' data-insert="rule"')}`,
+  ),
 ].join('');
 
 const review = [
-  group('Proofing', `${large('i-spell', 'Spelling')}${large('i-text-size', 'Word count')}`),
   group(
-    'Comments',
-    `${large('i-comment', 'New comment')}<div class="cz-ribbon-stack">${small('i-chevron-left', 'Previous')}${small('i-chevron-right', 'Next')}</div>`,
-  ),
-  group(
-    'Tracking',
-    `<button type="button" class="cz-ribbon-large" aria-pressed="false" data-press>${icon('i-edit')}<span>Track changes</span></button>`,
+    'Proofing',
+    `<button type="button" class="cz-ribbon-large" aria-pressed="false" data-spelling>${icon('i-spell')}<span>Spelling</span></button>${large('i-text-size', 'Word count', ' data-word-count data-toast=""')}`,
   ),
 ].join('');
 
 const view = [
-  group('Views', `${large('i-eye', 'Read')}${large('i-doc', 'Print layout')}${large('i-globe', 'Web layout')}`),
-  group('Zoom', `${large('i-zoom-in', 'Zoom')}${large('i-frame', 'Page width')}`),
+  group(
+    'Views',
+    `<button type="button" class="cz-ribbon-large" aria-pressed="false" data-reading>${icon('i-eye')}<span>Read</span></button>`,
+  ),
 ].join('');
 
 /** The document editor's window. */
@@ -80,28 +73,27 @@ export const docsApp = (id = 'docs'): string =>
   `
 <div class="app app-docs" data-app="docs" id="${id}">
   ${titlebar({
-    start: `<button type="button" class="cz-button" data-variant="ghost" data-size="sm">${icon('i-doc')}<span>Harbor docs</span></button>`,
+    start: `<span class="app-product">${icon('i-doc')} Harbor docs</span>`,
     title: 'Proposal for Northwind Studio',
     state: 'Edited',
-    end: `${tool('i-comment', 'Comments')}<button type="button" class="cz-button" data-size="sm">Share</button>`,
+    end: share,
   })}
   ${ribbon(id, [
     ['Home', home],
     ['Insert', insert],
-    ['Layout', layout],
     ['Review', review],
     ['View', view],
   ])}
   <div class="dx-desk">
     <div class="cz-findbar" data-target="${id}-page" data-loop="find" data-label-count="{n} of {total}" data-label-empty="No results" hidden>
-      <div class="cz-findbar-row">
+      <div class="cz-findbar-row" data-tips>
         <input class="cz-findbar-input" data-find placeholder="Find in the document" aria-label="Find">
         <span class="cz-findbar-count" data-find-count></span>
-        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find-option="case" aria-pressed="false" aria-label="Match case">${icon('i-type')}</button>
-        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="prev" aria-label="Previous match">${icon('i-chevron-left')}</button>
-        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="next" aria-label="Next match">${icon('i-chevron-right')}</button>
-        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="toggle-replace" aria-pressed="false" aria-label="Replace">${icon('i-sync')}</button>
-        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="close" aria-label="Close">${icon('i-close')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find-option="case" aria-pressed="false" aria-label="Match case" data-tip="Match case">${icon('i-type')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="prev" aria-label="Previous match" data-tip="Previous match ⇧↵">${icon('i-chevron-left')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="next" aria-label="Next match" data-tip="Next match ↵">${icon('i-chevron-right')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="toggle-replace" aria-pressed="false" aria-label="Replace" data-tip="Replace">${icon('i-sync')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-find="close" aria-label="Close" data-tip="Close Esc">${icon('i-close')}</button>
       </div>
       <div class="cz-findbar-row" data-row="replace" hidden>
         <input class="cz-findbar-input" data-replace placeholder="Replace with" aria-label="Replace with">
@@ -142,22 +134,17 @@ export const docsApp = (id = 'docs'): string =>
       <span class="cz-status-item" data-roll id="${id}-words">0 words</span>
     </div>
     <div class="cz-statusbar-end">
-      <button type="button" class="cz-status-item">English (UK)</button>
-      <button type="button" class="cz-status-item">100%</button>
+      <span class="cz-status-item">English (UK)</span>
     </div>
   </footer>
+  ${toasts}
 </div>
 
 <div class="cz-popover cz-menu" id="${id}-font" popover role="menu" aria-label="Font">
   <div role="group" aria-label="Fonts">
-    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="true">Inter</button>
-    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="false">Georgia</button>
-    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="false">Geist Mono</button>
-  </div>
-</div>
-<div class="cz-popover cz-menu" id="${id}-size" popover role="menu" aria-label="Size">
-  <div role="group" aria-label="Sizes">
-    ${[11, 12, 13, 14, 16, 20, 24].map((size) => `<button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="${size === 13}">${size}</button>`).join('\n    ')}
+    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="true" data-value="Inter">Inter</button>
+    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="false" data-value="Georgia">Georgia</button>
+    <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="false" data-value="Geist Mono">Geist Mono</button>
   </div>
 </div>`.replaceAll('DOC-', `${id}-`);
 
@@ -167,10 +154,23 @@ export function wireDocs(root: HTMLElement): void {
   const page = document.getElementById(`${id}-page`);
   const words = document.getElementById(`${id}-words`);
   const findbar = root.querySelector<HTMLElement>('.cz-findbar');
+  wireWindow(root);
+  const tally = root.querySelector<HTMLElement>('[data-word-count]');
   const count = (): void => {
     const total = (page?.textContent?.match(/\S+/g) ?? []).length;
-    if (words) words.textContent = `${total.toLocaleString('en-US')} words`;
+    const text = `${total.toLocaleString('en-US')} words`;
+    if (words) words.textContent = text;
+    if (tally) tally.dataset.toast = text;
   };
+  // The font menu sets the selected text's face and names it on its button.
+  document.getElementById(`${id}-font`)?.addEventListener('cz:select', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    const shown = root.querySelector('[data-font-name]');
+    if (!value || !shown) return;
+    shown.textContent = value;
+    page?.focus();
+    document.execCommand?.('fontName', false, value);
+  });
   count();
   let timer = 0;
   page?.addEventListener('input', () => {
@@ -185,8 +185,28 @@ export function wireDocs(root: HTMLElement): void {
       findbar?.dispatchEvent(new CustomEvent('cz:find-open'));
       return;
     }
-    if (button.hasAttribute('data-press')) {
-      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+    const on = button.getAttribute('aria-pressed') !== 'true';
+    if (button.hasAttribute('data-spelling') && page) {
+      button.setAttribute('aria-pressed', String(on));
+      page.spellcheck = on;
+      return;
+    }
+    // Reading puts the page out of reach of the caret until it is turned off again.
+    if (button.hasAttribute('data-reading') && page) {
+      button.setAttribute('aria-pressed', String(on));
+      page.contentEditable = String(!on);
+      return;
+    }
+    const insert = button.dataset.insert;
+    if (insert) {
+      page?.focus();
+      document.execCommand?.(
+        'insertHTML',
+        false,
+        insert === 'rule'
+          ? '<hr>'
+          : '<table class="dx-table"><tbody><tr><td>Item</td><td>Price</td></tr><tr><td></td><td></td></tr></tbody></table>',
+      );
       return;
     }
     const command = button.dataset.command;

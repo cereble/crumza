@@ -1,4 +1,5 @@
 import { icon } from '../blocks/kit.ts';
+import { share, toasts, wireWindow } from './chrome.ts';
 
 /**
  * A design tool, built from Crumza's desktop parts: a frameless title bar, layers with show and lock toggles, a
@@ -190,20 +191,18 @@ export const designApp = (id = 'design'): string => `
     <div class="cz-titlebar-title"><span>Home</span><span class="cz-titlebar-state">Saved</span></div>
     <div class="cz-titlebar-end">
       <div class="cz-zoom" data-controls="${id}-canvas">
-        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-zoom="out" aria-label="Zoom out">${icon('i-minus')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-zoom="out" aria-label="Zoom out" data-tip="Zoom out">${icon('i-minus')}</button>
         <button type="button" class="cz-button cz-zoom-value" data-variant="ghost" data-size="sm" aria-haspopup="menu" popovertarget="${id}-zoom"><span data-roll>100%</span></button>
-        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-zoom="in" aria-label="Zoom in">${icon('i-plus')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-zoom="in" aria-label="Zoom in" data-tip="Zoom in">${icon('i-plus')}</button>
       </div>
-      <button type="button" class="cz-button" data-size="sm">Share</button>
+      ${share}
     </div>
   </header>
 
   <div class="cz-split app-body" data-persist="${id}-panes">
     <section class="cz-pane" id="${id}-layers" data-size="240" data-min="180" data-max="360" data-collapsible aria-label="Layers">
       <nav class="cz-sidebar" aria-label="Layers">
-        <div class="cz-sidebar-head"><span class="cz-sidebar-title">Layers</span>
-          <div class="cz-sidebar-actions"><button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Search layers">${icon('i-search')}</button></div>
-        </div>
+        <div class="cz-sidebar-head"><span class="cz-sidebar-title">Layers</span></div>
         <!-- biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the WAI-ARIA tree pattern on a list, readable without script -->
         <ul class="cz-tree" role="tree" aria-label="Layers" aria-multiselectable="true" data-toggle="chevron" id="${id}-tree" data-label-rename="Rename {name}" data-label-moved="{name}, moved to {position} of {total}">
         ${layers}
@@ -231,8 +230,6 @@ export const designApp = (id = 'design'): string => `
           <button type="button" class="cz-button" data-variant="ghost" data-icon aria-pressed="false" data-value="text" aria-label="Text" data-tip="Text T">${icon('i-type')}</button>
           <button type="button" class="cz-button" data-variant="ghost" data-icon aria-pressed="false" data-value="hand" aria-label="Hand" data-tip="Hand H">${icon('i-hand')}</button>
         </div>
-        <hr class="cz-toolbar-sep" aria-orientation="vertical">
-        <button type="button" class="cz-button" data-variant="ghost" data-icon aria-label="Comment" data-tip="Comment C">${icon('i-comment')}</button>
       </div>
     </section>
     <hr class="cz-split-handle" aria-label="Resize the inspector">
@@ -271,12 +268,13 @@ export const designApp = (id = 'design'): string => `
         <details class="cz-inspector-section">
           <summary class="cz-inspector-heading">Export</summary>
           <div class="cz-inspector-body">
-            <button type="button" class="cz-button" data-variant="soft" data-size="sm">Export the selection</button>
+            <button type="button" class="cz-button" data-variant="soft" data-size="sm" data-export-selection>Export the selection</button>
           </div>
         </details>
       </aside>
     </section>
   </div>
+  ${toasts}
 </div>
 
 <div class="cz-popover" id="${id}-fill" popover>
@@ -309,11 +307,8 @@ export const designApp = (id = 'design'): string => `
 </div>
 
 <div class="cz-popover cz-menu" id="${id}-main" popover role="menu" aria-label="Harbor site">
-  <button type="button" class="cz-menu-item" role="menuitem">${icon('i-file-plus')}New page<span class="cz-menu-hint">⌘N</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">${icon('i-copy')}Duplicate<span class="cz-menu-hint">⌘D</span></button>
-  <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem">${icon('i-download')}Export frames<span class="cz-menu-hint">⇧⌘E</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">${icon('i-settings')}File settings</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-toast="Two frames exported">${icon('i-download')}Export frames<span class="cz-menu-hint">⇧⌘E</span></button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-fit>${icon('i-frame')}Zoom to fit<span class="cz-menu-hint">⌘1</span></button>
 </div>`;
 
 /**
@@ -322,10 +317,11 @@ export const designApp = (id = 'design'): string => `
  */
 export function wireDesign(root: HTMLElement): void {
   const id = root.id;
+  wireWindow(root);
   const canvas = document.getElementById(`${id}-canvas`);
   const tree = document.getElementById(`${id}-tree`);
-  // On the scrolling tour, leave the wheel with the page until the visitor enters the canvas.
-  if (root.closest('[data-tour]') || window.frameElement?.hasAttribute('data-tour-frame')) {
+  // On a page that scrolls past it, leave the wheel with the page until the visitor enters the canvas.
+  if (root.closest('[data-show]')) {
     canvas?.addEventListener(
       'wheel',
       (event) => {
@@ -337,6 +333,7 @@ export function wireDesign(root: HTMLElement): void {
     );
   }
   const name = document.getElementById(`${id}-selection`);
+  const exporter = root.querySelector<HTMLElement>('[data-export-selection]');
   const field = (key: string): HTMLInputElement | null =>
     document.getElementById(`${id}-${key}`) as HTMLInputElement | null;
   const objectOf = (layerId: string | undefined): HTMLElement | null =>
@@ -350,6 +347,7 @@ export function wireDesign(root: HTMLElement): void {
     const row = tree?.querySelector(`[data-layer="${item.dataset.id}"] > .cz-tree-row`);
     const layerName = row?.querySelector('.cz-tree-label')?.textContent;
     if (name && layerName) name.textContent = layerName;
+    if (exporter && layerName) exporter.dataset.toast = `${layerName} exported`;
     // The head's icon is the layer's own.
     const kind = row?.querySelector(':scope > svg use')?.getAttribute('href');
     if (kind) name?.parentElement?.querySelector(':scope > svg use')?.setAttribute('href', kind);
@@ -422,6 +420,11 @@ export function wireDesign(root: HTMLElement): void {
       canvas?.dispatchEvent(new CustomEvent('cz:select-items', { detail: [current] }));
     });
   }
+  // The file menu's Zoom to fit asks the canvas, as the zoom menu's own row does.
+  document.getElementById(`${id}-main`)?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-fit]'))
+      canvas?.dispatchEvent(new CustomEvent('cz:zoom-to', { detail: 'fit' }));
+  });
   document.getElementById(`${id}-fill`)?.addEventListener('cz:input', (event) => {
     const { value } = (event as CustomEvent<{ value: string }>).detail;
     if (current) current.style.color = value;

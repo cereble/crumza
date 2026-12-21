@@ -223,14 +223,14 @@
   display: none;
 }
 @media (max-width: 639px) {
-  :is(.tour-picker, .desk-intro) .workspace-picker {
+  .desk-intro .workspace-picker {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
     box-sizing: border-box;
     gap: 0;
   }
-  :is(.tour-picker, .desk-intro) .workspace-picker button {
+  .desk-intro .workspace-picker button {
     flex-direction: column;
     gap: 3px;
     padding: 5px 0;

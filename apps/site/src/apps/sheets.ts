@@ -1,5 +1,5 @@
 import { icon } from '../blocks/kit.ts';
-import { titlebar, toggle, tool } from './chrome.ts';
+import { share, titlebar, toasts, wireWindow } from './chrome.ts';
 
 /**
  * A spreadsheet: a toolbar, the formula bar, a grid of invoices with live sums, sheet tabs at the foot and a status
@@ -78,29 +78,17 @@ const body = (): string => {
 export const sheetsApp = (id = 'sheets'): string => `
 <div class="app app-sheets" data-app="sheets" id="${id}">
   ${titlebar({
-    start: `<button type="button" class="cz-button" data-variant="ghost" data-size="sm">${icon('i-grid')}<span>Harbor books</span></button>`,
+    start: `<span class="app-product">${icon('i-grid')} Harbor books</span>`,
     title: 'Invoices 2026',
     state: 'Saved',
-    end: `<button type="button" class="cz-button" data-size="sm">Share</button>`,
+    end: share,
   })}
   <div class="sx-tools">
-    <div class="cz-toolbar" role="toolbar" aria-label="Sheet" data-tips data-overflow data-label-more="More">
-      ${tool('i-undo', 'Undo ⌘Z')}${tool('i-redo', 'Redo ⇧⌘Z')}
-      <hr class="cz-toolbar-sep" aria-orientation="vertical">
-      ${tool('i-money', 'Money')}${tool('i-percent', 'Percent')}
-      <hr class="cz-toolbar-sep" aria-orientation="vertical">
-      ${toggle('i-bold', 'Bold ⌘B')}${toggle('i-italic', 'Italic ⌘I')}
-      <hr class="cz-toolbar-sep" aria-orientation="vertical">
-      <!-- biome-ignore lint/a11y/useSemanticElements: a group inside a toolbar, as WAI-ARIA writes it -->
-      <div class="cz-toolbar-group" role="group" aria-label="Align" data-single>
-        ${toggle('i-align-left', 'Align left', true)}${toggle('i-align-center', 'Centre')}${toggle('i-align-right', 'Align right')}
-      </div>
-      <hr class="cz-toolbar-sep" aria-orientation="vertical">
+    <div class="cz-toolbar" role="toolbar" aria-label="Sheet">
       <div class="cz-split-button">
-        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" data-sum>${icon('i-sigma')}<span>Sum</span></button>
-        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" aria-haspopup="menu" popovertarget="${id}-functions" aria-label="More functions">${icon('i-chevron', 'cz-chevron')}</button>
+        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" data-sum="SUM" data-toast="">${icon('i-sigma')}<span>Sum</span></button>
+        <button type="button" class="cz-button" data-variant="ghost" data-size="sm" aria-haspopup="menu" popovertarget="${id}-functions" aria-label="More functions" data-tip="More functions">${icon('i-chevron', 'cz-chevron')}</button>
       </div>
-      ${tool('i-filter', 'Filter')}${tool('i-chart', 'Chart')}${tool('i-wrap', 'Wrap text')}${tool('i-table', 'Format as table')}
     </div>
   </div>
   <div class="cz-formula" id="${id}-formula">
@@ -126,7 +114,7 @@ export const sheetsApp = (id = 'sheets'): string => `
       <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false">${icon('i-grid')}<span class="cz-doctab-label">Clients</span></div>
       <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false">${icon('i-chart')}<span class="cz-doctab-label">Summary</span></div>
     </div>
-    <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New sheet" data-new-sheet>${icon('i-plus')}</button>
+    <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New sheet" data-tip="New sheet" data-new-sheet>${icon('i-plus')}</button>
   </div>
   <footer class="cz-statusbar">
     <div class="cz-statusbar-start"><span class="cz-status-item">Ready</span></div>
@@ -136,14 +124,15 @@ export const sheetsApp = (id = 'sheets'): string => `
       <span class="cz-status-item" data-roll id="${id}-count">Count 0</span>
     </div>
   </footer>
+  ${toasts}
 </div>
 
 <div class="cz-popover cz-menu" id="${id}-functions" popover role="menu" aria-label="Functions">
-  <button type="button" class="cz-menu-item" role="menuitem" data-value="SUM">${icon('i-sigma')}Sum</button>
-  <button type="button" class="cz-menu-item" role="menuitem" data-value="AVERAGE">${icon('i-chart')}Average</button>
-  <button type="button" class="cz-menu-item" role="menuitem" data-value="COUNT">${icon('i-hash')}Count</button>
-  <button type="button" class="cz-menu-item" role="menuitem" data-value="MAX">${icon('i-arrow-up')}Largest</button>
-  <button type="button" class="cz-menu-item" role="menuitem" data-value="MIN">${icon('i-minus')}Smallest</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="SUM" data-toast="">${icon('i-sigma')}Sum</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="AVERAGE" data-toast="">${icon('i-chart')}Average</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="COUNT" data-toast="">${icon('i-hash')}Count</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="MAX" data-toast="">${icon('i-arrow-up')}Largest</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="MIN" data-toast="">${icon('i-minus')}Smallest</button>
 </div>`;
 
 /**
@@ -153,28 +142,14 @@ export const sheetsApp = (id = 'sheets'): string => `
 export function wireSheets(root: HTMLElement): void {
   const id = root.id;
   const grid = root.querySelector<HTMLElement>('.cz-spreadsheet');
+  wireWindow(root);
   const money = (value: number): string => value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   let range = 'A1';
   grid?.addEventListener('cz:select', (event) => {
-    range = (event as CustomEvent<{ range: string }>).detail.range;
-    // The selection's numbers, read from the cells the range covers.
-    const [from, to] = range.split(':');
-    const parse = (ref = ''): { r: number; c: number } => ({
-      c: (ref.match(/[A-Z]+/)?.[0] ?? 'A').charCodeAt(0) - 65,
-      r: Number(ref.match(/\d+/)?.[0] ?? 1) - 1,
-    });
-    const a = parse(from);
-    const b = parse(to ?? from);
-    const values: number[] = [];
-    const rows = [...grid.querySelectorAll('tbody tr')];
-    for (let r = Math.min(a.r, b.r); r <= Math.max(a.r, b.r); r++) {
-      const cells = rows[r]?.querySelectorAll<HTMLElement>('td');
-      for (let c = Math.min(a.c, b.c); c <= Math.max(a.c, b.c); c++) {
-        const td = cells?.[c];
-        const value = Number((td?.dataset.value ?? '').replace(/[$,%]/g, ''));
-        if (td?.dataset.type === 'number' && Number.isFinite(value)) values.push(value);
-      }
-    }
+    const detail = (event as CustomEvent<{ range: string; values: readonly (readonly (number | string)[])[] }>).detail;
+    range = detail.range;
+    // The selection's numbers, as the sheet worked them out.
+    const values = detail.values.flat().filter((value): value is number => typeof value === 'number');
     const total = values.reduce((x, y) => x + y, 0);
     const set = (key: string, text: string): void => {
       const element = document.getElementById(`${id}-${key}`);
@@ -183,6 +158,43 @@ export function wireSheets(root: HTMLElement): void {
     set('sum', `Sum ${money(total)}`);
     set('average', `Average ${money(values.length ? total / values.length : 0)}`);
     set('count', `Count ${values.length}`);
+  });
+  // Sum, and each function in its menu, writes a formula over the selected cells into the first empty cell below
+  // them, as a spreadsheet's own sum button does. Each says where its result will go, in the toast it raises.
+  const functions = document.getElementById(`${id}-functions`);
+  const below = (): { cell: HTMLElement; name: string } | null => {
+    if (!grid) return null;
+    const [from = 'A1', to = from] = range.split(':');
+    const column = (to.match(/[A-Z]+/)?.[0] ?? 'A').charCodeAt(0) - 65;
+    const rows = [...grid.querySelectorAll('tbody tr')];
+    let row = Math.max(Number(from.match(/\d+/)?.[0]), Number(to.match(/\d+/)?.[0]));
+    while (rows[row]?.querySelectorAll<HTMLElement>('td')[column]?.dataset.raw) row++;
+    const cell = rows[row]?.querySelectorAll<HTMLElement>('td')[column];
+    return cell ? { cell, name: `${String.fromCharCode(65 + column)}${row + 1}` } : null;
+  };
+  const announce = (): void => {
+    const name = below()?.name ?? '';
+    for (const button of [
+      root.querySelector<HTMLElement>('[data-sum]'),
+      ...(functions?.querySelectorAll<HTMLElement>('[data-value]') ?? []),
+    ]) {
+      if (button) button.dataset.toast = `${button.textContent?.trim()} in ${name}`;
+    }
+  };
+  const write = (fn: string): void => {
+    const target = below();
+    if (!target || !grid) return;
+    const [from = 'A1', to = from] = range.split(':');
+    target.cell.dataset.raw = `=${fn}(${from}:${to})`;
+    grid.dispatchEvent(new CustomEvent('cz:sheet-refresh'));
+    announce();
+  };
+  grid?.addEventListener('cz:select', announce);
+  announce();
+  root.querySelector('[data-sum]')?.addEventListener('click', () => write('SUM'));
+  functions?.addEventListener('cz:select', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    if (value) write(value);
   });
   // Keep edits with each tab, even when the tabs are rearranged. The same
   // grid owns the formula field, keyboard focus and selection throughout.

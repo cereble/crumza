@@ -72,9 +72,7 @@
     .print-viewer button[value],
     .sales .cz-segmented,
     .sound-transport .cz-button,
-    .waveform,
-    .tour-picker,
-    [data-swap]
+    .waveform
   ) {
   display: none;
 }

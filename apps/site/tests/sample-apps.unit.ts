@@ -28,6 +28,6 @@ test('every button in a sample app that opens a menu carries aria-haspopup', () 
       if (!/aria-haspopup="menu"/.test(tag)) missing.push(`${file}: ${target}`);
     }
   }
-  assert.ok(triggers >= 5, `only ${triggers} menu buttons were found`);
+  assert.ok(triggers >= 4, `only ${triggers} menu buttons were found`);
   assert.deepEqual(missing, []);
 });

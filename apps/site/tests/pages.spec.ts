@@ -127,7 +127,7 @@ test('marketing pages use one display size, the text size and the small size for
           'input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=hidden]), select, textarea';
         const found: string[] = tokens.includes(display) ? [] : [`h1: ${display}, not a display token`];
         for (const element of document.querySelectorAll<HTMLElement>('body *')) {
-          if (element.closest('svg, canvas, .demo-surface, .tour-stage, .chapter-stage, .cz-kbd')) continue;
+          if (element.closest('svg, canvas, .demo-surface, .show-window, .chapter-stage, .cz-kbd')) continue;
           const reads = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
           if (!reads && !element.matches(fields)) continue;
           const size = getComputedStyle(element).fontSize;

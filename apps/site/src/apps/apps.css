@@ -3,6 +3,7 @@
  * part with its own styles.
  */
 .app {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
@@ -214,9 +215,6 @@
 .sl-list {
   padding-left: 28px;
   list-style: disc;
-}
-.board-screen > .app {
-  height: 100%;
 }
 .dx-page .dx-meta {
   color: #71717a;
@@ -557,6 +555,10 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
+/* A window's layout follows the room its host gives it, not the screen, so a page can show it at its full size. */
+.win-app {
+  container: app / inline-size;
+}
 .win-app > .app {
   height: 100dvh;
 }
@@ -628,6 +630,9 @@
   position: relative;
   padding-inline-start: 64px;
   white-space: pre;
+}
+.win-code[data-wrap] > div {
+  white-space: pre-wrap;
 }
 .win-code > div::before {
   counter-increment: line;
@@ -924,66 +929,12 @@
   gap: 8px;
 }
 
-/* A browser window: the board's frame for web apps and websites. */
-.app-browser {
-  grid-template-rows: auto minmax(0, 1fr);
-}
-.br-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: calc(var(--cz-h-lg) + 8px);
-  padding-inline: 14px 12px;
-  background: var(--cz-fill-1);
-  color: var(--cz-ink-2);
-}
-.br-bar > .cz-window-controls {
-  display: flex;
-  gap: 8px;
-  margin-inline-end: 8px;
-}
-.br-bar .cz-window-button {
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--_light);
-}
-.br-nav,
-.br-end {
-  display: flex;
-  gap: 10px;
-}
-.br-address {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  max-width: 520px;
-  height: var(--cz-h-md);
-  margin-inline: auto;
-  padding-inline: 12px;
-  border-radius: var(--cz-radius-md);
-  corner-shape: var(--cz-shape);
-  background: var(--cz-fill-2);
-  color: var(--cz-ink);
-}
-.br-lock {
-  width: 12px;
-  height: 12px;
-  color: var(--cz-ink-2);
-}
-.br-view {
-  position: relative;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--cz-page);
-}
-.app-harbor > .br-view > .hb-main {
-  box-sizing: border-box;
-  height: auto;
+/* A window's toasts rise from its own lower corner, clear of its status bar. */
+.app-toasts {
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: 44px;
+  width: min(320px, 100% - 32px);
 }
 
 /* App-specific work surfaces keep the same kit controls and density. */
@@ -1110,13 +1061,7 @@
 .app:where(.app-slides, .app-docs, .app-design, .app-sheets) {
   grid-template-columns: minmax(0, 1fr);
 }
-.br-bar .cz-window-controls {
-  pointer-events: none;
-}
-.br-bar .cz-window-button::before {
-  display: none;
-}
-@media (max-width: 1080px) {
+@container app (max-width: 1080px) {
   .app-editor .win-search {
     min-width: 0;
   }
@@ -1133,7 +1078,7 @@
     display: none;
   }
 }
-@media (max-width: 799.98px) {
+@container app (max-width: 799.98px) {
   .app .cz-titlebar-title,
   .app .cz-titlebar .cz-window-controls,
   .app-editor .win-search,
@@ -1248,18 +1193,18 @@
     flex: none;
   }
 }
-.sl-product,
+.app-product,
 .sl-tools label,
 .sl-controls {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.sl-product {
+.app-product {
   padding-inline-start: 6px;
   font-weight: var(--cz-w-label);
 }
-.sl-product svg {
+.app-product svg {
   color: var(--cz-primary-11);
 }
 .sl-tools {
@@ -1320,21 +1265,23 @@
 .sl-controls .cz-button:last-child {
   margin-inline-start: 10px;
 }
-@media (max-width: 480px) {
+@container app (max-width: 480px) {
   .sl-tools {
     gap: 6px;
     padding-inline: 8px;
   }
-  .sl-product {
+  .app-product {
     font-size: 13px;
     gap: 6px;
   }
+}
+@media (max-width: 480px) {
   .sl-presenter {
     padding: 10px;
   }
 }
 /* When a demo is about the explorer itself, give it the editor's mobile slot. */
-@media (max-width: 799.98px) {
+@container app (max-width: 799.98px) {
   :root:is([data-demo="tree"], [data-demo="sidebar"], [data-demo="activity-bar"]) .app-editor {
     & .cz-activitybar {
       display: flex;

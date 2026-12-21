@@ -30,7 +30,9 @@ export function arrive(): void {
     },
     { rootMargin: '0px 0px 12px' },
   );
-  for (const part of document.querySelectorAll('.sample, .band > *, .principles > div, .story-row > *')) {
+  for (const part of document.querySelectorAll(
+    '.sample, .band > *, .principles > div, .story-row > *, .show-app > *',
+  )) {
     if (part.getBoundingClientRect().top >= innerHeight) observer.observe(part);
   }
 }

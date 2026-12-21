@@ -241,7 +241,7 @@ async function site(): Promise<void> {
         path: '/showcase/',
         title: 'Showcase',
         description:
-          'Explore Crumza in a live desktop editor, an interactive sculpture portfolio, an inbox and a dashboard.',
+          'Five live desktop apps made from Crumza alone: a code editor, a design tool, a document, a spreadsheet and slides.',
         crumbs: [
           [NAME, '/'],
           ['Showcase', '/showcase/'],
@@ -249,7 +249,11 @@ async function site(): Promise<void> {
         body: showcase,
         sprite,
       }),
-      sources: ['apps/site/src/pages/showcase.ts', 'apps/site/src/pages/board.ts'],
+      sources: [
+        'apps/site/src/pages/showcase.ts',
+        'apps/site/src/pages/showcase.css',
+        'apps/site/src/motion/showcase.ts',
+      ],
     },
     {
       path: '/icons/',
@@ -423,7 +427,7 @@ Every docs page has a Markdown copy at its address followed by index.md, such as
 - [Icon docs](${url('/docs/icons/')}): animated icons, with their designs, examples in React and HTML and their props.
 - [All the docs in one file](${url('/llms-full.txt')}): the guides, every component's props, HTML attributes, keys and examples, the libraries' exports and the core's tokens.
 - [Crumza and shadcn/ui](${url('/compare/shadcn-ui/')}): how they differ and when to pick each.
-- [Showcase](${url('/showcase/')}): a tour of eleven app screens.
+- [Showcase](${url('/showcase/')}): five live desktop apps made from Crumza, and what each is made of.
 - [Desktop playground](${url('/showcase/desktop/')}): sixteen plain HTML components in five apps.
 - [About](${url('/about/')}): what it is, what it promises, questions.
 `,
