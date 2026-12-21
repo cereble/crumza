@@ -54,6 +54,10 @@ agents, and every part checked again for keyboards, screen readers, touch and ot
   live.
 - **Lists in their field's colour**: select, multi-select and combobox lists open in the colour of their field, through
   the new `--cz-list` and `--cz-list-plate` tokens.
+- **Fields a script can set**: dispatch `cz:value-set` on a plain HTML select, multi-select, combobox or chip input and
+  it takes the value at once, without firing `cz:change`, as a native field does.
+- **Options from a server**: `filter={false}` on a combobox, `data-filter="none"` in plain HTML, leaves the matching to
+  your page, and options that change while the list is open are shown and reached at once.
 - **Colours that hold on any brand**: checks, switches, progress and counts take new indicator colours that keep their
   contrast whatever brand colour you choose.
 - **Toasts and dialogs from markup alone**: a button with `data-toast` raises a toast, and a dialog's Cancel closes it

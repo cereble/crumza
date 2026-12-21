@@ -105,8 +105,8 @@ export function scrub(root: HTMLElement): Disposer {
   t.attr(input, 'autocomplete', 'off');
   t.attr(input, 'spellcheck', 'false');
   // The limits and the step, from data-min, data-max and data-step on the input, or its own min, max and step.
-  const read = (name: 'min' | 'max' | 'step', fallback: number): number => {
-    const raw = input.dataset[name] ?? input.getAttribute(name) ?? '';
+  const read = (own: string | undefined, name: 'min' | 'max' | 'step', fallback: number): number => {
+    const raw = own ?? input.getAttribute(name) ?? '';
     const value = raw.trim() === '' ? Number.NaN : Number(raw);
     return Number.isFinite(value) ? value : fallback;
   };
@@ -115,9 +115,9 @@ export function scrub(root: HTMLElement): Disposer {
   let step = 1;
   let bounded = false;
   const limits = (): void => {
-    min = read('min', Number.NEGATIVE_INFINITY);
-    max = read('max', Number.POSITIVE_INFINITY);
-    const asked = read('step', 1);
+    min = read(input.dataset.min, 'min', Number.NEGATIVE_INFINITY);
+    max = read(input.dataset.max, 'max', Number.POSITIVE_INFINITY);
+    const asked = read(input.dataset.step, 'step', 1);
     step = asked > 0 ? asked : 1;
     bounded = Number.isFinite(min) && Number.isFinite(max) && max > min;
     t.attr(root, 'data-bounded', bounded ? '' : null);

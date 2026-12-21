@@ -149,6 +149,7 @@ export function Example() {
     '<code>.cz-context</code> gives the area its look: a tinted panel at least 120 px tall that deepens while it shows focus or its menu is open. Any element can carry <code>data-cz-contextmenu</code>.',
     'While its menu is open the area carries <code>data-open</code>. Choosing a row fires <code>cz:select</code> on the menu, not on the area, with the same detail as in Menu.',
     'Several areas may point at one menu. Each opens it at its own pointer, and when it closes focus goes back to the area that opened it.',
+    "An area inside another opens its own menu only. To leave a part of an area to the browser's own menu, such as a text field, stop <code>contextmenu</code> and <code>pointerdown</code> there with <code>stopPropagation()</code>.",
     "<code>enhance()</code> wires every <code>[data-cz-contextmenu]</code>, and every <code>.cz-menu</code> as a menu. <code>contextMenu(region, menu)</code> wires one area to its menu and returns a function that undoes it: a menu it left open closes, and the last area to let go puts back the menu's own <code>popover</code> attribute.",
   ],
   keyboard: [
@@ -172,7 +173,7 @@ export function Example() {
   ],
   notes: [
     `The menu is a manual popover with its own dismissal: Escape, a press or a wheel outside, resizing the window or leaving it. The browser's own would close it as the button or finger lifts.`,
-    'A long press opens it on touch screens; moving the finger more than 10 px first calls it off. Near an edge of the window the menu flips, and grows from the corner that stays by the pointer.',
+    'A long press opens it on touch screens; moving the finger more than 10 px first calls it off, and so does a second finger, so a pinch opens nothing. Near an edge of the window the menu flips, and grows from the corner that stays by the pointer.',
     'In React, ContextMenu takes its rows as <code>items</code>, with the same entries as Menu: check and radio rows, groups under a heading, submenus, <code>gap</code> and <code>separator</code>. Its menu runs the keys of Menu, typing to jump included.',
   ],
   mistakes: [

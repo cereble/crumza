@@ -152,9 +152,9 @@ export function Example() {
     },
   ],
   html: [
-    'A <code>.cz-number</code> holds the input between two buttons, <code>data-step="down"</code> and <code>data-step="up"</code>. The behaviour reads <code>min</code>, <code>max</code> and <code>step</code> from the input when it is wired.',
+    'A <code>.cz-number</code> holds the input between two buttons, <code>data-step="down"</code> and <code>data-step="up"</code>. The behaviour reads <code>min</code>, <code>max</code> and <code>step</code> from the input as it is used, so limits changed later count at once.',
     'Each step, from a stepper or a key, fires <code>input</code> and <code>change</code> on the input. At a limit the behaviour disables that stepper.',
-    'A <code>disabled</code> or <code>readonly</code> input keeps both steppers off, and turning it off or on later reaches them too.',
+    'A <code>disabled</code> or <code>readonly</code> input keeps both steppers off, and turning it off or on later reaches them too. <code>aria-invalid="true"</code> on the input tints the whole field as a wrong one.',
     'A typed value out of range is pulled back in when the field is left, with <code>input</code> and <code>change</code> as well. An emptied field stays empty, so a <code>required</code> one holds its form back.',
     '<code>numberField(root)</code> wires one field, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
   ],

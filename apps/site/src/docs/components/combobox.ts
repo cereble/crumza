@@ -156,11 +156,11 @@ export function Example() {
     },
     {
       name: 'filter',
-      html: '',
-      values: '(label: string, query: string) => number',
+      html: 'data-filter="none"',
+      values: '(label: string, query: string) => number, or false',
       fallback: 'contains',
       description:
-        'Which options match the typed text, and where the match is inked: the index the match starts at, or -1. The default, <code>contains</code>, matches anywhere in the label, ignoring case; plain HTML always does.',
+        'Which options match the typed text, and where the match is inked: the index the match starts at, or -1. The default, <code>contains</code>, matches anywhere in the label, ignoring case. <code>false</code> shows every option it has, for a page that brings the matches itself, as from a server: follow the typing with <code>onInput</code> and change the options. In plain HTML, <code>data-filter="none"</code> on the <code>.cz-combobox</code> does the same; follow the field\'s <code>input</code>.',
     },
     {
       name: 'required',
@@ -206,16 +206,17 @@ export function Example() {
     },
   ],
   html: [
-    'The input needs <code>role="combobox"</code> and <code>aria-controls</code> with the id of its list: a <code>popover="manual"</code> element with <code>role="listbox"</code>, holding <code>role="option"</code> items with their words in a <code>.cz-option-label</code>. The options are read as the list has them each time, so options added after a fetch count at once. A <code>.cz-option-empty</code> in the list shows when nothing matches.',
-    "A hidden input in the <code>.cz-combobox</code> takes the chosen value for a form, in step with the words: leaving the field with words that name an option chooses it, any other words give way to the chosen option's, and an emptied field, or Escape on a closed list, clears the value. A value the hidden input names before its option is in the list, as when options come after a fetch, stays through a visit to the field, and the field shows its option's words once it comes. Give the name to the hidden input, not to the field, which would send the words.",
+    'The input needs <code>role="combobox"</code> and <code>aria-controls</code> with the id of its list: a <code>popover="manual"</code> element with <code>role="listbox"</code>, holding <code>role="option"</code> items with their words in a <code>.cz-option-label</code>. The options are read as the list has them each time, so options added after a fetch count at once, also while the list is open. A <code>.cz-option-empty</code> in the list shows when nothing matches.',
+    "A hidden input in the <code>.cz-combobox</code> takes the chosen value for a form, in step with the words: leaving the field with words that name an option chooses it, any other words give way to the chosen option's, and an emptied field, or Escape on a closed list, clears the value. A value the hidden input names before its option is in the list, as when options come after a fetch, stays through a visit to the field, and the field shows its option's words once it comes; a chosen option that leaves the list keeps its value and its words. Give the name to the hidden input, not to the field, which would send the words.",
     'Choosing fires <code>cz:select</code> on the <code>.cz-combobox</code>, bubbling, with the option as <code>item</code>, its <code>data-value</code> (or its label) as <code>value</code>, and its <code>label</code>. The option is marked <code>aria-selected="true"</code> and the field takes its label. Every change of value, a cleared one too, fires <code>cz:change</code> with the value as <code>detail.value</code>.',
+    "To set the value from a script, dispatch <code>cz:value-set</code> on the <code>.cz-combobox</code> with the value as <code>detail</code>, or an empty string to clear it. The field shows the option's words at once and, as a native field does, fires no <code>cz:change</code>.",
     'While the list is open, the <code>.cz-combobox</code> carries <code>data-open</code> and the input <code>aria-expanded="true"</code>. The option the keys are on carries <code>data-active</code>, which the stylesheet paints as focus.',
     '<code>combobox(root)</code> wires one combobox, such as one added after <code>enhance()</code> ran, and returns a function that undoes it. A form reset, also after the combobox has left the page and come back, puts back the value it held at first.',
   ],
   keyboard: [
     [
       'Arrow Down or Arrow Up',
-      'Opens the list with the first match in hand, or with Arrow Up the last; in an open list, moves to the next or previous match, wrapping round at either end and passing disabled options by.',
+      'Opens the list on every option with the chosen one in hand; with none chosen, on the first, or with Arrow Up the last. Once words are typed, it opens on their matches. In an open list, moves to the next or previous match, wrapping round at either end and passing disabled options by.',
     ],
     [
       'Enter',
@@ -235,7 +236,7 @@ export function Example() {
     "The toggle sits out of the tab order and keeps focus in the field. Name it in the page's words: its <code>aria-label</code>, or <code>labels.toggle</code> in React.",
   ],
   notes: [
-    'Every other prop, <code>className</code> included, goes to the input.',
+    'Every other prop, <code>className</code> included, goes to the input. A <code>readonly</code> field, <code>readOnly</code> in React, opens no list and keeps its value.',
     "In React, a <code>value</code> whose options come later, as after a fetch, is kept: leaving the field before they come clears nothing, and the field shows the option's words once they come.",
     'With less motion, the plate moves to each option at once.',
     'Where a browser has no CSS anchor positioning, script places the list under the field and keeps it there as the page scrolls or the window resizes.',

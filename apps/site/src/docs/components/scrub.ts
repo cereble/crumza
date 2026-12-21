@@ -107,11 +107,11 @@ export function Example() {
     },
   ],
   html: [
-    'A <code>.cz-scrub</code> (a <code>&lt;label&gt;</code>, so a press on it reaches the input) holds a <code>.cz-scrub-handle</code> to drag and a <code>.cz-scrub-input</code>, and a <code>.cz-scrub-unit</code> after it if you like. The behaviour reads the limits and the step from the input when it is wired.',
+    'A <code>.cz-scrub</code> (a <code>&lt;label&gt;</code>, so a press on it reaches the input) holds a <code>.cz-scrub-handle</code> to drag and a <code>.cz-scrub-input</code>, and a <code>.cz-scrub-unit</code> after it if you like. The limits and the step are read from the input as it is used, so ones changed later count at once.',
     "The input fires <code>input</code> while the number changes and one <code>change</code> when a change is kept, carrying the number worked out from a sum such as <code>5+5</code>, never the sum itself, so React's <code>onChange</code> hears every change too. A press on the handle with no drag puts the caret in the field.",
     'A <code>readonly</code> or <code>disabled</code> input neither drags nor steps; a disabled one dims.',
     'While it is dragged the field carries <code>data-scrubbing</code>; with both limits it carries <code>data-bounded</code> and shows where the value sits between them. A sum it cannot read marks the input <code>aria-invalid="true"</code> until Enter or leaving puts a good one back.',
-    '<code>scrub(root)</code> wires one field, such as one added after <code>enhance()</code> ran, and returns a function that undoes it, letting go of a drag under way. <code>sum(text)</code> works out a typed sum and <code>formatNumber(value, step)</code> writes a number as the field does.',
+    '<code>scrub(root)</code> wires one field, such as one added after <code>enhance()</code> ran, and returns a function that undoes it, letting go of a drag under way. <code>sum(text, locale)</code> works out a typed sum, reading a comma as that language does (<code>1,200</code> is twelve hundred in English), and <code>formatNumber(value, step)</code> writes a number as the field does.',
   ],
   keyboard: [
     ['Arrow Up or Arrow Down', 'Steps up or down; with Shift ten steps, with Alt a tenth of one.'],

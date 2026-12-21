@@ -108,7 +108,8 @@ export function Example() {
       name: 'onOpenChange (AccordionItem)',
       html: '',
       values: '(open) => void',
-      description: 'Called when the item opens or closes.',
+      description:
+        'Called when the item opens or closes, also when the browser opens it itself, as it does to show words found on the page.',
     },
   ],
   html: [

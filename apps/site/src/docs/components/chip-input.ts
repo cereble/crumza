@@ -210,6 +210,7 @@ export function Example() {
   html: [
     'Put the input in a <code>.cz-chip-input</code>, with any first chips before it: a <code>.cz-chip-input-item</code> with <code>data-value</code>, its words in a <code>.cz-chip-input-value</code> and a <code>.cz-chip-input-remove</code> button. The chips the behaviour makes look the same.',
     "Every change fires <code>cz:change</code> on the <code>.cz-chip-input</code>, bubbling, with every chip's value, in order, as <code>detail.value</code>.",
+    'To set the chips from a script, dispatch <code>cz:value-set</code> on the <code>.cz-chip-input</code> with a list of values as <code>detail</code>; an empty list clears it. Text being typed stays, nothing is said, and no <code>cz:change</code> fires.',
     'Wrong chips carry <code>data-invalid</code>, and the input <code>aria-invalid="true"</code> while there is one.',
     'A <code>readonly</code> input, or <code>readOnly</code> in React, keeps its chips: Backspace, the remove buttons and paste change nothing, the remove buttons are off, and the chips still go with the form. A disabled one keeps them too, and sends none.',
     "The words come from the page, on the <code>.cz-chip-input</code>, with <code>{value}</code> for the chip's value: <code>data-label-remove</code> names a remove button, <code>data-label-invalid</code> a wrong chip's, and <code>data-label-added</code> and <code>data-label-removed</code> are said as chips come and go. A form reset, also after the field has left the page and come back, brings back the chips it held at first.",

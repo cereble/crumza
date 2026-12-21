@@ -109,7 +109,7 @@ export function Example() {
     'The <code>.cz-ribbon-tabs</code> hold <code>[role="tab"]</code> buttons, each naming its <code>.cz-ribbon-panel</code> in <code>aria-controls</code>; the panels sit in <code>.cz-ribbon-panels</code>. Write <code>aria-selected="true"</code> on the first tab; the ribbon hides the other panels and makes the tabs one Tab stop.',
     'A panel holds <code>.cz-ribbon-group</code>s, each with its commands in <code>.cz-ribbon-items</code> and its name in <code>.cz-ribbon-label</code> at its foot. A <code>.cz-ribbon-large</code> stacks its icon over its name; a <code>.cz-ribbon-stack</code> puts small buttons two or three to a column. A command that stays on carries <code>aria-pressed</code>, which your code flips, and shows pressed.',
     'Choosing a tab fires <code>cz:change</code> on it, bubbling, with <code>{ item, value }</code>: the tab, and its <code>data-value</code> or else its text.',
-    "A button with <code>data-ribbon-fold</code> folds the ribbon to its tabs and back, and the ribbon keeps its <code>aria-pressed</code> in step. Folded, the ribbon carries <code>data-folded</code> (write it to start folded), and while a tab's panel is open over the page, <code>data-peek</code>.",
+    "A button with <code>data-ribbon-fold</code> folds the ribbon to its tabs and back, and the ribbon keeps its <code>aria-pressed</code> in step. Folded, the ribbon carries <code>data-folded</code> (write it to start folded), and while a tab's panel is open over the page, <code>data-peek</code>. A command in that panel closes it; one that opens a menu keeps it, with the menu over it.",
   ],
   keyboard: [
     [
