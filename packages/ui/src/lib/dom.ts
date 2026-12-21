@@ -1,5 +1,6 @@
+import { composing } from './keys.ts';
 import { type Disposer, uniqueId } from './motion/env.ts';
-import { toastParent } from './overlays.ts';
+import { toastParent, topModal } from './overlays.ts';
 
 export const noop: Disposer = () => {};
 
@@ -54,28 +55,8 @@ export function label(root: Element, name: string, values?: Readonly<Record<stri
   return words.replace(/\{(\w+)\}/g, (all, key: string) => (Object.hasOwn(values, key) ? String(values[key]) : all));
 }
 
-/**
- * True while a key press belongs to an input method (Japanese, Chinese, Korean and others) composing text: its Enter
- * commits the text and must not also pick an item or send. Safari reports such an Enter with keyCode 229 only.
- */
-export const composing = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229;
-
 /** True on a right-to-left page or subtree. */
 export const rtl = (element: Element): boolean => getComputedStyle(element).direction === 'rtl';
-
-/**
- * The language of the page around `element`, for Intl: its nearest `lang`, when that is a language tag Intl accepts.
- * Otherwise undefined, which leaves the choice to the browser; a mistyped `lang` never throws.
- */
-export function localeOf(element: Element): string | undefined {
-  const lang = element.closest('[lang]')?.getAttribute('lang')?.trim();
-  if (!lang) return undefined;
-  try {
-    return Intl.getCanonicalLocales(lang)[0];
-  } catch {
-    return undefined;
-  }
-}
 
 /** One disposer for many, run in reverse order of setup. */
 export function combine(disposers: Disposer[]): Disposer {
@@ -356,6 +337,11 @@ export interface Box {
   readonly left: number;
 }
 
+/** The side of its anchor a floating box goes on. */
+export type Side = 'below' | 'above';
+/** The edge of its anchor a floating box lines up with: the inline start, the centre or the inline end. */
+export type Align = 'start' | 'center' | 'end';
+
 export interface PlaceOptions {
   /** Space between the anchor and the floating box. Default 4. */
   readonly gap?: number;
@@ -364,9 +350,9 @@ export interface PlaceOptions {
   /** Space kept clear at the edges of the viewport. Default 8. */
   readonly margin?: number;
   /** The side of the anchor it goes on where it fits; it flips to the other side where that fits instead. Default below. */
-  readonly side?: 'below' | 'above';
+  readonly side?: Side;
   /** The anchor's edge it lines up with: its inline start, its centre or its inline end. Default start. */
-  readonly align?: 'start' | 'center' | 'end';
+  readonly align?: Align;
 }
 
 /**
@@ -586,11 +572,20 @@ export function reveal(
   else if (box.right > view.right - right) container.scrollLeft += box.right - (view.right - right);
 }
 
-/** The corner a floating element grows from: the anchor's side, top or bottom by where there is room. */
-export function origin(target: Element, room: number): string {
+/**
+ * The corner a floating element grows from: top or bottom by the side of `target` it opens on where there is `room`,
+ * and the edge it lines up with. Below its start, unless told otherwise.
+ */
+export function origin(target: Element, room: number, side: Side = 'below', align: Align = 'start'): string {
   const rect = target.getBoundingClientRect();
-  return `${rect.bottom + room < innerHeight ? 'top' : 'bottom'} ${rtl(target) ? 'right' : 'left'}`;
+  const below = side === 'below' ? rect.bottom + room < innerHeight : rect.top - room < 0;
+  const edge = align === 'center' ? 'center' : (align === 'end') === rtl(target) ? 'left' : 'right';
+  return `${below ? 'top' : 'bottom'} ${edge}`;
 }
+
+/** The button inside `root` that opens `popover`, naming it in `popovertarget`; null when there is none. */
+export const openerOf = (popover: Element, root: ParentNode = document): HTMLElement | null =>
+  popover.id ? root.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(popover.id)}"]`) : null;
 
 interface CommandEventLike extends Event {
   readonly command: string;
@@ -660,6 +655,63 @@ export function onBackdrop(dialog: HTMLDialogElement, dismiss: () => void, signa
     },
     { signal },
   );
+}
+
+/** How a modal dialog answers when it is asked to open or close. */
+export interface ModalRequests {
+  /** Opens it, out of `source` when a button asked. */
+  readonly open: (source: Element | null) => void;
+  /** Closes it, leaving `value` as its return value: `cancel` when Escape or a click on the backdrop asked. */
+  readonly close: (value?: string) => void;
+  /** Whether Escape, a click on the backdrop and a request to close may close it. */
+  readonly dismissable: () => boolean;
+}
+
+/**
+ * Hears every way a modal dialog is asked to open or close: buttons with `commandfor` and `command`, Escape, and a
+ * click on its backdrop. The cancel of something inside it, such as a file picker closed with no file, is not its own.
+ *
+ * While it may not be dismissed, Escape is held at the key when it is the dialog's own: it is the modal on top, and no
+ * popover the browser closes on Escape is open over it. A refused cancel event is not enough: Chrome lets a page
+ * refuse only the first close request after a press, so a second Escape would close the dialog through a cancel event
+ * that cannot be refused, while an Escape whose keydown is refused sends no close request at all.
+ */
+export function onModalRequest(dialog: HTMLDialogElement, requests: ModalRequests, signal: AbortSignal): void {
+  const { open, close, dismissable } = requests;
+  const dismiss = (): void => {
+    if (dismissable()) close('cancel');
+  };
+  onCommand(
+    dialog,
+    (command, source) => {
+      if (command === 'show-modal') open(source);
+      else if (command === 'close') close();
+      else if (command === 'request-close') {
+        if (dismissable()) close();
+      } else return false;
+      return true;
+    },
+    signal,
+  );
+  dialog.addEventListener(
+    'cancel',
+    (event) => {
+      if (event.target !== dialog) return;
+      event.preventDefault();
+      dismiss();
+    },
+    { signal },
+  );
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || composing(event) || dismissable()) return;
+      if (topModal() !== dialog || document.querySelector(':popover-open:not([popover="manual"])')) return;
+      event.preventDefault();
+    },
+    { signal },
+  );
+  onBackdrop(dialog, dismiss, signal);
 }
 
 /** What `cz:select` carries: the chosen element, its `data-value` (or label) and its visible label. */

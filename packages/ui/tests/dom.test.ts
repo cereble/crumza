@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { label, localeOf, placement, toClipboard, track } from '../src/lib/dom.ts';
+import { label, placement, toClipboard, track } from '../src/lib/dom.ts';
+import { localeOf } from '../src/lib/motion/env.ts';
 
 // Just enough of an element for the recorder: attributes, an inline style that writes its attribute as a browser
 // does, a class list, and a place among a parent's children.

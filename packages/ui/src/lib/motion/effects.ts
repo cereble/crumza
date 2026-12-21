@@ -1,11 +1,11 @@
 import { animate, EASE_OUT } from './animate.ts';
-import { calm, type Disposer, inBrowser } from './env.ts';
+import { calm, type Disposer, inBrowser, localeOf } from './env.ts';
 import { SPRING, Spring, springEasing } from './spring.ts';
 
 const separators = new Map<string, { readonly group: string; readonly decimal: string }>();
 
 /**
- * Reads a number written for people in `locale` (the page's by default, as `toLocaleString` writes it): group
+ * Reads a number written for people in `locale` (the browser's by default, as `toLocaleString` writes it): group
  * separators dropped, the decimal mark understood, any unit around it ignored. A minus anywhere before the digits
  * makes it negative (`-$1,200.00`, `$-5`, `−3`), and so do brackets around it, as accounts write it (`($3.00)`). NaN
  * when there is none.
@@ -34,20 +34,31 @@ export function readNumber(text: string, locale?: string): number {
   return (negative ? -1 : 1) * Number(match[0]);
 }
 
+// What each element is rolling now, so a new roll goes on from where that one was going.
+const rolling = new WeakMap<HTMLElement, ChildNode>();
+
 /**
  * Rolls the text of `element` to `value`: the old value slides out, the new one slides in from the side it came
- * from. Only the new value is read out. Resolves when the new value has landed.
+ * from. Only the new value is read out. Resolves when the new value has landed. `data-value` keeps what it rolled to
+ * last, so a page that writes the new value itself first still sees it roll from the old one.
  */
 export async function roll(element: HTMLElement, value: string | number): Promise<void> {
   const next = String(value);
-  const previous = element.dataset.value ?? element.textContent ?? '';
+  const text = element.textContent ?? '';
+  const last = element.dataset.value;
+  const under = rolling.get(element);
+  // Anything else the page wrote since the last roll is what people see, so the roll starts from that.
+  const known = last !== undefined && (text === next || (under !== undefined && under === element.firstChild));
+  const previous = known ? last : text;
   if (previous === next) return;
   element.dataset.value = next;
   if (calm(element)) {
     element.textContent = next;
     return;
   }
-  const up = readNumber(next) >= readNumber(previous) || Number.isNaN(readNumber(next));
+  const locale = localeOf(element);
+  const to = readNumber(next, locale);
+  const up = to >= readNumber(previous, locale) || Number.isNaN(to);
   const spring = springEasing(SPRING.snappy);
   const transitions: Promise<void>[] = [];
   const pair = (parent: HTMLElement, from: string, to: string, delay = 0): void => {
@@ -74,6 +85,7 @@ export async function roll(element: HTMLElement, value: string | number): Promis
   const digits = document.createElement('span');
   element.classList.add('cz-roll');
   element.replaceChildren(digits);
+  rolling.set(element, digits);
   if (
     next.length > 1 &&
     next.length === previous.length &&
@@ -102,7 +114,7 @@ export async function roll(element: HTMLElement, value: string | number): Promis
 }
 
 export interface CountOptions {
-  /** Formats each frame's value; the default rounds to a whole number in the page's locale. */
+  /** Formats each frame's value; the default rounds to a whole number, written in the page's language. */
   readonly format?: (value: number) => string;
   /**
    * Starting value. By default the count carries on from the number it last showed, or reads the number in the
@@ -130,10 +142,13 @@ let calls = 0;
  * same element, as a React effect's cleanup and rerun are, hands the count over without losing its speed.
  */
 export function countTo(element: HTMLElement, to: number, options: CountOptions = {}): Disposer {
-  const format = options.format ?? ((value: number) => Math.round(value).toLocaleString());
+  const locale = localeOf(element);
+  const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  // A count that lands on zero from below writes 0, never -0.
+  const format = options.format ?? ((value: number) => whole.format(Math.round(value) || 0));
   let count = counts.get(element);
   if (!count) {
-    const start = options.from ?? (readNumber(element.textContent ?? '') || 0);
+    const start = options.from ?? (readNumber(element.textContent ?? '', locale) || 0);
     const made: Count = {
       spring: new Spring(start, {
         config: SPRING.smooth,
@@ -203,6 +218,8 @@ export function spotlight(selector: string, root?: Document | HTMLElement): Disp
     const { element, x, y } = pending;
     pending = null;
     if (!lit.has(element)) {
+      // Cards that have left the page need nothing put back, and are not held on to.
+      for (const one of lit.keys()) if (!one.isConnected) lit.delete(one);
       lit.set(element, [element.style.getPropertyValue('--cz-mx'), element.style.getPropertyValue('--cz-my')]);
     }
     const rect = element.getBoundingClientRect();

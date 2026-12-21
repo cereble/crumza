@@ -128,7 +128,7 @@ export function Example() {
     'Its icon is hidden from assistive technology, so the name is the words alone.',
   ],
   notes: [
-    "Every toggle on the page follows the page's mode, so several stay in step. To switch the mode from script, in React or plain HTML, call <code>setMode(mode, options)</code> from <code>lib/theme</code> with <code>'light'</code> or <code>'dark'</code>: it remembers the choice, and every toggle follows. Pass <code>{ x, y }</code>, in viewport pixels, to spread the new theme from that point; without them it spreads from the top of the page, and <code>{ instant: true }</code> switches at once. <code>currentMode()</code> returns the mode in force.",
+    "Every toggle on the page follows the page's mode, so several stay in step. To switch the mode from script, in React or plain HTML, call <code>setMode(mode, options)</code> from <code>lib/theme</code> with <code>'light'</code> or <code>'dark'</code>: it remembers the choice, and every toggle follows. <code>'system'</code> forgets the choice, so the page follows the system again. Pass <code>{ x, y }</code>, in viewport pixels, to spread the new theme from that point; without them it spreads from the top of the page, and <code>{ instant: true }</code> switches at once. <code>currentMode()</code> returns the mode in force.",
     "<code>themeScript</code>, also from <code>lib/theme</code>, is the inline script for the document's head. It sets the remembered mode and corners before the first paint, so the page never flashes the wrong theme.",
     "Every colour lands at once, so nothing lags behind in the old theme; only the toggle's own icon moves. The circle needs view transitions: without them, or under reduced motion, the theme switches at once.",
   ],

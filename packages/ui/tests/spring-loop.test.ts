@@ -18,7 +18,7 @@ Object.assign(globalThis, {
   requestAnimationFrame: (callback: FrameRequestCallback) => frames.push(callback),
 });
 const { Spring, SPRING } = await import('../src/lib/motion/spring.ts');
-const { countTo, readNumber } = await import('../src/lib/motion/effects.ts');
+const { countTo, readNumber, roll } = await import('../src/lib/motion/effects.ts');
 const { edgePlate } = await import('../src/lib/motion/plate.ts');
 
 let clock = 0;
@@ -242,6 +242,42 @@ describe('countTo', () => {
     run(1);
     assert.ok(readNumber(shown.textContent ?? '', 'de-DE') >= 1234);
     run();
+  });
+});
+
+describe('numbers in the language of the page', () => {
+  /** An element inside `lang`, on a page that asks for less motion when `still`. */
+  const inside = (lang: string, text: string, still = false): HTMLElement =>
+    ({
+      textContent: text,
+      dataset: {},
+      closest: (selector: string) =>
+        selector === '[lang]' ? { getAttribute: () => lang } : still && selector.includes('reduce') ? page : null,
+    }) as unknown as HTMLElement;
+
+  test('a count reads and writes the number as the page does, whatever the browser speaks', () => {
+    const shown = inside('de', '1.250');
+    countTo(shown, 2000);
+    run(1);
+    assert.ok(readNumber(shown.textContent ?? '', 'de') >= 1250, `${shown.textContent} carries on from 1.250`);
+    run();
+    assert.equal(shown.textContent, '2.000');
+  });
+
+  test('a count that lands on zero from below writes 0, never -0', () => {
+    const shown = inside('en', '-3');
+    countTo(shown, -0.2);
+    run();
+    assert.equal(shown.textContent, '0');
+  });
+
+  test('a roll goes on from the words shown, also where the page changed them since the last roll', async () => {
+    const shown = inside('en', '1', true);
+    await roll(shown, '3');
+    assert.equal(shown.textContent, '3');
+    shown.textContent = '5';
+    await roll(shown, '3');
+    assert.equal(shown.textContent, '3', 'asked for 3 again, it shows 3');
   });
 });
 

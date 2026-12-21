@@ -17,6 +17,20 @@ export function calm(element?: Element | null): boolean {
   return (element ?? document.documentElement).closest('[data-motion="reduce"]') !== null;
 }
 
+/**
+ * The language of the page around `element`, for Intl: its nearest `lang`, when that is a language tag Intl accepts.
+ * Otherwise undefined, which leaves the choice to the browser; a mistyped `lang` never throws.
+ */
+export function localeOf(element: Element): string | undefined {
+  const lang = element.closest('[lang]')?.getAttribute('lang')?.trim();
+  if (!lang) return undefined;
+  try {
+    return Intl.getCanonicalLocales(lang)[0];
+  } catch {
+    return undefined;
+  }
+}
+
 let keyboard = false;
 let finger = false;
 let touched = Number.NEGATIVE_INFINITY;
