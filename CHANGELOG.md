@@ -33,6 +33,11 @@ agents, and every part checked again for keyboards, screen readers, touch and ot
 - **A command line agents can drive**: every command answers `--json` with one document, errors included, with a
   code, a message and a hint; exit codes say what happened; `crumza --help --json` describes every command and flag;
   a misspelt name gets a suggestion, and plain words such as `dropdown` find the part.
+- **Updates that know your changes from ours**: Crumza keeps a record of what it wrote, so `npx crumza@latest update`
+  brings every file you have not touched up to date, keeps the ones you changed, and names those both sides changed.
+- **Search from the terminal**: `npx crumza search dropdown` finds the part by what people call it.
+- **MCP for old and new clients**: `npx crumza mcp` speaks the 2026-07-28 protocol, which needs no handshake, and the
+  versions before it; `view` answers with an item's docs alone, a fraction of the text it took.
 - **A command line that distrusts what it is given**: registries are reached over https only, files land only inside
   your Crumza folder and never through a link, a `crumza.json` from someone else cannot send your app's secrets
   anywhere, and text from another registry reaches an agent marked as outside text.

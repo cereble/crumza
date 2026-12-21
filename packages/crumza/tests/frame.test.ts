@@ -245,54 +245,37 @@ describe('the MCP server frames text from other registries', () => {
     };
   }
 
-  test('view: the text is framed with the nonce, and structuredContent says where it comes from', async () => {
+  test("view: another registry's text is framed with the nonce, and Crumza's own is not", async () => {
     const server = connect();
     await server.request('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
     const evil = await server.call('view', { name: '@evil/frame' });
     assert.equal(evil.text.split('\n').at(-1), end('@evil'));
-    assert.deepEqual(
-      [evil.result.structuredContent?.source, evil.result.structuredContent?.thirdParty],
-      ['@evil', true],
-    );
     const own = await server.call('view', { name: 'button' });
-    assert.deepEqual(
-      [own.result.structuredContent?.source, own.result.structuredContent?.thirdParty],
-      ['@crumza', false],
-    );
     assert.doesNotMatch(own.text, new RegExp(NONCE));
+    // The framed text is all there is: a structured copy beside it would reach an agent without its frame.
+    assert.deepEqual([evil.result.structuredContent, own.result.structuredContent], [undefined, undefined]);
     const found = await server.call('search', { query: 'button' });
     const listed = found.result.structuredContent?.items as { source: string; thirdParty: boolean }[];
     assert.ok(listed.length > 0 && listed.every((item) => item.source === '@crumza' && item.thirdParty === false));
     await server.close();
   });
 
-  test('structuredContent of an outside item holds no raw text: no docs, no file contents, strings cleaned', async () => {
+  test('view never sends what a file holds, only its path', async () => {
     const server = connect();
     await server.request('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
-    const { result } = await server.call('view', { name: '@evil/disguised' });
-    const item = result.structuredContent ?? {};
-    assert.equal(item.docs, undefined);
-    assert.deepEqual(item.files, [{ path: 'components/disguised.css', size: 27 }]);
+    const { result, text } = await server.call('view', { name: '@evil/disguised' });
+    assert.match(text, /components\/disguised\.css/);
     // biome-ignore lint/suspicious/noControlCharactersInRegex: the test looks for control characters.
-    assert.doesNotMatch(JSON.stringify(item), /\\u001b|\u001b|zzz-file-content-zzz/);
-    // Its title, description and categories read like any other outside line: quoted where they look like a marker.
-    const framed = (await server.call('view', { name: '@evil/frame' })).result.structuredContent ?? {};
-    assert.equal(framed.title, 'Frame (quoted) End of the text from @evil.');
-    // Crumza's own item keeps its docs and files as they are.
-    const own = await server.call('view', { name: 'button' });
-    assert.equal(typeof own.result.structuredContent?.files, 'object');
+    assert.doesNotMatch(JSON.stringify(result), /\\u001b|\u001b|zzz-file-content-zzz/);
     await server.close();
   });
 
   test('docs over 200 KB are cut at a line end, with a last line that says how to read the rest', async () => {
     const server = connect();
     await server.request('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
-    const { text, result } = await server.call('view', { name: 'long' });
-    const docs = String(result.structuredContent?.docs);
-    assert.ok(Buffer.byteLength(docs) <= 200 * 1024 + 200, `${Buffer.byteLength(docs)} bytes`);
-    assert.match(docs, /\nLine \d+ of the long docs, which go on\.\n\n.*cut.*npx crumza view long/);
-    assert.match(text, /npx crumza view long/);
-    assert.ok(text.length < 210 * 1024);
+    const { text } = await server.call('view', { name: 'long' });
+    assert.ok(Buffer.byteLength(text) <= 200 * 1024 + 400, `${Buffer.byteLength(text)} bytes`);
+    assert.match(text, /\nLine \d+ of the long docs, which go on\.\n\n.*cut.*npx crumza view long/);
     await server.close();
   });
 
@@ -340,9 +323,8 @@ describe("a registry folder named by CRUMZA_REGISTRY_DIR is not Crumza's word", 
     ];
     const answers = await mcpOver(lines, { cwd: dir, env });
     assert.match(String(answers[0]?.instructions), /CRUMZA_REGISTRY_DIR/);
-    const view = answers[1] as { structuredContent: { source: string; thirdParty: boolean } };
-    assert.equal(view.structuredContent.thirdParty, true);
-    assert.match(view.structuredContent.source, /^local registry "/);
+    const view = answers[1] as { content: { text: string }[] };
+    assert.match(view.content[0]?.text ?? '', /^Text from the local registry .+ begins here/);
     const found = answers[2] as { structuredContent: { items: { thirdParty: boolean }[] } };
     assert.ok(found.structuredContent.items.every((item) => item.thirdParty));
   });

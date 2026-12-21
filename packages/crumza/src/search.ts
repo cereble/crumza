@@ -1,5 +1,14 @@
 // Finding items from the words people use: MCP search ranks with it, and an unknown name gets its suggestions here.
-import type { CatalogEntry } from './schema.ts';
+import { type CatalogEntry, ITEM_TYPES, type ItemType } from './schema.ts';
+
+/** At most this many items in one answer: enough to choose from, and never the whole catalog. */
+export const SEARCH_LIMIT = 50;
+
+/** A kind of item as people write it, in the singular or the plural: icon or icons, component or components. */
+export function kindNamed(given: string): ItemType | undefined {
+  const wanted = given.trim().toLowerCase();
+  return ITEM_TYPES.find((type) => type === wanted || `${type}s` === wanted || type === `${wanted}s`);
+}
 
 /** Words people use for a part, and the items Crumza calls it. */
 export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {

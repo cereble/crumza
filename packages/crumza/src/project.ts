@@ -34,6 +34,9 @@ export function findRoot(cwd: string): string | undefined {
   }
 }
 
+/** A file's text without the byte order mark some editors open it with, which JSON does not allow. */
+export const unmarked = (text: string): string => (text.startsWith('\ufeff') ? text.slice(1) : text);
+
 /** The project's crumza.json, read only as a real file of the project's own: a link is refused, never followed. */
 export async function readProject(cwd: string): Promise<Project> {
   const root = findRoot(cwd);
@@ -44,7 +47,7 @@ export async function readProject(cwd: string): Promise<Project> {
   }
   let json: unknown;
   try {
-    json = JSON.parse(text);
+    json = JSON.parse(unmarked(text));
   } catch {
     throw new CliError(`${join(root, CONFIG_FILE)} is not valid JSON.`);
   }
@@ -112,7 +115,7 @@ async function dependenciesOf(root: string): Promise<Readonly<Record<string, str
   const text = await readProjectFile(root, 'package.json');
   let pkg: unknown;
   try {
-    pkg = JSON.parse(text ?? '{}');
+    pkg = JSON.parse(unmarked(text ?? '{}'));
   } catch {
     // A package.json that is not JSON tells nothing.
     return {};
@@ -124,6 +127,8 @@ async function dependenciesOf(root: string): Promise<Readonly<Record<string, str
   // No prototype: a package named like one of Object's own properties is only found when it is listed.
   return Object.assign(
     Object.create(null) as Record<string, string>,
+    // A component library lists React as a peer: the app that uses it brings it.
+    listed('peerDependencies'),
     listed('devDependencies'),
     listed('dependencies'),
   );
@@ -165,31 +170,97 @@ export const posix = (path: string): string => path.split(sep).join('/');
 /** Tailwind's preflight sits in `base`; Crumza goes between it and Tailwind's components and utilities. */
 export const TAILWIND_ORDER = '@layer theme, base, crumza, components, utilities;';
 
+/** The stylesheet without its comments, for asking what is in it. */
+const uncommented = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+/** Whether the stylesheet imports Tailwind 4 whole, as its own setup writes it. */
+export const importsTailwind = (css: string): boolean => /@import\s+["']tailwindcss["']/.test(uncommented(css));
+
+/** Where the comment that opens at `at` ends; undefined when none opens there. */
+function afterComment(css: string, at: number): number | undefined {
+  if (!css.startsWith('/*', at)) return undefined;
+  const end = css.indexOf('*/', at + 2);
+  return end === -1 ? css.length : end + 2;
+}
+
+/** Where the quoted text that opens at `at` ends. */
+function afterQuoted(css: string, at: number): number {
+  for (let i = at + 1; i < css.length; i++) {
+    if (css[i] === '\\') i++;
+    else if (css[i] === css[at]) return i + 1;
+  }
+  return css.length;
+}
+
+/**
+ * Where the statement at `at` ends, past its semicolon, however many lines it takes: one in quotes, in brackets (an
+ * address such as `url(...wght@400;500)`) or in a comment is not its end. Undefined when a block opens first.
+ */
+function afterStatement(css: string, at: number): number | undefined {
+  let depth = 0;
+  for (let i = at; i < css.length; ) {
+    const char = css[i];
+    const comment = depth === 0 ? afterComment(css, i) : undefined;
+    if (comment !== undefined) i = comment;
+    else if (char === '"' || char === "'") i = afterQuoted(css, i);
+    else {
+      if (char === '(') depth++;
+      else if (char === ')') depth = Math.max(0, depth - 1);
+      else if (depth === 0 && char === ';') return i + 1;
+      else if (depth === 0 && (char === '{' || char === '}')) return undefined;
+      i++;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Where a new @import goes: after the last @charset, @import and @layer statement the stylesheet opens with, since
+ * none may follow a rule, and after what else is on that line. 0 when it opens with none.
+ */
+function importsEnd(css: string): number {
+  let end = 0;
+  for (let at = 0; at < css.length; ) {
+    const next = /\s/.test(css[at] ?? '') ? at + 1 : afterComment(css, at);
+    if (next !== undefined) {
+      at = next;
+      continue;
+    }
+    const after = /^@(charset|import|layer)\b/i.test(css.slice(at, at + 9)) ? afterStatement(css, at) : undefined;
+    if (after === undefined) break;
+    end = at = after;
+  }
+  if (end === 0) return 0;
+  const rest = /(?:[^\S\r\n]|\/\*(?:(?!\*\/)[^\r\n])*\*\/)*(?=\r?\n|$)/y;
+  rest.lastIndex = end;
+  return rest.test(css) ? rest.lastIndex : end;
+}
+
 /**
  * Adds `@import "<crumza.css>"` to the app's root stylesheet, after its other imports, and with Tailwind 4 the layer
  * order that keeps preflight under Crumza and utilities over it. Returns the new text, or undefined if nothing changes.
  */
 export function wireCss(text: string, importPath: string, tailwind: number | undefined): string | undefined {
-  const lines = text.split('\n');
-  const already = lines.some((line) => /^\s*@import\s/.test(line) && line.includes(importPath));
-  const tailwind4 = (tailwind !== undefined && tailwind >= 4) || /@import\s+["']tailwindcss["']/.test(text);
-  const needsOrder = tailwind4 && !text.includes(TAILWIND_ORDER);
+  const css = unmarked(text);
+  const eol = css.includes('\r\n') ? '\r\n' : '\n';
+  const said = uncommented(css);
+  const already = [...said.matchAll(/@import\s[^;]*/gi)].some(([statement]) => statement.includes(importPath));
+  const needsOrder =
+    ((tailwind !== undefined && tailwind >= 4) || importsTailwind(css)) && !said.includes(TAILWIND_ORDER);
   if (already && !needsOrder) return undefined;
+  let out = css;
   if (!already) {
-    // An @import may only follow @charset, @layer statements and other @imports.
-    let at = 0;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]?.trim() ?? '';
-      if (/^@(import|charset)\s/.test(line) || /^@layer\s[^{]*;$/.test(line)) at = i + 1;
-      else if (line !== '' && !line.startsWith('/*') && !line.startsWith('*') && !line.startsWith('//')) break;
-    }
-    lines.splice(at, 0, `@import "${importPath}";`);
+    const line = `@import "${importPath}";`;
+    const end = importsEnd(css);
+    out = end === 0 ? `${line}${eol}${css}` : `${css.slice(0, end)}${eol}${line}${css.slice(end)}`;
   }
   if (needsOrder) {
-    const charset = lines[0]?.startsWith('@charset') ? 1 : 0;
-    lines.splice(charset, 0, TAILWIND_ORDER);
+    // A @charset counts only as the very first thing in the file.
+    const charset = /^@charset\s+"[^"]*";(\r?\n)?/i.exec(out);
+    const first = charset ? `${charset[0]}${charset[1] ? '' : eol}` : '';
+    out = `${first}${TAILWIND_ORDER}${eol}${out.slice(charset?.[0].length ?? 0)}`;
   }
-  return lines.join('\n');
+  return `${text.slice(0, text.length - css.length)}${out}`;
 }
 
 /** A path from one file's folder to another file, as an import specifier. */

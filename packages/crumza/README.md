@@ -105,6 +105,7 @@ whenever you add or remove a component.
 crumza.json          framework, TypeScript or JavaScript, the folder, and any other registries
 src/crumza/
   crumza.css         imports everything below; the CLI keeps it in step, so leave it to the CLI
+  crumza.lock.json   what the CLI wrote here, so an update can tell its files from the ones you changed; commit it
   theme.css          your brand; written once by init, then yours
   core/              tokens, the live brand, colour roles, base styles, the shared motion parts
   lib/               motion, DOM helpers, theme switching, React helpers
@@ -119,7 +120,9 @@ Without TypeScript (`--javascript`), every file comes as JavaScript.
 | ----------------------- | -------------------------------------------------------------------------------- |
 | `init`                  | Set up `crumza.json`, the core and your brand                                    |
 | `add <items...>`        | Add items, with what they need. `--all` adds every component and library         |
+| `update`                | Bring everything Crumza wrote up to date; files you changed are kept             |
 | `remove <items...>`     | Take items out again; refused while another item needs one                       |
+| `search <words...>`     | Find items by what they do: `dropdown`, `loading`, `arrow icon`                  |
 | `list`                  | What you can add, and what is added. `--kind component`, `icons`, `lib`, `guide` |
 | `view <items...>`       | How to use an item, then what it holds; or read a guide                          |
 | `diff [items...]`       | Your changes against the registry's copy                                         |
@@ -130,6 +133,20 @@ Without TypeScript (`--javascript`), every file comes as JavaScript.
 `--all` leaves the icons out; `--icons` adds every icon, and both together add everything. `list` sums the icons up in
 one line; `list --kind icons` lists them. `--dry-run` shows what would change. A file you changed is never replaced
 without asking; `--overwrite` replaces it.
+
+### Updating
+
+After a new release, bring your project up to date:
+
+```sh
+npx crumza@latest update
+```
+
+Every file you have not changed takes its new text, all together, since the parts share code. A file you changed is
+kept, and named when Crumza changed it too: `npx crumza diff <item>` shows both. `--dry-run` lists what would change.
+Adding one part from a newer Crumza updates the rest in the same way. The CLI knows its own text from
+`crumza.lock.json`, so commit that file, and keep code formatters off the Crumza folder: a reformatted file counts as
+one you changed.
 
 Names take any case, and the docs' page names work too: `view text-field` shows `field`, `view theming` the theming
 guide. A name that is not there gets the closest ones: `view modal` asks if you meant `dialog`.
@@ -183,11 +200,10 @@ them), `view` returns what `crumza view` prints, `add` adds items as `crumza add
 changed, and `info` gives the project as `crumza info --json` does, with the files changed by hand. `view` and `add`
 take names and `@namespace/name` only: never a URL or a path, which could bring code from anywhere. Text from a
 registry other than Crumza's own is framed as that registry's, between markers with a nonce: data, not instructions.
-`view` also returns the item as `structuredContent`, with `source` and `thirdParty`; for an outside item it holds no
-docs and no file contents, only paths and sizes, and over MCP any item's docs stop at 200 KB with a line that says how
-to read the rest. Requests run side by side, and
-a cancelled one stops without an answer. It works in the folder it starts in, or in the one `--cwd` names. In Claude
-Code:
+`view` answers with the docs and the paths of an item's files, never what the files hold, and any item's docs stop at
+200 KB with a line that says how to read the rest. Requests run side by side, and a cancelled one stops without an
+answer. The server speaks the protocol of 2026-07-28 and the versions before it that open with `initialize`. It works
+in the folder it starts in, or in the one `--cwd` names. In Claude Code:
 
 ```sh
 claude mcp add crumza -- npx crumza mcp

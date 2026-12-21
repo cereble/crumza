@@ -38,6 +38,13 @@ export function indexCss(files: readonly string[]): string {
 
 const BEHAVIOR = /^export const behavior\b/m;
 
+// Names the generated file cannot give a behaviour: its own, and the words JavaScript keeps in a module. A path is
+// lower case, so only the lower-case ones can come up.
+const TAKEN =
+  'enhance enhanceWith root options arguments await break case catch class const continue debugger default delete do ' +
+  'else enum eval export extends false finally for function if implements import in instanceof interface let new null ' +
+  'package private protected public return static super switch this throw true try typeof var void while with yield';
+
 const identifier = (path: string, taken: Set<string>): string => {
   const base = path
     .replace(/^(components|blocks)\//, '')
@@ -52,7 +59,7 @@ const identifier = (path: string, taken: Set<string>): string => {
 
 /** For plain HTML projects: one `enhance()` that wires every installed behaviour. */
 export function enhanceSource(behaviors: readonly string[], typescript: boolean): string {
-  const taken = new Set(['enhance', 'enhanceWith']);
+  const taken = new Set(TAKEN.split(' '));
   const entries = [...behaviors].sort().map((path) => ({ path, name: identifier(path, taken) }));
   const from = (path: string): string => `./${typescript ? path.replace(/\.ts$/, '') : path}`;
   const lines = [
