@@ -14,7 +14,7 @@ import {
   useRef,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { follow, placeBelow, rtl } from '../lib/dom.ts';
+import { type Align, follow, openerOf, origin, placeBelow, type Side } from '../lib/dom.ts';
 import { cx, useControllable, useMergedRef } from '../lib/react.ts';
 import { Button, type ButtonProps } from './button.tsx';
 
@@ -85,9 +85,6 @@ export function PopoverTrigger({ style, ...props }: PopoverTriggerProps): ReactE
   );
 }
 
-type Side = 'below' | 'above';
-type Align = 'start' | 'center' | 'end';
-
 export interface PopoverContentProps extends Omit<ComponentProps<'div'>, 'id'> {
   /** The side of the trigger it opens on; it flips to the other side when there is no room. Default: below. */
   readonly side?: Side;
@@ -108,18 +105,8 @@ const area = (side: Side, align: Align): string | undefined =>
     ? undefined
     : `${side === 'above' ? 'block-start' : 'block-end'} ${SPAN[align]}`;
 
-/** The corner it grows from: top or bottom by where there is room, and the edge of the trigger it lines up with. */
-function originOf(trigger: Element, side: Side, align: Align): string {
-  const rect = trigger.getBoundingClientRect();
-  const below = side === 'below' ? rect.bottom + 260 < innerHeight : rect.top - 260 < 0;
-  const start = rtl(trigger) ? 'right' : 'left';
-  const end = rtl(trigger) ? 'left' : 'right';
-  return `${below ? 'top' : 'bottom'} ${align === 'center' ? 'center' : align === 'end' ? end : start}`;
-}
-
-/** The button that names the panel in popovertarget, if there is one. */
-const opener = (panel: HTMLElement): HTMLElement | null =>
-  document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(panel.id)}"]`);
+/** The room a popover asks for under its trigger before it grows upward instead, in pixels. */
+const ROOM = 260;
 
 /**
  * The panel. It grows out of the side of its trigger with a small blur clearing, its children settle one after
@@ -160,7 +147,7 @@ export function PopoverContent({
   // side and at the edge asked for.
   useLayoutEffect(() => {
     const panel = own.current;
-    const trigger = panel ? opener(panel) : null;
+    const trigger = panel ? openerOf(panel) : null;
     if (!open || !panel || !trigger) return;
     return follow(trigger, panel, (target, floating) => placeBelow(target, floating, { side, align }));
   }, [open, container, side, align]);
@@ -194,9 +181,9 @@ export function PopoverContent({
           asking.current = window.setTimeout(() => setOpen(true));
           return;
         }
-        const trigger = opener(event.currentTarget);
+        const trigger = openerOf(event.currentTarget);
         if (event.newState === 'open' && trigger) {
-          event.currentTarget.style.setProperty('--cz-origin', originOf(trigger, side, align));
+          event.currentTarget.style.setProperty('--cz-origin', origin(trigger, ROOM, side, align));
         }
       }}
       onToggle={(event) => {

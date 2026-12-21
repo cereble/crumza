@@ -1,26 +1,8 @@
-import { onBackdrop, onCommand } from '../lib/dom.ts';
+import { onModalRequest } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
 import type { Disposer } from '../lib/motion/env.ts';
-import { opened, topModal } from '../lib/overlays.ts';
-
-/**
- * Holds Escape at the key while `dialog` may not be dismissed and the key is its own: it is the modal on top, and no
- * popover the browser closes on Escape is open over it. A refused cancel event is not enough: Chrome lets a page
- * refuse only the first close request after a press, so a second Escape would close the dialog through a cancel event
- * that cannot be refused, while an Escape whose keydown is refused sends no close request at all.
- */
-export function holdEscape(dialog: HTMLDialogElement, dismissable: () => boolean, signal: AbortSignal): void {
-  window.addEventListener(
-    'keydown',
-    (event) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || dismissable()) return;
-      if (topModal() !== dialog || document.querySelector(':popover-open:not([popover="manual"])')) return;
-      event.preventDefault();
-    },
-    { signal },
-  );
-}
+import { opened } from '../lib/overlays.ts';
 
 /**
  * The submit button a click lands on that cancels `dialog`: `value="cancel"` in one of its own `method="dialog"`
@@ -43,39 +25,22 @@ function cancelButton(dialog: HTMLDialogElement, target: EventTarget | null): HT
  */
 export function dialog(root: HTMLDialogElement): Disposer {
   let from: Element | null = null;
-  // `data-no-dismiss` keeps it open on Escape and a backdrop click, for a dialog that needs an answer.
-  const dismissable = (): boolean => !root.hasAttribute('data-no-dismiss');
   const close = (value?: string): void => void closeTo(root, from, value);
   const controller = new AbortController();
   const { signal } = controller;
-  onCommand(
+  onModalRequest(
     root,
-    (command, source) => {
-      if (command === 'show-modal') {
+    {
+      open: (source) => {
         from = source;
         void openFrom(root, source).catch(() => {});
         opened(root);
-        return true;
-      }
-      if (command === 'close' || (command === 'request-close' && dismissable())) {
-        close();
-        return true;
-      }
-      return command === 'request-close';
+      },
+      close,
+      dismissable: () => !root.hasAttribute('data-no-dismiss'),
     },
     signal,
   );
-  root.addEventListener(
-    'cancel',
-    (event) => {
-      if (event.target !== root) return;
-      event.preventDefault();
-      if (dismissable()) close('cancel');
-    },
-    { signal },
-  );
-  holdEscape(root, dismissable, signal);
-  onBackdrop(root, () => dismissable() && close('cancel'), signal);
   // Cancel is taken at the click, before the browser checks the fields and refuses to submit.
   root.addEventListener(
     'click',

@@ -5,9 +5,6 @@ import { claimEscape } from '../lib/overlays.ts';
 
 const byId = (id: string | undefined): HTMLElement | null => (id ? document.getElementById(id) : null);
 
-/** The inline styles script placement writes where CSS anchor positioning is missing. */
-const PLACED = ['position', 'margin', 'top', 'left'] as const;
-
 /**
  * A hover card: after a short wait on `trigger`, or at once when focus lands on it, `card` (a `popover="manual"`)
  * grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape, which it
@@ -41,7 +38,6 @@ export function hoverCard(
     if (card.matches(':popover-open')) return;
     t.style(card, '--cz-origin', origin(trigger, 220));
     card.showPopover();
-    for (const property of PLACED) t.style(card, property, card.style.getPropertyValue(property) || null);
     unfollow = follow(trigger, card, (target, floating) => placeBelow(target, floating, 6));
     // Escape is the card's while it shows: it closes the card and nothing under it.
     release = claimEscape(card, hide);
