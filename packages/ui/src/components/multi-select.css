@@ -154,7 +154,7 @@
   .cz-select-list[aria-multiselectable="true"] .cz-select-option[aria-selected="true"]::before {
     background: var(--cz-tone-indicator);
   }
-  .cz-select-list[aria-multiselectable="true"] .cz-select-option:active::before {
+  .cz-select-list[aria-multiselectable="true"] .cz-select-option:active:not([aria-disabled="true"])::before {
     scale: calc(1 - 0.16 * var(--cz-travel));
     transition:
       background-color var(--cz-hover) var(--cz-ease),
@@ -206,6 +206,10 @@
     :where(.cz-multi-select-trigger) {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
+    }
+    .cz-multi-select-trigger[aria-invalid="true"] {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
     }
     .cz-multi-select-trigger::after {
       forced-color-adjust: none;

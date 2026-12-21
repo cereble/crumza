@@ -53,4 +53,11 @@
     opacity: var(--cz-disabled);
     cursor: not-allowed;
   }
+
+  /* Forced colours (Windows High Contrast) drop gradients, so the line is the text's own underline there. */
+  @media (forced-colors: active) {
+    .cz-link {
+      text-decoration: underline;
+    }
+  }
 }

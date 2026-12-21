@@ -161,4 +161,11 @@
   .cz-inspector-row:focus-within .cz-inspector-label {
     color: var(--cz-tone-11);
   }
+
+  /* Forced colours (Windows High Contrast): the chevron is a mask, so it takes the text colour. */
+  @media (forced-colors: active) {
+    details.cz-inspector-section > .cz-inspector-heading::after {
+      background: CanvasText;
+    }
+  }
 }

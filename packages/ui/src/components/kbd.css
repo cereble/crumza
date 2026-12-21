@@ -29,6 +29,7 @@
     color: var(--cz-tone-11);
     transition:
       translate var(--cz-press-in) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease),
       background-color var(--cz-press-in) var(--cz-ease),
       color var(--cz-press-in) var(--cz-ease);
   }

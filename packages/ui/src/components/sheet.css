@@ -36,11 +36,12 @@
     width: min(400px, 100%);
     height: 100dvh;
     max-height: none;
-    margin: 0;
     padding: 20px;
     border-start-end-radius: 0;
     border-end-start-radius: var(--cz-radius-xl);
     translate: var(--cz-drag, 0px) 0;
+    /* It leaves sideways moves to its drag and keeps vertical scrolling for the browser. */
+    touch-action: pan-y;
   }
   .cz-sheet[data-side="end"]:dir(rtl) {
     translate: calc(var(--cz-drag, 0px) * -1) 0;
@@ -67,18 +68,6 @@
     background: var(--cz-tone-9);
     cursor: grabbing;
   }
-  /* A side sheet leaves sideways moves to its drag and keeps vertical scrolling for the browser. */
-  .cz-sheet[data-side="end"] {
-    touch-action: pan-y;
-  }
-  .cz-sheet-body {
-    display: grid;
-    gap: 8px;
-  }
-  .cz-sheet-body p {
-    color: var(--cz-ink-2);
-  }
-
   /* The grabber's target takes the whole band it sits in: from the sheet's top edge down to where the content starts. */
   .cz-sheet-grabber::after {
     content: "";
@@ -90,6 +79,13 @@
       background: var(--cz-ink-3);
     }
   }
+  .cz-sheet-body {
+    display: grid;
+    gap: 8px;
+  }
+  .cz-sheet-body p {
+    color: var(--cz-ink-2);
+  }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */
@@ -97,6 +93,12 @@
     :where(.cz-sheet) {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+    /* The grabber is a fill: it takes the text colour, under the pointer and in the hand too. */
+    .cz-sheet .cz-sheet-grabber {
+      --cz-fill-4: CanvasText;
+      --cz-ink-3: CanvasText;
+      --cz-tone-9: CanvasText;
     }
   }
 }

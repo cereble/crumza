@@ -141,7 +141,7 @@
     flex: none;
     width: 16px;
     height: 16px;
-    background: currentColor;
+    background: var(--cz-tone-11);
   }
   .cz-menu-item[role="menuitemcheckbox"]::before {
     mask: var(--cz-check) center / 16px 16px no-repeat;
@@ -245,11 +245,16 @@
     color: var(--cz-tone-11);
   }
 
-  /* Forced colours (Windows High Contrast): marks and chevrons take the text colour, the row under focus the highlight. */
+  /*
+   * Forced colours (Windows High Contrast): the row under focus takes the highlight. A mark or a chevron is a mask
+   * filled with ink, which the system would paint over, so a row's inks are the system's text colour, in every state.
+   */
   @media (forced-colors: active) {
-    .cz-menu-item::before,
-    .cz-menu-item::after {
-      background: CanvasText;
+    .cz-menu-item {
+      --cz-ink: CanvasText;
+      --cz-ink-2: CanvasText;
+      --cz-tone-11: CanvasText;
+      --cz-on-focus: CanvasText;
     }
     .cz-menu-sep {
       background: CanvasText;

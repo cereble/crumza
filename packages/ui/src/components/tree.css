@@ -112,8 +112,6 @@
   /*
    * Layers: a row's actions (show, lock) sit at its end and appear while you are over the row; an action that is on,
    * such as a hidden layer's eye, stays. Their icons swap with a pop, and a hidden layer's row fades back.
-   */
-  /*
    * On a touch screen the actions stand far enough apart, and from the row's words, that each one's target reaches
    * 44 px (::after) into half the space around it and over nothing else.
    */
@@ -263,9 +261,6 @@
       opacity: 1;
     }
   }
-  .cz-tree [role="group"][hidden] {
-    display: none;
-  }
   /* An opening folder's rows arrive one after another. */
   .cz-tree [role="group"][data-entering] > .cz-tree-item > .cz-tree-row {
     animation: cz-tree-in var(--cz-snappy) both;
@@ -361,14 +356,42 @@
     margin-inline-start: 2px;
   }
 
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so what a fill says is said another way. */
   @media (forced-colors: active) {
+    /* The chevron is a mask filled with ink, so a row's inks are the system's text colour, in every state. */
+    .cz-tree-row {
+      --cz-ink: CanvasText;
+      --cz-ink-2: CanvasText;
+      --cz-on-focus: CanvasText;
+    }
+    /*
+     * A selected row takes the system's highlight in whichever fill it wears: at rest, in a focused tree or in focus.
+     * Its tokens change, not its colours, so the rule for each of those states carries it; and it answers for its own
+     * colours, or the browser would draw a plate of the page's colour behind its words.
+     */
     .cz-tree-item[aria-selected="true"] > .cz-tree-row {
-      background: Highlight;
+      forced-color-adjust: none;
+      --cz-fill-2: Highlight;
+      --cz-tone-soft: Highlight;
+      --cz-focus: Highlight;
+      --cz-ink: HighlightText;
+      --cz-ink-2: HighlightText;
+      --cz-tone-11: HighlightText;
+      --cz-on-focus: HighlightText;
+    }
+    .cz-tree-item[aria-selected="true"] > .cz-tree-row > .cz-tree-meta {
       color: HighlightText;
     }
-    .cz-tree-item[aria-expanded] > .cz-tree-row::before,
+    .cz-tree-item[data-drop-into] > .cz-tree-row {
+      outline: 2px dashed Highlight;
+      outline-offset: -2px;
+    }
     .cz-tree-drop {
       background: CanvasText;
+    }
+    :where(.cz-tree-ghost) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
   }
 }

@@ -156,12 +156,11 @@
   .cz-sidenav-body > .cz-glide {
     --_glide: var(--cz-tone-soft);
     --_glide-radius: var(--cz-radius-md);
-    --_engaged: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
   }
   /* Hovering the current item, where the plate already rests, deepens it. Focus paints the item itself, below. */
   @media (hover: hover) {
     .cz-sidenav-body[data-cz-glide-host]:has(.cz-nav-item[aria-current]:not([aria-current="false"]):hover) > .cz-glide {
-      background: var(--_engaged);
+      --_glide: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
     }
   }
   .cz-sidenav-body > :not(.cz-glide) + :not(.cz-glide) {
@@ -243,8 +242,7 @@
     width: var(--cz-nav-icon);
     height: var(--cz-nav-icon);
   }
-  /* An avatar takes the icon's place: its square is centred on the same line. */
-  /* An avatar given its own size keeps it. */
+  /* An avatar takes the icon's place: its square is centred on the same line. One given its own size keeps it. */
   :is(.cz-nav-item, .cz-switcher) > .cz-avatar:not([data-size]) {
     --_s: var(--cz-switcher-mark);
     margin-inline: calc((var(--cz-nav-icon) - var(--cz-switcher-mark)) / 2);
@@ -290,6 +288,9 @@
   }
   .cz-nav-item[aria-current]:not([aria-current="false"], :focus-visible) {
     color: var(--cz-ink);
+  }
+  .cz-nav-item[aria-current]:not([aria-current="false"]) > svg {
+    color: var(--cz-tone-11);
   }
   /*
    * Tones, where no gliding plate draws them: hover, and the current item, deeper under the pointer. A focused item
@@ -563,12 +564,11 @@
   .cz-tabbar > .cz-glide {
     --_glide: var(--cz-wash-2);
     --_glide-radius: var(--cz-radius-lg);
-    --_engaged: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
   }
   /* Hovering the current place, where the plate already rests, deepens it. Focus paints the item itself, below. */
   @media (hover: hover) {
     .cz-tabbar[data-cz-glide-host]:has(.cz-tabbar-item[aria-current]:not([aria-current="false"]):hover) > .cz-glide {
-      background: var(--_engaged);
+      --_glide: color-mix(in oklab, var(--cz-ink) 9%, var(--cz-wash-2));
     }
     .cz-tabbar-item:hover:not(:where(:focus-visible, :disabled, [aria-disabled="true"])) {
       color: var(--cz-ink);
@@ -576,6 +576,12 @@
   }
   .cz-tabbar-item[aria-current]:not([aria-current="false"], :focus-visible) {
     color: var(--cz-ink);
+  }
+  /* The current place's icon takes the tone and lifts a little. */
+  .cz-tabbar-item[aria-current]:not([aria-current="false"]) > svg {
+    scale: calc(1 + 0.09 * var(--cz-travel));
+    translate: 0 calc(-1px * var(--cz-travel));
+    color: var(--cz-tone-11);
   }
   /*
    * Tones, where no gliding plate draws them: hover, and the current place, deeper under the pointer. A focused item
@@ -637,14 +643,6 @@
     .cz-app[data-contained]:has(> .cz-tabbar) {
       scroll-padding-block-end: calc(var(--cz-tabbar) + env(safe-area-inset-bottom, 0px));
     }
-  }
-
-  :is(.cz-nav-item, .cz-tabbar-item)[aria-current]:not([aria-current="false"]) > svg {
-    color: var(--cz-tone-11);
-  }
-  .cz-tabbar-item[aria-current="page"] > svg {
-    scale: calc(1 + 0.09 * var(--cz-travel));
-    translate: 0 calc(-1px * var(--cz-travel));
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

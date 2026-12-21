@@ -49,27 +49,25 @@
       inset-inline: -6px -14px;
     }
   }
-  .cz-combobox-toggle:not(:where(:disabled, [aria-disabled="true"])):active {
-    background: var(--cz-wash-2);
-    color: var(--cz-ink);
-  }
   @media (hover: hover) {
     .cz-combobox-toggle:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: var(--cz-wash-2);
       color: var(--cz-ink);
     }
   }
-  .cz-combobox-toggle:focus-visible {
-    background: var(--cz-focus);
-    color: var(--cz-on-focus);
-  }
-  .cz-combobox-toggle:active:not(:disabled, [aria-disabled="true"]) {
+  .cz-combobox-toggle:not(:where(:disabled, [aria-disabled="true"])):active {
+    background: var(--cz-wash-2);
+    color: var(--cz-ink);
     scale: var(--cz-press);
     transition:
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease),
       rotate var(--cz-shift),
       scale var(--cz-press-in) var(--cz-ease);
+  }
+  .cz-combobox-toggle:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   .cz-combobox[data-open] .cz-combobox-toggle {
     rotate: 180deg;
@@ -112,9 +110,6 @@
     user-select: none;
     transition: background-color var(--cz-hover) var(--cz-ease);
   }
-  .cz-option[hidden] {
-    display: none;
-  }
   /* A finger gets no plate, so the option it presses takes the plate's tone itself. */
   .cz-listbox[data-cz-touch] > .cz-option:active {
     background: var(--cz-list-plate);
@@ -137,11 +132,8 @@
     cursor: default;
   }
   .cz-option mark {
-    border-radius: var(--cz-radius-xs);
-    corner-shape: var(--cz-shape);
     background: none;
     color: var(--cz-ink);
-    font-weight: var(--cz-w-label);
   }
   .cz-option:is([aria-selected="true"], [data-active]) mark {
     color: inherit;
@@ -178,8 +170,8 @@
     }
     .cz-option[data-active] {
       forced-color-adjust: none;
-      background: Highlight;
-      color: HighlightText;
+      --cz-focus: Highlight;
+      --cz-on-focus: HighlightText;
     }
   }
 }

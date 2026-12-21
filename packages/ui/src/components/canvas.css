@@ -279,8 +279,10 @@
     }
   }
 
-  /* Zoom: minus, the percentage (a button that opens presets), plus. */
-  /* On a touch screen the controls stand apart by what their 44 px targets need, so no target covers its neighbour. */
+  /*
+   * Zoom: minus, the percentage (a button that opens presets), plus. On a touch screen the controls stand apart by what
+   * their 44 px targets need, so no target covers its neighbour.
+   */
   .cz-zoom {
     display: inline-flex;
     align-items: center;

@@ -106,9 +106,6 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
-  .cz-ribbon-panel[hidden] {
-    display: none;
-  }
   .cz-ribbon-group {
     display: grid;
     grid-template-rows: 1fr auto;

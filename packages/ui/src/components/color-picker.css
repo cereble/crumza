@@ -9,8 +9,6 @@
    */
   .cz-color {
     --cz-color-h: 240;
-    --cz-color-s: 0.5;
-    --cz-color-v: 0.8;
     --cz-color-a: 1;
     --cz-color: #6666cc;
     --_check: repeating-conic-gradient(var(--cz-fill-3) 0 25%, var(--cz-page) 0 50%) 0 0 / 8px 8px;
@@ -160,9 +158,6 @@
       linear-gradient(var(--cz-danger-9), var(--cz-danger-9)) 50% 100% / 100% 2px no-repeat,
       color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
   }
-  .cz-color [data-eyedropper][hidden] {
-    display: none;
-  }
   .cz-color-swatches {
     position: relative;
     display: grid;
@@ -306,9 +301,15 @@
     .cz-color-dot {
       forced-color-adjust: none;
     }
-    :where(.cz-color-field, .cz-color-hex, .cz-color-percent) {
+    .cz-color-field,
+    .cz-color-hex,
+    .cz-color-percent {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
+    }
+    :is(.cz-color-hex, .cz-color-percent)[aria-invalid="true"] {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
     }
     /* A focused thumb's rim takes the system highlight, inside the outline the system draws around its area or bar. */
     .cz-color-thumb {

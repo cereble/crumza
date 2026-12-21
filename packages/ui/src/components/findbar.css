@@ -28,7 +28,6 @@
       display var(--cz-hover) allow-discrete;
   }
   .cz-findbar[hidden] {
-    display: none;
     translate: 0 calc(-120% * var(--cz-travel));
     opacity: 0;
   }
@@ -43,9 +42,6 @@
     display: flex;
     align-items: center;
     gap: max(2px, calc(var(--cz-touch-row) - var(--cz-h-md)));
-  }
-  .cz-findbar-row[hidden] {
-    display: none;
   }
   .cz-findbar-input {
     flex: 1;
@@ -139,8 +135,20 @@
     color: var(--cz-tone-11);
   }
 
-  /* Forced colours (Windows High Contrast): the system replaces every fill, so a toggle that is on rings itself. */
+  /*
+   * Forced colours (Windows High Contrast): the system replaces every fill, so the bar and its fields draw a hairline, a
+   * search that finds nothing a dashed one, and a toggle that is on rings itself.
+   */
   @media (forced-colors: active) {
+    .cz-findbar,
+    .cz-findbar-input {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .cz-findbar-input[aria-invalid="true"] {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
+    }
     .cz-findbar .cz-button[aria-pressed="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;

@@ -327,10 +327,8 @@
     transition: color var(--cz-hover) var(--cz-ease);
   }
   /* A finger gets no plate, so the option it presses takes the plate's tone itself, at once. */
-  @media (any-pointer: coarse) {
-    .cz-select-option:active:not([aria-disabled="true"]) {
-      background: var(--cz-list-plate);
-    }
+  .cz-select-list[data-cz-touch] .cz-select-option:active:not([aria-disabled="true"]) {
+    background: var(--cz-list-plate);
   }
   .cz-select-option[aria-selected="true"] {
     color: var(--cz-tone-11);
@@ -373,7 +371,7 @@
     inset-inline-end: calc(var(--_row) - var(--cz-leading));
     width: 16px;
     height: 16px;
-    background: currentColor;
+    background: var(--cz-tone-11);
     mask: var(--cz-check) center / 16px 16px no-repeat;
     clip-path: inset(0 calc(50% + 50% * var(--cz-dir)) 0 calc(50% - 50% * var(--cz-dir)));
     transition: clip-path var(--cz-layout);
@@ -417,11 +415,23 @@
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
+    .cz-select-trigger[aria-invalid="true"] {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
+    }
     .cz-select-trigger::after,
-    .cz-select-search::before,
-    .cz-select-option::after {
+    .cz-select-search::before {
       forced-color-adjust: none;
       background: CanvasText;
+    }
+    /* The sheet's grabber, in the hand too. */
+    .cz-select-popup[data-sheet]::before {
+      --cz-fill-4: CanvasText;
+      --cz-tone-9: CanvasText;
+    }
+    /* The check is a mask too: it takes the option's words' colour, which its tokens name. */
+    .cz-select-option {
+      --cz-tone-11: CanvasText;
     }
     .cz-select-option[aria-selected="true"] {
       outline: 2px solid Highlight;
@@ -429,8 +439,8 @@
     }
     .cz-select-option[data-active] {
       forced-color-adjust: none;
-      background: Highlight;
-      color: HighlightText;
+      --cz-focus: Highlight;
+      --cz-on-focus: HighlightText;
     }
   }
 }

@@ -105,8 +105,10 @@
   .cz-box > input:focus-visible:is(:checked, :where([type="checkbox"]):indeterminate) {
     background: color-mix(in oklab, var(--cz-tone-indicator) 82%, var(--cz-ink));
   }
-  /* A radio group: one choice under the other, or side by side with data-orientation="horizontal". */
-  /* On a touch screen the choices stand apart by what their 44 px targets need, so no target covers another choice. */
+  /*
+   * A radio group: one choice under the other, or side by side with data-orientation="horizontal". On a touch screen the
+   * choices stand apart by what their 44 px targets need, so no target covers another choice.
+   */
   .cz-radio-group {
     display: flex;
     flex-direction: column;

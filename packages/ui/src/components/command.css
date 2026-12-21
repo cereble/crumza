@@ -78,11 +78,6 @@
     --_glide: var(--cz-focus);
     --_glide-radius: var(--cz-radius-md);
   }
-  .cz-command-group[hidden],
-  .cz-command-item[hidden],
-  .cz-command-empty[hidden] {
-    display: none;
-  }
   .cz-command-heading {
     /* On the rows' text line. */
     padding: 8px calc(var(--_row) - var(--cz-leading)) 4px;

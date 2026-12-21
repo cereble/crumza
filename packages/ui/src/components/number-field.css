@@ -3,7 +3,7 @@
 @layer crumza.components {
   /*
    * Number field: a value between two steppers. Holding a stepper repeats faster and faster; the value rolls to
-   * the next number; at a limit the field shakes and the stepper rests.
+   * the next number; at a limit the field shakes and the stepper rests. Tinted when invalid, as every field is.
    */
   .cz-number {
     position: relative;
@@ -25,6 +25,14 @@
     background:
       linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
       var(--cz-field-focus);
+  }
+  .cz-number:has(> input[aria-invalid="true"]) {
+    background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+  .cz-number:has(> input[aria-invalid="true"]):focus-within {
+    background:
+      linear-gradient(var(--cz-danger-9), var(--cz-danger-9)) 50% 100% / 100% 2px no-repeat,
+      color-mix(in oklab, light-dark(var(--cz-danger-4), var(--cz-danger-3)) 60%, var(--cz-field-focus));
   }
   .cz-number > input {
     width: 7ch;
@@ -149,6 +157,10 @@
     :where(.cz-number) {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
+    }
+    .cz-number:has(> input[aria-invalid="true"]) {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
     }
     .cz-number-step:disabled {
       color: GrayText;
