@@ -5,13 +5,15 @@ GitHub release, so keep each heading to the bare version.
 
 ## 0.1.0-beta.0
 
-The first beta: 544 animated icons, React that works in server components, a command line and docs made for coding
+The first beta: 841 animated icons, React that works in server components, a command line and docs made for coding
 agents, and every part checked again for keyboards, screen readers, touch and other languages.
 
-- **Animated icons**: 544 icons for React and plain HTML, in line and solid styles, each moving on the kit's springs
-  and each with its own docs page. `npx crumza add icon-<name>` adds one.
+- **Animated icons**: 841 icons for React and plain HTML, each under a name of its own, in line and solid styles,
+  each moving on the kit's springs and each with its own docs page. `npx crumza add icon-<name>` adds one.
 - **An icons page on crumza.com**: the field ripples under the pointer, the set rearranges as you search, and each icon
   opens on a stage with live controls.
+- **A showcase of five desktop apps on crumza.com**: a code editor, a design tool, a document, a spreadsheet and
+  slides, one below the other, each live in its own window with what to try in it and the parts it is made of.
 - **React in Next.js server components**: components that keep state or handle events start with `'use client'`;
   the rest, and every icon, stay server components and send no script.
 - **Desktop parts in React**: `useBehavior(ref, behavior)` wires a part's behaviour to an element React renders and
