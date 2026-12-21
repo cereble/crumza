@@ -23,23 +23,23 @@ export function numberField(root: HTMLElement): Disposer {
     const parsed = Number.parseFloat(value);
     return Number.isFinite(parsed) ? parsed : fallback;
   };
-  const min = number(input.min, Number.NEGATIVE_INFINITY);
-  const max = number(input.max, Number.POSITIVE_INFINITY);
-  const step = number(input.step, 1);
-  const places = decimals(step);
+  // The limits and the step are read at each use, so ones the page changes later count.
+  const min = (): number => number(input.min, Number.NEGATIVE_INFINITY);
+  const max = (): number => number(input.max, Number.POSITIVE_INFINITY);
+  const step = (): number => number(input.step, 1);
   const read = (): number => number(input.value, 0);
-  const clamp = (value: number): number => Math.min(max, Math.max(min, value));
+  const clamp = (value: number): number => Math.min(max(), Math.max(min(), value));
   // A value that rounds to zero is written as zero, never -0.
   const format = (value: number): string => {
-    const text = value.toFixed(places);
+    const text = value.toFixed(decimals(step()));
     return Number(text) === 0 ? text.replace('-', '') : text;
   };
   // A disabled or read-only field keeps both steps off; otherwise each step is off at its own limit.
   const locked = (): boolean => input.disabled || input.readOnly;
   const sync = (): void => {
     const value = read();
-    if (down) t.attr(down, 'disabled', locked() || value <= min ? '' : null);
-    if (up) t.attr(up, 'disabled', locked() || value >= max ? '' : null);
+    if (down) t.attr(down, 'disabled', locked() || value <= min() ? '' : null);
+    if (up) t.attr(up, 'disabled', locked() || value >= max() ? '' : null);
   };
 
   let shown: HTMLElement | null = null;
@@ -71,7 +71,7 @@ export function numberField(root: HTMLElement): Disposer {
   const nudge = (direction: 1 | -1, times = 1): boolean => {
     if (locked()) return false;
     const current = read();
-    const next = clamp(Number((current + direction * step * times).toFixed(places)));
+    const next = clamp(Number((current + direction * step() * times).toFixed(decimals(step()))));
     if (next === current) {
       void shake(root);
       return false;
@@ -104,6 +104,7 @@ export function numberField(root: HTMLElement): Disposer {
         if (event.pointerType === 'touch' && button.hasPointerCapture(event.pointerId)) {
           button.releasePointerCapture(event.pointerId);
         }
+        stop();
         nudge(direction);
         hold(direction, 400);
       },
@@ -149,9 +150,9 @@ export function numberField(root: HTMLElement): Disposer {
     },
     { signal },
   );
-  // Turning the field off or on later reaches the steps too.
+  // Turning the field off or on later, or moving its limits, reaches the steps too.
   const switched = new MutationObserver(sync);
-  switched.observe(input, { attributeFilter: ['disabled', 'readonly'] });
+  switched.observe(input, { attributeFilter: ['disabled', 'readonly', 'min', 'max'] });
   sync();
   return () => {
     switched.disconnect();

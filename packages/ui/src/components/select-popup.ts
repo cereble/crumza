@@ -56,6 +56,20 @@ export function liveOptions(
 }
 
 /**
+ * Calls `changed` when a list gains or loses options, as after a fetch, and not for the ink a search puts in their
+ * words. Returns a function that stops it.
+ */
+export function watchOptions(list: HTMLElement, changed: () => void): Disposer {
+  const holds = (node: Node): boolean =>
+    node instanceof Element && (node.matches(OPTION) || node.querySelector(OPTION) !== null);
+  const observer = new MutationObserver((records) => {
+    if (records.some(({ addedNodes, removedNodes }) => [...addedNodes, ...removedNodes].some(holds))) changed();
+  });
+  observer.observe(list, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
+/**
  * Inks the letters a search matches in an element of plain words: `length` letters from `at`, or none with `at` below
  * zero. An element holding other parts than marks, such as an icon, keeps them as they are.
  */
@@ -243,6 +257,8 @@ export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null
   popup.addEventListener(
     'pointermove',
     (event) => {
+      // A mouse let go outside the sheet, which hears nothing of it there, holds nothing any more.
+      if (event.buttons === 0) held = null;
       if (held && event.pointerId === held.id && pointer === -1) {
         const moved = event.clientY - held.y;
         if (moved < 0 && scrolls(held.list)) {

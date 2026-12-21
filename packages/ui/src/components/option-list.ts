@@ -144,3 +144,23 @@ export function clearAll(
 /** True when a chosen value can be taken off: its option is not disabled. */
 export const removable = (options: readonly SelectOption[], value: string): boolean =>
   !options.find((option) => option.value === value)?.disabled;
+
+/** What a combobox holds: a value and the words its field shows for it. No words means its option has not come yet. */
+export type Choice = Pick<SelectOption, 'value' | 'label'>;
+
+/** Nothing chosen. */
+export const NO_CHOICE: Choice = { value: '', label: '' };
+
+/**
+ * What a combobox settles on as its field is left with `typed` in it, so the field never shows what it does not hold.
+ * Words that are an option's become that option; any others give way to the choice in force. An emptied field has no
+ * value, unless it is empty only because the option of its value has not come yet.
+ */
+export function settledOn(options: readonly SelectOption[], typed: string, now: Choice): Choice {
+  const words = typed.trim().toLowerCase();
+  if (words === '') return now.label === '' ? now : NO_CHOICE;
+  // The choice in force comes first, so of two options with the same words the chosen one stays.
+  if (words === now.label.trim().toLowerCase()) return now;
+  const named = options.find((option) => !option.disabled && option.label.trim().toLowerCase() === words);
+  return named ? { value: named.value, label: named.label } : now;
+}

@@ -1,21 +1,31 @@
-import { composing, track } from '../lib/dom.ts';
+import { track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { calm, capture, type Disposer } from '../lib/motion/env.ts';
+import { composing } from '../lib/keys.ts';
+import { calm, capture, type Disposer, localeOf } from '../lib/motion/env.ts';
 import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
+
+/** A number with commas between its thousands, as English writes 12,345 and India 1,00,000. */
+const THOUSANDS = /(?<![\d.,])[1-9]\d{0,2}(?:,\d{2,3})*,\d{3}(?![\d,])/g;
 
 /**
  * Works out a typed sum such as `240/2`, `(12 + 4) * 3` or `-8`: numbers, + − × ÷ and brackets, nothing else.
- * Returns null for anything it cannot read.
+ * Returns null for anything it cannot read. A comma is a decimal mark, as in `1,5`; with a `locale` that writes commas
+ * between thousands, `1,000` is a thousand.
  */
-export function sum(text: string): number | null {
-  const source = text.replace(/[×x]/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.');
+export function sum(text: string, locale?: string): number | null {
+  const grouped = locale !== undefined && new Intl.NumberFormat(locale).format(12345).includes(',');
+  const source = (grouped ? text.replace(THOUSANDS, (number) => number.replaceAll(',', '')) : text)
+    .replace(/[×x]/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-')
+    .replace(/,/g, '.');
   let at = 0;
   const space = (): void => {
     while (source[at] === ' ') at += 1;
   };
   const number = (): number | null => {
     space();
-    const match = /^\d*\.?\d+(?:e[+-]?\d+)?/i.exec(source.slice(at));
+    const match = /^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i.exec(source.slice(at));
     if (!match) return null;
     at += match[0].length;
     return Number(match[0]);
@@ -90,33 +100,54 @@ export function scrub(root: HTMLElement): Disposer {
   const { signal } = controller;
   // Everything the field writes on the page goes back as it was when it is undone.
   const t = track(signal);
-  // The limits and the step, from data-min, data-max and data-step on the input, or its own min, max and step.
-  const read = (raw: string | null | undefined): number | null =>
-    raw === null || raw === undefined || raw === '' ? null : Number(raw);
-  const min = read(input.dataset.min ?? input.getAttribute('min')) ?? Number.NEGATIVE_INFINITY;
-  const max = read(input.dataset.max ?? input.getAttribute('max')) ?? Number.POSITIVE_INFINITY;
-  const step = read(input.dataset.step ?? input.getAttribute('step')) ?? 1;
-  const bounded = Number.isFinite(min) && Number.isFinite(max);
-  t.attr(root, 'data-bounded', bounded ? '' : null);
   t.attr(input, 'role', 'spinbutton');
   t.attr(input, 'inputmode', 'decimal');
   t.attr(input, 'autocomplete', 'off');
   t.attr(input, 'spellcheck', 'false');
-  if (Number.isFinite(min)) t.attr(input, 'aria-valuemin', String(min));
-  if (Number.isFinite(max)) t.attr(input, 'aria-valuemax', String(max));
+  // The limits and the step, from data-min, data-max and data-step on the input, or its own min, max and step.
+  const read = (name: 'min' | 'max' | 'step', fallback: number): number => {
+    const raw = input.dataset[name] ?? input.getAttribute(name) ?? '';
+    const value = raw.trim() === '' ? Number.NaN : Number(raw);
+    return Number.isFinite(value) ? value : fallback;
+  };
+  let min = Number.NEGATIVE_INFINITY;
+  let max = Number.POSITIVE_INFINITY;
+  let step = 1;
+  let bounded = false;
+  const limits = (): void => {
+    min = read('min', Number.NEGATIVE_INFINITY);
+    max = read('max', Number.POSITIVE_INFINITY);
+    const asked = read('step', 1);
+    step = asked > 0 ? asked : 1;
+    bounded = Number.isFinite(min) && Number.isFinite(max) && max > min;
+    t.attr(root, 'data-bounded', bounded ? '' : null);
+    t.attr(input, 'aria-valuemin', Number.isFinite(min) ? String(min) : null);
+    t.attr(input, 'aria-valuemax', Number.isFinite(max) ? String(max) : null);
+  };
+  limits();
   if (handle && !handle.hasAttribute('aria-hidden')) t.attr(handle, 'aria-hidden', 'true');
   const locked = (): boolean => input.disabled || input.readOnly;
 
   const clamp = (value: number): number => Math.min(max, Math.max(min, value));
-  let kept = sum(input.value) ?? (Number.isFinite(min) ? min : 0);
+  const typed = (): number | null => sum(input.value, localeOf(input) ?? navigator.language);
+  let kept = typed() ?? (Number.isFinite(min) ? min : 0);
   // The prototype's own setter, so a framework that watches the property (React's onChange) still hears the change.
   const write = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  const mark = (value: number): void => {
+    if (bounded) t.style(root, '--cz-scrub-at', String((value - min) / (max - min)));
+  };
   const show = (value: number, precision = step): void => {
     write?.call(input, formatNumber(value, precision));
     t.attr(input, 'aria-valuenow', input.value);
-    if (bounded) t.style(root, '--cz-scrub-at', String((value - min) / (max - min)));
+    mark(value);
   };
   show(kept);
+  // Limits the page moves later count from the next change; what is being typed stays as it is.
+  const changed = new MutationObserver(() => {
+    limits();
+    mark(kept);
+  });
+  changed.observe(input, { attributeFilter: ['data-min', 'data-max', 'data-step', 'min', 'max', 'step'] });
   const fire = (type: 'input' | 'change'): void => {
     input.dispatchEvent(new Event(type, { bubbles: true }));
   };
@@ -223,7 +254,7 @@ export function scrub(root: HTMLElement): Disposer {
           input.select();
           return;
         }
-        keep(sum(input.value) ?? kept, 0.0001);
+        keep(typed() ?? kept, 0.0001);
       };
       handle.addEventListener('pointermove', move, options);
       handle.addEventListener('pointerup', end, options);
@@ -240,19 +271,19 @@ export function scrub(root: HTMLElement): Disposer {
       if (locked()) return;
       const scale = event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
       let next: number | null = null;
-      if (event.key === 'ArrowUp') next = (sum(input.value) ?? kept) + step * scale;
-      else if (event.key === 'ArrowDown') next = (sum(input.value) ?? kept) - step * scale;
-      else if (event.key === 'PageUp') next = (sum(input.value) ?? kept) + step * 10;
-      else if (event.key === 'PageDown') next = (sum(input.value) ?? kept) - step * 10;
+      if (event.key === 'ArrowUp') next = (typed() ?? kept) + step * scale;
+      else if (event.key === 'ArrowDown') next = (typed() ?? kept) - step * scale;
+      else if (event.key === 'PageUp') next = (typed() ?? kept) + step * 10;
+      else if (event.key === 'PageDown') next = (typed() ?? kept) - step * 10;
       else if (event.key === 'Home' && Number.isFinite(min) && event.ctrlKey) next = min;
       else if (event.key === 'End' && Number.isFinite(max) && event.ctrlKey) next = max;
       else if (event.key === 'Enter') {
         event.preventDefault();
-        const typed = sum(input.value);
-        if (typed === null) t.attr(input, 'aria-invalid', 'true');
+        const value = typed();
+        if (value === null) t.attr(input, 'aria-invalid', 'true');
         else {
           t.attr(input, 'aria-invalid', null);
-          keep(typed);
+          keep(value);
           input.select();
         }
         return;
@@ -291,14 +322,15 @@ export function scrub(root: HTMLElement): Disposer {
   input.addEventListener(
     'blur',
     () => {
-      const typed = sum(input.value);
+      const value = typed();
       t.attr(input, 'aria-invalid', null);
-      if (typed === null || locked()) show(kept);
-      else keep(typed);
+      if (value === null || locked()) show(kept);
+      else keep(value);
     },
     { signal },
   );
   return () => {
+    changed.disconnect();
     letGo();
     lean.stop();
     controller.abort();

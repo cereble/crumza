@@ -1,6 +1,7 @@
 import { announce } from '../lib/announce.ts';
-import { closest, combine, composing, emit, label, noop, track } from '../lib/dom.ts';
+import { closest, combine, emit, label, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 import { addValues, isEmail, measure, SEPARATORS, settle, splitDraft, splitValues } from './chip-list.ts';
 

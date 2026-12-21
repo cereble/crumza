@@ -58,6 +58,10 @@ export function multiSelect(root: HTMLElement): Disposer {
       core?.activate(option, false);
       set(toggle(values(), core?.value(option) ?? ''));
     },
+    changed: () => {
+      for (const chip of chips()) if (unnamed.has(chip)) name(chip);
+      sync();
+    },
   });
   if (!core) {
     t();
@@ -66,26 +70,33 @@ export function multiSelect(root: HTMLElement): Disposer {
   nameTrigger(trigger, text, core.list, t);
   const optionOf = (value: string): HTMLElement | undefined =>
     core.options().find((option) => core.value(option) === value);
-  const labelOf = (value: string): string => {
-    const option = optionOf(value);
-    return option ? core.label(option) : value;
-  };
 
+  // The chips made here whose option has not come: they show their value until it does.
+  const unnamed = new WeakSet<HTMLElement>();
+  // Writes a chip's words, from its option, on the chip and its remove button.
+  const name = (chip: HTMLElement): void => {
+    const value = chipValue(chip);
+    const option = optionOf(value);
+    const words = option ? core.label(option) : value;
+    const text = chip.querySelector('.cz-chip-input-value');
+    if (text) text.textContent = words;
+    chip.querySelector('.cz-chip-input-remove')?.setAttribute('aria-label', removeWords(words));
+    if (option) unnamed.delete(chip);
+    else unnamed.add(chip);
+  };
   const make = (value: string): HTMLElement => {
-    const name = labelOf(value);
     const chip = document.createElement('span');
     chip.className = 'cz-chip-input-item';
     chip.dataset.value = value;
     const words = document.createElement('span');
     words.className = 'cz-chip-input-value';
-    words.textContent = name;
     const remove = document.createElement('button');
     remove.className = 'cz-chip-input-remove';
     remove.type = 'button';
     remove.tabIndex = -1;
-    remove.setAttribute('aria-label', removeWords(name));
     remove.innerHTML = ICON;
     chip.append(words, remove);
+    name(chip);
     if (root.dataset.name) {
       const hidden = document.createElement('input');
       hidden.type = 'hidden';

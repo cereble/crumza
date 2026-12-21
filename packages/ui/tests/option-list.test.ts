@@ -8,6 +8,7 @@ import {
   last,
   matchAt,
   type SelectOption,
+  settledOn,
   shownFor,
   step,
   toggle,
@@ -133,5 +134,35 @@ describe('multi select: choosing values', () => {
     // Berlin cannot be changed, and a search for "new" hides Bern.
     assert.deepEqual(clearAll(cities, ['berlin', 'bern', 'new york'], shownFor(cities, 'new')), ['berlin', 'bern']);
     assert.deepEqual(clearAll(cities, ['berlin', 'bern', 'new york']), ['berlin']);
+  });
+});
+
+describe('combobox: what the words settle on as the field is left', () => {
+  const none = { value: '', label: '' };
+  const bern = { value: 'bern', label: 'Bern' };
+
+  test('words that are an option become it, in any case; any others give way to the choice in force', () => {
+    assert.deepEqual(settledOn(cities, ' london ', bern), { value: 'london', label: 'London' });
+    assert.deepEqual(settledOn(cities, 'lond', bern), bern);
+    assert.deepEqual(settledOn(cities, 'lond', none), none);
+    // One that cannot be chosen cannot be typed either.
+    assert.deepEqual(settledOn(cities, 'Berlin', bern), bern);
+  });
+
+  test('of two options with the same words, the chosen one stays chosen', () => {
+    const people = [
+      { value: 'a1', label: 'Alex Kim' },
+      { value: 'a2', label: 'Alex Kim' },
+    ];
+    assert.deepEqual(settledOn(people, 'Alex Kim', { value: 'a2', label: 'Alex Kim' }), people[1]);
+  });
+
+  test('an emptied field has no value, unless its option has not come yet', () => {
+    assert.deepEqual(settledOn(cities, '  ', bern), none);
+    assert.deepEqual(settledOn([], '', { value: 'bern', label: '' }), { value: 'bern', label: '' });
+  });
+
+  test('a choice whose option left the list keeps its words', () => {
+    assert.deepEqual(settledOn([option('Oslo')], 'ber', bern), bern);
   });
 });

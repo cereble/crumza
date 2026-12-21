@@ -15,7 +15,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { closest, composing, reveal } from '../lib/dom.ts';
+import { closest, reveal } from '../lib/dom.ts';
+import { composing, typesText } from '../lib/keys.ts';
 import { byKeyboard } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
@@ -51,9 +52,6 @@ export type ListboxStart = 'chosen' | 'first' | 'last';
 
 /** How far the keys move the option in hand. */
 const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 };
-
-const printable = (event: KeyboardEvent): boolean =>
-  event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
 
 /** A shown row's place, for its entrance. */
 const place = (index: number): CSSProperties => ({ '--cz-index': index }) as CSSProperties;
@@ -201,7 +199,7 @@ export function useListbox(config: ListboxOptions): Listbox {
       } else if (event.key === 'Home' || event.key === 'End') {
         event.preventDefault();
         show(event.key === 'Home' ? 'first' : 'last');
-      } else if (printable(event)) {
+      } else if (typesText(event)) {
         // With a search, the letter starts it; without, it moves to an option.
         event.preventDefault();
         if (search && !wantsSheet()) show('chosen', { query: event.key });
@@ -236,7 +234,7 @@ export function useListbox(config: ListboxOptions): Listbox {
     } else if (event.key === 'Escape') {
       event.preventDefault();
       close(true);
-    } else if (!typing && printable(event)) {
+    } else if (!typing && typesText(event)) {
       event.preventDefault();
       const index = typeahead(options, typeWord(event), activeIndex, shown);
       if (index >= 0) go(index);

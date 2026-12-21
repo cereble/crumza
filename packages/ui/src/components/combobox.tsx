@@ -16,12 +16,13 @@ import {
   useState,
 } from 'react';
 import { announce } from '../lib/announce.ts';
-import { composing, reveal } from '../lib/dom.ts';
+import { reveal } from '../lib/dom.ts';
+import { composing } from '../lib/keys.ts';
 import { byKeyboard } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
-import { first, last, step } from './option-list.ts';
-import { labelIds, type Presenter, presenter } from './select-popup.ts';
+import { type Choice, first, last, matchAt, settledOn, step } from './option-list.ts';
+import { centre, labelIds, type Presenter, presenter } from './select-popup.ts';
 
 /** An option as data: what it stands for, the words it shows, and whether it can be chosen. */
 export interface ComboboxItem {
@@ -34,7 +35,7 @@ export interface ComboboxItem {
 export type ComboboxFilter = (label: string, query: string) => number;
 
 /** The default filter: a case-insensitive match anywhere in the label. */
-export const contains: ComboboxFilter = (label, query) => label.toLowerCase().indexOf(query.toLowerCase());
+export const contains: ComboboxFilter = matchAt;
 
 /** The words a combobox reads out, in the page's language. */
 export interface ComboboxLabels {
@@ -43,9 +44,10 @@ export interface ComboboxLabels {
 }
 
 interface ComboboxState {
-  /** The typed text, trimmed: what the options are matched against. */
+  /** The typed text, trimmed: what the options are matched against. Empty when the list opened with none typed. */
   readonly query: string;
-  readonly filter: ComboboxFilter;
+  /** Where a label matches the typed text, for the ink. */
+  readonly match: ComboboxFilter;
   /** The chosen option's value. */
   readonly value: string;
   /** Which options the typed text shows, by index. */
@@ -94,8 +96,11 @@ export interface ComboboxProps
   readonly defaultValue?: string;
   /** Called with the chosen option's value, and with an empty string when the field is cleared. */
   readonly onValueChange?: (value: string) => void;
-  /** Which options match the typed text, and where the match is inked. Default: contains. */
-  readonly filter?: ComboboxFilter;
+  /**
+   * Which options match the typed text, and where the match is inked. With false every option shows, for a page that
+   * brings the ones that match itself, as from a server. Default: contains.
+   */
+  readonly filter?: ComboboxFilter | false;
   /** The words it reads out: the toggle's name. */
   readonly labels: ComboboxLabels;
   /** ComboboxOption elements, directly or in fragments, and a ComboboxEmpty that shows when nothing matches. */
@@ -103,11 +108,12 @@ export interface ComboboxProps
 }
 
 /**
- * A combobox picks from a long list by typing. The list grows out of the field and filters as you type, inking the
- * part that matches; one plate follows the arrow keys and the pointer, and Enter or a click chooses. With `name`, the
- * chosen value goes with a form in a hidden input; the words typed do not. Leaving the field with words that name no
- * option puts back the chosen option's words, and emptying it clears the value. A value whose options come later, as
- * from a fetch, is kept until they come, and the field then shows its label. Every other prop goes to the field.
+ * A combobox picks from a long list by typing. The list grows out of the field with the chosen option in hand and
+ * filters as you type, inking the part that matches; one plate follows the arrow keys and the pointer, and Enter or a
+ * click chooses. With `name`, the chosen value goes with a form in a hidden input; the words typed do not. Leaving the
+ * field with words that name no option puts back the chosen option's words, and emptying it clears the value. A value
+ * whose options come later, as from a fetch, is kept until they come, and the field then shows its label, also once
+ * the options change to ones without it. Every other prop goes to the field, such as `onInput` to follow the typing.
  * Name it with a Field's label, or with aria-label or aria-labelledby; the list takes the same name.
  */
 export function Combobox({
@@ -129,16 +135,26 @@ export function Combobox({
 }: ComboboxProps) {
   const [current, select] = useControllable(value, defaultValue, onValueChange);
   const items = [...(options ?? []), ...itemsIn(children)];
-  const labelFor = (chosen: string): string => items.find((item) => item.value === chosen)?.label ?? '';
-  const label = labelFor(current);
+  const places = new Map<string, number>();
+  items.forEach((item, i) => {
+    if (!places.has(item.value)) places.set(item.value, i);
+  });
+  const indexOf = (chosen: string): number => places.get(chosen) ?? -1;
+  const labelFor = (chosen: string): string => items[indexOf(chosen)]?.label ?? '';
+  // The choice the field follows. Its words stay while its option is out of the options, as when the page brings other
+  // ones for each search.
+  const [following, setFollowing] = useState<Choice>(() => ({ value: current, label: labelFor(current) }));
+  const label = labelFor(current) || (following.value === current ? following.label : '');
   const [text, setText] = useState(label);
   // The field shows the chosen option's label whenever the choice changes, from inside or from the parent, and when
   // the options come or change while the field still shows the label it had, as when they arrive after the value.
-  const [following, setFollowing] = useState({ value: current, label });
   if (following.value !== current || following.label !== label) {
     setFollowing({ value: current, label });
     if (following.value !== current || text === following.label) setText(label);
   }
+  // What the options are matched with: the text as typed, and nothing in a list opened without typing, since the chosen
+  // option's own words are no search. It stays as the list closes, so no row comes or goes while it fades out.
+  const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [keyed, setKeyed] = useState(false);
@@ -162,17 +178,15 @@ export function Combobox({
   }, [named, fieldId]);
   const plate = useRef<Glide | null>(null);
   const motion = useRef<Presenter | null>(null);
-  // Keys bring the option in hand into view; the pointer is already on it.
-  const scroll = useRef(false);
+  // How the option in hand comes into view: centred as the list opens, nudged for the keys. The pointer is on it already.
+  const scroll = useRef<((option: HTMLElement, popup: HTMLElement) => void) | null>(null);
 
-  const matching = (typed: string): boolean[] => {
-    const query = typed.trim();
-    return items.map((item) => query === '' || filter(item.label, query) >= 0);
-  };
-  const query = text.trim();
-  const shown = matching(text);
-  // Only an open list has an option in hand; a closed one points at nothing.
-  const activeIndex = open && shown[active] && !items[active]?.disabled ? active : -1;
+  const matching = (typed: string): boolean[] =>
+    items.map((item) => filter === false || typed === '' || filter(item.label, typed) >= 0);
+  const shown = matching(query);
+  const usable = (index: number): boolean => shown[index] === true && !items[index]?.disabled;
+  // Only an open list has an option in hand; when its options change and that one is gone, the first match is.
+  const activeIndex = !open ? -1 : usable(active) ? active : first(items, shown);
   const activeId = activeIndex >= 0 ? idOf(activeIndex) : undefined;
   const empty = !shown.some(Boolean);
 
@@ -180,12 +194,23 @@ export function Combobox({
     setOpen(false);
     setActive(-1);
   };
-  // Opening the list, or typing into it, puts the first match that can be chosen in hand, or with Arrow Up the last.
-  const openWith = (typed: string, end: 'first' | 'last' = 'first'): void => {
-    const visible = matching(typed);
+  const openOn = (typed: string, index: number): void => {
+    setQuery(typed);
     setOpen(true);
     setKeyed(byKeyboard());
-    setActive(end === 'first' ? first(items, visible) : last(items, visible));
+    setActive(index);
+  };
+  // The keys and the toggle open the list on the chosen option, or on the first match that can be chosen, or with Arrow
+  // Up the last.
+  const openList = (end: 'first' | 'last' = 'first'): void => {
+    if (props.readOnly) return;
+    const typed = text === label ? '' : text.trim();
+    const chosen = typed === '' ? indexOf(current) : -1;
+    scroll.current = centre;
+    openOn(
+      typed,
+      chosen >= 0 && !items[chosen]?.disabled ? chosen : (end === 'first' ? first : last)(items, matching(typed)),
+    );
   };
   const choose = (index: number): void => {
     const item = items[index];
@@ -199,35 +224,25 @@ export function Combobox({
     let next = step(items, activeIndex, by, shown);
     if (next === activeIndex && activeIndex >= 0) next = by > 0 ? first(items, shown) : last(items, shown);
     if (next < 0) return;
-    scroll.current = true;
+    scroll.current = reveal;
     setKeyed(true);
     setActive(next);
   };
-  // Words that name no option never stay in a field that is left: words that are an option's become that option, and
-  // anything else gives way to the chosen option's words. An emptied field has no value, unless it is empty only
-  // because the chosen option has not come yet.
   const commit = (): void => {
-    const typed = text.trim().toLowerCase();
-    const named = items.find((item) => !item.disabled && item.label.toLowerCase() === typed);
-    if (typed === '') {
-      if (current !== '' && !items.some((item) => item.value === current)) return;
-      setText('');
-      select('');
-    } else if (named) {
-      setText(named.label);
-      select(named.value);
-    } else setText(labelFor(current));
+    const next = settledOn(items, text, { value: current, label });
+    setText(next.label);
+    select(next.value);
   };
   const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
     onKeyDown?.(event);
     // An Enter that commits text from an input method (Japanese, Chinese, Korean and others) must not also choose.
-    if (event.defaultPrevented || composing(event.nativeEvent)) return;
+    if (event.defaultPrevented || composing(event.nativeEvent) || props.readOnly) return;
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp':
         event.preventDefault();
         if (open) move(event.key === 'ArrowDown' ? 1 : -1);
-        else openWith(text, event.key === 'ArrowDown' ? 'first' : 'last');
+        else openList(event.key === 'ArrowDown' ? 'first' : 'last');
         break;
       case 'Enter':
         if (activeIndex >= 0) {
@@ -288,16 +303,21 @@ export function Combobox({
     if (open) motion.current?.show();
     else void motion.current?.hide();
   }, [open]);
-  // The plate goes to the option in hand once the list shows the current matches; with none in hand, it hides.
+  // The plate goes to the option in hand once the list shows the current matches; with none in hand, it hides. It
+  // looks after every render, because ids go by place: other options can come to stand where that one stood.
+  const placed = useRef<{ readonly option: HTMLElement | null; readonly query: string }>({ option: null, query: '' });
   useLayoutEffect(() => {
     const popup = list.current;
-    const option = activeId === undefined ? null : popup?.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`);
+    const option =
+      activeId === undefined ? null : (popup?.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`) ?? null);
+    if (option === placed.current.option && query === placed.current.query) return;
+    placed.current = { option, query };
     if (option && popup) {
       plate.current?.moveTo(option);
-      if (scroll.current) reveal(option, popup);
+      scroll.current?.(option, popup);
     } else plate.current?.hide();
-    scroll.current = false;
-  }, [activeId, query]);
+    scroll.current = null;
+  });
   // Nothing matching is said in the page's status region, once each time the list runs out of matches.
   const nothing = open && empty;
   useEffect(() => {
@@ -317,13 +337,13 @@ export function Combobox({
 
   const state: ComboboxState = {
     query,
-    filter,
+    match: filter || contains,
     value: current,
     shown,
     active: activeIndex,
     keyed,
     empty,
-    indexOf: (option) => items.findIndex((item) => item.value === option),
+    indexOf,
     idOf,
     choose,
     activate: (index) => {
@@ -352,7 +372,8 @@ export function Combobox({
             const typed = event.target.value;
             setText(typed);
             if (typed === '') select('');
-            openWith(typed);
+            scroll.current = reveal;
+            openOn(typed.trim(), first(items, matching(typed.trim())));
           }}
           onKeyDown={keys}
           onBlur={(event) => {
@@ -376,7 +397,7 @@ export function Combobox({
               return;
             }
             own.current?.focus();
-            openWith(text);
+            openList();
           }}
         >
           <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -435,7 +456,7 @@ export function ComboboxOption({
   const combobox = useCombobox('ComboboxOption');
   const index = combobox.indexOf(value);
   const { query } = combobox;
-  const at = query === '' ? -1 : combobox.filter(label, query);
+  const at = query === '' ? -1 : combobox.match(label, query);
   const end = at + query.length;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the keys stay on the field, which points at the option in hand
