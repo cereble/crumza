@@ -392,6 +392,29 @@ test('the spreadsheet adds up the selection and Sum writes it below', async ({ p
   await expect(app.locator('.cz-toaster')).toContainText('Sum in E13');
 });
 
+test("the code editor's right-click menu acts on the file under the pointer", async ({ page }) => {
+  await page.goto('/showcase/');
+  const app = page.locator('#s-editor');
+  const menu = page.locator('#s-editor-ctx-tree');
+  const row = (file: string) => app.locator(`[data-file="${file}"] > .cz-tree-row`);
+  // Another file is the one selected, so the menu has to go by where it was asked for.
+  await expect(app.locator('#s-editor-files [aria-selected="true"]')).toHaveAttribute('data-file', 'page');
+  await row('layout').click({ button: 'right' });
+  await menu.locator('[data-value="rename"]').click();
+  const editing = app.locator('#s-editor-files [role="treeitem"]:has(> .cz-tree-row :is(input, [contenteditable]))');
+  await expect(editing).toHaveAttribute('data-file', 'layout');
+  await page.keyboard.press('Escape');
+  await expect(editing).toHaveCount(0);
+  await row('globals').click({ button: 'right' });
+  await menu.locator('.cz-menu-sub > .cz-menu-item').hover();
+  await menu.locator('[data-value="copy-name"]').click();
+  await expect(app.locator('.cz-toaster')).toContainText('Name copied');
+  await row('globals').click({ button: 'right' });
+  await menu.locator('[data-value="delete"]').click();
+  await expect(app.locator('#s-editor-files [data-file="globals"]')).toHaveCount(0);
+  await expect(app.locator('#s-editor-files [data-file="page"]')).toHaveCount(1);
+});
+
 test('the code editor opens its palette on Cmd P and opens a file from it', async ({ page }) => {
   await page.goto('/showcase/');
   const app = page.locator('#s-editor');

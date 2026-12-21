@@ -289,7 +289,13 @@ export const editorApp = (id = 'editor'): string => `
   <button type="button" class="cz-menu-item" role="menuitem" data-value="new-file"><svg class="cz-icon" aria-hidden="true"><use href="#i-file-plus"/></svg>New file</button>
   <hr class="cz-menu-sep">
   <button type="button" class="cz-menu-item" role="menuitem" data-value="open-file"><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg>Open</button>
-  <button type="button" class="cz-menu-item" role="menuitem" data-value="copy-path" data-toast="Path copied"><svg class="cz-icon" aria-hidden="true"><use href="#i-link"/></svg>Copy path<span class="cz-menu-hint">⌥⌘C</span></button>
+  <div class="cz-menu-sub" role="none">
+    <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu"><svg class="cz-icon" aria-hidden="true"><use href="#i-link"/></svg>Copy</button>
+    <div class="cz-popover cz-menu" popover role="menu" aria-label="Copy">
+      <button type="button" class="cz-menu-item" role="menuitem" data-value="copy-path" data-toast="Path copied">Path<span class="cz-menu-hint">⌥⌘C</span></button>
+      <button type="button" class="cz-menu-item" role="menuitem" data-value="copy-name" data-toast="Name copied">Name</button>
+    </div>
+  </div>
   <hr class="cz-menu-sep">
   <button type="button" class="cz-menu-item" role="menuitem" data-value="rename"><svg class="cz-icon" aria-hidden="true"><use href="#i-edit"/></svg>Rename<span class="cz-menu-hint">F2</span></button>
   <button type="button" class="cz-menu-item" role="menuitem" data-value="delete" data-tone="danger"><svg class="cz-icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete<span class="cz-menu-hint">⌘⌫</span></button>
@@ -479,15 +485,32 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
     item.style.setProperty('--cz-depth', host === tree ? '0' : '1');
     item.dispatchEvent(new CustomEvent('cz:rename-request', { bubbles: true }));
   };
+  // The right-click menu acts on the file it was asked for: the row under the pointer or the finger, which takes the
+  // tree's focus as a file does when it is clicked. Asked for from the keys, it acts on the row that has the focus.
+  const files = root.querySelector<HTMLElement>(`[data-cz-contextmenu="${id}-ctx-tree"]`);
+  let asked: HTMLElement | null = null;
+  const ask = (event: Event): void => {
+    asked = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="treeitem"]') : null;
+    if (event.type === 'contextmenu') asked?.focus({ preventScroll: true });
+  };
+  files?.addEventListener('contextmenu', ask, { capture: true });
+  files?.addEventListener('pointerdown', (event) => event.pointerType === 'touch' && ask(event), { capture: true });
+  files?.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) asked = null;
+    },
+    { capture: true },
+  );
   byId('ctx-tree')?.addEventListener('cz:select', (event) => {
     const { value } = (event as CustomEvent<MenuSelectDetail>).detail;
-    const item = focusedItem();
+    const item = asked?.isConnected ? asked : focusedItem();
     if (value === 'rename' && item) item.dispatchEvent(new CustomEvent('cz:rename-request', { bubbles: true }));
     else if (value === 'new-file') newFile();
     else if (value === 'delete' && item) item.remove();
     else if (value === 'open-file' && item?.dataset.file) open(item.dataset.file);
-    else if (value === 'copy-path' && item) {
-      const names = [item, ...ancestors(item)].map(
+    else if ((value === 'copy-path' || value === 'copy-name') && item) {
+      const names = [item, ...(value === 'copy-path' ? ancestors(item) : [])].map(
         (each) => each.querySelector(':scope > .cz-tree-row .cz-tree-label')?.textContent ?? '',
       );
       void navigator.clipboard?.writeText(names.reverse().join('/')).catch(() => {});
