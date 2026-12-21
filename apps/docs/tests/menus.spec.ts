@@ -46,10 +46,15 @@ test('Arrow Up on a menu bar name opens its menu on the last row', async ({ page
   await openPlayground(page, 'desktop');
   await page.locator('[popovertarget="editor-mb-go"]').focus();
   await page.keyboard.press('ArrowUp');
-  await expect(page.locator('#editor-mb-go .cz-menu-item').last()).toBeFocused();
+  // The menu's own last row: the rows of the submenu it opens are another menu's.
+  const last = page
+    .locator('#editor-mb-go')
+    .locator(':scope > .cz-menu-item, :scope > .cz-menu-sub > .cz-menu-item')
+    .last();
+  await expect(last).toBeFocused();
   // Focus enters a menu in the task after it opens; once the menu has grown in, that has long run and left it here.
   await motionEnds(page.locator('#editor-mb-go'));
-  await expect(page.locator('#editor-mb-go .cz-menu-item').last()).toBeFocused();
+  await expect(last).toBeFocused();
 });
 
 test('a menu bar undone with its menu open closes the menu and puts its names back', async ({ page }) => {

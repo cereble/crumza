@@ -20,15 +20,15 @@ test('the menu bar moves its one menu along, submenus open on hover, and Escape 
   await open(page, 'desktop');
   await page.click('[popovertarget="editor-mb-file"]');
   await expect.poll(() => openMenus(page)).toEqual(['editor-mb-file']);
-  const view = page.locator('[popovertarget="editor-mb-view"]');
-  await view.hover();
-  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-view']);
-  await page.locator('#editor-mb-view .cz-menu-sub > .cz-menu-item').hover();
-  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-view', 'Zoom']);
+  const go = page.locator('[popovertarget="editor-mb-go"]');
+  await go.hover();
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-go']);
+  await page.locator('#editor-mb-go .cz-menu-sub > .cz-menu-item').hover();
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-go', 'Open recent']);
   // Escape goes where focus is, which a menu takes as it finishes opening.
-  await motionEnds(page.locator('#editor-mb-view'));
+  await motionEnds(page.locator('#editor-mb-go'));
   await page.keyboard.press('Escape');
-  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-view']);
+  await expect.poll(() => openMenus(page)).toEqual(['editor-mb-go']);
   await page.keyboard.press('Escape');
   await expect.poll(() => openMenus(page)).toEqual([]);
 });

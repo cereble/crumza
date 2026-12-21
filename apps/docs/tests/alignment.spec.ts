@@ -245,16 +245,15 @@ test('menu bar: the plate follows the open menu along the bar, and the menu it m
   await openPlayground(page, 'desktop');
   const bar = page.locator('.cz-menubar');
   await page.locator('[popovertarget="editor-mb-file"]').click();
-  await point(page, page.locator('[popovertarget="editor-mb-edit"]'));
-  // The pointer moves on as soon as the bar has moved to Edit, while its plate and menu are still on the way.
-  await expect(page.locator('#editor-mb-edit')).toBeVisible();
-  const name = page.locator('[popovertarget="editor-mb-view"]');
+  await point(page, page.locator('[popovertarget="editor-mb-view"]'));
+  // The pointer moves on as soon as the bar has moved to View, while its plate and menu are still on the way.
+  await expect(page.locator('#editor-mb-view')).toBeVisible();
+  const name = page.locator('[popovertarget="editor-mb-go"]');
   await point(page, name);
   await landsOn(bar, name, '.cz-menubar-item');
-  await point(page, page.locator('[popovertarget="editor-mb-go"]'));
   const menu = page.locator('#editor-mb-go');
   await expect(menu).toBeVisible();
-  const row = menu.getByRole('menuitem').nth(2);
+  const row = menu.getByRole('menuitem').nth(1);
   await point(page, row);
   await landsOn(menu, row, ROW);
 });
@@ -457,7 +456,7 @@ test('document tabs: the plate lands on the tab chosen, and stays on it as a tab
 test('status bar: the plate lands on the item under the pointer', async ({ page }) => {
   await openPlayground(page, 'desktop');
   const bar = page.locator('.cz-statusbar');
-  const item = bar.locator('button.cz-status-item').nth(2);
+  const item = bar.locator('button.cz-status-item').nth(1);
   await point(page, item);
   await landsOn(bar, item, 'button.cz-status-item');
 });
@@ -483,8 +482,8 @@ test('ribbon: the plate lands on the tab the keys and the pointer choose', async
   await tabs.first().focus();
   for (const key of ['ArrowRight', 'ArrowRight']) await page.keyboard.press(key);
   await landsOn(strip, tabs.nth(2), '[role="tab"]');
-  await tabs.nth(4).click();
-  await landsOn(strip, tabs.nth(4), '[role="tab"]');
+  await tabs.last().click();
+  await landsOn(strip, tabs.last(), '[role="tab"]');
 });
 
 test('sortable: the plate lands on the slide chosen, follows one dragged and lands on it where it drops', async ({
