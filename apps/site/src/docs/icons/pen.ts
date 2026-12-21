@@ -6,11 +6,5 @@ export const pen: IconDoc = {
   group: 'Design',
   summary: 'Switches to freehand drawing.',
   tags: ['pen', 'switches', 'freehand', 'drawing'],
-  designs: [
-    {
-      id: 'pen',
-      label: 'Pen',
-      motion: 'The nib draws a line, flicks up and swings back.',
-    },
-  ],
+  motion: 'The nib draws a line, flicks up and swings back.',
 };

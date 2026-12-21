@@ -1,0 +1,155 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Chip card. */
+  .cz-ani-chip-card {
+    --cz-ani-span: 1460ms;
+  }
+  .cz-ani-chip-card [data-part="board"] {
+    --cz-ani-track: cz-ani-chip-card-board;
+    transform-origin: 12px 9.84px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-chip-card-board {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    10% {
+      transform: translate(0px, 0.64px) rotate(1deg);
+    }
+    26% {
+      transform: translate(-0.37px, -1.92px) rotate(-6.5deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.36, 1);
+    }
+    37% {
+      transform: translate(0.14px, -1.75px) rotate(2deg);
+      animation-timing-function: cubic-bezier(0.827, 0, 0.725, 1);
+    }
+    50% {
+      transform: translate(0px, 1.44px) rotate(0deg);
+    }
+    57%,
+    76% {
+      transform: translate(0px, 1.04px) rotate(0deg);
+    }
+    87% {
+      transform: translate(0px, -0.42px) rotate(0deg);
+    }
+    94% {
+      transform: translate(0px, 0.08px) rotate(0deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-chip-card [data-part="slot"] {
+    --cz-ani-track: cz-ani-chip-card-slot;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-chip-card-slot {
+    0%,
+    13% {
+      transform: translateY(0.52px);
+      opacity: 0;
+    }
+    30% {
+      transform: translateY(-0.37px);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+    57%,
+    76% {
+      transform: translateY(-0.4px);
+      opacity: 1;
+    }
+    91%,
+    100% {
+      transform: translateY(0.52px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-chip-card [data-part="status"] {
+    --cz-ani-track: cz-ani-chip-card-status;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-chip-card-status {
+    0%,
+    50% {
+      transform: translate(0px, 0px);
+    }
+    61% {
+      transform: translate(1.15px, 1.41px);
+    }
+    66%,
+    81% {
+      transform: translate(1.08px, 1.32px);
+    }
+    95%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-chip-card [data-part="arm"] {
+    --cz-ani-track: cz-ani-chip-card-arm;
+    transform-origin: 14.4px 10.6px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-chip-card-arm {
+    0%,
+    49% {
+      transform: rotate(0deg);
+      opacity: 0;
+    }
+    50% {
+      transform: rotate(0deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.273, 0, 0.278, 1);
+    }
+    61% {
+      transform: rotate(-143deg);
+      opacity: 1;
+    }
+    66%,
+    81% {
+      transform: rotate(-137deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.827, 0, 0.725, 1);
+    }
+    95% {
+      transform: rotate(0deg);
+      opacity: 1;
+    }
+    96%,
+    100% {
+      transform: rotate(0deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-chip-card [data-part="tick"] {
+    --cz-ani-track: cz-ani-chip-card-tick;
+    transform-origin: 14.4px 10.6px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-chip-card-tick {
+    0%,
+    50% {
+      transform: rotate(0deg);
+    }
+    61% {
+      transform: rotate(-52deg);
+    }
+    66%,
+    81% {
+      transform: rotate(-48deg);
+    }
+    95%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

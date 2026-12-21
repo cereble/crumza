@@ -631,15 +631,8 @@ html:has(.icon-stage[open]:modal) {
   gap: 12px;
   min-height: 40px;
 }
-.icon-designs > label {
-  padding-inline: 12px;
-}
 .icon-xray-switch {
   margin-inline-start: auto;
-}
-.icon-design-glyph {
-  display: grid;
-  place-items: center;
 }
 .icon-motion {
   min-height: calc(var(--cz-leading) * 2);
@@ -695,12 +688,12 @@ html:has(.icon-stage[open]:modal) {
   --cz-ani-cutout: currentColor;
 }
 /* Keep the inactive diagonal faint so it cannot erase the crossing on a separated close-circle tile. */
-.icon-xray:not([data-stacked]) .cz-ani-x-2:has(> [data-xray-on][data-fill="cutout"]) > [data-fill="cutout"] {
+.icon-xray:not([data-stacked]) .cz-ani-close-circle:has(> [data-xray-on][data-fill="cutout"]) > [data-fill="cutout"] {
   --cz-ani-cutout: currentColor;
 }
 /* On separate tiles, let hidden details and the original sheet show through foreground masks. */
 .icon-xray:not([data-stacked]) .icon-part svg > [data-xray-on][opacity="0"] ~ [data-part]:not([data-xray-on]),
-.icon-xray:not([data-stacked]) .icon-part :is(.cz-ani-copy, .cz-ani-copy-3) > [data-xray-on] ~ [data-part] {
+.icon-xray:not([data-stacked]) .icon-part :is(.cz-ani-copy, .cz-ani-duplicate-text) > [data-xray-on] ~ [data-part] {
   --cz-ani-cutout: transparent;
 }
 /* A group that only moves other parts needs those parts to show its motion. */

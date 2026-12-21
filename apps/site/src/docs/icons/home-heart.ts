@@ -6,11 +6,5 @@ export const homeHeart: IconDoc = {
   group: 'Buildings',
   summary: 'Marks a home as a favourite.',
   tags: ['home', 'heart', 'favourite'],
-  designs: [
-    {
-      id: 'home-heart',
-      label: 'Home heart',
-      motion: 'The roof lifts and a heart peeks out before nestling back inside.',
-    },
-  ],
+  motion: 'The roof lifts and a heart peeks out before nestling back inside.',
 };

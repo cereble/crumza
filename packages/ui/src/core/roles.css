@@ -81,8 +81,13 @@
     );
   }
 
-  /* Tone: components read --cz-tone-*; data-tone points it at a colour. Primary is the default.
-   * Soft fills sit a step deeper on bright paper than on dark paper, so they read the same in both modes. */
+  /*
+   * Tone: components read --cz-tone-*; data-tone points it at a colour. Primary is the default.
+   * Soft fills sit a step deeper on bright paper than on dark paper, so they read the same in both modes.
+   * The indicator is the tone for state that must show on the page: a progress fill, a slider's range, a switch that
+   * is on, a checked box, a count. The brand holds it at 3:1 or more against the page and fill-3 in both modes, so a
+   * pale brand such as a yellow still shows; until a brand sheet names it, it is step 9.
+   */
   :where(:root, [data-cz-theme], [style*="--cz-brand-"], [data-tone="primary"]) {
     --cz-tone-soft: light-dark(var(--cz-primary-4), var(--cz-primary-3));
     --cz-tone-soft-hover: light-dark(var(--cz-primary-5), var(--cz-primary-4));
@@ -90,6 +95,8 @@
     --cz-tone-10: var(--cz-primary-10);
     --cz-tone-11: var(--cz-primary-11);
     --cz-on-tone: var(--cz-on-primary);
+    --cz-tone-indicator: var(--cz-primary-indicator, var(--cz-primary-9));
+    --cz-on-tone-indicator: var(--cz-primary-on-indicator, var(--cz-on-primary));
   }
   /* A brand scope inside a toned subtree keeps that tone. Neutral actions are ink on paper. */
   [data-tone="neutral"],
@@ -100,6 +107,8 @@
     --cz-tone-10: color-mix(in oklab, var(--cz-ink) 86%, var(--cz-page));
     --cz-tone-11: var(--cz-ink);
     --cz-on-tone: var(--cz-page);
+    --cz-tone-indicator: var(--cz-ink);
+    --cz-on-tone-indicator: var(--cz-page);
   }
   [data-tone="danger"],
   :where([data-tone="danger"]) :is([data-cz-theme], [style*="--cz-brand-"]) {
@@ -109,6 +118,8 @@
     --cz-tone-10: var(--cz-danger-10);
     --cz-tone-11: var(--cz-danger-11);
     --cz-on-tone: var(--cz-on-danger);
+    --cz-tone-indicator: var(--cz-danger-indicator, var(--cz-danger-9));
+    --cz-on-tone-indicator: var(--cz-danger-on-indicator, var(--cz-on-danger));
   }
   [data-tone="warning"],
   :where([data-tone="warning"]) :is([data-cz-theme], [style*="--cz-brand-"]) {
@@ -118,6 +129,8 @@
     --cz-tone-10: var(--cz-warning-10);
     --cz-tone-11: var(--cz-warning-11);
     --cz-on-tone: var(--cz-on-warning);
+    --cz-tone-indicator: var(--cz-warning-indicator, var(--cz-warning-9));
+    --cz-on-tone-indicator: var(--cz-warning-on-indicator, var(--cz-on-warning));
   }
   [data-tone="success"],
   :where([data-tone="success"]) :is([data-cz-theme], [style*="--cz-brand-"]) {
@@ -127,6 +140,8 @@
     --cz-tone-10: var(--cz-success-10);
     --cz-tone-11: var(--cz-success-11);
     --cz-on-tone: var(--cz-on-success);
+    --cz-tone-indicator: var(--cz-success-indicator, var(--cz-success-9));
+    --cz-on-tone-indicator: var(--cz-success-on-indicator, var(--cz-on-success));
   }
   [data-tone="info"],
   :where([data-tone="info"]) :is([data-cz-theme], [style*="--cz-brand-"]) {
@@ -136,5 +151,18 @@
     --cz-tone-10: var(--cz-info-10);
     --cz-tone-11: var(--cz-info-11);
     --cz-on-tone: var(--cz-on-info);
+    --cz-tone-indicator: var(--cz-info-indicator, var(--cz-info-9));
+    --cz-on-tone-indicator: var(--cz-info-on-indicator, var(--cz-on-info));
+  }
+
+  /*
+   * Keyboard focus, without a ring: the focused plate or row takes its tone at indicator strength, and what sits on it
+   * takes the indicator's own ink. The brand holds the indicator at 3:1 or more from the page and from fill-3 only:
+   * plates with more ink (fill-4, a popover's fields at 16 to 20 %) are not promised, and a pale indicator can come
+   * under 3:1 on them. Written wherever a tone is, so it follows data-tone.
+   */
+  :where(:root, [data-cz-theme], [style*="--cz-brand-"], [data-tone]) {
+    --cz-focus: var(--cz-tone-indicator);
+    --cz-on-focus: var(--cz-on-tone-indicator);
   }
 }

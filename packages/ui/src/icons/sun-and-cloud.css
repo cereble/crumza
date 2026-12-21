@@ -1,0 +1,66 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sun and cloud. */
+  .cz-ani-sun-and-cloud {
+    --cz-ani-span: 1875ms;
+  }
+  .cz-ani-sun-and-cloud [data-part] {
+    animation-timing-function: cubic-bezier(0.41, 0, 0.28, 1);
+  }
+  /* The sun and its rays follow a single arc behind the drifting cloud. */
+  .cz-ani-sun-and-cloud [data-part="sun"] {
+    --cz-ani-track: cz-ani-sun-and-cloud-sun;
+    transform-origin: 12px 15.16px;
+  }
+  .cz-ani-sun-and-cloud [data-part="cloud"] {
+    --cz-ani-track: cz-ani-sun-and-cloud-cloud;
+    transform-origin: 9.84px 16.88px;
+  }
+  @keyframes cz-ani-sun-and-cloud-sun {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    13% {
+      transform: rotate(2.8deg);
+    }
+    46% {
+      transform: rotate(-66deg);
+    }
+    60% {
+      transform: rotate(-61deg);
+    }
+    84% {
+      transform: rotate(2deg);
+    }
+    91% {
+      transform: rotate(-1deg);
+    }
+  }
+  @keyframes cz-ani-sun-and-cloud-cloud {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(-0.37px, -0.24px) rotate(-3deg);
+    }
+    40% {
+      transform: translate(4.77px, -0.73px) rotate(6deg);
+    }
+    57% {
+      transform: translate(4.09px, 0.43px) rotate(-4deg);
+    }
+    81% {
+      transform: translate(-0.36px, -0.19px) rotate(-3deg);
+    }
+    91% {
+      transform: translate(0.28px, 0.19px) rotate(1.3deg);
+    }
+  }
+}

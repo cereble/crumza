@@ -70,12 +70,12 @@ export function Example() {
     {
       title: 'Search and groups',
       description:
-        'With <code>search</code>, a long list opens with a search field: typing filters the options and inks the letters that match, the arrow keys move through what is left and Enter chooses. Options can sit in groups under a heading, and a disabled one stays in the list but cannot be chosen. <code>placeholder</code> says what to do until something is chosen. In plain HTML, write <code>data-search</code>, <code>data-search-label</code>, <code>data-empty-label</code> and <code>data-placeholder</code> on the select.',
+        'With <code>search</code>, a long list opens with a search field: typing filters the options and inks the letters that match, the arrow keys move through what is left and Enter chooses. Options can sit in groups under a heading, and a disabled one stays in the list but cannot be chosen. <code>placeholder</code> says what to do until something is chosen. In plain HTML, write <code>data-search</code>, <code>data-label-search</code>, <code>data-label-empty</code> and <code>data-placeholder</code> on the select.',
       layout: 'stack',
       html: `
 <div class="cz-field">
   <label class="cz-field-label" id="select-zone-label" for="select-zone">Time zone</label>
-  <div class="cz-select" data-search data-search-label="Search time zones" data-empty-label="No time zone by that name" data-placeholder="Choose a time zone">
+  <div class="cz-select" data-search data-label-search="Search time zones" data-label-empty="No time zone by that name" data-placeholder="Choose a time zone">
     <button class="cz-select-trigger" type="button" id="select-zone" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="select-zone-list" aria-labelledby="select-zone-label select-zone-value"><span class="cz-select-value" id="select-zone-value" data-placeholder>Choose a time zone</span></button>
     <div class="cz-select-popup" popover="manual">
       <div class="cz-select-list" id="select-zone-list" role="listbox" tabindex="-1" aria-labelledby="select-zone-label">
@@ -274,29 +274,34 @@ export function Example() {
     },
     {
       name: 'searchLabel',
-      html: 'data-search-label',
+      html: 'data-label-search',
       values: 'string',
-      fallback: 'Search',
-      description: "The search field's name and placeholder.",
+      description:
+        "With <code>search</code>: the search field's name and placeholder, in the page's language, such as Search.",
     },
     {
       name: 'emptyLabel',
-      html: 'data-empty-label',
+      html: 'data-label-empty',
       values: 'string',
-      fallback: 'No matches',
-      description: 'What the list says when nothing matches the search.',
+      description: 'With <code>search</code>: what the list says when nothing matches, such as No matches.',
     },
   ],
   html: [
     'Inside a <code>.cz-select</code>: a <code>.cz-select-trigger</code> button with <code>role="combobox"</code> whose <code>.cz-select-value</code> shows the chosen option, an optional hidden input that takes the value for a form, and a <code>.cz-select-popup</code> with <code>popover="manual"</code> holding the <code>.cz-select-list</code> listbox. Options are <code>role="option"</code> rows of plain words with <code>data-value</code>; mark the chosen one <code>aria-selected="true"</code>. A group is a <code>.cz-select-group</code> with <code>role="group"</code>, named by its <code>.cz-select-heading</code>.',
     'Every choice fires <code>cz:change</code> on the <code>.cz-select</code>, bubbling, with the value as <code>detail.value</code>. The hidden input and <code>aria-selected</code> follow it.',
+    'The options are read as the list has them each time, so options added later count. A value the hidden input names before its option is in the list, as when options come after a fetch, stays in the form and is shown once its option comes. A form reset, also after the select has left the page and come back, puts back the option chosen at first.',
+    'The option the keys are on carries <code>data-active</code>, which the stylesheet paints as focus: focus itself stays on the trigger or the search. The search words come from the page, as <code>data-label-search</code> and <code>data-label-empty</code> on the <code>.cz-select</code>; one that is missing is named in a warning on the console.',
     "Whatever the markup leaves out, the behaviour fills in: ids for the list and the options, the trigger's ARIA, and its name from its label and its words.",
     '<code>select(root)</code> wires one select, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
   ],
   keyboard: [
     ['Enter, Space, Arrow Down or Arrow Up', 'Opens the list on the chosen option.'],
-    ['Home or End', 'Opens the list on the first or the last option; in an open list, moves there.'],
+    [
+      'Home or End',
+      'Opens the list on the first or the last option; in an open list, moves there. In the search field, they move through the text.',
+    ],
     ['Arrow Down or Arrow Up', 'In an open list, moves to the next or the previous option, stopping at either end.'],
+    ['Alt+Arrow Up', 'In an open list, chooses the option in hand and closes the list.'],
     ['Page Down or Page Up', 'Moves ten options at a time.'],
     [
       'Letters',
@@ -315,8 +320,18 @@ export function Example() {
   notes: [
     'On a narrow touch screen the list comes up as a sheet from the bottom instead: it rises on a spring, follows a drag, and a drag past a third of its height or a flick throws it away. Its rows are at least 44 px tall, the chosen option is in view, and choosing closes it as the sheet leaves. The page behind dims and takes no presses. Its search waits for a tap, so the keyboard does not cover the list.',
     "The search field's text is 16 px on touch screens, under which phones zoom into a field.",
+    'A <code>Select</code> that keeps its own choice, with no <code>placeholder</code> and no <code>defaultValue</code>, takes the first enabled option once its options come, as after a fetch, without calling <code>onValueChange</code>: it is the starting choice, as on a first render that had them.',
     'With less motion, the list fades in place, the sheet appears and leaves at once, and the plate and the words land at once. A choice made with the keys always lands at once.',
+    'Where a browser has no CSS anchor positioning, script places the list under the select and keeps it there as the page scrolls or the window resizes.',
     `For the system's own picker, use the <a href="/docs/components/native-select/">native select</a>; to choose many, the <a href="/docs/components/multi-select/">multi select</a>.`,
     'Every other prop, such as <code>id</code>, <code>aria-describedby</code> or <code>aria-invalid</code>, goes to the trigger; <code>className</code> and <code>style</code> go to the <code>.cz-select</code>. The examples put it in a <a href="/docs/components/text-field/">field</a>, for its label: <code>npx crumza add field</code>.',
+  ],
+  mistakes: [
+    'A <code>Select</code> with <code>value</code> and no <code>onValueChange</code> that sets it closes on a choice and changes nothing; keep the value in state, or use <code>defaultValue</code>.',
+    "Listening for <code>change</code> hears nothing, since the plain HTML behaviour sets the hidden input from script, which fires no event, and React's <code>Select</code> takes no <code>onChange</code>; follow <code>cz:change</code> on the <code>.cz-select</code>, or <code>onValueChange</code>, which gets the value.",
+    '<code>cz:change</code> bubbles, and other parts fire it too; a listener on a container should check that <code>event.target</code> is its own <code>.cz-select</code>.',
+    'A select with no <code>&lt;label for&gt;</code> pointing at its trigger, no field, and no <code>aria-labelledby</code> or <code>aria-label</code> is named only by the option it shows; give it a label.',
+    'In plain HTML, the select does nothing until <code>enhance()</code> runs, and <code>select(root)</code> finds the trigger, the hidden input and the popup only as direct children of the <code>.cz-select</code>; keep them there, as the examples do.',
+    '<code>required</code> on the hidden input asks for nothing, as browsers never check hidden inputs; write <code>aria-required="true"</code> on the trigger, which makes the field the form checks.',
   ],
 };

@@ -6,11 +6,5 @@ export const triangle: IconDoc = {
   group: 'Design',
   summary: 'Adds a triangular shape.',
   tags: ['triangle', 'triangular', 'shape'],
-  designs: [
-    {
-      id: 'triangle',
-      label: 'Triangle',
-      motion: 'A ball banks off all three sides. Each impact rocks the triangle.',
-    },
-  ],
+  motion: 'A ball banks off all three sides. Each impact rocks the triangle.',
 };

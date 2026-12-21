@@ -6,11 +6,5 @@ export const userSettings: IconDoc = {
   group: 'People',
   summary: 'Opens profile settings.',
   tags: ['user', 'settings', 'profile'],
-  designs: [
-    {
-      id: 'user-settings',
-      label: 'User settings',
-      motion: 'The person leans back as a cog rolls up to eye level, catches, then clicks back into place.',
-    },
-  ],
+  motion: 'The person leans back as a cog rolls up to eye level, catches, then clicks back into place.',
 };

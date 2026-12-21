@@ -1,5 +1,5 @@
 import { icon, mark } from '../blocks/kit.ts';
-import { titlebar } from './chrome.ts';
+import { titlebar, toasts } from './chrome.ts';
 
 /**
  * A slide editor: a rail of slides you reorder by dragging, the chosen slide on a stage, and an inspector for its
@@ -68,7 +68,7 @@ export function slidesApp(id = 'slides', initial = 1, art = '/art/'): string {
   return `
 <div class="app app-slides" data-app="slides" id="${id}">
   ${titlebar({
-    start: `<span class="sl-product">${icon('i-slides')} Harbor decks</span>`,
+    start: `<span class="app-product">${icon('i-slides')} Harbor decks</span>`,
     title: 'Q1 review',
     end: `<button type="button" class="cz-button" command="show-modal" commandfor="${id}-show" data-present>${icon('i-present')}<span>Present</span></button>`,
   })}
@@ -82,7 +82,7 @@ export function slidesApp(id = 'slides', initial = 1, art = '/art/'): string {
   </div>
   <div class="cz-split app-body" data-persist="${id}-panes">
     <section class="cz-pane sl-rail-pane" id="${id}-rail" data-size="208" data-min="160" data-max="300" data-collapsible aria-label="Slides">
-      <div class="cz-sortable sl-rail" role="listbox" aria-label="Slides" id="${id}-list" data-loop="slides">
+      <div class="cz-sortable sl-rail" role="listbox" aria-label="Slides" id="${id}-list" data-loop="slides" data-label-moved="{name}, moved to {position} of {total}">
         ${SLIDES.map((s, i) => `<div class="sl-thumb" role="option" aria-selected="${i === initial}" tabindex="${i === initial ? 0 : -1}" aria-label="Slide ${i + 1}, ${s.title}"><span class="sl-number">${i + 1}</span><div class="sl-mini">${slide(s, i, art)}</div></div>`).join('\n        ')}
       </div>
     </section>
@@ -127,6 +127,7 @@ export function slidesApp(id = 'slides', initial = 1, art = '/art/'): string {
     <div class="cz-statusbar-start"><span class="cz-status-item" data-roll id="${id}-count">Slide ${initial + 1} of 6</span></div>
     <div class="cz-statusbar-end"><span class="cz-status-item">16∶9</span><span class="cz-status-item" data-size-label></span></div>
   </footer>
+  ${toasts}
   <dialog class="cz-dialog sl-presenter" id="${id}-show" aria-label="Presentation">
     <div class="sl-frame" data-presentation></div>
     <div class="sl-controls">
@@ -144,14 +145,16 @@ export function wireSlides(root: HTMLElement, options: { instant?: () => boolean
   const id = root.id;
   const list = document.getElementById(`${id}-list`);
   const stage = document.getElementById(`${id}-stage`);
-  const small = matchMedia('(max-width: 799.98px)');
+  // The rail lies along the bottom when the window is narrow, as its layout does: the window's width, not the screen's.
   const orient = () => {
     if (!list) return;
-    list.dataset.orientation = small.matches ? 'horizontal' : 'vertical';
-    list.setAttribute('aria-orientation', list.dataset.orientation);
+    const orientation = root.clientWidth < 800 ? 'horizontal' : 'vertical';
+    if (list.dataset.orientation === orientation) return;
+    list.dataset.orientation = orientation;
+    list.setAttribute('aria-orientation', orientation);
   };
   orient();
-  small.addEventListener('change', orient);
+  new ResizeObserver(orient).observe(root);
   const counter = document.getElementById(`${id}-count`);
   const name = document.getElementById(`${id}-name`);
   const input = root.querySelector<HTMLInputElement>('[data-title]');

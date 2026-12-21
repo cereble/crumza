@@ -19,27 +19,24 @@ interface TreeSelectDetail {
 /** The code editor's window. `id` keeps its parts' ids apart when it shows more than once on a page. */
 export const editorApp = (id = 'editor'): string => `
 <div class="app app-editor" data-app="editor" id="${id}">
-  <header class="cz-titlebar">
+  <header class="cz-titlebar" data-tips>
     <div class="cz-window-controls">
       <button type="button" class="cz-window-button" data-action="close" aria-label="Close"></button>
       <button type="button" class="cz-window-button" data-action="minimize" aria-label="Minimize"></button>
       <button type="button" class="cz-window-button" data-action="maximize" aria-label="Zoom"></button>
     </div>
     <div class="cz-titlebar-start">
-      <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-cz-pane-toggle="${id}-pane-side" aria-label="Toggle sidebar"><svg class="cz-icon" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+      <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-cz-pane-toggle="${id}-pane-side" aria-label="Toggle sidebar" data-tip="Sidebar ⌘B"><svg class="cz-icon" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
       <div class="cz-menubar" role="menubar" aria-label="Application">
         <button type="button" class="cz-menubar-item" role="menuitem" popovertarget="${id}-mb-file">File</button>
-        <button type="button" class="cz-menubar-item" role="menuitem" popovertarget="${id}-mb-edit">Edit</button>
-        <button type="button" class="cz-menubar-item" role="menuitem" popovertarget="${id}-mb-selection">Selection</button>
         <button type="button" class="cz-menubar-item" role="menuitem" popovertarget="${id}-mb-view">View</button>
         <button type="button" class="cz-menubar-item" role="menuitem" popovertarget="${id}-mb-go">Go</button>
-        <button type="button" class="cz-menubar-item" role="menuitem" popovertarget="${id}-mb-help">Help</button>
       </div>
     </div>
     <div class="cz-titlebar-title"><span id="${id}-win-title">page.tsx</span><span class="cz-titlebar-state" id="${id}-win-state">harbor-web</span></div>
     <div class="cz-titlebar-end">
-      <button type="button" class="cz-button win-search" data-variant="soft" data-size="sm" aria-label="Search files"><svg class="cz-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search harbor-web</span><span class="cz-menu-hint">⌘P</span></button>
-      <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-cz-pane-toggle="${id}-pane-ai" aria-label="Toggle assistant"><svg class="cz-icon" aria-hidden="true"><use href="#i-panel-right"/></svg></button>
+      <button type="button" class="cz-button win-search" data-variant="soft" data-size="sm" aria-label="Search files" command="show-modal" commandfor="${id}-palette"><svg class="cz-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search harbor-web</span><span class="cz-menu-hint">⌘P</span></button>
+      <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" data-cz-pane-toggle="${id}-pane-ai" aria-label="Toggle assistant" data-tip="Assistant ⌥⌘B"><svg class="cz-icon" aria-hidden="true"><use href="#i-panel-right"/></svg></button>
     </div>
   </header>
 
@@ -61,10 +58,9 @@ export const editorApp = (id = 'editor'): string => `
         <nav class="cz-sidebar" aria-label="Explorer">
           <div class="cz-sidebar-head">
             <span class="cz-sidebar-title">Explorer</span>
-            <div class="cz-sidebar-actions">
-              <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New file" id="${id}-new-file"><svg class="cz-icon" aria-hidden="true"><use href="#i-file-plus"/></svg></button>
-              <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New folder"><svg class="cz-icon" aria-hidden="true"><use href="#i-folder-plus"/></svg></button>
-              <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Collapse folders" id="${id}-collapse-all"><svg class="cz-icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+            <div class="cz-sidebar-actions" data-tips>
+              <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New file" data-tip="New file" id="${id}-new-file"><svg class="cz-icon" aria-hidden="true"><use href="#i-file-plus"/></svg></button>
+              <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Collapse folders" data-tip="Collapse folders" id="${id}-collapse-all"><svg class="cz-icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
             </div>
           </div>
           <details class="cz-sidebar-section">
@@ -78,7 +74,7 @@ export const editorApp = (id = 'editor'): string => `
             <summary class="cz-sidebar-heading">harbor-web</summary>
             <div class="cz-sidebar-body" data-cz-contextmenu="${id}-ctx-tree">
               <!-- biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the WAI-ARIA tree pattern on a list, readable without script -->
-              <ul class="cz-tree" role="tree" aria-label="Files" aria-multiselectable="true" id="${id}-files" data-loop="tree">
+              <ul class="cz-tree" role="tree" aria-label="Files" aria-multiselectable="true" id="${id}-files" data-loop="tree" data-label-rename="Rename {name}" data-label-moved="{name}, moved to {position} of {total}">
                 <li class="cz-tree-item" role="treeitem" tabindex="-1" aria-expanded="true">
                   <span class="cz-tree-row"><svg class="cz-icon" aria-hidden="true"><use href="#i-folder"/></svg><span class="cz-tree-label">src</span></span>
                   <!-- biome-ignore lint/a11y/useSemanticElements: a tree's group of items, as the WAI-ARIA tree pattern writes it -->
@@ -139,7 +135,7 @@ export const editorApp = (id = 'editor'): string => `
       <section class="cz-pane win-center" aria-label="Editor">
         <div class="cz-split win-vsplit" data-orientation="vertical" data-persist="${id}-editor">
           <div class="cz-pane win-editor">
-            <div class="cz-doctabs" role="tablist" aria-label="Open files" id="${id}-tabs" data-loop="tabs">
+            <div class="cz-doctabs" role="tablist" aria-label="Open files" id="${id}-tabs" data-loop="tabs" data-label-moved="{name}, moved to {position} of {total}">
               <div class="cz-doctab" role="tab" tabindex="0" aria-selected="true" data-file="page" data-edited><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg><span class="cz-doctab-label">page.tsx</span><span class="cz-doctab-close"></span></div>
               <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false" data-file="invoices"><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg><span class="cz-doctab-label">invoices.tsx</span><span class="cz-doctab-close"></span></div>
               <div class="cz-doctab" role="tab" tabindex="-1" aria-selected="false" data-file="api" data-edited><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg><span class="cz-doctab-label">api.ts</span><span class="cz-doctab-close"></span></div>
@@ -148,14 +144,7 @@ export const editorApp = (id = 'editor'): string => `
             <div class="win-crumbs">
               <nav class="win-path" aria-label="Path" id="${id}-path"><span>src</span><span>app</span><span>page.tsx</span></nav>
               <div class="cz-toolbar" role="toolbar" aria-label="Editor" data-tips>
-                <!-- biome-ignore lint/a11y/useSemanticElements: a group inside a toolbar, as WAI-ARIA writes it -->
-                <div class="cz-toolbar-group" role="group" aria-label="View" data-single>
-                  <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-pressed="true" aria-label="Code" data-tip="Code"><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg></button>
-                  <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-pressed="false" aria-label="Preview" data-tip="Preview ⇧⌘V"><svg class="cz-icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
-                </div>
-                <hr class="cz-toolbar-sep" aria-orientation="vertical">
-                <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-pressed="false" aria-label="Word wrap" data-tip="Word wrap ⌥Z"><svg class="cz-icon" aria-hidden="true"><use href="#i-align-left"/></svg></button>
-                <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Split editor" data-tip="Split editor ⌘"><svg class="cz-icon" aria-hidden="true"><use href="#i-split"/></svg></button>
+                <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-pressed="false" aria-label="Word wrap" data-tip="Word wrap ⌥Z" data-wrap><svg class="cz-icon" aria-hidden="true"><use href="#i-align-left"/></svg></button>
                 <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Toggle panel" data-tip="Panel ⌘J" data-cz-pane-toggle="${id}-pane-panel"><svg class="cz-icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
               </div>
             </div>
@@ -169,9 +158,8 @@ export const editorApp = (id = 'editor'): string => `
                   <button type="button" class="cz-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="${id}-panel-problems" id="${id}-tab-problems">Problems</button>
                   <button type="button" class="cz-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="${id}-panel-output" id="${id}-tab-output">Output</button>
               </div>
-              <div class="cz-toolbar" role="toolbar" aria-label="Panel actions">
-                <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New terminal"><svg class="cz-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
-                <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Close panel" data-cz-pane-toggle="${id}-pane-panel"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+              <div class="cz-toolbar" role="toolbar" aria-label="Panel actions" data-tips>
+                <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="Close panel" data-tip="Close panel ⌘J" data-cz-pane-toggle="${id}-pane-panel"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
               </div>
             </div>
             <div class="win-terminal" id="${id}-panel-terminal" role="tabpanel" aria-labelledby="${id}-tab-terminal">
@@ -196,7 +184,6 @@ export const editorApp = (id = 'editor'): string => `
         <div class="win-ai-head">
           <svg class="cz-icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
           <span>Assistant</span>
-          <button type="button" class="cz-button" data-variant="ghost" data-icon data-size="sm" aria-label="New chat"><svg class="cz-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
         </div>
         <div class="win-ai-log">
           <div class="win-ai-me">Show a loading state in the invoice table while it fetches.</div>
@@ -207,8 +194,8 @@ export const editorApp = (id = 'editor'): string => `
               <div class="win-ai-file"><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg><span>page.tsx</span><span class="win-ai-plus">+2</span><span class="win-ai-minus">−1</span></div>
             </div>
             <div class="win-ai-actions">
-              <button type="button" class="cz-button" data-size="sm">Apply</button>
-              <button type="button" class="cz-button" data-variant="ghost" data-size="sm">Review changes</button>
+              <button type="button" class="cz-button" data-size="sm" data-toast="Changes applied to two files">Apply</button>
+              <button type="button" class="cz-button" data-variant="ghost" data-size="sm" data-review>Review changes</button>
             </div>
           </div>
         </div>
@@ -221,63 +208,55 @@ export const editorApp = (id = 'editor'): string => `
 
   <footer class="cz-statusbar">
     <div class="cz-statusbar-start">
-      <button type="button" class="cz-status-item"><svg class="cz-icon" aria-hidden="true"><use href="#i-git-branch"/></svg>main</button>
-      <button type="button" class="cz-status-item"><svg class="cz-icon" aria-hidden="true"><use href="#i-sync"/></svg>2 to push</button>
-      <button type="button" class="cz-status-item"><svg class="cz-icon" aria-hidden="true"><use href="#i-warning"/></svg>2</button>
+      <span class="cz-status-item"><svg class="cz-icon" aria-hidden="true"><use href="#i-git-branch"/></svg>main</span>
+      <button type="button" class="cz-status-item" data-toast="Pushed two commits to main"><svg class="cz-icon" aria-hidden="true"><use href="#i-sync"/></svg>2 to push</button>
+      <button type="button" class="cz-status-item" data-problems><svg class="cz-icon" aria-hidden="true"><use href="#i-warning"/></svg>2</button>
     </div>
     <div class="cz-statusbar-end">
-      <button type="button" class="cz-status-item" data-roll id="${id}-cursor-pos" data-loop="cursor">Ln 12, Col 18</button>
-      <button type="button" class="cz-status-item">Spaces: 2</button>
-      <button type="button" class="cz-status-item">UTF-8</button>
-      <button type="button" class="cz-status-item">TypeScript JSX</button>
+      <span class="cz-status-item" data-roll id="${id}-cursor-pos" data-loop="cursor">Ln 12, Col 18</span>
+      <span class="cz-status-item">Spaces: 2</span>
+      <span class="cz-status-item">UTF-8</span>
+      <span class="cz-status-item">TypeScript JSX</span>
     </div>
   </footer>
+  <ol class="cz-toaster app-toasts" aria-label="Notifications" aria-live="polite"></ol>
 </div>
+
+<!-- The command palette: files to open and things to do, from the search field, the menus or ⌘P. -->
+<dialog class="cz-command" id="${id}-palette" aria-label="Command palette">
+  <div class="cz-command-search">
+    <svg class="cz-icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="text" placeholder="Search files and commands" aria-label="Search" autocomplete="off">
+    <kbd class="cz-kbd">Esc</kbd>
+  </div>
+  <div class="cz-command-list" role="listbox" aria-label="Results">
+    <div class="cz-command-group" role="group" aria-labelledby="${id}-palette-files">
+      <div class="cz-command-heading" id="${id}-palette-files">Files</div>
+      ${['page', 'invoices', 'api', 'globals'].map((file) => `<div class="cz-command-item" data-value="${file}">${'<svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg>'}${file === 'page' ? 'page.tsx' : file === 'invoices' ? 'invoices.tsx' : file === 'api' ? 'api.ts' : 'globals.css'}</div>`).join('')}
+    </div>
+    <div class="cz-command-group" role="group" aria-labelledby="${id}-palette-commands">
+      <div class="cz-command-heading" id="${id}-palette-commands">Commands</div>
+      <div class="cz-command-item" data-value="sidebar" data-keywords="explorer hide show"><svg class="cz-icon" aria-hidden="true"><use href="#i-sidebar"/></svg>Toggle the sidebar<span class="cz-menu-hint">⌘B</span></div>
+      <div class="cz-command-item" data-value="panel" data-keywords="terminal hide show"><svg class="cz-icon" aria-hidden="true"><use href="#i-panel"/></svg>Toggle the panel<span class="cz-menu-hint">⌘J</span></div>
+      <div class="cz-command-item" data-value="assistant" data-keywords="chat ai hide show"><svg class="cz-icon" aria-hidden="true"><use href="#i-panel-right"/></svg>Toggle the assistant</div>
+      <div class="cz-command-item" data-value="new-file" data-keywords="create add"><svg class="cz-icon" aria-hidden="true"><use href="#i-file-plus"/></svg>New file</div>
+    </div>
+    <div class="cz-command-empty" hidden>Nothing matches. Try another word.</div>
+  </div>
+</dialog>
 
 <!-- The menu bar's menus. -->
 <div class="cz-popover cz-menu" id="${id}-mb-file" popover role="menu" aria-label="File">
-  <button type="button" class="cz-menu-item" role="menuitem">New file<span class="cz-menu-hint">⌘N</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">New window<span class="cz-menu-hint">⇧⌘N</span></button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="new-file">New file<span class="cz-menu-hint">⌘N</span></button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="open">Open…<span class="cz-menu-hint">⌘P</span></button>
   <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem">Open…<span class="cz-menu-hint">⌘O</span></button>
-  <div class="cz-menu-sub" role="none">
-    <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu">Open recent</button>
-    <div class="cz-popover cz-menu" popover role="menu" aria-label="Open recent">
-      <button type="button" class="cz-menu-item" role="menuitem">harbor-web<span class="cz-menu-hint">~/projects</span></button>
-      <button type="button" class="cz-menu-item" role="menuitem">harbor-api<span class="cz-menu-hint">~/projects</span></button>
-      <button type="button" class="cz-menu-item" role="menuitem">design-notes.md<span class="cz-menu-hint">~/Documents</span></button>
-      <hr class="cz-menu-sep">
-      <button type="button" class="cz-menu-item" role="menuitem">Clear recent</button>
-    </div>
-  </div>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="save" data-toast="Saved">Save<span class="cz-menu-hint">⌘S</span></button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-toast="All files saved">Save all<span class="cz-menu-hint">⌥⌘S</span></button>
   <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem">Save<span class="cz-menu-hint">⌘S</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Save as…<span class="cz-menu-hint">⇧⌘S</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Save all<span class="cz-menu-hint">⌥⌘S</span></button>
-  <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem">Close editor<span class="cz-menu-hint">⌘W</span></button>
-</div>
-<div class="cz-popover cz-menu" id="${id}-mb-edit" popover role="menu" aria-label="Edit">
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-undo"/></svg>Undo<span class="cz-menu-hint">⌘Z</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-redo"/></svg>Redo<span class="cz-menu-hint">⇧⌘Z</span></button>
-  <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-scissors"/></svg>Cut<span class="cz-menu-hint">⌘X</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy<span class="cz-menu-hint">⌘C</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>Paste<span class="cz-menu-hint">⌘V</span></button>
-  <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-search"/></svg>Find<span class="cz-menu-hint">⌘F</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem" disabled><svg class="cz-icon" aria-hidden="true"><use href="#i-sync"/></svg>Replace<span class="cz-menu-hint">⌥⌘F</span></button>
-</div>
-<div class="cz-popover cz-menu" id="${id}-mb-selection" popover role="menu" aria-label="Selection">
-  <button type="button" class="cz-menu-item" role="menuitem">Select all<span class="cz-menu-hint">⌘A</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Expand selection<span class="cz-menu-hint">⌃⇧→</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Shrink selection<span class="cz-menu-hint">⌃⇧←</span></button>
-  <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem">Add cursor above<span class="cz-menu-hint">⌥⌘↑</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Add cursor below<span class="cz-menu-hint">⌥⌘↓</span></button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="close">Close editor<span class="cz-menu-hint">⌘W</span></button>
 </div>
 <div class="cz-popover cz-menu" id="${id}-mb-view" popover role="menu" aria-label="View">
-  <button type="button" class="cz-menu-item" role="menuitem">Command palette<span class="cz-menu-hint">⇧⌘P</span></button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="open">Command palette<span class="cz-menu-hint">⌘P</span></button>
   <hr class="cz-menu-sep">
   <div class="cz-menu-label" role="presentation">Layout</div>
   <button type="button" class="cz-menu-item" role="menuitemcheckbox" aria-checked="true" data-value="sidebar">Sidebar<span class="cz-menu-hint">⌘B</span></button>
@@ -292,51 +271,31 @@ export const editorApp = (id = 'editor'): string => `
     <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="false" data-value="dark">Dark</button>
     <button type="button" class="cz-menu-item" role="menuitemradio" aria-checked="true" data-value="system">Match the system</button>
   </div>
-  <hr class="cz-menu-sep">
-  <div class="cz-menu-sub" role="none">
-    <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu">Zoom</button>
-    <div class="cz-popover cz-menu" popover role="menu" aria-label="Zoom">
-      <button type="button" class="cz-menu-item" role="menuitem">Zoom in<span class="cz-menu-hint">⌘=</span></button>
-      <button type="button" class="cz-menu-item" role="menuitem">Zoom out<span class="cz-menu-hint">⌘−</span></button>
-      <button type="button" class="cz-menu-item" role="menuitem">Actual size<span class="cz-menu-hint">⌘0</span></button>
-    </div>
-  </div>
 </div>
 <div class="cz-popover cz-menu" id="${id}-mb-go" popover role="menu" aria-label="Go">
-  <button type="button" class="cz-menu-item" role="menuitem">Back<span class="cz-menu-hint">⌃−</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Forward<span class="cz-menu-hint">⌃⇧−</span></button>
-  <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem">Go to file<span class="cz-menu-hint">⌘P</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Go to symbol<span class="cz-menu-hint">⇧⌘O</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem">Go to line<span class="cz-menu-hint">⌃G</span></button>
-</div>
-<div class="cz-popover cz-menu" id="${id}-mb-help" popover role="menu" aria-label="Help">
-  <button type="button" class="cz-menu-item" role="menuitem">Welcome</button>
-  <button type="button" class="cz-menu-item" role="menuitem">Documentation</button>
-  <button type="button" class="cz-menu-item" role="menuitem">Keyboard shortcuts<span class="cz-menu-hint">⌘K ⌘S</span></button>
-  <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem">About harbor-web</button>
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="open">Go to file<span class="cz-menu-hint">⌘P</span></button>
+  <div class="cz-menu-sub" role="none">
+    <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu">Open recent</button>
+    <div class="cz-popover cz-menu" popover role="menu" aria-label="Open recent">
+      <button type="button" class="cz-menu-item" role="menuitem" data-value="invoices">invoices.tsx<span class="cz-menu-hint">components</span></button>
+      <button type="button" class="cz-menu-item" role="menuitem" data-value="api">api.ts<span class="cz-menu-hint">lib</span></button>
+      <button type="button" class="cz-menu-item" role="menuitem" data-value="globals">globals.css<span class="cz-menu-hint">app</span></button>
+    </div>
+  </div>
 </div>
 
 <!-- The explorer's right-click menu. -->
 <div class="cz-popover cz-menu" id="${id}-ctx-tree" role="menu" aria-label="File actions">
   <button type="button" class="cz-menu-item" role="menuitem" data-value="new-file"><svg class="cz-icon" aria-hidden="true"><use href="#i-file-plus"/></svg>New file</button>
-  <button type="button" class="cz-menu-item" role="menuitem" data-value="new-folder"><svg class="cz-icon" aria-hidden="true"><use href="#i-folder-plus"/></svg>New folder</button>
   <hr class="cz-menu-sep">
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-scissors"/></svg>Cut<span class="cz-menu-hint">⌘X</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy<span class="cz-menu-hint">⌘C</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem" disabled><svg class="cz-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>Paste<span class="cz-menu-hint">⌘V</span></button>
-  <hr class="cz-menu-sep">
+  <button type="button" class="cz-menu-item" role="menuitem" data-value="open-file"><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg>Open</button>
   <div class="cz-menu-sub" role="none">
-    <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu"><svg class="cz-icon" aria-hidden="true"><use href="#i-share"/></svg>Open with</button>
-    <div class="cz-popover cz-menu" popover role="menu" aria-label="Open with">
-      <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-code"/></svg>Code editor</button>
-      <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-eye"/></svg>Preview</button>
-      <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-doc"/></svg>Plain text</button>
+    <button type="button" class="cz-menu-item" role="menuitem" aria-haspopup="menu"><svg class="cz-icon" aria-hidden="true"><use href="#i-link"/></svg>Copy</button>
+    <div class="cz-popover cz-menu" popover role="menu" aria-label="Copy">
+      <button type="button" class="cz-menu-item" role="menuitem" data-value="copy-path" data-toast="Path copied">Path<span class="cz-menu-hint">⌥⌘C</span></button>
+      <button type="button" class="cz-menu-item" role="menuitem" data-value="copy-name" data-toast="Name copied">Name</button>
     </div>
   </div>
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-reveal"/></svg>Reveal in Finder<span class="cz-menu-hint">⌥⌘R</span></button>
-  <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-link"/></svg>Copy path<span class="cz-menu-hint">⌥⌘C</span></button>
   <hr class="cz-menu-sep">
   <button type="button" class="cz-menu-item" role="menuitem" data-value="rename"><svg class="cz-icon" aria-hidden="true"><use href="#i-edit"/></svg>Rename<span class="cz-menu-hint">F2</span></button>
   <button type="button" class="cz-menu-item" role="menuitem" data-value="delete" data-tone="danger"><svg class="cz-icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete<span class="cz-menu-hint">⌘⌫</span></button>
@@ -499,6 +458,15 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
   });
 
   // Right-click actions on the files.
+  const ancestors = (item: HTMLElement): HTMLElement[] => {
+    const found: HTMLElement[] = [];
+    let at = item.parentElement?.closest<HTMLElement>('[role="treeitem"]');
+    while (at) {
+      found.push(at);
+      at = at.parentElement?.closest<HTMLElement>('[role="treeitem"]');
+    }
+    return found;
+  };
   const focusedItem = (): HTMLElement | null =>
     tree?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ??
     tree?.querySelector<HTMLElement>('[aria-selected="true"]') ??
@@ -517,12 +485,36 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
     item.style.setProperty('--cz-depth', host === tree ? '0' : '1');
     item.dispatchEvent(new CustomEvent('cz:rename-request', { bubbles: true }));
   };
+  // The right-click menu acts on the file it was asked for: the row under the pointer or the finger, which takes the
+  // tree's focus as a file does when it is clicked. Asked for from the keys, it acts on the row that has the focus.
+  const files = root.querySelector<HTMLElement>(`[data-cz-contextmenu="${id}-ctx-tree"]`);
+  let asked: HTMLElement | null = null;
+  const ask = (event: Event): void => {
+    asked = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="treeitem"]') : null;
+    if (event.type === 'contextmenu') asked?.focus({ preventScroll: true });
+  };
+  files?.addEventListener('contextmenu', ask, { capture: true });
+  files?.addEventListener('pointerdown', (event) => event.pointerType === 'touch' && ask(event), { capture: true });
+  files?.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) asked = null;
+    },
+    { capture: true },
+  );
   byId('ctx-tree')?.addEventListener('cz:select', (event) => {
     const { value } = (event as CustomEvent<MenuSelectDetail>).detail;
-    const item = focusedItem();
+    const item = asked?.isConnected ? asked : focusedItem();
     if (value === 'rename' && item) item.dispatchEvent(new CustomEvent('cz:rename-request', { bubbles: true }));
     else if (value === 'new-file') newFile();
     else if (value === 'delete' && item) item.remove();
+    else if (value === 'open-file' && item?.dataset.file) open(item.dataset.file);
+    else if ((value === 'copy-path' || value === 'copy-name') && item) {
+      const names = [item, ...(value === 'copy-path' ? ancestors(item) : [])].map(
+        (each) => each.querySelector(':scope > .cz-tree-row .cz-tree-label')?.textContent ?? '',
+      );
+      void navigator.clipboard?.writeText(names.reverse().join('/')).catch(() => {});
+    }
   });
   byId('new-file')?.addEventListener('click', newFile);
   byId('collapse-all')?.addEventListener('click', () => {
@@ -548,6 +540,8 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
       options.setMode?.(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   });
   document.addEventListener('cz:resize', (event) => {
+    // A pane's, from the split view: a canvas fires cz:resize too, with other details.
+    if (!(event.target instanceof HTMLElement) || !event.target.matches('.cz-pane')) return;
     const { pane, collapsed } = (event as CustomEvent<ResizeDetail>).detail;
     const name = Object.entries(PANES).find(([, id]) => id === pane.id)?.[0];
     view?.querySelector(`[data-value="${name}"]`)?.setAttribute('aria-checked', String(!collapsed));
@@ -559,6 +553,52 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
     if (!pane) return;
     event.preventDefault();
     document.dispatchEvent(new CustomEvent('cz:pane', { detail: { id: pane } }));
+  });
+
+  // Word wrap, from the toolbar or the View menu, folds long lines into the width the code has.
+  const wrapButton = root.querySelector<HTMLElement>('[data-wrap]');
+  const wrapRow = view?.querySelector<HTMLElement>('[data-value="wrap"]');
+  const wrap = (on: boolean): void => {
+    code?.toggleAttribute('data-wrap', on);
+    wrapButton?.setAttribute('aria-pressed', String(on));
+    wrapRow?.setAttribute('aria-checked', String(on));
+  };
+  wrapButton?.addEventListener('click', () => wrap(wrapButton.getAttribute('aria-pressed') !== 'true'));
+  view?.addEventListener('cz:select', (event) => {
+    const { value, checked } = (event as CustomEvent<MenuSelectDetail>).detail;
+    if (value === 'wrap') wrap(checked === true);
+  });
+
+  // The palette opens files and runs the commands the menus name, from the search field, the menus or ⌘P.
+  const search = root.querySelector<HTMLElement>('.win-search');
+  const act = (value: string): void => {
+    const pane = PANES[value];
+    if (value === 'open') search?.click();
+    else if (value === 'new-file') newFile();
+    else if (value === 'close') tabs?.querySelector<HTMLElement>('[aria-selected="true"] .cz-doctab-close')?.click();
+    else if (value === 'save') tabs?.querySelector('[aria-selected="true"]')?.removeAttribute('data-edited');
+    else if (pane) document.dispatchEvent(new CustomEvent('cz:pane', { detail: { id: pane } }));
+    else if (FILES[value]) open(value);
+  };
+  for (const menu of [byId('palette'), byId('mb-file'), byId('mb-go')]) {
+    menu?.addEventListener('cz:select', (event) => act((event as CustomEvent<MenuSelectDetail>).detail.value));
+  }
+  // ⌘P belongs to the editor while it is the window last pressed or focused, as a desktop app's shortcuts do.
+  let current = false;
+  const claim = (event: Event): void => {
+    current = event.target instanceof Node && root.contains(event.target);
+  };
+  document.addEventListener('pointerdown', claim, true);
+  document.addEventListener('focusin', claim);
+  document.addEventListener('keydown', (event) => {
+    if (!current || !(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'p') return;
+    event.preventDefault();
+    search?.click();
+  });
+  root.querySelector('[data-review]')?.addEventListener('click', () => open('invoices'));
+  root.querySelector('[data-problems]')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('cz:pane', { detail: { id: `${id}-pane-panel`, collapsed: false } }));
+    byId('tab-problems')?.click();
   });
 
   render('page');

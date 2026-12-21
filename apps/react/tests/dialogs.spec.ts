@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { motionEnds, openPage } from './page.ts';
 
 // Where things land is waited for, so a slow machine only takes longer.
 const settles = { timeout: 3000 } as const;
@@ -46,8 +46,8 @@ test('dialog: a click on the backdrop closes it, a drag from inside does not; on
   await expect(terms).toBeVisible();
   await page.keyboard.press('Escape');
   await page.mouse.click(8, 8);
-  // Closing takes a fifth of a second; this one is still open well after.
-  await page.waitForTimeout(500);
+  // A dialog that closed would shrink away first; once its motion has ended, this one is still open.
+  await motionEnds(terms);
   await expect(terms).toBeVisible();
   await terms.getByRole('button', { name: 'Accept' }).click();
   await expect(terms).toBeHidden();
@@ -56,6 +56,8 @@ test('dialog: a click on the backdrop closes it, a drag from inside does not; on
 test('sheet: slides in; a short drag springs back, a long one throws it away and tells the parent', async ({
   page,
 }) => {
+  // The speed a drag lets go at is read from the page's clock, which the test moves.
+  await page.clock.install();
   await openPage(page);
   const sheet = page.locator('#sheet-bottom');
   const drag = () =>
@@ -69,14 +71,21 @@ test('sheet: slides in; a short drag springs back, a long one throws it away and
   const x = grabber.x + grabber.width / 2;
   const y = grabber.y + grabber.height / 2;
 
-  // A short drag that slows down before letting go: it follows, then goes back to rest.
+  // A short drag that slows down before letting go: it follows, then goes back to rest. The sheet reads the hand's
+  // speed from the page's clock, which stops here and moves only as the test moves it: a quick 40 px, a tenth of a
+  // second at rest, and a last pixel.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y + 40, { steps: 4 });
+  for (let step = 1; step <= 4; step++) {
+    await page.clock.runFor(8);
+    await page.mouse.move(x, y + step * 10);
+  }
   expect(await drag()).toBeGreaterThan(20);
-  await page.waitForTimeout(100);
+  await page.clock.runFor(100);
   await page.mouse.move(x, y + 41);
   await page.mouse.up();
+  await page.clock.resume();
   await expect.poll(drag, settles).toBeLessThan(1);
   await expect(page.locator('#sheet-value')).toHaveText('open');
 
@@ -178,6 +187,16 @@ test('toast: its action runs and takes it away', async ({ page }) => {
   await archived.getByRole('button', { name: 'Undo' }).click();
   await expect(list.locator('.cz-toast', { hasText: 'Restored' })).toHaveCount(1);
   await expect(archived).toHaveCount(0);
+});
+
+test('toast: an urgent one is read out at once, and the list still holds only list items', async ({ page }) => {
+  await openPage(page);
+  const list = page.locator('ol.cz-toaster');
+  await page.locator('#toast-urgent').click();
+  const toast = list.locator('.cz-toast', { hasText: 'Upload failed' });
+  await expect(toast).toHaveCount(1);
+  await expect(toast).not.toHaveAttribute('role');
+  await expect(toast.locator('[role="alert"]')).toHaveText('Upload failed');
 });
 
 test('toast: one raised while a modal dialog is open moves into it, and goes home when it closes', async ({ page }) => {

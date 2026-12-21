@@ -1,0 +1,131 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Book ribbon. */
+  .cz-ani-book-ribbon {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-book-ribbon [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.28, 1);
+  }
+  .cz-ani-book-ribbon [data-part="book"] {
+    --cz-ani-track: cz-ani-book-ribbon-book;
+  }
+  .cz-ani-book-ribbon [data-part="cover"] {
+    --cz-ani-track: cz-ani-book-ribbon-cover;
+    transform-origin: 4px 18.4px;
+  }
+  .cz-ani-book-ribbon [data-part="tab"] {
+    --cz-ani-track: cz-ani-book-ribbon-tab;
+  }
+  .cz-ani-book-ribbon [data-part="tail"] {
+    --cz-ani-track: cz-ani-book-ribbon-tail;
+  }
+  .cz-ani-book-ribbon [data-part="leaf"] {
+    --cz-ani-track: cz-ani-book-ribbon-leaf;
+  }
+  @keyframes cz-ani-book-ribbon-book {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(-0.6px, 0.35px) rotate(3deg);
+    }
+    31%,
+    58% {
+      transform: translate(1.05px, 0.91px);
+    }
+    73% {
+      transform: translate(-0.38px, -0.3px) rotate(-4deg);
+    }
+    84% {
+      transform: translate(0.1px, 0.42px) rotate(2deg);
+    }
+  }
+  @keyframes cz-ani-book-ribbon-cover {
+    0%,
+    12%,
+    69%,
+    100% {
+      transform: none;
+    }
+    30% {
+      transform: rotate(-9deg);
+    }
+    42% {
+      transform: rotate(-7deg);
+    }
+    56% {
+      transform: rotate(-8.6deg);
+    }
+    76% {
+      transform: rotate(-2.1deg);
+    }
+    87% {
+      transform: none;
+    }
+  }
+  @keyframes cz-ani-book-ribbon-tab {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translateX(-0.6px);
+    }
+    42% {
+      transform: translateX(1.4px);
+    }
+    61% {
+      transform: translateX(0.97px);
+    }
+    77% {
+      transform: translateX(-0.95px);
+    }
+    89% {
+      transform: translateX(0.38px);
+    }
+  }
+  @keyframes cz-ani-book-ribbon-tail {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translateY(0.93px);
+    }
+    32% {
+      transform: translateY(-1.98px);
+    }
+    56% {
+      transform: translateY(1.22px);
+    }
+    70% {
+      transform: translateY(-1.1px);
+    }
+    80% {
+      transform: translateY(0.74px);
+    }
+    89% {
+      transform: translateY(-0.22px);
+    }
+  }
+  @keyframes cz-ani-book-ribbon-leaf {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    24%,
+    62% {
+      opacity: 0;
+      transform: translateX(-1.8px);
+    }
+    32%,
+    54% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

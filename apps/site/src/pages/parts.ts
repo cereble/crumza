@@ -1,6 +1,6 @@
 /** Small pieces of markup the pages share. */
 
-export const icon = (name: string): string => `<svg class="cz-icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+export { icon } from '../docs/render.ts';
 
 /** The mark's outline: a rounded square with a bite out of its corner, a crumb. */
 export const MARK_PATH = 'M9 4h12a7 7 0 0 0 7 7v12a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z';
@@ -17,4 +17,4 @@ const COPY_ICON =
 
 /** An inline value to copy, such as a command, inside the sentence that asks for it. */
 export const copy = (value: string): string =>
-  `<button type="button" class="cz-copy" aria-label="Copy ${value}"><code>${value}</code>${COPY_ICON}<span class="cz-sr" aria-live="polite"></span></button>`;
+  `<button type="button" class="cz-copy" aria-label="Copy ${value}" data-label-copied="Copied" data-label-failed="Could not copy. The text is selected."><code>${value}</code>${COPY_ICON}<span class="cz-sr" aria-live="polite"></span></button>`;

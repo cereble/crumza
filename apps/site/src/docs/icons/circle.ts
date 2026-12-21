@@ -6,11 +6,5 @@ export const circle: IconDoc = {
   group: 'Design',
   summary: 'Inserts a circle on the canvas.',
   tags: ['circle', 'inserts', 'canvas'],
-  designs: [
-    {
-      id: 'circle',
-      label: 'Circle',
-      motion: 'Two halves fold into a semicircle, rock together and swing back open.',
-    },
-  ],
+  motion: 'Two halves fold into a semicircle, rock together and swing back open.',
 };

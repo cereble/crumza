@@ -1,13 +1,18 @@
-import { anchor, anchors, noop, origin, placeBelow } from '../lib/dom.ts';
+import { anchor, follow, noop, origin, placeBelow, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import type { Disposer } from '../lib/motion/env.ts';
+import { claimEscape } from '../lib/overlays.ts';
 
 const byId = (id: string | undefined): HTMLElement | null => (id ? document.getElementById(id) : null);
 
+/** The inline styles script placement writes where CSS anchor positioning is missing. */
+const PLACED = ['position', 'margin', 'top', 'left'] as const;
+
 /**
  * A hover card: after a short wait on `trigger`, or at once when focus lands on it, `card` (a `popover="manual"`)
- * grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape. A finger
- * never hovers: on a touch screen a tap follows the link, as links do there.
+ * grows out of it. It stays while the pointer is on either, and leaves after a grace period or on Escape, which it
+ * uses up: a dialog around it stays open. A finger never hovers: on a touch screen a tap follows the link, as links
+ * do there.
  */
 export function hoverCard(
   trigger: HTMLElement,
@@ -15,31 +20,37 @@ export function hoverCard(
   options: { readonly delay?: number; readonly grace?: number } = {},
 ): Disposer {
   const { delay = 500, grace = 250 } = options;
-  anchor(trigger, card);
-  trigger.setAttribute('aria-expanded', 'false');
+  const controller = new AbortController();
+  const { signal } = controller;
+  const t = track(signal);
+  const untie = anchor(trigger, card);
   let wait = 0;
   let leave = 0;
+  let unfollow: Disposer = noop;
+  let release: () => void = noop;
+  const hide = (): void => {
+    window.clearTimeout(wait);
+    release();
+    release = noop;
+    unfollow();
+    unfollow = noop;
+    if (card.matches(':popover-open')) card.hidePopover();
+  };
   const show = (): void => {
     window.clearTimeout(leave);
     if (card.matches(':popover-open')) return;
-    card.style.setProperty('--cz-origin', origin(trigger, 220));
+    t.style(card, '--cz-origin', origin(trigger, 220));
     card.showPopover();
-    if (!anchors()) placeBelow(trigger, card, 6);
-    trigger.setAttribute('aria-expanded', 'true');
-  };
-  const hide = (): void => {
-    window.clearTimeout(wait);
-    if (!card.matches(':popover-open')) return;
-    card.hidePopover();
-    trigger.setAttribute('aria-expanded', 'false');
+    for (const property of PLACED) t.style(card, property, card.style.getPropertyValue(property) || null);
+    unfollow = follow(trigger, card, (target, floating) => placeBelow(target, floating, 6));
+    // Escape is the card's while it shows: it closes the card and nothing under it.
+    release = claimEscape(card, hide);
   };
   const later = (): void => {
     window.clearTimeout(wait);
     window.clearTimeout(leave);
     leave = window.setTimeout(hide, grace);
   };
-  const controller = new AbortController();
-  const { signal } = controller;
   const mouse = (run: () => void) => (event: PointerEvent) => {
     if (event.pointerType !== 'touch') run();
   };
@@ -68,11 +79,14 @@ export function hoverCard(
   trigger.addEventListener('blur', away, { signal });
   card.addEventListener('focusin', () => window.clearTimeout(leave), { signal });
   card.addEventListener('focusout', away, { signal });
-  document.addEventListener('keydown', (event) => event.key === 'Escape' && hide(), { signal });
+  // Escape also calls off a card about to show; a shown card takes Escape through its claim.
+  document.addEventListener('keydown', (event) => event.key === 'Escape' && window.clearTimeout(wait), { signal });
   return () => {
-    controller.abort();
-    window.clearTimeout(wait);
+    // A card left open would have nothing to close it: no Escape, no pointer leaving.
+    hide();
     window.clearTimeout(leave);
+    untie();
+    controller.abort();
   };
 }
 

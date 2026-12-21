@@ -18,7 +18,7 @@ export const multiSelect: ComponentDoc = {
       html: `
 <div class="cz-field">
   <label class="cz-field-label" id="multi-select-labels-label" for="multi-select-labels">Labels</label>
-  <div class="cz-multi-select" data-name="labels" data-placeholder="Add labels">
+  <div class="cz-multi-select" data-name="labels" data-placeholder="Add labels" data-label-count="{count} chosen" data-label-remove="Remove {label}">
     <div class="cz-multi-select-field">
       <button class="cz-multi-select-trigger" type="button" id="multi-select-labels" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="multi-select-labels-list" aria-labelledby="multi-select-labels-label multi-select-labels-value"><span class="cz-select-value" id="multi-select-labels-value">2 chosen</span></button>
       ${chip('design', 'Design', 'labels')}
@@ -46,6 +46,8 @@ export function Example() {
       <MultiSelect
         name="labels"
         placeholder="Add labels"
+        countLabel={(count) => \`\${count} chosen\`}
+        removeLabel={(label) => \`Remove \${label}\`}
         defaultValue={['design', 'research']}
         options={[
           { value: 'bug', label: 'Bug' },
@@ -63,12 +65,12 @@ export function Example() {
     {
       title: 'Search, select all and clear',
       description:
-        '<code>search</code> puts a search field above the options, and <code>actions</code> adds Select all and Clear under them, which act on the options the search shows. Here <code>value</code> and <code>onValueChange</code> keep the choice in your state. In plain HTML, write <code>data-search</code> and <code>data-actions</code>, and follow <code>cz:change</code>.',
+        '<code>search</code> puts a search field above the options, and <code>actions</code> adds Select all and Clear under them, which act on the options the search shows; each brings words of its own to give. Here <code>value</code> and <code>onValueChange</code> keep the choice in your state. In plain HTML, write <code>data-search</code> and <code>data-actions</code> with the words each needs, as the example does, and follow <code>cz:change</code>.',
       layout: 'stack',
       html: `
 <div class="cz-field">
   <label class="cz-field-label" id="multi-select-people-label" for="multi-select-people">Reviewers</label>
-  <div class="cz-multi-select" data-placeholder="Add reviewers" data-search data-search-label="Search people" data-actions>
+  <div class="cz-multi-select" data-placeholder="Add reviewers" data-search data-actions data-label-search="Search people" data-label-empty="No one by that name" data-label-select-all="Select all" data-label-clear="Clear" data-label-count="{count} chosen" data-label-remove="Remove {label}">
     <div class="cz-multi-select-field">
       <button class="cz-multi-select-trigger" type="button" id="multi-select-people" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="multi-select-people-list" aria-labelledby="multi-select-people-label multi-select-people-value"><span class="cz-select-value" id="multi-select-people-value">1 chosen</span></button>
       ${chip('asha', 'Asha Rao')}
@@ -97,7 +99,12 @@ export function Example() {
       <MultiSelect
         search
         searchLabel="Search people"
+        emptyLabel="No one by that name"
         actions
+        selectAllLabel="Select all"
+        clearLabel="Clear"
+        countLabel={(count) => \`\${count} chosen\`}
+        removeLabel={(label) => \`Remove \${label}\`}
         placeholder="Add reviewers"
         value={reviewers}
         onValueChange={setReviewers}
@@ -183,38 +190,37 @@ export function Example() {
     },
     {
       name: 'searchLabel, emptyLabel',
-      html: 'data-search-label, data-empty-label',
+      html: 'data-label-search, data-label-empty',
       values: 'string',
-      fallback: 'Search, No matches',
-      description: "The search field's name and what the list says when nothing matches.",
+      description:
+        "With <code>search</code>: the search field's name and placeholder, such as Search, and what the list says when nothing matches, such as No matches.",
     },
     {
       name: 'selectAllLabel, clearLabel',
-      html: 'data-select-all-label, data-clear-label',
+      html: 'data-label-select-all, data-label-clear',
       values: 'string',
-      fallback: 'Select all, Clear',
-      description: "The actions' words.",
+      description: "With <code>actions</code>: the actions' words, such as Select all and Clear.",
     },
     {
       name: 'removeLabel',
-      html: 'data-remove-label',
+      html: 'data-label-remove',
       values: '(label: string) => string',
-      fallback: 'Remove and the words',
       description:
-        "The name of a chip's remove button. In plain HTML, a template where <code>{label}</code> is the option's words.",
+        "Required. The name of a chip's remove button, from the option's words: Remove Design. In plain HTML, a template where <code>{label}</code> is the option's words.",
     },
     {
       name: 'countLabel',
-      html: 'data-count-label',
+      html: 'data-label-count',
       values: '(count: number) => string',
-      fallback: '2 chosen',
       description:
-        'What a screen reader hears for how many are chosen. In plain HTML, a template with <code>{count}</code>.',
+        'Required. How many are chosen, in words, such as 2 chosen: the field shows them, and a screen reader hears them after each change. In plain HTML, a template with <code>{count}</code>.',
     },
   ],
   html: [
     `Inside a <code>.cz-multi-select</code>: a <code>.cz-multi-select-field</code> holding a <code>.cz-multi-select-trigger</code> button with <code>role="combobox"</code> and a chip for each chosen option, then the select's <code>.cz-select-popup</code> whose <code>.cz-select-list</code> has <code>aria-multiselectable="true"</code>. A chip is the chip input's: a <code>.cz-chip-input-item</code> with <code>data-value</code>, its words in a <code>.cz-chip-input-value</code> and a <code>.cz-chip-input-remove</code> button. The chips the behaviour makes look the same.`,
     'Every change fires <code>cz:change</code> on the <code>.cz-multi-select</code>, bubbling, with every chosen value, in the order of the chips, as <code>detail.value</code>.',
+    'The words come from the page, on the <code>.cz-multi-select</code>, so the kit holds no English: <code>data-label-count</code> (<code>{count} chosen</code>), <code>data-label-remove</code> (<code>Remove {label}</code>), and with a search or actions <code>data-label-search</code>, <code>data-label-empty</code>, <code>data-label-select-all</code> and <code>data-label-clear</code>. One that is missing is named in a warning on the console.',
+    'The options are read as the list has them each time, so options added later count. The option the keys are on carries <code>data-active</code>, which the stylesheet paints as focus. A form reset, also after the select has left the page and come back, brings back the values chosen at first.',
     '<code>multiSelect(root)</code> wires one multi select, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
   ],
   keyboard: [
@@ -227,7 +233,7 @@ export function Example() {
     ['Tab', 'Moves to Select all and Clear when there are any, then on; the list closes as focus leaves the select.'],
   ],
   accessibility: [
-    'The trigger is a button with <code>role="combobox"</code> that fills the field under the chips. It is named by its label and then by how many are chosen, so a screen reader hears Labels, 2 chosen; a status line says the new count after each change.',
+    'The trigger is a button with <code>role="combobox"</code> that fills the field under the chips. It is named by its label and then by how many are chosen, so a screen reader hears Labels, 2 chosen; the page\'s one status region says the new count after each change.',
     'The list has <code>aria-multiselectable="true"</code>, and each option <code>aria-selected</code>. While it is open the option in hand is the <code>aria-activedescendant</code> of the trigger, or of the search field.',
     "Each chip's remove button is named Remove and the option's words. It sits out of the tab order, so the field is one Tab stop: from the keys, Backspace or the list takes a value off.",
   ],
@@ -235,5 +241,8 @@ export function Example() {
     "On a narrow touch screen the list comes up as a sheet from the bottom, as the select's does, and stays up while you choose; a drag or a flick throws it away.",
     "Chips come and go with the chip input's motion; with less motion, new chips only fade in and the rest land at once.",
     'The examples lay it out with the classes of a <a href="/docs/components/text-field/">field</a>, from <code>npx crumza add field</code>.',
+  ],
+  mistakes: [
+    '<code>cz:change</code> bubbles, and the select, the chip input and other parts fire it too; a listener on a form or the page should check that <code>event.target</code> is its own <code>.cz-multi-select</code>.',
   ],
 };

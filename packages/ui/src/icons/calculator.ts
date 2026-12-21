@@ -15,35 +15,3 @@ export const calculatorIcon: string = `<svg class="cz-ani cz-ani-calculator" dat
   <rect data-part="add" fill="currentColor" data-fill="hole" stroke="none" x="15.45" y="12.34" width="2" height="2" rx="0.78"/>
   <rect data-part="equals" fill="currentColor" data-fill="hole" stroke="none" x="11" y="16.42" width="2" height="2" rx="0.78"/>
 </svg>`;
-
-/** Arithmetic. */
-export const calculatorIcon2: string = `<svg class="cz-ani cz-ani-calculator-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="tile" data-fill="solid" d="M8.4 2.75H15.6C19.815 2.75 21.25 4.185 21.25 8.4V15.6C21.25 19.815 19.815 21.25 15.6 21.25H8.4C4.185 21.25 2.75 19.815 2.75 15.6V8.4C2.75 4.185 4.185 2.75 8.4 2.75Z" />
-  <path data-part="plus" data-fill="cutout" d="M5.88 8.15h4.24M8 6.03v4.24" />
-  <path data-part="times" data-fill="cutout" d="M6.501 14.351l2.998 2.998M6.501 17.349l2.998 -2.998" />
-  <path data-part="bars" data-fill="cutout" d="M13.88 8.15h4.24M13.88 17.5h4.24" />
-  <path data-part="slider" data-fill="cutout" d="M13.88 14.2h4.24" />
-</svg>`;
-
-/** Abacus. */
-export const calculatorIcon3: string = `<svg class="cz-ani cz-ani-calculator-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="frame">
-    <path data-fill="ink" d="M2.32 2.46V21.54M21.68 2.46V21.54"/>
-    <path d="M2.32 5.4H21.68M2.32 12H21.68M2.32 18.6H21.68"/>
-    <g data-part="upper-left">
-      <path data-fill="surface" d="M7.38 3.56c1.21 0 1.73 .47 1.73 1.84s-.52 1.84-1.73 1.84-1.73-.47-1.73-1.84 .52-1.84 1.73-1.84Z"/>
-    </g>
-    <g data-part="upper-right">
-      <path data-fill="surface" d="M13.84 3.56c1.21 0 1.73 .47 1.73 1.84s-.52 1.84-1.73 1.84-1.73-.47-1.73-1.84 .52-1.84 1.73-1.84Z"/>
-    </g>
-    <g data-part="center">
-      <path data-fill="surface" d="M12 10.04c1.39 0 1.98 .53 1.98 1.96S13.39 13.96 12 13.96 10.02 13.43 10.02 12 10.61 10.04 12 10.04Z"/>
-    </g>
-    <g data-part="lower-left">
-      <path data-fill="surface" d="M10.16 16.76c1.21 0 1.73 .47 1.73 1.84s-.52 1.84-1.73 1.84-1.73-.47-1.73-1.84 .52-1.84 1.73-1.84Z"/>
-    </g>
-    <g data-part="lower-right">
-      <path data-fill="surface" d="M16.62 16.76c1.21 0 1.73 .47 1.73 1.84s-.52 1.84-1.73 1.84-1.73-.47-1.73-1.84 .52-1.84 1.73-1.84Z"/>
-    </g>
-  </g>
-</svg>`;

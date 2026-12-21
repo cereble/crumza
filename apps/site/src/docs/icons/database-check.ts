@@ -6,11 +6,5 @@ export const databaseCheck: IconDoc = {
   group: 'Development',
   summary: 'Confirms a successful database operation.',
   tags: ['database', 'check', 'confirms', 'successful', 'operation'],
-  designs: [
-    {
-      id: 'database-check',
-      label: 'Database check',
-      motion: 'The database drops into place and the checkmark flicks up.',
-    },
-  ],
+  motion: 'The database drops into place and the checkmark flicks up.',
 };

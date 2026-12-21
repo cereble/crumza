@@ -6,11 +6,5 @@ export const volumeDown: IconDoc = {
   group: 'Media',
   summary: 'Lowers the listening level.',
   tags: ['volume', 'down', 'lowers', 'listening', 'level'],
-  designs: [
-    {
-      id: 'volume-down',
-      label: 'Volume down',
-      motion: 'The speaker tips down and the sound wave drops with it, bouncing once before it rises.',
-    },
-  ],
+  motion: 'The speaker tips down and the sound wave drops with it, bouncing once before it rises.',
 };

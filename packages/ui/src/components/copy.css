@@ -25,14 +25,22 @@
       background-color var(--cz-hover) var(--cz-ease),
       color var(--cz-hover) var(--cz-ease);
   }
-  .cz-copy:is(:focus-visible, :active) {
-    outline: none;
+  /* Focused, it paints the focus plate; pressed or under the pointer, it deepens, unless it cannot be used. */
+  .cz-copy:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-copy:not(:disabled, [aria-disabled="true"], :focus-visible):active {
     background: var(--cz-fill-4);
   }
   @media (hover: hover) {
-    .cz-copy:hover {
+    .cz-copy:not(:disabled, [aria-disabled="true"], :focus-visible):hover {
       background: var(--cz-fill-4);
     }
+  }
+  .cz-copy:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
   .cz-copy code {
     font-family: var(--cz-mono);
@@ -56,11 +64,11 @@
       rotate var(--cz-lively),
       scale var(--cz-lively);
   }
-  .cz-copy:is(:focus-visible, :active) .cz-copy-icon {
+  .cz-copy:not(:disabled, [aria-disabled="true"], :focus-visible):active .cz-copy-icon {
     color: var(--cz-ink-2);
   }
   @media (hover: hover) {
-    .cz-copy:hover .cz-copy-icon {
+    .cz-copy:not(:disabled, [aria-disabled="true"], :focus-visible):hover .cz-copy-icon {
       color: var(--cz-ink-2);
     }
   }
@@ -86,18 +94,32 @@
       opacity var(--cz-hover) var(--cz-ease),
       scale var(--cz-pop);
   }
+  /* A copy the browser refused: the mark takes the danger ink while the value stays selected, for a copy by hand. */
+  .cz-copy[data-failed] .cz-copy-icon {
+    color: var(--cz-danger-11);
+  }
+  /* On the focus plate the mark takes the plate's ink, copied or not; the tick's shape still says it is done. */
+  .cz-copy:focus-visible .cz-copy-icon,
+  .cz-copy[data-copied]:focus-visible .cz-copy-icon {
+    color: inherit;
+  }
+  /* A copy that failed by the keys keeps its failure in sight: the focus plate takes the danger tone and its ink. */
+  .cz-copy[data-failed]:focus-visible {
+    background: var(--cz-danger-indicator, var(--cz-danger-9));
+    color: var(--cz-danger-on-indicator, var(--cz-on-danger));
+  }
   .cz-copy:focus-visible:not([data-copied]) .cz-copy-icon {
     rotate: calc(-8deg * var(--cz-travel) * var(--cz-dir));
     scale: calc(1 + 0.12 * var(--cz-travel));
   }
   @media (hover: hover) {
-    .cz-copy:hover:not([data-copied]) .cz-copy-icon {
+    .cz-copy:not(:disabled, [aria-disabled="true"], [data-copied]):hover .cz-copy-icon {
       rotate: calc(-8deg * var(--cz-travel) * var(--cz-dir));
       scale: calc(1 + 0.12 * var(--cz-travel));
     }
   }
   /* As specific as the hover and focus rules above and after them, so a press compresses the glyph. */
-  .cz-copy:active:not([data-copied]) .cz-copy-icon {
+  .cz-copy:not(:disabled, [aria-disabled="true"], [data-copied]):active .cz-copy-icon {
     scale: var(--cz-press);
   }
 }

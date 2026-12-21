@@ -1,9 +1,11 @@
-import { anchor, closest, composing, placeBelow, rtl } from '../lib/dom.ts';
+import { anchor, closest, composing, follow, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { calm, type Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
-import { rowsOf, topMenu } from './menu.ts';
+import { menuBehavior, menubarKey, menubarSideways, rowsOf, topMenu } from './menu-core.ts';
+
+const ITEM = '.cz-menubar-item';
 
 const menuOf = (item: Element): HTMLElement | null => {
   const id = item.getAttribute('popovertarget');
@@ -14,46 +16,77 @@ const menuOf = (item: Element): HTMLElement | null => {
  * A menu bar (`[role=menubar]` of `.cz-menubar-item` buttons, each naming its menu with `popovertarget`). One name
  * is a Tab stop; the arrows move along the bar, and Down, Enter or Space opens a menu with focus on its first row.
  * Once a menu is open, resting on another name or pressing the arrows inside a menu moves to the next one, and the
- * open menu morphs into it rather than closing and opening. Escape closes the menu and goes back to its name.
+ * open menu morphs into it rather than closing and opening. Escape closes the menu and goes back to its name. The bar
+ * wires each menu as it opens, so its menus work in a React project too, and names added later work as the others.
  */
 export function menubar(root: HTMLElement): Disposer {
   const items = (): HTMLElement[] =>
-    [...root.querySelectorAll<HTMLElement>('.cz-menubar-item')].filter((item) => !item.matches(':disabled'));
+    [...root.querySelectorAll<HTMLElement>(ITEM)].filter((item) => !item.matches(':disabled'));
   let active: HTMLElement | null = null;
-  const plate = glide(root, { items: '.cz-menubar-item', selected: () => active, hover: true });
+  const plate = glide(root, { items: ITEM, selected: () => active, hover: true });
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track();
+  const menus = new Map<HTMLElement, Disposer>();
+  const anchored = new Map<HTMLElement, Disposer>();
+  // Where CSS anchor positioning is missing, an open menu is kept under its name as the page scrolls, until it closes.
+  const following = new Map<HTMLElement, Disposer>();
+  const unfollow = (menu: HTMLElement): void => {
+    following.get(menu)?.();
+    following.delete(menu);
+  };
 
   const rove = (to: HTMLElement | undefined): void => {
-    for (const item of items()) item.tabIndex = item === to ? 0 : -1;
+    for (const item of items()) t.attr(item, 'tabindex', item === to ? '0' : '-1');
   };
-  rove(items()[0]);
-  for (const item of items()) {
-    item.setAttribute('aria-haspopup', 'menu');
-    item.setAttribute('aria-expanded', 'false');
-  }
+  // Names, the ones added later too, say they open a menu; one of them is the Tab stop.
+  const prepared = new WeakSet<Element>();
+  const prepare = (): void => {
+    for (const item of root.querySelectorAll<HTMLElement>(ITEM)) {
+      if (prepared.has(item)) continue;
+      prepared.add(item);
+      t.attr(item, 'aria-haspopup', 'menu');
+      t.attr(item, 'aria-expanded', String(item === active));
+    }
+    const list = items();
+    rove(list.find((item) => item.getAttribute('tabindex') === '0') ?? list[0]);
+  };
+  prepare();
+  const watcher = new MutationObserver(prepare);
+  watcher.observe(root, { childList: true, subtree: true });
+
+  /** Wires a menu and the submenus in it, once, as the page's enhance() would. */
+  const wire = (menu: HTMLElement): void => {
+    for (const each of [menu, ...menu.querySelectorAll<HTMLElement>('.cz-menu')]) {
+      if (!menus.has(each)) menus.set(each, menuBehavior(each));
+    }
+  };
 
   /** Opens an item's menu; with another open, that one morphs into it. */
   const open = (item: HTMLElement, focus: 'first' | 'last' | 'menu'): void => {
     const menu = menuOf(item);
     if (!menu) return;
+    wire(menu);
     const before = active && active !== item ? menuOf(active) : null;
     const from = before?.matches(':popover-open') ? before.getBoundingClientRect() : null;
     if (before && active) {
-      before.dataset.instant = '';
-      active.setAttribute('aria-expanded', 'false');
+      t.attr(before, 'data-instant', '');
+      t.attr(active, 'aria-expanded', 'false');
       if (before.matches(':popover-open')) before.hidePopover();
     }
     active = item;
-    item.setAttribute('aria-expanded', 'true');
+    t.attr(item, 'aria-expanded', 'true');
     rove(item);
     plate.select();
     if (!menu.matches(':popover-open')) {
-      anchor(item, menu);
+      if (!anchored.has(menu)) anchored.set(menu, anchor(item, menu));
       const morph = from !== null && !calm(menu);
       if (morph) menu.dataset.morph = '';
+      // The bar moves focus itself, so the menu does not move it again as it opens.
+      menu.dataset.quiet = '';
       menu.showPopover();
-      placeBelow(item, menu);
+      unfollow(menu);
+      following.set(menu, follow(item, menu));
       if (morph && from) {
         const to = menu.getBoundingClientRect();
         const { duration, easing } = springEasing(SPRING.smooth);
@@ -77,35 +110,37 @@ export function menubar(root: HTMLElement): Disposer {
     if (focus === 'first') rows[0]?.focus();
     else if (focus === 'last') rows.at(-1)?.focus();
     else {
-      if (!menu.hasAttribute('tabindex')) menu.tabIndex = -1;
+      if (!menu.hasAttribute('tabindex')) t.attr(menu, 'tabindex', '-1');
       menu.focus({ preventScroll: true });
     }
   };
 
   // A menu that closes on its own (Escape, a click outside, a choice) gives focus back to its name if focus was in
-  // it or lost; one closing because the bar moved on just clears its mark.
-  for (const item of items()) {
-    const menu = menuOf(item);
-    menu?.addEventListener(
-      'toggle',
-      (event) => {
-        if ((event as ToggleEvent).newState !== 'closed') return;
-        delete menu.dataset.instant;
-        if (active !== item) return;
-        active = null;
-        item.setAttribute('aria-expanded', 'false');
-        plate.select();
-        const focus = document.activeElement;
-        if (focus === null || focus === document.body || menu.contains(focus)) item.focus({ preventScroll: true });
-      },
-      { signal },
-    );
-  }
+  // it or lost; one closing because the bar moved on just clears its mark. Heard on the page, so menus named by
+  // names added later are heard too.
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const menu = event.target;
+      if (!(menu instanceof HTMLElement) || (event as ToggleEvent).newState !== 'closed') return;
+      const item = [...root.querySelectorAll<HTMLElement>(ITEM)].find((each) => menuOf(each) === menu);
+      if (!item) return;
+      unfollow(menu);
+      t.attr(menu, 'data-instant', null);
+      if (active !== item) return;
+      active = null;
+      t.attr(item, 'aria-expanded', 'false');
+      plate.select();
+      const focus = document.activeElement;
+      if (focus === null || focus === document.body || menu.contains(focus)) item.focus({ preventScroll: true });
+    },
+    { capture: true, signal },
+  );
 
   root.addEventListener(
     'click',
     (event) => {
-      const item = closest(event.target, '.cz-menubar-item');
+      const item = closest(event.target, ITEM);
       if (!item || !root.contains(item)) return;
       event.preventDefault();
       const menu = menuOf(item);
@@ -119,41 +154,27 @@ export function menubar(root: HTMLElement): Disposer {
     'pointerover',
     (event) => {
       if (event.pointerType === 'touch') return;
-      const item = closest(event.target, '.cz-menubar-item');
+      const item = closest(event.target, ITEM);
       if (item && active && item !== active && root.contains(item)) open(item, 'menu');
     },
     { signal },
   );
 
-  const step = (from: HTMLElement, by: number): HTMLElement | undefined => {
-    const list = items();
-    const index = list.indexOf(from);
-    return list[(index + by + list.length) % list.length];
-  };
-  const sideways = (event: KeyboardEvent): number =>
-    event.key === 'ArrowRight' ? (rtl(root) ? -1 : 1) : event.key === 'ArrowLeft' ? (rtl(root) ? 1 : -1) : 0;
-
   root.addEventListener(
     'keydown',
     (event) => {
-      const item = closest(event.target, '.cz-menubar-item');
-      if (!item || composing(event)) return;
-      const by = sideways(event);
-      let next: HTMLElement | undefined;
-      if (by !== 0) next = step(item, by);
-      else if (event.key === 'Home') next = items()[0];
-      else if (event.key === 'End') next = items().at(-1);
-      else if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        open(item, 'first');
-        return;
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        open(item, 'last');
+      const item = closest(event.target, ITEM);
+      if (!item || !root.contains(item) || composing(event)) return;
+      const list = items();
+      const step = menubarKey(event.key, list.indexOf(item), list.length, rtl(root));
+      if (!step) return;
+      event.preventDefault();
+      if (step.kind === 'open') {
+        open(item, step.focus);
         return;
       }
+      const next = list[step.index];
       if (!next) return;
-      event.preventDefault();
       rove(next);
       if (active) open(next, 'first');
       else next.focus();
@@ -168,9 +189,9 @@ export function menubar(root: HTMLElement): Disposer {
       if (!active || event.defaultPrevented || composing(event)) return;
       const inside = closest(event.target, '.cz-menu');
       if (!inside || topMenu(inside) !== menuOf(active)) return;
-      const by = sideways(event);
-      if (by === 0) return;
-      const next = step(active, by);
+      const list = items();
+      const to = menubarSideways(event.key, list.indexOf(active), list.length, rtl(root));
+      const next = to === null ? undefined : list[to];
       if (!next) return;
       event.preventDefault();
       open(next, 'first');
@@ -180,7 +201,19 @@ export function menubar(root: HTMLElement): Disposer {
 
   return () => {
     controller.abort();
+    watcher.disconnect();
+    // A menu left open would stay open with nothing to bring focus back; it closes with the bar.
+    const menu = active ? menuOf(active) : null;
+    if (menu?.matches(':popover-open')) menu.hidePopover();
+    active = null;
+    for (const undo of menus.values()) undo();
+    menus.clear();
+    for (const undo of anchored.values()) undo();
+    anchored.clear();
+    for (const stop of following.values()) stop();
+    following.clear();
     plate.destroy();
+    t();
   };
 }
 

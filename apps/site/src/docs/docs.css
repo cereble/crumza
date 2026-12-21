@@ -271,9 +271,21 @@
 .t-c {
   color: var(--cz-ink-3);
 }
-:root:not([data-code-for="react"]) .docs-code-panel[data-framework="react"],
-:root[data-code-for="react"] .docs-code-panel[data-framework="html"] {
+/* Only script can choose between the two, so without it an example shows both, each under its name. */
+:root.js:not([data-code-for="react"]) .docs-code-panel[data-framework="react"],
+:root.js[data-code-for="react"] .docs-code-panel[data-framework="html"] {
   display: none;
+}
+:root:not(.js) .docs-code-panel:is([data-framework="html"], [data-framework="react"])::before {
+  display: block;
+  padding: 14px 20px 0;
+  color: var(--cz-ink-2);
+}
+:root:not(.js) .docs-code-panel[data-framework="html"]::before {
+  content: "HTML";
+}
+:root:not(.js) .docs-code-panel[data-framework="react"]::before {
+  content: "React";
 }
 .docs-code-panel[data-pm] {
   display: none;
@@ -314,6 +326,10 @@
 .docs-table code,
 .docs-prop {
   white-space: nowrap;
+}
+/* A note under a value is prose: code in it wraps at its spaces, so a long shape never pushes a word apart. */
+.docs-table .docs-cell-note code {
+  white-space: normal;
 }
 .docs-type {
   font-family: var(--cz-mono);
@@ -511,6 +527,17 @@
     color: var(--quiet);
     gap: 8px;
     margin-bottom: 20px;
+  }
+  /* Only script moves the navigation into the menu sheet, so without it the navigation follows the article. */
+  :root:not(.js) .docs-mobile-bar .cz-button {
+    display: none;
+  }
+  :root:not(.js) .docs-side {
+    display: block;
+    position: static;
+    order: 1;
+    height: auto;
+    padding: 0 0 48px;
   }
 }
 @media (max-width: 599.98px) {

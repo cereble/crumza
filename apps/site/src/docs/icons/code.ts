@@ -6,11 +6,5 @@ export const code: IconDoc = {
   group: 'Development',
   summary: 'Shows the underlying code.',
   tags: ['code', 'brackets', 'developer', 'html', 'programming'],
-  designs: [
-    {
-      id: 'code',
-      label: 'Code',
-      motion: 'The angle brackets fold into square brackets as the slash becomes a cursor.',
-    },
-  ],
+  motion: 'The angle brackets fold into square brackets as the slash becomes a cursor.',
 };

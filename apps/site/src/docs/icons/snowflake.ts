@@ -6,11 +6,5 @@ export const snowflake: IconDoc = {
   group: 'Weather',
   summary: 'Indicates snow or freezing conditions.',
   tags: ['snowflake', 'indicates', 'snow', 'freezing', 'conditions'],
-  designs: [
-    {
-      id: 'snowflake',
-      label: 'Snowflake',
-      motion: 'The snowflake lifts on a gust and rocks as it drifts down.',
-    },
-  ],
+  motion: 'The snowflake lifts on a gust and rocks as it drifts down.',
 };

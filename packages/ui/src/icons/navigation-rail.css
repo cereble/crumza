@@ -1,0 +1,108 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Navigation rail. */
+  .cz-ani-navigation-rail {
+    --cz-ani-span: 1450ms;
+  }
+  .cz-ani-navigation-rail [data-part] {
+    animation-timing-function: cubic-bezier(0.43, 0, 0.41, 1);
+  }
+  .cz-ani-navigation-rail [data-part="dock"] {
+    --cz-ani-track: cz-ani-navigation-rail-dock;
+  }
+  @keyframes cz-ani-navigation-rail-dock {
+    0% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(-7.8deg);
+    }
+    36% {
+      transform: rotate(96deg);
+    }
+    45% {
+      transform: rotate(88.2deg);
+    }
+    53%,
+    62% {
+      transform: rotate(90deg);
+    }
+    86% {
+      transform: rotate(-5.6deg);
+    }
+    94% {
+      transform: rotate(1.75deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-navigation-rail [data-part="menu"] {
+    --cz-ani-track: cz-ani-navigation-rail-menu;
+    transform-origin: 8.09px 15.33px;
+  }
+  @keyframes cz-ani-navigation-rail-menu {
+    0% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(4.1deg);
+    }
+    36% {
+      transform: rotate(-101deg);
+    }
+    45% {
+      transform: rotate(-87deg);
+    }
+    53%,
+    62% {
+      transform: rotate(-90deg);
+    }
+    86% {
+      transform: rotate(10.1deg);
+    }
+    94% {
+      transform: rotate(-2.25deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-navigation-rail [data-part="profile"] {
+    --cz-ani-track: cz-ani-navigation-rail-profile;
+  }
+  @keyframes cz-ani-navigation-rail-profile {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    13% {
+      transform: translate(0.16px, -0.22px);
+    }
+    26% {
+      transform: translate(-0.21px, 0.33px);
+    }
+    37% {
+      transform: translate(0.19px, -0.22px);
+    }
+    45% {
+      transform: translate(-0.08px, 0.21px);
+    }
+    53%,
+    62% {
+      transform: translate(0px, 0px);
+    }
+    76% {
+      transform: translate(0.14px, 0.32px);
+    }
+    87% {
+      transform: translate(-0.18px, -0.21px);
+    }
+    94% {
+      transform: translate(0.05px, 0.08px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+}

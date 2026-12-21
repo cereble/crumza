@@ -1,12 +1,24 @@
-import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, join, relative, sep } from 'node:path';
+import { inside, readInside, removeInside, target, writeInside } from './fs-safe.ts';
 import { addressLabel, type Resolved } from './registry.ts';
 import type { Config, Item, ItemFile } from './schema.ts';
 import { CliError } from './ui.ts';
 
-/** The files the CLI itself writes; no item may claim them. */
-const RESERVED = new Set(['crumza.css', 'enhance.ts', 'enhance.js', 'theme.css']);
+/** The files the CLI itself writes at the top of the crumza folder; no item may claim them. */
+export const RESERVED: ReadonlySet<string> = new Set([
+  'crumza.css',
+  'enhance.ts',
+  'enhance.js',
+  'theme.css',
+  'tailwind.css',
+]);
+
+// Compared without case: on a disk that ignores case, THEME.css is theme.css.
+const reserved = (path: string): boolean => RESERVED.has(path.toLowerCase());
+
+/** The crumza folder, and the files the CLI keeps in it, must be real: no link may carry the CLI's own writes out. */
+async function checkKept(dir: string): Promise<void> {
+  for (const name of RESERVED) await target(dir, name);
+}
 
 /** Whether a file belongs in a project on this framework. */
 export const applies = (file: ItemFile, config: Config): boolean =>
@@ -22,6 +34,8 @@ export type Status = 'create' | 'same' | 'changed';
 
 export interface Planned {
   readonly item: string;
+  /** The crumza folder, absolute. */
+  readonly dir: string;
   /** Inside the crumza folder. */
   readonly path: string;
   readonly target: string;
@@ -29,41 +43,33 @@ export interface Planned {
   readonly status: Status;
 }
 
-/** Strictly inside `dir`: not the folder itself, not above it, not on another drive. */
-const inside = (dir: string, target: string): boolean => {
-  const rel = relative(dir, target);
-  return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
-};
-
-async function readText(path: string): Promise<string | undefined> {
-  try {
-    return await readFile(path, 'utf8');
-  } catch {
-    return undefined;
-  }
-}
-
-/** What adding these items would write, file by file, with whether each is new, unchanged or changed locally. */
+/**
+ * What adding these items would write, file by file, with whether each is new, unchanged or changed locally. Refuses
+ * before anything is written when a file or a folder on the way to it is a link.
+ */
 export async function plan(resolved: readonly Resolved[], config: Config, dir: string): Promise<Planned[]> {
+  await checkKept(dir);
   const byTarget = new Map<string, Planned>();
   for (const { address, item } of resolved) {
     for (const file of item.files.filter((f) => applies(f, config))) {
       const { path, content } = installed(file, config);
-      if (RESERVED.has(path))
-        throw new CliError(`${addressLabel(address)} tries to write ${path}, which the CLI keeps.`);
-      const target = join(dir, path);
-      if (!inside(dir, target))
+      if (reserved(path)) throw new CliError(`${addressLabel(address)} tries to write ${path}, which the CLI keeps.`);
+      const absolute = await target(dir, path);
+      if (!inside(dir, absolute)) {
         throw new CliError(`${addressLabel(address)} tries to write outside the crumza folder.`);
-      const other = byTarget.get(target);
+      }
+      // Paths are lowercase, so one key per file even on a disk that ignores case.
+      const key = path.toLowerCase();
+      const other = byTarget.get(key);
       if (other) {
         if (other.content !== content) {
           throw new CliError(`${other.item} and ${addressLabel(address)} both write ${path}, differently.`);
         }
         continue;
       }
-      const existing = await readText(target);
+      const existing = await readInside(dir, path);
       const status: Status = existing === undefined ? 'create' : existing === content ? 'same' : 'changed';
-      byTarget.set(target, { item: addressLabel(address), path, target, content, status });
+      byTarget.set(key, { item: addressLabel(address), dir, path, target: absolute, content, status });
     }
   }
   return [...byTarget.values()];
@@ -88,8 +94,7 @@ export async function apply(
       kept.push(file);
       continue;
     }
-    await mkdir(dirname(file.target), { recursive: true });
-    await writeFile(file.target, file.content);
+    await writeInside(file.dir, file.path, file.content);
     written.push(file);
   }
   return { written, kept };
@@ -104,7 +109,7 @@ export async function state(item: Item, config: Config, dir: string): Promise<St
   const files = item.files.filter((f) => applies(f, config));
   for (const file of files) {
     const { path, content } = installed(file, config);
-    const text = await readText(join(dir, path));
+    const text = await readInside(dir, path);
     if (text === undefined) continue;
     present++;
     if (text !== content) differs = true;
@@ -121,23 +126,22 @@ export async function removeFiles(
   dir: string,
   options: { readonly force: boolean; readonly ask: (path: string) => Promise<boolean> },
 ): Promise<{ readonly removed: readonly string[]; readonly kept: readonly string[] }> {
+  await checkKept(dir);
+  const files = item.files.filter((f) => applies(f, config)).map((file) => installed(file, config));
+  // Every path is checked before the first delete, so a link anywhere stops the whole removal.
+  for (const { path } of files) await target(dir, path);
   const removed: string[] = [];
   const kept: string[] = [];
-  for (const file of item.files.filter((f) => applies(f, config))) {
-    const { path, content } = installed(file, config);
-    const target = join(dir, path);
-    const text = await readText(target);
+  for (const { path, content } of files) {
+    if (reserved(path)) continue;
+    const text = await readInside(dir, path);
     if (text === undefined) continue;
     if (text !== content && !options.force && !(await options.ask(path))) {
       kept.push(path);
       continue;
     }
-    await rm(target);
+    await removeInside(dir, path);
     removed.push(path);
-    for (let folder = dirname(target); inside(dir, folder); folder = dirname(folder)) {
-      if (!existsSync(folder) || (await readdir(folder)).length > 0) break;
-      await rmdir(folder);
-    }
   }
   return { removed, kept };
 }

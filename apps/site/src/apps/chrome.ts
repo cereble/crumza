@@ -53,15 +53,16 @@ export const ribbon = (id: string, panels: readonly (readonly [string, string])[
     </div>
   </div>`;
 
-/**
- * A browser window around a web app or a website: the window buttons, back and forward, and the address. It is the
- * board's own frame, not a Crumza part.
- */
-export const browser = (url: string, body: string, extra = ''): string => `
-  <header class="br-bar" inert>
-    ${lights}
-    <div class="br-nav">${icon('i-chevron-left')}${icon('i-chevron-right')}${icon('i-refresh')}</div>
-    <div class="br-address">${icon('i-lock', 'br-lock')}<span>${url}</span></div>
-    <div class="br-end">${icon('i-share')}${icon('i-plus')}</div>
-  </header>
-  <div class="br-view"${extra}>${body}</div>`;
+/** Where a window's toasts rise: its own lower corner, so they confirm what was done there. */
+export const toasts = '<ol class="cz-toaster app-toasts" aria-label="Notifications" aria-live="polite"></ol>';
+
+/** Share copies the address of what is open and says so. */
+export const share =
+  '<button type="button" class="cz-button" data-size="sm" data-share data-toast="Link copied">Share</button>';
+
+/** What every sample window does alike: Share puts the page's address on the clipboard. */
+export function wireWindow(root: HTMLElement): void {
+  root.querySelector('[data-share]')?.addEventListener('click', () => {
+    void navigator.clipboard?.writeText(location.href).catch(() => {});
+  });
+}

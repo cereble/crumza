@@ -18,21 +18,5 @@ export const library: IconDoc = {
     'institution',
     'archive',
   ],
-  designs: [
-    {
-      id: 'library',
-      label: 'Library',
-      motion: 'The leaning book straightens and the others spring up in turn.',
-    },
-    {
-      id: 'library-2',
-      label: 'Bookshelf',
-      motion: 'The leaning books straighten as the rows slide in opposite directions.',
-    },
-    {
-      id: 'library-3',
-      label: 'Public library',
-      motion: 'The columns rise in turn, tipping the open book above them.',
-    },
-  ],
+  motion: 'The leaning book straightens and the others spring up in turn.',
 };

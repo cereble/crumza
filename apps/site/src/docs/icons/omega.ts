@@ -6,11 +6,5 @@ export const omega: IconDoc = {
   group: 'Typography',
   summary: 'Opens the special characters menu.',
   tags: ['omega', 'special', 'characters', 'menu'],
-  designs: [
-    {
-      id: 'omega',
-      label: 'Omega',
-      motion: 'The arch rocks from one foot to the other in two hops.',
-    },
-  ],
+  motion: 'The arch rocks from one foot to the other in two hops.',
 };

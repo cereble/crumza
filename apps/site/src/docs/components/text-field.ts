@@ -177,14 +177,14 @@ export function Example() {
       name: 'aria-label (InputClear)',
       html: 'aria-label',
       values: 'string',
-      fallback: 'Clear',
-      description: 'Name the clear button for what it clears, such as Clear search.',
+      description:
+        "The clear button's name, for what it clears, such as Clear search, in your page's language. Required.",
     },
   ],
   html: [
-    "<code>setInvalid(field, invalid, { shake })</code> marks the input, textarea or select in a <code>.cz-field</code> invalid or valid with <code>aria-invalid</code>. Invalid opens the field's error, adds it to the control's <code>aria-describedby</code> and shakes the control once, unless <code>shake</code> is <code>false</code>; valid folds the error away.",
+    "<code>setInvalid(field, invalid, { shake })</code> marks the input, textarea or select in a <code>.cz-field</code> invalid or valid with <code>aria-invalid</code>. Invalid opens the field's error, adds it to the control's <code>aria-describedby</code> and shakes the control once, unless <code>shake</code> is <code>false</code>; valid folds the error away. An error that opens, or changes its words, is said to a screen reader.",
     'The error is markup the field holds from the start: a <code>.cz-field-error</code> inside a <code>.cz-field-reveal</code> under the control. It stays folded until the control has <code>aria-invalid="true"</code>.',
-    'A <code>.cz-input-clear</code> button empties the input in its group, fires <code>input</code> and puts focus back. The group carries <code>data-empty</code> while the input is empty, which hides the button.',
+    'A <code>.cz-input-clear</code> button empties the input in its group, fires <code>input</code> and puts focus back; on a <code>readonly</code> or <code>disabled</code> input it does nothing, in React too. The group carries <code>data-empty</code> while the input is empty, which hides the button.',
     '<code>clearButton(button)</code> wires one clear button, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
   ],
   keyboard: [
@@ -194,12 +194,19 @@ export function Example() {
   accessibility: [
     'The label is a <code>&lt;label for&gt;</code>, so it names the control. The hint and the error describe it through <code>aria-describedby</code> and never become part of its name.',
     'In React, the field hands its one child the id its label points at, the description, and <code>aria-invalid</code> while there is an error. In plain HTML, write the <code>for</code>, <code>id</code> and <code>aria-describedby</code> yourself.',
-    'A folded error is hidden from screen readers too.',
-    'Name an input with no visible label with <code>aria-label</code>, and the clear button for what it clears; in React it is named Clear until you do. The icons are hidden from assistive technology.',
+    "A folded error is hidden from screen readers too. One that opens later, or changes its words, is said through the page's polite announcer, in React and through <code>setInvalid</code> alike, since a screen reader would not notice it unfold.",
+    'Name an input with no visible label with <code>aria-label</code>, and the clear button for what it clears; in React, <code>InputClear</code> takes its <code>aria-label</code> as a required prop, since the kit holds no words of its own. The icons are hidden from assistive technology.',
   ],
   notes: [
     'Native props go to the input or textarea. With a <code>leading</code> or <code>trailing</code> part, <code>className</code> and <code>style</code> go to the <code>.cz-input-group</code> around it.',
     'A field holds one control. Besides an input, it takes a <a href="/docs/components/select/">select</a>, a <a href="/docs/components/slider/">slider</a>, or a plain input, select or textarea, and hands each the same id, description and invalid state.',
     'With less motion, the input does not shake.',
+  ],
+  mistakes: [
+    "In plain HTML, a <code>.cz-field-label</code> sits beside the input, not around it, so without a <code>for</code> that names the input's <code>id</code> it names nothing; write both, or use React's <code>Field</code>, which ties them.",
+    'In React, <code>Field</code> hands its id, description and invalid state to its one child, so with two children, a fragment, or a component of your own that does not pass <code>id</code>, <code>aria-describedby</code> and <code>aria-invalid</code> on to its input, the label points at nothing; keep one control in each field and pass those props through.',
+    'An <code>Input</code> with <code>value</code> and no <code>onChange</code> that sets it cannot be typed in, as React puts the old value back after each key; keep the value in state, or use <code>defaultValue</code>.',
+    'A <code>.cz-field-error</code> written straight into the field always shows; wrap it in a <code>.cz-field-reveal</code>, which opens only while the control has <code>aria-invalid="true"</code>.',
+    "In plain HTML, a <code>.cz-input-clear</code> button empties nothing until <code>enhance()</code> runs, and only the input in its own <code>.cz-input-group</code>; in React, an <code>InputClear</code> works only as an <code>Input</code>'s <code>trailing</code> part.",
   ],
 };

@@ -243,6 +243,17 @@ function CommandDemo() {
       <Command
         id="command-palette"
         items={COMMANDS}
+        labels={{
+          title: 'Command palette',
+          search: 'Search',
+          placeholder: 'Search pages, people and actions',
+          results: 'Results',
+          empty: 'Nothing matches. Try another word.',
+          escape: 'Esc',
+          move: 'to move',
+          open: 'to open',
+          close: 'to close',
+        }}
         open={open}
         onOpenChange={setOpen}
         onSelect={(item) => setChosen(item.value ?? item.label)}
@@ -278,13 +289,21 @@ function ToastButtons() {
       <Button id="toast-three" variant="soft" tone="neutral" onClick={() => void stackThree()}>
         Stack three
       </Button>
+      <Button
+        id="toast-urgent"
+        variant="soft"
+        tone="neutral"
+        onClick={() => toast('Upload failed', { urgent: true, action: 'Retry' })}
+      >
+        Urgent
+      </Button>
     </div>
   );
 }
 
 function ToastDemo() {
   return (
-    <ToastProvider>
+    <ToastProvider label="Notifications">
       <ToastButtons />
     </ToastProvider>
   );

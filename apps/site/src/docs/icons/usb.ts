@@ -6,11 +6,5 @@ export const usb: IconDoc = {
   group: 'Devices',
   summary: 'Manages a USB connection.',
   tags: ['usb', 'manages', 'connection'],
-  designs: [
-    {
-      id: 'usb',
-      label: 'USB',
-      motion: 'The round contact lifts, then the arrow and the square answer in a wave.',
-    },
-  ],
+  motion: 'The round contact lifts, then the arrow and the square answer in a wave.',
 };

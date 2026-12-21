@@ -1,0 +1,198 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The curved edges meet at 28%. Both halves hinge at the same point until 67%. The solid fills overlap to keep the join clean. */
+  .cz-ani-broken-shield {
+    --cz-ani-span: 1390ms;
+  }
+  .cz-ani-broken-shield [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-broken-shield [data-part="guard"] {
+    --cz-ani-track: cz-ani-broken-shield-guard;
+    transform-origin: 12px 12px;
+  }
+  .cz-ani-broken-shield [data-part="main"] {
+    --cz-ani-track: cz-ani-broken-shield-main;
+    transform-origin: 18.78px 12.67px;
+  }
+  .cz-ani-broken-shield [data-part="shard"] {
+    --cz-ani-track: cz-ani-broken-shield-shard;
+    transform-origin: 21.22px 10.33px;
+  }
+  .cz-ani-broken-shield [data-part="edge"] {
+    --cz-ani-track: cz-ani-broken-shield-edge;
+    transform-origin: 12px 12px;
+  }
+  .cz-ani-broken-shield [data-part="stem"] {
+    --cz-ani-track: cz-ani-broken-shield-stem;
+    transform-origin: 9.92px 13.89px;
+  }
+  .cz-ani-broken-shield [data-part="dot"] {
+    --cz-ani-track: cz-ani-broken-shield-dot;
+    transform-origin: 9.92px 16.98px;
+  }
+  @keyframes cz-ani-broken-shield-guard {
+    0%,
+    94%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    13% {
+      transform: translateY(0.11px) rotate(-2deg) scale(0.92);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    28% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    35% {
+      transform: translate(-0.49px, 0.59px) rotate(-6deg) scale(0.96);
+    }
+    47% {
+      transform: translateY(0px) rotate(1deg) scale(1.046);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    55% {
+      transform: translate(0.3px, -0.1px) rotate(4deg) scale(1.025);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    67% {
+      transform: translateY(0px) rotate(0deg) scale(0.974);
+    }
+    81% {
+      transform: translateY(0.03px) rotate(-2deg) scale(0.94);
+    }
+  }
+  @keyframes cz-ani-broken-shield-main {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-0.59px, 0.49px) rotate(-2deg);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    28% {
+      transform: translate(1.22px, -1.17px) rotate(0deg);
+    }
+    55% {
+      transform: translate(1.22px, -1.17px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    67% {
+      transform: translate(1.03px, -0.95px) rotate(-8deg);
+    }
+    81% {
+      transform: translate(-0.34px, 0.16px) rotate(-1deg);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    91% {
+      transform: translate(0.11px, -0.12px) rotate(1deg);
+    }
+  }
+  @keyframes cz-ani-broken-shield-shard {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(0.57px, -0.4px) rotate(5deg);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    28% {
+      transform: translate(-1.22px, 1.17px) rotate(0deg);
+    }
+    55% {
+      transform: translate(-1.22px, 1.17px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    67% {
+      transform: translate(-1.41px, 1.39px) rotate(21deg);
+    }
+    81% {
+      transform: translate(0.57px, -0.09px) rotate(3deg);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    91% {
+      transform: translate(-0.15px, 0.16px) rotate(-2deg);
+    }
+  }
+  @keyframes cz-ani-broken-shield-edge {
+    0%,
+    24%,
+    57%,
+    100% {
+      opacity: 1;
+    }
+    28%,
+    53% {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-broken-shield-stem {
+    0%,
+    100% {
+      transform: translateY(0px) scale(1);
+    }
+    15% {
+      transform: translate(-0.24px, 0.07px) scale(1, 0.86);
+    }
+    26% {
+      transform: translate(-0.03px, 0.16px) scale(1, 0.928);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    33% {
+      transform: translate(0.86px, 0.08px) scale(1, 0.968);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    42% {
+      transform: translate(0.86px, -0.4px) scale(1, 1.2);
+    }
+    48% {
+      transform: translate(0.86px, -0.28px) scale(1, 1.08);
+    }
+    54% {
+      transform: translate(-0.08px, 0.08px) scale(1, 0.91);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    66% {
+      transform: translate(-0.34px, 0.09px) scale(1, 0.865);
+    }
+    83% {
+      transform: translate(0.07px, -0.04px) scale(1, 1.03);
+    }
+  }
+  @keyframes cz-ani-broken-shield-dot {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    15% {
+      transform: translate(-0.18px, 0.09px);
+    }
+    26% {
+      transform: translate(0.13px, 0.07px);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    34% {
+      transform: translate(0.86px, 0.22px);
+    }
+    46% {
+      transform: translate(0.86px, -0.15px);
+    }
+    51% {
+      transform: translate(0.86px, 0px);
+    }
+    58% {
+      transform: translate(-0.17px, 0.19px);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    68% {
+      transform: translate(-0.28px, -0.08px);
+    }
+    85% {
+      transform: translate(0.08px, 0.1px);
+    }
+  }
+}

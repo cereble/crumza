@@ -1,0 +1,131 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Small window. */
+  .cz-ani-small-window {
+    --cz-ani-span: 1460ms;
+  }
+  .cz-ani-small-window [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+  }
+  .cz-ani-small-window [data-part="top"] {
+    --cz-ani-track: cz-ani-small-window-top;
+  }
+  @keyframes cz-ani-small-window-top {
+    0%,
+    1% {
+      transform: translateY(0px);
+    }
+    14% {
+      transform: translateY(-1.3px);
+    }
+    35% {
+      transform: translateY(8.51px);
+    }
+    44% {
+      transform: translateY(7.38px);
+    }
+    51%,
+    60% {
+      transform: translateY(8px);
+    }
+    67% {
+      transform: translateY(8.37px);
+    }
+    83% {
+      transform: translateY(-1.16px);
+    }
+    91% {
+      transform: translateY(0.42px);
+    }
+    99%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+  /* Only the straight sides change length. The rounded ends keep their stroke weight. */
+  .cz-ani-small-window [data-part="sides"] {
+    --cz-ani-track: cz-ani-small-window-sides;
+    transform-origin: 12px 17px;
+  }
+  @keyframes cz-ani-small-window-sides {
+    0%,
+    1% {
+      transform: scaleY(1);
+    }
+    14% {
+      transform: scaleY(1.13);
+    }
+    35% {
+      transform: scaleY(0.149);
+    }
+    44% {
+      transform: scaleY(0.262);
+    }
+    51%,
+    60% {
+      transform: scaleY(0.2);
+    }
+    67% {
+      transform: scaleY(0.163);
+    }
+    83% {
+      transform: scaleY(1.116);
+    }
+    91% {
+      transform: scaleY(0.958);
+    }
+    99%,
+    100% {
+      transform: scaleY(1);
+    }
+  }
+  .cz-ani-small-window [data-part="left"] {
+    --cz-ani-track: cz-ani-small-window-handle;
+    transform-origin: 12px 12.75px;
+    --cz-minimize-hinge: -1;
+  }
+  .cz-ani-small-window [data-part="right"] {
+    --cz-ani-track: cz-ani-small-window-handle;
+    transform-origin: 12px 12.75px;
+    --cz-minimize-hinge: 1;
+  }
+  @keyframes cz-ani-small-window-handle {
+    0%,
+    1% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    12% {
+      transform: translateY(-2.55px) rotate(calc(17deg * var(--cz-minimize-hinge)));
+    }
+    21% {
+      transform: translateY(3.21px) rotate(calc(-34deg * var(--cz-minimize-hinge)));
+    }
+    33% {
+      transform: translateY(3.46px) rotate(calc(2.6deg * var(--cz-minimize-hinge)));
+    }
+    44% {
+      transform: translateY(2.91px) rotate(calc(-2.6deg * var(--cz-minimize-hinge)));
+    }
+    52%,
+    59% {
+      transform: translateY(3.25px) rotate(0deg);
+    }
+    67% {
+      transform: translateY(3.58px) rotate(calc(-2.6deg * var(--cz-minimize-hinge)));
+    }
+    75% {
+      transform: translateY(1.13px) rotate(calc(33deg * var(--cz-minimize-hinge)));
+    }
+    83% {
+      transform: translateY(-3.29px) rotate(calc(13deg * var(--cz-minimize-hinge)));
+    }
+    91% {
+      transform: translateY(0.52px) rotate(calc(-4deg * var(--cz-minimize-hinge)));
+    }
+    99%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+  }
+}

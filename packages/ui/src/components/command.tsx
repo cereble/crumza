@@ -17,7 +17,8 @@ import { animate } from '../lib/motion/animate.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
-import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { opened } from '../lib/overlays.ts';
+import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 import { useModal } from './dialog.tsx';
 
 export interface CommandItem {
@@ -39,9 +40,31 @@ export interface CommandGroup {
   readonly items: readonly CommandItem[];
 }
 
+/** The words the palette shows and reads out, in the page's language. */
+export interface CommandLabels {
+  /** Names the palette for screen readers, unless it has an aria-label or aria-labelledby of its own. */
+  readonly title?: string;
+  /** Names the search field, such as "Search". */
+  readonly search: string;
+  /** The hint in the empty search field, such as "Search pages, people and actions". */
+  readonly placeholder?: string;
+  /** Names the list of results, such as "Results". */
+  readonly results: string;
+  /** Shown when nothing matches, such as "Nothing matches. Try another word." */
+  readonly empty: string;
+  /** The Escape key's cap beside the field and in the foot, such as "Esc". Left out, no cap shows. */
+  readonly escape?: string;
+  /** The foot's words after the keys: "to move", "to open", "to close". Leave all three out for no foot. */
+  readonly move?: string;
+  readonly open?: string;
+  readonly close?: string;
+}
+
 export interface CommandProps extends Omit<ComponentProps<'dialog'>, 'open' | 'onSelect' | 'children'> {
   /** Groups of items with text and keywords, in the order they show. */
   readonly items: readonly CommandGroup[];
+  /** Every word the palette shows or reads out: the field's name and hint, the list's name, the empty text, keys. */
+  readonly labels: CommandLabels;
   /** The key that opens it with ⌘ or Ctrl, matched by its letter and by its place on the keyboard. Default: k. */
   readonly shortcut?: string;
   /** Called with the chosen item. */
@@ -61,6 +84,7 @@ export interface CommandProps extends Omit<ComponentProps<'dialog'>, 'open' | 'o
  */
 export function Command({
   items,
+  labels,
   shortcut = 'k',
   onSelect,
   open,
@@ -68,6 +92,9 @@ export function Command({
   onOpenChange,
   className,
   onClose,
+  onCancel,
+  onToggle,
+  onBeforeToggle,
   ref,
   ...props
 }: CommandProps) {
@@ -99,7 +126,8 @@ export function Command({
     setOpen: setShown,
     dismissable: true,
     show: (dialog, from) => {
-      void openFrom(dialog, from);
+      void openFrom(dialog, from).catch(() => {});
+      opened(dialog);
       input.current?.focus();
     },
     hide: (dialog, value, to) => void closeTo(dialog, to, value),
@@ -111,14 +139,16 @@ export function Command({
 
   // The shortcut, from anywhere on the page. The key's place counts as well as its letter, so it works on every
   // keyboard layout; a palette that took the press first marks it, so two palettes never open together.
-  const key = useLatest(shortcut);
+  // The open state, not the element, says which way it goes: while the palette shrinks away the state is already
+  // closed, so the shortcut asks for it again and the motion takes the close back.
+  const key = useLatest({ letter: shortcut, shown });
   useEffect(() => {
     const press = (event: globalThis.KeyboardEvent): void => {
       if (!(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
-      const letter = key.current;
+      const { letter, shown: showing } = key.current;
       if (event.code !== `Key${letter.toUpperCase()}` && event.key.toLowerCase() !== letter) return;
       event.preventDefault();
-      if (own.current?.open) modal.close();
+      if (showing) modal.close();
       else modal.show(null);
     };
     document.addEventListener('keydown', press);
@@ -193,6 +223,8 @@ export function Command({
 
   // Each opening starts afresh: no search, the list at the top with its first item active, the plate put away.
   const closed = (event: SyntheticEvent<HTMLDialogElement>): void => {
+    // A dialog or a popover inside the palette closes on its own: that is never the palette's close.
+    if (event.target !== event.currentTarget) return;
     onClose?.(event);
     setQuery('');
     setPicked(null);
@@ -205,8 +237,12 @@ export function Command({
       {...props}
       ref={merged}
       className={cx('cz-command', className)}
-      aria-label={props['aria-label'] ?? (props['aria-labelledby'] === undefined ? 'Command palette' : undefined)}
+      aria-label={props['aria-label'] ?? (props['aria-labelledby'] === undefined ? labels.title : undefined)}
       onClose={closed}
+      // A dialog or a popover inside the palette cancels and toggles on its own: those are never the palette's events.
+      onCancel={ownEvent(onCancel)}
+      onToggle={ownEvent(onToggle)}
+      onBeforeToggle={ownEvent(onBeforeToggle)}
     >
       <div className="cz-command-search">
         <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -216,8 +252,8 @@ export function Command({
         <input
           ref={input}
           type="text"
-          placeholder="Search pages, people and actions"
-          aria-label="Search"
+          placeholder={labels.placeholder}
+          aria-label={labels.search}
           autoComplete="off"
           role="combobox"
           aria-controls={`${base}-list`}
@@ -227,9 +263,9 @@ export function Command({
           onChange={search}
           onKeyDown={keys}
         />
-        <kbd className="cz-kbd">Esc</kbd>
+        {labels.escape === undefined ? null : <kbd className="cz-kbd">{labels.escape}</kbd>}
       </div>
-      <div ref={list} className="cz-command-list" id={`${base}-list`} role="listbox" aria-label="Results">
+      <div ref={list} className="cz-command-list" id={`${base}-list`} role="listbox" aria-label={labels.results}>
         {groups.map(({ group, heading, entries }) => (
           // biome-ignore lint/a11y/useSemanticElements: a group of options inside a listbox, which a fieldset cannot be
           <div
@@ -267,21 +303,32 @@ export function Command({
           </div>
         ))}
         <div className="cz-command-empty" hidden={matches.length > 0}>
-          Nothing matches. Try another word.
+          {labels.empty}
         </div>
       </div>
-      <div className="cz-command-foot">
-        <span>
-          <kbd className="cz-kbd">↑</kbd>
-          <kbd className="cz-kbd">↓</kbd>to move
-        </span>
-        <span>
-          <kbd className="cz-kbd">↵</kbd>to open
-        </span>
-        <span>
-          <kbd className="cz-kbd">Esc</kbd>to close
-        </span>
-      </div>
+      {labels.move === undefined && labels.open === undefined && labels.close === undefined ? null : (
+        <div className="cz-command-foot">
+          {labels.move === undefined ? null : (
+            <span>
+              <kbd className="cz-kbd">↑</kbd>
+              <kbd className="cz-kbd">↓</kbd>
+              {labels.move}
+            </span>
+          )}
+          {labels.open === undefined ? null : (
+            <span>
+              <kbd className="cz-kbd">↵</kbd>
+              {labels.open}
+            </span>
+          )}
+          {labels.close === undefined ? null : (
+            <span>
+              {labels.escape === undefined ? null : <kbd className="cz-kbd">{labels.escape}</kbd>}
+              {labels.close}
+            </span>
+          )}
+        </div>
+      )}
     </dialog>
   );
 }

@@ -27,24 +27,23 @@
 - Brand: `--cz-brand-*` variables in, every colour scale out, computed live by the browser. The recipe is written once
   in `packages/ui/src/lib/brand/recipe.ts` and runs twice: as CSS (`css.ts`, generated into `core/brand.css`) and as
   numbers (`brand.ts`, `defineBrand`). The browser tests check the two agree.
-- Base look (IP, 2026-11-13): Mochi, with no borders and no shadows. Layers separate by tone, overlays by tint,
+- Base look: the default sage palette, with no borders and no shadows. Layers separate by tone, overlays by tint,
   inversion or a dimmed page; focus shows the way hover does, never as a ring. Corners are rounded, squircle or sharp.
   Glass may return later as an optional style.
-- Crumza is made for desktop apps first (IP, 2026-12-08). Density is desktop by default: 13 and 11 px type, controls
-  24, 28 and 32 px, corners a step smaller; `data-cz-density="comfortable"` (any element; touch screens by default) is
-  the web's 14 and 12 px with 28, 32 and 40 px controls. One 20 px display size for leading numbers only. Weight 400
+- Crumza is made for desktop apps first. Density is desktop by default: 13 and 11 px type, controls 24, 28 and 32 px,
+  corners a step smaller; `data-cz-density="comfortable"` (any element; touch screens by default) is the web's 14 and
+  12 px with 28, 32 and 40 px controls. One 20 px display size for leading numbers only. Weight 400
   for all text, labels included, never heavier. Sentence case, no capitals, no letter spacing. Write sizes from the
   height and type tokens so they follow density. Every labelled control's sides are exactly twice the space above and
-  below its label (IP, 2026-12-08), written as the height less the line height; the rules test fails at anything else.
+  below its label, written as the height less the line height; the rules test fails at anything else.
 - Desktop parts share one motion language: one surface travels (menus morph along a menu bar, a context menu blooms
   from the pointer), one plate glides, layout never jumps (FLIP), dragged things have mass, numbers roll.
   The sample apps live in `apps/site/src/apps/` (markup and a wire function each), shared by the home page board and
   the playgrounds that `apps/docs` builds into `dist/` (desktop, design, docs-app, sheets, slides, harbor).
-- No decoration nobody asked for (IP, 2026-11-22: "we never add that unless asked", humans read it as AI slop): no
-  dots, pulsing or glowing live dots, status dots, bullet marks or other ornaments beside text or numbers unless the
-  person asks for one. A state is a word. The presence dot in `avatar.css` is for an avatar's online state, when a
-  product asks for it; a radio's dot and a switch's thumb are parts of controls; a list in long-form text keeps its
-  markers.
+- No decoration nobody asked for, since people read ornament they did not ask for as filler: no dots, pulsing or glowing
+  live dots, status dots, bullet marks or other ornaments beside text or numbers unless the person asks for one. A state
+  is a word. The presence dot in `avatar.css` is for an avatar's online state, when a product asks for it; a radio's dot
+  and a switch's thumb are parts of controls; a list in long-form text keeps its markers.
 - Motion: real springs from `SPRING` in `packages/ui/src/lib/motion/spring.ts`; the CSS spring tokens are generated
   from it. Distances and size changes are multiplied by `--cz-travel`, so reduced motion (the media query or
   `data-motion="reduce"`) drops them. Keyboard changes land at once.
@@ -58,17 +57,17 @@
   WebKit. The browser tests fail on any border, shadow, focus ring, off-scale type, weak contrast or invisible focus,
   and on any page that breaks a word inside itself, scrolls sideways or shows an empty table column. Before a push, run
   the CI workflow under Linux with act as well: Linux wraps text differently, and the house rules test catches it.
-- Touch (IP, 2026-12-16: "every component is not that optimized for touch"): hover belongs to a mouse or a pen.
-  Every `:hover` style sits inside `@media (hover: hover)`, and hover-driven motion (plates, tooltips, peeks, hover
-  cards, menu bars) ignores `pointerType` touch; under a finger a plate moves only when the choice does. Every pressable
-  control answers touch-down in the first frame with `:active` on the springs. A drag sets `touch-action` to exactly
-  what it owns (`none` on a handle, `pan-y` for a sideways drag in a scrolling page), ends on `pointercancel` as on
-  `pointerup`, and in a list that scrolls starts only after a finger rests (`dragHold`). Scrolling overlays use
-  `overscroll-behavior: contain`. Nothing is reachable only by hover: hover-revealed actions show under
-  `(hover: none)`, and tooltips come from a resting finger, never a tap. Under `(pointer: coarse)` every target is at
-  least 44 x 44 px (an invisible hit area where the drawn size is the design, `--cz-touch-row` for stacked rows), and
-  fields type at `--cz-field-text`, 16 px, under which Safari on iPhone zooms in; these are the touch exceptions to the
-  sizes above. A throw hands its release speed (`Throw`) to its spring. `apps/docs/tests/touch.spec.ts` pins this.
+- Touch: hover belongs to a mouse or a pen. Every `:hover` style sits inside `@media (hover: hover)`, and hover-driven
+  motion (plates, tooltips, peeks, hover cards, menu bars) ignores `pointerType` touch; under a finger a plate moves
+  only when the choice does. Every pressable control answers touch-down in the first frame with `:active` on the
+  springs. A drag sets `touch-action` to exactly what it owns (`none` on a handle, `pan-y` for a sideways drag in a
+  scrolling page), ends on `pointercancel` as on `pointerup`, and in a list that scrolls starts only after a finger
+  rests (`dragHold`). Scrolling overlays use `overscroll-behavior: contain`. Nothing is reachable only by hover:
+  hover-revealed actions show under `(hover: none)`, and tooltips come from a resting finger, never a tap. Under
+  `(pointer: coarse)` every target is at least 44 x 44 px (an invisible hit area where the drawn size is the design,
+  `--cz-touch-row` for stacked rows), and fields type at `--cz-field-text`, 16 px, under which Safari on iPhone zooms
+  in; these are the touch exceptions to the sizes above. A throw hands its release speed (`Throw`) to its spring.
+  `apps/docs/tests/touch.spec.ts` pins this.
 - Pages: a link in a persistent bar (`data-cz-persist`) or a list of sibling pages (`data-cz-peers`) marks its place
   the moment it is pressed and the pages fade through as peers; the forward reveal is for opening something from a
   page. A tab change never waits on the network to answer the finger.
@@ -76,8 +75,10 @@
   specificity by accident, as the switch's focus colour and the forced-colours fixes showed.
 - Logic that React and plain HTML share lives in one pure module with unit tests, as `chip-list.ts` does for the chip
   input. A test that walks a page walks to its end and asserts that it got there.
-- Release in this order: publish `crumza` to npm, then deploy the site (`pnpm --filter @crumza/site run deploy` refuses
-  while npm serves a different registry, so crumza.com never documents what `npx crumza` cannot add).
+- Release by pushing a version tag on main: `.github/workflows/release.yml` validates, packs, publishes `crumza` to npm
+  with provenance and writes the GitHub release from `CHANGELOG.md` (see `RELEASING.md`). Then deploy the site
+  (`pnpm --filter @crumza/site run deploy` refuses while npm serves a different registry, so crumza.com never documents
+  what `npx crumza` cannot add). The changelog lists features, with one "Bug fixes" line per release.
 - Tests: only ones that pin down core behaviour; none for copy or layout trivia.
 - Do not commit, push or publish without explicit approval. Never copy reference repositories, credentials or private
   plans into this public repository.

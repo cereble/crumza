@@ -6,11 +6,5 @@ export const parcel: IconDoc = {
   group: 'Actions',
   summary: 'Tracks a parcel through delivery.',
   tags: ['package', 'tracks', 'parcel', 'through', 'delivery'],
-  designs: [
-    {
-      id: 'package',
-      label: 'Package',
-      motion: 'The lid floats up, then settles back over the parcel.',
-    },
-  ],
+  motion: 'The lid floats up, then settles back over the parcel.',
 };

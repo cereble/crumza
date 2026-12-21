@@ -86,21 +86,22 @@ export function Example() {
       html: 'aria-selected="true"',
       values: "a tab's value",
       description:
-        'The tab chosen at first, when the tabs keep their own choice. In plain HTML, the chosen tab carries it.',
+        'The tab chosen at first, when the tabs keep their own choice. Left out, or naming no tab that can be chosen, the first tab that can be chosen is: when left out, already in the server render and the first render, read from the <code>Tab</code> elements written inside <code>Tabs</code>. In plain HTML, the chosen tab carries it.',
     },
     {
       name: 'onValueChange',
       html: '',
       values: '(value) => void',
-      description: 'Called with the value of the tab just chosen.',
+      description:
+        'Called with the value of the tab just chosen. Not called for the first tab, chosen at mount for want of a <code>defaultValue</code>, while the tabs keep their own choice.',
     },
     {
       name: 'activation',
-      html: '',
+      html: 'data-activation',
       values: 'automatic, manual',
       fallback: 'automatic',
       description:
-        'Automatic chooses a tab as the arrow keys reach it; manual waits for Enter or Space. Plain HTML tabs are automatic.',
+        'Automatic chooses a tab as the arrow keys reach it; manual waits for Enter or Space. In plain HTML, <code>data-activation="manual"</code> on the list.',
     },
     {
       name: 'value (Tab, TabsPanel)',
@@ -113,11 +114,13 @@ export function Example() {
     'Each tab is a <code>&lt;button&gt;</code> with <code>role="tab"</code> and <code>aria-controls</code> naming its panel. The chosen tab has <code>aria-selected="true"</code>; the others have <code>aria-selected="false"</code> and <code>tabindex="-1"</code>, and their panels are <code>hidden</code>.',
     '<code>enhance()</code> wires every <code>.cz-tabs-list</code>. <code>tabs(list)</code> wires one and returns a function that undoes it.',
     'Choosing a tab fires <code>cz:change</code> on the list, with <code>{ tab }</code>: the chosen tab.',
+    'A tab with <code>aria-disabled="true"</code> (or <code>disabled</code>) is never chosen, by a press or the keys, which pass over it. <code>aria-disabled</code> keeps it focusable, so it can still be found. React does the same.',
+    'Tabs added to the list later are chosen like the first ones; the behaviour reads the list each time.',
   ],
   keyboard: [
     [
       'Arrow Left or Arrow Right',
-      'Moves to the previous or next tab, wrapping round, and chooses it. On a right-to-left page the keys swap.',
+      'Moves to the previous or next tab, wrapping round and passing over disabled tabs, and chooses it. On a right-to-left page the keys swap.',
     ],
     ['Home or End', 'Moves to the first or last tab and chooses it.'],
     [
@@ -133,5 +136,12 @@ export function Example() {
   notes: [
     '<code>Tabs</code> holds the choice. <code>TabsList</code> holds the <code>Tab</code> buttons, and each <code>TabsPanel</code> matches a <code>Tab</code> by its value.',
     'A narrow panel moves a few pixels in the direction of the selected tab, mirrored on a right-to-left page. A wide panel settles vertically to keep columns aligned. Keyboard selection and reduced motion show the panel immediately.',
+  ],
+  mistakes: [
+    'A controlled <code>Tabs</code> whose <code>value</code> names no tab asks for the first tab that can be chosen through <code>onValueChange</code>; keep the value in state so it lands.',
+    '<code>Tabs</code> with <code>value</code> and no <code>onValueChange</code> that sets it never change tab; keep the value in state, or use <code>defaultValue</code>.',
+    'A <code>TabsPanel</code> shows only while the chosen <code>Tab</code> has its <code>value</code>, so a panel whose value no tab shares never shows; give each tab and its panel the same value.',
+    'In plain HTML, the behaviour does not set the first state: a tab that is not chosen needs <code>tabindex="-1"</code> and its panel <code>hidden</code> in the markup, or every tab is a Tab stop and every panel shows until the first choice.',
+    'In plain HTML, a tab switches nothing until <code>enhance()</code> runs, and then only the panel whose <code>id</code> its <code>aria-controls</code> names; check each pair of ids.',
   ],
 };

@@ -1,19 +1,10 @@
 import { expect, type Locator, test } from '@playwright/test';
-import { openDocs } from './page.ts';
-
-let errors: string[] = [];
+import { holdsStill, motionEnds, openDocs } from './page.ts';
 
 test.beforeEach(async ({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
   await openDocs(page);
   await page.locator('#select').scrollIntoViewIfNeeded();
 });
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 /** The words of the option a trigger or a search field has in hand. */
 const inHand = (holder: Locator): Promise<string | null | undefined> =>
@@ -66,7 +57,9 @@ test('as a list opens, its plate lands on the option in hand, not where that opt
   const misses = async (trigger: string, list: string): Promise<number> => {
     await page.locator(trigger).click();
     await expect(page.locator(list)).toBeVisible();
-    await page.waitForTimeout(900);
+    // Read once the options have come to rest and the plate, which a spring in script moves, holds still on one.
+    await motionEnds(page.locator(list));
+    await holdsStill(page.locator(`${list} > .cz-glide`));
     const miss = await page.locator(list).evaluate((element) => {
       const plate = element.querySelector(':scope > .cz-glide')?.getBoundingClientRect();
       const row = document
@@ -88,13 +81,20 @@ test('as a list opens, its plate lands on the option in hand, not where that opt
 });
 
 test('typing goes to the option it starts, and one letter over and over goes round', async ({ page }) => {
+  // The pause that starts a word again is measured on the page's clock, which the test moves, so the page opens again
+  // with that clock in place.
+  await page.clock.install();
+  await openDocs(page);
+  await page.locator('#select').scrollIntoViewIfNeeded();
   const trigger = page.locator('#country-trigger');
   await trigger.focus();
+  // Stopped, the clock gives every key the same moment, however long the machine takes between them.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.keyboard.type('ke');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect.poll(() => inHand(trigger)).toBe('Kenya');
-  // A pause starts the word again.
-  await page.waitForTimeout(700);
+  // A pause of more than half a second starts the word again.
+  await page.clock.runFor(700);
   await page.keyboard.press('u');
   await expect.poll(() => inHand(trigger)).toBe('United Arab Emirates');
   await page.keyboard.press('u');
@@ -164,7 +164,9 @@ test('a multi select toggles values while its list stays open; chips come and go
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await expect(page.locator('#multi-select .cz-multi-select > [role="status"]')).toHaveText('4 chosen');
+  // The count is said in the page's one status region, which says changes made close together at once: the last is
+  // the count now.
+  await expect(page.locator('.cz-sr[aria-live="polite"][aria-atomic="true"]')).toHaveText(/(^| )4 chosen$/);
   await page.keyboard.press('Backspace');
   await expect(chips).toHaveText(['Research', 'Bug', 'Security']);
   await page.getByRole('button', { name: 'Remove Bug' }).click();
@@ -272,7 +274,8 @@ test.describe('on a narrow touch screen', () => {
     await trigger.tap();
     await expect(popup).toHaveAttribute('data-sheet', '');
     await expect.poll(bottom).toBe(844);
-    const heights = await rows.evaluateAll((all) => all.map((row) => row.getBoundingClientRect().height));
+    // The rows' own height, not the painted one, which a sheet a hair from rest shrinks by a fraction of a pixel.
+    const heights = await rows.evaluateAll((all) => all.map((row) => (row as HTMLElement).offsetHeight));
     expect(Math.min(...heights)).toBe(44);
     // A sheet leaves the search to a tap, so the keyboard stays down.
     await expect(page.getByRole('combobox', { name: 'Search time zones' })).not.toBeFocused();
@@ -283,7 +286,20 @@ test.describe('on a narrow touch screen', () => {
     // It opens again on the chosen option, in view; a tap on the dimmed page closes it without choosing.
     await trigger.tap();
     await expect(popup).toBeVisible();
-    await expect(page.locator('#zone-list [aria-selected="true"]')).toBeInViewport({ ratio: 1 });
+    // In view: inside the list's own box and the window, measured. Asking the browser would count the scrollbar's
+    // room against it where an engine keeps that room for the page but lays the sheet over all of the window.
+    await expect
+      .poll(() =>
+        page.locator('#zone-list [aria-selected="true"]').evaluate((option) => {
+          const row = option.getBoundingClientRect();
+          const list = option.closest('#zone-list')?.getBoundingClientRect();
+          if (!list) return false;
+          return (
+            row.top >= list.top - 0.5 && row.bottom <= list.bottom + 0.5 && row.top >= 0 && row.bottom <= innerHeight
+          );
+        }),
+      )
+      .toBe(true);
     await page.touchscreen.tap(195, 24);
     await expect(popup).toBeHidden();
     await expect(page.locator('#zone-value')).toHaveText('Singapore');

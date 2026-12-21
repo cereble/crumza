@@ -1,6 +1,7 @@
-import { composing, emit, noop } from '../lib/dom.ts';
+import { composing, emit, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { calm, type Disposer } from '../lib/motion/env.ts';
+import type { Disposer } from '../lib/motion/env.ts';
+import { followLog } from './chat-follow.ts';
 
 /**
  * A chat composer (`form.cz-composer` with a textarea and a submit button): the button wakes up once there is text,
@@ -10,11 +11,12 @@ export function composer(form: HTMLFormElement): Disposer {
   const field = form.querySelector('textarea');
   const send = form.querySelector<HTMLButtonElement>('button[type="submit"], button:not([type])');
   if (!field) return noop;
-  const sync = (): void => {
-    if (send) send.disabled = field.value.trim() === '';
-  };
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track(signal);
+  const sync = (): void => {
+    if (send) t.attr(send, 'disabled', field.value.trim() === '' ? '' : null);
+  };
   field.addEventListener('input', sync, { signal });
   field.addEventListener(
     'keydown',
@@ -42,25 +44,12 @@ export function composer(form: HTMLFormElement): Disposer {
   return () => controller.abort();
 }
 
-/** A chat log (`.cz-chat`) follows new messages down, unless the reader has scrolled up to read. */
+/**
+ * A chat log (`.cz-chat`) stays at its end as messages arrive and text streams into the last one, until the reader
+ * scrolls away to read; back at the end, it follows again.
+ */
 export function chatLog(root: HTMLElement): Disposer {
-  let near = true;
-  const controller = new AbortController();
-  root.addEventListener(
-    'scroll',
-    () => {
-      near = root.scrollHeight - root.scrollTop - root.clientHeight < 48;
-    },
-    { passive: true, signal: controller.signal },
-  );
-  const observer = new MutationObserver(() => {
-    if (near) root.scrollTo({ top: root.scrollHeight, behavior: calm(root) ? 'auto' : 'smooth' });
-  });
-  observer.observe(root, { childList: true });
-  return () => {
-    controller.abort();
-    observer.disconnect();
-  };
+  return followLog(root);
 }
 
 /** Wires this component for `enhance()`. */

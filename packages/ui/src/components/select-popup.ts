@@ -1,33 +1,93 @@
-import { anchor, origin, placeBelow } from '../lib/dom.ts';
+import { anchor, follow, labelOf, origin, placeBelow, type Tracker, track } from '../lib/dom.ts';
 import { EASE_OUT } from '../lib/motion/animate.ts';
 import { byKeyboard, calm, capture, type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { SPRING, Spring, springEasing, Throw } from '../lib/motion/spring.ts';
+import type { SelectOption } from './option-list.ts';
 
 /*
- * A select's popup as it moves: under its button on a desktop, or as a sheet from the bottom of a narrow touch screen,
- * which follows a drag and is thrown away. Shared by the select and the multi select, in React and plain HTML.
+ * What a select, a multi select and a combobox share in plain HTML and React: their options read live from the page,
+ * the ink on the letters a search matches, and the popup as it moves, under its anchor on a desktop or as a sheet from
+ * the bottom of a narrow touch screen, which follows a drag and is thrown away. These exports are the select family's
+ * own parts, not an API for apps, and may change; `wantsSheet` is the one a page may ask.
  */
 
 /** Where the popup opens as a sheet: a touch screen with a narrow viewport. The stylesheet follows `data-sheet`. */
-export const SHEET_MEDIA = '(pointer: coarse) and (max-width: 640px)';
+const SHEET_MEDIA = '(pointer: coarse) and (max-width: 640px)';
 
 /** True when a popup opening now should be a sheet. */
 export const wantsSheet = (): boolean => typeof matchMedia === 'function' && matchMedia(SHEET_MEDIA).matches;
 
-/** The selector for a select's options. */
+/** The selector for an option. */
 export const OPTION = '[role="option"]';
+
+/**
+ * A list's options as the page has them now. Every call reads the page again, so options added after a fetch, or
+ * taken out, count at once, with the words and value they have then.
+ */
+export interface LiveOptions {
+  /** The options in order, shown or not. */
+  all(): HTMLElement[];
+  /** An option's words: its own text, or its `textOf` element's, without hidden decoration. */
+  label(option: HTMLElement): string;
+  /** Its `data-value`, or its words. */
+  value(option: HTMLElement): string;
+  /** True for an option with `aria-disabled="true"`, which can be neither chosen nor put in hand. */
+  disabled(option: HTMLElement): boolean;
+  /** The options as data, in the same order, for the option model. */
+  model(): SelectOption[];
+}
+
+/** Reads a list's options live. `textOf` finds the element an option keeps its words in, such as a label span. */
+export function liveOptions(
+  list: HTMLElement,
+  textOf: (option: HTMLElement) => Element = (option) => option,
+): LiveOptions {
+  const all = (): HTMLElement[] => [...list.querySelectorAll<HTMLElement>(OPTION)];
+  const label = (option: HTMLElement): string => labelOf(textOf(option));
+  const value = (option: HTMLElement): string => option.dataset.value ?? label(option);
+  const disabled = (option: HTMLElement): boolean => option.getAttribute('aria-disabled') === 'true';
+  return {
+    all,
+    label,
+    value,
+    disabled,
+    model: () => all().map((option) => ({ value: value(option), label: label(option), disabled: disabled(option) })),
+  };
+}
+
+/**
+ * Inks the letters a search matches in an element of plain words: `length` letters from `at`, or none with `at` below
+ * zero. An element holding other parts than marks, such as an icon, keeps them as they are.
+ */
+export function ink(text: HTMLElement, words: string, at: number, length: number): void {
+  if ([...text.children].some((child) => child.localName !== 'mark')) return;
+  if (at < 0 || length === 0) {
+    if (text.firstElementChild) text.textContent = words;
+    return;
+  }
+  const mark = document.createElement('mark');
+  mark.textContent = words.slice(at, at + length);
+  text.replaceChildren(words.slice(0, at), mark, words.slice(at + length));
+}
+
+/**
+ * Marks the option the keys are on with `data-active`, which the stylesheet paints with the focus plate, and takes it
+ * off any other: focus stays in the field, so the option cannot show focus itself. An option the pointer is on gets
+ * only the gliding plate, so pass null for one put in hand by the pointer.
+ */
+export function markActive(list: HTMLElement, option: HTMLElement | null, t: Tracker): void {
+  for (const other of list.querySelectorAll<HTMLElement>('[data-active]'))
+    if (other !== option) t.attr(other, 'data-active', null);
+  if (option) t.attr(option, 'data-active', '');
+}
 
 export interface Presenter {
   /** Shows the popup: under its anchor, or as a sheet from the bottom when it carries data-sheet. */
   show(): void;
   /** Hides it: a list leaves quicker than it came, a sheet slides away, keeping the speed of a throw. */
   hide(): Promise<void>;
+  /** Stops it and gives back everything it changed on the popup and its anchor. */
   destroy(): void;
-}
-
-/** Clears what script placement put on the popup where anchor positioning is missing; a sheet places itself. */
-function unplace(popup: HTMLElement): void {
-  for (const property of ['min-width', 'position', 'margin', 'top', 'left']) popup.style.removeProperty(property);
 }
 
 const GUARDED = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'click', 'contextmenu'] as const;
@@ -70,37 +130,62 @@ function shield(popup: HTMLElement, press: () => void): () => void {
 }
 
 /**
- * Shows and hides a select's popup. A list grows out of its anchor (the stylesheet's springs do the motion); a sheet
- * slides up on a spring, follows a finger or the pointer dragging it down, resists being pulled up, brightens the page
- * as it goes, and a drag past a third of its height or a quick flick throws it away, which calls `dismiss`.
+ * Shows and hides a select's popup. A list grows out of its anchor (the stylesheet's springs do the motion); where CSS
+ * anchor positioning is missing, script places it under its anchor and keeps it there as the page scrolls or resizes.
+ * A sheet slides up on a spring, follows a finger or the pointer dragging it down, resists being pulled up, brightens
+ * the page as it goes, and a drag past a third of its height or a quick flick throws it away, which calls `dismiss`.
+ * Everything it writes on the popup and the anchor goes back when it is destroyed.
  */
 export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null, dismiss: () => void): Presenter {
+  const t = track();
   let size = 0;
   let turn = 0;
   let unshield: (() => void) | null = null;
+  let untie: Disposer | null = null;
+  let tied: HTMLElement | null = null;
+  let unfollow: Disposer | null = null;
   const drag = new Spring(0, {
     onUpdate: (value) => {
-      popup.style.setProperty('--cz-drag', `${value}px`);
-      popup.style.setProperty('--cz-drag-progress', String(size > 0 ? Math.min(1, Math.max(0, value / size)) : 0));
+      t.style(popup, '--cz-drag', `${value}px`);
+      t.style(popup, '--cz-drag-progress', String(size > 0 ? Math.min(1, Math.max(0, value / size)) : 0));
     },
   });
   const sheet = (): boolean => popup.hasAttribute('data-sheet');
   const open = (): boolean => popup.matches(':popover-open');
+  // Clears what script placement put on the popup; a sheet places itself.
+  const unplace = (): void => {
+    for (const property of ['min-width', 'position', 'margin', 'top', 'left']) t.style(popup, property, null);
+  };
+  // Without anchor positioning, the popup goes under its anchor by script, inside the viewport. What placeBelow
+  // writes, follow() takes back once the popup has faded out.
+  const place = (target: Element, floating: HTMLElement): void => {
+    placeBelow(target, floating);
+  };
+  const unplaced = (): void => {
+    unfollow?.();
+    unfollow = null;
+  };
 
   const show = (): void => {
     turn += 1;
     const target = anchorOf();
-    if (sheet() || !target) unplace(popup);
+    if (target !== tied) {
+      untie?.();
+      untie = target ? anchor(target, popup) : null;
+      tied = target;
+    }
+    if (sheet() || !target) unplace();
     else {
-      anchor(target, popup);
-      popup.style.setProperty('min-width', `${target.offsetWidth}px`);
-      popup.style.setProperty('--cz-origin', origin(target, 300));
+      t.style(popup, 'min-width', `${target.offsetWidth}px`);
+      t.style(popup, '--cz-origin', origin(target, 300));
     }
     if (!open()) popup.showPopover();
     if (!sheet()) {
-      if (target) placeBelow(target, popup);
+      unplaced();
+      if (target) unfollow = follow(target, popup, place);
       return;
     }
+    unplaced();
     unshield ??= shield(popup, dismiss);
     size = popup.offsetHeight;
     if (calm(popup)) drag.jump(0);
@@ -118,13 +203,16 @@ export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null
     if (!open()) return;
     const mine = ++turn;
     if (sheet() && !calm(popup)) {
+      unplaced();
       size = popup.offsetHeight;
       await drag.to(size + 8, SPRING.snappy).settled();
       // Opened again while it was on its way out, or undone.
       if (mine !== turn) return;
     }
     if (open()) popup.hidePopover();
-    delete popup.dataset.dragging;
+    // Once the fade has begun, so a popup placed by script keeps its place until it has faded out.
+    unplaced();
+    t.attr(popup, 'data-dragging', null);
     drag.jump(0);
     lift();
   };
@@ -170,7 +258,7 @@ export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null
         size = popup.offsetHeight;
         drag.stop();
         capture(popup, pointer);
-        popup.dataset.dragging = '';
+        t.attr(popup, 'data-dragging', '');
       }
       if (event.pointerId !== pointer) return;
       flick.add(event.clientY, event.timeStamp);
@@ -183,7 +271,7 @@ export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null
     if (held?.id === event.pointerId) held = null;
     if (event.pointerId !== pointer) return;
     pointer = -1;
-    delete popup.dataset.dragging;
+    t.attr(popup, 'data-dragging', null);
     const velocity = flick.velocity(event.timeStamp);
     drag.velocity = velocity;
     if (drag.value > size * 0.35 || velocity > 700) dismiss();
@@ -210,6 +298,11 @@ export function presenter(popup: HTMLElement, anchorOf: () => HTMLElement | null
       controller.abort();
       drag.stop();
       lift();
+      unplaced();
+      untie?.();
+      untie = null;
+      tied = null;
+      t();
     },
   };
 }
@@ -238,10 +331,17 @@ export function centre(option: HTMLElement, list: HTMLElement): void {
   list.scrollTop = option.offsetTop + option.offsetHeight / 2 - list.clientHeight / 2;
 }
 
-/** The ids of the labels that name a control (`<label for>` or around it), each given one if it has none. */
-export function labelIds(control: HTMLButtonElement): string[] {
+/**
+ * The ids of the labels that name a control (`<label for>` or around it), each given one if it has none: through `t`
+ * when given, so the id goes again when the behaviour is undone.
+ */
+export function labelIds(control: HTMLButtonElement | HTMLInputElement, t?: Tracker): string[] {
   return [...(control.labels ?? [])].map((label) => {
-    label.id ||= uniqueId('cz-label');
+    if (!label.id) {
+      const id = uniqueId('cz-label');
+      if (t) t.attr(label, 'id', id);
+      else label.id = id;
+    }
     return label.id;
   });
 }

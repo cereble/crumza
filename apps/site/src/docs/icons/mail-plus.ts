@@ -6,11 +6,5 @@ export const mailPlus: IconDoc = {
   group: 'Communication',
   summary: 'Starts a new email.',
   tags: ['mail', 'plus', 'email'],
-  designs: [
-    {
-      id: 'mail-plus',
-      label: 'Mail plus',
-      motion: 'As the envelope lifts, the two strokes of the plus sign slide into place.',
-    },
-  ],
+  motion: 'As the envelope lifts, the two strokes of the plus sign slide into place.',
 };

@@ -9,6 +9,11 @@ export interface Example {
   /** Markup that renders the example. It is the preview and the HTML code, so it must stand on its own. */
   readonly html: string;
   /**
+   * The HTML code to show and to give agents, when the preview needs the site's own wiring and the code must work as
+   * written in a project, such as a toast button with the script that makes its stack. The preview stays `html`.
+   */
+  readonly code?: string;
+  /**
    * The same example in React: a whole module, imports from './crumza/components/<name>' first, then one exported
    * function component named Example. Checked against the real components by scripts/check-snippets.ts.
    */
@@ -52,6 +57,11 @@ export interface ComponentDoc {
   readonly accessibility?: readonly string[];
   /** Anything else worth knowing, as paragraphs of HTML. */
   readonly notes?: readonly string[];
+  /**
+   * What goes wrong when the component is written by hand, each with its fix in the same sentence: "A button with only
+   * an icon and no <code>aria-label</code> has no name; give it one." Agents read these before they write code.
+   */
+  readonly mistakes?: readonly string[];
 }
 
 /** A guide: Introduction, Installation, Theming and the rest. */
@@ -76,16 +86,6 @@ export interface Section {
 /** The kind an icon is filed under: "Navigation and layout", "Food and lifestyle". */
 export type IconGroup = string;
 
-/** One design of an icon: menu, menu-2, menu-3. */
-export interface IconDesign {
-  /** Its name in the class and the keyframes: "menu-2" is cz-ani-menu-2. */
-  readonly id: string;
-  /** As it reads on the page: "Menu 2". */
-  readonly label: string;
-  /** One sentence: what moves when it plays. */
-  readonly motion: string;
-}
-
 export interface IconDoc {
   /** The page's address under /docs/icons/. */
   readonly slug: string;
@@ -96,8 +96,8 @@ export interface IconDoc {
   readonly summary: string;
   /** The words the search finds it by. */
   readonly tags: readonly string[];
-  /** The first is the icon's own design; the rest follow it, two and three. */
-  readonly designs: readonly IconDesign[];
+  /** One sentence: what moves when it plays. */
+  readonly motion: string;
   /** Anything else worth knowing, as paragraphs of HTML. */
   readonly notes?: readonly string[];
 }

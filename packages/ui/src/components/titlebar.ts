@@ -1,4 +1,4 @@
-import { closest } from '../lib/dom.ts';
+import { closest, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 
@@ -26,16 +26,18 @@ export function platform(): Platform {
 }
 
 /**
- * A title bar for a frameless window. Without `data-platform` it takes the platform's own layout. A window button
- * fires a cancelable `cz:window` with a `WindowDetail`; when nothing cancels it, the button calls the preload's
- * `window.windowControls` (`close`, `minimize`, `toggleMaximize`), the convention Bunmaska's guide uses. On macOS a
- * double-click on the bar zooms the window, as the platform's own bar does (Windows does it by itself). While the
- * window is in the background the bar shows `data-inactive`.
+ * A title bar for a frameless window. Without `data-platform` it takes the platform's own layout, from `platform()`.
+ * A window button fires a cancelable `cz:window` with a `WindowDetail`; when nothing cancels it, the button calls
+ * `window.windowControls` (`close`, `minimize`, `toggleMaximize`), which the desktop shell's preload script provides.
+ * On macOS a double-click on the bar zooms the window, as the platform's own bar does (Windows does it by itself).
+ * While the window is in the background the bar shows `data-inactive`. The buttons' names are their own
+ * `aria-label`s. The disposer takes back the platform and the state it wrote.
  */
 export function titlebar(root: HTMLElement): Disposer {
-  if (!root.dataset.platform) root.dataset.platform = platform();
   const controller = new AbortController();
   const { signal } = controller;
+  const t = track(signal);
+  if (!root.dataset.platform) t.attr(root, 'data-platform', platform());
   const act = (action: WindowAction): void => {
     const event = new CustomEvent<WindowDetail>('cz:window', { bubbles: true, cancelable: true, detail: { action } });
     if (!root.dispatchEvent(event)) return;
@@ -64,7 +66,7 @@ export function titlebar(root: HTMLElement): Disposer {
     { signal },
   );
   const sync = (): void => {
-    root.toggleAttribute('data-inactive', !document.hasFocus());
+    t.attr(root, 'data-inactive', document.hasFocus() ? null : '');
   };
   window.addEventListener('focus', sync, { signal });
   window.addEventListener('blur', sync, { signal });

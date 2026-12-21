@@ -1,5 +1,11 @@
+import { kit } from '../kit.ts';
 import { code } from '../render.ts';
 import type { Guide } from '../types.ts';
+
+// Counted from the registry, so the numbers follow it.
+const COMPONENTS = [...kit().items.values()].filter((item) => item.type === 'component');
+const COMPONENT_COUNT = COMPONENTS.length;
+const DESKTOP_COUNT = COMPONENTS.filter((item) => !item.files.some((file) => file.path.endsWith('.tsx'))).length;
 
 export const introduction: Guide = {
   slug: 'introduction',
@@ -20,7 +26,7 @@ ${code('npx crumza init\nnpx crumza add button tabs dialog', 'sh')}
     },
     {
       title: 'Black and white, or your brand',
-      body: `<p>Start with the Mochi palette, choose black and white with <code>--brand plain</code>, or set one brand colour. Every scale follows from it, live in the browser, in light and dark mode: pages, fills, lines, text and the labels on solid fills. Each is kept readable. Text reads at 4.5:1 on every soft background, strong text at 7:1, outlines at 3:1 and labels at 4.5:1 on their fill.</p>
+      body: `<p>Start with the default sage palette, choose black and white with <code>--brand plain</code>, or set one brand colour. Every scale follows from it, live in the browser, in light and dark mode: pages, fills, lines, text and the labels on solid fills. Each is kept readable. Text reads at 4.5:1 on every soft background, strong text at 7:1, outlines at 3:1 and labels at 4.5:1 on their fill.</p>
 ${code(':root {\n  --cz-brand-primary: #2a78d6;\n}', 'css')}
 <p>There are no borders and no shadows. Layers separate by tone, overlays by a tint or a dimmed page, and corners are rounded, squircle or sharp. See <a href="/docs/theming/">Theming</a>.</p>`,
     },
@@ -39,7 +45,7 @@ ${code(':root {\n  --cz-brand-primary: #2a78d6;\n}', 'css')}
     {
       title: 'What you get',
       body: `<ul class="docs-list">
-  <li><a href="/docs/components/">Sixty components</a> across actions, forms, navigation, overlays, feedback, display and desktop. The 16 <a href="/showcase/desktop/">desktop components</a> currently support plain HTML.</li>
+  <li><a href="/docs/components/">${COMPONENT_COUNT} components</a> across actions, forms, navigation, overlays, feedback, display and desktop. The ${DESKTOP_COUNT} <a href="/showcase/desktop/">desktop parts</a> are plain HTML with a behaviour, which <code>useBehavior</code> wires in React.</li>
   <li>The core: tokens, the live brand, colour roles, base styles and the shared motion parts.</li>
   <li>Helpers: springs and gliding plates, theme switching, DOM events, React helpers, and the brand recipe as a script.</li>
   <li>The CLI: <code>init</code>, <code>add</code>, <code>remove</code>, <code>list</code>, <code>view</code>, <code>diff</code>, <code>info</code> and <code>build</code>. See <a href="/docs/cli/">CLI</a>.</li>

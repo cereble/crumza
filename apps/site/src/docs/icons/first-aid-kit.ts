@@ -6,11 +6,5 @@ export const firstAidKit: IconDoc = {
   group: 'Health',
   summary: 'Shows first aid supplies or emergency help.',
   tags: ['first', 'aid', 'kit', 'supplies', 'emergency', 'help'],
-  designs: [
-    {
-      id: 'first-aid-kit',
-      label: 'First aid kit',
-      motion: 'The handle slides up and the kit swings before rocking to rest.',
-    },
-  ],
+  motion: 'The handle slides up and the kit swings before rocking to rest.',
 };

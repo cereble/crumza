@@ -6,11 +6,5 @@ export const mousePointer: IconDoc = {
   group: 'Development',
   summary: 'Selects an item with the pointer.',
   tags: ['cursor', 'pointer', 'mouse', 'click', 'select'],
-  designs: [
-    {
-      id: 'mouse-pointer',
-      label: 'Mouse pointer',
-      motion: 'The pointer pulls back and taps the same spot twice.',
-    },
-  ],
+  motion: 'The pointer pulls back and taps the same spot twice.',
 };

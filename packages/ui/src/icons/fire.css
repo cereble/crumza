@@ -1,0 +1,166 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The logs roll inward before the flare. The two cinders rise at different speeds. */
+  .cz-ani-fire {
+    --cz-ani-span: 1410ms;
+  }
+  .cz-ani-fire [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-fire [data-part="fire"] {
+    --cz-ani-track: cz-ani-fire-fire;
+    transform-origin: 12px 15.58px;
+  }
+  .cz-ani-fire [data-part="kindling"] {
+    --cz-ani-track: cz-ani-fire-kindling;
+    transform-origin: 12px 19.54px;
+  }
+  .cz-ani-fire [data-part="log"] {
+    --cz-ani-track: cz-ani-fire-log;
+    transform-origin: 12px 19.54px;
+  }
+  .cz-ani-fire [data-part="ember"] {
+    --cz-ani-track: cz-ani-fire-ember;
+    transform-origin: 3.45px 9.6px;
+    opacity: 0;
+  }
+  .cz-ani-fire [data-part="spark"] {
+    --cz-ani-track: cz-ani-fire-spark;
+    transform-origin: 20.32px 7.96px;
+    opacity: 0;
+  }
+  @keyframes cz-ani-fire-fire {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) skewX(0deg) scale(1);
+    }
+    11% {
+      transform: translate(0.03px, 0.09px) rotate(7deg) skewX(4deg) scale(0.89, 0.81);
+    }
+    20% {
+      transform: translate(-0.13px, 0.29px) rotate(-6deg) skewX(3deg) scale(0.92, 0.68);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    35% {
+      transform: translate(0.12px, -0.24px) rotate(6deg) skewX(-10deg) scale(0.992, 1.031);
+    }
+    46% {
+      transform: translate(-0.12px, 0.12px) rotate(-2deg) skewX(3deg) scale(1.11, 0.865);
+    }
+    60% {
+      transform: translateY(-0.15px) rotate(-8deg) skewX(6deg) scale(0.96, 1.008);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.71, 0.69);
+    }
+    72% {
+      transform: translate(0.12px, 0.1px) rotate(4deg) skewX(-4deg) scale(1.05, 0.875);
+    }
+    82% {
+      transform: translate(-0.05px, -0.04px) rotate(-3deg) skewX(3deg) scale(0.98, 1.016);
+    }
+    91% {
+      transform: translateY(0px) rotate(2deg) skewX(-1deg) scale(1.02, 0.965);
+    }
+  }
+  @keyframes cz-ani-fire-kindling {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    12% {
+      transform: translate(-0.42px, 0px) rotate(3deg) scale(0.97, 1);
+    }
+    22% {
+      transform: translate(0.76px, 0.24px) rotate(-5deg) scale(0.93, 1);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    37% {
+      transform: translate(-0.27px, -0.04px) rotate(2deg) scale(1.01, 1);
+    }
+    59% {
+      transform: translate(0.04px, 0.11px) rotate(-2deg) scale(0.98, 1);
+    }
+    79% {
+      transform: translateY(0px) rotate(1deg) scale(1);
+    }
+  }
+  @keyframes cz-ani-fire-log {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    16% {
+      transform: translate(0.55px, 0px) rotate(-3deg) scale(0.98, 1);
+    }
+    23% {
+      transform: translate(-0.62px, 0.08px) rotate(4deg) scale(0.96, 1);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    39% {
+      transform: translate(0.31px, -0.1px) rotate(-3deg) scale(1.02, 1);
+    }
+    61% {
+      transform: translate(0.1px, 0.1px) rotate(3deg) scale(0.98, 1);
+    }
+    78% {
+      transform: translate(-0.03px, 0.03px) rotate(-1deg) scale(1);
+    }
+  }
+  @keyframes cz-ani-fire-ember {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+      opacity: 0;
+    }
+    21% {
+      transform: translate(0.27px, 2.2px) rotate(15deg) scale(0.36);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    32% {
+      transform: translate(0.65px, 0.42px) rotate(-28deg) scale(0.97);
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    43% {
+      transform: translate(-0.46px, -1.84px) rotate(-19deg) scale(0.89);
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    57% {
+      transform: translate(-0.02px, -4.82px) rotate(2deg) scale(0.71);
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    68% {
+      transform: translate(1.52px, -6.68px) rotate(22deg) scale(0.32);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-fire-spark {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+      opacity: 0;
+    }
+    44% {
+      transform: translate(0.61px, 3.24px) rotate(21deg) scale(0.38);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    56% {
+      transform: translate(0.58px, 0.65px) rotate(33deg) scale(1.07);
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    70% {
+      transform: translate(-0.82px, -2.67px) rotate(-4deg) scale(0.98);
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    83% {
+      transform: translate(0.47px, -5.05px) rotate(17deg) scale(0.36);
+      opacity: 0;
+    }
+  }
+}

@@ -18,16 +18,5 @@ export const school: IconDoc = {
     'college',
     'academy',
   ],
-  designs: [
-    {
-      id: 'school-2',
-      label: 'School 2',
-      motion: 'The school bell rings and the doors slide open beneath the fluttering flag.',
-    },
-    {
-      id: 'school-3',
-      label: 'Campus',
-      motion: 'The flag flutters as the sun rises and windows light up in sequence.',
-    },
-  ],
+  motion: 'The school bell rings and the doors slide open beneath the fluttering flag.',
 };

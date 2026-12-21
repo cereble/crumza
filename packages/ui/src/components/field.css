@@ -24,7 +24,7 @@
   .cz-field-reveal {
     display: grid;
     grid-template-rows: 0fr;
-    margin-top: -6px;
+    margin-block-start: -6px;
     transition:
       grid-template-rows var(--cz-layout),
       margin var(--cz-layout);
@@ -41,7 +41,7 @@
   }
   .cz-field:has([aria-invalid="true"]) .cz-field-reveal {
     grid-template-rows: 1fr;
-    margin-top: 0;
+    margin-block-start: 0;
   }
   .cz-field:has([aria-invalid="true"]) .cz-field-reveal > * {
     visibility: visible;

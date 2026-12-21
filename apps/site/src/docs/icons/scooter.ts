@@ -6,11 +6,5 @@ export const scooter: IconDoc = {
   group: 'Travel',
   summary: 'Finds a scooter or starts a ride.',
   tags: ['scooter', 'finds', 'ride'],
-  designs: [
-    {
-      id: 'scooter',
-      label: 'Scooter',
-      motion: 'The scooter pulls a wheelie, brakes on the front wheel and settles.',
-    },
-  ],
+  motion: 'The scooter pulls a wheelie, brakes on the front wheel and settles.',
 };

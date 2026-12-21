@@ -1,0 +1,263 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Calendar plus. */
+  .cz-ani-calendar-plus {
+    --cz-ani-span: 1490ms;
+  }
+  .cz-ani-calendar-plus [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-calendar-plus [data-part="page"] {
+    --cz-ani-track: cz-ani-calendar-plus-page;
+  }
+  @keyframes cz-ani-calendar-plus-page {
+    0%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(-0.82px, 0.25px) rotate(-5.2deg);
+    }
+    18% {
+      transform: translate(0.15px, -0.41px) rotate(3.2deg);
+    }
+    25% {
+      transform: translate(0.42px, 0.56px) rotate(1.2deg);
+    }
+    31% {
+      transform: translate(0.52px, -0.02px) rotate(-0.35deg);
+    }
+    37% {
+      transform: translate(0.3px, 0.43px) rotate(-2.2deg);
+    }
+    47% {
+      transform: translate(-0.12px, -0.08px) rotate(1.2deg);
+    }
+    60% {
+      transform: translate(0.02px, 0px) rotate(0deg);
+    }
+    67% {
+      transform: translate(0.7px, 0.64px) rotate(4deg);
+    }
+    77% {
+      transform: translate(-0.5px, -0.29px) rotate(-5deg);
+    }
+    85% {
+      transform: translate(-0.18px, 0.56px) rotate(2.3deg);
+    }
+    94% {
+      transform: translate(0.08px, 0.02px) rotate(-0.85deg);
+    }
+  }
+  .cz-ani-calendar-plus [data-part="left-tab"] {
+    --cz-ani-track: cz-ani-calendar-plus-left-tab;
+    transform-origin: 7.81px 6.01px;
+  }
+  @keyframes cz-ani-calendar-plus-left-tab {
+    0%,
+    38%,
+    63%,
+    96%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(-0.09px, -0.32px) rotate(-4deg);
+    }
+    21% {
+      transform: translate(0.05px, 0.32px) rotate(5deg);
+    }
+    29% {
+      transform: translate(-0.07px, -0.23px) rotate(-3deg);
+    }
+    68% {
+      transform: translate(0.07px, 0.25px) rotate(4deg);
+    }
+    79% {
+      transform: translate(0px, -0.33px) rotate(-7deg);
+    }
+    86% {
+      transform: translate(0px, 0.13px) rotate(3deg);
+    }
+  }
+  .cz-ani-calendar-plus [data-part="right-tab"] {
+    --cz-ani-track: cz-ani-calendar-plus-right-tab;
+    transform-origin: 16.19px 6.01px;
+  }
+  @keyframes cz-ani-calendar-plus-right-tab {
+    0%,
+    49%,
+    58%,
+    96%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0.06px, 0.07px) rotate(2deg);
+    }
+    22% {
+      transform: translate(0.09px, -0.34px) rotate(4deg);
+    }
+    33% {
+      transform: translate(-0.06px, 0.31px) rotate(-5deg);
+    }
+    40% {
+      transform: translate(0.04px, -0.24px) rotate(3deg);
+    }
+    64% {
+      transform: translate(-0.07px, 0.28px) rotate(-4deg);
+    }
+    76% {
+      transform: translate(0px, -0.32px) rotate(6deg);
+    }
+    86% {
+      transform: translate(0px, 0.13px) rotate(-2deg);
+    }
+  }
+  .cz-ani-calendar-plus [data-part="upright"] {
+    --cz-ani-track: cz-ani-calendar-plus-upright;
+    transform-origin: 12px 15.25px;
+  }
+  @keyframes cz-ani-calendar-plus-upright {
+    0%,
+    96%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(-0.92px, 0.18px) rotate(-8deg);
+    }
+    25% {
+      transform: translate(2.73px, -1.81px) rotate(94deg);
+    }
+    33% {
+      transform: translate(1.82px, -1.86px) rotate(89deg);
+    }
+    43%,
+    58% {
+      transform: translate(2.02px, -1.9px) rotate(90deg);
+    }
+    66% {
+      transform: translate(2.57px, -1.87px) rotate(93deg);
+      animation-timing-function: cubic-bezier(0.34, 0, 0.38, 1);
+    }
+    80% {
+      transform: translate(-0.41px, 0.09px) rotate(-6deg);
+    }
+    87% {
+      transform: translate(0.15px, -0.08px) rotate(4deg);
+    }
+  }
+  .cz-ani-calendar-plus [data-part="crossbar"] {
+    --cz-ani-track: cz-ani-calendar-plus-crossbar;
+    transform-origin: 12px 15.25px;
+  }
+  @keyframes cz-ani-calendar-plus-crossbar {
+    0%,
+    96%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(-0.92px, 0.18px) rotate(-8deg);
+    }
+    18% {
+      transform: translate(0.47px, 1.38px) rotate(3deg);
+    }
+    30% {
+      transform: translate(2.55px, 1.98px) rotate(-4deg);
+    }
+    39% {
+      transform: translate(1.79px, 1.74px) rotate(3deg);
+    }
+    49%,
+    57% {
+      transform: translate(2.02px, 1.9px) rotate(0deg);
+    }
+    64% {
+      transform: translate(2.41px, 1.85px) rotate(-3deg);
+    }
+    73% {
+      transform: translate(0.42px, 0.87px) rotate(3deg);
+    }
+    80% {
+      transform: translate(-0.41px, 0.09px) rotate(-6deg);
+    }
+    87% {
+      transform: translate(0.15px, -0.08px) rotate(4deg);
+    }
+  }
+  .cz-ani-calendar-plus [data-part="first-dot"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-calendar-plus-first-dot;
+  }
+  @keyframes cz-ani-calendar-plus-first-dot {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    14% {
+      transform: translate(-0.78px, -0.4px);
+      opacity: 0;
+    }
+    22% {
+      transform: translate(0.58px, 0.31px);
+      opacity: 1;
+    }
+    29% {
+      transform: translate(-0.16px, -0.16px);
+      opacity: 1;
+    }
+    36%,
+    60% {
+      transform: none;
+      opacity: 1;
+    }
+    67% {
+      transform: translate(0.49px, 0.16px);
+      opacity: 1;
+    }
+    73% {
+      transform: translate(-0.55px, -0.39px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-calendar-plus [data-part="last-dot"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-calendar-plus-last-dot;
+  }
+  @keyframes cz-ani-calendar-plus-last-dot {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    24% {
+      transform: translate(-0.88px, -0.53px);
+      opacity: 0;
+    }
+    33% {
+      transform: translate(0.48px, 0.34px);
+      opacity: 1;
+    }
+    41% {
+      transform: translate(-0.12px, -0.18px);
+      opacity: 1;
+    }
+    49%,
+    57% {
+      transform: none;
+      opacity: 1;
+    }
+    62% {
+      transform: translate(0.5px, 0.31px);
+      opacity: 1;
+    }
+    68% {
+      transform: translate(-0.71px, -0.43px);
+      opacity: 0;
+    }
+  }
+}

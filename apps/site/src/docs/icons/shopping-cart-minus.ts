@@ -6,11 +6,5 @@ export const shoppingCartMinus: IconDoc = {
   group: 'Shopping',
   summary: 'Removes an item from the cart.',
   tags: ['shopping', 'cart', 'minus', 'removes', 'item'],
-  designs: [
-    {
-      id: 'shopping-cart-minus',
-      label: 'Shopping cart minus',
-      motion: 'The cart tips back and the minus pops up as the front wheel lands.',
-    },
-  ],
+  motion: 'The cart tips back and the minus pops up as the front wheel lands.',
 };

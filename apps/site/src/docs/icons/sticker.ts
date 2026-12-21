@@ -6,11 +6,5 @@ export const sticker: IconDoc = {
   group: 'Communication',
   summary: 'Adds a sticker to a message.',
   tags: ['sticker', 'message'],
-  designs: [
-    {
-      id: 'sticker',
-      label: 'Sticker',
-      motion: 'The corner peels back, the sticker winks and the fold settles into place.',
-    },
-  ],
+  motion: 'The corner peels back, the sticker winks and the fold settles into place.',
 };

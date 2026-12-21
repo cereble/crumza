@@ -1,0 +1,91 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Double bolt. */
+  .cz-ani-double-bolt {
+    --cz-ani-span: 1240ms;
+  }
+  /* The bolts move apart as they cross the centre to keep the narrow bends separate. */
+  .cz-ani-double-bolt [data-part="leader"] {
+    --cz-ani-track: cz-ani-double-bolt-leader;
+    transform-origin: 6.92px 10.06px;
+  }
+  @keyframes cz-ani-double-bolt-leader {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    11% {
+      transform: translate(0.21px, -0.94px) rotate(-6deg) scale(0.9);
+      animation-timing-function: cubic-bezier(0.57, 0.01, 0.58, 0.91);
+    }
+    26% {
+      transform: translate(-0.88px, 4.21px) rotate(7deg) scale(0.91);
+      animation-timing-function: cubic-bezier(0.25, 0.52, 0.34, 1);
+    }
+    35% {
+      transform: translate(-0.66px, 3.51px) rotate(5deg) scale(0.88);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    42% {
+      transform: translate(-0.64px, 3.74px) rotate(5deg) scale(0.884);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    56% {
+      transform: translate(-0.42px, -0.49px) rotate(-6deg) scale(0.899);
+      animation-timing-function: cubic-bezier(0.25, 0.52, 0.34, 1);
+    }
+    66% {
+      transform: translate(-0.15px, 0.74px) rotate(2deg) scale(0.995);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    78% {
+      transform: translate(-0.07px, -0.21px) rotate(-2deg) scale(0.989);
+      animation-timing-function: cubic-bezier(0.19, 0.03, 0.13, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+    }
+  }
+  .cz-ani-double-bolt [data-part="echo"] {
+    --cz-ani-track: cz-ani-double-bolt-echo;
+    transform-origin: 17.08px 13.94px;
+  }
+  @keyframes cz-ani-double-bolt-echo {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    12% {
+      transform: translate(0.52px, 0.61px) rotate(6deg) scale(0.932);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    28% {
+      transform: translate(0.86px, -3.95px) rotate(7deg) scale(0.888);
+      animation-timing-function: cubic-bezier(0.25, 0.52, 0.34, 1);
+    }
+    37% {
+      transform: translate(0.68px, -3.54px) rotate(5deg) scale(0.906);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    43% {
+      transform: translate(0.86px, -4.22px) rotate(5deg) scale(0.908);
+      animation-timing-function: cubic-bezier(0.57, 0.01, 0.58, 0.91);
+    }
+    57% {
+      transform: translate(0.14px, 0.27px) rotate(3deg) scale(0.995);
+      animation-timing-function: cubic-bezier(0.25, 0.52, 0.34, 1);
+    }
+    68% {
+      transform: translate(0.26px, -1.06px) rotate(-3deg) scale(0.965);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    79% {
+      transform: translate(-0.05px, 0.24px) rotate(1deg) scale(1.005);
+      animation-timing-function: cubic-bezier(0.19, 0.03, 0.13, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+    }
+  }
+}

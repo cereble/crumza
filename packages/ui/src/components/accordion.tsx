@@ -15,7 +15,7 @@ import {
 import { cancelAnimations } from '../lib/motion/animate.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { collapse, expand } from '../lib/motion/layout.ts';
-import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 
 /** What an item shows its accordion: whether it is open, and how to close it when another one opens. */
 interface ItemHandle {
@@ -81,12 +81,16 @@ export interface AccordionItemProps extends Omit<ComponentProps<'details'>, 'ope
   readonly onOpenChange?: (open: boolean) => void;
 }
 
-/** One item: a native details element whose panel opens on a spring and closes quicker. */
+/**
+ * One item: a native details element whose panel opens on a spring and closes quicker. A press during either takes
+ * it back from where it got to.
+ */
 export function AccordionItem({
   summary,
   open,
   defaultOpen = false,
   onOpenChange,
+  onToggle,
   children,
   ...props
 }: AccordionItemProps) {
@@ -131,9 +135,9 @@ export function AccordionItem({
   }, [moving, shown]);
 
   const toggle = (event: MouseEvent<HTMLElement>): void => {
-    // The item moves on its own springs, so the element is not left to toggle itself.
+    // The item moves on its own springs, so the element is not left to toggle itself. A press during a motion takes
+    // it back from where it got to.
     event.preventDefault();
-    if (moving !== null) return;
     if (!shown && accordion.exclusive) {
       // Every other open item closes, one still opening included, so only one is ever left open.
       for (const item of accordion.items) if (item !== self && item.current.open) item.current.close();
@@ -144,6 +148,8 @@ export function AccordionItem({
   return (
     <details
       {...props}
+      // React hands this item the toggles of an item or a details element inside it too; those are never its own.
+      onToggle={ownEvent(onToggle)}
       open={shown || moving === 'closing'}
       data-opening={moving === 'opening' ? '' : undefined}
       data-closing={moving === 'closing' ? '' : undefined}

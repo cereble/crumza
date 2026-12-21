@@ -6,6 +6,8 @@
     position: relative;
     isolation: isolate;
     display: inline-flex;
+    /* As wide as its options, in a field or a grid too, where a part with no width of its own would stretch. */
+    inline-size: fit-content;
     height: var(--cz-h-md);
     padding: 2px;
     box-sizing: border-box;
@@ -44,6 +46,10 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* The label around it shows focus, further down, so the hidden input draws no ring of its own. */
+  .cz-segmented > label > input:focus-visible {
+    outline: none;
+  }
   .cz-segmented > label:has(:checked) {
     background: var(--cz-plate);
     color: color-mix(in oklab, var(--cz-tone-11) 66%, var(--cz-ink));
@@ -51,15 +57,17 @@
   .cz-segmented[data-glide] > label:has(:checked) {
     background: transparent;
   }
+  /* A choice that cannot be used, or one that shows keyboard focus, keeps its look under the pointer. */
   @media (hover: hover) {
-    .cz-segmented > label:hover {
+    .cz-segmented > label:not(:has(:disabled, :focus-visible)):hover {
       color: var(--cz-ink);
     }
   }
+  /* The focused choice paints the focus plate itself, over the gliding plate when there is one. */
   .cz-segmented > label:has(:focus-visible),
   .cz-segmented[data-glide] > label:has(:focus-visible) {
-    background: var(--cz-wash-2);
-    color: var(--cz-ink);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
 
   .cz-segmented > label:active:not(:has(:disabled)) {
@@ -67,7 +75,7 @@
     transition-duration: var(--cz-press-in);
   }
   .cz-segmented > label:has(:disabled) {
-    opacity: 0.5;
+    opacity: var(--cz-disabled);
     cursor: not-allowed;
   }
 

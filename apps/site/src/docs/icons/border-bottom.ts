@@ -6,11 +6,5 @@ export const borderBottom: IconDoc = {
   group: 'Typography',
   summary: 'Adds a rule along the bottom edge.',
   tags: ['border', 'bottom', 'rule', 'along', 'edge'],
-  designs: [
-    {
-      id: 'border-bottom',
-      label: 'Border bottom',
-      motion: 'The bottom edge lifts the rows of dots and catches their rebound.',
-    },
-  ],
+  motion: 'The bottom edge lifts the rows of dots and catches their rebound.',
 };

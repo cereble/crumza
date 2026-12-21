@@ -4,7 +4,29 @@
   "title": "Crumza registry item",
   "description": "One item as a registry serves it, written by `crumza build`.",
   "type": "object",
-  "required": ["name", "type", "files"],
+  "required": ["name", "type"],
+  "if": {
+    "properties": {
+      "type": {
+        "const": "guide"
+      }
+    },
+    "required": ["type"]
+  },
+  "then": {
+    "required": ["docs"],
+    "properties": {
+      "files": {
+        "maxItems": 0
+      },
+      "docs": {
+        "minLength": 1
+      }
+    }
+  },
+  "else": {
+    "required": ["files"]
+  },
   "properties": {
     "$schema": {
       "type": "string"
@@ -15,8 +37,8 @@
       "description": "Lowercase letters, digits and dashes."
     },
     "type": {
-      "enum": ["core", "lib", "component", "block", "icons"],
-      "description": "core: what every component needs. lib: shared code. component, block, icons: what people add."
+      "enum": ["core", "lib", "component", "block", "icons", "guide"],
+      "description": "core: what every component needs. lib: shared code. component, block, icons: what people add. guide: docs only, no files."
     },
     "title": {
       "type": "string"
@@ -36,7 +58,7 @@
         "type": "string",
         "pattern": "^(@[a-z0-9][a-z0-9-]*/)?[a-z0-9][a-z0-9-]*$"
       },
-      "description": "Other items this one needs. A bare name is a Crumza item; @namespace/name is from that registry."
+      "description": "Other items this one needs: a bare name is a Crumza item, @namespace/name is from that registry. Never a URL or a path."
     },
     "dependencies": {
       "type": "array",
@@ -47,7 +69,7 @@
     },
     "docs": {
       "type": "string",
-      "description": "How to use the item, in Markdown: what it is for, its props and keys, an example. `crumza view` prints it first."
+      "description": "How to use the item, in Markdown: what it is for, its props and keys, an example. `crumza view` prints it first. A guide must have it."
     },
     "files": {
       "type": "array",
@@ -58,7 +80,8 @@
         "properties": {
           "path": {
             "type": "string",
-            "description": "Where the file goes inside the project's Crumza folder."
+            "description": "Where the file goes inside the project's Crumza folder: lowercase letters, digits, dots, dashes and underscores, ending in .css, .ts, .tsx, .js, .jsx or .svg. Config files such as vite.config.js are refused.",
+            "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*\\.(css|ts|tsx|js|jsx|svg)$"
           },
           "framework": {
             "enum": ["react", "html"],

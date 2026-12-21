@@ -24,8 +24,9 @@
       background-size var(--cz-layout),
       background-color var(--cz-hover) var(--cz-ease);
   }
-  /* A press sweeps the line in too, so a tap on a touch screen answers at once. */
-  .cz-link:is(:focus-visible, :active) {
+  /* A press sweeps the line in too, so a tap on a touch screen answers at once; a link that cannot be used stays put. */
+  .cz-link:focus-visible,
+  .cz-link:not(:disabled, [aria-disabled="true"]):active {
     background-position:
       calc(50% - 50% * var(--cz-dir)) 100%,
       0 100%;
@@ -34,7 +35,7 @@
       100% 1px;
   }
   @media (hover: hover) {
-    .cz-link:hover {
+    .cz-link:not(:disabled, [aria-disabled="true"]):hover {
       background-position:
         calc(50% - 50% * var(--cz-dir)) 100%,
         0 100%;
@@ -43,7 +44,13 @@
         100% 1px;
     }
   }
+  /* Focused, the link paints the focus plate behind itself and its line takes the plate's ink. */
   .cz-link:focus-visible {
-    background-color: var(--cz-wash-2);
+    background-color: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-link:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
 }

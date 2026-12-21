@@ -19,21 +19,5 @@ export const handshake: IconDoc = {
     'meeting',
     'team',
   ],
-  designs: [
-    {
-      id: 'handshake',
-      label: 'Handshake',
-      motion: 'The clasped hands shake twice as the cuffs pivot at the wrists.',
-    },
-    {
-      id: 'handshake-2',
-      label: 'Partnership',
-      motion: 'The hands bounce a heart between them, then bump fists.',
-    },
-    {
-      id: 'handshake-3',
-      label: 'Agreement',
-      motion: 'One person offers a hand, then both lean in for a handshake.',
-    },
-  ],
+  motion: 'The clasped hands shake twice as the cuffs pivot at the wrists.',
 };

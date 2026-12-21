@@ -6,11 +6,5 @@ export const laptop: IconDoc = {
   group: 'Devices',
   summary: 'Identifies a laptop or desktop session.',
   tags: ['laptop', 'computer', 'notebook', 'device', 'pc'],
-  designs: [
-    {
-      id: 'laptop',
-      label: 'Laptop',
-      motion: 'The laptop lifts as the bar on its screen folds into a checkmark.',
-    },
-  ],
+  motion: 'The laptop lifts as the bar on its screen folds into a checkmark.',
 };

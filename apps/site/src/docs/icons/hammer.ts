@@ -6,11 +6,5 @@ export const hammer: IconDoc = {
   group: 'Objects',
   summary: 'Builds or repairs an item.',
   tags: ['hammer', 'builds', 'repairs', 'item'],
-  designs: [
-    {
-      id: 'hammer',
-      label: 'Hammer',
-      motion: 'Two quick blows drive the nail down before the hammer lifts.',
-    },
-  ],
+  motion: 'Two quick blows drive the nail down before the hammer lifts.',
 };

@@ -1,0 +1,172 @@
+/*
+ * The source chapter: one dark surface in either theme. The terminal is on the start side, where you or your coding
+ * agent run the CLI; the project is on the end side, and its files spring in as the commands write them. The two panes
+ * part from the stage by tone alone, a step deeper, as the theming chapter's screens do.
+ */
+.source-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.source-term,
+.source-project {
+  min-width: 0;
+  background: var(--cz-page);
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+}
+.source-term {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.source-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 0;
+}
+.source-panels {
+  display: grid;
+  min-width: 0;
+}
+.source-panel {
+  min-width: 0;
+  padding: 16px 20px 20px;
+}
+.source-line {
+  margin: 0;
+  color: var(--cz-ink-2);
+  font-family: var(--cz-mono);
+  font-size: var(--cz-text);
+  /* Mono at the text's x-height, as the site's code blocks set it. */
+  font-size-adjust: 0.5;
+  line-height: calc(var(--cz-leading) + 4px);
+  overflow-wrap: break-word;
+}
+/* A line still to come, and the part of a command still to be typed, hold their room unseen. */
+.source-line[data-pending],
+.source-rest {
+  visibility: hidden;
+}
+.source-line:is([data-kind="cmd"], [data-kind="call"]) {
+  margin-block-start: 12px;
+  color: var(--cz-ink);
+}
+.source-line:first-child {
+  margin-block-start: 0;
+}
+/* A long command wraps inside its copy button, under its own first word. */
+.source-line[data-kind="cmd"] {
+  display: flex;
+  align-items: baseline;
+}
+.source-prompt {
+  flex: none;
+  margin-inline-end: 1ch;
+  color: var(--quiet);
+}
+.source-accent,
+.source-tool {
+  color: var(--cz-primary-11);
+}
+.source-dim {
+  color: var(--quiet);
+}
+/* A tool answers at length; the first line of each answer shows. */
+.source-line[data-kind="result"] {
+  overflow: hidden;
+  padding-inline-start: 2ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-line .cz-copy {
+  min-width: 0;
+}
+/* While a command is typed it is only words; at Enter it becomes something to copy. */
+.source-line[data-typing] .cz-copy {
+  background: transparent;
+}
+.source-line .cz-copy-icon {
+  transition:
+    opacity var(--cz-hover) var(--cz-ease),
+    color var(--cz-hover) var(--cz-ease),
+    rotate var(--cz-lively),
+    scale var(--cz-lively);
+}
+.source-line[data-typing] .cz-copy-icon {
+  opacity: 0;
+  scale: calc(1 - 0.5 * var(--cz-travel));
+}
+/* The caret stands where the next key lands, and holds still. It takes no room, so no line moves around it. */
+.source-caret {
+  position: relative;
+}
+.source-caret::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 1ch;
+  background: var(--cz-primary-11);
+}
+.source-project {
+  display: grid;
+  align-content: start;
+  padding: 8px 8px 12px;
+}
+.source-project-head {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--cz-h-md);
+  /* The first row centres on the terminal's first line beside it. */
+  margin: 0 0 calc(16px + (var(--cz-leading) + 4px - max(var(--cz-h-sm), var(--cz-touch-row))) / 2);
+  padding-inline: 8px;
+  color: var(--quiet);
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+}
+/* Room for every row the project ends with, so the stage never grows as files arrive. */
+.source-tree {
+  min-block-size: calc(var(--source-rows) * max(var(--cz-h-sm), var(--cz-touch-row)));
+}
+.source-tree .cz-tree-meta {
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
+}
+/* A new file arrives in the brand's colour and settles to ink. */
+.source-tree .cz-tree-row,
+.source-tree .cz-tree-row > :is(svg, .cz-tree-meta) {
+  transition:
+    color 800ms var(--cz-smooth-ease),
+    background-color var(--cz-hover) var(--cz-ease);
+}
+.source-tree [data-fresh] > .cz-tree-row,
+.source-tree [data-fresh] > .cz-tree-row > :is(svg, .cz-tree-meta) {
+  color: var(--cz-primary-11);
+  transition-duration: 0s;
+}
+.source-tree [data-fresh][aria-expanded] > .cz-tree-row::before {
+  background: var(--cz-primary-11);
+}
+/* Script works the tabs and Replay; without it the first script shows whole. */
+:root:not(.js) :is(.source-bar .cz-tabs-list, [data-source-replay]) {
+  display: none;
+}
+/* With reduced motion every script shows its end at once, so there is nothing to replay. */
+:root[data-motion="reduce"] [data-source-replay] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-source-replay] {
+    display: none;
+  }
+}
+@media (max-width: 769.98px) {
+  .source-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .source-panel {
+    padding: 14px 14px 18px;
+  }
+}

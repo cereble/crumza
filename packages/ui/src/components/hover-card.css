@@ -6,6 +6,8 @@
     display: none;
     width: 288px;
     gap: 12px;
+    /* Rows as tall as their content: Safari 18 stretches them to the window's height inside a popover. */
+    align-content: start;
     padding: 16px;
     border-radius: var(--cz-radius-xl);
   }

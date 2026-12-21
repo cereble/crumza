@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react';
 import { cx } from '../lib/cx.ts';
 
-export interface SkeletonProps extends ComponentProps<'span'> {}
+export type SkeletonProps = ComponentProps<'span'>;
 
 /**
  * A tinted block that stands in for content while it loads, with a slow light passing over. Size it with `style`,

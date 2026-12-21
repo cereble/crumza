@@ -1,0 +1,129 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Rotate crop. */
+  .cz-ani-rotate-crop {
+    --cz-ani-span: 1640ms;
+  }
+  .cz-ani-rotate-crop [data-part="lower"] {
+    --cz-ani-track: cz-ani-rotate-crop-lower;
+  }
+  @keyframes cz-ani-rotate-crop-lower {
+    0% {
+      transform: rotate(0deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    12% {
+      transform: rotate(-7deg) translate(0.81px, -0.65px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.39, 1);
+    }
+    37% {
+      transform: rotate(94deg) translate(-0.18px, 0.17px);
+      animation-timing-function: cubic-bezier(0.2, 0.48, 0.32, 1);
+    }
+    45% {
+      transform: rotate(86deg) translate(0.58px, -0.39px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    53%,
+    57% {
+      transform: rotate(90deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    65% {
+      transform: rotate(95deg) translate(0.9px, -0.62px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.39, 1);
+    }
+    87% {
+      transform: rotate(-5deg) translate(-0.22px, 0.13px);
+      animation-timing-function: cubic-bezier(0.2, 0.48, 0.32, 1);
+    }
+    93% {
+      transform: rotate(2deg) translate(0.18px, -0.2px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+  }
+  .cz-ani-rotate-crop [data-part="upper"] {
+    --cz-ani-track: cz-ani-rotate-crop-upper;
+  }
+  @keyframes cz-ani-rotate-crop-upper {
+    0% {
+      transform: rotate(0deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    12% {
+      transform: rotate(-7deg) translate(-0.324px, 0.26px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.39, 1);
+    }
+    37% {
+      transform: rotate(94deg) translate(0.072px, -0.068px);
+      animation-timing-function: cubic-bezier(0.2, 0.48, 0.32, 1);
+    }
+    45% {
+      transform: rotate(86deg) translate(-0.232px, 0.156px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    53%,
+    57% {
+      transform: rotate(90deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    65% {
+      transform: rotate(95deg) translate(-0.36px, 0.248px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.39, 1);
+    }
+    87% {
+      transform: rotate(-5deg) translate(0.088px, -0.052px);
+      animation-timing-function: cubic-bezier(0.2, 0.48, 0.32, 1);
+    }
+    93% {
+      transform: rotate(2deg) translate(-0.072px, 0.08px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+  }
+  .cz-ani-rotate-crop [data-part="arrow"] {
+    --cz-ani-track: cz-ani-rotate-crop-arrow;
+  }
+  @keyframes cz-ani-rotate-crop-arrow {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    12.5% {
+      transform: rotate(-15deg);
+      animation-timing-function: cubic-bezier(0.44, 0, 0.35, 1);
+    }
+    43% {
+      transform: rotate(100deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    54%,
+    57% {
+      transform: rotate(90deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    65.6% {
+      transform: rotate(104deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.39, 1);
+    }
+    89% {
+      transform: rotate(-10deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    95% {
+      transform: rotate(1.9deg);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

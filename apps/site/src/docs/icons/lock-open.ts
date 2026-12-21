@@ -6,11 +6,5 @@ export const lockOpen: IconDoc = {
   group: 'Security',
   summary: 'Indicates that access is unlocked.',
   tags: ['lock', 'open', 'indicates', 'access', 'unlocked'],
-  designs: [
-    {
-      id: 'lock-open',
-      label: 'Lock open',
-      motion: 'The shackle catches briefly, then the slot turns and releases it.',
-    },
-  ],
+  motion: 'The shackle catches briefly, then the slot turns and releases it.',
 };

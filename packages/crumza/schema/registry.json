@@ -25,13 +25,36 @@
     },
     "dir": {
       "type": "string",
-      "description": "The folder the file paths start from, relative to this file."
+      "description": "The folder the file paths start from, relative to this file, inside its folder."
     },
     "items": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "type", "files"],
+        "required": ["name", "type"],
+        "if": {
+          "properties": {
+            "type": {
+              "const": "guide"
+            }
+          },
+          "required": ["type"]
+        },
+        "then": {
+          "properties": {
+            "files": {
+              "maxItems": 0
+            }
+          }
+        },
+        "else": {
+          "required": ["files"],
+          "properties": {
+            "files": {
+              "minItems": 1
+            }
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "name": {
@@ -40,8 +63,8 @@
             "description": "Lowercase letters, digits and dashes."
           },
           "type": {
-            "enum": ["core", "lib", "component", "block", "icons"],
-            "description": "core: what every component needs. lib: shared code. component, block, icons: what people add."
+            "enum": ["core", "lib", "component", "block", "icons", "guide"],
+            "description": "core: what every component needs. lib: shared code. component, block, icons: what people add. guide: docs only, no files."
           },
           "title": {
             "type": "string"
@@ -61,7 +84,7 @@
               "type": "string",
               "pattern": "^(@[a-z0-9][a-z0-9-]*/)?[a-z0-9][a-z0-9-]*$"
             },
-            "description": "Other items this one needs. A bare name is a Crumza item; @namespace/name is from that registry."
+            "description": "Other items this one needs: a bare name is a Crumza item, @namespace/name is from that registry. Never a URL or a path."
           },
           "dependencies": {
             "type": "array",
@@ -76,12 +99,12 @@
           },
           "files": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "oneOf": [
                 {
                   "type": "string",
-                  "description": "A path; .tsx and .jsx files are React only."
+                  "description": "A path; .tsx and .jsx files are React only. Where the file goes inside the project's Crumza folder: lowercase letters, digits, dots, dashes and underscores, ending in .css, .ts, .tsx, .js, .jsx or .svg. Config files such as vite.config.js are refused.",
+                  "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*\\.(css|ts|tsx|js|jsx|svg)$"
                 },
                 {
                   "type": "object",
@@ -89,7 +112,9 @@
                   "additionalProperties": false,
                   "properties": {
                     "path": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*\\.(css|ts|tsx|js|jsx|svg)$",
+                      "description": "Where the file goes inside the project's Crumza folder: lowercase letters, digits, dots, dashes and underscores, ending in .css, .ts, .tsx, .js, .jsx or .svg. Config files such as vite.config.js are refused."
                     },
                     "framework": {
                       "enum": ["react", "html"],

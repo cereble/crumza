@@ -6,11 +6,5 @@ export const tree: IconDoc = {
   group: 'Nature',
   summary: 'Marks a park or a wooded area.',
   tags: ['tree', 'park', 'wooded', 'area'],
-  designs: [
-    {
-      id: 'tree',
-      label: 'Tree',
-      motion: 'The tree sways and a leaf tumbles down beside the trunk.',
-    },
-  ],
+  motion: 'The tree sways and a leaf tumbles down beside the trunk.',
 };

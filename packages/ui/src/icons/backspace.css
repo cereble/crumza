@@ -1,0 +1,195 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Backspace. */
+  .cz-ani-backspace {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-backspace [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-backspace [data-part="key"] {
+    --cz-ani-track: cz-ani-backspace-key;
+  }
+  .cz-ani-backspace [data-part="caret"] {
+    --cz-ani-track: cz-ani-backspace-caret;
+  }
+  .cz-ani-backspace [data-part="down"] {
+    --cz-ani-track: cz-ani-backspace-down;
+    transform-origin: 13.74px 12px;
+  }
+  .cz-ani-backspace [data-part="up"] {
+    --cz-ani-track: cz-ani-backspace-up;
+    transform-origin: 13.74px 12px;
+  }
+  .cz-ani-backspace [data-part="first"] {
+    --cz-ani-track: cz-ani-backspace-first;
+  }
+  .cz-ani-backspace [data-part="middle"] {
+    --cz-ani-track: cz-ani-backspace-middle;
+  }
+  .cz-ani-backspace [data-part="last"] {
+    --cz-ani-track: cz-ani-backspace-last;
+  }
+  @keyframes cz-ani-backspace-key {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translateY(0.63px) rotate(-4deg);
+    }
+    22% {
+      transform: translate(0.23px, -1.1px) rotate(3deg);
+    }
+    35% {
+      transform: translate(-0.48px, 0.97px) rotate(-3.6deg);
+    }
+    43% {
+      transform: translateY(-0.48px);
+    }
+    51% {
+      transform: translate(-0.33px, 0.78px) rotate(-2.4deg);
+    }
+    57% {
+      transform: translateY(-0.39px);
+    }
+    64% {
+      transform: translate(-0.58px, 1.12px) rotate(-4deg);
+    }
+    79% {
+      transform: translateY(-0.81px) rotate(3deg);
+    }
+    89% {
+      transform: translateY(0.23px) rotate(-1deg);
+    }
+  }
+  @keyframes cz-ani-backspace-caret {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translateX(-0.56px);
+    }
+    24%,
+    29% {
+      transform: translateX(4.2px);
+    }
+    37%,
+    45% {
+      transform: translateX(1.14px);
+    }
+    53%,
+    58% {
+      transform: translateX(-1.92px);
+    }
+    66%,
+    70% {
+      transform: translateX(-4.98px);
+    }
+    82% {
+      transform: translateX(0.46px);
+    }
+    92% {
+      transform: translateX(-0.14px);
+    }
+  }
+  @keyframes cz-ani-backspace-down {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: rotate(-10deg);
+    }
+    21%,
+    73% {
+      transform: rotate(45deg);
+    }
+    84% {
+      transform: rotate(-8deg);
+    }
+    92% {
+      transform: rotate(2deg);
+    }
+  }
+  /* Hide the duplicate stroke while both diagonals form a single caret. */
+  @keyframes cz-ani-backspace-up {
+    0%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    8% {
+      transform: rotate(10deg);
+    }
+    21%,
+    73% {
+      transform: rotate(-45deg);
+      opacity: 1;
+    }
+    23%,
+    71% {
+      transform: rotate(-45deg);
+      opacity: 0;
+    }
+    84% {
+      transform: rotate(8deg);
+    }
+    92% {
+      transform: rotate(-2deg);
+    }
+  }
+  @keyframes cz-ani-backspace-first {
+    11% {
+      transform: translateY(0.55px);
+      opacity: 0;
+    }
+    17%,
+    59% {
+      transform: none;
+      opacity: 1;
+    }
+    0%,
+    63%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-backspace-middle {
+    14% {
+      transform: translateY(0.55px);
+      opacity: 0;
+    }
+    22%,
+    46% {
+      transform: none;
+      opacity: 1;
+    }
+    0%,
+    50%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-backspace-last {
+    19% {
+      transform: translateY(0.55px);
+      opacity: 0;
+    }
+    26%,
+    30% {
+      transform: none;
+      opacity: 1;
+    }
+    0%,
+    34%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}

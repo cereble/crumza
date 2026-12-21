@@ -29,8 +29,8 @@ import { Spinner } from './crumza/components/spinner';
 export function Example() {
   return (
     <>
-      <Spinner />
-      <Spinner size="lg" />
+      <Spinner label="Loading" />
+      <Spinner size="lg" label="Loading" />
     </>
   );
 }`,
@@ -42,16 +42,19 @@ export function Example() {
       name: 'label',
       html: 'aria-label',
       values: 'Text',
-      fallback: 'Loading',
-      description: 'What is loading, read out to screen readers.',
+      description:
+        "What is loading, read out to screen readers in the page's language, such as Loading invoices. React asks for it, since the kit has no words of its own.",
     },
   ],
   accessibility: [
-    'It has <code>role="status"</code> and a name in <code>aria-label</code>: Loading, unless <code>label</code> says what is loading. In HTML, write both.',
+    'It has <code>role="status"</code> and a name in <code>aria-label</code>, which React takes from <code>label</code>. In HTML, write both.',
     'With reduced motion, a stationary arc fades gently in place.',
   ],
   notes: [
     'It fades in after a fifth of a second, so a load that ends sooner never shows it.',
     'A busy <a href="/docs/components/button/">button</a> draws its own spinner: set its state to busy rather than putting a spinner inside it.',
+  ],
+  mistakes: [
+    "A spinner with no <code>aria-label</code> is a status with no words, so a screen reader hears nothing load; name what is loading, in the page's language.",
   ],
 };

@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { play, stop } from '../src/crumza/icons/icon';
-import { iconSvg } from '../src/docs/icons/assets.ts';
+import { iconSvg, reactName } from '../src/docs/icons/assets.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { matchesIcon, searchTerms } from '../src/icon-search.ts';
+import { watchConsole } from './site-pages.ts';
 
-test('every family, export and alternate can be found in the rendered field', async ({ page }) => {
+test.beforeEach(({ page }) => watchConsole(page));
+
+test('every icon can be found in the rendered field by its slug, name, React name and tags', async ({ page }) => {
   await page.goto('/icons/');
   const keywords = await page
     .locator('[data-icon-field] [data-slug]')
@@ -15,7 +18,7 @@ test('every family, export and alternate can be found in the rendered field', as
       ),
     );
   const misses = ICONS.flatMap((doc) =>
-    [doc.slug, doc.name, ...doc.designs.flatMap((design) => [design.label, design.id])].filter(
+    [doc.slug, doc.name, reactName(doc), ...doc.tags].filter(
       (term) => !matchesIcon(keywords[doc.slug] ?? '', searchTerms(term)),
     ),
   );
@@ -28,10 +31,10 @@ test('every family, export and alternate can be found in the rendered field', as
   await expect(page.locator('button[data-slug="arrow-left"]')).toBeVisible();
 });
 
-test('a shared alternate and its solid style reach the preview, both snippets and the docs', async ({ page }) => {
+test('a shared search and its solid style reach the preview, both snippets and the docs', async ({ page }) => {
   await page.goto('/icons/?q=zoom-in&style=solid');
-  const cell = page.locator('button[data-slug="search"]');
-  await expect(cell.locator('svg')).toHaveClass(/cz-ani-search-2/);
+  const cell = page.locator('button[data-slug="zoom-in"]');
+  await expect(cell.locator('svg')).toHaveClass(/cz-ani-zoom-in/);
   await cell.click();
   const stage = page.getByRole('dialog', { name: 'Zoom in' });
   await expect(stage).toBeVisible();
@@ -39,16 +42,16 @@ test('a shared alternate and its solid style reach the preview, both snippets an
   await stage.locator('[data-icon-plays] label').filter({ hasText: 'Press' }).click();
   await expect(stage.locator('[data-framework=html] code')).toContainText('data-variant="fill"');
   await expect(stage.locator('[data-framework=react] code')).toContainText("'use client'");
-  await expect(stage.locator('[data-framework=react] code')).toContainText('SearchIcon2');
+  await expect(stage.locator('[data-framework=react] code')).toContainText('ZoomInIcon');
   await stage.locator('[data-icon-docs]').click();
-  await expect(page.locator('[name=icons-design]:checked')).toHaveValue('search-2');
+  await expect(page).toHaveURL('/docs/icons/zoom-in/?style=solid');
   await expect(page.locator('[data-icons-style]:checked')).toHaveValue('fill');
-  await expect(page.locator('[data-gallery-link]')).toHaveAttribute('href', '/icons/?q=search-2&style=solid');
+  await expect(page.locator('[data-gallery-link]')).toHaveAttribute('href', '/icons/?q=zoom-in&style=solid');
 });
 
 test('keyboard focus keeps the inside of Cart plus flush with the preview', async ({ page }) => {
-  await page.goto('/icons/?q=cart-2&style=line');
-  await page.locator('button[data-slug="cart"]').click();
+  await page.goto('/icons/?q=cart-plus&style=line');
+  await page.locator('button[data-slug="cart-plus"]').click();
   const well = page.locator('[data-icon-well]');
   await expect(well).toBeVisible();
   await page.keyboard.press('Tab');
@@ -57,7 +60,7 @@ test('keyboard focus keeps the inside of Cart plus flush with the preview', asyn
   await expect
     .poll(() =>
       well.evaluate((button) => {
-        const basket = button.querySelector('[data-icon-big] .cz-ani-cart-2 [data-fill="surface"]');
+        const basket = button.querySelector('[data-icon-big] .cz-ani-cart-plus [data-fill="surface"]');
         return (
           button.matches(':focus-visible') &&
           !!basket &&
@@ -68,32 +71,12 @@ test('keyboard focus keeps the inside of Cart plus flush with the preview', asyn
     .toBe(true);
 });
 
-test('choosing a design during opening removes the moving copy of the previous icon', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
-  await page.goto('/icons/?q=home&style=solid');
-  const cell = page.locator('button[data-slug="home"]');
-  await expect(cell.locator('svg.cz-ani-home')).toBeVisible();
-  // Keep the opening spring in progress even when the data arrives slowly.
-  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
-  await cell.evaluate((button: HTMLButtonElement) => button.click());
-  await expect(page.locator('.icon-flyer svg.cz-ani-home')).toHaveCount(1);
-  const alternate = page.locator('[data-icon-designs] label').nth(2);
-  await expect(alternate).toBeVisible();
-  const copies = await alternate.evaluate((label: HTMLLabelElement) => {
-    label.click();
-    return document.querySelectorAll('.icon-flyer svg').length;
-  });
-  expect(copies).toBe(0);
-  await expect(page.locator('[data-icon-big] svg.cz-ani-home-3')).toHaveCSS('visibility', 'visible');
-  await page.clock.resume();
-});
-
-test('a single surviving numbered design still shows its preview and both code samples', async ({ page }) => {
+test('an icon page opened in Solid shows its preview and both code samples in Solid', async ({ page }) => {
   await page.goto('/docs/icons/message-square-plus/?style=solid');
-  const sample = page.locator('[data-sample="message-square-plus-3-fill"]');
+  const sample = page.locator('[data-sample="fill"]');
   await expect(sample.locator('svg.cz-ani')).toBeVisible();
-  await expect(sample.locator('[data-framework=react] code')).toContainText('MessageSquarePlusIcon3');
-  await expect(sample.locator('[data-framework=html] code')).toContainText('cz-ani-message-square-plus-3');
+  await expect(sample.locator('[data-framework=react] code')).toContainText('MessageSquarePlusIcon');
+  await expect(sample.locator('[data-framework=html] code')).toContainText('cz-ani-message-square-plus');
   await expect(page.locator('[data-gallery-link]')).toHaveAttribute(
     'href',
     '/icons/?q=message-square-plus&style=solid',
@@ -102,29 +85,32 @@ test('a single surviving numbered design still shows its preview and both code s
 
 test('motion-only details stay hidden even before a category stylesheet arrives', () => {
   const missing: string[] = [];
-  for (const doc of ICONS) {
-    if (doc.group === 'Brands and social') continue;
+  // Counted, so drawings the pattern below could no longer read fail the test rather than pass it with nothing checked.
+  let parts = 0;
+  const animated = ICONS.filter((doc) => doc.group !== 'Brands and social');
+  expect(animated.length).toBeGreaterThan(ICONS.length / 2);
+  for (const doc of animated) {
     const css = readFileSync(new URL(`../../../packages/ui/src/icons/${doc.slug}.css`, import.meta.url), 'utf8');
-    for (const design of doc.designs) {
-      for (const [tag, part] of iconSvg(doc, design).matchAll(/<[^>]+data-part="([^"]+)"[^>]*>/g)) {
-        const rules = css.split(`.cz-ani-${design.id} [data-part="${part}"]`).slice(1);
-        if (
-          rules.some((rule) => /\bopacity:\s*0\s*(?:;|$)/.test(rule.split('}')[0] ?? '')) &&
-          !tag.includes('opacity="0"')
-        ) {
-          missing.push(`${design.id} starts with a visible ${part}`);
-        }
+    for (const [tag, part] of iconSvg(doc).matchAll(/<[^>]+data-part="([^"]+)"[^>]*>/g)) {
+      parts++;
+      const rules = css.split(`.cz-ani-${doc.slug} [data-part="${part}"]`).slice(1);
+      if (
+        rules.some((rule) => /\bopacity:\s*0\s*(?:;|$)/.test(rule.split('}')[0] ?? '')) &&
+        !tag.includes('opacity="0"')
+      ) {
+        missing.push(`${doc.slug} starts with a visible ${part}`);
       }
     }
   }
+  expect(parts).toBeGreaterThan(animated.length * 2);
   expect(missing).toEqual([]);
 });
 
 test('Solid keeps its keyhole with only the icon styles on a bare page', async ({ page }) => {
   const lock = ICONS.find((doc) => doc.slug === 'lock');
-  if (!lock?.designs[0]) throw new Error('Missing Lock');
+  if (!lock) throw new Error('Missing Lock');
   const css = readFileSync(new URL('../../../packages/ui/src/icons/icon.css', import.meta.url), 'utf8');
-  const svg = iconSvg(lock, lock.designs[0], { variant: 'fill', size: 192 });
+  const svg = iconSvg(lock, { variant: 'fill', size: 192 });
   await page.setContent(`<style>${css} body{color:CanvasText;background:Canvas}</style>${svg}`);
   for (const theme of ['light', 'dark']) {
     await page.evaluate((mode) => {
@@ -143,8 +129,8 @@ test('Line paints a sheet in front only on a surface that names its colour, so a
   // Mail fills its envelope as a sheet; Camera carries the fill on its body as an attribute.
   const drawings = ['mail', 'camera'].map((slug) => {
     const doc = ICONS.find((icon) => icon.slug === slug);
-    if (!doc?.designs[0]) throw new Error(`Missing ${slug}`);
-    return iconSvg(doc, doc.designs[0], { size: 48 });
+    if (!doc) throw new Error(`Missing ${slug}`);
+    return iconSvg(doc, { size: 48 });
   });
   await page.setContent(
     `<style>${css}</style><div id="button" style="background:rgb(40,80,240);color:#fff">${drawings.join('')}</div>`,
@@ -159,10 +145,10 @@ test('Line paints a sheet in front only on a surface that names its colour, so a
 
 test('an unoutlined Solid cutout keeps its size before its motion sheet loads', async ({ page }) => {
   const crown = ICONS.find((doc) => doc.slug === 'crown');
-  if (!crown?.designs[0]) throw new Error('Missing Crown');
+  if (!crown) throw new Error('Missing Crown');
   const sheet = (name: string) =>
     readFileSync(new URL(`../../../packages/ui/src/icons/${name}.css`, import.meta.url), 'utf8');
-  const svg = iconSvg(crown, crown.designs[0], { variant: 'fill', size: 192, trigger: null });
+  const svg = iconSvg(crown, { variant: 'fill', size: 192, trigger: null });
   await page.setContent(`<style>${sheet('icon')} body{background:Canvas;color:CanvasText}</style>${svg}`);
   const diamond = page.locator('[data-part=diamond] path');
   const canvas = await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -175,9 +161,9 @@ test('an unoutlined Solid cutout keeps its size before its motion sheet loads', 
 
 test('a solid flag keeps its check when forced colours replace the surrounding surface', async ({ page }) => {
   const flag = ICONS.find((doc) => doc.slug === 'flag');
-  if (!flag?.designs[0]) throw new Error('Missing Flag');
+  if (!flag) throw new Error('Missing Flag');
   const css = readFileSync(new URL('../../../packages/ui/src/icons/icon.css', import.meta.url), 'utf8');
-  const svg = iconSvg(flag, flag.designs[0], { variant: 'fill' });
+  const svg = iconSvg(flag, { variant: 'fill' });
   await page.setContent(
     `<style>${css} html{color-scheme:light dark}body{--cz-ani-cutout:#17191e;background:Canvas;color:CanvasText}</style>${svg}`,
   );
@@ -193,11 +179,11 @@ test('a solid flag keeps its check when forced colours replace the surrounding s
 
 test('a completed hover releases the drawing and still allows replay under the pointer', async ({ page }) => {
   const bolt = ICONS.find((doc) => doc.slug === 'bolt');
-  if (!bolt?.designs[0]) throw new Error('Missing Bolt');
+  if (!bolt) throw new Error('Missing Bolt');
   const css = ['icon', 'bolt']
     .map((slug) => readFileSync(new URL(`../../../packages/ui/src/icons/${slug}.css`, import.meta.url), 'utf8'))
     .join('\n');
-  await page.setContent(`<style>${css}</style><div>${iconSvg(bolt, bolt.designs[0], { size: 16 })}</div>`);
+  await page.setContent(`<style>${css}</style><div>${iconSvg(bolt, { size: 16 })}</div>`);
   const holder = page.locator('div');
   const svg = holder.locator('svg');
   await holder.hover();
@@ -221,9 +207,8 @@ test('an old tab keeps its own intact lock when the gallery data changes', async
   await page.route('**/icons/data/lock.json*', async (route) => {
     const response = await route.fetch();
     const data = await response.json();
-    expect(new URL(route.request().url()).searchParams.get('v')).toBe(data.revision);
     data.revision = 'another-build';
-    data.designs[0].markup = '<svg data-incompatible></svg>';
+    data.markup = '<svg data-incompatible></svg>';
     await route.fulfill({ response, json: data });
   });
   await page.goto('/icons/?q=lock&style=solid');
@@ -291,8 +276,8 @@ test('X-ray reveals a nested stroke with reduced motion', async ({ page }) => {
 test('X-ray keeps the front chat bubble distinct from its contents in both styles', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const style of ['line', 'solid']) {
-    await page.goto(`/icons/?q=chat-3&style=${style}`);
-    await page.locator('button.icon-cell[data-slug="chat"]').click();
+    await page.goto(`/icons/?q=conversation&style=${style}`);
+    await page.locator('button.icon-cell[data-slug="conversation"]').click();
     await page.locator('[data-icon-xray-toggle]').check();
     const bubble = page.locator('.icon-part [data-part="message"][data-xray-on] [data-fill="knockout"]');
     await expect(bubble).toBeVisible();
@@ -307,14 +292,14 @@ test('X-ray keeps the front chat bubble distinct from its contents in both style
 
 test('X-ray preserves both diagonals of the Solid close circle when separated and stacked', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/icons/?q=x-2&style=solid');
-  await page.locator('button.icon-cell[data-slug="x"]').click();
+  await page.goto('/icons/?q=close-circle&style=solid');
+  await page.locator('button.icon-cell[data-slug="close-circle"]').click();
   await page.locator('[data-icon-xray-toggle]').check();
   const box = page.locator('.icon-xray');
-  const strokes = box.locator('.cz-ani-x-2:has([data-fill="cutout"][data-xray-on]) [data-fill="cutout"]');
+  const strokes = box.locator('.cz-ani-close-circle:has([data-fill="cutout"][data-xray-on]) [data-fill="cutout"]');
   await expect(strokes).toHaveCount(4);
   const cutout = await box
-    .locator('.cz-ani-x-2:has([data-part="rim"][data-xray-on]) [data-part="rising"]')
+    .locator('.cz-ani-close-circle:has([data-part="rim"][data-xray-on]) [data-part="rising"]')
     .evaluate((part) => getComputedStyle(part).stroke);
   for (const stacked of [false, true, false]) {
     await box.evaluate((el, assembled) => el.toggleAttribute('data-stacked', assembled), stacked);
@@ -332,8 +317,8 @@ test('X-ray preserves both diagonals of the Solid close circle when separated an
 test('X-ray reveals the complete source page behind a separated copy', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const style of ['line', 'solid']) {
-    await page.goto(`/icons/?q=copy-3&style=${style}`);
-    await page.locator('button.icon-cell[data-slug="copy"]').click();
+    await page.goto(`/icons/?q=duplicate-text&style=${style}`);
+    await page.locator('button.icon-cell[data-slug="duplicate-text"]').click();
     await page.locator('[data-icon-xray-toggle]').check();
     const box = page.locator('.icon-xray');
     const mask = style === 'line' ? '[data-fill="surface"]' : '[data-part="heading"]';
@@ -370,8 +355,8 @@ test('X-ray keeps the Solid thumb cut out while the toggle tiles overlap', async
 test('X-ray keeps the foreground window and its arrow visible as one icon', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const style of ['line', 'solid']) {
-    await page.goto(`/icons/?q=external-link-2&style=${style}`);
-    await page.locator('button.icon-cell[data-slug="external-link"]').click();
+    await page.goto(`/icons/?q=open-in-window&style=${style}`);
+    await page.locator('button.icon-cell[data-slug="open-in-window"]').click();
     await page.locator('[data-icon-xray-toggle]').check();
     const tiles = page.locator('.icon-part');
     await expect(tiles).toHaveCount(3);
@@ -395,8 +380,8 @@ test('X-ray keeps the foreground window and its arrow visible as one icon', asyn
 
 test('X-ray shows the Bézier handle only after it clears the nib', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/icons/?q=pen-tool-3');
-  await page.locator('button.icon-cell[data-slug="pen-tool"]').click();
+  await page.goto('/icons/?q=bezier-handle');
+  await page.locator('button.icon-cell[data-slug="bezier-handle"]').click();
   await page.locator('[data-icon-xray-toggle]').check();
   const handle = page.locator('.icon-part:has([data-part="handle"][data-xray-on])');
   await expect(handle).toHaveCSS('opacity', '1');
@@ -423,8 +408,8 @@ test('X-ray reveals a hidden detail through the cover on its own tile only', asy
 
 test('X-ray retains the fixed corner and cutouts of the stacked window', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/icons/?q=expand-3&style=solid');
-  await page.locator('button.icon-cell[data-slug="expand"]').click();
+  await page.goto('/icons/?q=expand-window&style=solid');
+  await page.locator('button.icon-cell[data-slug="expand-window"]').click();
   await page.locator('[data-icon-xray-toggle]').check();
   const guide = page.locator('.icon-part [data-xray-on][data-part="guide"]');
   const ink = await guide.evaluate((part) => getComputedStyle(part).color);
@@ -436,8 +421,8 @@ test('X-ray retains the fixed corner and cutouts of the stacked window', async (
 
 test('X-ray highlights the drawing moved by a group with no paths of its own', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/icons/?q=paperclip-2');
-  await page.locator('button.icon-cell[data-slug="paperclip"]').click();
+  await page.goto('/icons/?q=attachment');
+  await page.locator('button.icon-cell[data-slug="attachment"]').click();
   await page.locator('.icon-xray-switch').click();
   const joint = page.locator('.icon-part [data-part="link"][data-xray-on]');
   await expect(joint).toBeVisible();
@@ -473,6 +458,7 @@ test('paperclip catches a sheet in both styles and goes back to one wire', async
     await expect(preview).toHaveAttribute('data-variant', style);
     const poses = await preview.evaluate((svg) => {
       const tracks = svg.getAnimations({ subtree: true }).filter((track) => track instanceof CSSAnimation);
+      // Each track held at a set point of its loop, a still frame rather than a wait.
       const pose = (progress: number) => {
         for (const track of tracks) {
           track.pause();

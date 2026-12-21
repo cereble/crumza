@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
 import { AnimatedIcon, type IconProps } from './icon.tsx';
 
-/** Message square plus 3. */
-export function MessageSquarePlusIcon3(props: IconProps): ReactElement {
+/** Message square plus. */
+export function MessageSquarePlusIcon(props: IconProps): ReactElement {
   return (
-    <AnimatedIcon {...props} icon="message-square-plus-3">
+    <AnimatedIcon {...props} icon="message-square-plus">
       <path
         data-part="bubble"
         data-fill="solid"

@@ -1,0 +1,164 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Hourglass. */
+  .cz-ani-hourglass {
+    --cz-ani-span: 2200ms;
+  }
+  .cz-ani-hourglass [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.33, 1);
+  }
+  /* At 49% the symmetric glass resets upright. Each grain takes a matching position in the inverted pile. */
+  .cz-ani-hourglass [data-part="glass"] {
+    --cz-ani-track: cz-ani-hourglass-glass;
+  }
+  .cz-ani-hourglass [data-part="left"] {
+    --cz-ani-track: cz-ani-hourglass-left;
+  }
+  .cz-ani-hourglass [data-part="right"] {
+    --cz-ani-track: cz-ani-hourglass-right;
+  }
+  .cz-ani-hourglass [data-part="centre"] {
+    --cz-ani-track: cz-ani-hourglass-centre;
+  }
+  @keyframes cz-ani-hourglass-glass {
+    0% {
+      transform: rotate(0deg);
+    }
+    7% {
+      transform: rotate(-11deg);
+      animation-timing-function: cubic-bezier(0.4, 0.04, 0.4, 0.98);
+    }
+    39% {
+      transform: rotate(187deg);
+    }
+    44% {
+      transform: rotate(178deg);
+    }
+    48% {
+      transform: rotate(180deg);
+      animation-timing-function: steps(1, end);
+    }
+    49%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes cz-ani-hourglass-left {
+    0% {
+      transform: rotate(0deg);
+    }
+    7% {
+      transform: rotate(-11deg);
+      animation-timing-function: cubic-bezier(0.4, 0.04, 0.4, 0.98);
+    }
+    39% {
+      transform: rotate(187deg);
+    }
+    44% {
+      transform: rotate(178deg);
+    }
+    48% {
+      transform: rotate(180deg);
+      animation-timing-function: steps(1, end);
+    }
+    49% {
+      transform: translate(1.8px, -8.24px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.68, 0.55);
+    }
+    58% {
+      transform: translate(1.8px, -4.3px);
+      animation-timing-function: linear;
+    }
+    64% {
+      transform: translate(0.66px, 0px);
+    }
+    67% {
+      transform: translate(0.12px, -0.34px);
+    }
+    71%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  @keyframes cz-ani-hourglass-right {
+    0% {
+      transform: rotate(0deg);
+    }
+    7% {
+      transform: rotate(-11deg);
+      animation-timing-function: cubic-bezier(0.4, 0.04, 0.4, 0.98);
+    }
+    39% {
+      transform: rotate(187deg);
+    }
+    44% {
+      transform: rotate(178deg);
+    }
+    48% {
+      transform: rotate(180deg);
+      animation-timing-function: steps(1, end);
+    }
+    49%,
+    58% {
+      transform: translate(-3.6px, -10.24px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.68, 0.55);
+    }
+    66% {
+      transform: translate(-1.94px, -6.2px);
+      animation-timing-function: linear;
+    }
+    72% {
+      transform: translate(-1.34px, -2.37px);
+      animation-timing-function: linear;
+    }
+    75% {
+      transform: translate(-0.39px, 0px);
+    }
+    78% {
+      transform: translate(-0.12px, -0.38px);
+    }
+    82%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  @keyframes cz-ani-hourglass-centre {
+    0% {
+      transform: rotate(0deg);
+    }
+    7% {
+      transform: rotate(-11deg);
+      animation-timing-function: cubic-bezier(0.4, 0.04, 0.4, 0.98);
+    }
+    39% {
+      transform: rotate(187deg);
+    }
+    44% {
+      transform: rotate(178deg);
+    }
+    48% {
+      transform: rotate(180deg);
+      animation-timing-function: steps(1, end);
+    }
+    49%,
+    70% {
+      transform: translate(1.8px, -8.24px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.68, 0.55);
+    }
+    80% {
+      transform: translate(0.14px, -4.2px);
+      animation-timing-function: linear;
+    }
+    88% {
+      transform: translate(0px, 0px);
+    }
+    91% {
+      transform: translate(0px, -0.41px);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+}

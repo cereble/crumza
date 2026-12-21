@@ -6,11 +6,5 @@ export const radar: IconDoc = {
   group: 'Places',
   summary: 'Looks for devices or places nearby.',
   tags: ['radar', 'looks', 'devices', 'places', 'nearby'],
-  designs: [
-    {
-      id: 'radar',
-      label: 'Radar',
-      motion: 'Two blips light up in turn as the beam sweeps clockwise.',
-    },
-  ],
+  motion: 'Two blips light up in turn as the beam sweeps clockwise.',
 };

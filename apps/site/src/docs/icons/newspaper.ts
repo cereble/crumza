@@ -6,11 +6,5 @@ export const newspaper: IconDoc = {
   group: 'Files',
   summary: 'Opens the latest news or a publication.',
   tags: ['newspaper', 'latest', 'news', 'publication'],
-  designs: [
-    {
-      id: 'newspaper',
-      label: 'Newspaper',
-      motion: 'The photo and text scroll up to reveal the next headline.',
-    },
-  ],
+  motion: 'The photo and text scroll up to reveal the next headline.',
 };

@@ -9,16 +9,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { SelectDetail } from '../lib/dom.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
-import { Menu, type MenuOption } from './menu.tsx';
+import { Menu, type MenuEntry, type MenuSelectDetail } from './menu.tsx';
 import { Popover } from './popover.tsx';
 
 export interface ContextMenuProps extends Omit<ComponentProps<'section'>, 'onSelect'> {
-  /** The menu's rows, as in Menu: options, with 'gap' between groups. */
-  readonly items: readonly (MenuOption | 'gap')[];
-  /** Called with the chosen row, as in Menu. */
-  readonly onSelect?: ((detail: SelectDetail) => void) | undefined;
+  /** The menu's rows, as in Menu: rows, groups and submenus, with 'gap' or 'separator' between groups. */
+  readonly items: readonly MenuEntry[];
+  /** Called with the chosen row, as in Menu, with the new state of a check or radio row. */
+  readonly onSelect?: ((detail: MenuSelectDetail) => void) | undefined;
   /** How long a touch rests on the area before the menu opens, in milliseconds. Default: 550. */
   readonly longPress?: number;
 }
@@ -96,6 +95,8 @@ export function ContextMenu({
       'keydown',
       (event) => {
         if (event.key !== 'Escape') return;
+        // With a submenu open, Escape closes that one alone, as the browser already does for it.
+        if (menu.current?.querySelector('.cz-menu:popover-open')) return;
         event.preventDefault();
         close();
       },
@@ -109,11 +110,13 @@ export function ContextMenu({
 
   // However the menu closes, a choice included, focus that was in it goes back to the area instead of the page. Focus
   // that stayed on the menu as it fades out counts as lost too; focus that moved somewhere else on purpose stays.
+  // Only the menu's own toggles count, not those of a submenu inside it.
   const beforeToggle = (event: ToggleEvent<HTMLDivElement>): void => {
+    if (event.target !== event.currentTarget) return;
     if (event.newState === 'closed') hadFocus.current = event.currentTarget.contains(document.activeElement);
   };
   const toggle = (event: ToggleEvent<HTMLDivElement>): void => {
-    if (event.newState !== 'closed') return;
+    if (event.target !== event.currentTarget || event.newState !== 'closed') return;
     const active = document.activeElement;
     const lost = active === null || active === document.body || event.currentTarget.contains(active);
     if (hadFocus.current && lost) own.current?.focus({ preventScroll: true });

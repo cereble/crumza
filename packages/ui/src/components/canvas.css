@@ -26,6 +26,12 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  /*
+   * The world is a sheet in physical pixels: the script writes its pan as a translate from the top left corner, each
+   * object's place as style.left and top, and the selection and marquee as a translate from the same corner. So the
+   * world, the selection, its handles (named by compass point) and a frame's name are placed from the physical left,
+   * on a right-to-left page as on any other.
+   */
   .cz-canvas:is([data-space], [data-tool="hand"]) {
     cursor: grab;
   }
@@ -67,18 +73,49 @@
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 2;
+    z-index: var(--cz-z-lift);
+    /* One hairline on each of the four edges. */
     background:
-      linear-gradient(var(--_c), var(--_c)) top / 100% 1px no-repeat,
-      linear-gradient(var(--_c), var(--_c)) bottom / 100% 1px no-repeat,
-      linear-gradient(var(--_c), var(--_c)) left / 1px 100% no-repeat,
-      linear-gradient(var(--_c), var(--_c)) right / 1px 100% no-repeat;
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 100% / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 100% 0 / 1px 100% no-repeat;
     pointer-events: none;
     opacity: 0;
     transition: opacity var(--cz-hover) var(--cz-ease);
   }
   .cz-selection[data-shown] {
     opacity: 1;
+  }
+  /*
+   * Keyboard focus: the object the keys are on wears the focus colour, as a tint with hairline edges, and the plate
+   * follows the keys from object to object. It shows only while the keys drive a focused canvas. The behaviour pins it
+   * to the physical top left and places it by a translate, as it does the selection box.
+   */
+  .cz-canvas-focus {
+    --_c: var(--cz-focus);
+    position: absolute;
+    top: 0;
+    z-index: var(--cz-z-lift);
+    background:
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 100% / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 100% 0 / 1px 100% no-repeat,
+      color-mix(in oklab, var(--_c) 16%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--cz-hover) var(--cz-ease);
+  }
+  .cz-canvas:focus > .cz-canvas-focus[data-shown] {
+    opacity: 1;
+  }
+  /* Forced colours (Windows High Contrast) drop the tint, so the focused object rings itself in the system colour. */
+  @media (forced-colors: active) {
+    .cz-canvas-focus {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
   .cz-handle {
     position: absolute;
@@ -178,11 +215,11 @@
     left: 0;
     cursor: ew-resize;
   }
-  /* Size under the selection, in the brand's colour. */
+  /* Size under the selection, in the brand's colour, centred on it. */
   .cz-selection-size {
     position: absolute;
     top: 100%;
-    left: 50%;
+    inset-inline-start: 50%;
     height: 18px;
     margin-top: 8px;
     padding: 0 6px;
@@ -194,24 +231,44 @@
     line-height: 18px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    translate: -50% 0;
+    translate: calc(-50% * var(--cz-dir)) 0;
   }
   .cz-marquee {
+    --_c: var(--cz-tone-9);
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 3;
+    z-index: calc(var(--cz-z-lift) + 1);
     background:
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) top / 100% 1px no-repeat,
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) bottom / 100% 1px no-repeat,
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) left / 1px 100% no-repeat,
-      linear-gradient(var(--cz-tone-9), var(--cz-tone-9)) right / 1px 100% no-repeat,
-      color-mix(in oklab, var(--cz-tone-9) 10%, transparent);
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 100% / 100% 1px no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(var(--_c), var(--_c)) 100% 0 / 1px 100% no-repeat,
+      color-mix(in oklab, var(--_c) 10%, transparent);
     pointer-events: none;
+  }
+  /*
+   * Forced colours (Windows High Contrast) would wipe the drawn edges, handles and marquee, which are fills: they keep
+   * them, in the system highlight, the handles hollow in the canvas colour and the size label in highlight text.
+   */
+  @media (forced-colors: active) {
+    .cz-selection,
+    .cz-marquee {
+      --_c: Highlight;
+      forced-color-adjust: none;
+    }
+    .cz-handle {
+      background:
+        linear-gradient(Canvas, Canvas) center / 7px 7px no-repeat,
+        Highlight;
+    }
+    .cz-selection-size {
+      color: HighlightText;
+    }
   }
   .cz-guide {
     position: absolute;
-    z-index: 3;
+    z-index: calc(var(--cz-z-lift) + 1);
     background: var(--cz-danger-9);
     pointer-events: none;
     animation: cz-guide-in var(--cz-snappy) both;

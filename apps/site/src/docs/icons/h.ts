@@ -6,11 +6,5 @@ export const h: IconDoc = {
   group: 'Typography',
   summary: 'Inserts a capital H.',
   tags: ['h', 'inserts', 'capital'],
-  designs: [
-    {
-      id: 'h',
-      label: 'H',
-      motion: 'The capital H folds into a lowercase h, then springs back.',
-    },
-  ],
+  motion: 'The capital H folds into a lowercase h, then springs back.',
 };

@@ -8,28 +8,22 @@ import {
   type Page,
   test,
 } from '@playwright/test';
-import { openDocs } from './page.ts';
+import { holdsStill, motionEnds, nextFrame, openDocs, openPlayground } from './page.ts';
 
 // The kit on a phone: WebKit as an iPhone and Chromium as a Pixel, both with touch and a coarse pointer. Playwright
 // taps in both, but moves a finger only through Chromium's own protocol, so the drags are pinned there.
 const settles = { timeout: 3000 } as const;
-const SLIDES = new URL('../dist/slides.html', import.meta.url).href;
 
-let errors: string[] = [];
 let context: BrowserContext | null = null;
 
 async function phone(browser: Browser, browserName: string): Promise<Page> {
   context = await browser.newContext(browserName === 'webkit' ? devices['iPhone 15'] : devices['Pixel 7']);
-  const page = await context.newPage();
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  return page;
+  return context.newPage();
 }
 
 test.afterEach(async () => {
   await context?.close();
   context = null;
-  expect(errors).toEqual([]);
 });
 
 /** Taps the middle of an element, or a point along it, once it is in view. */
@@ -54,7 +48,8 @@ async function finger(page: Page): Promise<{
     down: (x, y) => send('touchStart', x, y),
     move: async (x, y) => {
       await send('touchMove', x, y);
-      await page.waitForTimeout(16);
+      // One move a frame, as a real finger reports them.
+      await nextFrame(page);
     },
     up: () => send('touchEnd'),
   };
@@ -109,7 +104,8 @@ test('a glide plate does not chase a finger', async ({ browser, browserName }) =
     }).observe(plate, { attributes: true });
   });
   for (const row of [1, 2]) await tap(page, page.locator('#invoices tbody tr').nth(row), 0.2);
-  await page.waitForTimeout(300);
+  // Once what the taps set moving has stopped, the wash never showed.
+  await motionEnds(page.locator('#invoices'));
   expect(await page.evaluate(() => (window as unknown as { seen: { shown: boolean } }).seen.shown)).toBe(false);
 
   // A finger held on a tab, then sliding off it, leaves the plate on the chosen tab.
@@ -121,16 +117,18 @@ test('a glide plate does not chase a finger', async ({ browser, browserName }) =
       const box = chosen?.getBoundingClientRect();
       return chosen?.id === 'tab-1' && !!plate && !!box && Math.abs(plate.left - box.left) < 1;
     });
+  const plate = page.locator('.cz-tabs-list > .cz-glide');
   await page.locator('#tab-3').scrollIntoViewIfNeeded();
   const tab = await page.locator('#tab-3').boundingBox();
   if (!tab) throw new Error('no tab');
   const hand = await finger(page);
   await hand.down(tab.x + tab.width / 2, tab.y + tab.height / 2);
-  await page.waitForTimeout(300);
+  // A plate that chased the finger would be on its way by the next frame; this one holds still on the chosen tab.
+  await holdsStill(plate);
   expect(await onChosen()).toBe(true);
   for (let step = 1; step <= 6; step++) await hand.move(tab.x + tab.width / 2, tab.y + tab.height / 2 + step * 24);
   await hand.up();
-  await page.waitForTimeout(300);
+  await holdsStill(plate);
   expect(await onChosen()).toBe(true);
 });
 
@@ -210,6 +208,52 @@ test('fields type at 16 px on a touch screen, and labels keep their size', async
   expect(sizes.text).not.toBe('16px');
 });
 
+test('the colour swatches’ finger targets never cover each other', async ({ browser, browserName }) => {
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  // A picker's row of swatches, as wide as a picker is.
+  const overlaps = await page.evaluate(() => {
+    const holder = document.createElement('div');
+    holder.style.width = '232px';
+    const list = document.createElement('div');
+    list.className = 'cz-color-swatches';
+    for (const colour of ['#111111', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#2563eb', '#7c3aed', '#db2777']) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'cz-color-chip';
+      chip.setAttribute('aria-label', colour);
+      chip.style.setProperty('--cz-swatch', colour);
+      list.append(chip);
+    }
+    holder.append(list);
+    document.body.append(holder);
+    // Each target is at least 44 px square about its swatch's middle: two cover each other when their middles are
+    // nearer than that both ways.
+    const middles = [...list.children].map((chip) => {
+      const box = chip.getBoundingClientRect();
+      const target = getComputedStyle(chip, '::after');
+      return {
+        name: chip.getAttribute('aria-label'),
+        x: box.x + box.width / 2,
+        y: box.y + box.height / 2,
+        width: Number.parseFloat(target.width),
+        height: Number.parseFloat(target.height),
+      };
+    });
+    const found: string[] = [];
+    middles.forEach((a, i) => {
+      for (const b of middles.slice(i + 1)) {
+        const apartX = Math.abs(a.x - b.x) - (a.width + b.width) / 2;
+        const apartY = Math.abs(a.y - b.y) - (a.height + b.height) / 2;
+        if (apartX < -0.5 && apartY < -0.5) found.push(`${a.name} and ${b.name}`);
+      }
+    });
+    holder.remove();
+    return { found, sized: middles.every((one) => one.width >= 44 && one.height >= 44) };
+  });
+  expect(overlaps).toEqual({ found: [], sized: true });
+});
+
 test('a tap puts a slider where it tapped', async ({ browser, browserName }) => {
   const page = await phone(browser, browserName);
   await openDocs(page);
@@ -251,7 +295,8 @@ test('a slider hands a finger to its script only once the script has it, and a d
   const before = await slider.inputValue();
   await tap(page, slider, 0.1);
   await tap(page, slider, 0.9);
-  await page.waitForTimeout(300);
+  // A tap sets the value as the finger lifts; a frame on, it has had its chance.
+  await nextFrame(page);
   expect(await slider.inputValue()).toBe(before);
 });
 
@@ -286,7 +331,7 @@ test('a sortable item drags after a long press, while a quick swipe scrolls', as
   test.skip(browserName !== 'chromium', 'Playwright moves a finger only in Chromium');
   // The slides playground: on a phone its slides are a row that scrolls sideways.
   const page = await phone(browser, browserName);
-  await page.goto(SLIDES, { waitUntil: 'networkidle' });
+  await openPlayground(page, 'slides');
   const rail = page.locator('.cz-sortable');
   await expect(rail).toHaveAttribute('data-orientation', 'horizontal');
   await page.evaluate(() => {
@@ -314,11 +359,16 @@ test('a sortable item drags after a long press, while a quick swipe scrolls', as
 
   // A finger that rests on a slide lifts it; then the row holds still while the slide moves along it. A finger that
   // lands while the row still coasts only stops it, as on a phone, so the row comes to rest first.
-  const resting = async (): Promise<boolean> => {
-    const before = await scrolled();
-    await page.waitForTimeout(120);
-    return before === (await scrolled());
-  };
+  const resting = (): Promise<boolean> =>
+    rail.evaluate(async (element) => {
+      // Still over a few frames: a row that coasts moves every frame.
+      const at = element.scrollLeft;
+      for (let frame = 0; frame < 3; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (element.scrollLeft !== at) return false;
+      }
+      return true;
+    });
   await expect.poll(resting, settles).toBe(true);
   await rail.evaluate((element) => {
     element.scrollLeft = 0;

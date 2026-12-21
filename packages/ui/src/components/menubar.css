@@ -35,20 +35,23 @@
       color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
-  .cz-menubar-item:active {
+  .cz-menubar-item:active:not(:disabled, [aria-disabled="true"]) {
     scale: var(--cz-press);
     transition:
       color var(--cz-hover) var(--cz-ease),
       scale var(--cz-press-in) var(--cz-ease);
   }
-  /* Without the plate (no script), the names show hover and focus with their own wash. */
-  .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item:is(:focus-visible, [aria-expanded="true"]) {
+  /* Without the plate (no script), the names show hover and an open menu with their own wash. */
+  .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item[aria-expanded="true"] {
     background: var(--cz-wash);
   }
   @media (hover: hover) {
-    .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item:hover {
+    .cz-menubar:not([data-cz-glide-host]) .cz-menubar-item:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: var(--cz-wash);
     }
+  }
+  .cz-menubar-item:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
   }
 
   /* While it morphs from the menu before it, a menu's surface is already whole: only its rows arrive. */
@@ -69,5 +72,19 @@
   }
   .cz-menubar-item[aria-expanded="true"] {
     color: var(--cz-tone-11);
+  }
+  /* The name the keys are on paints the focus plate over the gliding one: 3:1 or more from any resting name. */
+  .cz-menubar-item:focus-visible {
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+
+  /* Forced colours (Windows High Contrast): the name whose menu is open rings itself; focus has the base ring. */
+  @media (forced-colors: active) {
+    .cz-menubar-item[aria-expanded="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }

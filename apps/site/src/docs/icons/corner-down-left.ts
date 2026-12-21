@@ -6,11 +6,5 @@ export const cornerDownLeft: IconDoc = {
   group: 'Navigation',
   summary: 'Turns down and then left.',
   tags: ['corner', 'down', 'left', 'turns', 'then'],
-  designs: [
-    {
-      id: 'corner-down-left',
-      label: 'Corner down left',
-      motion: 'The stem dips and sends the arrowhead springing left around the bend.',
-    },
-  ],
+  motion: 'The stem dips and sends the arrowhead springing left around the bend.',
 };

@@ -97,21 +97,24 @@ export function Example() {
       name: 'onOpenChange',
       html: '',
       values: '(open) => void',
-      description: 'Called when it opens or closes: by its trigger, a click outside or Escape too.',
+      description:
+        'Called when it opens or closes: by its trigger, a click outside or Escape too. With <code>open</code> given, the panel only asks: it opens and closes as <code>open</code> says, so a parent that ignores the ask keeps it as it is.',
     },
     {
       name: 'side (PopoverContent)',
-      html: 'position-area',
+      html: 'data-side',
       values: 'below, above',
       fallback: 'below',
-      description: 'The side of the trigger it opens on. It flips to the other side when there is no room.',
+      description:
+        'The side of the trigger it opens on. It flips to the other side when there is no room. In plain HTML, <code>data-side="above"</code> on the panel.',
     },
     {
       name: 'align (PopoverContent)',
-      html: 'position-area',
+      html: 'data-align',
       values: 'start, center, end',
       fallback: 'start',
-      description: 'The edge of the trigger it lines up with.',
+      description:
+        'The edge of the trigger it lines up with. In plain HTML, <code>data-align="center"</code> or <code>data-align="end"</code> on the panel.',
     },
     {
       name: 'container (PopoverContent)',
@@ -124,7 +127,11 @@ export function Example() {
     `Tie the panel to its trigger: the trigger names the panel's <code>id</code> in <code>popovertarget</code>, and the two share an anchor name, <code>anchor-name</code> on the trigger and <code>position-anchor</code> on the panel.`,
     '<code>enhance()</code> wires every <code>.cz-popover</code>. <code>popover(panel)</code> wires one and returns a function that undoes it.',
     'While the panel is open its trigger carries <code>data-open</code>, so a <code>.cz-chevron</code> icon in the button turns.',
-    'Where CSS anchor positioning is missing, the behaviour places the panel below its trigger by script.',
+    '<code>data-side="above"</code> on the panel opens it above its trigger, and <code>data-align="center"</code> or <code>data-align="end"</code> lines it up with the trigger\'s centre or end; the stylesheet reads both, and so does the behaviour.',
+    'Where CSS anchor positioning is missing, the behaviour places the panel by script, on the side and at the edge asked for, on the other side where there is no room, and keeps it there as the page scrolls.',
+    'Undoing the behaviour closes an open panel and takes <code>data-open</code> off its trigger.',
+    '<code>data-at</code> on the panel, with no value, says your own script places it, as a <a href="/docs/components/context-menu/">context menu</a> does at the pointer: the behaviour then sets neither the corner it grows from nor its place below the trigger.',
+    '<code>data-placed</code> on the panel, with no value, says a script of yours keeps it in place, as a colour field does for its picker beside it: the behaviour still sets the corner it grows from, and leaves the placing to you.',
   ],
   keyboard: [
     ['Enter or Space', 'On the trigger, opens or closes the popover.'],
@@ -136,6 +143,6 @@ export function Example() {
   ],
   notes: [
     '<code>Popover</code> holds the open state and draws nothing; <code>PopoverTrigger</code> and <code>PopoverContent</code>, or a <a href="/docs/components/menu/">Menu</a>, go inside. <code>PopoverTrigger</code> is a Button, so it takes <code>variant</code>, <code>tone</code> and <code>size</code>.',
-    'Inside a <code>Popover</code>, <code>usePopover()</code> gives <code>open</code> and <code>setOpen</code>, and the <code>id</code> and <code>anchor</code> that a trigger of your own takes as its <code>popoverTarget</code> and its <code>anchor-name</code>.',
+    'Inside a <code>Popover</code>, <code>usePopover()</code> gives <code>open</code> and <code>setOpen</code>, whether the parent keeps the state (<code>controlled</code>), and the <code>id</code> and <code>anchor</code> that a trigger of your own takes as its <code>popoverTarget</code> and its <code>anchor-name</code>.',
   ],
 };

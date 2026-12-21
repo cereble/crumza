@@ -6,11 +6,5 @@ export const disc: IconDoc = {
   group: 'Media',
   summary: 'Shows an album or optical disc.',
   tags: ['disc', 'album', 'optical'],
-  designs: [
-    {
-      id: 'disc',
-      label: 'Disc',
-      motion: 'The needle drops onto the spinning record and lifts away.',
-    },
-  ],
+  motion: 'The needle drops onto the spinning record and lifts away.',
 };

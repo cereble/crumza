@@ -6,11 +6,5 @@ export const lock: IconDoc = {
   group: 'Security',
   summary: 'Restricts access.',
   tags: ['lock', 'secure', 'password', 'private'],
-  designs: [
-    {
-      id: 'lock',
-      label: 'Lock',
-      motion: 'The slot turns, the shackle lifts and the lock clicks shut.',
-    },
-  ],
+  motion: 'The slot turns, the shackle lifts and the lock clicks shut.',
 };

@@ -1,0 +1,21 @@
+name: Component request
+description: A component, icon or option Crumza does not have yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are building
+      description: The screen or the task, and why the existing components do not cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: How it should behave
+      description: With a mouse, a keyboard and a finger, and what a screen reader should hear.
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Links to the same part in apps or systems you like, if any.

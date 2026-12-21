@@ -5,6 +5,7 @@ import {
   linearToHex,
   linearToOklch,
   luma,
+  luminance,
   mixOklab,
   normalizeHex,
   oklchToLinear,
@@ -59,6 +60,13 @@ export interface BrandColor {
   readonly dark: readonly string[];
   /** The label colour on steps 9 and 10. */
   readonly on: Readonly<Record<Mode, string>>;
+  /**
+   * A state on a track: a progress fill, a slider's range, a switch's track, a checked box, a count. Step 9 where it
+   * holds 3:1 on any page the recipe allows and on fill-3, deepened (lifted in dark mode) to that where it does not.
+   */
+  readonly indicator: Readonly<Record<Mode, string>>;
+  /** The label colour on the indicator: a check mark, a count's number. */
+  readonly onIndicator: Readonly<Record<Mode, string>>;
 }
 
 export interface Brand {
@@ -125,7 +133,7 @@ class NumberKit implements Kit<Linear> {
   }
 
   fill(from: Linear, mode: Mode): Linear {
-    const k = Math.min(1, Math.max(LABEL.white / safe(from), (luma(from) - LABEL.dark) * 10_000));
+    const k = Math.min(1, Math.max(LABEL.white / safe(from), (luma(from) - LABEL.dark) * LABEL.sharp));
     const darkened = each(from, (v) => v * k);
     if (mode === 'light') return darkened;
     return towardWhite(darkened, Math.max(0, (LABEL.floor - luma(darkened)) / Math.max(1 - luma(darkened), 1e-4)));
@@ -170,9 +178,11 @@ export function defineBrand(input: BrandInput): Brand {
     if (!linear.has(name)) linear.set(name, [0.5, 0.5, 0.5]);
   }
   const kit = new NumberKit(linear);
-  const hex = (scale: Scale<Linear>): { readonly steps: string[]; readonly on: string } => ({
+  const hex = (scale: Scale<Linear>) => ({
     steps: scale.steps.map(linearToHex),
     on: linearToHex(scale.on),
+    indicator: linearToHex(scale.indicator),
+    onIndicator: linearToHex(scale.onIndicator),
   });
   const light = recipe(kit, 'light');
   const dark = recipe(kit, 'dark');
@@ -190,6 +200,8 @@ export function defineBrand(input: BrandInput): Brand {
       light: l.steps,
       dark: d.steps,
       on: { light: l.on, dark: d.on },
+      indicator: { light: l.indicator, dark: d.indicator },
+      onIndicator: { light: l.onIndicator, dark: d.onIndicator },
     };
   }
 
@@ -205,19 +217,71 @@ export function defineBrand(input: BrandInput): Brand {
     }
   }
   for (const mode of MODES) {
-    const paper = colors.neutral[mode][0] ?? '';
-    const l = parseColor(paper).l;
-    if (mode === 'light' ? l < 0.6 : l > 0.5) {
-      warnings.push(`neutral ${mode}: the paper ${paper} is ${mode === 'light' ? 'dark' : 'light'} for ${mode} mode`);
+    const paper = own.get(mode === 'light' ? 'paper' : 'paper-dark');
+    const page = colors.neutral[mode][0];
+    if (paper && page && paper !== page) {
+      const way = mode === 'light' ? 'dark' : 'light';
+      warnings.push(
+        `neutral ${mode}: the paper ${paper} is too ${way} for text, outlines and indicators to read, so the page is ${page}`,
+      );
     }
     const ink = own.get(mode === 'light' ? 'ink' : 'ink-dark');
     const strong = colors.neutral[mode][11];
     if (ink && strong && ink !== strong) {
-      warnings.push(`neutral ${mode}: the ink ${ink} reads under 7:1 on the page, so strong text is ${strong}`);
+      warnings.push(
+        mode === 'light' && luminance(strong) > luminance(ink)
+          ? `neutral ${mode}: the ink ${ink} is too deep for fill-3 to stay apart from indicators, so it is ${strong}`
+          : `neutral ${mode}: the ink ${ink} reads under 7:1 on the page, so strong text is ${strong}`,
+      );
+    }
+  }
+  // The promises the recipe makes, checked as the tests check them: any still broken is reported, not hidden.
+  for (const name of COLOR_NAMES) {
+    const stand = STAND_INS[name as Hue];
+    if (stand && !given.has(name)) continue;
+    for (const mode of MODES) {
+      const page = colors.neutral[mode][0] ?? '';
+      const ink = colors.neutral[mode][11] ?? '';
+      for (const broken of brokenPromises(colors[name], mode, page, ink)) warnings.push(`${name} ${mode}: ${broken}`);
     }
   }
 
   return { name: input.name ?? 'brand', colors, fonts: input.fonts ?? {}, warnings };
+}
+
+// The share of ink in fill-3, the track an indicator sits on, as roles.css mixes it.
+const TRACK_INK = 0.12;
+
+/**
+ * The contrast promises one colour scale keeps in a mode, each broken one as a plain sentence: none when it keeps
+ * them all. `page` and `ink` are the neutral scale's steps 1 and 12, which make the track an indicator sits on.
+ * `defineBrand` reports these as warnings, and the tests hold every brand they try to an empty list.
+ */
+export function brokenPromises(color: BrandColor, mode: Mode, page: string, ink: string): string[] {
+  const steps = color[mode];
+  const at = (n: number): string => steps[n - 1] ?? '#000000';
+  const broken: string[] = [];
+  const need = (what: string, a: string, b: string, ratio: number): void => {
+    const got = contrast(a, b);
+    if (got < ratio) broken.push(`${what} reads ${got.toFixed(2)}:1, under ${ratio}:1`);
+  };
+  for (const n of [1, 2, 3, 4, 5]) need(`text (step 11) on step ${n}`, at(11), at(n), 4.5);
+  for (const n of [1, 2]) need(`strong text (step 12) on step ${n}`, at(12), at(n), 7);
+  need('the label on the fill (step 9)', color.on[mode], at(9), 4.5);
+  need('the label on the hover (step 10)', color.on[mode], at(10), 4.5);
+  for (const n of [1, 2]) need(`the outline (step 8) on step ${n}`, at(8), at(n), 3);
+  const track = linearToHex(mixOklab(hexToLinear(page), hexToLinear(ink), TRACK_INK));
+  need('the indicator on the page', color.indicator[mode], page, 3);
+  need(`the indicator on its track ${track}`, color.indicator[mode], track, 3);
+  need('the label on the indicator', color.onIndicator[mode], color.indicator[mode], 4.5);
+  const lightness = steps.slice(0, 7).map((hex) => parseColor(hex).l);
+  for (let i = 1; i < lightness.length; i++) {
+    const before = lightness[i - 1] ?? 0;
+    const after = lightness[i] ?? 0;
+    if (mode === 'light' ? after >= before : after <= before)
+      broken.push(`step ${i + 1} does not step away from the page`);
+  }
+  return broken;
 }
 
 /** CSS custom properties: a brand's inputs, for an inline style or a rule. */

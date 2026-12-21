@@ -6,11 +6,5 @@ export const heartBroken: IconDoc = {
   group: 'Status',
   summary: 'Expresses disappointment or a lost favourite.',
   tags: ['heart', 'broken', 'expresses', 'disappointment', 'lost', 'favourite'],
-  designs: [
-    {
-      id: 'heart-broken',
-      label: 'Heart broken',
-      motion: 'The two halves swing apart, drop in turn and settle back together.',
-    },
-  ],
+  motion: 'The two halves swing apart, drop in turn and settle back together.',
 };

@@ -4,9 +4,11 @@ import {
   type ComponentProps,
   createContext,
   type ElementType,
+  type MouseEventHandler,
   type ReactNode,
   use,
   useEffect,
+  useInsertionEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -15,7 +17,7 @@ import {
 import { byKeyboard, calm } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { type Tooltips, tooltips } from '../lib/motion/tooltips.ts';
-import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { cx, useControllable, useMergedRef } from '../lib/react.ts';
 
 /** The side nav's two lasting states: open, or folded to a rail of icons. */
 export type SidenavState = 'open' | 'rail';
@@ -78,7 +80,8 @@ interface ShellState {
   readonly state: SidenavState;
   readonly collapseLabel: string | undefined;
   readonly expandLabel: string | undefined;
-  readonly live: Live;
+  /** The peek's live state, read and written from handlers and effects, never during a render. */
+  readonly live: () => Live;
   /** True while the side nav is folded to the rail, peeking or not. */
   readonly folded: () => boolean;
   /** How long the pointer rests on the rail before it peeks, in milliseconds. */
@@ -142,7 +145,7 @@ export function AppShell({
   const [peeking, setPeeking] = useState(false);
   // Counts changes that land at once; transitions stay off until two frames after the last one.
   const [instant, setInstant] = useState(0);
-  const [live] = useState<Live>(() => ({
+  const live = useRef<Live>({
     hovered: false,
     keyed: false,
     quietPointer: false,
@@ -150,8 +153,18 @@ export function AppShell({
     peeking: false,
     sidenav: null,
     tips: null,
-  }));
-  const latest = useLatest({ state, change, storageKey, fallback: defaultSidenav, peekDelay });
+  });
+  // An open side nav has nothing to peek: kept from the last render as React suggests for state that follows a value.
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    if (state === 'open') setPeeking(false);
+  }
+  // The props in force, for handlers made once. A ref of its own, so the actions below are memoized on nothing.
+  const latest = useRef({ state, change, storageKey, fallback: defaultSidenav, peekDelay });
+  useInsertionEffect(() => {
+    latest.current = { state, change, storageKey, fallback: defaultSidenav, peekDelay };
+  });
 
   const actions = useMemo(() => {
     const folded = (): boolean => latest.current.state === 'rail';
@@ -162,29 +175,30 @@ export function AppShell({
       latest.current.change(next);
     };
     const peek = (keys: boolean): void => {
-      const { sidenav: element } = live;
+      const now = live.current;
+      const { sidenav: element } = now;
       const want =
         folded() &&
-        ((live.hovered && !live.quietPointer) ||
-          (live.keyed && !live.quietFocus) ||
+        ((now.hovered && !now.quietPointer) ||
+          (now.keyed && !now.quietFocus) ||
           (element !== null && menuOpen(element)));
-      if (want === live.peeking) return;
-      live.peeking = want;
+      if (want === now.peeking) return;
+      now.peeking = want;
       if (keys) setInstant((run) => run + 1);
       setPeeking(want);
-      live.tips?.hide();
+      now.tips?.hide();
     };
     const toggle = (): void => {
       const next: SidenavState = folded() ? 'open' : 'rail';
       if (next === 'rail') {
-        live.quietPointer = live.sidenav?.matches(':hover') ?? false;
-        live.quietFocus = live.keyed;
+        live.current.quietPointer = live.current.sidenav?.matches(':hover') ?? false;
+        live.current.quietFocus = live.current.keyed;
       }
       remember(latest.current.storageKey, next);
       set(next, true);
     };
     return { folded, set, peek, toggle, delay: () => latest.current.peekDelay };
-  }, [latest, live]);
+  }, []);
 
   // The remembered choice, or the rail on a tablet, lands before the first paint. Until someone chooses, the side nav
   // follows the screen between tablet and wider widths.
@@ -200,12 +214,9 @@ export function AppShell({
   }, [actions, latest]);
   // Whatever opened, folded or peeked the side nav: an open one has nothing to peek, and no tooltip is left behind.
   useLayoutEffect(() => {
-    if (state === 'open') {
-      live.peeking = false;
-      setPeeking(false);
-    }
-    live.tips?.hide();
-  }, [state, peeking, live]);
+    if (state === 'open') live.current.peeking = false;
+    live.current.tips?.hide();
+  }, [state, peeking]);
   // The change has landed with transitions off; motion comes back two frames later.
   useLayoutEffect(() => {
     if (instant === 0) return;
@@ -216,8 +227,8 @@ export function AppShell({
   }, [instant]);
 
   const shell = useMemo<ShellState>(
-    () => ({ state, collapseLabel, expandLabel, live, ...actions }),
-    [state, collapseLabel, expandLabel, live, actions],
+    () => ({ state, collapseLabel, expandLabel, live: () => live.current, ...actions }),
+    [state, collapseLabel, expandLabel, actions],
   );
 
   return (
@@ -243,13 +254,14 @@ export function AppShell({
  * itself in a tooltip on its end side.
  */
 export function Sidenav({ className, ref, ...props }: ComponentProps<'div'>) {
-  const { live, peek, delay } = useShell('Sidenav');
+  const { live: liveOf, peek, delay } = useShell('Sidenav');
   const own = useRef<HTMLDivElement>(null);
   const merged = useMergedRef(own, ref);
 
   useEffect(() => {
     const element = own.current;
     if (!element) return;
+    const live = liveOf();
     live.sidenav = element;
     let wait = 0;
     const controller = new AbortController();
@@ -326,7 +338,7 @@ export function Sidenav({ className, ref, ...props }: ComponentProps<'div'>) {
       // Gone, the side nav leaves no peek behind.
       peek(false);
     };
-  }, [live, peek, delay]);
+  }, [liveOf, peek, delay]);
 
   return <div {...props} ref={merged} className={cx('cz-sidenav', className)} />;
 }
@@ -419,6 +431,20 @@ export interface NavItemProps extends ComponentProps<'a'> {
   readonly render?: ElementType;
 }
 
+/**
+ * A click handler that keeps a press on an item marked aria-disabled from going anywhere, then runs the item's own. A
+ * link with aria-disabled stays focusable, so it can be found, but it is no way to its page.
+ */
+const holdDisabled =
+  (onClick: MouseEventHandler<HTMLAnchorElement> | undefined): MouseEventHandler<HTMLAnchorElement> =>
+  (event) => {
+    if (event.currentTarget.getAttribute('aria-disabled') === 'true') {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
+
 /** A place in the side nav: its icon, its label and an optional count. In the rail the icon stands alone. */
 export function NavItem({
   icon,
@@ -427,10 +453,16 @@ export function NavItem({
   render: Anchor = 'a',
   className,
   children,
+  onClick,
   ...props
 }: NavItemProps) {
   return (
-    <Anchor aria-current={current ? 'page' : undefined} {...props} className={cx('cz-nav-item', className)}>
+    <Anchor
+      aria-current={current ? 'page' : undefined}
+      {...props}
+      className={cx('cz-nav-item', className)}
+      onClick={holdDisabled(onClick)}
+    >
       {icon}
       <span className="cz-nav-label">{children}</span>
       {count === undefined ? null : <span className="cz-nav-count">{count}</span>}
@@ -524,10 +556,16 @@ export function TabbarItem({
   render: Anchor = 'a',
   className,
   children,
+  onClick,
   ...props
 }: TabbarItemProps) {
   return (
-    <Anchor aria-current={current ? 'page' : undefined} {...props} className={cx('cz-tabbar-item', className)}>
+    <Anchor
+      aria-current={current ? 'page' : undefined}
+      {...props}
+      className={cx('cz-tabbar-item', className)}
+      onClick={holdDisabled(onClick)}
+    >
       {icon}
       <span>{children}</span>
     </Anchor>

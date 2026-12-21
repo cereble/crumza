@@ -6,11 +6,5 @@ export const phonePlus: IconDoc = {
   group: 'Communication',
   summary: 'Adds a caller to the conversation.',
   tags: ['phone', 'plus', 'caller', 'conversation'],
-  designs: [
-    {
-      id: 'phone-plus',
-      label: 'Phone plus',
-      motion: 'The handset lifts upright and the plus sign slides in to add a caller.',
-    },
-  ],
+  motion: 'The handset lifts upright and the plus sign slides in to add a caller.',
 };

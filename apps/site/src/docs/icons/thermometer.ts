@@ -6,11 +6,5 @@ export const thermometer: IconDoc = {
   group: 'Weather',
   summary: 'Shows the current temperature.',
   tags: ['thermometer', 'current', 'temperature'],
-  designs: [
-    {
-      id: 'thermometer',
-      label: 'Thermometer',
-      motion: 'The liquid dips and climbs, nudging each tick as it passes.',
-    },
-  ],
+  motion: 'The liquid dips and climbs, nudging each tick as it passes.',
 };

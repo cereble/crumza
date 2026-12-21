@@ -4,11 +4,12 @@ import {
   type ComponentProps,
   type KeyboardEvent,
   type ReactElement,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
-  useState,
 } from 'react';
+import { announce } from '../lib/announce.ts';
 import { cx, useControllable, useFormReset, useMergedRef } from '../lib/react.ts';
 import { measure, type Spot, settle } from './chip-list.ts';
 import { chooseAll, clearAll, flatten, labelFor, removable, type SelectItem, toggle } from './option-list.ts';
@@ -34,23 +35,26 @@ export interface MultiSelectProps
   readonly required?: boolean;
   /** A search field above the options that filters them as you type. Default: false. */
   readonly search?: boolean;
-  /** The search field's name and placeholder. Default: Search. */
+  /** The search field's name and placeholder, in the page's language, such as Search. Needed with `search`. */
   readonly searchLabel?: string;
-  /** What the list says when nothing matches the search. Default: No matches. */
+  /** What the list says when nothing matches the search, such as No matches. Needed with `search`. */
   readonly emptyLabel?: string;
   /** Select all and Clear under the options, for the options a search shows. Default: false. */
   readonly actions?: boolean;
+  /** The words of the button that chooses every option shown, such as Select all. Needed with `actions`. */
   readonly selectAllLabel?: string;
+  /** The words of the button that takes them off, such as Clear. Needed with `actions`. */
   readonly clearLabel?: string;
-  /** The name of a chip's remove button. Default: Remove and the option's words. */
-  readonly removeLabel?: (label: string) => string;
-  /** What a screen reader hears for how many are chosen. Default: 2 chosen, and so on. */
-  readonly countLabel?: (count: number) => string;
+  /** The name of a chip's remove button, made from the option's words: Remove Design, for one. */
+  readonly removeLabel: (label: string) => string;
+  /**
+   * How many are chosen, in words, such as 2 chosen: the field shows them, and a screen reader hears them after each
+   * change.
+   */
+  readonly countLabel: (count: number) => string;
 }
 
 const NONE: readonly string[] = [];
-const removeWords = (label: string): string => `Remove ${label}`;
-const countWords = (count: number): string => `${count} chosen`;
 const noop = (): void => {};
 
 /**
@@ -69,13 +73,13 @@ export function MultiSelect({
   required = false,
   disabled = false,
   search = false,
-  searchLabel = 'Search',
-  emptyLabel = 'No matches',
+  searchLabel,
+  emptyLabel,
   actions = false,
-  selectAllLabel = 'Select all',
-  clearLabel = 'Clear',
-  removeLabel = removeWords,
-  countLabel = countWords,
+  selectAllLabel,
+  clearLabel,
+  removeLabel,
+  countLabel,
   className,
   style,
   id,
@@ -94,8 +98,6 @@ export function MultiSelect({
     defaultValue,
     onValueChange as ((value: readonly string[]) => void) | undefined,
   );
-  // What the status line last said; it speaks on changes only, so a screen reader hears nothing as the page loads.
-  const [said, setSaid] = useState('');
   const own = useRef<HTMLButtonElement>(null);
   const merged = useMergedRef(own, ref);
   const root = useRef<HTMLDivElement>(null);
@@ -132,34 +134,39 @@ export function MultiSelect({
     anchor: field,
     trigger: own,
     listName: names.list,
-    footer: actions ? (
-      <div className="cz-select-actions">
-        <button
-          type="button"
-          className="cz-button"
-          data-variant="ghost"
-          data-size="sm"
-          data-action="all"
-          onClick={() => change(chooseAll(listbox.options, values, listbox.shown))}
-        >
-          {selectAllLabel}
-        </button>
-        <button
-          type="button"
-          className="cz-button"
-          data-variant="ghost"
-          data-size="sm"
-          data-action="clear"
-          onClick={() => change(clearAll(listbox.options, values, listbox.shown))}
-        >
-          {clearLabel}
-        </button>
-      </div>
-    ) : undefined,
+    footer: actions
+      ? (list) => (
+          <div className="cz-select-actions">
+            <button
+              type="button"
+              className="cz-button"
+              data-variant="ghost"
+              data-size="sm"
+              data-action="all"
+              onClick={() => change(chooseAll(list.options, values, list.shown))}
+            >
+              {selectAllLabel}
+            </button>
+            <button
+              type="button"
+              className="cz-button"
+              data-variant="ghost"
+              data-size="sm"
+              data-action="clear"
+              onClick={() => change(clearAll(list.options, values, list.shown))}
+            >
+              {clearLabel}
+            </button>
+          </div>
+        )
+      : undefined,
   });
 
   // The chips move from where they were to where they now lie; the first render shows them in place. A render with
-  // the same values moves nothing, so a reflow since the last one is never replayed as motion.
+  // the same values, such as each pointer move over the options, moves nothing and reads no layout; where the chips
+  // rest is measured when they change and when the field changes size, so a reflow since then is never replayed as
+  // motion. A change made here is said once it shows, in the page's one status region; nothing is said as the page
+  // loads.
   useLayoutEffect(() => {
     const element = field.current;
     if (!element) return;
@@ -169,12 +176,21 @@ export function MultiSelect({
     rendered.current = values;
     const changed = values.length !== last.length || values.some((chosen, i) => chosen !== last[i]);
     if (before && changed) settle(element, before);
-    resting.current = measure(element, false);
+    if (changed || !resting.current) resting.current = measure(element, false);
     if (heard.current) {
       heard.current = false;
-      if (changed) setSaid(countLabel(values.length));
+      if (changed) announce(countLabel(values.length));
     }
   });
+  useEffect(() => {
+    const element = field.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const sizes = new ResizeObserver(() => {
+      resting.current = measure(element, false);
+    });
+    sizes.observe(element);
+    return () => sizes.disconnect();
+  }, []);
   // A form reset puts back the values chosen at first, when the select keeps its own.
   useFormReset(own, () => {
     if (value === undefined) change(defaultValue, false);
@@ -266,9 +282,6 @@ export function MultiSelect({
           onFocus={() => own.current?.focus()}
         />
       ) : null}
-      <span className="cz-sr" role="status">
-        {said}
-      </span>
     </div>
   );
 }

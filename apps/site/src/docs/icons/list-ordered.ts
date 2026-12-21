@@ -6,11 +6,5 @@ export const listOrdered: IconDoc = {
   group: 'Typography',
   summary: 'Numbers the items in a list.',
   tags: ['list', 'ordered', 'numbers', 'items'],
-  designs: [
-    {
-      id: 'list-ordered',
-      label: 'List ordered',
-      motion: 'The numbers trade places, then one swings back to the top.',
-    },
-  ],
+  motion: 'The numbers trade places, then one swings back to the top.',
 };

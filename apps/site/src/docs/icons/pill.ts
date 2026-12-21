@@ -6,11 +6,5 @@ export const pill: IconDoc = {
   group: 'Health',
   summary: 'Displays medication or a dose reminder.',
   tags: ['pill', 'displays', 'medication', 'dose', 'reminder'],
-  designs: [
-    {
-      id: 'pill',
-      label: 'Pill',
-      motion: 'The capsule twists open to reveal two beads, then snaps shut.',
-    },
-  ],
+  motion: 'The capsule twists open to reveal two beads, then snaps shut.',
 };

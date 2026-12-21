@@ -1,3 +1,4 @@
+import { track } from '../dom.ts';
 import { byKeyboard, byTouch, calm, trackInput } from './env.ts';
 import { SPRING, Spring } from './spring.ts';
 
@@ -35,6 +36,27 @@ type Box = Record<Edge, number>;
 const EDGES: readonly Edge[] = ['left', 'right', 'top', 'bottom'];
 
 /**
+ * Adjacent choices stretch freely. On a long flight the plate shows at most its travel limit, squeezed about the
+ * moving centre, so the start and end stay intact. Gives where the shown part starts and its size.
+ */
+export const fit = (start: number, end: number, limit: number): readonly [start: number, size: number] => {
+  const size = Math.max(0, end - start);
+  const kept = Math.min(size, limit);
+  return [start + (size - kept) / 2, kept];
+};
+
+/**
+ * A computed `translate` in pixels, for a box `width` by `height`: a percentage is of the element's own box, as CSS
+ * resolves it, not a number of pixels.
+ */
+export function translateOf(value: string, width: number, height: number): readonly [x: number, y: number] {
+  const [x = '0', y = '0'] = value === 'none' ? [] : value.trim().split(/\s+/);
+  const pixels = (part: string, size: number): number =>
+    (part.endsWith('%') ? (Number.parseFloat(part) / 100) * size : Number.parseFloat(part)) || 0;
+  return [pixels(x, width), pixels(y, height)];
+}
+
+/**
  * One plate for hover and selection that glides from item to item instead of items lighting up on their own.
  * The edge in front leads and the edge behind lags, so the plate stretches as it travels. Keyboard moves land at once.
  */
@@ -46,9 +68,11 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   plate.className = className ? `cz-glide ${className}` : 'cz-glide';
   plate.setAttribute('aria-hidden', 'true');
   host.prepend(plate);
-  // An attribute rather than a class, so a framework that owns the class list cannot wipe it on render.
-  host.setAttribute('data-cz-glide-host', '');
-  if (selected) host.dataset.glide = '';
+  // An attribute rather than a class, so a framework that owns the class list cannot wipe it on render. Host
+  // attributes are recorded, so destroy() leaves the ones the page or another part set.
+  const t = track();
+  t.attr(host, 'data-cz-glide-host', '');
+  if (selected) t.attr(host, 'data-glide', '');
 
   const box: Box = { left: 0, right: 0, top: 0, bottom: 0 };
   let maxWidth = 0;
@@ -58,13 +82,6 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   let inside = false;
   let current: Element | null = null;
 
-  // Adjacent choices stretch freely. On a long flight the plate shows at most its travel limit, squeezed about the
-  // moving centre, so the start and end stay intact. Gives where the shown part starts and its size.
-  const fit = (start: number, end: number, limit: number): readonly [start: number, size: number] => {
-    const size = Math.max(0, end - start);
-    const kept = Math.min(size, limit);
-    return [start + (size - kept) / 2, kept];
-  };
   const paint = (): void => {
     queued = false;
     const [x, w] = fit(box.left, box.right, maxWidth);
@@ -99,12 +116,12 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     return size;
   };
 
-  // An item still sliding in, its translate running a transition or an animation as a list's options do while it
-  // opens, is measured where it comes to rest, so the plate lands on its row. One moved by hand, as in a drag, is
-  // measured where it is, so the plate follows it.
-  const settling = (item: Element): readonly [x: number, y: number] => {
-    if (typeof item.getAnimations !== 'function') return [0, 0];
-    const sliding = item.getAnimations().some((animation) => {
+  // An item still sliding in is measured where it comes to rest, so the plate lands on its row: its own translate, or
+  // that of a part between it and the host (a menu's group, a sidebar's section), running a transition or an
+  // animation as a list's rows do while it opens. One moved by hand, as in a drag, is measured where it is, so the
+  // plate follows it.
+  const sliding = (part: Element): boolean =>
+    part.getAnimations().some((animation) => {
       if (animation.playState !== 'running') return false;
       if (typeof CSSTransition !== 'undefined' && animation instanceof CSSTransition) {
         return animation.transitionProperty === 'translate';
@@ -112,26 +129,85 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       const effect = animation.effect;
       return effect instanceof KeyframeEffect && effect.getKeyframes().some((frame) => 'translate' in frame);
     });
-    if (!sliding) return [0, 0];
-    const [x = '0', y = '0'] = getComputedStyle(item).translate.split(' ');
-    return [Number.parseFloat(x) || 0, Number.parseFloat(y) || 0];
+  const settling = (item: Element): readonly [x: number, y: number] => {
+    let x = 0;
+    let y = 0;
+    if (typeof item.getAnimations !== 'function') return [x, y];
+    for (let part: Element | null = item; part && part !== host; part = part.parentElement) {
+      if (!sliding(part)) continue;
+      const box = part instanceof HTMLElement ? part : null;
+      const [dx, dy] = translateOf(
+        getComputedStyle(part).translate,
+        box?.offsetWidth ?? part.getBoundingClientRect().width,
+        box?.offsetHeight ?? part.getBoundingClientRect().height,
+      );
+      x += dx;
+      y += dy;
+    }
+    return [x, y];
   };
 
+  // How much the transforms on the host and above it scale it on screen, as while a menu or a list's popup grows in.
+  // Read from the transforms themselves, so a host a hair from its full size is measured as exactly as one far from
+  // it. The top layer, where popovers and modal dialogs draw, takes no transform from the elements around it.
+  const transforms = (): readonly [x: number, y: number] => {
+    let x = 1;
+    let y = 1;
+    for (let node: Element | null = host; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.scale !== 'none') {
+        const [sx = 1, sy = sx] = style.scale.split(' ').map(Number.parseFloat);
+        x *= sx;
+        y *= sy;
+      }
+      if (style.transform !== 'none') {
+        const matrix = new DOMMatrixReadOnly(style.transform);
+        x *= Math.hypot(matrix.a, matrix.b);
+        y *= Math.hypot(matrix.c, matrix.d);
+      }
+      if (node.matches(':popover-open, :modal')) break;
+    }
+    return [x || 1, y || 1];
+  };
+  // CSS zoom on the host or above it enlarges what is measured on screen but not the plate's own pixels. Browsers
+  // that have currentCSSZoom say how much; elsewhere it is the host's size on screen against its layout size, less
+  // its transforms. That layout size is whole pixels, so a ratio within a hair of 1 is taken as no zoom at all.
+  const zoom = (sx: number): number => {
+    if ('currentCSSZoom' in host && typeof host.currentCSSZoom === 'number') return host.currentCSSZoom || 1;
+    const width = host.offsetWidth;
+    const ratio = width > 0 ? host.getBoundingClientRect().width / width / sx : 1;
+    return Number.isFinite(ratio) && Math.abs(ratio - 1) > 0.02 ? ratio : 1;
+  };
+  const scale = (): readonly [x: number, y: number] => {
+    const [x, y] = transforms();
+    const z = zoom(x);
+    return [x * z, y * z];
+  };
+
+  // An item's own scale on this frame: sunk while it is pressed, lifted while it is dragged.
+  const own = (item: Element): readonly [x: number, y: number] => {
+    const value = getComputedStyle(item).scale;
+    if (value === 'none') return [1, 1];
+    const [x = 1, y = x] = value.split(' ').map(Number.parseFloat);
+    return [x || 1, y || 1];
+  };
   // Boxes are measured in the host's own layout space, so a host that is still scaling in (a menu opening) gives
-  // the size its items will have, not the size they have on this frame.
+  // the size its items will have, not the size they have on this frame. The same goes for the item itself: chosen
+  // while its press still shows, it is measured at the size it rests at, about the middle it scales from, or the plate
+  // would stay a hair small once the press lets go.
   const measure = (item: Element): Box => {
     const outer = host.getBoundingClientRect();
     const inner = item.getBoundingClientRect();
-    const ratio = (size: number, layout: number): number => {
-      const value = layout > 0 ? size / layout : 1;
-      return Math.abs(value - 1) < 0.02 ? 1 : value;
-    };
-    const sx = ratio(outer.width, host.offsetWidth);
-    const sy = ratio(outer.height, host.offsetHeight);
+    const [sx, sy] = scale();
+    const [ix, iy] = own(item);
     const [slideX, slideY] = settling(item);
-    const left = (inner.left - outer.left) / sx - host.clientLeft + host.scrollLeft - slideX;
-    const top = (inner.top - outer.top) / sy - host.clientTop + host.scrollTop - slideY;
-    return { left, top, right: left + inner.width / sx, bottom: top + inner.height / sy };
+    const width = inner.width / ix;
+    const height = inner.height / iy;
+    const x = inner.left + (inner.width - width) / 2;
+    const y = inner.top + (inner.height - height) / 2;
+    const left = (x - outer.left) / sx - host.clientLeft + host.scrollLeft - slideX;
+    const top = (y - outer.top) / sy - host.clientTop + host.scrollTop - slideY;
+    return { left, top, right: left + width / sx, bottom: top + height / sy };
   };
   const show = (): void => {
     shown = true;
@@ -147,8 +223,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       return;
     }
     if (current !== item) {
-      if (current) observer.unobserve(current);
-      observer.observe(item);
+      watch(item);
       current = item;
     }
     const next = measure(item);
@@ -227,7 +302,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
   host.addEventListener(
     'pointerdown',
     (event) => {
-      host.toggleAttribute('data-cz-touch', event.pointerType === 'touch');
+      t.attr(host, 'data-cz-touch', event.pointerType === 'touch' ? '' : null);
     },
     { capture: true, signal },
   );
@@ -247,13 +322,26 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
     }
   }
   const observer = new ResizeObserver(() => {
-    // Observing a new selection immediately queues a notification, even if
-    // nothing resized. Preserve its velocity when the target hasn't moved.
+    // Observing a new selection immediately queues a notification, even if nothing resized. Preserve its velocity
+    // when the target hasn't moved; follow a hair's move on the springs, so the plate ends exactly on its item.
     if (!current || !shown) return;
     const next = measure(current);
-    if (EDGES.some((key) => Math.abs(next[key] - springs[key].target) > 0.5)) moveTo(current, { instant: true });
+    const moved = Math.max(...EDGES.map((key) => Math.abs(next[key] - springs[key].target)));
+    if (moved > 0.5) moveTo(current, { instant: true });
+    else if (moved > 0.01) for (const key of EDGES) springs[key].to(next[key]);
   });
   observer.observe(host);
+  // The item and every part between it and the host: one of them resizing can move the item without the host
+  // resizing, as a sidebar section does when it opens around its rows.
+  let watched: Element[] = [];
+  const watch = (item: Element): void => {
+    for (const part of watched) observer.unobserve(part);
+    watched = [];
+    for (let part: Element | null = item; part && part !== host; part = part.parentElement) {
+      observer.observe(part, { box: 'border-box' });
+      watched.push(part);
+    }
+  };
   if (selected) moveTo(selected(), { instant: true });
 
   return {
@@ -268,9 +356,7 @@ export function glide(host: HTMLElement, options: GlideOptions): Glide {
       observer.disconnect();
       for (const key of EDGES) springs[key].stop();
       plate.remove();
-      host.removeAttribute('data-cz-glide-host');
-      host.removeAttribute('data-cz-touch');
-      delete host.dataset.glide;
+      t();
     },
   };
 }

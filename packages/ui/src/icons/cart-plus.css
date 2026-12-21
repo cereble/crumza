@@ -1,0 +1,136 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Cart plus. */
+  .cz-ani-cart-plus {
+    --cz-ani-span: 1440ms;
+  }
+  /* Rock about the rear axle. The rim masks the box on both passes. */
+  .cz-ani-cart-plus [data-part="item"] {
+    --cz-ani-track: cz-ani-cart-plus-item;
+    transform-origin: 9.4px 3.1px;
+  }
+  @keyframes cz-ani-cart-plus-item {
+    0%,
+    14%,
+    100% {
+      transform: translate(0.74px, 7px) rotate(-59deg);
+      opacity: 0;
+    }
+    18% {
+      transform: translate(-0.08px, 4.1px) rotate(-48deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.31, 0.45, 0.6, 0.81);
+    }
+    27% {
+      transform: translate(-1.15px, 0.48px) rotate(-22deg);
+      opacity: 1;
+    }
+    33% {
+      transform: translate(-0.88px, -0.11px) rotate(-7deg);
+      opacity: 1;
+    }
+    39% {
+      transform: translate(0.13px, -0.1px) rotate(7deg);
+      opacity: 1;
+    }
+    45% {
+      transform: translate(1.6px, 0.59px) rotate(21deg);
+      opacity: 1;
+    }
+    51% {
+      transform: translate(3.26px, 3px) rotate(35deg);
+      opacity: 1;
+    }
+    58% {
+      transform: translate(4.16px, 7px) rotate(52deg);
+      opacity: 1;
+    }
+    62% {
+      transform: translate(4.16px, 7px) rotate(52deg);
+      opacity: 0;
+    }
+  }
+  .cz-ani-cart-plus [data-part="trolley"] {
+    --cz-ani-track: cz-ani-cart-plus-trolley;
+    transform-origin: 9.11px 20.4px;
+  }
+  @keyframes cz-ani-cart-plus-trolley {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    14% {
+      transform: translate(-1.32px, -0.6253px) rotate(4.3deg);
+      animation-timing-function: cubic-bezier(0.33, 0, 0.71, 0.56);
+    }
+    19% {
+      transform: translate(-0.24px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.24, 0.58, 0.4, 1);
+    }
+    37% {
+      transform: translate(4.16px, 0px) rotate(-18.25deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    44% {
+      transform: translate(4.35px, 0px) rotate(-19deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.83, 0.52);
+    }
+    59% {
+      transform: translate(0.24px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.17, 0.68, 0.28, 1);
+    }
+    70% {
+      transform: translate(0.93px, 0px) rotate(-4.45deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    81% {
+      transform: translate(0.08px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-cart-plus [data-part="plus"] {
+    --cz-ani-track: cz-ani-cart-plus-plus;
+    transform-origin: 13.4px 11.4px;
+  }
+  @keyframes cz-ani-cart-plus-plus {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    14% {
+      transform: translate(-0.657px, -0.278px) rotate(4.3deg) scale(0.89);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.33, 0, 0.71, 0.56);
+    }
+    26% {
+      transform: translate(1px, -1px) rotate(-13deg) scale(0.16);
+      opacity: 0;
+    }
+    56% {
+      transform: translate(0.3px, -0.4px) rotate(-6deg) scale(0.16);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.19, 0.45, 0.28, 1);
+    }
+    70% {
+      transform: translate(0.219px, -0.306px) rotate(-4.45deg) scale(1.045);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    81% {
+      transform: translate(0.08px, 0px) rotate(0deg) scale(0.94);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+  }
+}

@@ -6,11 +6,5 @@ export const alarmAdd: IconDoc = {
   group: 'Actions',
   summary: 'Sets a new alarm.',
   tags: ['alarm', 'add', 'sets'],
-  designs: [
-    {
-      id: 'alarm-add',
-      label: 'Alarm add',
-      motion: 'The plus turns into clock hands and the alarm rings.',
-    },
-  ],
+  motion: 'The plus turns into clock hands and the alarm rings.',
 };

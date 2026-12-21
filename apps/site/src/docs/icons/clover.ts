@@ -6,11 +6,5 @@ export const clover: IconDoc = {
   group: 'Nature',
   summary: 'Marks a lucky draw or a rare find.',
   tags: ['clover', 'lucky', 'draw', 'rare', 'find'],
-  designs: [
-    {
-      id: 'clover',
-      label: 'Clover',
-      motion: 'A breeze bends the stem and ripples through the leaves.',
-    },
-  ],
+  motion: 'A breeze bends the stem and ripples through the leaves.',
 };

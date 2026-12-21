@@ -2,9 +2,10 @@
 
 @layer crumza.components {
   /*
-   * Menu: a popover of rows, the way desktop apps draw them. One plate glides under the pointer and the keyboard.
-   * Rows can carry an icon, a check or a radio mark, a key hint and a submenu. When any row has an icon or a mark,
-   * every row keeps that column, so the labels start on one line.
+   * Menu: a popover of rows, the way desktop apps draw them. One plate glides under the pointer; the row the keys are
+   * on takes the focus plate. Rows can carry an icon, a check or a radio mark, a key hint and a submenu. When any row
+   * has an icon or a mark, every row keeps that column, so the labels start on one line. Its rows are built as every
+   * list's are (select, combobox, command): ink text, at least the row's height, an 8 px gap and the one check mark.
    */
   .cz-menu {
     /* A row's height, at least a finger's on a touch screen, and its sides: twice the space above and below its label. */
@@ -52,7 +53,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: var(--_row);
+    min-height: var(--_row);
     padding: 0 var(--_side);
     border: 0;
     border-radius: var(--cz-radius-md);
@@ -75,14 +76,14 @@
       color var(--cz-hover) var(--cz-ease),
       translate var(--cz-snappy);
   }
-  .cz-menu-item:is(:focus-visible, [aria-expanded="true"]) > svg {
+  .cz-menu-item[aria-expanded="true"] > svg {
     color: var(--cz-ink);
   }
   .cz-menu-item:focus-visible > svg:first-child {
     translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
   }
   @media (hover: hover) {
-    .cz-menu-item:hover > svg {
+    .cz-menu-item:not(:focus-visible):hover > svg {
       color: var(--cz-ink);
     }
     .cz-menu-item:hover > svg:first-child {
@@ -96,12 +97,9 @@
     width: calc(16px * var(--_gutter));
     margin-inline-end: calc(-8px * (1 - var(--_gutter)));
   }
-  /* Without the plate (no script), a row shows hover and focus with its own wash. */
-  .cz-menu:not([data-cz-glide-host]) .cz-menu-item:focus-visible {
-    background: var(--cz-wash);
-  }
+  /* Without the plate (no script), a row shows hover with its own wash. */
   @media (hover: hover) {
-    .cz-menu:not([data-cz-glide-host]) .cz-menu-item:hover {
+    .cz-menu:not([data-cz-glide-host]) .cz-menu-item:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: var(--cz-wash);
     }
   }
@@ -114,8 +112,18 @@
     background: var(--cz-tone-soft);
     color: var(--cz-tone-11);
   }
+  /*
+   * The row the keys are on paints the focus plate over the gliding one, 3:1 or more from any resting row, and its
+   * icons, marks, hint and chevron turn to read on it. After the open row, so focus wins there too.
+   */
+  .cz-menu-item:focus-visible {
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
   .cz-menu-item:is(:disabled, [aria-disabled="true"]) {
-    opacity: 0.5;
+    opacity: var(--cz-disabled);
   }
   .cz-menu-item:active:not(:disabled, [aria-disabled="true"], [aria-haspopup]) {
     scale: calc(1 - 0.02 * var(--cz-travel));
@@ -136,9 +144,7 @@
     background: currentColor;
   }
   .cz-menu-item[role="menuitemcheckbox"]::before {
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-      center / 16px 16px no-repeat;
+    mask: var(--cz-check) center / 16px 16px no-repeat;
     clip-path: inset(0 calc(50% + 50% * var(--cz-dir)) 0 calc(50% - 50% * var(--cz-dir)));
     transition: clip-path var(--cz-layout);
   }
@@ -172,13 +178,17 @@
       background-color var(--cz-hover) var(--cz-ease);
   }
   .cz-menu-item[aria-haspopup]:is(:focus-visible, [aria-expanded="true"])::after {
-    background: var(--cz-ink);
     translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+  }
+  .cz-menu-item[aria-haspopup][aria-expanded="true"]::after {
+    background: var(--cz-ink);
   }
   @media (hover: hover) {
     .cz-menu-item[aria-haspopup]:hover::after {
-      background: var(--cz-ink);
       translate: calc(1px * var(--cz-dir) * var(--cz-travel)) 0;
+    }
+    .cz-menu-item[aria-haspopup]:not(:focus-visible):hover::after {
+      background: var(--cz-ink);
     }
   }
 
@@ -218,7 +228,8 @@
   .cz-menu-sub > .cz-menu {
     position-area: inline-end span-block-end;
     position-try-fallbacks: flip-inline;
-    margin: -4px 0 0 4px;
+    margin-block: -4px 0;
+    margin-inline: 4px 0;
     translate: calc(-6px * var(--cz-dir) * var(--cz-travel)) 0;
   }
   .cz-menu-sub > .cz-menu:popover-open {

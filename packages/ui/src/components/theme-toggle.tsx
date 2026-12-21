@@ -11,7 +11,9 @@ import {
 import { cx, useMergedRef } from '../lib/react.ts';
 import { currentMode, setMode } from '../lib/theme.ts';
 
-export interface ThemeToggleProps extends ComponentProps<'button'> {
+export interface ThemeToggleProps extends Omit<ComponentProps<'button'>, 'aria-label'> {
+  /** The toggle's name, in the page's language, such as Dark mode. Pressed means dark. */
+  readonly 'aria-label': string;
   /** Dark when pressed, when the parent keeps it; the page's mode follows it. Left out, it reads the page's mode. */
   readonly pressed?: boolean;
   /** Called with the new state when the toggle is pressed. */
@@ -88,7 +90,6 @@ export function ThemeToggle({
       data-variant="ghost"
       data-tone="neutral"
       data-icon=""
-      aria-label="Dark mode"
       {...props}
       ref={merged}
       className={cx('cz-button', 'cz-theme-toggle', className)}

@@ -52,7 +52,7 @@ class CssKit implements Kit<string> {
 
   fill(from: string, mode: Mode): string {
     // Under white labels the fill darkens to at most LABEL.white; a light colour (dark labels) stays as it is.
-    const k = `min(1, max(${num(LABEL.white)} / ${SAFE_Y}, (y - ${num(LABEL.dark)}) * 10000))`;
+    const k = `min(1, max(${num(LABEL.white)} / ${SAFE_Y}, (y - ${num(LABEL.dark)}) * ${LABEL.sharp}))`;
     const darkened = xyz(from, (c) => `calc(${c} * ${k})`);
     if (mode === 'light') return darkened;
     // On a dark page a white-label fill also keeps 3:1 against the page, lightening toward white if it must.
@@ -130,6 +130,16 @@ function formulas(): { readonly shared: string; readonly lines: readonly string[
       write(`--cz-${name}-${i + 1}`, `light-dark(${step}, ${d.steps[i]})`, `var(--cz-${stand ?? name}-${i + 1})`);
     });
     write(`--cz-on-${name}`, `light-dark(${l.on}, ${d.on})`, `var(--cz-on-${stand ?? name})`);
+    write(
+      `--cz-${name}-indicator`,
+      `light-dark(${l.indicator}, ${d.indicator})`,
+      `var(--cz-${stand ?? name}-indicator)`,
+    );
+    write(
+      `--cz-${name}-on-indicator`,
+      `light-dark(${l.onIndicator}, ${d.onIndicator})`,
+      `var(--cz-${stand ?? name}-on-indicator)`,
+    );
   }
   const shared = [...kit.shared].map(([property, value]) => `  ${property}: ${value};`).join('\n');
   return { shared, lines };

@@ -7,22 +7,3 @@ export const layoutGridIcon: string = `<svg class="cz-ani cz-ani-layout-grid" da
   <path data-part="across" data-fill="ink" opacity="0" d="M9.52 12H14.48"/>
   <path data-part="down" data-fill="ink" opacity="0" d="M12 9.52V14.48"/>
 </svg>`;
-
-/** Mosaic. */
-export const layoutGridIcon2: string = `<svg class="cz-ani cz-ani-layout-grid-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="east" data-fill="solid" d="M17 3.5H18C19.938 3.5 20.5 4.062 20.5 6V7C20.5 8.938 19.938 9.5 18 9.5H17C15.062 9.5 14.5 8.938 14.5 7V6C14.5 4.062 15.062 3.5 17 3.5Z"/>
-  <path data-part="north" data-fill="solid" d="M6 3.5H7C8.938 3.5 9.5 4.062 9.5 6V7C9.5 8.938 8.938 9.5 7 9.5H6C4.062 9.5 3.5 8.938 3.5 7V6C3.5 4.062 4.062 3.5 6 3.5Z"/>
-  <path data-part="west" data-fill="solid" d="M6 14.5H7C8.938 14.5 9.5 15.062 9.5 17V18C9.5 19.938 8.938 20.5 7 20.5H6C4.062 20.5 3.5 19.938 3.5 18V17C3.5 15.062 4.062 14.5 6 14.5Z"/>
-  <circle data-part="guide" cx="17.5" cy="17.5" r="1.2" fill="currentColor" stroke="none"/>
-</svg>`;
-
-/** Grid window. */
-export const layoutGridIcon3: string = `<svg class="cz-ani cz-ani-layout-grid-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-fill="solid" d="M8.32 3H15.68C19.803 3 21 4.197 21 8.32V15.68C21 19.803 19.803 21 15.68 21H8.32C4.197 21 3 19.803 3 15.68V8.32C3 4.197 4.197 3 8.32 3Z"/>
-  <path data-part="column" d="M10 3.5V20.5"/>
-  <path data-part="row" d="M3.5 11H20.5"/>
-  <path data-part="column-slot" data-fill="hole" stroke="none" d="M9.15 4.7A.85 .85 0 0 1 10.85 4.7V19.3A.85 .85 0 0 1 9.15 19.3Z"/>
-  <path data-part="row-slot" data-fill="hole" stroke="none" d="M4.7 10.15H19.3A.85 .85 0 0 1 19.3 11.85H4.7A.85 .85 0 0 1 4.7 10.15Z"/>
-  <path data-part="title" data-fill="cutout" opacity="0" d="M6.52 7.52h4.8"/>
-  <path data-part="detail" data-fill="cutout" opacity="0" d="M6.52 10.76h2.64"/>
-</svg>`;

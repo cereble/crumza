@@ -110,6 +110,14 @@ export function Example() {
       description: 'The wait before the first tip shows. After that it follows at once.',
     },
     {
+      name: 'side',
+      html: 'data-tips="end"',
+      values: 'top, end',
+      fallback: 'top',
+      description:
+        'Above the items, or beside them on their inline end, for a rail at the edge of a window. In React, on <code>TooltipGroup</code> and as the third argument of <code>useTooltips</code>.',
+    },
+    {
       name: 'data-tip',
       html: 'data-tip',
       values: 'a few words',
@@ -118,19 +126,27 @@ export function Example() {
   ],
   html: [
     `Put <code>data-tips</code> on the element that holds the items, such as a toolbar or a row of buttons, and <code>data-tip</code> on each item. <code>enhance()</code> wires every <code>[data-tips]</code>, so one tip moves between that group's items.`,
-    'To wire a group by hand, <code>tooltips(host, options)</code> from the motion helpers takes <code>selector</code> (the items, <code>[data-tip]</code> by default), <code>delay</code>, <code>grace</code> (how long the tip stays once the pointer leaves), <code>skip</code> (within this long after hiding, the next tip shows at once), <code>side</code> (<code>top</code>, or <code>end</code> beside the item), <code>describe</code> (whether the item points to the tip with <code>aria-describedby</code>, on by default) and <code>text</code> (the words for an item). It returns <code>show(item)</code>, <code>hide()</code> and <code>destroy()</code>.',
+    '<code>data-tips="end"</code> puts the tip beside each item, on its inline end, for a rail at the edge of a window; any other value puts it above.',
+    "To wire a group by hand, <code>tooltips(host, options)</code> from the motion helpers takes <code>selector</code> (the items, <code>[data-tip]</code> by default), <code>delay</code>, <code>grace</code> (how long the tip stays once the pointer leaves), <code>skip</code> (within this long after hiding, the next tip shows at once), <code>side</code> (<code>top</code>, or <code>end</code> beside the item), <code>describe</code> (whether the item points to the tip with <code>aria-describedby</code>, on by default; never where the tip says what the item's own name says) and <code>text</code> (the words for an item). It returns <code>show(item)</code>, <code>hide()</code> and <code>destroy()</code>. Called again on the same host, it returns the tips it made there, with their first options, until they are destroyed.",
   ],
   keyboard: [
     ['Tab', 'Keyboard focus on an item shows its tip at once.'],
-    ['Escape', 'Hides the tip.'],
+    ['Escape', 'Hides the tip and is used up doing it, so a dialog or menu around the item stays open.'],
   ],
   accessibility: [
-    `The tip has <code>role="tooltip"</code>. While it shows, its item points to it with <code>aria-describedby</code>, so it is read as the item's description.`,
+    `The tip has <code>role="tooltip"</code>. While it shows, its item points to it with <code>aria-describedby</code>, so it is read as the item's description, unless the tip's words are the item's own name, as in <code>aria-label="Search" data-tip="Search"</code>: then nothing is read twice.`,
     'The tip does not name its item: an icon-only button still needs its own name in <code>aria-label</code>.',
     'The pointer can move onto the tip and it stays, so it can be read at any zoom.',
   ],
   notes: [
     'The tip is one inverted label above its item, placed inside the group. It waits 450 ms on the first hover, then glides on a spring from item to item and resizes to each name. It hides 140 ms after the pointer leaves, and within 300 ms of hiding the next tip shows at once. A press in the group hides it.',
-    'In React, <code>TooltipGroup</code> is a <code>&lt;div&gt;</code> with <code>data-tips</code>. <code>useTooltips(ref, delay)</code> gives an element of your own the same tip.',
+    'In React, <code>TooltipGroup</code> is a <code>&lt;div&gt;</code> with <code>data-tips</code>. <code>useTooltips(ref, delay, side)</code> gives an element of your own the same tip.',
+  ],
+  mistakes: [
+    'A <code>data-tip</code> outside a group shows nothing; put its items in a <code>TooltipGroup</code> or a <code>Toolbar</code>, or in plain HTML inside an element with <code>data-tips</code>.',
+    'The tip describes its item but never names it, so an icon-only button with only a <code>data-tip</code> has no name; give it an <code>aria-label</code> too.',
+    'From the keyboard, a tip shows only on an item that takes focus, so a disabled button or a <code>&lt;span&gt;</code> never shows its tip to a keyboard user; for a button that is off, use <code>aria-disabled="true"</code>, which looks the same and keeps focus, and ignore its presses yourself.',
+    "A <code>title</code> on an item brings the browser's own tooltip over this one; leave it out.",
+    'Calling <code>tooltips(host, options)</code> on an element with <code>data-tips</code> that <code>enhance()</code> has wired returns the tips it already made, with their options, not yours; set the options in the markup (<code>data-tips="end"</code>), or wire the group only by hand.',
   ],
 };

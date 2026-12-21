@@ -1,4 +1,4 @@
-import { closest, combine, emit } from '../lib/dom.ts';
+import { closest, combine, emit, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
@@ -21,6 +21,8 @@ export function nav(root: HTMLElement, items = 'a, button'): Disposer {
  */
 export function pagination(root: HTMLElement): Disposer {
   const stop = nav(root, '.cz-page:not([data-step])');
+  const controller = new AbortController();
+  const t = track(controller.signal);
   const pages = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.cz-page[data-page]')];
   const prev = root.querySelector<HTMLButtonElement>('[data-step="prev"]');
   const next = root.querySelector<HTMLButtonElement>('[data-step="next"]');
@@ -35,7 +37,7 @@ export function pagination(root: HTMLElement): Disposer {
       if (!arrow) continue;
       // Disabling the arrow in hand would drop focus to the page, so the current page takes it first.
       if (off && arrow === document.activeElement) list[index]?.focus();
-      arrow.disabled = off;
+      if (arrow.disabled !== off) t.attr(arrow, 'disabled', off ? '' : null);
     }
   };
   const go = (page: HTMLElement | undefined): void => {
@@ -47,12 +49,17 @@ export function pagination(root: HTMLElement): Disposer {
     sync();
     emit(root, 'cz:page', { page: page.dataset.page });
   };
-  const controller = new AbortController();
   root.addEventListener(
     'click',
     (event) => {
       const target = closest(event.target, '.cz-page');
-      if (!target || target instanceof HTMLAnchorElement) return;
+      if (!target) return;
+      // A page marked aria-disabled is not a choice, a link included.
+      if (target.getAttribute('aria-disabled') === 'true') {
+        event.preventDefault();
+        return;
+      }
+      if (target instanceof HTMLAnchorElement) return;
       const list = pages();
       const index = list.findIndex((page) => page.getAttribute('aria-current') === 'page');
       if (target.dataset.step === 'prev') go(list[index - 1]);

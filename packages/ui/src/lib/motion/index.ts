@@ -17,6 +17,7 @@ export {
 } from './env.ts';
 export { type Glide, type GlideOptions, glide, type MoveOptions } from './glide.ts';
 export { collapse, expand, reorder, resize } from './layout.ts';
+export { type EdgePlate, type Edges, edgePlate, type PlateMove } from './plate.ts';
 export { type RevealOptions, reveal } from './reveal.ts';
 export {
   SPRING,

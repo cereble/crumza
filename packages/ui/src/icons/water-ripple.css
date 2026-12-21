@@ -1,0 +1,130 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Water ripple. The two outer arcs overlap along their flat base as the wave spreads. */
+  .cz-ani-water-ripple {
+    --cz-ani-span: 1490ms;
+  }
+  .cz-ani-water-ripple [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.39, 1);
+  }
+  .cz-ani-water-ripple [data-part="drop"] {
+    --cz-ani-track: cz-ani-water-ripple-drop;
+  }
+  .cz-ani-water-ripple [data-part="surface"] {
+    --cz-ani-track: cz-ani-water-ripple-surface;
+  }
+  .cz-ani-water-ripple [data-part="left"] {
+    --cz-ani-track: cz-ani-water-ripple-left;
+  }
+  .cz-ani-water-ripple [data-part="right"] {
+    --cz-ani-track: cz-ani-water-ripple-right;
+  }
+  @keyframes cz-ani-water-ripple-drop {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    12% {
+      translate: 0px -0.89px;
+      animation-timing-function: cubic-bezier(0.46, 0, 0.78, 0.53);
+    }
+    27% {
+      translate: 0px 4.72px;
+      animation-timing-function: cubic-bezier(0.22, 0.68, 0.48, 1);
+    }
+    31% {
+      translate: 0px 5.66px;
+    }
+    48% {
+      translate: 0px -0.37px;
+    }
+    63% {
+      translate: 0px 2.04px;
+    }
+    79% {
+      translate: 0px -0.28px;
+    }
+    91% {
+      translate: 0px 0.19px;
+    }
+  }
+  @keyframes cz-ani-water-ripple-surface {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    27% {
+      translate: 0px 0px;
+      animation-timing-function: cubic-bezier(0.22, 0.68, 0.48, 1);
+    }
+    31% {
+      translate: 0px 0.79px;
+    }
+    36% {
+      translate: 0px 0.98px;
+    }
+    51% {
+      translate: 0px -0.57px;
+    }
+    65% {
+      translate: 0px 0.38px;
+    }
+    77% {
+      translate: 0px -0.19px;
+    }
+    89% {
+      translate: 0px 0.07px;
+    }
+  }
+  @keyframes cz-ani-water-ripple-left {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    27% {
+      translate: 0px 0px;
+      animation-timing-function: cubic-bezier(0.27, 0.5, 0.44, 1);
+    }
+    44% {
+      translate: -1.82px 0.72px;
+    }
+    60% {
+      translate: -0.58px -0.18px;
+    }
+    74% {
+      translate: -1.12px 0.33px;
+    }
+    87% {
+      translate: -0.02px -0.07px;
+    }
+    95% {
+      translate: -0.15px 0.03px;
+    }
+  }
+  @keyframes cz-ani-water-ripple-right {
+    0%,
+    100% {
+      translate: 0px 0px;
+    }
+    27% {
+      translate: 0px 0px;
+      animation-timing-function: cubic-bezier(0.27, 0.5, 0.44, 1);
+    }
+    44% {
+      translate: 1.82px 0.72px;
+    }
+    60% {
+      translate: 0.58px -0.18px;
+    }
+    74% {
+      translate: 1.12px 0.33px;
+    }
+    87% {
+      translate: 0.02px -0.07px;
+    }
+    95% {
+      translate: 0.15px 0.03px;
+    }
+  }
+}

@@ -6,11 +6,5 @@ export const hexagon: IconDoc = {
   group: 'Design',
   summary: 'Adds a six-sided shape.',
   tags: ['hexagon', 'six', 'sided', 'shape'],
-  designs: [
-    {
-      id: 'hexagon',
-      label: 'Hexagon',
-      motion: 'Three creases meet to fold the hexagon into a cube. It tips from side to side, then flattens.',
-    },
-  ],
+  motion: 'Three creases meet to fold the hexagon into a cube. It tips from side to side, then flattens.',
 };

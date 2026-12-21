@@ -6,11 +6,5 @@ export const playlist: IconDoc = {
   group: 'Media',
   summary: 'Opens a list of tracks.',
   tags: ['playlist', 'list', 'tracks'],
-  designs: [
-    {
-      id: 'playlist',
-      label: 'Playlist',
-      motion: 'The lines turn into an equalizer, bounce to the beat of the note and settle back into a list.',
-    },
-  ],
+  motion: 'The lines turn into an equalizer, bounce to the beat of the note and settle back into a list.',
 };

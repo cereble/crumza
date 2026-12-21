@@ -6,11 +6,5 @@ export const pictureInPicture: IconDoc = {
   group: 'Media',
   summary: 'Keeps a video visible in a floating window.',
   tags: ['picture', 'in', 'keeps', 'video', 'visible', 'floating', 'window'],
-  designs: [
-    {
-      id: 'picture-in-picture',
-      label: 'Picture in picture',
-      motion: 'The video glides to the opposite corner and snaps back.',
-    },
-  ],
+  motion: 'The video glides to the opposite corner and snaps back.',
 };

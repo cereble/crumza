@@ -6,11 +6,5 @@ export const eraser: IconDoc = {
   group: 'Design',
   summary: 'Removes part of a drawing.',
   tags: ['eraser', 'removes', 'part', 'drawing'],
-  designs: [
-    {
-      id: 'eraser',
-      label: 'Eraser',
-      motion: 'A second swipe clears the line and flicks a shaving loose.',
-    },
-  ],
+  motion: 'A second swipe clears the line and flicks a shaving loose.',
 };

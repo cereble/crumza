@@ -583,7 +583,7 @@
 }
 
 /* Desktop tools use the tighter metrics of their working examples. */
-[data-group="desktop"] .mini {
+[data-desktop] .mini {
   font-size: 13px;
   line-height: 18px;
 }

@@ -6,11 +6,5 @@ export const drone: IconDoc = {
   group: 'Travel',
   summary: 'Finds an aircraft or starts an aerial survey.',
   tags: ['drone', 'finds', 'aircraft', 'aerial', 'survey'],
-  designs: [
-    {
-      id: 'drone',
-      label: 'Drone',
-      motion: 'The propellers spin up as the drone banks left, sweeps right and steadies.',
-    },
-  ],
+  motion: 'The propellers spin up as the drone banks left, sweeps right and steadies.',
 };

@@ -6,11 +6,5 @@ export const language: IconDoc = {
   group: 'Typography',
   summary: 'Chooses the interface language.',
   tags: ['language', 'chooses', 'interface'],
-  designs: [
-    {
-      id: 'language',
-      label: 'Language',
-      motion: 'The A rises as the other character drops, then both bounce back.',
-    },
-  ],
+  motion: 'The A rises as the other character drops, then both bounce back.',
 };

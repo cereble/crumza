@@ -1,0 +1,195 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Conversation. */
+  .cz-ani-conversation {
+    --cz-ani-span: 1430ms;
+  }
+  .cz-ani-conversation [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.24, 1);
+  }
+  .cz-ani-conversation [data-part="reply"] {
+    --cz-ani-track: cz-ani-conversation-reply;
+    transform-origin: 15px 13.9px;
+  }
+  .cz-ani-conversation [data-part="message"] {
+    --cz-ani-track: cz-ani-conversation-message;
+    transform-origin: 9.2px 8px;
+  }
+  /* Each lobe follows half of the same stroke, from the tip to the notch. */
+  .cz-ani-conversation [data-part="heart"] {
+    --cz-ani-track: cz-ani-conversation-heart;
+    transform-origin: 15.97px 14.2px;
+    stroke-dasharray: 0.5 0.55;
+  }
+  @keyframes cz-ani-conversation-message {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translate(-0.35px, -0.55px) rotate(-6deg);
+    }
+    21% {
+      transform: translate(1.28px, 1.4px) rotate(11deg);
+    }
+    37% {
+      transform: translate(-1.04px, -1.24px) rotate(-8deg);
+    }
+    56% {
+      transform: translate(-1.06px, -1.19px) rotate(-6deg);
+    }
+    72% {
+      transform: translate(-1.05px, -1.3px) rotate(-8deg);
+    }
+    87% {
+      transform: translate(0.32px, 0.28px) rotate(3deg);
+    }
+    94% {
+      transform: translate(-0.12px, -0.1px) rotate(-1deg);
+    }
+  }
+  @keyframes cz-ani-conversation-reply {
+    0%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translate(-0.13px, -0.35px) rotate(-1deg);
+    }
+    28% {
+      transform: translate(0.93px, 1.18px) rotate(-9deg);
+    }
+    42% {
+      transform: translate(0.95px, 0.96px) rotate(6deg);
+    }
+    58% {
+      transform: translate(0.96px, 1.14px) rotate(-8deg);
+    }
+    74% {
+      transform: translate(0.96px, 0.94px) rotate(5deg);
+    }
+    85% {
+      transform: translate(-0.6px, -0.65px) rotate(-5deg);
+    }
+    94% {
+      transform: translate(0.2px, 0.2px) rotate(2deg);
+    }
+  }
+  @keyframes cz-ani-conversation-heart {
+    0%,
+    23%,
+    77%,
+    100% {
+      stroke-dashoffset: 0.499;
+      opacity: 0;
+      transform: rotate(-9deg);
+    }
+    29% {
+      opacity: 1;
+    }
+    43% {
+      stroke-dashoffset: 0;
+      transform: rotate(6deg);
+    }
+    60% {
+      stroke-dashoffset: 0;
+      transform: rotate(-1deg);
+    }
+    66% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transform: rotate(5deg);
+    }
+  }
+  .cz-ani-conversation [data-part="first"] {
+    --cz-ani-track: cz-ani-conversation-first;
+  }
+  @keyframes cz-ani-conversation-first {
+    0%,
+    4%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    11% {
+      transform: translateY(-1.25px);
+      opacity: 1;
+    }
+    21%,
+    62% {
+      transform: translateY(1.55px);
+      opacity: 0;
+    }
+    73% {
+      transform: translateY(-1px);
+      opacity: 1;
+    }
+    82% {
+      transform: translateY(0.25px);
+    }
+    90% {
+      transform: none;
+    }
+  }
+  .cz-ani-conversation [data-part="middle"] {
+    --cz-ani-track: cz-ani-conversation-middle;
+  }
+  @keyframes cz-ani-conversation-middle {
+    0%,
+    9%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    16% {
+      transform: translateY(-1.25px);
+      opacity: 1;
+    }
+    26%,
+    67% {
+      transform: translateY(1.55px);
+      opacity: 0;
+    }
+    78% {
+      transform: translateY(-1px);
+      opacity: 1;
+    }
+    87% {
+      transform: translateY(0.25px);
+    }
+    95% {
+      transform: none;
+    }
+  }
+  .cz-ani-conversation [data-part="last"] {
+    --cz-ani-track: cz-ani-conversation-last;
+  }
+  @keyframes cz-ani-conversation-last {
+    0%,
+    14%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    21% {
+      transform: translateY(-1.25px);
+      opacity: 1;
+    }
+    25% {
+      opacity: 1;
+    }
+    33%,
+    72% {
+      transform: translateY(1.55px);
+      opacity: 0;
+    }
+    83% {
+      transform: translateY(-1px);
+      opacity: 1;
+    }
+    92% {
+      transform: translateY(0.25px);
+    }
+  }
+}

@@ -6,11 +6,5 @@ export const caretLeft: IconDoc = {
   group: 'Navigation',
   summary: 'Steps backward through a sequence.',
   tags: ['caret', 'left', 'steps', 'backward', 'through', 'sequence'],
-  designs: [
-    {
-      id: 'caret-left',
-      label: 'Caret left',
-      motion: 'The caret pulls back, springs left and rocks gently into place.',
-    },
-  ],
+  motion: 'The caret pulls back, springs left and rocks gently into place.',
 };

@@ -1,0 +1,126 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Buildings. */
+  .cz-ani-buildings {
+    --cz-ani-span: 1480ms;
+  }
+  /* Stagger the roofs from left to right while the lobby and street stay put. */
+  .cz-ani-buildings [data-part="west"] {
+    --cz-ani-track: cz-ani-buildings-west;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-buildings-west {
+    0% {
+      transform: translateY(0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    9% {
+      transform: translateY(0.71px);
+    }
+    28% {
+      transform: translateY(-2.76px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    41% {
+      transform: translateY(-2.43px);
+    }
+    62% {
+      transform: translateY(0.33px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    75%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+  .cz-ani-buildings [data-part="spire"] {
+    --cz-ani-track: cz-ani-buildings-spire;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-buildings-spire {
+    0% {
+      transform: translateY(0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    20% {
+      transform: translateY(0.53px);
+    }
+    39% {
+      transform: translateY(-1.52px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    52% {
+      transform: translateY(-1.34px);
+    }
+    73% {
+      transform: translateY(0.25px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    86%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+
+  /* Hinge the mast at the moving roofline. */
+  .cz-ani-buildings [data-part="mast"] {
+    --cz-ani-track: cz-ani-buildings-mast;
+    transform-origin: 12px 5.66px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-buildings-mast {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    20% {
+      transform: rotate(41deg);
+    }
+    39% {
+      transform: rotate(-27deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    53% {
+      transform: rotate(12deg);
+    }
+    67% {
+      transform: rotate(-5deg);
+    }
+    83% {
+      transform: rotate(1.4deg);
+    }
+    96%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-buildings [data-part="east"] {
+    --cz-ani-track: cz-ani-buildings-east;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-buildings-east {
+    0% {
+      transform: translateY(0px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    30% {
+      transform: translateY(0.65px);
+    }
+    49% {
+      transform: translateY(-2.12px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    59% {
+      transform: translateY(-1.87px);
+    }
+    83% {
+      transform: translateY(0.31px);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    96%,
+    100% {
+      transform: translateY(0px);
+    }
+  }
+}

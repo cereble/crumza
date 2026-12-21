@@ -7,22 +7,3 @@ export const boltIcon: string = `<svg class="cz-ani cz-ani-bolt" data-trigger="h
   <g data-part="lift" opacity="0"><path d="M4.29 9.72C5.5 7.99 7.76 5.73 9.51 4.55"/></g>
   <g data-part="wake" opacity="0"><path d="M19.71 14.28C18.5 16.01 16.24 18.27 14.49 19.45"/></g>
 </svg>`;
-
-/** Lightning circle. */
-export const boltIcon2: string = `<svg class="cz-ani cz-ani-bolt-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="cell">
-    <circle data-fill="solid" cx="12" cy="12" r="9.52"/>
-    <g data-part="bolt"><path data-fill="hole" d="M13.05 6.56C13.75 5.84 14.45 6.21 14.21 7.19L13.76 9.03C13.56 9.85 13.98 10.35 14.82 10.35H15.59C16.94 10.35 17.26 11.04 16.32 12L10.95 17.44C10.25 18.16 9.55 17.79 9.79 16.81L10.24 14.97C10.44 14.15 10.02 13.65 9.18 13.65H8.41C7.06 13.65 6.74 12.96 7.68 12Z"/></g>
-  </g>
-  <g data-part="first" opacity="0">
-    <path d="M13.956 1.938A10.25 10.25 0 0 1 21.692 15.337"/>
-    <g data-part="second" opacity="0"><path d="M19.736 18.725A10.25 10.25 0 0 1 4.264 18.725"/></g>
-    <g data-part="third" opacity="0"><path d="M2.308 15.337A10.25 10.25 0 0 1 10.044 1.938"/></g>
-  </g>
-</svg>`;
-
-/** Double bolt. */
-export const boltIcon3: string = `<svg class="cz-ani cz-ani-bolt-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <g data-part="leader"><path data-fill="solid" d="M9.28 2.47C9.92 1.72 10.58 1.97 10.26 2.92L8.97 6.84C8.72 7.6 9.3 8.35 10.11 8.35H10.46C11.66 8.35 11.94 9.02 11.15 9.95L4.56 17.65C3.92 18.4 3.26 18.15 3.58 17.2L4.87 13.28C5.12 12.52 4.54 11.77 3.73 11.77H3.38C2.18 11.77 1.9 11.1 2.69 10.17L9.28 2.47Z"/></g>
-  <g data-part="echo"><path data-fill="solid" d="M19.44 6.35C20.08 5.6 20.74 5.85 20.42 6.8L19.13 10.72C18.88 11.48 19.46 12.23 20.27 12.23H20.62C21.82 12.23 22.1 12.9 21.31 13.83L14.72 21.53C14.08 22.28 13.42 22.03 13.74 21.08L15.03 17.16C15.28 16.4 14.7 15.65 13.89 15.65H13.54C12.34 15.65 12.06 14.98 12.85 14.05L19.44 6.35Z"/></g>
-</svg>`;

@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 // The home page's icon wall: a few dozen of the icons, a spotlight on the one picked, and the two styles.
 
@@ -9,7 +12,7 @@ test('picking an icon puts it in the spotlight with its own add command, and Sol
   const band = page.locator('[data-icon-band]');
   await band.scrollIntoViewIfNeeded();
   // Its motion arrives once the wall is near, in one small stylesheet of its own.
-  await expect(page.locator('link[href^="/icons/home.css"]')).toHaveCount(1);
+  await expect(page.locator('link[href^="/assets/icons/home-"]')).toHaveCount(1);
 
   const rocket = band.locator('.wall-cell[data-slug="rocket"]');
   await rocket.click();

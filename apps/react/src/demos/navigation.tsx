@@ -212,6 +212,7 @@ function AppShellDemo() {
         <Topbar>
           <SidenavToggle />
           <Breadcrumbs
+            aria-label="Breadcrumb"
             items={[
               { label: 'Harbor', href: '#app-shell' },
               { label: PLACES.find(({ id }) => id === place)?.label ?? '' },
@@ -255,6 +256,7 @@ function AppShellDemo() {
 function AccordionDemo() {
   // The parent keeps the last item; the others keep their own state.
   const [refunds, setRefunds] = useState(false);
+  const [heard, setHeard] = useState(0);
   return (
     <>
       <Accordion id="accordion-exclusive" exclusive style={{ maxWidth: 600 }}>
@@ -273,6 +275,15 @@ function AccordionDemo() {
         <AccordionItem summary="Shipping">Two to four working days.</AccordionItem>
         <AccordionItem summary="Returns">Free within 30 days.</AccordionItem>
       </Accordion>
+      {/* The outer item counts only its own toggles, not the inner item's. */}
+      <Accordion id="accordion-nested" style={{ maxWidth: 600 }}>
+        <AccordionItem summary="Billing" defaultOpen onToggle={() => setHeard((count) => count + 1)}>
+          <Accordion>
+            <AccordionItem summary="Invoices">Sent on the first of each month.</AccordionItem>
+          </Accordion>
+        </AccordionItem>
+      </Accordion>
+      <output id="accordion-heard">{heard}</output>
     </>
   );
 }
@@ -281,6 +292,7 @@ function BreadcrumbsDemo() {
   return (
     <Breadcrumbs
       id="breadcrumbs-demo"
+      aria-label="Breadcrumb"
       items={[
         { label: 'Workspace', href: '#breadcrumbs' },
         { label: 'Billing', href: '#breadcrumbs' },
@@ -291,13 +303,22 @@ function BreadcrumbsDemo() {
   );
 }
 
+const PAGINATION_LABELS = { previous: 'Previous page', next: 'Next page' };
+
 function PaginationDemo() {
   const [page, setPage] = useState(2);
   return (
     <>
-      <Pagination id="pagination-controlled" count={12} page={page} onPageChange={setPage} />
+      <Pagination
+        id="pagination-controlled"
+        aria-label="Pages"
+        labels={PAGINATION_LABELS}
+        count={12}
+        page={page}
+        onPageChange={setPage}
+      />
       <output id="pagination-value">{page}</output>
-      <Pagination id="pagination-own" count={5} defaultPage={3} />
+      <Pagination id="pagination-own" aria-label="Pages" labels={PAGINATION_LABELS} count={5} defaultPage={3} />
     </>
   );
 }

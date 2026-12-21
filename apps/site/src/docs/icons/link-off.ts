@@ -6,11 +6,5 @@ export const linkOff: IconDoc = {
   group: 'Actions',
   summary: 'Disconnects a linked item or removes a hyperlink.',
   tags: ['link', 'off', 'disconnects', 'linked', 'item', 'removes', 'hyperlink'],
-  designs: [
-    {
-      id: 'link-off',
-      label: 'Link off',
-      motion: 'The ends briefly link up, then a slash snaps them apart.',
-    },
-  ],
+  motion: 'The ends briefly link up, then a slash snaps them apart.',
 };

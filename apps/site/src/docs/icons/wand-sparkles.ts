@@ -20,21 +20,5 @@ export const wandSparkles: IconDoc = {
     'rabbit',
     'bunny',
   ],
-  designs: [
-    {
-      id: 'wand-sparkles',
-      label: 'Wand sparkles',
-      motion: 'Two glints gather at the wand’s tip, then spring apart as it flicks.',
-    },
-    {
-      id: 'wand-sparkles-2',
-      label: 'Magic stick',
-      motion: 'The wand sweeps down and the two glints swing around it.',
-    },
-    {
-      id: 'wand-sparkles-3',
-      label: 'Magician’s hat',
-      motion: 'A star drops into the hat. Two rabbit ears pop up, twitch and duck back inside.',
-    },
-  ],
+  motion: 'Two glints gather at the wand’s tip, then spring apart as it flicks.',
 };

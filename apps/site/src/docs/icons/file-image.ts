@@ -6,11 +6,5 @@ export const fileImage: IconDoc = {
   group: 'Files',
   summary: 'Previews an image file.',
   tags: ['file', 'image', 'previews'],
-  designs: [
-    {
-      id: 'file-image',
-      label: 'File image',
-      motion: 'The sun rises and the mountains tilt as the page rocks.',
-    },
-  ],
+  motion: 'The sun rises and the mountains tilt as the page rocks.',
 };

@@ -1,11 +1,20 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Dialog: the motion lives in openFrom and closeTo, which grow it out of its trigger and back. */
+  /*
+   * Dialog: the motion lives in openFrom and closeTo, which grow it out of its trigger and back. It centres itself in
+   * the window from the middle, not with the browser's automatic margins, so a page's reset of every margin cannot
+   * pin it to a corner.
+   */
   .cz-dialog {
     box-sizing: border-box;
+    position: fixed;
+    inset-block: 50% auto;
+    inset-inline: 50% auto;
     width: min(400px, calc(100vw - 32px));
     max-height: calc(100dvh - 64px);
+    margin: 0;
+    translate: calc(-50% * var(--cz-dir)) -50%;
     padding: calc(var(--cz-h-sm) - 4px);
     /* A long dialog scrolls inside itself, and a scroll that reaches its end stays there instead of moving the page. */
     overscroll-behavior: contain;

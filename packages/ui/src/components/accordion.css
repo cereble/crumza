@@ -62,11 +62,19 @@
   .cz-accordion details[data-closing] > summary::after {
     rotate: 0deg;
   }
+  /*
+   * A focused header paints itself in the focus plate, under the gliding wash, and hands the plate's ink to its words
+   * and chevron, an open item's tone included.
+   */
   .cz-accordion summary:focus-visible {
-    background: var(--cz-wash-2);
+    outline: none;
+    --cz-ink-2: var(--cz-on-focus);
+    --cz-tone-11: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   /* A finger gets no plate, so a header it presses takes the wash itself. */
-  .cz-accordion[data-cz-touch] summary:active {
+  .cz-accordion[data-cz-touch] summary:active:not(:focus-visible) {
     background: var(--cz-wash);
   }
   .cz-accordion-panel {

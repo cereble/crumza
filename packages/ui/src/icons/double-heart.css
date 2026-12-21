@@ -1,0 +1,97 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Double heart. */
+  .cz-ani-double-heart {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-double-heart [data-part] {
+    animation-timing-function: cubic-bezier(0.27, 0, 0.4, 1);
+  }
+  .cz-ani-double-heart [data-part="exchange"] {
+    --cz-ani-track: cz-ani-double-heart-exchange;
+  }
+  @keyframes cz-ani-double-heart-exchange {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(-14deg);
+    }
+    45% {
+      transform: rotate(190deg);
+    }
+    52% {
+      transform: rotate(175deg);
+    }
+    85% {
+      transform: rotate(368deg);
+    }
+    93% {
+      transform: rotate(358deg);
+    }
+    99% {
+      transform: rotate(360deg);
+      animation-timing-function: steps(1, end);
+    }
+  }
+  .cz-ani-double-heart [data-part="lead"] {
+    --cz-ani-track: cz-ani-double-heart-lead;
+    transform-origin: 8.48px 15.4px;
+  }
+  @keyframes cz-ani-double-heart-lead {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0.05px, 0.12px) rotate(2deg);
+    }
+    45% {
+      transform: translate(0.09px, -0.15px) rotate(-173deg);
+    }
+    52% {
+      transform: translate(0.17px, -0.08px) rotate(-176deg);
+    }
+    85% {
+      transform: translate(-0.13px, 0.16px) rotate(-379deg);
+    }
+    93% {
+      transform: translate(0.05px, -0.08px) rotate(-355deg);
+    }
+    99% {
+      transform: translate(0px, 0px) rotate(-360deg);
+      animation-timing-function: steps(1, end);
+    }
+  }
+  .cz-ani-double-heart [data-part="follow"] {
+    --cz-ani-track: cz-ani-double-heart-follow;
+    transform-origin: 16.83px 7.33px;
+  }
+  @keyframes cz-ani-double-heart-follow {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.09px, -0.12px) rotate(29deg);
+    }
+    45% {
+      transform: translate(-0.25px, 0.18px) rotate(-211deg);
+    }
+    52% {
+      transform: translate(0.04px, 0.18px) rotate(-172deg);
+    }
+    85% {
+      transform: translate(-0.07px, 0.03px) rotate(-354deg);
+    }
+    93% {
+      transform: translate(-0.1px, 0.1px) rotate(-362deg);
+    }
+    99% {
+      transform: translate(0px, 0px) rotate(-360deg);
+      animation-timing-function: steps(1, end);
+    }
+  }
+}

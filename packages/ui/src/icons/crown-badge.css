@@ -1,0 +1,116 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Crown badge. */
+  .cz-ani-crown-badge {
+    --cz-ani-span: 1400ms;
+  }
+  /* The seal turns by half a scallop. The crown tips independently as the diamond comes into view. */
+  .cz-ani-crown-badge [data-part="seal"] {
+    --cz-ani-track: cz-ani-crown-badge-seal;
+    transform-origin: 12px 12px;
+  }
+  @keyframes cz-ani-crown-badge-seal {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    14% {
+      transform: rotate(-12deg);
+      animation-timing-function: cubic-bezier(0.33, 0.04, 0.41, 0.98);
+    }
+    34% {
+      transform: rotate(28deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    49% {
+      transform: rotate(19deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    59% {
+      transform: rotate(22.5deg);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    80% {
+      transform: rotate(-7deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    89% {
+      transform: rotate(2deg);
+      animation-timing-function: cubic-bezier(0.19, 0.03, 0.13, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-crown-badge [data-part="crown"] {
+    --cz-ani-track: cz-ani-crown-badge-crown;
+    transform-origin: 12px 13.42px;
+  }
+  @keyframes cz-ani-crown-badge-crown {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    11% {
+      transform: translate(0px, 0.81px) rotate(6deg) scale(0.95);
+      animation-timing-function: cubic-bezier(0.34, 0.01, 0.37, 1);
+    }
+    22% {
+      transform: translate(0px, -0.38px) rotate(-16deg) scale(0.91);
+      animation-timing-function: cubic-bezier(0.3, 0.01, 0.34, 1);
+    }
+    37% {
+      transform: translate(0px, -1.82px) rotate(14deg) scale(0.86);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    47% {
+      transform: translate(0px, -1.5px) rotate(-5deg) scale(0.93);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    60% {
+      transform: translate(0px, -1.54px) rotate(0deg) scale(0.94);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    75% {
+      transform: translate(0px, 0.91px) rotate(-8deg) scale(1);
+      animation-timing-function: cubic-bezier(0.34, 0.01, 0.24, 1);
+    }
+    86% {
+      transform: translate(0px, -0.46px) rotate(3deg) scale(1);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+    }
+  }
+  .cz-ani-crown-badge [data-part="stone"] {
+    --cz-ani-track: cz-ani-crown-badge-stone;
+    transform-origin: 12px 18px;
+  }
+  @keyframes cz-ani-crown-badge-stone {
+    0%,
+    21%,
+    100% {
+      transform: translate(0px, 0.31px) rotate(-47deg) scale(0.28);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.34, 0.01, 0.24, 1);
+    }
+    37% {
+      transform: translate(0px, -0.42px) rotate(9deg) scale(1.065);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    48%,
+    60% {
+      transform: translate(0px, -0.37px) rotate(0deg) scale(0.99);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    71% {
+      transform: translate(0px, 0.3px) rotate(47deg) scale(0.27);
+      opacity: 0;
+      animation-timing-function: step-end;
+    }
+  }
+}

@@ -43,10 +43,12 @@ function catalog(grid: HTMLElement): void {
     const before = moving ? items.map((item) => item.getBoundingClientRect()) : [];
     indicate(selected, !write);
     for (const item of items) {
+      // Desktop is a mark across the groups: a desktop part answers to it and to its own group.
+      const desktop = 'desktop' in item.dataset;
       const content =
-        `${item.dataset.item} ${item.querySelector('.catalog-caption')?.textContent} ${item.dataset.group}`.toLowerCase();
-      item.hidden =
-        (selected !== 'all' && item.dataset.group !== selected) || !words.every((word) => content.includes(word));
+        `${item.dataset.item} ${item.querySelector('.catalog-caption')?.textContent} ${item.dataset.group}${desktop ? ' desktop' : ''}`.toLowerCase();
+      const chosen = selected === 'all' || item.dataset.group === selected || (selected === 'desktop' && desktop);
+      item.hidden = !chosen || !words.every((word) => content.includes(word));
       if (!item.hidden) found++;
     }
     count.textContent = `${found} component${found === 1 ? '' : 's'}`;

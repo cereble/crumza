@@ -6,11 +6,5 @@ export const fileCode: IconDoc = {
   group: 'Files',
   summary: 'Opens a source file.',
   tags: ['file', 'code', 'source'],
-  designs: [
-    {
-      id: 'file-code',
-      label: 'File code',
-      motion: 'The opening bracket folds into a cursor. The other hops over it to form a terminal prompt.',
-    },
-  ],
+  motion: 'The opening bracket folds into a cursor. The other hops over it to form a terminal prompt.',
 };

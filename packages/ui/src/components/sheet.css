@@ -3,17 +3,18 @@
 @layer crumza.components {
   /*
    * Sheet: slides in from the bottom, or from the inline end with data-side="end". Drag it back to dismiss: it
-   * follows the finger, resists past its resting place, and the page brightens as it goes.
+   * follows the finger, resists past its resting place, and the page brightens as it goes. A bottom sheet centres
+   * itself from the middle of the window, not with margins, so a page's reset of every margin cannot pin it to a side.
    */
   .cz-sheet {
     box-sizing: border-box;
     position: fixed;
     inset-block: auto 0;
-    inset-inline: 0;
+    inset-inline: 50% auto;
     width: min(560px, 100%);
     max-width: 100%;
     max-height: calc(100dvh - 40px);
-    margin: 0 auto;
+    margin: 0;
     padding: 8px 20px 24px;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -23,7 +24,7 @@
     corner-shape: var(--cz-shape);
     background: var(--cz-dialog);
     color: var(--cz-ink);
-    translate: 0 var(--cz-drag, 0px);
+    translate: calc(-50% * var(--cz-dir)) var(--cz-drag, 0px);
   }
   .cz-sheet::backdrop {
     background: var(--cz-scrim);
@@ -44,14 +45,17 @@
   .cz-sheet[data-side="end"]:dir(rtl) {
     translate: calc(var(--cz-drag, 0px) * -1) 0;
   }
+  /* The grabber centres itself the same way, by its own offset rather than by margins. */
   .cz-sheet-grabber {
     display: block;
     width: 42px;
     height: 4px;
-    margin: 0 auto 14px;
-    border-radius: 2px;
+    margin: 0 0 14px;
+    border-radius: var(--cz-radius-pill);
     background: var(--cz-fill-4);
     position: relative;
+    inset-inline-start: 50%;
+    translate: calc(-50% * var(--cz-dir)) 0;
     transition:
       scale var(--cz-lively),
       background-color var(--cz-hover) var(--cz-ease);

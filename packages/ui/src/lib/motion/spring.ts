@@ -23,8 +23,17 @@ export const SPRING: Readonly<Record<SpringName, SpringConfig>> = {
 };
 
 const SUBSTEP = 0.004;
+// The frame loop hands at most 64 ms, which this cuts into steps of 16 microseconds or less: stable up to a stiffness
+// of about 4 million. A longer dt, from a direct call, gets longer steps.
+const MAX_STEPS = 4096;
 
-/** Advances a damped spring by `dt` seconds. Pure, so it is testable without a browser. */
+/**
+ * Advances a damped spring by `dt` seconds. Pure, so it is testable without a browser. Semi-implicit Euler stays
+ * stable while each step is shorter than 1 / damping and 1 / sqrt(stiffness), so a stiff or heavily damped spring
+ * takes shorter steps instead of growing without bound, up to 4096 steps a call. Past that, as for a stiffness of
+ * 100,000 over 30 seconds, it can run away to Infinity or NaN; a Spring never asks for more than 64 ms, and lands any
+ * spring that runs away.
+ */
 export function springStep(
   value: number,
   velocity: number,
@@ -32,7 +41,10 @@ export function springStep(
   config: SpringConfig,
   dt: number,
 ): readonly [value: number, velocity: number] {
-  const steps = Math.max(1, Math.ceil(dt / SUBSTEP));
+  let longest = SUBSTEP;
+  if (config.damping > 0) longest = Math.min(longest, 1 / config.damping);
+  if (config.stiffness > 0) longest = Math.min(longest, 1 / Math.sqrt(config.stiffness));
+  const steps = Math.min(MAX_STEPS, Math.max(1, Math.ceil(dt / longest)));
   const h = dt / steps;
   let x = value;
   let v = velocity;
@@ -47,7 +59,17 @@ export interface SpringOptions {
   readonly config?: SpringConfig;
   /** How close to the target counts as settled. The default, 0.01, suits pixels; use 0.001 for scale. */
   readonly precision?: number;
+  /**
+   * The element the spring moves. Reduced motion set on it or an ancestor (`data-motion="reduce"`) lands the spring
+   * at once, as the system setting does for every spring.
+   */
+  readonly element?: Element | null;
   readonly onUpdate?: (value: number) => void;
+  /**
+   * Called each time the spring comes to rest: when it settles, when `jump()` lands it (as every move does under
+   * reduced motion, off the browser, or with a configuration that could never settle) and when `stop()` halts it in
+   * flight. A `stop()` while it already rests calls nothing.
+   */
   readonly onRest?: () => void;
 }
 
@@ -64,14 +86,30 @@ function tick(now: number): void {
     } catch (error) {
       // One listener failing must not stop every other spring on the page: this one stops where it is, anything
       // waiting on it is released, and the error still reaches the console.
-      spring.stop();
       queueMicrotask(() => {
         throw error;
       });
+      try {
+        spring.stop();
+      } catch (again) {
+        queueMicrotask(() => {
+          throw again;
+        });
+      }
     }
   }
   frame = running.size > 0 ? requestAnimationFrame(tick) : 0;
 }
+
+/** Whether a spring can come to rest on its own: finite numbers, and a pull and a damping to settle with. */
+const settles = (spring: Spring): boolean =>
+  Number.isFinite(spring.target) &&
+  Number.isFinite(spring.value) &&
+  Number.isFinite(spring.velocity) &&
+  spring.config.stiffness > 0 &&
+  spring.config.damping > 0 &&
+  Number.isFinite(spring.config.stiffness) &&
+  Number.isFinite(spring.config.damping);
 
 /**
  * A spring that keeps its velocity when its target changes mid-flight, so interrupted motion carries on instead of
@@ -82,7 +120,9 @@ export class Spring {
   target: number;
   velocity = 0;
   config: SpringConfig;
-  readonly #precision: number;
+  /** How close to the target counts as settled. */
+  precision: number;
+  readonly #element: Element | null | undefined;
   readonly #onUpdate: ((value: number) => void) | undefined;
   readonly #onRest: (() => void) | undefined;
   #waiting: (() => void)[] = [];
@@ -91,7 +131,8 @@ export class Spring {
     this.value = value;
     this.target = value;
     this.config = options.config ?? SPRING.smooth;
-    this.#precision = options.precision ?? 0.01;
+    this.precision = options.precision ?? 0.01;
+    this.#element = options.element;
     this.#onUpdate = options.onUpdate;
     this.#onRest = options.onRest;
   }
@@ -110,11 +151,16 @@ export class Spring {
     for (const resolve of this.#waiting.splice(0)) resolve();
   }
 
-  /** Heads for `target`; under reduced motion it jumps there. */
+  /**
+   * Heads for `target`. It jumps there under reduced motion, off the browser, and when it could never settle: a state
+   * that is not a finite number, or a configuration without stiffness or damping. A target that is not a finite
+   * number is no place to go: the spring keeps its value and course, and nothing is written.
+   */
   to(target: number, config?: SpringConfig): this {
+    if (!Number.isFinite(target)) return this;
     this.target = target;
     if (config) this.config = config;
-    if (calm() || !inBrowser) return this.jump(target);
+    if (!inBrowser || calm(this.#element) || !settles(this)) return this.jump(target);
     running.add(this);
     if (frame === 0) {
       then = performance.now();
@@ -123,36 +169,47 @@ export class Spring {
     return this;
   }
 
-  /** Lands on `value` at once, with no velocity left. */
+  /** Lands on `value` at once, with no velocity left, and comes to rest there. */
   jump(value: number): this {
     this.value = value;
     this.target = value;
     this.velocity = 0;
     running.delete(this);
     this.#onUpdate?.(value);
-    this.#release();
+    this.#rest();
     return this;
   }
 
   /** Stops where it is. */
   stop(): this {
-    running.delete(this);
+    const moving = running.delete(this);
     this.velocity = 0;
-    this.#release();
+    if (moving) this.#rest();
+    else this.#release();
     return this;
+  }
+
+  // Whoever waits is released before the listener runs, so a listener that throws cannot strand them.
+  #rest(): void {
+    this.#release();
+    this.#onRest?.();
   }
 
   /** Called by the frame loop. */
   advance(dt: number): void {
     const [x, v] = springStep(this.value, this.velocity, this.target, this.config, dt);
-    const settled = Math.abs(x - this.target) < this.#precision && Math.abs(v) < this.#precision * 5;
+    // A configuration that still runs away despite the short steps lands rather than looping forever.
+    if (!Number.isFinite(x) || !Number.isFinite(v)) {
+      this.jump(this.target);
+      return;
+    }
+    const settled = Math.abs(x - this.target) < this.precision && Math.abs(v) < this.precision * 5;
     this.value = settled ? this.target : x;
     this.velocity = settled ? 0 : v;
     this.#onUpdate?.(this.value);
     if (settled) {
       running.delete(this);
-      this.#onRest?.();
-      this.#release();
+      this.#rest();
     }
   }
 }

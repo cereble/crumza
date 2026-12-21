@@ -2,14 +2,15 @@
 
 @layer crumza.components {
   /*
-   * Progress: a thin round track. The fill (--cz-value, 0 to 1) moves on a spring and turns to success when it is
-   * done; it follows data-tone.
+   * Progress: a thin pill of a track, square when corners are sharp. The fill (--cz-value, 0 to 1) moves on a spring
+   * and turns to success when it is done. It is the tone's indicator, so it shows on the page even for a pale brand,
+   * and follows data-tone.
    */
   .cz-progress {
     position: relative;
     height: 4px;
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: var(--cz-radius-pill);
     background: var(--cz-fill-3);
   }
   .cz-progress > i {
@@ -17,32 +18,32 @@
     inset-block: 0;
     inset-inline: 0 auto;
     width: 100%;
-    border-radius: 2px;
-    background: var(--cz-tone-9);
+    border-radius: var(--cz-radius-pill);
+    background: var(--cz-tone-indicator);
     translate: calc((var(--cz-value, 0) - 1) * 100% * var(--cz-dir)) 0;
     transition:
       translate var(--cz-layout),
       background-color var(--cz-smooth);
   }
   .cz-progress[data-done] > i {
-    background: var(--cz-success-9);
+    background: var(--cz-success-indicator, var(--cz-success-9));
   }
   .cz-progress[data-indeterminate] > i {
     width: 45%;
     translate: 0 0;
-    animation: cz-indeterminate 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    animation: cz-indeterminate var(--cz-loop) var(--cz-ease-in-out) infinite;
   }
 
   /* Reduced motion: an unknown wait fades in and out across the whole track, so it never reads as a part done. */
   @media (prefers-reduced-motion: reduce) {
     .cz-progress[data-indeterminate] > i {
       width: 100%;
-      animation: cz-indeterminate-calm 1.6s ease-in-out infinite alternate;
+      animation: cz-indeterminate-calm var(--cz-loop) var(--cz-ease-in-out) infinite alternate;
     }
   }
   :where([data-motion="reduce"]) .cz-progress[data-indeterminate] > i {
     width: 100%;
-    animation: cz-indeterminate-calm 1.6s ease-in-out infinite alternate;
+    animation: cz-indeterminate-calm var(--cz-loop) var(--cz-ease-in-out) infinite alternate;
   }
 
   @keyframes cz-indeterminate-calm {

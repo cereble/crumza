@@ -6,11 +6,5 @@ export const rotateRight: IconDoc = {
   group: 'Actions',
   summary: 'Turns the selection clockwise.',
   tags: ['rotate', 'right', 'turns', 'selection', 'clockwise'],
-  designs: [
-    {
-      id: 'rotate-right',
-      label: 'Rotate right',
-      motion: 'The arrow sweeps right as a portrait tile turns to landscape.',
-    },
-  ],
+  motion: 'The arrow sweeps right as a portrait tile turns to landscape.',
 };

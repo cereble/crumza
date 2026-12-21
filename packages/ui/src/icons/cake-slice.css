@@ -1,0 +1,134 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The slice tips forward and tosses the cherry. Hinge the stem at the fruit for the landing. */
+  .cz-ani-cake-slice {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-cake-slice [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-cake-slice [data-part="slice"] {
+    --cz-ani-track: cz-ani-cake-slice-slice;
+    transform-origin: 12px 21.34px;
+  }
+  .cz-ani-cake-slice [data-part="cream"] {
+    --cz-ani-track: cz-ani-cake-slice-cream;
+    transform-origin: 12px 17.05px;
+  }
+  .cz-ani-cake-slice [data-part="cherry"] {
+    --cz-ani-track: cz-ani-cake-slice-cherry;
+    transform-origin: 8.63px 6.76px;
+  }
+  .cz-ani-cake-slice [data-part="stem"] {
+    --cz-ani-track: cz-ani-cake-slice-stem;
+    transform-origin: 8.69px 4.75px;
+  }
+  @keyframes cz-ani-cake-slice-slice {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    13% {
+      transform: translate(-0.05px, 0.11px) rotate(-2.5deg) scale(1.029, 0.878);
+    }
+    23% {
+      transform: translate(0.03px, -0.4px) rotate(5.2deg) scale(0.969, 0.902);
+    }
+    39% {
+      transform: translate(0.17px, -0.38px) rotate(-4deg) scale(0.975, 0.86);
+    }
+    49% {
+      transform: translate(-0.13px, 0.24px) rotate(-3.6deg) scale(1.025, 0.786);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    59% {
+      transform: translate(0.06px, -0.13px) rotate(3.5deg) scale(0.99, 0.89);
+    }
+    73% {
+      transform: translate(0.11px, 0.16px) rotate(-2.9deg) scale(1.024, 0.868);
+    }
+    86% {
+      transform: translate(0.02px, -0.18px) rotate(0.8deg) scale(0.99, 0.982);
+    }
+  }
+  @keyframes cz-ani-cake-slice-cream {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    14% {
+      transform: translateY(0.52px) rotate(-3deg) scale(0.992, 0.9);
+    }
+    29% {
+      transform: translateY(-0.06px) rotate(1.5deg) scale(1.02, 0.95);
+    }
+    45% {
+      transform: translateY(0.22px) rotate(-2deg) scale(1.01, 1.07);
+    }
+    57% {
+      transform: translateY(-0.11px) rotate(2deg) scale(1.02, 0.97);
+    }
+    72% {
+      transform: translateY(0.36px) rotate(-2deg) scale(1, 1.06);
+    }
+    89% {
+      transform: translateY(-0.14px) rotate(1deg) scale(1, 0.94);
+    }
+  }
+  @keyframes cz-ani-cake-slice-cherry {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    13% {
+      transform: translate(-0.21px, 0.05px) rotate(-7deg) scale(1.027, 0.93);
+      animation-timing-function: cubic-bezier(0.41, 0, 0.63, 1);
+    }
+    25% {
+      transform: translate(-4.25px, -3.24px) rotate(24deg) scale(0.976, 1.01);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.71, 0.69);
+    }
+    46% {
+      transform: translate(0.43px, -0.39px) rotate(-9deg) scale(1.02, 0.98);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    60% {
+      transform: translate(-0.51px, -3.23px) rotate(15deg) scale(0.93, 0.97);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    73% {
+      transform: translate(0.22px, -0.31px) rotate(-4deg) scale(1.02, 0.98);
+    }
+    87% {
+      transform: translate(-0.12px, -0.03px) rotate(3deg) scale(0.96, 1);
+    }
+  }
+  @keyframes cz-ani-cake-slice-stem {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    12% {
+      transform: rotate(-15deg) scale(1, 0.9);
+    }
+    24% {
+      transform: rotate(13deg) scale(1, 0.94);
+    }
+    33% {
+      transform: rotate(-9deg) scale(1, 0.99);
+    }
+    49% {
+      transform: rotate(-15deg) scale(1, 0.74);
+    }
+    62% {
+      transform: rotate(9deg) scale(1);
+    }
+    76% {
+      transform: rotate(-9deg) scale(1, 0.97);
+    }
+    88% {
+      transform: rotate(7deg) scale(1);
+    }
+  }
+}

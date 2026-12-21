@@ -110,4 +110,10 @@ export function Example() {
     'Native props go to the input; <code>className</code> and <code>style</code> go to the label around it.',
     'The track colour follows <code>data-tone</code>, on the switch or on any element around it.',
   ],
+  mistakes: [
+    'A <code>Switch</code> with <code>checked</code> flips only when you change it; pass <code>onCheckedChange</code>, which gets the new state as a boolean, or use <code>defaultChecked</code>.',
+    'An input without <code>role="switch"</code> looks the same but is read out as a checkbox; keep the role on every switch.',
+    "The stylesheet draws the track only on an input that is the label's direct child (<code>.cz-switch &gt; input</code>); do not wrap the input in another element.",
+    'A switch with no text has no name; give it an <code>aria-label</code>, which in React goes to the input like every native prop.',
+  ],
 };

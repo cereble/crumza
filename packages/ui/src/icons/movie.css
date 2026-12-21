@@ -1,0 +1,144 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Movie. */
+  .cz-ani-movie {
+    --cz-ani-span: 1360ms;
+  }
+  .cz-ani-movie [data-part] {
+    animation-timing-function: cubic-bezier(0.41, 0, 0.24, 1);
+  }
+  .cz-ani-movie [data-part="slate"] {
+    --cz-ani-track: cz-ani-movie-slate;
+    transform-origin: 3.91px 10.79px;
+  }
+  .cz-ani-movie [data-part="clapper"] {
+    --cz-ani-track: cz-ani-movie-clapper;
+    transform-origin: 3.91px 10.79px;
+  }
+  .cz-ani-movie [data-part="play"] {
+    --cz-ani-track: cz-ani-movie-play;
+  }
+  .cz-ani-movie [data-part="next"] {
+    --cz-ani-track: cz-ani-movie-next;
+  }
+  @keyframes cz-ani-movie-slate {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.38px, -0.66px) rotate(-3.2deg);
+    }
+    29% {
+      transform: translate(0.44px, 0.79px) rotate(0.7deg);
+    }
+    39% {
+      transform: translate(-0.24px, -0.44px) rotate(4.9deg);
+    }
+    52% {
+      transform: translate(-0.67px, -1.05px) rotate(-3.4deg);
+    }
+    62% {
+      transform: translate(-0.18px, 0.2px) rotate(1.8deg);
+    }
+    82% {
+      transform: translate(0.36px, 0.32px) rotate(-0.4deg);
+    }
+    91% {
+      transform: translate(-0.14px, -0.21px) rotate(0.73deg);
+    }
+  }
+  @keyframes cz-ani-movie-clapper {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(11deg);
+    }
+    26% {
+      transform: rotate(-6.9deg);
+      animation-timing-function: cubic-bezier(0.59, 0, 0.9, 0.36);
+    }
+    35%,
+    47%,
+    61% {
+      transform: rotate(15.5deg);
+    }
+    40% {
+      transform: rotate(6.1deg);
+    }
+    79% {
+      transform: rotate(-1.5deg);
+    }
+    89% {
+      transform: rotate(1.16deg);
+    }
+  }
+  /* At rest the two play symbols share a position. Switch visibility in one step so the symbol never dims. */
+  @keyframes cz-ani-movie-play {
+    0%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    23% {
+      opacity: 1;
+      transform: translateX(-0.85px);
+    }
+    34% {
+      opacity: 1;
+      transform: translateX(-0.55px);
+    }
+    47% {
+      opacity: 1;
+      transform: translateX(3.26px);
+    }
+    60% {
+      opacity: 1;
+      transform: translateX(3.11px);
+    }
+    70% {
+      opacity: 0;
+      transform: translateX(3.4px);
+    }
+    81% {
+      opacity: 0;
+      transform: none;
+      animation-timing-function: step-end;
+    }
+    90% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes cz-ani-movie-next {
+    0%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    41% {
+      opacity: 0;
+      transform: translateX(-4.5px);
+    }
+    52% {
+      opacity: 1;
+      transform: translateX(-4.12px);
+    }
+    65% {
+      opacity: 1;
+      transform: translateX(-4.23px);
+    }
+    81% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: step-end;
+    }
+    90% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}

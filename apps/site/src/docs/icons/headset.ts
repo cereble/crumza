@@ -6,11 +6,5 @@ export const headset: IconDoc = {
   group: 'Devices',
   summary: 'Starts a voice support session.',
   tags: ['headset', 'voice', 'support', 'session'],
-  designs: [
-    {
-      id: 'headset',
-      label: 'Headset',
-      motion: 'The ear cups tilt apart, then the microphone swings up and back.',
-    },
-  ],
+  motion: 'The ear cups tilt apart, then the microphone swings up and back.',
 };

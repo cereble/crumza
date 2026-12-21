@@ -1,0 +1,84 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Takeoff. */
+  .cz-ani-takeoff {
+    --cz-ani-span: 1520ms;
+  }
+  .cz-ani-takeoff [data-part="jet"] {
+    --cz-ani-track: cz-ani-takeoff-jet;
+    transform-origin: 12px 10.45px;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.21, 1);
+  }
+  .cz-ani-takeoff [data-part="runway"] {
+    --cz-ani-track: cz-ani-takeoff-runway;
+  }
+  @keyframes cz-ani-takeoff-jet {
+    0%,
+    100% {
+      transform: none;
+    }
+    17% {
+      transform: translate(-1px, 0.83px) rotate(13deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.19, 1);
+    }
+    42% {
+      transform: translate(2.06px, -2.13px) rotate(-17deg);
+    }
+    58% {
+      transform: translate(1.09px, -2.88px) rotate(-6deg);
+    }
+    77% {
+      transform: translate(-0.19px, 0.56px) rotate(4deg);
+    }
+    90% {
+      transform: translate(0.08px, -0.16px) rotate(-1.6deg);
+    }
+  }
+  @keyframes cz-ani-takeoff-runway {
+    0%,
+    8% {
+      stroke-dashoffset: 0;
+      stroke-dasharray: 1 0;
+    }
+    22% {
+      stroke-dashoffset: 0.14;
+      stroke-dasharray: 0.78 0.22;
+      animation-timing-function: cubic-bezier(0.28, 0, 0.52, 1);
+    }
+    51% {
+      stroke-dashoffset: 0.65;
+      stroke-dasharray: 0.78 0.22;
+    }
+    70%,
+    100% {
+      stroke-dashoffset: 1;
+      stroke-dasharray: 1 0;
+    }
+  }
+  .cz-ani-takeoff [data-part="thrust"] {
+    --cz-ani-track: cz-ani-takeoff-thrust;
+    stroke-dasharray: 1 1.5;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.18, 1);
+  }
+  @keyframes cz-ani-takeoff-thrust {
+    0%,
+    25% {
+      opacity: 0;
+      stroke-dashoffset: 0.999;
+      transform: translateY(1.72px);
+    }
+    40%,
+    54% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      transform: none;
+    }
+    69%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -0.999;
+      transform: translateY(-1.47px);
+    }
+  }
+}

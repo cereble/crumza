@@ -1,0 +1,193 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Search list. */
+  .cz-ani-search-list {
+    --cz-ani-span: 1540ms;
+  }
+  .cz-ani-search-list [data-part] {
+    animation-timing-function: cubic-bezier(0.43, 0, 0.51, 1);
+  }
+  .cz-ani-search-list [data-part="first-end"] {
+    --cz-ani-track: cz-ani-search-list-first-end;
+  }
+  @keyframes cz-ani-search-list-first-end {
+    0%,
+    100% {
+      transform: none;
+    }
+    6% {
+      transform: translateX(0.16px);
+    }
+    22%,
+    74% {
+      transform: translateX(-6.65px);
+    }
+    94% {
+      transform: translateX(0.23px);
+    }
+  }
+  .cz-ani-search-list [data-part="short"] {
+    --cz-ani-track: cz-ani-search-list-short;
+    transform-origin: 5px 10.27px;
+  }
+  @keyframes cz-ani-search-list-short {
+    0%,
+    100% {
+      transform: none;
+    }
+    7% {
+      transform: translateX(-0.36px);
+    }
+    17% {
+      transform: translateX(-1.27px);
+    }
+    37% {
+      transform: translateX(-1.06px);
+    }
+    52% {
+      transform: translate(-0.04px, 1.83px) rotate(50deg);
+    }
+    59% {
+      transform: translate(-0.1px, 1.52px) rotate(41deg);
+    }
+    77% {
+      transform: translate(-0.1px, 1.58px) rotate(45deg);
+    }
+    92% {
+      transform: translateX(-0.38px);
+    }
+  }
+  .cz-ani-search-list [data-part="long"] {
+    --cz-ani-track: cz-ani-search-list-long;
+    transform-origin: 5px 10.27px;
+  }
+  @keyframes cz-ani-search-list-long {
+    0%,
+    100% {
+      transform: none;
+    }
+    7% {
+      transform: translateX(-0.36px);
+    }
+    17% {
+      transform: translateX(-1.27px);
+    }
+    37% {
+      transform: translateX(-1.06px);
+    }
+    52% {
+      transform: translate(-0.04px, 1.83px) rotate(-50deg);
+    }
+    59% {
+      transform: translate(-0.1px, 1.52px) rotate(-41deg);
+    }
+    77% {
+      transform: translate(-0.1px, 1.58px) rotate(-45deg);
+    }
+    92% {
+      transform: translateX(-0.38px);
+    }
+  }
+  .cz-ani-search-list [data-part="last"] {
+    --cz-ani-track: cz-ani-search-list-last;
+  }
+  @keyframes cz-ani-search-list-last {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translateX(-0.86px);
+    }
+    32% {
+      transform: translateX(1.65px);
+    }
+    61% {
+      transform: translateX(0.83px);
+    }
+    84% {
+      transform: translateX(-0.54px);
+    }
+  }
+  .cz-ani-search-list [data-part="grip"] {
+    --cz-ani-track: cz-ani-search-list-grip;
+    transform-origin: 16.15px 15.02px;
+  }
+  @keyframes cz-ani-search-list-grip {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.44px, 0.82px) rotate(-2deg);
+    }
+    28% {
+      transform: translate(0.53px, -8.44px) rotate(13deg);
+    }
+    38% {
+      transform: translate(0.89px, -7.62px) rotate(9deg);
+    }
+    55% {
+      transform: translate(0.84px, -3.46px) rotate(5deg);
+    }
+    67% {
+      transform: translate(0.16px, -4.74px) rotate(12deg);
+    }
+    85% {
+      transform: translate(0.26px, 0.73px) rotate(1deg);
+    }
+    94% {
+      transform: translate(-0.1px, -0.25px) rotate(-1deg);
+    }
+  }
+  .cz-ani-search-list [data-part="lens"] {
+    --cz-ani-track: cz-ani-search-list-lens;
+  }
+  @keyframes cz-ani-search-list-lens {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-0.44px, 0.82px);
+    }
+    28% {
+      transform: translate(0.53px, -8.44px);
+    }
+    38% {
+      transform: translate(0.89px, -7.62px);
+    }
+    55% {
+      transform: translate(0.84px, -3.46px);
+    }
+    67% {
+      transform: translate(0.16px, -4.74px);
+    }
+    85% {
+      transform: translate(0.26px, 0.73px);
+    }
+    94% {
+      transform: translate(-0.1px, -0.25px);
+    }
+  }
+  .cz-ani-search-list [data-part="first-start"] {
+    --cz-ani-track: cz-ani-search-list-first-start;
+  }
+  @keyframes cz-ani-search-list-first-start {
+    0%,
+    100% {
+      transform: none;
+    }
+    6% {
+      transform: translateX(0.16px);
+    }
+    22%,
+    74% {
+      transform: translateX(-0.95px);
+    }
+    94% {
+      transform: translateX(0.23px);
+    }
+  }
+}

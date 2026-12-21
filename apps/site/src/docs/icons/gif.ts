@@ -6,11 +6,5 @@ export const gif: IconDoc = {
   group: 'Media',
   summary: 'Chooses a short looping animation.',
   tags: ['gif', 'chooses', 'short', 'looping', 'animation'],
-  designs: [
-    {
-      id: 'gif',
-      label: 'GIF',
-      motion: 'Each letter jumps in turn, rocking the frame from G to F and back.',
-    },
-  ],
+  motion: 'Each letter jumps in turn, rocking the frame from G to F and back.',
 };

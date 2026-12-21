@@ -1,8 +1,24 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { iconPaths, browserPaths as paths } from './site-pages.ts';
+import { COMPONENTS } from '../src/docs/components/index.ts';
+import { ICONS } from '../src/docs/icons/index.ts';
+import { allPaths, iconPaths, browserPaths as paths, watchConsole } from './site-pages.ts';
+
+test.beforeEach(({ page }) => watchConsole(page));
 
 const dist = new URL('../dist/', import.meta.url);
+
+// The page tests are written from the sitemap, so a sitemap the lists cannot read would leave nothing to test and
+// pass. The lists must hold every icon page, every component page, and the sampled pages the browser loads.
+test('the page lists hold every page the sitemap should list', () => {
+  expect(iconPaths).toHaveLength(ICONS.length);
+  expect(allPaths.filter((path) => /^\/docs\/components\/[^/]+\/$/.test(path))).toHaveLength(COMPONENTS.length);
+  expect(paths.length).toBeGreaterThan(COMPONENTS.length + ICONS.length / 8);
+});
+
+/** The file an address on the site leads to, as Cloudflare finds it: a folder's index.html, or the page's .html. */
+const fileAt = (href: string): string =>
+  href.endsWith('/') ? `.${href}index.html` : existsSync(new URL(`.${href}`, dist)) ? `.${href}` : `.${href}.html`;
 
 // Every icon page, read from the build without a browser: the browser below loads only a sample of them.
 test('every icon page has its title, description, canonical address, one h1 and links that lead somewhere', () => {
@@ -14,8 +30,7 @@ test('every icon page has its title, description, canonical address, one h1 and 
     if (!/<meta name="description" content="[^"]{40,}"/.test(html)) faults.push(`${path}: no description`);
     if (!html.includes(`<link rel="canonical" href="https://crumza.com${path}"`)) faults.push(`${path}: no canonical`);
     for (const [, href = ''] of html.matchAll(/href="(\/[^"#?]*)/g)) {
-      const file = href.endsWith('/') ? `.${href}index.html` : `.${href}`;
-      if (!existsSync(new URL(file, dist))) faults.push(`${path}: ${href} leads nowhere`);
+      if (!existsSync(new URL(fileAt(href), dist))) faults.push(`${path}: ${href} leads nowhere`);
     }
   }
   expect(faults).toEqual([]);
@@ -27,9 +42,6 @@ const answered = new Set<string>();
 
 for (const path of paths) {
   test(`${path} loads clean, with its title, description, one h1 and working links`, async ({ page, request }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(String(error)));
-    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
     const response = await page.goto(path, { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);
@@ -45,6 +57,8 @@ for (const path of paths) {
     const links = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')].map((link) => link.getAttribute('href') ?? ''),
     );
+    // Every page carries the site's bar and footer, so a page with no links read is a page the check missed.
+    expect(links.length, `${path} links`).toBeGreaterThan(5);
     for (const href of new Set(links.map((link) => link.split('#')[0] ?? ''))) {
       if (!href || href.endsWith('.txt') || answered.has(href)) continue;
       expect((await request.get(href)).status(), href).toBe(200);
@@ -82,14 +96,14 @@ for (const path of paths) {
         'export function',
       );
     }
-    expect(errors).toEqual([]);
   });
 }
 
 // Three sizes at most on the other pages, each a token: one display size for the headline and every section title, the
 // text size for everything a person reads, and the small size for labels (the tab bar, segments, the app picker, the
-// search's group names). Hidden menus and dialogs count too. The home page's live examples and the showcase's app
-// windows show the kit as it is, as previews do on docs pages, and are left out; so are drawings and keycaps.
+// search's group names). Hidden menus and dialogs count too. The home page's live examples, its chapters' live
+// component stages and the showcase's app windows show the kit as it is, as previews do on docs pages, and are left
+// out; so are drawings and keycaps.
 test('marketing pages use one display size, the text size and the small size for labels', async ({ page }) => {
   test.setTimeout(120_000);
   for (const width of [1360, 390]) {
@@ -113,7 +127,7 @@ test('marketing pages use one display size, the text size and the small size for
           'input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=hidden]), select, textarea';
         const found: string[] = tokens.includes(display) ? [] : [`h1: ${display}, not a display token`];
         for (const element of document.querySelectorAll<HTMLElement>('body *')) {
-          if (element.closest('svg, canvas, .demo-surface, .tour-stage, .cz-kbd')) continue;
+          if (element.closest('svg, canvas, .demo-surface, .show-window, .chapter-stage, .cz-kbd')) continue;
           const reads = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
           if (!reads && !element.matches(fields)) continue;
           const size = getComputedStyle(element).fontSize;
@@ -129,4 +143,23 @@ test('marketing pages use one display size, the text size and the small size for
       expect(off, `${path} at ${width}px`).toEqual([]);
     }
   }
+});
+
+// Without script nothing can switch an example's code or open the menu sheet, so neither may hide what it holds.
+test.describe('without script', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('an example shows its HTML and its React code, and a phone reaches the side navigation', async ({ page }) => {
+    await page.goto('/docs/components/button/');
+    const lead = page.locator('.docs-lead');
+    await expect(lead.locator('.docs-code-panel[data-framework="html"] pre')).toBeVisible();
+    await expect(lead.locator('.docs-code-panel[data-framework="react"] pre')).toBeVisible();
+    const name = (framework: string) =>
+      lead
+        .locator(`.docs-code-panel[data-framework="${framework}"]`)
+        .evaluate((panel) => getComputedStyle(panel, '::before').content);
+    expect([await name('html'), await name('react')]).toEqual(['"HTML"', '"React"']);
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(page.locator('.docs-side .docs-nav-link[aria-current="page"]')).toBeVisible();
+  });
 });

@@ -23,7 +23,10 @@ test('avatar: initials and a name, and one tooltip names each face in a group', 
 
   const group = page.locator('#avatar-group');
   const mira = group.getByRole('img', { name: 'Mira Kale' });
-  await expect(mira).toHaveAttribute('style', /--cz-index:\s*1/);
+  // Its place in the spread comes from the stylesheet, so the server-rendered avatar needs no inline style.
+  await expect
+    .poll(() => mira.evaluate((face) => getComputedStyle(face).getPropertyValue('--cz-index').trim()))
+    .toBe('1');
   await mira.hover();
   const tip = group.locator('.cz-tip');
   await expect(tip).toHaveAttribute('data-shown', '');
@@ -94,6 +97,36 @@ test('table: a sort button sorts the rows and says which way; pressing it again 
   await expect(amount).not.toHaveAttribute('aria-sort');
   await expect(first.locator('td').nth(1)).toHaveText('Asha Rao');
   await expect(table.locator('tbody tr').last().locator('td').nth(1)).toHaveText('Mira Kale');
+});
+
+test('table: a column whose cells hold components sorts by the words they show, minus signs and all', async ({
+  page,
+}) => {
+  await openPage(page);
+  const table = page.locator('#lines-table');
+  const amounts = (): Promise<string[]> => table.locator('tbody td:last-child').allTextContents();
+  await table.getByRole('button', { name: 'Amount' }).click();
+  expect(await amounts()).toEqual(['-$45.00', '$95.00', '$1,240.00', '$3,100.00']);
+  await table.getByRole('button', { name: 'Amount' }).click();
+  expect(await amounts()).toEqual(['$3,100.00', '$1,240.00', '$95.00', '-$45.00']);
+});
+
+test('alert: the gap after it closes with the fold, not at the end', async ({ page }) => {
+  await openPage(page);
+  const first = page.locator('#alert-list .cz-alert').first();
+  const folding = await first.evaluate((alert) => {
+    alert.querySelector<HTMLElement>('.cz-alert-close')?.click();
+    return alert
+      .getAnimations()
+      .filter((animation) => animation.playState === 'running')
+      .some((animation) =>
+        (animation.effect as KeyframeEffect).getKeyframes().some((frame) => 'marginBottom' in frame),
+      );
+  });
+  expect(folding, 'the margin closes as the alert folds').toBe(true);
+  await expect(page.locator('#alert-list .cz-alert')).toHaveCount(3);
+  await page.locator('#alert-back').click();
+  await expect(page.locator('#alert-list .cz-alert')).toHaveCount(4);
 });
 
 test('alert: dismissing folds it away, moves focus on and tells the parent', async ({ page }) => {

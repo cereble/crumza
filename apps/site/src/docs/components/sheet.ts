@@ -130,21 +130,26 @@ export function Example() {
     },
     {
       name: 'dismissable',
-      html: '',
+      html: 'data-no-dismiss',
       values: 'true, false',
       fallback: 'true',
       description:
-        'A drag, Escape and a click outside close it, and a bottom sheet shows its grabber. In plain HTML they always close it.',
+        'A drag, Escape and a click outside close it, and a bottom sheet shows its grabber. In plain HTML, <code>data-no-dismiss</code> on the sheet turns them off; leave out its grabber then.',
     },
   ],
   html: [
     'Open it with <code>&lt;button commandfor="sheet-id" command="show-modal"&gt;</code>. It closes on Escape, a click on the backdrop, a drag, or a button with <code>command="close"</code>, and slides back out past its edge.',
     'Start a bottom sheet with an empty <code>span.cz-sheet-grabber</code> marked <code>aria-hidden="true"</code>: the handle that drags it. React draws it for you.',
     "Escape and the backdrop leave <code>cancel</code> as the dialog's <code>returnValue</code>, and a drag leaves <code>drag</code>.",
+    '<code>data-no-dismiss</code> on the sheet keeps it open on a drag, on Escape however often it is pressed, and on a click outside, for a sheet that needs an answer; give it a button with <code>command="close"</code>.',
     '<code>sheet(root)</code> wires one sheet and returns a function that undoes it. <code>enhance()</code> calls it for every <code>dialog.cz-sheet</code>.',
+    'A press that starts in an element with <code>data-cz-slide</code>, which takes no value, is left to that element and never drags the sheet, as in a link, a button, a field, a label, editable text or anything with a <code>tabindex</code> other than -1. A <a href="/docs/components/slider/">slider</a> puts it on its <code>.cz-slider-wrap</code> while it is wired; put it on a part of your own that takes drags. The React sheet reads it the same way.',
   ],
   keyboard: [
-    ['Escape', 'Slides it out and closes it. In React, only while it is dismissable.'],
+    [
+      'Escape',
+      'Slides it out and closes it. Not while it is <code>dismissable={false}</code> (React) or has <code>data-no-dismiss</code> (plain HTML).',
+    ],
     ['Tab or Shift+Tab', 'Moves between the controls inside; the page behind is inert while it is open.'],
   ],
   accessibility: [
@@ -155,6 +160,6 @@ export function Example() {
   notes: [
     'Let go past about a third of the way, or flick it, and it closes; short of that it springs back. A drag that starts on a control, such as a button, a field or a link, is left to the control.',
     'Once a bottom sheet has scrolled, it drags only from its grabber. On a touch screen, a finger that first moves up a sheet whose content can scroll scrolls it instead of dragging.',
-    'The actions row is <code>.cz-dialog-actions</code> from Dialog, which comes along with the sheet. With less motion, it opens and closes at once.',
+    'The actions row is <code>.cz-dialog-actions</code> from Dialog, which comes along with the sheet. With less motion, it opens and closes at once. Opened again while it slides out, it comes back from where it got to.',
   ],
 };

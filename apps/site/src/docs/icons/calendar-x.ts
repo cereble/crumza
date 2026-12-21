@@ -6,11 +6,5 @@ export const calendarX: IconDoc = {
   group: 'Time',
   summary: 'Cancels an event.',
   tags: ['calendar', 'x', 'cancels', 'event'],
-  designs: [
-    {
-      id: 'calendar-x',
-      label: 'Calendar x',
-      motion: 'The cross swings left and right. The page follows on its two pins.',
-    },
-  ],
+  motion: 'The cross swings left and right. The page follows on its two pins.',
 };

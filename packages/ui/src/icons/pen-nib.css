@@ -1,0 +1,124 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Pen nib. */
+  .cz-ani-pen-nib {
+    --cz-ani-span: 1320ms;
+  }
+  .cz-ani-pen-nib [data-part="ink"] {
+    --cz-ani-track: cz-ani-pen-nib-ink;
+    opacity: 0;
+  }
+  .cz-ani-pen-nib [data-part="start"] {
+    --cz-ani-track: cz-ani-pen-nib-start;
+  }
+  .cz-ani-pen-nib [data-part="middle"] {
+    --cz-ani-track: cz-ani-pen-nib-middle;
+  }
+  .cz-ani-pen-nib [data-part="end"] {
+    --cz-ani-track: cz-ani-pen-nib-end;
+  }
+  .cz-ani-pen-nib [data-part="nib"] {
+    --cz-ani-track: cz-ani-pen-nib-nib;
+    transform-origin: 12px 19px;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.28, 1);
+  }
+  /* The tip travels 0.3 units per percent from 26% to 56%. Each ink segment follows that speed. */
+  @keyframes cz-ani-pen-nib-nib {
+    0%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(1.48px, -1.17px) rotate(-12deg);
+    }
+    26% {
+      transform: translate(-4.5px, 2px) rotate(16deg);
+      animation-timing-function: linear;
+    }
+    56% {
+      transform: translate(4.5px, 2px) rotate(-13deg);
+    }
+    66% {
+      transform: translate(4.86px, -1.25px) rotate(-20deg);
+    }
+    81% {
+      transform: translate(-0.93px, 0.3px) rotate(5deg);
+    }
+    92% {
+      transform: translate(0.19px, -0.08px) rotate(-1.8deg);
+    }
+  }
+  @keyframes cz-ani-pen-nib-ink {
+    0%,
+    26%,
+    78%,
+    100% {
+      opacity: 0;
+    }
+    30%,
+    63% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-pen-nib-start {
+    0%,
+    94%,
+    100% {
+      transform: translateX(0px);
+      opacity: 0;
+    }
+    30% {
+      transform: translateX(-1.8px);
+      opacity: 0;
+    }
+    33% {
+      opacity: 1;
+    }
+    36%,
+    86% {
+      transform: translateX(0px);
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-pen-nib-middle {
+    0%,
+    94%,
+    100% {
+      transform: translateX(0px);
+      opacity: 0;
+    }
+    36% {
+      transform: translateX(-3px);
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    46%,
+    86% {
+      transform: translateX(0px);
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-pen-nib-end {
+    0%,
+    94%,
+    100% {
+      transform: translateX(0px);
+      opacity: 0;
+    }
+    46% {
+      transform: translateX(-3px);
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    56%,
+    86% {
+      transform: translateX(0px);
+      opacity: 1;
+    }
+  }
+}

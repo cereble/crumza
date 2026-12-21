@@ -1,0 +1,152 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Snow crystal. */
+  .cz-ani-snow-crystal {
+    --cz-ani-span: 1490ms;
+  }
+  .cz-ani-snow-crystal [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.26, 1);
+  }
+  .cz-ani-snow-crystal [data-part="crystal"] {
+    --cz-ani-track: cz-ani-snow-crystal-crystal;
+  }
+  @keyframes cz-ani-snow-crystal-crystal {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0.91px, 0.68px) rotate(-9deg);
+    }
+    44% {
+      transform: translate(-0.46px, -0.86px) rotate(28deg);
+    }
+    60% {
+      transform: translate(-0.16px, -0.22px) rotate(21deg);
+    }
+    78% {
+      transform: translate(0.52px, 0.65px) rotate(-7deg);
+    }
+    89% {
+      transform: translate(-0.15px, -0.14px) rotate(2.3deg);
+    }
+  }
+  .cz-ani-snow-crystal [data-part="vertical"] {
+    --cz-ani-track: cz-ani-snow-crystal-vertical;
+    opacity: 0;
+  }
+  @keyframes cz-ani-snow-crystal-vertical {
+    0%,
+    8%,
+    69%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    12% {
+      transform: translateY(-0.56px);
+      animation-timing-function: cubic-bezier(0.26, 0.41, 0.31, 1);
+      opacity: 1;
+    }
+    22% {
+      transform: translateY(-3.28px);
+      opacity: 1;
+    }
+    29% {
+      transform: translateY(-2.77px);
+      opacity: 1;
+    }
+    39% {
+      transform: translateY(-3.03px);
+      opacity: 1;
+    }
+    47% {
+      transform: translateY(-3.03px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.58, 0.62);
+      opacity: 1;
+    }
+    60% {
+      transform: translateY(-0.74px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-snow-crystal [data-part="northeast"] {
+    --cz-ani-track: cz-ani-snow-crystal-northeast;
+    opacity: 0;
+  }
+  @keyframes cz-ani-snow-crystal-northeast {
+    0%,
+    16%,
+    77%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    20% {
+      transform: translateY(-0.56px);
+      animation-timing-function: cubic-bezier(0.26, 0.41, 0.31, 1);
+      opacity: 1;
+    }
+    30% {
+      transform: translateY(-3.28px);
+      opacity: 1;
+    }
+    37% {
+      transform: translateY(-2.77px);
+      opacity: 1;
+    }
+    47% {
+      transform: translateY(-3.03px);
+      opacity: 1;
+    }
+    55% {
+      transform: translateY(-3.03px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.58, 0.62);
+      opacity: 1;
+    }
+    68% {
+      transform: translateY(-0.74px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-snow-crystal [data-part="northwest"] {
+    --cz-ani-track: cz-ani-snow-crystal-northwest;
+    opacity: 0;
+  }
+  @keyframes cz-ani-snow-crystal-northwest {
+    0%,
+    24%,
+    85%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    28% {
+      transform: translateY(-0.56px);
+      animation-timing-function: cubic-bezier(0.26, 0.41, 0.31, 1);
+      opacity: 1;
+    }
+    38% {
+      transform: translateY(-3.28px);
+      opacity: 1;
+    }
+    45% {
+      transform: translateY(-2.77px);
+      opacity: 1;
+    }
+    55% {
+      transform: translateY(-3.03px);
+      opacity: 1;
+    }
+    63% {
+      transform: translateY(-3.03px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.58, 0.62);
+      opacity: 1;
+    }
+    76% {
+      transform: translateY(-0.74px);
+      opacity: 1;
+    }
+  }
+}

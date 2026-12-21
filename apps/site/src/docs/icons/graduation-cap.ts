@@ -18,21 +18,5 @@ export const graduationCap: IconDoc = {
     'celebrate',
     'confetti',
   ],
-  designs: [
-    {
-      id: 'graduation-cap',
-      label: 'Graduation cap',
-      motion: 'The cap tips in a bow and the tassel swings out, then settles.',
-    },
-    {
-      id: 'graduation-cap-2',
-      label: 'Graduate',
-      motion: 'The graduate nods as the tassel swings left and a star twinkles.',
-    },
-    {
-      id: 'graduation-cap-3',
-      label: 'Cap toss',
-      motion: 'The cap sails up as confetti tumbles beneath it and the tassel swings.',
-    },
-  ],
+  motion: 'The cap tips in a bow and the tassel swings out, then settles.',
 };

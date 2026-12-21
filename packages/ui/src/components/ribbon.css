@@ -38,24 +38,36 @@
     cursor: default;
     transition:
       color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
-  .cz-ribbon-tab:is(:focus-visible, [aria-selected="true"]) {
+  .cz-ribbon-tab[aria-selected="true"] {
     color: var(--cz-ink);
   }
   @media (hover: hover) {
-    .cz-ribbon-tab:hover {
+    .cz-ribbon-tab:hover:not(:where(:disabled, [aria-disabled="true"])) {
       color: var(--cz-ink);
     }
   }
-  .cz-ribbon-tab:active {
+  .cz-ribbon-tab:active:not(:where(:disabled, [aria-disabled="true"])) {
     scale: var(--cz-press);
     transition:
       color var(--cz-hover) var(--cz-ease),
+      background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-press-in) var(--cz-ease);
   }
-  .cz-ribbon-tabs:not([data-cz-glide-host]) > .cz-ribbon-tab[aria-selected="true"] {
+  /* Without the plate (no script), the chosen tab carries its own fill; with it, the plate is the fill. */
+  :where(.cz-ribbon-tabs:not([data-cz-glide-host])) > .cz-ribbon-tab[aria-selected="true"] {
     background: var(--cz-tone-soft);
+  }
+  /* The focused tab paints itself in the focus plate, over the gliding plate and over a chosen tab's fill. */
+  .cz-ribbon-tabs > .cz-ribbon-tab:focus-visible {
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-ribbon-tab:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
   }
   .cz-ribbon-tabs > .cz-ribbon-end {
     display: flex;
@@ -79,7 +91,7 @@
     position: absolute;
     top: 100%;
     inset-inline: 0;
-    z-index: 20;
+    z-index: var(--cz-z-bar);
     grid-template-rows: 1fr;
     background: var(--cz-overlay);
   }
@@ -103,12 +115,13 @@
     gap: 2px;
     padding-inline: 4px;
   }
+  /* A short hairline at the start side of each group after the first: 0% across on a left-to-right page, 100% on a
+     right-to-left one. */
   .cz-ribbon-group + .cz-ribbon-group {
     padding-inline-start: 9px;
-    background: linear-gradient(var(--cz-wash-2), var(--cz-wash-2)) left 0 top 4px / 1px calc(100% - 8px) no-repeat;
-  }
-  .cz-ribbon-group:dir(rtl) + .cz-ribbon-group {
-    background-position: right 0 top 4px;
+    background:
+      linear-gradient(var(--cz-wash-2), var(--cz-wash-2)) calc(50% - 50% * var(--cz-dir)) 4px / 1px calc(100% - 8px)
+      no-repeat;
   }
   .cz-ribbon-items {
     display: flex;
@@ -135,6 +148,7 @@
     min-width: calc(var(--cz-h-lg) + 8px);
     height: calc(var(--cz-h-sm) * 2 + 2px);
     padding: 2px 6px;
+    box-sizing: border-box;
     border: 0;
     border-radius: var(--cz-radius-md);
     corner-shape: var(--cz-shape);
@@ -155,36 +169,57 @@
       translate var(--cz-snappy),
       color var(--cz-hover) var(--cz-ease);
   }
-  .cz-ribbon-large:is(:focus-visible, :active) {
-    background: var(--cz-wash);
-  }
-  .cz-ribbon-large:focus-visible > svg {
-    color: var(--cz-ink);
-    translate: 0 calc(-1px * var(--cz-travel));
-  }
   @media (hover: hover) {
-    .cz-ribbon-large:hover {
+    .cz-ribbon-large:hover:not(:where(:disabled, [aria-disabled="true"])) {
       background: var(--cz-wash);
     }
-    .cz-ribbon-large:hover > svg {
+    .cz-ribbon-large:hover:not(:where(:focus-visible, :disabled, [aria-disabled="true"])) > svg {
       color: var(--cz-ink);
       translate: 0 calc(-1px * var(--cz-travel));
     }
   }
-  .cz-ribbon-large:active {
+  .cz-ribbon-large:active:not(:where(:disabled, [aria-disabled="true"])) {
+    background: var(--cz-wash);
     scale: var(--cz-press);
     transition: scale var(--cz-press-in) var(--cz-ease);
   }
   .cz-ribbon-large[aria-pressed="true"] {
     background: var(--cz-tone-soft);
   }
+  /*
+   * A focused command paints itself in the focus plate, over hover, press and a pressed command's fill, and hands the
+   * plate's ink to its icon, which lifts as it does on hover.
+   */
+  .cz-ribbon .cz-ribbon-large:focus-visible {
+    --cz-ink-2: var(--cz-on-focus);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
+  }
+  .cz-ribbon-large:focus-visible > svg {
+    translate: 0 calc(-1px * var(--cz-travel));
+  }
+  .cz-ribbon-large:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--cz-disabled);
+    cursor: not-allowed;
+  }
+  /* Ghost buttons in the ribbon take the full ink; focus is the button's own, which paints its colours directly. */
   .cz-ribbon .cz-button[data-variant="ghost"] {
     --_fg: var(--cz-ink);
   }
+  /* A small command that stays on shows pressed as a large one does, with the tone's soft fill, under hover too. */
+  .cz-ribbon-stack > .cz-button[aria-pressed="true"] {
+    --_bg: var(--cz-tone-soft);
+    --_hover: var(--cz-tone-soft-hover);
+  }
 
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so the chosen tab and a pressed command
+     ring themselves. */
   @media (forced-colors: active) {
-    .cz-ribbon-tab[aria-selected="true"] {
-      outline: 1px solid Highlight;
+    .cz-ribbon-tab[aria-selected="true"],
+    .cz-ribbon-large[aria-pressed="true"],
+    .cz-ribbon-stack > .cz-button[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 }

@@ -6,11 +6,5 @@ export const undo: IconDoc = {
   group: 'Actions',
   summary: 'Reverses the last change.',
   tags: ['undo', 'reverses', 'last', 'change'],
-  designs: [
-    {
-      id: 'undo',
-      label: 'Undo',
-      motion: 'The tail curls in as the arrow draws back, then unwinds as the tip springs left.',
-    },
-  ],
+  motion: 'The tail curls in as the arrow draws back, then unwinds as the tip springs left.',
 };

@@ -6,11 +6,5 @@ export const command: IconDoc = {
   group: 'Development',
   summary: 'Represents the Command key in a shortcut.',
   tags: ['command', 'represents', 'key', 'shortcut'],
-  designs: [
-    {
-      id: 'command',
-      label: 'Command',
-      motion: 'Each side presses inward in turn before the loops spring open together.',
-    },
-  ],
+  motion: 'Each side presses inward in turn before the loops spring open together.',
 };

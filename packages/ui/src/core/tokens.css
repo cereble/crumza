@@ -30,9 +30,26 @@
     --cz-exit: 130ms;
     --cz-ease: cubic-bezier(0.23, 1, 0.32, 1);
     --cz-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+    /* For loops that ease at both ends, such as a sweep or a shimmer. */
+    --cz-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
     --cz-press: 0.955;
     --cz-press-in: 76ms;
     --cz-lift: 1.025;
+    /*
+     * Times for what is not a spring. A layer fades in over --cz-fade; a mark draws itself, a blur clears or content
+     * settles over --cz-draw; a chart's line traces over --cz-trace. A second motion waits a --cz-beat for the first,
+     * rows that arrive one after another are a --cz-step apart, and what a resting pointer reveals waits --cz-dwell.
+     */
+    --cz-fade: 180ms;
+    --cz-draw: 240ms;
+    --cz-trace: 800ms;
+    --cz-beat: 40ms;
+    --cz-step: 18ms;
+    --cz-dwell: 250ms;
+    /* Loops: one turn of a busy mark, one pass of a waiting loop (sweep, shimmer, wave, caret), and a slow breath. */
+    --cz-spin: 0.8s;
+    --cz-loop: 1.4s;
+    --cz-breathe: 2.4s;
     /* Every distance and size change is multiplied by travel: 1 moves, 0 lands in place and only fades. */
     --cz-travel: 1;
     /* A necessary position change, such as a thumb switching sides, snaps in reduced motion. */
@@ -40,6 +57,31 @@
     --cz-layout: var(--cz-smooth);
     /* 1 left to right, -1 right to left, for the few movements that have a side. */
     --cz-dir: 1;
+
+    /*
+     * Stacking. Inside a part: under its content (a plate behind its items), over it, lifted (what moves or is dragged)
+     * and stuck (headers that stay while their part scrolls). Across a page: the app's bars, then what slides over the
+     * page (a peeking side nav, a tip), then toasts, then what the pointer carries. Dialogs, popovers and menus stand
+     * above all of these in the browser's top layer.
+     */
+    --cz-z-under: -1;
+    --cz-z-over: 1;
+    --cz-z-lift: 2;
+    --cz-z-stuck: 3;
+    --cz-z-bar: 20;
+    --cz-z-peek: 30;
+    --cz-z-toast: 60;
+    --cz-z-drag: 2147483647;
+
+    /* What a part that cannot be used keeps of its look. */
+    --cz-disabled: 0.45;
+
+    /*
+     * The marks drawn as masks, one image each wherever they appear: the check a chosen row carries (menus, selects,
+     * comboboxes) and the chevron of anything that opens a list.
+     */
+    --cz-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --cz-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   }
 
   /*
@@ -129,6 +171,18 @@
     }
   }
 
+  /*
+   * A field's height, and that of what opens like one (a select's trigger): the density's control height, and a
+   * finger's on a touch screen. Its sides come from the same height, so they stay twice the space around its text.
+   * Written where density is, so a subtree at another density gets its own.
+   */
+  :root,
+  [data-cz-density] {
+    --cz-field-h: max(var(--cz-h-md), var(--cz-touch-row));
+    --cz-field-h-sm: max(var(--cz-h-sm), var(--cz-touch-row));
+    --cz-field-h-lg: max(var(--cz-h-lg), var(--cz-touch-row));
+  }
+
   /* Rounded: circular corners on the house scale, by element height. */
   :root,
   [data-cz-corners="rounded"] {
@@ -184,6 +238,8 @@
     --cz-radius-md: calc(var(--cz-r-md) - (var(--cz-r-md) - var(--cz-r-sm)) * var(--cz-dk));
     --cz-radius-lg: calc(var(--cz-r-lg) - (var(--cz-r-lg) - var(--cz-r-md)) * var(--cz-dk));
     --cz-radius-xl: calc(var(--cz-r-xl) - (var(--cz-r-xl) - var(--cz-r-lg)) * var(--cz-dk));
+    /* A pill: ends as round as the part is tall, in every mode but sharp, where it is square like every corner. */
+    --cz-radius-pill: calc(var(--cz-r-xs) * 1000);
   }
 
   [data-mode="light"] {
@@ -193,7 +249,10 @@
     color-scheme: dark;
   }
 
-  /* Reduced motion keeps fades and colour and drops travel, scale and overshoot. */
+  /*
+   * Reduced motion keeps fades and colour and drops travel, scale and overshoot. Loops that say something is still
+   * happening go at half speed; a busy mark stops turning, since cz-spin turns by travel, and at most fades.
+   */
   @media (prefers-reduced-motion: reduce) {
     :root {
       --cz-snappy: 120ms ease-out;
@@ -205,6 +264,9 @@
       --cz-travel: 0;
       --cz-shift: 0s;
       --cz-layout: 0s;
+      --cz-spin: 1.6s;
+      --cz-loop: 2.8s;
+      --cz-breathe: 4.8s;
     }
   }
   [data-motion="reduce"] {
@@ -217,5 +279,8 @@
     --cz-travel: 0;
     --cz-shift: 0s;
     --cz-layout: 0s;
+    --cz-spin: 1.6s;
+    --cz-loop: 2.8s;
+    --cz-breathe: 4.8s;
   }
 }

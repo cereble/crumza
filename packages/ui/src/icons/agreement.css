@@ -1,0 +1,152 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Agreement. */
+  .cz-ani-agreement {
+    --cz-ani-span: 1690ms;
+  }
+  .cz-ani-agreement [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.48, 1);
+  }
+  /* The arms pivot at the hands so the grip stays closed while the shoulders move. */
+  .cz-ani-agreement [data-part="left"] {
+    --cz-ani-track: cz-ani-agreement-left;
+    transform-origin: 5px 20.5px;
+  }
+  .cz-ani-agreement [data-part="left-arm"] {
+    --cz-ani-track: cz-ani-agreement-left-arm;
+    transform-origin: 11.65px 15.77px;
+  }
+  .cz-ani-agreement [data-part="right"] {
+    --cz-ani-track: cz-ani-agreement-right;
+    transform-origin: 19px 20.5px;
+  }
+  .cz-ani-agreement [data-part="right-arm"] {
+    --cz-ani-track: cz-ani-agreement-right-arm;
+    transform-origin: 12.35px 15.77px;
+  }
+  @keyframes cz-ani-agreement-left {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    8% {
+      transform: rotate(2deg);
+    }
+    21% {
+      transform: rotate(-2deg);
+    }
+    31% {
+      transform: rotate(4.4deg);
+    }
+    42% {
+      transform: rotate(6.15deg);
+    }
+    54% {
+      transform: rotate(9.4deg);
+    }
+    68% {
+      transform: rotate(3.2deg);
+    }
+    79% {
+      transform: rotate(4.2deg);
+    }
+    90% {
+      transform: rotate(-0.4deg);
+    }
+  }
+  @keyframes cz-ani-agreement-left-arm {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    8% {
+      transform: translate(0px, -0.71px) rotate(-9deg);
+    }
+    21% {
+      transform: translate(-1.86px, 2.5px) rotate(30deg);
+    }
+    31% {
+      transform: translate(-0.12px, -1.83px) rotate(-22deg);
+    }
+    42% {
+      transform: translate(0px, -1.36px) rotate(-16deg);
+    }
+    54% {
+      transform: translate(0px, -3.88px) rotate(-51deg);
+    }
+    68% {
+      transform: translate(0px, 1.52px) rotate(17deg);
+    }
+    79% {
+      transform: translate(0px, -1.36px) rotate(-17deg);
+    }
+    90% {
+      transform: translate(0px, 0.27px) rotate(3deg);
+    }
+  }
+  @keyframes cz-ani-agreement-right {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    8% {
+      transform: rotate(-1deg);
+    }
+    21%,
+    31% {
+      transform: rotate(2deg);
+    }
+    42% {
+      transform: rotate(-4.1deg);
+    }
+    54% {
+      transform: rotate(-10.3deg);
+    }
+    68% {
+      transform: rotate(-4.2deg);
+    }
+    79% {
+      transform: rotate(-6.6deg);
+    }
+    90% {
+      transform: rotate(-0.45deg);
+    }
+  }
+  @keyframes cz-ani-agreement-right-arm {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    8% {
+      transform: translate(0px, -0.71px) rotate(9deg);
+    }
+    21%,
+    31% {
+      transform: translate(1.86px, 2.5px) rotate(-30deg);
+    }
+    42% {
+      transform: translate(0px, -1.36px) rotate(16deg);
+    }
+    54% {
+      transform: translate(0px, -3.88px) rotate(51deg);
+    }
+    68% {
+      transform: translate(0px, 1.52px) rotate(-17deg);
+    }
+    79% {
+      transform: translate(0px, -1.36px) rotate(17deg);
+    }
+    90% {
+      transform: translate(0px, 0.27px) rotate(-3deg);
+    }
+  }
+}

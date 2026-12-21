@@ -6,11 +6,5 @@ export const mapPinPlus: IconDoc = {
   group: 'Places',
   summary: 'Saves a new place on the map.',
   tags: ['map', 'pin', 'plus', 'saves', 'place'],
-  designs: [
-    {
-      id: 'map-pin-plus',
-      label: 'Map pin plus',
-      motion: 'The pin leans back and lands on a ring as the plus settles.',
-    },
-  ],
+  motion: 'The pin leans back and lands on a ring as the plus settles.',
 };

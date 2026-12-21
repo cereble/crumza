@@ -6,11 +6,5 @@ export const superscript: IconDoc = {
   group: 'Typography',
   summary: 'Raises a character above the baseline.',
   tags: ['superscript', 'raises', 'character', 'above', 'baseline'],
-  designs: [
-    {
-      id: 'superscript',
-      label: 'Superscript',
-      motion: 'The X narrows as the 2 springs up from the baseline.',
-    },
-  ],
+  motion: 'The X narrows as the 2 springs up from the baseline.',
 };

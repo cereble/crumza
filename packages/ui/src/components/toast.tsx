@@ -18,11 +18,13 @@ interface Stack {
 
 /**
  * The list, at the end of the page and outside React, as on a plain page: the toaster moves it into an open modal
- * dialog and back, which React must never trip over.
+ * dialog and back, which React must never trip over. It is a manual popover, shown in the top layer while it holds a
+ * toast, so it is drawn at the window's corner over anything open.
  */
 function start(options: ToasterOptions): Stack {
   const list = document.createElement('ol');
   list.className = 'cz-toaster';
+  list.setAttribute('popover', 'manual');
   document.body.append(list);
   return { list, toaster: toaster(list, options) };
 }

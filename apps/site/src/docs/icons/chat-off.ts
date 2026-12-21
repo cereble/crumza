@@ -6,11 +6,5 @@ export const chatOff: IconDoc = {
   group: 'Communication',
   summary: 'Mutes a conversation.',
   tags: ['chat', 'off', 'mutes', 'conversation'],
-  designs: [
-    {
-      id: 'chat-off',
-      label: 'Chat off',
-      motion: 'The slash pulls back, then sweeps down and lifts the top of the bubble.',
-    },
-  ],
+  motion: 'The slash pulls back, then sweeps down and lifts the top of the bubble.',
 };

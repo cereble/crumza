@@ -6,11 +6,5 @@ export const paintRoller: IconDoc = {
   group: 'Design',
   summary: 'Applies a style to another element.',
   tags: ['paint', 'roller', 'applies', 'style', 'another', 'element'],
-  designs: [
-    {
-      id: 'paint-roller',
-      label: 'Paint roller',
-      motion: 'The handle pivots as the roller lays down a fresh coat and smooths it back.',
-    },
-  ],
+  motion: 'The handle pivots as the roller lays down a fresh coat and smooths it back.',
 };

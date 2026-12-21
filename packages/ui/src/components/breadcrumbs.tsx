@@ -8,7 +8,9 @@ export interface BreadcrumbItem {
   readonly href?: string;
 }
 
-export interface BreadcrumbsProps extends Omit<ComponentProps<'nav'>, 'children'> {
+export interface BreadcrumbsProps extends Omit<ComponentProps<'nav'>, 'children' | 'aria-label'> {
+  /** Names the trail for screen readers, in the page's language, such as "Breadcrumb". */
+  readonly 'aria-label': string;
   /** The trail from the top down, each a label and a link; the last one is the current page. */
   readonly items: readonly BreadcrumbItem[];
 }
@@ -16,7 +18,7 @@ export interface BreadcrumbsProps extends Omit<ComponentProps<'nav'>, 'children'
 /** Where a page sits. Quiet links that ink on hover, small chevrons between them, and the current page in ink. */
 export function Breadcrumbs({ items, className, ...props }: BreadcrumbsProps) {
   return (
-    <nav aria-label="Breadcrumb" {...props} className={cx('cz-breadcrumbs', className)}>
+    <nav {...props} className={cx('cz-breadcrumbs', className)}>
       <ol>
         {items.map((item, index) => (
           <li key={index}>

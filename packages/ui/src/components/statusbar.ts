@@ -1,3 +1,4 @@
+import { track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { roll } from '../lib/motion/effects.ts';
 import type { Disposer } from '../lib/motion/env.ts';
@@ -8,6 +9,7 @@ import { glide } from '../lib/motion/glide.ts';
  * their text changes, however the app changes it.
  */
 export function statusbar(root: HTMLElement): Disposer {
+  const t = track();
   const plate = glide(root, { items: 'button.cz-status-item' });
   let rolling = false;
   const watcher = new MutationObserver((records) => {
@@ -26,11 +28,17 @@ export function statusbar(root: HTMLElement): Disposer {
       rolling = false;
     });
   });
-  for (const item of root.querySelectorAll<HTMLElement>('[data-roll]')) item.dataset.value = item.textContent ?? '';
+  // What a rolling item shows now, so its first roll starts from it. A roll marks the item too; both go on dispose,
+  // whatever the item shows by then.
+  for (const item of root.querySelectorAll<HTMLElement>('[data-roll]')) {
+    t.attr(item, 'data-value', item.textContent ?? '');
+    t.toggle(item, 'cz-roll', item.classList.contains('cz-roll'));
+  }
   watcher.observe(root, { subtree: true, characterData: true, childList: true });
   return () => {
     watcher.disconnect();
     plate.destroy();
+    t();
   };
 }
 

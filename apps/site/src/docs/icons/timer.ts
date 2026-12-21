@@ -6,11 +6,5 @@ export const timer: IconDoc = {
   group: 'Time',
   summary: 'Starts or checks a countdown.',
   tags: ['timer', 'checks', 'countdown'],
-  designs: [
-    {
-      id: 'timer',
-      label: 'Timer',
-      motion: 'The crown resets the hand to twelve. The side button stops its clockwise sweep.',
-    },
-  ],
+  motion: 'The crown resets the hand to twelve. The side button stops its clockwise sweep.',
 };

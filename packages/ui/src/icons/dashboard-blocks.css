@@ -1,0 +1,130 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Dashboard blocks. */
+  .cz-ani-dashboard-blocks {
+    --cz-ani-span: 1375ms;
+  }
+  /* Both layouts use 4.3-unit gutters. The squares move first to clear the turns. */
+  .cz-ani-dashboard-blocks [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.32, 1);
+  }
+  .cz-ani-dashboard-blocks [data-part="lead"] {
+    --cz-ani-track: cz-ani-dashboard-blocks-lead;
+    transform-origin: 6.6px 6.6px;
+  }
+  @keyframes cz-ani-dashboard-blocks-lead {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    12% {
+      transform: translate(-0.12px, -0.05px) rotate(-8deg);
+    }
+    36% {
+      transform: translate(-0.19px, 0.13px) rotate(97deg);
+    }
+    46%,
+    63% {
+      transform: translate(0px, 0px) rotate(90deg);
+    }
+    84% {
+      transform: translate(0.16px, -0.16px) rotate(-6deg);
+    }
+    92% {
+      transform: translate(-0.08px, 0.04px) rotate(1.8deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-dashboard-blocks [data-part="east"] {
+    --cz-ani-track: cz-ani-dashboard-blocks-east;
+    transform-origin: 18.475px 6.6px;
+  }
+  @keyframes cz-ani-dashboard-blocks-east {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    16% {
+      transform: translate(0.16px, -0.35px) rotate(-3deg);
+    }
+    33% {
+      transform: translate(0.44px, -1.12px) rotate(-11deg);
+    }
+    49% {
+      transform: translate(-1.18px, -1.2px) rotate(4deg);
+    }
+    55%,
+    62% {
+      transform: translate(-1.075px, -1.075px) rotate(0deg);
+    }
+    74% {
+      transform: translate(0.34px, -1px) rotate(-10deg);
+    }
+    87% {
+      transform: translate(-0.13px, 0.05px) rotate(2deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-dashboard-blocks [data-part="trail"] {
+    --cz-ani-track: cz-ani-dashboard-blocks-trail;
+    transform-origin: 17.4px 17.4px;
+  }
+  @keyframes cz-ani-dashboard-blocks-trail {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    18% {
+      transform: translate(0.12px, 0.05px) rotate(-8deg);
+    }
+    42% {
+      transform: translate(0.19px, -0.13px) rotate(97deg);
+    }
+    52%,
+    67% {
+      transform: translate(0px, 0px) rotate(90deg);
+    }
+    88% {
+      transform: translate(-0.16px, 0.16px) rotate(-6deg);
+    }
+    96% {
+      transform: translate(0.08px, -0.04px) rotate(1.8deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-dashboard-blocks [data-part="west"] {
+    --cz-ani-track: cz-ani-dashboard-blocks-west;
+    transform-origin: 5.525px 17.4px;
+  }
+  @keyframes cz-ani-dashboard-blocks-west {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    10% {
+      transform: translate(-0.16px, 0.35px) rotate(-3deg);
+    }
+    27% {
+      transform: translate(-0.44px, 1.12px) rotate(-11deg);
+    }
+    43% {
+      transform: translate(1.18px, 1.2px) rotate(4deg);
+    }
+    49%,
+    62% {
+      transform: translate(1.075px, 1.075px) rotate(0deg);
+    }
+    74% {
+      transform: translate(-0.34px, 1px) rotate(-10deg);
+    }
+    87% {
+      transform: translate(0.13px, -0.05px) rotate(2deg);
+    }
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

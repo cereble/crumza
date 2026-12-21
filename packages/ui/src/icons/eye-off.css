@@ -1,0 +1,125 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Eye off. */
+  .cz-ani-eye-off {
+    --cz-ani-span: 1440ms;
+  }
+  .cz-ani-eye-off [data-part] {
+    animation-timing-function: cubic-bezier(0.46, 0, 0.22, 1);
+  }
+  .cz-ani-eye-off [data-part="slash"] {
+    --cz-ani-track: cz-ani-eye-off-slash;
+  }
+  .cz-ani-eye-off [data-part="open"] {
+    --cz-ani-track: cz-ani-eye-off-open;
+  }
+  .cz-ani-eye-off [data-part="blink"] {
+    --cz-ani-track: cz-ani-eye-off-blink;
+  }
+  .cz-ani-eye-off [data-part="shut"] {
+    --cz-ani-track: cz-ani-eye-off-shut;
+  }
+  .cz-ani-eye-off [data-part="iris"] {
+    --cz-ani-track: cz-ani-eye-off-iris;
+  }
+  @keyframes cz-ani-eye-off-slash {
+    0%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    8% {
+      opacity: 1;
+      transform: translate(-0.3px, 0.4px) rotate(5deg);
+    }
+    11%,
+    86% {
+      opacity: 1;
+      transform: none;
+    }
+    15.625%,
+    81.25% {
+      opacity: 0;
+      transform: translate(1.65px, -1.65px);
+    }
+    92% {
+      opacity: 1;
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes cz-ani-eye-off-open {
+    0%,
+    31.25%,
+    81.25%,
+    100% {
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+    15.625%,
+    65.625% {
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+  }
+  @keyframes cz-ani-eye-off-blink {
+    0%,
+    18.75%,
+    31.25%,
+    68.75%,
+    81.25%,
+    100% {
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    15.625%,
+    28.125%,
+    65.625%,
+    78.125% {
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+  }
+  @keyframes cz-ani-eye-off-shut {
+    0%,
+    28.125%,
+    78.125%,
+    100% {
+      opacity: 0;
+      transform: none;
+      animation-timing-function: steps(1, end);
+    }
+    18.75%,
+    68.75% {
+      opacity: 1;
+      transform: none;
+    }
+    23%,
+    73% {
+      opacity: 1;
+      transform: translateY(1.2px);
+    }
+    27%,
+    77% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: steps(1, end);
+    }
+  }
+  @keyframes cz-ani-eye-off-iris {
+    0%,
+    31.25%,
+    65.625%,
+    100% {
+      transform: none;
+    }
+    38%,
+    44% {
+      transform: translateX(1.87px);
+    }
+    52%,
+    57% {
+      transform: translateX(-1.87px);
+    }
+  }
+}

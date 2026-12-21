@@ -6,11 +6,5 @@ export const badgeCheck: IconDoc = {
   group: 'Security',
   summary: 'Marks a verified identity.',
   tags: ['badge', 'check', 'verified', 'certified', 'seal'],
-  designs: [
-    {
-      id: 'badge-check',
-      label: 'Badge check',
-      motion: 'The check becomes a clock. Its hands sweep from nine to ten and fold back into place.',
-    },
-  ],
+  motion: 'The check becomes a clock. Its hands sweep from nine to ten and fold back into place.',
 };

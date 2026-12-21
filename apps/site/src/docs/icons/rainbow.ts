@@ -6,11 +6,5 @@ export const rainbow: IconDoc = {
   group: 'Weather',
   summary: 'Shows a rainbow or a range of colours.',
   tags: ['rainbow', 'range', 'colours'],
-  designs: [
-    {
-      id: 'rainbow',
-      label: 'Rainbow',
-      motion: 'The arches lift off, spin into a spiral and land one after another.',
-    },
-  ],
+  motion: 'The arches lift off, spin into a spiral and land one after another.',
 };

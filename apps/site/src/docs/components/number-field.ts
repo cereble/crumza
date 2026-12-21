@@ -29,7 +29,7 @@ import { NumberField } from './crumza/components/number-field';
 export function Example() {
   return (
     <Field label="Seats">
-      <NumberField min={1} max={20} defaultValue={3} />
+      <NumberField min={1} max={20} defaultValue={3} labels={{ decrease: 'Decrease', increase: 'Increase' }} />
     </Field>
   );
 }`,
@@ -54,7 +54,13 @@ import { NumberField } from './crumza/components/number-field';
 export function Example() {
   return (
     <Field label="Hours">
-      <NumberField min={0} max={40} step={0.5} defaultValue={7.5} />
+      <NumberField
+        min={0}
+        max={40}
+        step={0.5}
+        defaultValue={7.5}
+        labels={{ decrease: 'Decrease', increase: 'Increase' }}
+      />
     </Field>
   );
 }`,
@@ -81,7 +87,13 @@ export function Example() {
   const [guests, setGuests] = useState(1);
   return (
     <Field label="Guests">
-      <NumberField min={1} max={8} value={guests} onValueChange={setGuests} />
+      <NumberField
+        min={1}
+        max={8}
+        value={guests}
+        onValueChange={setGuests}
+        labels={{ decrease: 'Fewer guests', increase: 'More guests' }}
+      />
     </Field>
   );
 }`,
@@ -114,7 +126,22 @@ export function Example() {
       name: 'onValueChange',
       html: '',
       values: '(value: number) => void',
-      description: 'Called with each new value. In plain HTML, follow <code>input</code> or <code>change</code>.',
+      description:
+        'Called with each new value. An emptied field calls nothing until a number is typed or stepped to. In plain HTML, follow <code>input</code> or <code>change</code>.',
+    },
+    {
+      name: 'labels',
+      html: 'aria-label',
+      values: '{ decrease: string, increase: string }',
+      description:
+        "The steppers' names, in your page's language, such as Decrease and Increase. Required. In plain HTML, write them as each stepper's <code>aria-label</code>.",
+    },
+    {
+      name: 'readOnly',
+      html: 'readonly',
+      values: 'true, false',
+      fallback: 'false',
+      description: 'Keeps the value: the arrow keys do nothing and both steppers rest.',
     },
     {
       name: 'disabled',
@@ -128,7 +155,7 @@ export function Example() {
     'A <code>.cz-number</code> holds the input between two buttons, <code>data-step="down"</code> and <code>data-step="up"</code>. The behaviour reads <code>min</code>, <code>max</code> and <code>step</code> from the input when it is wired.',
     'Each step, from a stepper or a key, fires <code>input</code> and <code>change</code> on the input. At a limit the behaviour disables that stepper.',
     'A <code>disabled</code> or <code>readonly</code> input keeps both steppers off, and turning it off or on later reaches them too.',
-    'A typed value out of range is pulled back in when the field is left, with <code>input</code> and <code>change</code> as well.',
+    'A typed value out of range is pulled back in when the field is left, with <code>input</code> and <code>change</code> as well. An emptied field stays empty, so a <code>required</code> one holds its form back.',
     '<code>numberField(root)</code> wires one field, such as one added after <code>enhance()</code> ran, and returns a function that undoes it.',
   ],
   keyboard: [
@@ -139,11 +166,17 @@ export function Example() {
   accessibility: [
     'The number is a native <code>type="number"</code> input, named by its label.',
     'The steppers sit out of the tab order, since the arrow keys do the same. A click with no press behind it, as assistive technology sends, steps once.',
-    'In React the steppers are named Decrease and Increase; in plain HTML, name them with <code>aria-label</code>.',
+    "Name the steppers in your page's language: in React with <code>labels</code>, in plain HTML with <code>aria-label</code>. The kit holds no words of its own.",
     'The rolling digits are hidden from screen readers; the input holds the new value at once.',
+  ],
+  mistakes: [
+    'Steppers with no names read as two unnamed buttons; pass <code>labels</code> in React, or an <code>aria-label</code> on each in plain HTML.',
+    'A <code>readonly</code> or <code>disabled</code> attribute on the <code>.cz-number</code> does nothing; put it on the input, which the steppers follow.',
   ],
   notes: [
     'Every other prop, <code>className</code> included, goes to the input.',
+    'In React, emptying the field shows it empty while <code>value</code> keeps its last number; a new <code>value</code> from you shows again.',
+    'A value that rounds to zero at the step is written as 0, never -0, and in React <code>onValueChange</code> never gets -0.',
     'With less motion, the new number lands in place with no roll, and the field does not shake.',
     'The examples put it in a <a href="/docs/components/text-field/">field</a>, for its label: <code>npx crumza add field</code>.',
   ],

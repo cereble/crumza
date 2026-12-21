@@ -20,14 +20,12 @@
     height: 14px;
     translate: 0 -50%;
     background: var(--cz-ink-2);
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    mask: var(--cz-chevron) center / contain no-repeat;
     pointer-events: none;
     transition: rotate var(--cz-shift);
   }
   .cz-native-select:has(> select:disabled)::after {
-    opacity: 0.5;
+    opacity: var(--cz-disabled);
   }
   @supports (appearance: base-select) {
     .cz-native-select:has(> select:open)::after {
@@ -80,11 +78,12 @@
         translate: 0 calc(-6px * var(--cz-travel));
       }
     }
+    /* Its options are built as every list's rows are: ink text, at least the row's height, an 8 px gap. */
     .cz-native-select > select option {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-height: var(--cz-h-md);
+      gap: 8px;
+      min-height: max(var(--cz-h-md), var(--cz-touch-row));
       padding: 0 10px;
       border-radius: var(--cz-radius-md);
       corner-shape: var(--cz-shape);
@@ -94,7 +93,7 @@
         background-color var(--cz-hover) var(--cz-ease),
         opacity var(--cz-hover) var(--cz-ease),
         translate var(--cz-smooth);
-      transition-delay: 0s, calc(sibling-index() * 18ms), calc(sibling-index() * 18ms);
+      transition-delay: 0s, calc(sibling-index() * var(--cz-step)), calc(sibling-index() * var(--cz-step));
     }
     @starting-style {
       .cz-native-select > select:open option {
@@ -102,14 +101,20 @@
         translate: 0 calc(-4px * var(--cz-travel));
       }
     }
-    .cz-native-select > select option:focus-visible {
-      background: var(--cz-wash-2);
-      outline: none;
-    }
     @media (hover: hover) {
-      .cz-native-select > select option:hover {
+      .cz-native-select > select option:not(:disabled):hover {
         background: var(--cz-wash-2);
       }
+    }
+    /* The option the keys are on takes the focus plate, and its check turns to read on it. */
+    .cz-native-select > select option:focus-visible {
+      --cz-tone-11: var(--cz-on-focus);
+      background: var(--cz-focus);
+      color: var(--cz-on-focus);
+      outline: none;
+    }
+    .cz-native-select > select option:disabled {
+      opacity: var(--cz-disabled);
     }
     .cz-native-select > select option:checked {
       font-weight: var(--cz-w-text);

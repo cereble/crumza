@@ -1,0 +1,210 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Gift bow. */
+  .cz-ani-gift-bow {
+    --cz-ani-span: 1750ms;
+  }
+  .cz-ani-gift-bow [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.34, 1);
+  }
+  /* All three parts travel together. The loops turn just before the box lifts. */
+  .cz-ani-gift-bow [data-part="parcel"] {
+    --cz-ani-track: cz-ani-gift-bow-parcel;
+    transform-origin: 12px 10.12px;
+  }
+  .cz-ani-gift-bow [data-part="left"] {
+    --cz-ani-track: cz-ani-gift-bow-left;
+    transform-origin: 12px 10.12px;
+  }
+  .cz-ani-gift-bow [data-part="right"] {
+    --cz-ani-track: cz-ani-gift-bow-right;
+    transform-origin: 12px 10.12px;
+  }
+  @keyframes cz-ani-gift-bow-parcel {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      translate: 0px 0px;
+    }
+    9% {
+      translate: -0.55px 0.12px;
+    }
+    13% {
+      transform: rotate(-3.1deg);
+    }
+    19% {
+      translate: 0.24px -1.58px;
+    }
+    26% {
+      translate: 0.9px -0.73px;
+    }
+    27% {
+      transform: rotate(4.1deg);
+    }
+    34% {
+      transform: rotate(7.82deg);
+    }
+    35% {
+      translate: 1.15px -2.62px;
+    }
+    45% {
+      translate: 0.31px -0.82px;
+    }
+    47% {
+      transform: rotate(-1deg);
+    }
+    55% {
+      translate: -0.72px -2.51px;
+    }
+    56% {
+      transform: rotate(-6.15deg);
+    }
+    64% {
+      transform: rotate(-7.6deg);
+      translate: -1.17px -0.82px;
+    }
+    74% {
+      transform: rotate(0.88deg);
+      translate: -0.17px 0.22px;
+    }
+    81% {
+      transform: rotate(4.36deg);
+    }
+    82% {
+      translate: 0.41px -0.42px;
+    }
+    90% {
+      transform: rotate(-1.9deg);
+    }
+    91% {
+      translate: -0.17px 0.06px;
+    }
+  }
+  @keyframes cz-ani-gift-bow-left {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      translate: 0px 0px;
+    }
+    8% {
+      transform: rotate(20deg);
+    }
+    9% {
+      translate: -0.55px 0.12px;
+    }
+    16% {
+      transform: rotate(-14deg);
+    }
+    19% {
+      translate: 0.24px -1.58px;
+    }
+    24% {
+      transform: rotate(18deg);
+    }
+    26% {
+      translate: 0.9px -0.73px;
+    }
+    34% {
+      transform: rotate(-8deg);
+    }
+    35% {
+      translate: 1.15px -2.62px;
+    }
+    44% {
+      transform: rotate(15deg);
+    }
+    45% {
+      translate: 0.31px -0.82px;
+    }
+    54% {
+      transform: rotate(-17deg);
+    }
+    55% {
+      translate: -0.72px -2.51px;
+    }
+    64% {
+      transform: rotate(16deg);
+      translate: -1.17px -0.82px;
+    }
+    74% {
+      transform: rotate(-14deg);
+      translate: -0.17px 0.22px;
+    }
+    82% {
+      transform: rotate(11deg);
+      translate: 0.41px -0.42px;
+    }
+    91% {
+      transform: rotate(-5deg);
+      translate: -0.17px 0.06px;
+    }
+  }
+  @keyframes cz-ani-gift-bow-right {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      translate: 0px 0px;
+    }
+    7% {
+      transform: rotate(-19deg);
+    }
+    9% {
+      translate: -0.55px 0.12px;
+    }
+    17% {
+      transform: rotate(13deg);
+    }
+    19% {
+      translate: 0.24px -1.58px;
+    }
+    25% {
+      transform: rotate(-16deg);
+    }
+    26% {
+      translate: 0.9px -0.73px;
+    }
+    34% {
+      transform: rotate(18deg);
+    }
+    35% {
+      translate: 1.15px -2.62px;
+    }
+    44% {
+      transform: rotate(-15deg);
+    }
+    45% {
+      translate: 0.31px -0.82px;
+    }
+    54% {
+      transform: rotate(8deg);
+    }
+    55% {
+      translate: -0.72px -2.51px;
+    }
+    64% {
+      translate: -1.17px -0.82px;
+    }
+    65% {
+      transform: rotate(-19deg);
+    }
+    73% {
+      transform: rotate(14deg);
+    }
+    74% {
+      translate: -0.17px 0.22px;
+    }
+    81% {
+      transform: rotate(-8deg);
+    }
+    82% {
+      translate: 0.41px -0.42px;
+    }
+    90% {
+      transform: rotate(4deg);
+    }
+    91% {
+      translate: -0.17px 0.06px;
+    }
+  }
+}

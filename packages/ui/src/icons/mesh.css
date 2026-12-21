@@ -1,0 +1,88 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Mesh. */
+  .cz-ani-mesh {
+    --cz-ani-span: 1600ms;
+  }
+  .cz-ani-mesh [data-part] {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.4, 1);
+  }
+  .cz-ani-mesh [data-part="rim"] {
+    --cz-ani-track: cz-ani-mesh-rim;
+  }
+  @keyframes cz-ani-mesh-rim {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    10% {
+      transform: rotate(-3deg);
+    }
+    46% {
+      transform: rotate(18deg);
+    }
+    54% {
+      transform: rotate(16deg);
+    }
+    63% {
+      transform: rotate(18deg);
+    }
+    89% {
+      transform: rotate(-2deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  /* The two ends slide into the hub from opposite sides before switching diagonals. */
+  .cz-ani-mesh [data-part="east"] {
+    --cz-ani-track: cz-ani-mesh-link;
+    --cz-ani-retract: translate(-2.588px, -1.95px);
+  }
+  .cz-ani-mesh [data-part="west"] {
+    --cz-ani-track: cz-ani-mesh-link;
+    --cz-ani-retract: translate(2.588px, 1.95px);
+  }
+  @keyframes cz-ani-mesh-link {
+    0%,
+    1% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+    10% {
+      transform: rotate(-3deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.6, 0.94);
+    }
+    20% {
+      transform: rotate(-5deg) var(--cz-ani-retract);
+      animation-timing-function: cubic-bezier(0.39, 0.065, 0.58, 0.945);
+    }
+    37% {
+      transform: rotate(-68deg) var(--cz-ani-retract);
+      animation-timing-function: cubic-bezier(0.37, 0.05, 0.56, 1);
+    }
+    46% {
+      transform: rotate(-72deg) translate(0px, 0px);
+    }
+    54% {
+      transform: rotate(-74deg) translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.36, 0, 0.6, 0.94);
+    }
+    63% {
+      transform: rotate(-71deg) var(--cz-ani-retract);
+      animation-timing-function: cubic-bezier(0.39, 0.065, 0.58, 0.945);
+    }
+    80% {
+      transform: rotate(-7deg) var(--cz-ani-retract);
+      animation-timing-function: cubic-bezier(0.37, 0.05, 0.56, 1);
+    }
+    89% {
+      transform: rotate(-2deg) translate(0px, 0px);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg) translate(0px, 0px);
+    }
+  }
+}

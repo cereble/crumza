@@ -8,8 +8,12 @@ export const workspaces = {
 
 export type Workspace = keyof typeof workspaces;
 
+/**
+ * A desktop part as the playground shows it: the app it is at work in, what to try there, and where that is. Its docs
+ * are its component page, `/docs/components/<slug>/`.
+ */
 function part(app: Workspace, slug: string, name: string, summary: string) {
-  return { app, slug, name, summary, group: 'Desktop', href: `/showcase/desktop/#${slug}` };
+  return { app, slug, name, summary, href: `/showcase/desktop/#${slug}` };
 }
 
 export const desktopParts = [
@@ -100,3 +104,8 @@ export const desktopParts = [
     'Drag the first slide past the third one. The other thumbnails move aside to show where it will land.',
   ),
 ];
+
+const bySlug = new Map(desktopParts.map((entry) => [entry.slug, entry]));
+
+/** The playground's entry for a component, when it is a desktop part: plain HTML that React wires with useBehavior. */
+export const desktopPart = (slug: string): (typeof desktopParts)[number] | undefined => bySlug.get(slug);

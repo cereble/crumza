@@ -1,0 +1,75 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Waving flag. */
+  .cz-ani-waving-flag {
+    --cz-ani-span: 1400ms;
+  }
+  /* The mast pivots at the summit. A delayed shear folds the tail while the hoist slides along the mast. */
+  .cz-ani-waving-flag [data-part="mast"] {
+    --cz-ani-track: cz-ani-waving-flag-mast;
+    transform-origin: 6.43px 18.58px;
+  }
+  @keyframes cz-ani-waving-flag-mast {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    17% {
+      transform: rotate(-15deg);
+      animation-timing-function: cubic-bezier(0.42, 0.01, 0.3, 1);
+    }
+    33% {
+      transform: rotate(4deg);
+      animation-timing-function: cubic-bezier(0.32, 0.03, 0.39, 1);
+    }
+    48% {
+      transform: rotate(-8deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    63% {
+      transform: rotate(2.6deg);
+      animation-timing-function: cubic-bezier(0.32, 0.03, 0.39, 1);
+    }
+    78% {
+      transform: rotate(-3.8deg);
+      animation-timing-function: cubic-bezier(0.42, 0.01, 0.3, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-waving-flag [data-part="fly"] {
+    --cz-ani-track: cz-ani-waving-flag-fly;
+    transform-origin: 6.43px 7px;
+  }
+  @keyframes cz-ani-waving-flag-fly {
+    0% {
+      transform: translate(0px, 0px) skewY(0deg);
+      animation-timing-function: cubic-bezier(0.42, 0.01, 0.3, 1);
+    }
+    21% {
+      transform: translate(0px, 0.91px) skewY(11deg);
+      animation-timing-function: cubic-bezier(0.32, 0.03, 0.39, 1);
+    }
+    36% {
+      transform: translate(0px, -1.15px) skewY(-5deg);
+      animation-timing-function: cubic-bezier(0.42, 0.01, 0.3, 1);
+    }
+    50% {
+      transform: translate(0px, 0.23px) skewY(8.1deg);
+      animation-timing-function: cubic-bezier(0.42, 0.01, 0.3, 1);
+    }
+    67% {
+      transform: translate(0px, -0.77px) skewY(-5.7deg);
+      animation-timing-function: cubic-bezier(0.32, 0.03, 0.39, 1);
+    }
+    82% {
+      transform: translate(0px, 0.25px) skewY(5.1deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    100% {
+      transform: translate(0px, 0px) skewY(0deg);
+    }
+  }
+}

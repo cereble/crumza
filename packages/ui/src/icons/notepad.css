@@ -1,0 +1,135 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Notepad. */
+  .cz-ani-notepad {
+    --cz-ani-span: 1270ms;
+  }
+  /* Opposite ends of the lines meet at the heel of the check and rebound together. */
+  .cz-ani-notepad [data-part="pad"] {
+    --cz-ani-track: cz-ani-notepad-pad;
+  }
+  @keyframes cz-ani-notepad-pad {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    16% {
+      transform: rotate(-8deg);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    32% {
+      transform: rotate(7.5deg);
+      animation-timing-function: cubic-bezier(0.14, 0.72, 0.32, 1);
+    }
+    46% {
+      transform: rotate(-1.5deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    60% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    69% {
+      transform: rotate(3deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    84% {
+      transform: rotate(-6deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    92% {
+      transform: rotate(1deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-notepad [data-part="down"] {
+    --cz-ani-track: cz-ani-notepad-down;
+    transform-origin: 11.45px 15.4px;
+  }
+  @keyframes cz-ani-notepad-down {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    13% {
+      transform: translate(0.38px, 0.62px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.49, 0.01, 0.6, 0.77);
+    }
+    26% {
+      transform: translate(-1.73px, 2.44px) rotate(37deg);
+      animation-timing-function: cubic-bezier(0.26, 0.5, 0.4, 1);
+    }
+    33% {
+      transform: translate(-0.75px, 1.85px) rotate(47deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    44% {
+      transform: translate(-0.9px, 1.1px) rotate(44deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    55%,
+    66% {
+      transform: translate(-0.85px, 1.35px) rotate(45deg);
+      animation-timing-function: cubic-bezier(0.5, 0.01, 0.75, 0.53);
+    }
+    73% {
+      transform: translate(-1.73px, 2.44px) rotate(37deg);
+      animation-timing-function: cubic-bezier(0.35, 0.25, 0.45, 1);
+    }
+    86% {
+      transform: translate(-0.12px, 0.42px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-notepad [data-part="up"] {
+    --cz-ani-track: cz-ani-notepad-up;
+    transform-origin: 7.6px 11.4px;
+  }
+  @keyframes cz-ani-notepad-up {
+    0% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    13% {
+      transform: translate(-0.38px, -0.62px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.49, 0.01, 0.6, 0.77);
+    }
+    26% {
+      transform: translate(3.61px, 5.06px) rotate(-48deg);
+      animation-timing-function: cubic-bezier(0.26, 0.5, 0.4, 1);
+    }
+    33% {
+      transform: translate(3.1px, 5.85px) rotate(-47deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    44% {
+      transform: translate(2.95px, 5.1px) rotate(-44deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    55%,
+    66% {
+      transform: translate(3px, 5.35px) rotate(-45deg);
+      animation-timing-function: cubic-bezier(0.5, 0.01, 0.75, 0.53);
+    }
+    73% {
+      transform: translate(3.61px, 5.06px) rotate(-48deg);
+      animation-timing-function: cubic-bezier(0.35, 0.25, 0.45, 1);
+    }
+    86% {
+      transform: translate(0.12px, -0.42px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    96%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { toaster } from '../crumza/components/toaster';
-import { type SelectDetail, toClipboard } from '../crumza/lib/dom';
+import { toClipboard } from '../crumza/lib/dom';
 import { glide, transitionPanel } from '../crumza/lib/motion';
 import { choices } from '../motion/choices';
 import { explore } from './explore';
@@ -25,6 +25,21 @@ export function docsBefore(): void {
 export function docs(): void {
   const root = document.documentElement;
   explore();
+
+  // The side navigation is drawn once, in the side column. Where the column does not fit, the phone's menu sheet takes
+  // it, so the sheet lists the same pages without a second copy in every page.
+  const nav = document.querySelector<HTMLElement>('.docs-side .docs-nav');
+  const side = nav?.parentElement;
+  const sheet = document.querySelector<HTMLElement>('.docs-menu .cz-sheet-body');
+  if (nav && side && sheet) {
+    const narrow = matchMedia('(max-width: 959.98px)');
+    const place = (): void => {
+      const home = narrow.matches ? sheet : side;
+      if (nav.parentElement !== home) home.append(nav);
+    };
+    place();
+    narrow.addEventListener('change', place);
+  }
 
   // One choice of each for every block on the site, remembered: picking it in one block turns every other block too.
   let echoing = false;
@@ -109,12 +124,6 @@ export function docs(): void {
     mark();
   }
 
-  // Search: choosing a page goes there.
-  document.getElementById('docs-search')?.addEventListener('cz:select', (event) => {
-    const { value } = (event as CustomEvent<SelectDetail>).detail;
-    if (value.startsWith('/')) location.href = value;
-  });
-
   // Theming's live demo: a look brands the stage alone, and its CSS shows under it.
   const demo = document.querySelector<HTMLElement>('[data-brand-demo]');
   const stage = demo?.querySelector<HTMLElement>('[data-brand-stage]');
@@ -147,16 +156,21 @@ export function docs(): void {
     }
   }
 
-  // Examples that show a toast: a button with data-toast, and data-toast-action for an undo.
-  const list = document.querySelector<HTMLElement>('.cz-toaster');
-  const triggers = document.querySelectorAll<HTMLElement>('[data-toast]');
-  if (list && triggers.length > 0) {
-    const toasts = toaster(list);
-    for (const trigger of triggers) {
-      trigger.addEventListener('click', () => {
-        const action = trigger.dataset.toastAction;
-        toasts.add(trigger.dataset.toast ?? '', action ? { action, onAction: () => toasts.add('Restored') } : {});
-      });
-    }
+  // The spreadsheet example's status bar: the sum and the count of the selection, from the values cz:select carries.
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-docs-selection]')) {
+    const sheet = document.getElementById(bar.dataset.docsSelection ?? '');
+    const [sum, count] = bar.querySelectorAll('output');
+    sheet?.addEventListener('cz:select', (event) => {
+      if (event.target !== sheet || !(event instanceof CustomEvent) || !sum || !count) return;
+      const { values } = event.detail as { values: readonly (readonly (number | string)[])[] };
+      const cells = values.flat().filter((value) => value !== '');
+      const numbers = cells.filter((value): value is number => typeof value === 'number');
+      sum.value = numbers.reduce((total, n) => total + n, 0).toLocaleString();
+      count.value = String(cells.length);
+    });
   }
+
+  // enhance() wires every button with data-toast. An example whose toast offers an undo answers it here.
+  const list = document.querySelector<HTMLElement>('.cz-toaster');
+  if (list) document.addEventListener('cz:toast-action', () => toaster(list).add('Restored'));
 }

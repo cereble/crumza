@@ -6,11 +6,5 @@ export const plug: IconDoc = {
   group: 'Devices',
   summary: 'Connects a power source.',
   tags: ['plug', 'connects', 'power', 'source'],
-  designs: [
-    {
-      id: 'plug',
-      label: 'Plug',
-      motion: 'The plug draws back and snaps upright. The cord swings and settles.',
-    },
-  ],
+  motion: 'The plug draws back and snaps upright. The cord swings and settles.',
 };

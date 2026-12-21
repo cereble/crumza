@@ -6,11 +6,5 @@ export const at: IconDoc = {
   group: 'Communication',
   summary: 'Mentions someone by name.',
   tags: ['at', 'mentions', 'someone', 'name'],
-  designs: [
-    {
-      id: 'at',
-      label: 'At',
-      motion: 'The at sign opens into the profile of someone you mention.',
-    },
-  ],
+  motion: 'The at sign opens into the profile of someone you mention.',
 };

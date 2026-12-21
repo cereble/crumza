@@ -151,6 +151,7 @@ function TableDemo() {
   return (
     <Table
       id="table-invoices"
+      label="Invoices"
       columns={[
         { label: 'Invoice' },
         { label: 'Customer', sort: true },
@@ -167,6 +168,33 @@ function TableDemo() {
           </td>
           <td data-num="" data-value={invoice.amount}>
             {dollars.format(invoice.amount)}
+          </td>
+        </tr>
+      ))}
+    </Table>
+  );
+}
+
+/** An amount written by a component of its own, so the cell's words come from it, not from the JSX around it. */
+function Money({ value }: { readonly value: number }) {
+  return <>{dollars.format(value)}</>;
+}
+
+const LINES = [
+  { item: 'Hosting', amount: 1240 },
+  { item: 'Refund', amount: -45 },
+  { item: 'Domain', amount: 95 },
+  { item: 'Support', amount: 3100 },
+] as const;
+
+function MoneyTableDemo() {
+  return (
+    <Table id="lines-table" label="Lines" columns={[{ label: 'Item' }, { label: 'Amount', align: 'end', sort: true }]}>
+      {LINES.map((line) => (
+        <tr key={line.item}>
+          <td>{line.item}</td>
+          <td data-num="">
+            <Money value={line.amount} />
           </td>
         </tr>
       ))}
@@ -192,6 +220,7 @@ function AlertDemo() {
             key={alert.title}
             tone={alert.tone}
             title={alert.title}
+            labels={{ dismiss: 'Dismiss' }}
             onDismiss={() => {
               setOpen((titles) => titles.filter((title) => title !== alert.title));
               setDismissed(alert.title);
@@ -252,7 +281,7 @@ function ProgressDemo() {
 function SpinnerDemo() {
   return (
     <div className="row">
-      <Spinner />
+      <Spinner label="Loading" />
       <Spinner size="lg" label="Loading invoices" />
     </div>
   );
@@ -295,6 +324,8 @@ function SkeletonDemo() {
   );
 }
 
+const STAT_LABELS = { up: 'Up', down: 'Down' };
+
 function StatDemo() {
   return (
     <div className="row" style={{ alignItems: 'stretch' }}>
@@ -305,6 +336,7 @@ function StatDemo() {
         value={48210}
         prefix="$"
         change={{ text: '12%', tone: 'success' }}
+        labels={STAT_LABELS}
         trend={[31, 34, 33, 38, 37, 42, 41, 46, 48]}
       />
       <Stat
@@ -312,6 +344,7 @@ function StatDemo() {
         label="Active members"
         value={1284}
         change={{ text: '4%', tone: 'success' }}
+        labels={STAT_LABELS}
         trend={[1120, 1110, 1160, 1150, 1200, 1190, 1250, 1240, 1284]}
       />
       <Stat
@@ -322,6 +355,7 @@ function StatDemo() {
         places={1}
         suffix="%"
         change={{ text: '0.3%', tone: 'success', trend: 'down' }}
+        labels={STAT_LABELS}
         trend={[3.4, 3.2, 3.5, 3, 3.1, 2.6, 2.8, 2.5, 2.4]}
       />
     </div>
@@ -407,9 +441,13 @@ function ChatDemo() {
             {line.text}
           </ChatMessage>
         ))}
-        {typing ? <ChatTyping aria-label="Pebble is typing" /> : null}
+        {typing ? <ChatTyping label="Pebble is typing" /> : null}
       </Chat>
-      <ChatComposer id="chat-composer" onSend={send} />
+      <ChatComposer
+        id="chat-composer"
+        labels={{ message: 'Message', send: 'Send', placeholder: 'Write a message' }}
+        onSend={send}
+      />
       <output id="chat-value">{sent}</output>
     </div>
   );
@@ -422,6 +460,7 @@ export const demos: readonly Demo[] = [
   { name: 'card', Demo: CardDemo },
   { name: 'kbd', Demo: KbdDemo },
   { name: 'table', Demo: TableDemo },
+  { name: 'table-lines', Demo: MoneyTableDemo },
   { name: 'alert', Demo: AlertDemo },
   { name: 'progress', Demo: ProgressDemo },
   { name: 'spinner', Demo: SpinnerDemo },

@@ -6,11 +6,5 @@ export const gitFork: IconDoc = {
   group: 'Development',
   summary: 'Splits a project into an independent copy.',
   tags: ['git', 'fork', 'splits', 'project', 'independent', 'copy'],
-  designs: [
-    {
-      id: 'git-fork',
-      label: 'Git fork',
-      motion: 'The fork compresses, then the left and right branches spring apart.',
-    },
-  ],
+  motion: 'The fork compresses, then the left and right branches spring apart.',
 };

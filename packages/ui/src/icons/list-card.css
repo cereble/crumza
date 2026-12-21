@@ -1,0 +1,187 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* List card. */
+  .cz-ani-list-card {
+    --cz-ani-span: 1390ms;
+  }
+  .cz-ani-list-card [data-part] {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.22, 1);
+  }
+  .cz-ani-list-card [data-part="card"] {
+    --cz-ani-track: cz-ani-list-card-card;
+  }
+  .cz-ani-list-card [data-part="view"] {
+    --cz-ani-track: cz-ani-list-card-view;
+  }
+  .cz-ani-list-card [data-part="first"] {
+    --cz-ani-track: cz-ani-list-card-first;
+  }
+  .cz-ani-list-card [data-part="middle"] {
+    --cz-ani-track: cz-ani-list-card-middle;
+  }
+  .cz-ani-list-card [data-part="last"] {
+    --cz-ani-track: cz-ani-list-card-last;
+  }
+  .cz-ani-list-card [data-part="axis"] {
+    --cz-ani-track: cz-ani-list-card-axis;
+    opacity: 0;
+  }
+  .cz-ani-list-card [data-part="bullets"] {
+    --cz-ani-track: cz-ani-list-card-bullets;
+  }
+  @keyframes cz-ani-list-card-card {
+    0%,
+    40%,
+    59%,
+    96%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(-0.78px, 0.54px) rotate(5deg);
+    }
+    26% {
+      transform: translate(0.95px, -0.94px) rotate(-6deg);
+    }
+    33% {
+      transform: translate(-0.26px, 0.24px) rotate(1.9deg);
+    }
+    67% {
+      transform: translate(0.86px, 0.52px) rotate(-3.4deg);
+    }
+    81% {
+      transform: translate(-0.97px, -0.93px) rotate(6.3deg);
+    }
+    89% {
+      transform: translate(0.23px, 0.24px) rotate(-1.4deg);
+    }
+  }
+  @keyframes cz-ani-list-card-view {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(3deg);
+    }
+    29% {
+      transform: rotate(-95deg);
+    }
+    36% {
+      transform: rotate(-88deg);
+    }
+    43%,
+    59% {
+      transform: rotate(-90deg);
+    }
+    65% {
+      transform: rotate(-93deg);
+    }
+    83% {
+      transform: rotate(5deg);
+    }
+    90% {
+      transform: rotate(-1.5deg);
+    }
+  }
+
+  /* The bullets stay visible until the chart baseline joins them. */
+  @keyframes cz-ani-list-card-bullets {
+    0%,
+    22%,
+    69%,
+    100% {
+      opacity: 1;
+    }
+    26%,
+    65% {
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-list-card-axis {
+    0%,
+    16%,
+    75%,
+    100% {
+      opacity: 0;
+    }
+    23%,
+    68% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-list-card-first {
+    0%,
+    22%,
+    55%,
+    93%,
+    100% {
+      transform: none;
+    }
+    33% {
+      transform: translateX(1.45px);
+    }
+    42% {
+      transform: translateX(-0.63px);
+    }
+    48% {
+      transform: translateX(0.19px);
+    }
+    74% {
+      transform: translateX(-0.64px);
+    }
+    83% {
+      transform: translateX(0.41px);
+    }
+  }
+  @keyframes cz-ani-list-card-middle {
+    0%,
+    28%,
+    60%,
+    95%,
+    100% {
+      transform: none;
+    }
+    39% {
+      transform: translateX(0.94px);
+    }
+    48% {
+      transform: translateX(-0.63px);
+    }
+    54% {
+      transform: translateX(0.19px);
+    }
+    78% {
+      transform: translateX(-0.59px);
+    }
+    87% {
+      transform: translateX(0.41px);
+    }
+  }
+  @keyframes cz-ani-list-card-last {
+    0%,
+    34%,
+    65%,
+    97%,
+    100% {
+      transform: none;
+    }
+    45% {
+      transform: translateX(2.26px);
+    }
+    54% {
+      transform: translateX(-0.63px);
+    }
+    60% {
+      transform: translateX(0.19px);
+    }
+    82% {
+      transform: translateX(-0.54px);
+    }
+    91% {
+      transform: translateX(0.41px);
+    }
+  }
+}

@@ -223,7 +223,7 @@
   <div class="doc-main">
     <section class="doc-intro" id="top">
       <h1>Components</h1>
-      <p>The Crumza kit, in the Mochi brand until you pick another below. No borders and no shadows: every layer is paper with a little more or less ink in it. Everything moves on real springs: one plate glides between choices and stretches as it goes, overlays grow out of what opened them, small things pop, and keyboard changes land at once.</p>
+      <p>The Crumza kit, in the default sage brand until you pick another below. No borders and no shadows: every layer is paper with a little more or less ink in it. Everything moves on real springs: one plate glides between choices and stretches as it goes, overlays grow out of what opened them, small things pop, and keyboard changes land at once.</p>
       <div class="doc-rules">
         <span class="cz-badge" data-tone="neutral">Three type sizes</span>
         <span class="cz-badge" data-tone="neutral">Regular weight 400</span>
@@ -234,15 +234,15 @@
 
     <!-- Brand -->
     <section class="doc-section" id="brand">
-      <header><h2>Brand colours</h2><p>Set one colour and every colour follows, live: pages, fills, text, labels and both modes, each kept readable. Try our brands, or pick any colour.</p></header>
+      <header><h2>Brand colours</h2><p>Set one colour and every colour follows, live: pages, fills, text, labels and both modes, each kept readable. Try a sample brand, or pick any colour.</p></header>
       <div class="doc-row"><span class="doc-caption">Brands</span>
         <div class="doc-items" id="brand-presets">
-          <button type="button" class="cz-chip" aria-pressed="true" data-brand="">Mochi</button>
+          <button type="button" class="cz-chip" aria-pressed="true" data-brand="">Sage</button>
           <button type="button" class="cz-chip" aria-pressed="false" data-brand="#245c46">Crumza</button>
-          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#fe4f05">Playarka</button>
-          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#2b4cac">Stofy</button>
-          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#dcb798">Kidamau</button>
-          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#6c8c76">Dangos</button>
+          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#ea580c">Ember</button>
+          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#3949ab">Indigo</button>
+          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#d2b48c">Sand</button>
+          <button type="button" class="cz-chip" aria-pressed="false" data-brand="#5f8a6c">Fern</button>
         </div>
       </div>
       <div class="doc-row"><span class="doc-caption">Your own</span>
@@ -267,7 +267,7 @@
         <tbody>
           <tr><td>--cz-brand-primary</td><td>The brand colour; greys take its hue</td><td>#66736c</td></tr>
           <tr><td>--cz-brand-secondary, -accent</td><td>More brand colours; otherwise the greys and the primary</td><td></td></tr>
-          <tr><td>--cz-brand-danger, -warning, -success, -info</td><td>Status colours</td><td>Mochi's</td></tr>
+          <tr><td>--cz-brand-danger, -warning, -success, -info</td><td>Status colours</td><td>Sage's</td></tr>
           <tr><td>--cz-brand-paper, -ink</td><td>The brand's own page and text colours</td><td>From the primary</td></tr>
           <tr><td>--cz-brand-*-dark</td><td>Any of the above for dark mode; otherwise a light tone of each</td><td></td></tr>
         </tbody>
@@ -418,7 +418,7 @@
         </div>
         <div class="cz-field">
           <label class="cz-field-label" for="company-input">Company</label>
-          <input class="cz-input" id="company-input" value="Cereble" disabled aria-describedby="company-hint">
+          <input class="cz-input" id="company-input" value="Harbor" disabled aria-describedby="company-hint">
           <span class="cz-field-hint" id="company-hint">Set by your workspace.</span>
         </div>
         <div class="cz-field">
@@ -465,7 +465,7 @@
           </div>
           <div class="cz-field">
             <label class="cz-field-label" id="zone-label" for="zone-trigger">Time zone</label>
-            <div class="cz-select" data-search data-search-label="Search time zones" data-empty-label="No time zone by that name" data-placeholder="Choose a time zone">
+            <div class="cz-select" data-search data-label-search="Search time zones" data-label-empty="No time zone by that name" data-placeholder="Choose a time zone">
               <button class="cz-select-trigger" type="button" id="zone-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="zone-list" aria-labelledby="zone-label zone-value"><span class="cz-select-value" id="zone-value" data-placeholder>Choose a time zone</span></button>
               <input type="hidden" name="zone" value="">
               <div class="cz-select-popup" popover="manual">
@@ -536,7 +536,7 @@
         <div class="doc-narrow">
           <div class="cz-field">
             <label class="cz-field-label" id="labels-label" for="labels-trigger">Labels</label>
-            <div class="cz-multi-select" data-name="labels" data-placeholder="Add labels" data-search data-search-label="Search labels" data-actions>
+            <div class="cz-multi-select" data-name="labels" data-placeholder="Add labels" data-search data-actions data-label-search="Search labels" data-label-empty="No label by that name" data-label-count="{count} chosen" data-label-remove="Remove {label}" data-label-select-all="Select all" data-label-clear="Clear">
               <div class="cz-multi-select-field">
                 <button class="cz-multi-select-trigger" type="button" id="labels-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="labels-list" aria-labelledby="labels-label labels-value" aria-required="true"><span class="cz-select-value" id="labels-value">2 chosen</span></button>
                 <span class="cz-chip-input-item" data-value="design"><span class="cz-chip-input-value">Design</span><button class="cz-chip-input-remove" type="button" tabindex="-1" aria-label="Remove Design"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><input type="hidden" name="labels" value="design"></span>
@@ -606,6 +606,7 @@
           <div class="cz-combobox">
             <input class="cz-input" id="city-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-list" placeholder="Search cities" autocomplete="off">
             <button class="cz-combobox-toggle" type="button" tabindex="-1" aria-label="Show cities"><svg class="cz-icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <input type="hidden" name="city">
           </div>
           <div class="cz-popover cz-listbox" id="city-list" role="listbox" popover="manual" aria-label="Cities">
             <div class="cz-option" role="option" tabindex="-1" aria-selected="false" data-value="bengaluru"><span class="cz-option-label">Bengaluru</span><svg class="cz-icon cz-option-check" aria-hidden="true"><use href="#i-check"/></svg></div>
@@ -638,7 +639,7 @@
       <form class="doc-narrow" id="invite-form">
         <div class="cz-field">
           <label class="cz-field-label" for="invite-input">Invite people</label>
-          <div class="cz-chip-input" id="invite-chips" data-validate="email" data-name="emails">
+          <div class="cz-chip-input" id="invite-chips" data-validate="email" data-name="emails" data-label-remove="Remove {value}" data-label-invalid="Remove {value}, not valid" data-label-added="{value} added" data-label-removed="{value} removed">
             <span class="cz-chip-input-item" data-value="asha@example.com"><span class="cz-chip-input-value">asha@example.com</span><button class="cz-chip-input-remove" type="button" aria-label="Remove asha@example.com"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><input type="hidden" name="emails" value="asha@example.com"></span>
             <span class="cz-chip-input-item" data-value="dev@example.com"><span class="cz-chip-input-value">dev@example.com</span><button class="cz-chip-input-remove" type="button" aria-label="Remove dev@example.com"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><input type="hidden" name="emails" value="dev@example.com"></span>
             <input id="invite-input" placeholder="Type or paste emails" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="off" aria-describedby="invite-hint invite-error">
@@ -767,7 +768,7 @@
     <section class="doc-section" id="code-input">
       <header><h2>Code input</h2><p>Takes a one-time code. Paste and autofill work; each digit pops into its cell; a wrong code shakes and clears, the right one turns green. Try 246810.</p></header>
       <div class="doc-items">
-        <div class="cz-code" id="code-demo">
+        <div class="cz-code" id="code-demo" data-label-error="That code is not right. Try again.">
           <input inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code">
           <span class="cz-code-cell" aria-hidden="true"></span>
           <span class="cz-code-cell" aria-hidden="true"></span>
@@ -954,7 +955,7 @@
     <section class="doc-section" id="menu">
       <header><h2>Menu</h2><p>A short list of actions. It grows out of its button, the rows settle in one after another, and one plate glides under the pointer or the arrow keys.</p></header>
       <div class="doc-items">
-        <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" popovertarget="menu-actions" style="anchor-name: --menu-actions">Actions<svg class="cz-icon cz-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" aria-haspopup="menu" popovertarget="menu-actions" style="anchor-name: --menu-actions">Actions<svg class="cz-icon cz-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         <div class="cz-popover cz-menu" id="menu-actions" popover role="menu" style="position-anchor: --menu-actions">
           <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-edit"/></svg>Rename<span class="cz-menu-hint">⌘R</span></button>
           <button type="button" class="cz-menu-item" role="menuitem"><svg class="cz-icon" aria-hidden="true"><use href="#i-copy"/></svg>Duplicate<span class="cz-menu-hint">⌘D</span></button>
@@ -1275,17 +1276,17 @@
       <div class="doc-grid">
         <div class="cz-stat">
           <span class="cz-stat-label">Revenue this month</span>
-          <div class="cz-stat-row"><span class="cz-stat-value" data-value="48210" data-prefix="$">$0</span><span class="cz-badge cz-stat-delta" data-tone="success"><svg class="cz-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>12%</span></div>
+          <div class="cz-stat-row"><span class="cz-stat-value" data-value="48210" data-prefix="$">$48,210</span><span class="cz-badge cz-stat-delta" data-tone="success"><svg class="cz-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg><span class="cz-sr">Up </span>12%</span></div>
           <svg class="cz-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path class="cz-spark-area" d="M0 30 L12 26 L25 28 L37 20 L50 22 L62 14 L75 16 L87 9 L100 6 L100 36 L0 36 Z"/><path class="cz-spark-line" pathLength="1" d="M0 30 L12 26 L25 28 L37 20 L50 22 L62 14 L75 16 L87 9 L100 6"/></svg>
         </div>
         <div class="cz-stat">
           <span class="cz-stat-label">Active members</span>
-          <div class="cz-stat-row"><span class="cz-stat-value" data-value="1284">0</span><span class="cz-badge cz-stat-delta" data-tone="success"><svg class="cz-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>4%</span></div>
+          <div class="cz-stat-row"><span class="cz-stat-value" data-value="1284">1,284</span><span class="cz-badge cz-stat-delta" data-tone="success"><svg class="cz-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg><span class="cz-sr">Up </span>4%</span></div>
           <svg class="cz-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path class="cz-spark-area" d="M0 24 L12 25 L25 21 L37 22 L50 18 L62 19 L75 14 L87 15 L100 12 L100 36 L0 36 Z"/><path class="cz-spark-line" pathLength="1" d="M0 24 L12 25 L25 21 L37 22 L50 18 L62 19 L75 14 L87 15 L100 12"/></svg>
         </div>
         <div class="cz-stat">
           <span class="cz-stat-label">Failed payments</span>
-          <div class="cz-stat-row"><span class="cz-stat-value" data-value="2.4" data-places="1" data-suffix="%">0%</span><span class="cz-badge cz-stat-delta" data-tone="danger"><svg class="cz-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>0.3%</span></div>
+          <div class="cz-stat-row"><span class="cz-stat-value" data-value="2.4" data-places="1" data-suffix="%">2.4%</span><span class="cz-badge cz-stat-delta" data-tone="danger"><svg class="cz-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg><span class="cz-sr">Up </span>0.3%</span></div>
           <svg class="cz-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path class="cz-spark-area" d="M0 14 L12 16 L25 13 L37 18 L50 17 L62 22 L75 20 L87 25 L100 27 L100 36 L0 36 Z"/><path class="cz-spark-line" pathLength="1" d="M0 14 L12 16 L25 13 L37 18 L50 17 L62 22 L75 20 L87 25 L100 27"/></svg>
         </div>
       </div>
@@ -1369,7 +1370,7 @@
     <section class="doc-section" id="table">
       <header><h2>Table</h2><p>Rows of data with no rules between them. One wash glides over the row under the pointer; sorting slides the rows to their new places.</p></header>
       <div class="cz-table-scroll" id="invoices">
-        <table class="cz-table">
+        <table class="cz-table" aria-label="Invoices">
           <thead><tr><th>Invoice</th><th><button type="button" class="cz-table-sort" data-key="customer">Customer<svg class="cz-icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></th><th>Status</th><th data-num><button type="button" class="cz-table-sort" data-key="amount" data-num>Amount<svg class="cz-icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></th></tr></thead>
           <tbody>
             <tr data-customer="Asha Rao" data-amount="1240"><td><a class="cz-link" href="#invoice-2041">2041</a></td><td>Asha Rao</td><td><span class="cz-badge" data-tone="success">Paid</span></td><td data-num>$1,240.00</td></tr>
@@ -1399,8 +1400,8 @@
     <section class="doc-section" id="copy">
       <header><h2>Copy</h2><p>A value someone pastes somewhere else, inside the sentence that asks for it. It reads as code, copies on a click or Enter, and its mark turns into a tick for a moment. It is one line tall, so the text around it keeps its rhythm.</p></header>
       <div class="doc-items" data-column style="max-width: 520px">
-        <p>Name the connector <button type="button" class="cz-copy" aria-label="Copy Acme"><code>Acme</code><svg class="cz-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="cz-copy-idle"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></g><path class="cz-copy-done" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="cz-sr" aria-live="polite"></span></button>, paste <button type="button" class="cz-copy" aria-label="Copy https://example.com/mcp"><code>https://example.com/mcp</code><svg class="cz-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="cz-copy-idle"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></g><path class="cz-copy-done" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="cz-sr" aria-live="polite"></span></button> as its address, then choose Connect and sign in with the code we send.</p>
-        <p>Add it to a project with <button type="button" class="cz-copy" aria-label="Copy npx crumza add copy"><code>npx crumza add copy</code><svg class="cz-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="cz-copy-idle"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></g><path class="cz-copy-done" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="cz-sr" aria-live="polite"></span></button>.</p>
+        <p>Name the connector <button type="button" class="cz-copy" aria-label="Copy Acme" data-label-copied="Copied" data-label-failed="Could not copy. The text is selected."><code>Acme</code><svg class="cz-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="cz-copy-idle"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></g><path class="cz-copy-done" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="cz-sr" aria-live="polite"></span></button>, paste <button type="button" class="cz-copy" aria-label="Copy https://example.com/mcp" data-label-copied="Copied" data-label-failed="Could not copy. The text is selected."><code>https://example.com/mcp</code><svg class="cz-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="cz-copy-idle"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></g><path class="cz-copy-done" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="cz-sr" aria-live="polite"></span></button> as its address, then choose Connect and sign in with the code we send.</p>
+        <p>Add it to a project with <button type="button" class="cz-copy" aria-label="Copy npx crumza add copy" data-label-copied="Copied" data-label-failed="Could not copy. The text is selected."><code>npx crumza add copy</code><svg class="cz-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="cz-copy-idle"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></g><path class="cz-copy-done" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="cz-sr" aria-live="polite"></span></button>.</p>
       </div>
     </section>
 
@@ -1485,7 +1486,7 @@
 
     <!-- Chat -->
     <section class="doc-section" id="chat">
-      <header><h2>Chat</h2><p>Messages, a typing indicator and a composer, for agents like Dangos. Messages from one side group with tighter inner corners and rise in from their side; the dots wave while the other side types; the send button wakes up once there is text, and Enter sends.</p></header>
+      <header><h2>Chat</h2><p>Messages, a typing indicator and a composer, for chat with people or agents. Messages from one side group with tighter inner corners and rise in from their side; the dots wave while the other side types; the send button wakes up once there is text, and Enter sends.</p></header>
       <div class="doc-chat" data-cz-surface>
         <div class="cz-chat" id="chat-log" role="log" aria-live="polite" aria-label="Conversation with Pebble">
           <div class="cz-message" data-from="them"><span class="cz-sr">Pebble: </span>Hi, I am Pebble. Looking for a plan that fits your team?</div>
@@ -1517,7 +1518,7 @@
   </nav>
 </div>
 
-<ol class="cz-toaster" aria-live="polite"></ol>
+<ol class="cz-toaster" aria-live="polite" aria-label="Notifications"></ol>
 <script src="dist/docs.js"></script>
 </body>
 </html>

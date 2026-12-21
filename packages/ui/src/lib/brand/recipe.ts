@@ -4,8 +4,8 @@
  * and for anything that is not a web page. Both follow these exact steps, so they agree.
  *
  * Backgrounds are mixes of the page with a tint of the colour, so they always step away from the brand's own paper.
- * Everything that must be read (text, outlines, fills under labels, the labels) is set by WCAG luminance, so its
- * contrast is exact, not estimated.
+ * Everything that must be read (text, outlines, fills under labels, the labels, indicators) is set by WCAG luminance,
+ * so its contrast is exact, not estimated. The page itself is held inside the range where those promises hold.
  */
 
 export type Mode = 'light' | 'dark';
@@ -32,7 +32,7 @@ export type ColorName = (typeof COLOR_NAMES)[number];
 /** Inputs that may be left out, and the scale that stands in for them. */
 export const STAND_INS: Readonly<Partial<Record<Hue, ColorName>>> = { secondary: 'neutral', accent: 'primary' };
 
-/** The brand colours a page starts with: Mochi, with clear status colours. */
+/** The brand colours a page starts with: sage, with clear status colours. */
 export const DEFAULT_INPUTS: Readonly<Record<string, string>> = {
   primary: '#66736c',
   danger: '#94625a',
@@ -74,14 +74,31 @@ export interface Scale<C> {
   readonly steps: readonly C[];
   /** The label colour on steps 9 and 10. */
   readonly on: C;
+  /**
+   * A state on a track (a progress fill, a switch's track, a checked box, a count): step 9 where it holds 3:1 on any
+   * page the recipe allows and on fill-3, deepened (lifted in dark mode) to that where it does not.
+   */
+  readonly indicator: C;
+  /** The label colour on the indicator. */
+  readonly onIndicator: C;
 }
 
-// Mochi's dark primary is its light primary lifted to this lightness; every colour follows the same rule.
+// Sage's dark primary is its light primary lifted to this lightness; every colour follows the same rule.
 const DARK_LIFT = 0.8;
 
 // Without a paper and ink of its own, a brand gets near-greys in the hue of its primary.
 const PAPER: Record<Mode, [number, Chroma]> = { light: [0.985, [0.07, 0.003]], dark: [0.24, [0.25, 0.006]] };
 const INK: Record<Mode, [number, Chroma]> = { light: [0.318, [0.5, 0.012]], dark: [0.94, [0.22, 0.005]] };
+
+// The page every promise below is kept on: light pages at least this luminance, dark pages at most. Past it the
+// soft steps would sit too close to text and outlines, and fill-3 (the page with 12% ink, in roles.css) too close to
+// an indicator. A brand's own paper beyond it is moved to it.
+const PAGE_Y: Record<Mode, number> = { light: 0.9, dark: 0.025 };
+// Ink deeper than this in light mode would darken fill-3 past where an indicator still holds 3:1 on it.
+const INK_FLOOR = 0.003;
+// A dark-mode indicator is lifted to at least this luminance: 3:1 on any fill-3 the page limit allows, and past
+// LABEL.split, so it carries dark labels.
+const DARK_INDICATOR = 0.3;
 
 // Lightness distances of steps 1 to 7 from the page, and the page and ink they were measured on.
 const OFFSETS: Record<Mode, readonly number[]> = {
@@ -126,7 +143,8 @@ const TEXT: Readable = { l: { light: 0.46, dark: 0.83 }, chroma: [0.9, 0.2], y: 
 const STRONG: Readable = { l: { light: 0.25, dark: 0.93 }, chroma: [0.45, 0.07], y: { light: 0.018, dark: 0.78 } };
 // Neutral text and outlines come from the paper-to-ink line; strong text is the ink, darkened only if it must be.
 const NEUTRAL_MIX = { outline: 0.5, fill: 0.62, text: 0.77 } as const;
-const INK_BOUND: Record<Mode, number> = { light: 0.085, dark: 0.45 };
+// Strong text's bound keeps 7:1 on step 2 even of a page at PAGE_Y.
+const INK_BOUND: Record<Mode, number> = { light: 0.075, dark: 0.57 };
 
 const bound = <C>(kit: Kit<C>, from: C, mode: Mode, y: number): C =>
   mode === 'light' ? kit.atMost(from, y) : kit.atLeast(from, y);
@@ -138,16 +156,34 @@ function seed<C>(kit: Kit<C>, name: Hue, mode: Mode): C {
   return kit.share(`${name}-dark`, kit.input(`${name}-dark`, kit.lift(light, DARK_LIFT)));
 }
 
-/** The page and ink of a mode: the brand's own, or near-greys in its primary's hue. */
+/** The page and ink of a mode: the brand's own, or near-greys in its primary's hue, held to PAGE_Y and INK_FLOOR. */
 function paperAndInk<C>(kit: Kit<C>, mode: Mode): { readonly paper: C; readonly ink: C } {
   const primary = kit.input('primary');
   const suffix = mode === 'dark' ? '-dark' : '';
   const [paperL, paperChroma] = PAPER[mode];
   const [inkL, inkChroma] = INK[mode];
+  const paper = kit.input(`paper${suffix}`, kit.tone(primary, paperL, paperChroma));
+  const ink = kit.input(`ink${suffix}`, kit.tone(primary, inkL, inkChroma));
   return {
-    paper: kit.share(`paper-${mode}`, kit.input(`paper${suffix}`, kit.tone(primary, paperL, paperChroma))),
-    ink: kit.share(`ink-${mode}`, kit.input(`ink${suffix}`, kit.tone(primary, inkL, inkChroma))),
+    paper: kit.share(
+      `paper-${mode}`,
+      mode === 'light' ? kit.atLeast(paper, PAGE_Y.light) : kit.atMost(paper, PAGE_Y.dark),
+    ),
+    ink: kit.share(`ink-${mode}`, mode === 'light' ? kit.atLeast(ink, INK_FLOOR) : ink),
   };
+}
+
+/**
+ * The indicator for a fill, and its label. In light mode a fill under white labels (at most LABEL.white) already
+ * holds 3:1 on every page and fill-3 the limits allow, so it stays, and a light fill is deepened to that; in dark
+ * mode a fill under dark labels already holds it, and a deep one is lifted to DARK_INDICATOR.
+ */
+function indicate<C>(kit: Kit<C>, name: ColorName, mode: Mode, fill: C): Pick<Scale<C>, 'indicator' | 'onIndicator'> {
+  const indicator = kit.share(
+    `${name}-indicator-${mode}`,
+    bound(kit, fill, mode, mode === 'light' ? LABEL.white : DARK_INDICATOR),
+  );
+  return { indicator, onIndicator: kit.label(indicator) };
 }
 
 function neutralScale<C>(kit: Kit<C>, mode: Mode, paper: C, ink: C): Scale<C> {
@@ -164,6 +200,7 @@ function neutralScale<C>(kit: Kit<C>, mode: Mode, paper: C, ink: C): Scale<C> {
       bound(kit, ink, mode, INK_BOUND[mode]),
     ],
     on: kit.label(fill),
+    ...indicate(kit, 'neutral', mode, fill),
   };
 }
 
@@ -182,6 +219,7 @@ function hueScale<C>(kit: Kit<C>, name: Hue, mode: Mode, paper: C): Scale<C> {
   return {
     steps: [...backgrounds, readable(OUTLINE), fill, kit.hover(fill), readable(TEXT), readable(STRONG)],
     on: kit.label(fill),
+    ...indicate(kit, name, mode, fill),
   };
 }
 
@@ -197,6 +235,12 @@ export function recipe<C>(kit: Kit<C>, mode: Mode): Record<ColorName, Scale<C>> 
 export const LABEL = {
   /** A colour lighter than this luminance carries dark labels; darker ones carry white. */
   dark: 0.36,
+  /**
+   * How steep the switch at `dark` is. A formula has no step, only a ramp, and a colour inside the ramp would get a
+   * fill in between, too light for the white label it carries. At this slope the ramp is a billionth of luminance
+   * wide, far less than engines differ in rounding: a brand at the threshold lands whole on one side or the other.
+   */
+  sharp: 1_000_000_000,
   /** The most luminance a fill under white labels may have: 4.55:1. */
   white: 0.181,
   /** The least luminance a fill on a dark page may have: 3:1 against it. */

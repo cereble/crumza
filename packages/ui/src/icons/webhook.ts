@@ -13,19 +13,3 @@ export const webhookIcon: string = `<svg class="cz-ani cz-ani-webhook" data-trig
     <circle data-part="received" data-fill="bead" opacity="0" cx="5.505" cy="17.53" r="2.74"/>
   </g>
 </svg>`;
-
-/** Hook. */
-export const webhookIcon2: string = `<svg class="cz-ani cz-ani-webhook-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-fill="solid" d="M5.54 3.04a2.46 2.46 0 1 1 0 4.92a2.46 2.46 0 1 1 0-4.92Z"/>
-  <path data-part="hook" data-fill="ink" d="M5.54 7.96V14.4C5.54 18.37 7.15 20.16 10.88 20.16C14.69 20.16 16.22 18.37 16.22 14.4V14.24Q16.22 13.06 15.29 13.85L12.99 15.81"/>
-  <path data-part="near" d="M13.95 9.65C15.23 8.51 17.21 8.51 18.49 9.65"/>
-  <path data-part="far" d="M11.7 6.65C14.28 4.39 18.16 4.39 20.74 6.65"/>
-</svg>`;
-
-/** Nodes. */
-export const webhookIcon3: string = `<svg class="cz-ani cz-ani-webhook-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="wire" d="M6.72 4.8H15.67C18.35 4.8 19.47 5.78 19.47 8.4C19.47 11.09 18.35 12 15.67 12H8.33C5.65 12 4.53 12.91 4.53 15.6C4.53 18.22 5.65 19.2 8.33 19.2H17.28"/>
-  <path data-part="source" data-fill="surface" d="M5.41 2.33c1.64 0 2.47 .83 2.47 2.47s-.83 2.47-2.47 2.47s-2.47-.83-2.47-2.47s.83-2.47 2.47-2.47Z"/>
-  <path data-part="relay" data-fill="surface" d="M12 9.53c1.64 0 2.47 .83 2.47 2.47s-.83 2.47-2.47 2.47s-2.47-.83-2.47-2.47s.83-2.47 2.47-2.47Z"/>
-  <path data-part="target" data-fill="surface" d="M18.59 16.73c1.64 0 2.47 .83 2.47 2.47s-.83 2.47-2.47 2.47s-2.47-.83-2.47-2.47s.83-2.47 2.47-2.47Z"/>
-</svg>`;

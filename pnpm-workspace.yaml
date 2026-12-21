@@ -1,5 +1,18 @@
 packages:
   - packages/*
   - apps/*
+
+# Supply chain. A version must be a day old before an install takes it, so a hijacked release is usually pulled
+# before it reaches us. A version published with weaker trust evidence than the ones before it (no provenance, no
+# trusted publisher) is refused. A dependency's install script runs only when it is listed under allowBuilds.
+minimumReleaseAge: 1440
+trustPolicy: no-downgrade
+# Published in 2024 without the provenance of the versions around it; @types/node 22.18 needs it.
+trustPolicyExclude:
+  - undici-types@6.21.0
+strictDepBuilds: true
 allowBuilds:
   esbuild: true
+  # Wrangler's local runtime: its script only checks the binary its platform package already brought, and the deploy
+  # never runs it.
+  workerd: false

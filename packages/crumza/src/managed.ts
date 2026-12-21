@@ -1,6 +1,4 @@
-import { existsSync } from 'node:fs';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { listInside, readInside, writeInside } from './fs-safe.ts';
 import { posix } from './project.ts';
 import type { Config } from './schema.ts';
 
@@ -20,18 +18,6 @@ const CORE_ORDER = [
 ];
 
 export const LAYERS = '@layer crumza.tokens, crumza.base, crumza.components;';
-
-async function walk(dir: string, base = ''): Promise<string[]> {
-  if (!existsSync(dir)) return [];
-  const out: string[] = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-    const path = base ? `${base}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) out.push(...(await walk(join(dir, entry.name), path)));
-    else out.push(path);
-  }
-  return out;
-}
 
 /** Every stylesheet in the folder, core first in its order, then the rest by path. */
 export function indexCss(files: readonly string[]): string {
@@ -92,13 +78,11 @@ export function enhanceSource(behaviors: readonly string[], typescript: boolean)
 
 /** Rewrites crumza.css, and enhance for HTML projects, from the folder's files. Returns the files that changed. */
 export async function writeManaged(dir: string, config: Config): Promise<string[]> {
-  const files = (await walk(dir)).map(posix);
+  const files = (await listInside(dir)).map(posix);
   const changed: string[] = [];
   const put = async (name: string, text: string): Promise<void> => {
-    const path = join(dir, name);
-    const before = existsSync(path) ? await readFile(path, 'utf8') : undefined;
-    if (before !== text) {
-      await writeFile(path, text);
+    if ((await readInside(dir, name)) !== text) {
+      await writeInside(dir, name, text);
       changed.push(name);
     }
   };
@@ -108,7 +92,7 @@ export async function writeManaged(dir: string, config: Config): Promise<string[
     const candidates = files.filter((file) => /^(components|blocks)\//.test(file) && file.endsWith(ext));
     const behaviors: string[] = [];
     for (const file of candidates) {
-      if (BEHAVIOR.test(await readFile(join(dir, file), 'utf8'))) behaviors.push(file);
+      if (BEHAVIOR.test((await readInside(dir, file)) ?? '')) behaviors.push(file);
     }
     await put(enhanceFile(config), enhanceSource(behaviors, config.typescript));
   }

@@ -2,7 +2,23 @@
  * What every animated icon shares, written once for the icon pages and for the Markdown that `npx crumza view icon`
  * and llms-full.txt carry. HTML allowed, as in the rest of the docs data.
  */
-import type { Prop } from '../types.ts';
+import type { IconDoc, Prop } from '../types.ts';
+
+/** The group whose icons draw other companies' marks. */
+export const BRAND_GROUP = 'Brands and social';
+
+/** What the docs of every brand icon say about the mark it draws. */
+export const BRAND_NOTE =
+  "This name and mark belong to their owner, and Crumza is not affiliated with them. The icon is a simplified drawing for pointing to the product, such as a link to a profile there or a button that signs in with it. Follow the owner's brand rules, and do not use it in a way that suggests they stand behind yours.";
+
+/** True for an icon that draws another company's mark: one in the brand group, or tagged as a brand. */
+export const isBrand = (doc: IconDoc): boolean => doc.group === BRAND_GROUP || doc.tags.includes('brand');
+
+/** An icon's notes as paragraphs of HTML, with the brand note on every icon that draws someone else's mark. */
+export const iconNotes = (doc: IconDoc): readonly string[] => [
+  ...(doc.notes ?? []),
+  ...(isBrand(doc) ? [BRAND_NOTE] : []),
+];
 
 /** The props every animated icon takes, each beside the attribute that does the same in plain HTML. */
 export const ICON_PROPS: readonly Prop[] = [
@@ -55,7 +71,7 @@ export const ICON_PROPERTIES: readonly (readonly [name: string, what: string, fa
 
 /** How every icon plays in plain HTML, after what is particular to one icon. */
 export const ICON_HTML: readonly string[] = [
-  '<code>play(icon)</code> from <code>icons/icon</code> plays an icon once from the start, even while it is playing, and <code>stop(icon)</code> returns it to rest.',
+  '<code>play(icon)</code> from <code>./crumza/icons/icon.js</code> plays an icon once from the start, even while it is playing, and <code>stop(icon)</code> returns it to rest.',
   'A hover plays it from the icon itself, or from the <code>button</code>, <code>a</code>, <code>summary</code>, <code>label</code> or <code>[role="button"]</code> around it. Give any other element <code>data-ani-trigger</code> to do the same.',
 ];
 

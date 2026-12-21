@@ -1,21 +1,7 @@
-'use client';
+import { type ComponentProps, createElement, type ReactElement } from 'react';
+import { cx } from '../lib/cx.ts';
 
-import {
-  Children,
-  type ComponentProps,
-  type CSSProperties,
-  createContext,
-  isValidElement,
-  type ReactElement,
-  use,
-  useEffect,
-  useRef,
-} from 'react';
-import { tooltips } from '../lib/motion/tooltips.ts';
-import { cx, useMergedRef } from '../lib/react.ts';
-
-/** An avatar's place in its group, which sets how far it moves when the group spreads. */
-const GroupPlace = createContext<number | null>(null);
+export { AvatarGroup, type AvatarGroupProps } from './avatar-group.tsx';
 
 export interface AvatarProps extends ComponentProps<'span'> {
   /** xs 20, sm 24, md 32 or lg 40 px. Default: md. */
@@ -38,8 +24,15 @@ function initials(name: string, size: AvatarProps['size']): string {
 }
 
 /**
+ * The photo, named by the avatar around it. Made without JSX: a Next.js project's lint asks for its own Image
+ * wherever it reads an img tag, and a kit that runs outside Next.js too cannot use that.
+ */
+const photo = (src: string): ReactElement => createElement('img', { src, alt: '' });
+
+/**
  * A person or a team: a rounded square with a photo or initials, never a circle. Children, such as `+4`, take the
- * place of both.
+ * place of both. A server component: in an AvatarGroup, its place in the spread comes from the stylesheet and its
+ * tooltip from its name.
  */
 export function Avatar({
   size,
@@ -47,12 +40,10 @@ export function Avatar({
   name,
   presence = false,
   className,
-  style,
   children,
   'aria-label': ariaLabel,
   ...props
 }: AvatarProps): ReactElement {
-  const place = use(GroupPlace);
   const label = name ?? ariaLabel;
   return (
     <span
@@ -61,37 +52,9 @@ export function Avatar({
       className={cx('cz-avatar', className)}
       data-size={size}
       data-presence={presence ? '' : undefined}
-      data-tip={place === null ? undefined : label}
       aria-label={label}
-      style={place === null ? style : ({ ...style, '--cz-index': place } as CSSProperties)}
     >
-      {children ?? (src ? <img src={src} alt="" /> : name ? initials(name, size) : null)}
+      {children ?? (src ? photo(src) : name ? initials(name, size) : null)}
     </span>
-  );
-}
-
-export interface AvatarGroupProps extends ComponentProps<'div'> {}
-
-/** Avatars side by side. Under the pointer they spread apart and the face in hand lifts; one tooltip names each. */
-export function AvatarGroup({ className, children, ref, ...props }: AvatarGroupProps): ReactElement {
-  const own = useRef<HTMLDivElement>(null);
-  const merged = useMergedRef(own, ref);
-
-  useEffect(() => {
-    const group = own.current;
-    if (!group) return;
-    const tips = tooltips(group);
-    return () => tips.destroy();
-  }, []);
-
-  return (
-    <div {...props} ref={merged} className={cx('cz-avatar-group', className)} data-tips="">
-      {/* Places count the faces only, so a face left out by a condition leaves no gap in the spread. */}
-      {Children.toArray(children).map((child, place) => (
-        <GroupPlace key={isValidElement(child) ? child.key : place} value={place}>
-          {child}
-        </GroupPlace>
-      ))}
-    </div>
   );
 }

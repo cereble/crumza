@@ -15,7 +15,7 @@
       )
       0 0 / 300% 100% no-repeat,
       var(--cz-fill-2);
-    animation: cz-shimmer 1.55s ease-in-out infinite;
+    animation: cz-shimmer var(--cz-loop) var(--cz-ease-in-out) infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -13,7 +13,10 @@ export interface ButtonProps extends ComponentProps<'button'> {
   readonly variant?: 'solid' | 'soft' | 'ghost';
   /** Default: primary. */
   readonly tone?: 'primary' | 'neutral' | 'danger' | 'success' | 'warning' | 'info';
-  /** sm 28, md 32 or lg 40 px tall. Default: md. */
+  /**
+   * sm, md or lg: 24, 28 or 32 px tall at the default desktop density, and 28, 32 or 40 px at comfortable density
+   * (`data-cz-density="comfortable"`, and touch screens). Default: md.
+   */
   readonly size?: 'sm' | 'md' | 'lg';
   /**
    * Busy swaps the label for a spinner and ignores presses, from the keyboard too; done draws a check. The width

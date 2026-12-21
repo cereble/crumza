@@ -1,18 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
 import { openDocs } from './page.ts';
 
-let errors: string[] = [];
-
 test.beforeEach(async ({ page }) => {
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
   await openDocs(page);
 });
-
-test.afterEach(() => expect(errors).toEqual([]));
 
 /** How many times the chip added later has said it was pressed. */
 const presses = (page: Page): Promise<number> =>
@@ -50,7 +41,8 @@ test('enhance: a part added later works like one there at load, is undone when i
   const left = await page.evaluate(async () => {
     const { chip } = (window as unknown as { late: { chip: HTMLElement } }).late;
     chip.remove();
-    await new Promise((resolve) => setTimeout(resolve));
+    // A frame on, in a task of its own, the watch has heard the chip leave and undone it.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     chip.click();
     return chip.getAttribute('aria-pressed');
   });
@@ -89,7 +81,7 @@ test('enhance: what a behaviour makes is its own, so the More menu of a toolbar 
       .getElementById('tooltip')
       ?.insertAdjacentHTML(
         'beforeend',
-        `<div class="cz-toolbar" id="late-toolbar" data-overflow style="width: 120px">${buttons}</div>`,
+        `<div class="cz-toolbar" id="late-toolbar" data-overflow data-label-more="More" style="width: 120px">${buttons}</div>`,
       );
   });
   const more = page.locator('#late-toolbar .cz-toolbar-more');

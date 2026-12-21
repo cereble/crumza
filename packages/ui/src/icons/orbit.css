@@ -1,0 +1,61 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Orbit. */
+  .cz-ani-orbit {
+    --cz-ani-span: 1710ms;
+  }
+  /* The two openings line up at a quarter and three quarters of a turn. */
+  .cz-ani-orbit [data-part="rim"] {
+    --cz-ani-track: cz-ani-orbit-rim;
+  }
+  @keyframes cz-ani-orbit-rim {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.3333, 0.48, 0.6667, 0.8133);
+    }
+    25% {
+      transform: rotate(90deg);
+      animation-timing-function: cubic-bezier(0.3333, 0.1867, 0.6667, 0.52);
+    }
+    50% {
+      transform: rotate(180deg);
+      animation-timing-function: cubic-bezier(0.3333, 0.48, 0.6667, 0.8133);
+    }
+    75% {
+      transform: rotate(270deg);
+      animation-timing-function: cubic-bezier(0.3333, 0.1867, 0.6667, 0.52);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  .cz-ani-orbit [data-part="gate"] {
+    --cz-ani-track: cz-ani-orbit-rim;
+    animation-direction: reverse;
+  }
+  .cz-ani-orbit [data-part="planet"] {
+    --cz-ani-track: cz-ani-orbit-planet;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.62, 1);
+  }
+  @keyframes cz-ani-orbit-planet {
+    0% {
+      transform: rotate(0deg) translateX(0px);
+    }
+    15% {
+      transform: rotate(55deg) translateX(0px);
+    }
+    35% {
+      transform: rotate(80deg) translateX(10px);
+    }
+    65% {
+      transform: rotate(210deg) translateX(10px);
+    }
+    85% {
+      transform: rotate(235deg) translateX(0px);
+    }
+    100% {
+      transform: rotate(360deg) translateX(0px);
+    }
+  }
+}

@@ -6,11 +6,5 @@ export const hd: IconDoc = {
   group: 'Media',
   summary: 'Selects high-definition playback.',
   tags: ['hd', 'selects', 'high', 'definition', 'playback'],
-  designs: [
-    {
-      id: 'hd',
-      label: 'HD',
-      motion: 'The HD screen lifts as an underline slides into place.',
-    },
-  ],
+  motion: 'The HD screen lifts as an underline slides into place.',
 };

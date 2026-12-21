@@ -1,0 +1,125 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sleep. */
+  .cz-ani-sleep {
+    --cz-ani-span: 1740ms;
+  }
+  .cz-ani-sleep [data-part] {
+    animation-timing-function: cubic-bezier(0.41, 0, 0.42, 1);
+  }
+  .cz-ani-sleep [data-part="moon"] {
+    --cz-ani-track: cz-ani-sleep-moon;
+    transform-origin: 11.54px 12.6px;
+  }
+  @keyframes cz-ani-sleep-moon {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    15% {
+      transform: translate(-0.25px, 0.77px) rotate(10deg);
+    }
+    41% {
+      transform: translate(-0.23px, -0.22px) rotate(-21deg);
+    }
+    65% {
+      transform: translate(-0.3px, 0.59px) rotate(6deg);
+    }
+    82% {
+      transform: translate(-0.07px, -0.19px) rotate(-3deg);
+    }
+  }
+  .cz-ani-sleep [data-part="z-small"] {
+    --cz-ani-track: cz-ani-sleep-z-small, cz-ani-sleep-doze;
+    transform-origin: 10.88px 7.44px;
+  }
+  @keyframes cz-ani-sleep-z-small {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    15% {
+      transform: translateX(0.13px) rotate(-4deg);
+    }
+    37% {
+      transform: translateX(-2.67px) rotate(7deg);
+    }
+    62% {
+      transform: translateX(0.06px) rotate(-4deg);
+    }
+    79% {
+      transform: translateX(-0.14px) rotate(2deg);
+    }
+  }
+  .cz-ani-sleep [data-part="z-big"] {
+    --cz-ani-track: cz-ani-sleep-z-big, cz-ani-sleep-float;
+    transform-origin: 18.82px 5.89px;
+  }
+  @keyframes cz-ani-sleep-z-big {
+    0%,
+    1%,
+    97%,
+    100% {
+      transform: none;
+    }
+    19% {
+      transform: translateX(0.19px) rotate(-5deg);
+    }
+    40% {
+      transform: translateX(-1.44px) rotate(6deg);
+    }
+    69% {
+      transform: translateX(0.21px) rotate(-3deg);
+    }
+    84% {
+      transform: translateX(-0.19px) rotate(1deg);
+    }
+  }
+
+  @keyframes cz-ani-sleep-doze {
+    0%,
+    1%,
+    97%,
+    100% {
+      translate: none;
+    }
+    10% {
+      translate: 0 0.39px;
+    }
+    32% {
+      translate: 0 -3.01px;
+    }
+    66% {
+      translate: 0 0.23px;
+    }
+    80% {
+      translate: 0 -0.51px;
+    }
+  }
+
+  @keyframes cz-ani-sleep-float {
+    0%,
+    1%,
+    97%,
+    100% {
+      translate: none;
+    }
+    15% {
+      translate: 0 3.21px;
+    }
+    44% {
+      translate: 0 -0.99px;
+    }
+    73% {
+      translate: 0 1.15px;
+    }
+    85% {
+      translate: 0 -0.3px;
+    }
+  }
+}

@@ -8,9 +8,11 @@
   .cz-number {
     position: relative;
     display: inline-flex;
+    /* As wide as its value and steppers, in a field or a grid too, where a part with no width would stretch. */
+    inline-size: fit-content;
     align-items: center;
     gap: 2px;
-    height: var(--cz-h-md);
+    height: var(--cz-field-h);
     padding: 2px;
     box-sizing: border-box;
     border-radius: var(--cz-radius-md);
@@ -18,8 +20,11 @@
     background: var(--cz-field);
     transition: background-color var(--cz-hover) var(--cz-ease);
   }
+  /* Focused, the field keeps its light plate and draws a tone line at its foot. */
   .cz-number:focus-within {
-    background: var(--cz-field-focus);
+    background:
+      linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
+      var(--cz-field-focus);
   }
   .cz-number > input {
     width: 7ch;
@@ -83,12 +88,13 @@
     height: 14px;
     transition: scale var(--cz-lively);
   }
+  /* A focused stepper takes the focus plate, and keeps it under the pointer. */
   .cz-number-step:focus-visible:not(:disabled) {
-    background: var(--cz-tone-soft);
-    color: var(--cz-tone-11);
+    background: var(--cz-focus);
+    color: var(--cz-on-focus);
   }
   @media (hover: hover) {
-    .cz-number-step:hover:not(:disabled) {
+    .cz-number-step:not(:disabled, :focus-visible):hover {
       background: var(--cz-tone-soft);
       color: var(--cz-tone-11);
     }
@@ -101,11 +107,19 @@
       background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-press-in) var(--cz-ease);
   }
-  .cz-number-step:disabled {
-    opacity: 0.35;
+  /* A field that cannot be used fades once, as a whole; in a usable field, a stepper at its limit fades alone. */
+  .cz-number:has(> input:disabled) {
+    opacity: var(--cz-disabled);
     cursor: not-allowed;
   }
-  .cz-number-step:active svg {
+  .cz-number:not(:has(> input:disabled)) > .cz-number-step:disabled {
+    opacity: var(--cz-disabled);
+  }
+  .cz-number > input:disabled,
+  .cz-number-step:disabled {
+    cursor: not-allowed;
+  }
+  .cz-number-step:not(:disabled):active svg {
     scale: calc(1 - 0.25 * var(--cz-travel));
   }
   /*

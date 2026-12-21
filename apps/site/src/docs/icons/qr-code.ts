@@ -6,11 +6,5 @@ export const qrCode: IconDoc = {
   group: 'Devices',
   summary: 'Shows a code for scanning.',
   tags: ['qr', 'code', 'scanning'],
-  designs: [
-    {
-      id: 'qr-code',
-      label: 'QR code',
-      motion: 'The corners part for a scan from left to right, then click back into place.',
-    },
-  ],
+  motion: 'The corners part for a scan from left to right, then click back into place.',
 };

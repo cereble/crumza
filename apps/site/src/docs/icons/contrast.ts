@@ -6,11 +6,5 @@ export const contrast: IconDoc = {
   group: 'Design',
   summary: 'Balances light and dark tones.',
   tags: ['contrast', 'balances', 'light', 'dark', 'tones'],
-  designs: [
-    {
-      id: 'contrast',
-      label: 'Contrast',
-      motion: 'Two shutters part, meet on the opposite side and swing back.',
-    },
-  ],
+  motion: 'Two shutters part, meet on the opposite side and swing back.',
 };

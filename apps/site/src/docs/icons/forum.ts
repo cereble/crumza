@@ -6,11 +6,5 @@ export const forum: IconDoc = {
   group: 'Communication',
   summary: 'Opens a discussion with multiple replies.',
   tags: ['forum', 'discussion', 'multiple', 'replies'],
-  designs: [
-    {
-      id: 'forum',
-      label: 'Forum',
-      motion: 'The first bubble leans in, then slides aside as a reply appears in the second.',
-    },
-  ],
+  motion: 'The first bubble leans in, then slides aside as a reply appears in the second.',
 };

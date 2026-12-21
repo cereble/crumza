@@ -1,12 +1,6 @@
-/* Each family shares its preview, playback controls and source with the surrounding documentation. */
+/* Each icon shares its preview, playback controls and source with the surrounding documentation. */
 .docs-preview-inner:has(> .cz-ani) {
   gap: clamp(24px, 6vw, 72px);
-}
-.icons-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--cz-ink);
 }
 .icons-demo .preview-source > [data-sample] {
   min-inline-size: 0;
@@ -38,10 +32,7 @@
 [data-gallery-link] {
   margin-inline-start: auto;
 }
-.icons-choices > label {
-  min-width: var(--cz-touch-row);
-}
-:root:not(.js) :is(.icons-tools, .icons-choices),
+:root:not(.js) .icons-tools,
 :root[data-motion="reduce"] [data-icon-replay] {
   display: none;
 }

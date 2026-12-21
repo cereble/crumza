@@ -6,11 +6,5 @@ export const phoneX: IconDoc = {
   group: 'Communication',
   summary: 'Declines a call.',
   tags: ['phone', 'x', 'declines', 'call'],
-  designs: [
-    {
-      id: 'phone-x',
-      label: 'Phone x',
-      motion: 'The handset swings down and the cross dips between its two ends.',
-    },
-  ],
+  motion: 'The handset swings down and the cross dips between its two ends.',
 };

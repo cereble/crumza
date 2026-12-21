@@ -6,6 +6,7 @@ import { arrive } from './motion/arrive';
 import { desk } from './motion/desk';
 import { look } from './motion/look';
 import { springLabs } from './motion/spring-lab';
+import { search } from './search';
 
 // Every page's code. The home page adds home.js and the showcase showcase.js, each after this one.
 docsBefore();
@@ -18,6 +19,7 @@ if (nav) {
   const plate = glide(nav, { items: 'a', hover: true, selected: () => nav.querySelector('[aria-current]') });
   new MutationObserver(() => plate.select()).observe(nav, { subtree: true, attributeFilter: ['aria-current'] });
 }
+search();
 docs();
 icons();
 desk();

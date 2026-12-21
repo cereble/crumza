@@ -6,11 +6,5 @@ export const router: IconDoc = {
   group: 'Devices',
   summary: 'Configures a wireless router.',
   tags: ['router', 'configures', 'wireless'],
-  designs: [
-    {
-      id: 'router',
-      label: 'Router',
-      motion: 'The lights blink as the aerials fan out and send a signal upward.',
-    },
-  ],
+  motion: 'The lights blink as the aerials fan out and send a signal upward.',
 };

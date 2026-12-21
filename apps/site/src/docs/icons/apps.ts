@@ -6,11 +6,5 @@ export const apps: IconDoc = {
   group: 'Actions',
   summary: 'Opens the app switcher.',
   tags: ['apps', 'app', 'switcher'],
-  designs: [
-    {
-      id: 'apps',
-      label: 'Apps',
-      motion: 'The center tile tilts as the others form a ring and snap back.',
-    },
-  ],
+  motion: 'The center tile tilts as the others form a ring and snap back.',
 };

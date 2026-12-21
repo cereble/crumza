@@ -1,0 +1,174 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Sun behind clouds. */
+  .cz-ani-sun-behind-clouds {
+    --cz-ani-span: 1580ms;
+  }
+  .cz-ani-sun-behind-clouds [data-part="dawn"] {
+    --cz-ani-track: cz-ani-sun-behind-clouds-dawn;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-sun-behind-clouds-dawn {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    18% {
+      transform: translate(-0.97px, 1.05px) rotate(-5.8deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    44% {
+      transform: translate(0.69px, -1.36px) rotate(5.3deg);
+    }
+    61% {
+      transform: translate(0.94px, -0.69px) rotate(3.42deg);
+    }
+    77% {
+      transform: translate(-0.37px, 0.31px) rotate(-2.42deg);
+    }
+    89% {
+      transform: translate(0.07px, -0.07px) rotate(0.56deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-sun-behind-clouds [data-part="west"] {
+    --cz-ani-track: cz-ani-sun-behind-clouds-west;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-sun-behind-clouds-west {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    20% {
+      transform: rotate(15deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    49% {
+      transform: rotate(-14deg);
+    }
+    66% {
+      transform: rotate(-4deg);
+    }
+    81% {
+      transform: rotate(4deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-sun-behind-clouds [data-part="left"] {
+    --cz-ani-track: cz-ani-sun-behind-clouds-left;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-sun-behind-clouds-left {
+    0%,
+    2% {
+      transform: rotate(0deg);
+    }
+    19% {
+      transform: rotate(7.5deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    45% {
+      transform: rotate(-6.5deg);
+    }
+    61% {
+      transform: rotate(-2deg);
+    }
+    78% {
+      transform: rotate(2deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-sun-behind-clouds [data-part="right"] {
+    --cz-ani-track: cz-ani-sun-behind-clouds-right;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-sun-behind-clouds-right {
+    0%,
+    3% {
+      transform: rotate(0deg);
+    }
+    21% {
+      transform: rotate(-7.5deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    47% {
+      transform: rotate(6.5deg);
+    }
+    63% {
+      transform: rotate(2deg);
+    }
+    80% {
+      transform: rotate(-2deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-sun-behind-clouds [data-part="east"] {
+    --cz-ani-track: cz-ani-sun-behind-clouds-east;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-sun-behind-clouds-east {
+    0%,
+    2% {
+      transform: rotate(0deg);
+    }
+    22% {
+      transform: rotate(-15deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    51% {
+      transform: rotate(14deg);
+    }
+    68% {
+      transform: rotate(4deg);
+    }
+    83% {
+      transform: rotate(-4deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-sun-behind-clouds [data-part="horizon"] {
+    --cz-ani-track: cz-ani-sun-behind-clouds-horizon;
+    transform-origin: 12px 17px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-sun-behind-clouds-horizon {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    17% {
+      transform: translate(0.56px, -0.19px) rotate(1.33deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    47% {
+      transform: translate(-0.76px, 0.47px) rotate(-2.12deg);
+    }
+    64% {
+      transform: translate(-0.46px, 0.26px) rotate(-1.52deg);
+    }
+    82% {
+      transform: translate(0.34px, -0.13px) rotate(0.86deg);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+}

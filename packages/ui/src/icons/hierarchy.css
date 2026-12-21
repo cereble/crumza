@@ -1,0 +1,75 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Hierarchy. */
+  .cz-ani-hierarchy {
+    --cz-ani-span: 1440ms;
+  }
+  /* Turn around the lower fork and recenter as it moves. All three nodes counterturn together. */
+  .cz-ani-hierarchy [data-part="branch"] {
+    --cz-ani-track: cz-ani-hierarchy-branch;
+    transform-origin: 12px 17.4px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-hierarchy-branch {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    11% {
+      transform: translate(-0.271px, 0.24px) rotate(4deg);
+    }
+    45% {
+      transform: translate(6.303px, -5.58px) rotate(-93deg);
+    }
+    52%,
+    58% {
+      transform: translate(6.1px, -5.4px) rotate(-90deg);
+    }
+    89% {
+      transform: translate(-0.169px, 0.15px) rotate(2.5deg);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-hierarchy [data-part="root"] {
+    --cz-ani-track: cz-ani-hierarchy-node;
+    transform-origin: 12px 5.34px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-hierarchy-node {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(-4deg);
+    }
+    45% {
+      transform: rotate(93deg);
+    }
+    52%,
+    58% {
+      transform: rotate(90deg);
+    }
+    89% {
+      transform: rotate(-2.5deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-hierarchy [data-part="left"] {
+    --cz-ani-track: cz-ani-hierarchy-node;
+    transform-origin: 6.55px 18.16px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  .cz-ani-hierarchy [data-part="right"] {
+    --cz-ani-track: cz-ani-hierarchy-node;
+    transform-origin: 17.45px 18.16px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+}

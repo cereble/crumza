@@ -1,0 +1,152 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Salad plate. */
+  .cz-ani-salad-plate {
+    --cz-ani-span: 1500ms;
+  }
+  .cz-ani-salad-plate [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-salad-plate [data-part="plate"] {
+    --cz-ani-track: cz-ani-salad-plate-plate;
+  }
+  @keyframes cz-ani-salad-plate-plate {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translate(-0.19px, 0.21px) rotate(-27deg);
+    }
+    43% {
+      transform: translate(0.12px, -0.17px) rotate(85deg);
+    }
+    54% {
+      transform: translate(0.23px, 0.03px) rotate(90deg);
+    }
+    75% {
+      transform: translate(-0.19px, 0.16px) rotate(-9deg);
+    }
+    86% {
+      transform: translate(0.08px, -0.09px) rotate(5deg);
+    }
+    95% {
+      transform: translate(0px, 0.06px) rotate(-1deg);
+    }
+  }
+  .cz-ani-salad-plate [data-part="lettuce"] {
+    --cz-ani-track: cz-ani-salad-plate-lettuce;
+    transform-origin: 9.45px 9.6px;
+  }
+  @keyframes cz-ani-salad-plate-lettuce {
+    0%,
+    100% {
+      transform: none;
+    }
+    13% {
+      transform: translate(-0.08px, 0.03px) rotate(-8deg);
+    }
+    27% {
+      transform: translate(-0.08px, 0.01px) rotate(-10deg);
+    }
+    44% {
+      transform: translate(0.17px, -0.11px) rotate(18deg);
+    }
+    54% {
+      transform: translate(0.02px, -0.16px) rotate(11deg);
+    }
+    67% {
+      transform: translate(-0.08px, -0.03px) rotate(12deg);
+    }
+    77% {
+      transform: translate(-0.16px, 0.05px) rotate(-11deg);
+    }
+    91% {
+      transform: translate(0.11px, -0.05px) rotate(5deg);
+    }
+  }
+  .cz-ani-salad-plate [data-part="tomato"] {
+    --cz-ani-track: cz-ani-salad-plate-tomato;
+  }
+  @keyframes cz-ani-salad-plate-tomato {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(-0.43px, 0.8px);
+    }
+    29% {
+      transform: translate(0.53px, -0.68px);
+    }
+    39% {
+      transform: translate(0.07px, 0.36px);
+    }
+    55% {
+      transform: translate(-0.9px, 0.93px);
+    }
+    73% {
+      transform: translate(0.38px, -0.59px);
+    }
+    87% {
+      transform: translate(-0.27px, 0.31px);
+    }
+  }
+  .cz-ani-salad-plate [data-part="seed"] {
+    --cz-ani-track: cz-ani-salad-plate-seed;
+    transform-origin: 8.71px 16.75px;
+  }
+  @keyframes cz-ani-salad-plate-seed {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translate(0.71px, 0.52px) rotate(-34deg);
+    }
+    31% {
+      transform: translate(0.58px, -0.06px) rotate(50deg);
+    }
+    38% {
+      transform: translate(-0.24px, -0.28px) rotate(31deg);
+    }
+    52% {
+      transform: translate(-0.43px, -0.51px) rotate(-27deg);
+    }
+    71% {
+      transform: translate(0.76px, 0.28px) rotate(16deg);
+    }
+    82% {
+      transform: translate(0.18px, 0.01px) rotate(-12deg);
+    }
+  }
+  .cz-ani-salad-plate [data-part="sprout"] {
+    --cz-ani-track: cz-ani-salad-plate-sprout;
+    transform-origin: 16.78px 8.85px;
+  }
+  @keyframes cz-ani-salad-plate-sprout {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translate(-0.21px, -0.56px) rotate(56deg);
+    }
+    38% {
+      transform: translate(0.49px, 0.41px) rotate(-27deg);
+    }
+    52% {
+      transform: translate(-0.06px, -0.06px) rotate(-43deg);
+    }
+    63% {
+      transform: translate(0.14px, -0.43px) rotate(-31deg);
+    }
+    76% {
+      transform: translate(0.17px, 0.38px) rotate(24deg);
+    }
+    91% {
+      transform: translate(-0.02px, -0.21px) rotate(-4deg);
+    }
+  }
+}

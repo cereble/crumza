@@ -114,7 +114,8 @@ export function Example() {
   html: [
     'Each item is a <code>&lt;details&gt;</code> with its <code>&lt;summary&gt;</code>, then a <code>.cz-accordion-panel</code> holding a <code>.cz-accordion-body</code>. The panel is the part that opens and closes.',
     '<code>enhance()</code> wires every <code>.cz-accordion</code>. <code>accordion(root)</code> wires one and returns a function that undoes it.',
-    'While an item moves it carries <code>data-opening</code> or <code>data-closing</code>, and a press on it is ignored until it lands.',
+    'While an item moves it carries <code>data-opening</code> or <code>data-closing</code>. A press during the motion takes it back from where it got to, so no press is lost; React does the same.',
+    'Items added later open and close like the first ones.',
   ],
   keyboard: [
     ['Enter or Space', 'Opens or closes the focused item.'],
@@ -127,5 +128,6 @@ export function Example() {
   ],
   notes: [
     '<code>Accordion</code> holds <code>AccordionItem</code>s, each a native <code>&lt;details&gt;</code> whose panel opens on a spring and closes quicker. Under reduced motion they open and close at once.',
+    "An <code>AccordionItem</code>'s <code>onToggle</code> hears only its own item, not an item or a details element nested inside it.",
   ],
 };

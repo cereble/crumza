@@ -22,6 +22,37 @@ export function transitionPanel(panel: Element, step = 1): Promise<void> {
 
 // The page a link in a persistent bar leads to, kept until that page shows, so it knows it came from a peer.
 const PEER = 'cz-page-peer';
+
+// Session storage throws where the page may not keep anything (a sandboxed frame, some privacy modes); there the
+// next page simply does not know it came from a peer.
+const session = {
+  get: (key: string): string | null => {
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set: (key: string, value: string): void => {
+    try {
+      window.sessionStorage.setItem(key, value);
+    } catch {}
+  },
+  remove: (key: string): void => {
+    try {
+      window.sessionStorage.removeItem(key);
+    } catch {}
+  },
+};
+
+/**
+ * The part of the Navigation API used here. TypeScript 5's DOM types leave `navigation` off `Window`, so it is read
+ * through this, which the browser's own type also satisfies.
+ */
+interface PageNavigation extends EventTarget {
+  readonly activation?: NavigationActivation | null;
+}
+const pageNavigation = (): PageNavigation | undefined => (window as { navigation?: PageNavigation }).navigation;
 const address = (url: URL): string => url.origin + url.pathname + url.search;
 
 // Links whose pages are peers: those in a persistent bar, and any list marked data-cz-peers (a menu of sibling pages).
@@ -34,7 +65,7 @@ const barNavs = (): Element[] =>
   );
 
 /** Whether a link without a query owns a path: the same path, or a whole segment above it (the root only itself). */
-const owns = (link: HTMLAnchorElement, path: string): boolean => {
+export const owns = (link: Pick<HTMLAnchorElement, 'pathname' | 'search'>, path: string): boolean => {
   if (link.search) return false;
   if (link.pathname === '/' || link.pathname === path) return link.pathname === path;
   return path.startsWith(link.pathname.endsWith('/') ? link.pathname : `${link.pathname}/`);
@@ -81,15 +112,15 @@ export function pageTransitions(): Disposer {
   const controller = new AbortController();
   const { signal } = controller;
   const root = document.documentElement;
-  // The bars as this page drew them, put back when the browser restores this page from its cache or a navigation fails.
-  const drawn = barNavs()
-    .flatMap((nav) => [...nav.querySelectorAll('a[href]')])
-    .map((link) => [link, link.getAttribute('aria-current')] as const);
+  // The bars as this page drew them, put back when the browser restores this page from its cache or a navigation
+  // fails. They are read when a link is pressed, not here: this can run before the bars are parsed.
+  let drawn: (readonly [link: Element, current: string | null])[] = [];
   const redraw = (): void => {
     for (const [link, value] of drawn) {
       if (value === null) link.removeAttribute('aria-current');
       else link.setAttribute('aria-current', value);
     }
+    drawn = [];
   };
   // The address a peer link was pressed for; the flag is written only once that navigation commits.
   let pressed: string | null = null;
@@ -102,6 +133,12 @@ export function pageTransitions(): Disposer {
       if ((link.target && link.target !== '_self') || link.origin !== location.origin) return;
       const target = new URL(link.href);
       if (address(target) === address(new URL(location.href))) return;
+      // A second press before the first page arrives keeps the bars as the page drew them.
+      if (pressed === null) {
+        drawn = barNavs()
+          .flatMap((nav) => [...nav.querySelectorAll('a[href]')])
+          .map((each) => [each, each.getAttribute('aria-current')] as const);
+      }
       markPlace(target);
       pressed = address(target);
     },
@@ -112,10 +149,11 @@ export function pageTransitions(): Disposer {
     (event) => {
       pressed = null;
       if (event.persisted) redraw();
+      else drawn = [];
     },
     { signal },
   );
-  window.navigation?.addEventListener(
+  pageNavigation()?.addEventListener(
     'navigateerror',
     () => {
       pressed = null;
@@ -125,8 +163,8 @@ export function pageTransitions(): Disposer {
   );
   const prepare = (view: ViewTransition | null, route: NavigationActivation | null, leaving: boolean) => {
     // A page reached from a persistent bar is a peer of the last one; the flag holds only for the page it named.
-    const peer = !leaving && sessionStorage.getItem(PEER) === address(new URL(location.href));
-    if (!leaving) sessionStorage.removeItem(PEER);
+    const peer = !leaving && session.get(PEER) === address(new URL(location.href));
+    if (!leaving) session.remove(PEER);
     if (!view) return;
     // Skipping a transition (including a very fast second navigation) rejects ready.
     void view.ready.catch(() => {});
@@ -169,14 +207,14 @@ export function pageTransitions(): Disposer {
     (event) => {
       // Where the browser names the destination, only the pressed one counts; the next page checks the flag anyway.
       const next = event.activation?.entry.url;
-      if (pressed && (!next || address(new URL(next)) === pressed)) sessionStorage.setItem(PEER, pressed);
+      if (pressed && (!next || address(new URL(next)) === pressed)) session.set(PEER, pressed);
       prepare(event.viewTransition, event.activation, true);
     },
     { signal },
   );
   window.addEventListener(
     'pagereveal',
-    (event) => prepare(event.viewTransition, window.navigation?.activation ?? null, false),
+    (event) => prepare(event.viewTransition, pageNavigation()?.activation ?? null, false),
     { signal },
   );
   return () => controller.abort();

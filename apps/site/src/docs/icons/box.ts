@@ -6,11 +6,5 @@ export const box: IconDoc = {
   group: 'Objects',
   summary: 'Stores items in a container.',
   tags: ['box', 'stores', 'items', 'container'],
-  designs: [
-    {
-      id: 'box',
-      label: 'Box',
-      motion: 'The flaps open in turn and a spark rises before they fold shut.',
-    },
-  ],
+  motion: 'The flaps open in turn and a spark rises before they fold shut.',
 };

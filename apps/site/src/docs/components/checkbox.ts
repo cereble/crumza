@@ -138,4 +138,10 @@ export function Example() {
     'Radios come with this item: see <a href="/docs/components/radio-group/">Radio group</a>.',
     'With less motion, the box does not squeeze; the tick still draws.',
   ],
+  mistakes: [
+    'A <code>Checkbox</code> with <code>checked</code> changes only when you change it; pass <code>onCheckedChange</code>, which gets the new state as a boolean (<code>onChange</code> gets the event), or use <code>defaultChecked</code>.',
+    "Writing <code>indeterminate</code> as an attribute does nothing, as HTML has no such attribute; set the input's <code>indeterminate</code> property from a script, and again after each click, which clears it.",
+    'An input in a <code>.cz-box</code> without the SVG after it fills when checked but draws no tick; copy the whole <code>.cz-box</code>, with its <code>.cz-tick</code> and <code>.cz-dash</code> paths.',
+    'A checkbox with no text has no name; give it an <code>aria-label</code>, which in React goes to the input like every native prop.',
+  ],
 };

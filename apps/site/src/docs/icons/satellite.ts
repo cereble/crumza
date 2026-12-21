@@ -6,11 +6,5 @@ export const satellite: IconDoc = {
   group: 'Devices',
   summary: 'Displays a satellite connection.',
   tags: ['satellite', 'displays', 'connection'],
-  designs: [
-    {
-      id: 'satellite',
-      label: 'Satellite',
-      motion: 'The satellite tracks a signal, steadies and sends a pulse outward.',
-    },
-  ],
+  motion: 'The satellite tracks a signal, steadies and sends a pulse outward.',
 };

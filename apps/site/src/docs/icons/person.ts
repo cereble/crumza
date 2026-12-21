@@ -6,11 +6,5 @@ export const person: IconDoc = {
   group: 'People',
   summary: 'Represents an individual.',
   tags: ['person', 'individual', 'human', 'user', 'standing', 'wave', 'waving', 'hello', 'greeting'],
-  designs: [
-    {
-      id: 'person',
-      label: 'Person',
-      motion: 'The figure leans to one side and waves twice.',
-    },
-  ],
+  motion: 'The figure leans to one side and waves twice.',
 };

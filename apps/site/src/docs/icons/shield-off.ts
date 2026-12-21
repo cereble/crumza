@@ -6,11 +6,5 @@ export const shieldOff: IconDoc = {
   group: 'Actions',
   summary: 'Disables protection for this item.',
   tags: ['shield', 'off', 'disables', 'protection', 'item'],
-  designs: [
-    {
-      id: 'shield-off',
-      label: 'Shield off',
-      motion: 'The slash pulls back and slices the shield in two.',
-    },
-  ],
+  motion: 'The slash pulls back and slices the shield in two.',
 };

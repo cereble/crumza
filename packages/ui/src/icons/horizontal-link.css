@@ -1,0 +1,114 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Horizontal link. */
+  .cz-ani-horizontal-link {
+    --cz-ani-span: 1250ms;
+  }
+  .cz-ani-horizontal-link [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.37, 1);
+  }
+  .cz-ani-horizontal-link [data-part="left"] {
+    --cz-ani-track: cz-ani-horizontal-link-left;
+    transform-origin: 8.5px 12px;
+  }
+  @keyframes cz-ani-horizontal-link-left {
+    0%,
+    90%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: translate(0px, 0.94px) rotate(-5deg);
+    }
+    24% {
+      transform: translate(0px, -3.9px) rotate(13deg);
+    }
+    42% {
+      transform: translate(0px, 2.25px) rotate(-9deg);
+    }
+    57% {
+      transform: translate(0px, -1.22px) rotate(5deg);
+    }
+    72% {
+      transform: translate(0px, 0.62px) rotate(-2deg);
+    }
+  }
+  .cz-ani-horizontal-link [data-part="right"] {
+    --cz-ani-track: cz-ani-horizontal-link-right;
+    transform-origin: 15.5px 12px;
+  }
+  @keyframes cz-ani-horizontal-link-right {
+    0%,
+    6%,
+    100% {
+      transform: none;
+    }
+    19% {
+      transform: translate(0px, 0.92px) rotate(5deg);
+    }
+    39% {
+      transform: translate(0px, -3.9px) rotate(-13deg);
+    }
+    55% {
+      transform: translate(0px, 2.55px) rotate(9deg);
+    }
+    72% {
+      transform: translate(0px, -1.14px) rotate(-5deg);
+    }
+    85% {
+      transform: translate(0px, 0.48px) rotate(2deg);
+    }
+  }
+  .cz-ani-horizontal-link [data-part="crest"] {
+    --cz-ani-track: cz-ani-horizontal-link-crest;
+  }
+  @keyframes cz-ani-horizontal-link-crest {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(0px, 0.53px);
+    }
+    29% {
+      transform: translate(0px, -2.41px);
+    }
+    53% {
+      transform: translate(0px, 1.18px);
+    }
+    68% {
+      transform: translate(0px, -0.46px);
+    }
+    80% {
+      transform: translate(0px, 0.22px);
+    }
+  }
+  .cz-ani-horizontal-link [data-part="pin"] {
+    --cz-ani-track: cz-ani-horizontal-link-pin;
+  }
+  @keyframes cz-ani-horizontal-link-pin {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(-7deg);
+    }
+    21% {
+      transform: rotate(41deg);
+    }
+    40% {
+      transform: rotate(-48deg);
+    }
+    57% {
+      transform: rotate(22deg);
+    }
+    73% {
+      transform: rotate(-10deg);
+    }
+    86% {
+      transform: rotate(3deg);
+    }
+  }
+}

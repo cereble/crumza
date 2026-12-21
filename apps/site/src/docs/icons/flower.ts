@@ -6,11 +6,5 @@ export const flower: IconDoc = {
   group: 'Nature',
   summary: 'Marks a garden or a floral design.',
   tags: ['flower', 'garden', 'floral', 'design'],
-  designs: [
-    {
-      id: 'flower',
-      label: 'Flower',
-      motion: 'The petals open in turn and two grains of pollen drift away.',
-    },
-  ],
+  motion: 'The petals open in turn and two grains of pollen drift away.',
 };

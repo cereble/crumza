@@ -2,6 +2,38 @@ import { animate, EASE_OUT } from './animate.ts';
 import { calm, type Disposer, inBrowser } from './env.ts';
 import { SPRING, Spring, springEasing } from './spring.ts';
 
+const separators = new Map<string, { readonly group: string; readonly decimal: string }>();
+
+/**
+ * Reads a number written for people in `locale` (the page's by default, as `toLocaleString` writes it): group
+ * separators dropped, the decimal mark understood, any unit around it ignored. A minus anywhere before the digits
+ * makes it negative (`-$1,200.00`, `$-5`, `−3`), and so do brackets around it, as accounts write it (`($3.00)`). NaN
+ * when there is none.
+ */
+export function readNumber(text: string, locale?: string): number {
+  const key = locale ?? '';
+  let marks = separators.get(key);
+  if (!marks) {
+    const parts = new Intl.NumberFormat(locale).formatToParts(-12345.6);
+    marks = {
+      group: parts.find((part) => part.type === 'group')?.value ?? ',',
+      decimal: parts.find((part) => part.type === 'decimal')?.value ?? '.',
+    };
+    separators.set(key, marks);
+  }
+  const plain = text
+    .replaceAll(marks.group, '')
+    .replace(/\s/g, '')
+    .replaceAll(marks.decimal, '.')
+    .replace(/[\u2212\u2012\u2013\uFE63\uFF0D]/g, '-');
+  const match = /\d+\.?\d*|\.\d+/.exec(plain);
+  if (!match) return Number.NaN;
+  const before = plain.slice(0, match.index);
+  const after = plain.slice(match.index + match[0].length);
+  const negative = before.includes('-') || (before.includes('(') && after.includes(')'));
+  return (negative ? -1 : 1) * Number(match[0]);
+}
+
 /**
  * Rolls the text of `element` to `value`: the old value slides out, the new one slides in from the side it came
  * from. Only the new value is read out. Resolves when the new value has landed.
@@ -15,8 +47,7 @@ export async function roll(element: HTMLElement, value: string | number): Promis
     element.textContent = next;
     return;
   }
-  const read = (text: string) => Number.parseFloat(text.replaceAll(',', ''));
-  const up = read(next) >= read(previous) || Number.isNaN(read(next));
+  const up = readNumber(next) >= readNumber(previous) || Number.isNaN(readNumber(next));
   const spring = springEasing(SPRING.snappy);
   const transitions: Promise<void>[] = [];
   const pair = (parent: HTMLElement, from: string, to: string, delay = 0): void => {
@@ -71,25 +102,69 @@ export async function roll(element: HTMLElement, value: string | number): Promis
 }
 
 export interface CountOptions {
-  /** Formats each frame's value; the default rounds to a whole number. */
+  /** Formats each frame's value; the default rounds to a whole number in the page's locale. */
   readonly format?: (value: number) => string;
-  /** Starting value; defaults to the number currently shown. */
+  /**
+   * Starting value. By default the count carries on from the number it last showed, or reads the number in the
+   * element's text the first time. A count already on its way keeps its speed when `from` is where it is.
+   */
   readonly from?: number;
 }
 
-/** Counts the number shown in `element` up or down to `to` on a spring. Returns a function that stops it. */
+interface Count {
+  readonly spring: Spring;
+  format: (value: number) => string;
+  /** The latest call, the only one whose stop counts. */
+  latest: number;
+  stopping: boolean;
+}
+
+// One count per element: a new target turns the running count, keeping its speed, rather than starting a second
+// count that fights the first. It stays after the count ends, holding the last number it showed.
+const counts = new WeakMap<HTMLElement, Count>();
+let calls = 0;
+
+/**
+ * Counts the number shown in `element` up or down to `to` on a spring. Calling it again before it lands turns the
+ * same count toward the new number. Returns a function that stops it; a stop followed at once by a new count on the
+ * same element, as a React effect's cleanup and rerun are, hands the count over without losing its speed.
+ */
 export function countTo(element: HTMLElement, to: number, options: CountOptions = {}): Disposer {
   const format = options.format ?? ((value: number) => Math.round(value).toLocaleString());
-  const from = options.from ?? (Number.parseFloat((element.textContent ?? '').replace(/[^\d.-]/g, '')) || 0);
-  const spring = new Spring(from, {
-    config: SPRING.smooth,
-    precision: Math.max(0.001, Math.abs(to - from) / 10_000),
-    onUpdate: (value) => {
-      element.textContent = format(value);
-    },
-  });
+  let count = counts.get(element);
+  if (!count) {
+    const start = options.from ?? (readNumber(element.textContent ?? '') || 0);
+    const made: Count = {
+      spring: new Spring(start, {
+        config: SPRING.smooth,
+        element,
+        onUpdate: (value) => {
+          element.textContent = made.format(value);
+        },
+      }),
+      format,
+      latest: 0,
+      stopping: false,
+    };
+    count = made;
+    counts.set(element, count);
+  }
+  const { spring } = count;
+  count.format = format;
+  count.stopping = false;
+  const mine = ++calls;
+  count.latest = mine;
+  if (options.from !== undefined && Math.abs(options.from - spring.value) > spring.precision) spring.jump(options.from);
+  spring.precision = Math.max(0.001, Math.abs(to - spring.value) / 10_000);
   spring.to(to);
-  return () => spring.stop();
+  const held = count;
+  return () => {
+    if (held.latest !== mine) return;
+    held.stopping = true;
+    queueMicrotask(() => {
+      if (held.stopping && held.latest === mine) spring.stop();
+    });
+  };
 }
 
 /** A short, damped shake for a value that cannot be taken. */
@@ -112,18 +187,24 @@ export function shake(element: Element): Promise<void> {
 
 /**
  * A soft light that follows a mouse or a pen over elements matching `selector`, through --cz-mx and --cz-my; a finger
- * never hovers, so it leaves the light alone. One listener for the whole page, throttled to animation frames.
+ * never hovers, so it leaves the light alone. One listener for the whole page, throttled to animation frames. Its
+ * disposer takes the light off every element it lit, putting back any --cz-mx and --cz-my they had.
  */
 export function spotlight(selector: string, root?: Document | HTMLElement): Disposer {
   if (!inBrowser) return () => {};
   const target = root ?? document;
   let pending: { element: HTMLElement; x: number; y: number } | null = null;
   let frame = 0;
+  // Each element lit, with what its two properties held before.
+  const lit = new Map<HTMLElement, readonly [string, string]>();
   const flush = (): void => {
     frame = 0;
     if (!pending) return;
     const { element, x, y } = pending;
     pending = null;
+    if (!lit.has(element)) {
+      lit.set(element, [element.style.getPropertyValue('--cz-mx'), element.style.getPropertyValue('--cz-my')]);
+    }
     const rect = element.getBoundingClientRect();
     element.style.setProperty('--cz-mx', `${x - rect.left}px`);
     element.style.setProperty('--cz-my', `${y - rect.top}px`);
@@ -144,5 +225,14 @@ export function spotlight(selector: string, root?: Document | HTMLElement): Disp
   return () => {
     controller.abort();
     cancelAnimationFrame(frame);
+    for (const [element, before] of lit) {
+      before.forEach((value, i) => {
+        const name = i === 0 ? '--cz-mx' : '--cz-my';
+        if (value) element.style.setProperty(name, value);
+        else element.style.removeProperty(name);
+      });
+      if (element.getAttribute('style') === '') element.removeAttribute('style');
+    }
+    lit.clear();
   };
 }

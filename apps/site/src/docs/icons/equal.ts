@@ -18,11 +18,5 @@ export const equal: IconDoc = {
     'values',
     'match',
   ],
-  designs: [
-    {
-      id: 'equal',
-      label: 'Equal',
-      motion: 'The bars meet on the left for less than, then on the right for greater than, before settling level.',
-    },
-  ],
+  motion: 'The bars meet on the left for less than, then on the right for greater than, before settling level.',
 };

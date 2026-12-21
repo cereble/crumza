@@ -6,11 +6,5 @@ export const folderUser: IconDoc = {
   group: 'Files',
   summary: 'Opens a personal folder.',
   tags: ['folder', 'user', 'personal'],
-  designs: [
-    {
-      id: 'folder-user',
-      label: 'Folder user',
-      motion: 'The portrait leans aside to reveal two lines of contact details.',
-    },
-  ],
+  motion: 'The portrait leans aside to reveal two lines of contact details.',
 };

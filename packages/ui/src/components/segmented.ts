@@ -10,12 +10,19 @@ export function segmented(root: HTMLElement): Disposer {
     selected: () => root.querySelector('input:checked')?.closest('label'),
   });
   const controller = new AbortController();
-  root.addEventListener('change', () => plate.select(), { signal: controller.signal });
+  const { signal } = controller;
+  root.addEventListener('change', () => plate.select(), { signal });
   // A form reset puts the value back without an input event, so this follows once the reset is done.
-  root.closest('form')?.addEventListener('reset', () => window.setTimeout(() => plate.select()), {
-    signal: controller.signal,
-  });
-  return combine([() => controller.abort(), plate.destroy]);
+  let resetting = 0;
+  root.closest('form')?.addEventListener(
+    'reset',
+    () => {
+      window.clearTimeout(resetting);
+      resetting = window.setTimeout(() => plate.select());
+    },
+    { signal },
+  );
+  return combine([() => controller.abort(), () => window.clearTimeout(resetting), plate.destroy]);
 }
 
 /** Wires this component for `enhance()`. */

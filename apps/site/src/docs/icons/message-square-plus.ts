@@ -6,11 +6,5 @@ export const messageSquarePlus: IconDoc = {
   group: 'Communication',
   summary: 'Starts a new message.',
   tags: ['message plus', 'new message', 'comment', 'add comment', 'chat', 'compose', 'typing', 'notch'],
-  designs: [
-    {
-      id: 'message-square-plus-3',
-      label: 'Message square plus 3',
-      motion: 'The plus taps the corner and the text opens up for a new line.',
-    },
-  ],
+  motion: 'The plus taps the corner and the text opens up for a new line.',
 };

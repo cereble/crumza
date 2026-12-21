@@ -20,6 +20,14 @@ const toNumber = (text: string, fallback: number): number => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
+/** The words a number field says, in the page's language: the names of its steppers. */
+export interface NumberFieldLabels {
+  /** The step down's name, such as "Decrease" or "Fewer seats". */
+  readonly decrease: string;
+  /** The step up's name, such as "Increase" or "More seats". */
+  readonly increase: string;
+}
+
 export interface NumberFieldProps
   extends Omit<ComponentProps<'input'>, 'type' | 'min' | 'max' | 'step' | 'value' | 'defaultValue' | 'onChange'> {
   /** The lowest value. Default: none. */
@@ -32,13 +40,25 @@ export interface NumberFieldProps
   readonly value?: number;
   /** The value at first, when the field keeps its own. Default: 0, or the nearer limit when 0 is out of range. */
   readonly defaultValue?: number;
+  /** Called with each new number. An emptied field calls nothing until a number is typed or stepped to. */
   readonly onValueChange?: (value: number) => void;
+  /** The names of the steppers, in the page's language. */
+  readonly labels: NumberFieldLabels;
+  /** Keeps the value: the arrow keys do nothing and both steppers rest. Default: false. */
+  readonly readOnly?: boolean;
+}
+
+/** What is being typed, and the value it was typed over, so a new value from outside shows instead. */
+interface Draft {
+  readonly text: string;
+  readonly over: number;
 }
 
 /**
  * A number field steps a number. Holding a stepper repeats, faster the longer it is held; the arrow keys step and
  * Shift steps by ten. The value rolls to the next number; at a limit the field shakes and that stepper rests. A typed
- * value out of range is pulled back in when the field is left. Every other prop goes to the input.
+ * value out of range is pulled back in when the field is left; an emptied field stays empty, so a required one holds
+ * its form back. A read-only field keeps its value. Every other prop goes to the input.
  */
 export function NumberField({
   min,
@@ -47,7 +67,9 @@ export function NumberField({
   value,
   defaultValue,
   onValueChange,
+  labels,
   disabled,
+  readOnly,
   inputMode,
   ref,
   onKeyDown,
@@ -58,13 +80,20 @@ export function NumberField({
   const high = max ?? Number.POSITIVE_INFINITY;
   const places = decimals(step);
   const clamp = (next: number): number => Math.min(high, Math.max(low, next));
-  const format = (next: number): string => next.toFixed(places);
+  // A value that rounds to zero is written as zero, never -0, and the parent never hears -0.
+  const format = (next: number): string => {
+    const text = next.toFixed(places);
+    return Number(text) === 0 ? text.replace('-', '') : text;
+  };
+  const tidy = (next: number): number => (next === 0 ? 0 : next);
   const fallback = defaultValue ?? clamp(0);
   const [current, select] = useControllable(value, fallback, onValueChange);
-  // What is being typed stays as typed until the field is left; the rest of the time the field shows the value.
-  const [draft, setDraft] = useState<string | null>(null);
-  const text = draft ?? format(current);
+  // What is being typed stays as typed until the field is left, while the value is the one it was typed over; the
+  // rest of the time, and once the value changes from outside, the field shows the value.
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const text = draft && Object.is(draft.over, current) ? draft.text : format(current);
   const shown = toNumber(text, 0);
+  const locked = disabled === true || readOnly === true;
   const own = useRef<HTMLInputElement>(null);
   const merged = useMergedRef(own, ref);
   const root = useRef<HTMLDivElement>(null);
@@ -76,8 +105,9 @@ export function NumberField({
   const settle = useRef(0);
   const repeat = useRef(0);
 
-  // Steps the value and says so with true; at a limit the field shakes instead.
+  // Steps the value and says so with true; at a limit the field shakes instead. A read-only field does not move.
   const nudge = (direction: 1 | -1, times = 1): boolean => {
+    if (locked) return false;
     const next = clamp(Number((shown + direction * step * times).toFixed(places)));
     const field = root.current;
     if (next === shown) {
@@ -91,7 +121,7 @@ export function NumberField({
       settle.current = window.setTimeout(() => setRolling(false), 420);
     }
     setDraft(null);
-    select(next);
+    select(tidy(next));
     return true;
   };
   // A held stepper repeats, faster the longer it is held, until it reaches a limit.
@@ -102,28 +132,23 @@ export function NumberField({
       if (latest.current(direction)) hold(direction, Math.max(35, wait * 0.8));
     }, wait);
   };
-  const stepper = (direction: 1 | -1) => ({
-    onPointerDown: (event: PointerEvent<HTMLButtonElement>): void => {
-      if (event.button !== 0) return;
-      // The steppers leave focus where it was.
-      event.preventDefault();
-      // A finger is held by the stepper it pressed; let go, sliding off the stepper stops the repeat as a pointer does.
-      const button = event.currentTarget;
-      if (event.pointerType === 'touch' && button.hasPointerCapture(event.pointerId)) {
-        button.releasePointerCapture(event.pointerId);
-      }
-      stop();
-      nudge(direction);
-      hold(direction, 400);
-    },
-    onPointerUp: stop,
-    onPointerLeave: stop,
-    onPointerCancel: stop,
-    // A click with no press behind it comes from assistive technology.
-    onClick: (event: MouseEvent<HTMLButtonElement>): void => {
-      if (event.detail === 0) nudge(direction);
-    },
-  });
+  const press = (event: PointerEvent<HTMLButtonElement>, direction: 1 | -1): void => {
+    if (event.button !== 0) return;
+    // The steppers leave focus where it was.
+    event.preventDefault();
+    // A finger is held by the stepper it pressed; let go, sliding off the stepper stops the repeat as a pointer does.
+    const button = event.currentTarget;
+    if (event.pointerType === 'touch' && button.hasPointerCapture(event.pointerId)) {
+      button.releasePointerCapture(event.pointerId);
+    }
+    stop();
+    nudge(direction);
+    hold(direction, 400);
+  };
+  // A click with no press behind it comes from assistive technology.
+  const click = (event: MouseEvent<HTMLButtonElement>, direction: 1 | -1): void => {
+    if (event.detail === 0) nudge(direction);
+  };
 
   // New digits start from the old text; while they show, each step rolls them on.
   useLayoutEffect(() => {
@@ -157,9 +182,13 @@ export function NumberField({
         type="button"
         data-step="down"
         tabIndex={-1}
-        aria-label="Decrease"
-        disabled={disabled || shown <= low}
-        {...stepper(-1)}
+        aria-label={labels.decrease}
+        disabled={locked || shown <= low}
+        onPointerDown={(event) => press(event, -1)}
+        onPointerUp={stop}
+        onPointerLeave={stop}
+        onPointerCancel={stop}
+        onClick={(event) => click(event, -1)}
       >
         <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12h14" />
@@ -174,12 +203,14 @@ export function NumberField({
         max={max}
         step={step}
         disabled={disabled}
+        readOnly={readOnly}
         value={text}
         onChange={(event) => {
           const typed = event.target.value;
-          setDraft(typed);
           const parsed = Number.parseFloat(typed);
-          if (Number.isFinite(parsed)) select(parsed);
+          const over = Number.isFinite(parsed) ? parsed : current;
+          setDraft({ text: typed, over });
+          if (Number.isFinite(parsed)) select(tidy(parsed));
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
@@ -189,9 +220,11 @@ export function NumberField({
         }}
         onBlur={(event) => {
           onBlur?.(event);
-          // A typed value out of range is pulled back in on leaving, and the parent hears it like any other change.
+          // A typed value out of range is pulled back in on leaving, and the parent hears it like any other change. An
+          // empty field stays empty: it has no number to pull in, and a required one must be able to say so.
+          if (text === '') return;
           setDraft(null);
-          select(Number(format(clamp(shown))));
+          select(tidy(Number(format(clamp(shown)))));
         }}
       />
       <button
@@ -199,9 +232,13 @@ export function NumberField({
         type="button"
         data-step="up"
         tabIndex={-1}
-        aria-label="Increase"
-        disabled={disabled || shown >= high}
-        {...stepper(1)}
+        aria-label={labels.increase}
+        disabled={locked || shown >= high}
+        onPointerDown={(event) => press(event, 1)}
+        onPointerUp={stop}
+        onPointerLeave={stop}
+        onPointerCancel={stop}
+        onClick={(event) => click(event, 1)}
       >
         <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />

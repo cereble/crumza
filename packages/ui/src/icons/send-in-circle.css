@@ -1,0 +1,179 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Send in circle. */
+  .cz-ani-send-in-circle {
+    --cz-ani-span: 1480ms;
+  }
+  /* Keep the rim still. Collapse the filled wings over the stem, then turn the short arm around their common joint. */
+  .cz-ani-send-in-circle [data-part="flight"] {
+    --cz-ani-track: cz-ani-send-in-circle-flight;
+    transform-origin: 10.2px 12px;
+  }
+  @keyframes cz-ani-send-in-circle-flight {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    16% {
+      transform: translate(0.12px, 0.3px) rotate(12deg);
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    40% {
+      transform: translate(0.22px, 2.61px) rotate(-51deg);
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    50% {
+      transform: translate(0.51px, 2.7px) rotate(-42deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    60%,
+    68% {
+      transform: translate(0.42px, 2.66px) rotate(-45deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    87% {
+      transform: translate(0.12px, 0.15px) rotate(6deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-send-in-circle [data-part="wings"] {
+    --cz-ani-track: cz-ani-send-in-circle-wings;
+    transform-origin: 10.2px 12px;
+  }
+  @keyframes cz-ani-send-in-circle-wings {
+    0%,
+    19% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    27% {
+      transform: translate(0.62px, 0px) scale(0.95, 0.61);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    35% {
+      transform: translate(2.28px, 0px) scale(0.58, 0.11);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    37%,
+    74% {
+      transform: translate(2.28px, 0px) scale(0.58, 0.11);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    76% {
+      transform: translate(2.28px, 0px) scale(0.58, 0.11);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    84% {
+      transform: translate(0.51px, 0px) scale(0.95, 0.58);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    89% {
+      transform: translate(0px, 0px) scale(1.01, 1.03);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    99%,
+    100% {
+      transform: translate(0px, 0px) scale(1, 1);
+      opacity: 1;
+    }
+  }
+  .cz-ani-send-in-circle [data-part="stem"] {
+    --cz-ani-track: cz-ani-send-in-circle-stem;
+    transform-origin: 16px 12px;
+  }
+  @keyframes cz-ani-send-in-circle-stem {
+    0%,
+    18% {
+      transform: translate(-0.32px, 0px) scaleX(0.36);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    21% {
+      transform: translate(-0.32px, 0px) scaleX(0.36);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.62, 0.01, 0.47, 1);
+    }
+    27% {
+      transform: translate(-0.812px, 0px) scaleX(0.86);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    32%,
+    77% {
+      transform: translate(0px, 0px) scaleX(1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    82% {
+      transform: translate(-1.044px, 0px) scaleX(0.82);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    90% {
+      transform: translate(-0.32px, 0px) scaleX(0.36);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    93%,
+    100% {
+      transform: translate(-0.32px, 0px) scaleX(0.36);
+      opacity: 0;
+    }
+  }
+  .cz-ani-send-in-circle [data-part="tick"] {
+    --cz-ani-track: cz-ani-send-in-circle-tick;
+    transform-origin: 10.2px 12px;
+  }
+  @keyframes cz-ani-send-in-circle-tick {
+    0%,
+    27% {
+      transform: rotate(0deg);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    29% {
+      transform: rotate(0deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    43% {
+      transform: rotate(-99deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    55% {
+      transform: rotate(-86deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    61%,
+    66% {
+      transform: rotate(-90deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    81% {
+      transform: rotate(0deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.23, 0.02, 0.19, 1);
+    }
+    82%,
+    100% {
+      transform: rotate(0deg);
+      opacity: 0;
+    }
+  }
+}

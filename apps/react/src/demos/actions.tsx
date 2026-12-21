@@ -116,32 +116,54 @@ function ThemeToggleDemo() {
   const [dark, setDark] = useState(false);
   return (
     <div className="row">
-      <ThemeToggle id="theme-toggle-own" />
-      <ThemeToggle id="theme-toggle-kept" pressed={dark} onPressedChange={setDark} reveal={false} />
+      <ThemeToggle id="theme-toggle-own" aria-label="Dark mode" />
+      <ThemeToggle
+        id="theme-toggle-kept"
+        aria-label="Dark mode"
+        pressed={dark}
+        onPressedChange={setDark}
+        reveal={false}
+      />
       <output id="theme-toggle-value">{dark ? 'dark' : 'light'}</output>
     </div>
   );
 }
 
+const COPY_LABELS = { copy: 'Copy {value}', copied: 'Copied', failed: 'Could not copy. The text is selected.' };
+
 function CopyDemo() {
   const [copied, setCopied] = useState('');
+  const [failed, setFailed] = useState('');
   return (
     <>
       <p>
-        Name the connector <CopyButton>Acme</CopyButton>, paste{' '}
-        <CopyButton id="copy-url" onCopy={setCopied}>
+        Name the connector <CopyButton labels={COPY_LABELS}>Acme</CopyButton>, paste{' '}
+        <CopyButton id="copy-url" labels={COPY_LABELS} onCopy={setCopied} onCopyFailed={setFailed}>
           https://example.com/mcp
         </CopyButton>{' '}
         as its address, then choose Connect.
       </p>
       <p>
         Add it to a project with{' '}
-        <CopyButton id="copy-command" value="npx crumza add copy" copiedLabel="Command copied" onCopy={setCopied}>
+        <CopyButton
+          id="copy-command"
+          value="npx crumza add copy"
+          labels={{ ...COPY_LABELS, copied: 'Command copied' }}
+          onCopy={setCopied}
+        >
           crumza add copy
         </CopyButton>
         .
       </p>
+      <p>
+        Prices start with{' '}
+        <CopyButton id="copy-dollar" labels={COPY_LABELS}>
+          $&amp;
+        </CopyButton>
+        .
+      </p>
       <output id="copy-value">{copied}</output>
+      <output id="copy-failed">{failed}</output>
     </>
   );
 }

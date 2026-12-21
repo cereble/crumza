@@ -2,17 +2,17 @@
 
 @layer crumza.components {
   /* Message square plus 3. */
-  .cz-ani-message-square-plus-3 {
+  .cz-ani-message-square-plus {
     --cz-ani-span: 1220ms;
   }
-  .cz-ani-message-square-plus-3 [data-part] {
+  .cz-ani-message-square-plus [data-part] {
     animation-timing-function: cubic-bezier(0.34, 0, 0.23, 1);
   }
-  .cz-ani-message-square-plus-3 [data-part="add"] {
-    --cz-ani-track: cz-ani-message-square-plus-3-add;
+  .cz-ani-message-square-plus [data-part="add"] {
+    --cz-ani-track: cz-ani-message-square-plus-add;
     transform-origin: 18.5px 18.5px;
   }
-  @keyframes cz-ani-message-square-plus-3-add {
+  @keyframes cz-ani-message-square-plus-add {
     0%,
     56%,
     100% {
@@ -28,10 +28,10 @@
       transform: translate(0.2px, 0.2px) rotate(3deg);
     }
   }
-  .cz-ani-message-square-plus-3 [data-part="bubble"] {
-    --cz-ani-track: cz-ani-message-square-plus-3-bubble;
+  .cz-ani-message-square-plus [data-part="bubble"] {
+    --cz-ani-track: cz-ani-message-square-plus-bubble;
   }
-  @keyframes cz-ani-message-square-plus-3-bubble {
+  @keyframes cz-ani-message-square-plus-bubble {
     0%,
     13%,
     52%,
@@ -42,10 +42,10 @@
       transform: translate(-1px, -1px);
     }
   }
-  .cz-ani-message-square-plus-3 [data-part="first"] {
-    --cz-ani-track: cz-ani-message-square-plus-3-first;
+  .cz-ani-message-square-plus [data-part="first"] {
+    --cz-ani-track: cz-ani-message-square-plus-first;
   }
-  @keyframes cz-ani-message-square-plus-3-first {
+  @keyframes cz-ani-message-square-plus-first {
     0%,
     13%,
     87%,
@@ -60,10 +60,10 @@
       transform: translate(0, -1.25px);
     }
   }
-  .cz-ani-message-square-plus-3 [data-part="last"] {
-    --cz-ani-track: cz-ani-message-square-plus-3-last;
+  .cz-ani-message-square-plus [data-part="last"] {
+    --cz-ani-track: cz-ani-message-square-plus-last;
   }
-  @keyframes cz-ani-message-square-plus-3-last {
+  @keyframes cz-ani-message-square-plus-last {
     0%,
     13%,
     87%,
@@ -78,10 +78,10 @@
       transform: translate(0, 1.75px);
     }
   }
-  .cz-ani-message-square-plus-3 [data-part="insert"] {
-    --cz-ani-track: cz-ani-message-square-plus-3-insert;
+  .cz-ani-message-square-plus [data-part="insert"] {
+    --cz-ani-track: cz-ani-message-square-plus-insert;
   }
-  @keyframes cz-ani-message-square-plus-3-insert {
+  @keyframes cz-ani-message-square-plus-insert {
     0%,
     91%,
     100% {

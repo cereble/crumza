@@ -6,11 +6,5 @@ export const tv: IconDoc = {
   group: 'Devices',
   summary: 'Opens television channels and live shows.',
   tags: ['tv', 'television', 'channels', 'live'],
-  designs: [
-    {
-      id: 'tv',
-      label: 'TV',
-      motion: 'The TV rocks, its aerials bounce and a play symbol appears.',
-    },
-  ],
+  motion: 'The TV rocks, its aerials bounce and a play symbol appears.',
 };

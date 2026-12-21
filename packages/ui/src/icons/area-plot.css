@@ -1,0 +1,63 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Area plot. The upper path overlaps the base along its straight sides, keeping both series connected at full height. */
+  .cz-ani-area-plot {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-area-plot [data-part] {
+    animation-timing-function: cubic-bezier(0.42, 0, 0.29, 1);
+  }
+  .cz-ani-area-plot [data-part="crest"] {
+    --cz-ani-track: cz-ani-area-plot-crest;
+  }
+  @keyframes cz-ani-area-plot-crest {
+    0% {
+      translate: 0 0px;
+    }
+    9% {
+      translate: 0 -0.6px;
+    }
+    29% {
+      translate: 0 1.86px;
+    }
+    56% {
+      translate: 0 -2.21px;
+    }
+    80% {
+      translate: 0 0.64px;
+    }
+    92% {
+      translate: 0 -0.13px;
+    }
+    100% {
+      translate: 0 0px;
+    }
+  }
+  .cz-ani-area-plot [data-part="ridge"] {
+    --cz-ani-track: cz-ani-area-plot-ridge;
+  }
+  @keyframes cz-ani-area-plot-ridge {
+    0% {
+      translate: 0 0px;
+    }
+    10% {
+      translate: 0 -0.58px;
+    }
+    36% {
+      translate: 0 1.72px;
+    }
+    62% {
+      translate: 0 -2.3px;
+    }
+    84% {
+      translate: 0 0.51px;
+    }
+    94% {
+      translate: 0 -0.11px;
+    }
+    100% {
+      translate: 0 0px;
+    }
+  }
+}

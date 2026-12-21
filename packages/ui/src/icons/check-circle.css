@@ -1,0 +1,196 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Check circle. */
+  .cz-ani-check-circle {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-check-circle [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+  }
+  .cz-ani-check-circle [data-part="dial"] {
+    --cz-ani-track: cz-ani-check-circle-dial;
+  }
+  .cz-ani-check-circle [data-part="joint"] {
+    --cz-ani-track: cz-ani-check-circle-joint;
+  }
+  .cz-ani-check-circle [data-part="hour"] {
+    --cz-ani-track: cz-ani-check-circle-hour;
+    transform-origin: 10.55px 15.18px;
+  }
+  .cz-ani-check-circle [data-part="minute"] {
+    --cz-ani-track: cz-ani-check-circle-minute;
+    transform-origin: 10.55px 15.18px;
+  }
+  .cz-ani-check-circle [data-part="tip"] {
+    --cz-ani-track: cz-ani-check-circle-tip;
+  }
+  .cz-ani-check-circle [data-part="hours"] {
+    --cz-ani-track: cz-ani-check-circle-hours;
+  }
+  .cz-ani-check-circle [data-part="noon"] {
+    --cz-ani-track: cz-ani-check-circle-noon;
+  }
+  .cz-ani-check-circle [data-part="pin"] {
+    --cz-ani-track: cz-ani-check-circle-pin;
+  }
+  @keyframes cz-ani-check-circle-pin {
+    0%,
+    18%,
+    64%,
+    100% {
+      opacity: 0;
+    }
+    24%,
+    60% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-check-circle-hours {
+    0%,
+    23%,
+    64%,
+    100% {
+      opacity: 0;
+    }
+    31%,
+    57% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-check-circle-noon {
+    0%,
+    22%,
+    37%,
+    100% {
+      opacity: 0;
+    }
+    28%,
+    32% {
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-check-circle-dial {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translateY(0.76px);
+    }
+    28% {
+      transform: translate(-0.56px, -0.8px);
+    }
+    39% {
+      transform: translateY(0.17px);
+    }
+    50% {
+      transform: none;
+    }
+    63% {
+      transform: translateY(-0.44px);
+    }
+    75% {
+      transform: translate(0.33px, 0.83px);
+    }
+    84% {
+      transform: translateY(-0.34px);
+    }
+    93% {
+      transform: translateY(0.13px);
+    }
+  }
+  @keyframes cz-ani-check-circle-joint {
+    0%,
+    100% {
+      transform: none;
+    }
+    11% {
+      transform: translate(-0.26px, 0.38px);
+    }
+    30%,
+    59% {
+      transform: translate(1.45px, -3.18px);
+    }
+    74% {
+      transform: translate(-0.14px, 0.41px);
+    }
+    84% {
+      transform: translate(0.11px, -0.29px);
+    }
+    92% {
+      transform: translateY(0.07px);
+    }
+  }
+  /* Offset the rounded elbow so both hands pass through the pin. */
+  @keyframes cz-ani-check-circle-hour {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(8deg);
+    }
+    30% {
+      transform: translate(-0.17px, -0.243px) rotate(-80deg);
+    }
+    42% {
+      transform: translate(-0.16px, -0.25px) rotate(-77.5deg);
+    }
+    56%,
+    60% {
+      transform: translate(-0.149px, -0.257px) rotate(-75deg);
+    }
+    74% {
+      transform: rotate(8deg);
+    }
+    85% {
+      transform: rotate(-3deg);
+    }
+  }
+  @keyframes cz-ani-check-circle-minute {
+    0%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: rotate(8deg);
+    }
+    30%,
+    32% {
+      transform: translate(-0.149px, 0.257px) rotate(-105deg);
+    }
+    39% {
+      transform: translate(-0.265px, 0.135px) rotate(-72deg);
+    }
+    43%,
+    46% {
+      transform: translate(-0.257px, 0.149px) rotate(-75deg);
+    }
+    53% {
+      transform: translate(-0.297px, -0.016px) rotate(-42deg);
+    }
+    57%,
+    61% {
+      transform: translate(-0.297px, 0) rotate(-45deg);
+    }
+    76% {
+      transform: rotate(7deg);
+    }
+    85% {
+      transform: rotate(-3deg);
+    }
+  }
+  @keyframes cz-ani-check-circle-tip {
+    0%,
+    10%,
+    78%,
+    100% {
+      transform: none;
+    }
+    26%,
+    62% {
+      transform: translate(-2.02px, 2.02px);
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { emit } from '../lib/dom.ts';
+import { emit, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 
@@ -6,12 +6,14 @@ import type { Disposer } from '../lib/motion/env.ts';
 export function chip(root: HTMLElement): Disposer {
   const controller = new AbortController();
   const { signal } = controller;
+  // Where the fill grows from goes when the chip is undone; whether it is pressed is its value, and stays.
+  const t = track(signal);
   root.addEventListener(
     'pointerdown',
     (event) => {
       const rect = root.getBoundingClientRect();
-      root.style.setProperty('--cz-cx', `${event.clientX - rect.left}px`);
-      root.style.setProperty('--cz-cy', `${event.clientY - rect.top}px`);
+      t.style(root, '--cz-cx', `${event.clientX - rect.left}px`);
+      t.style(root, '--cz-cy', `${event.clientY - rect.top}px`);
     },
     { signal },
   );
@@ -20,8 +22,8 @@ export function chip(root: HTMLElement): Disposer {
     (event) => {
       // A key press grows the fill from the centre.
       if (event.detail === 0) {
-        root.style.removeProperty('--cz-cx');
-        root.style.removeProperty('--cz-cy');
+        t.style(root, '--cz-cx', null);
+        t.style(root, '--cz-cy', null);
       }
       const pressed = root.getAttribute('aria-pressed') !== 'true';
       root.setAttribute('aria-pressed', String(pressed));

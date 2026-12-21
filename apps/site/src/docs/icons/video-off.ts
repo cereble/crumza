@@ -6,11 +6,5 @@ export const videoOff: IconDoc = {
   group: 'Media',
   summary: 'Disables the video feed.',
   tags: ['video', 'off', 'disables', 'feed'],
-  designs: [
-    {
-      id: 'video-off',
-      label: 'Video off',
-      motion: 'The camera draws back, then nods down as the lens glides along the slash and springs back into place.',
-    },
-  ],
+  motion: 'The camera draws back, then nods down as the lens glides along the slash and springs back into place.',
 };

@@ -1,4 +1,5 @@
-import { closest, combine, emit, noop } from '../lib/dom.ts';
+import { announce } from '../lib/announce.ts';
+import { closest, combine, emit, label, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 import { measure, settle } from './chip-list.ts';
@@ -13,44 +14,38 @@ export interface MultiSelectDetail {
 const CHIP = '.cz-chip-input-item';
 const ICON = '<svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
+// The values each multi select chose at first, kept past its disposer, so one that leaves the page and comes back
+// still resets to them, not to what was chosen since.
+const firsts = new WeakMap<HTMLElement, readonly string[]>();
+
 /**
  * A multi select: `.cz-multi-select` around a `.cz-multi-select-field`, which holds a `.cz-multi-select-trigger`
  * button with `role="combobox"` and a chip for each chosen option, and the select's `.cz-select-popup` with a
  * `.cz-select-list` that has `aria-multiselectable="true"`. Enter, Space or a click toggles the option in hand and the
  * list stays open; Tab reaches Select all and Clear, and Escape, a press outside or focus leaving the select closes it.
- * A chip's remove button, or Backspace on the trigger for the last chip, takes a value off. Chips pop in, slide and shrink away as the chip input's do. With `data-name`, each
- * value goes with a form as a hidden input in its chip, and a form reset puts back the first ones. `data-search` adds
- * a search, and `data-actions` adds Select all and Clear under the options. Every change fires `cz:change` with the
- * values, and a status line tells a screen reader how many are chosen.
+ * A chip's remove button, or Backspace on the trigger for the last chip, takes a value off. Chips pop in, slide and
+ * shrink away as the chip input's do. With `data-name`, each value goes with a form as a hidden input in its chip, and
+ * a form reset puts back the first ones. `data-search` adds a search, and `data-actions` adds Select all and Clear
+ * under the options. The words come from the page: `data-label-count` ("{count} chosen") on the trigger and said
+ * after each change, `data-label-remove` ("Remove {label}") for a chip's button, and `data-label-search`,
+ * `data-label-empty`, `data-label-select-all` and `data-label-clear`. Every change fires `cz:change` with the values.
  */
 export function multiSelect(root: HTMLElement): Disposer {
   const field = root.querySelector<HTMLElement>(':scope > .cz-multi-select-field');
   const trigger = field?.querySelector<HTMLButtonElement>(':scope > .cz-multi-select-trigger');
   if (!field || !trigger) return noop;
-  const made: Element[] = [];
-  let words = trigger.querySelector<HTMLElement>('.cz-select-value');
-  if (!words) {
-    words = document.createElement('span');
-    words.className = 'cz-select-value';
-    trigger.prepend(words);
+  const t = track();
+  let found = trigger.querySelector<HTMLElement>('.cz-select-value');
+  if (!found) {
+    found = document.createElement('span');
+    found.className = 'cz-select-value';
+    trigger.prepend(t.made(found));
   }
-  const text = words;
+  const text = found;
   const placeholder = root.dataset.placeholder ?? '';
-  const countWords = (count: number): string =>
-    (root.dataset.countLabel ?? '{count} chosen').replace('{count}', String(count));
-  const removeWords = (label: string): string =>
-    (root.dataset.removeLabel ?? 'Remove {label}').replace('{label}', () => label);
-  const hadProxy = root.querySelector(':scope > .cz-select-proxy') !== null;
-  const proxy = requiredProxy(root, trigger);
-  let status = root.querySelector<HTMLElement>(':scope > [role="status"]');
-  if (!status) {
-    status = document.createElement('span');
-    status.className = 'cz-sr';
-    status.setAttribute('role', 'status');
-    root.append(status);
-    made.push(status);
-  }
-  const said = status;
+  const countWords = (count: number): string => label(root, 'count', { count });
+  const removeWords = (name: string): string => label(root, 'remove', { label: name });
+  const proxy = requiredProxy(root, trigger, t);
 
   const chips = (): HTMLElement[] => [...field.querySelectorAll<HTMLElement>(`:scope > ${CHIP}:not([data-leaving])`)];
   const chipValue = (chip: HTMLElement): string =>
@@ -64,8 +59,11 @@ export function multiSelect(root: HTMLElement): Disposer {
       set(toggle(values(), core?.value(option) ?? ''));
     },
   });
-  if (!core) return noop;
-  nameTrigger(trigger, text, core.list);
+  if (!core) {
+    t();
+    return noop;
+  }
+  nameTrigger(trigger, text, core.list, t);
   const optionOf = (value: string): HTMLElement | undefined =>
     core.options().find((option) => core.value(option) === value);
   const labelOf = (value: string): string => {
@@ -74,25 +72,26 @@ export function multiSelect(root: HTMLElement): Disposer {
   };
 
   const make = (value: string): HTMLElement => {
-    const label = labelOf(value);
+    const name = labelOf(value);
     const chip = document.createElement('span');
     chip.className = 'cz-chip-input-item';
     chip.dataset.value = value;
-    const name = document.createElement('span');
-    name.className = 'cz-chip-input-value';
-    name.textContent = label;
+    const words = document.createElement('span');
+    words.className = 'cz-chip-input-value';
+    words.textContent = name;
     const remove = document.createElement('button');
     remove.className = 'cz-chip-input-remove';
     remove.type = 'button';
     remove.tabIndex = -1;
-    remove.setAttribute('aria-label', removeWords(label));
+    remove.setAttribute('aria-label', removeWords(name));
     remove.innerHTML = ICON;
-    chip.append(name, remove);
+    chip.append(words, remove);
     if (root.dataset.name) {
       const hidden = document.createElement('input');
       hidden.type = 'hidden';
       hidden.name = root.dataset.name;
       hidden.value = value;
+      hidden.disabled = trigger.disabled;
       // It belongs to the trigger's form, also one named with form="".
       const form = trigger.getAttribute('form');
       if (form) hidden.setAttribute('form', form);
@@ -101,11 +100,13 @@ export function multiSelect(root: HTMLElement): Disposer {
     return chip;
   };
 
-  // The options, the words, the remove buttons and the form follow the chips.
+  // The options, the words, the remove buttons and the form follow the chips: the select's value, which stays when
+  // the behaviour is undone.
   const sync = (): void => {
     const now = values();
     for (const option of core.options()) {
-      option.setAttribute('aria-selected', String(now.includes(core.value(option))));
+      const chosen = String(now.includes(core.value(option)));
+      if (option.getAttribute('aria-selected') !== chosen) option.setAttribute('aria-selected', chosen);
     }
     text.textContent = now.length > 0 ? countWords(now.length) : placeholder;
     text.toggleAttribute('data-placeholder', now.length === 0);
@@ -123,8 +124,8 @@ export function multiSelect(root: HTMLElement): Disposer {
       }
     }
   };
-  // Lays the chips out as `next`, moving each from where it was, and tells the page.
-  const set = (next: readonly string[], announce = true): void => {
+  // Lays the chips out as `next`, moving each from where it was, and tells the page; `speak` says how many are chosen.
+  const set = (next: readonly string[], speak = true): void => {
     const now = values();
     if (now.length === next.length && now.every((value, i) => value === next[i])) return;
     const before = measure(field);
@@ -136,17 +137,22 @@ export function multiSelect(root: HTMLElement): Disposer {
     for (const chip of kept.values()) chip.remove();
     settle(field, before);
     sync();
-    if (announce) said.textContent = countWords(next.length);
+    if (speak) {
+      const said = countWords(next.length);
+      announce(said);
+    }
     emit<MultiSelectDetail>(root, 'cz:change', { value: [...next] });
   };
 
-  // What is chosen at first: the chips in the markup, then any option marked chosen that has no chip yet.
+  // What is chosen now: the chips in the markup, then any option marked chosen that has no chip yet. The first time,
+  // that is also what a reset goes back to.
   const marked = core
     .options()
     .filter((option) => option.getAttribute('aria-selected') === 'true')
     .map((option) => core.value(option));
-  const initial = [...values(), ...marked.filter((value) => !values().includes(value))];
-  for (const value of initial.slice(values().length)) field.append(make(value));
+  const now = [...values(), ...marked.filter((value) => !values().includes(value))];
+  for (const value of now.slice(values().length)) field.append(make(value));
+  if (!firsts.has(root)) firsts.set(root, now);
   sync();
 
   const controller = new AbortController();
@@ -184,9 +190,9 @@ export function multiSelect(root: HTMLElement): Disposer {
   if ('actions' in root.dataset && !core.popup.querySelector('.cz-select-actions')) {
     const actions = document.createElement('div');
     actions.className = 'cz-select-actions';
-    for (const [action, label] of [
-      ['all', root.dataset.selectAllLabel ?? 'Select all'],
-      ['clear', root.dataset.clearLabel ?? 'Clear'],
+    for (const [action, name] of [
+      ['all', label(root, 'select-all')],
+      ['clear', label(root, 'clear')],
     ] as const) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -194,11 +200,10 @@ export function multiSelect(root: HTMLElement): Disposer {
       button.dataset.variant = 'ghost';
       button.dataset.size = 'sm';
       button.dataset.action = action;
-      button.textContent = label;
+      button.textContent = name;
       actions.append(button);
     }
-    core.popup.append(actions);
-    made.push(actions);
+    core.popup.append(t.made(actions));
   }
   core.popup.addEventListener(
     'click',
@@ -216,7 +221,7 @@ export function multiSelect(root: HTMLElement): Disposer {
     'reset',
     () => {
       window.clearTimeout(resetting);
-      resetting = window.setTimeout(() => set(initial, false));
+      resetting = window.setTimeout(() => set(firsts.get(root) ?? [], false));
     },
     { signal },
   );
@@ -224,14 +229,11 @@ export function multiSelect(root: HTMLElement): Disposer {
   const switched = new MutationObserver(sync);
   switched.observe(trigger, { attributeFilter: ['disabled'] });
   return combine([
+    t,
     () => controller.abort(),
     () => window.clearTimeout(resetting),
     () => switched.disconnect(),
     core.destroy,
-    () => {
-      if (!hadProxy) proxy?.remove();
-      for (const part of made) part.remove();
-    },
   ]);
 }
 

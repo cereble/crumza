@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs } from './page.ts';
+import { addMarkup, openDocs, watchConsole } from './page.ts';
 
 // The app shell, in the docs' own contained demo (#shell-demo) and in the docs page itself (.doc-app).
 const DEMO = '#shell-demo';
@@ -39,6 +39,7 @@ async function pointAt(page: Page, selector: string, steps = 1): Promise<void> {
  */
 async function reloadWhenStored(page: Page, key: string, value: string): Promise<void> {
   const other = await page.context().newPage();
+  watchConsole(other);
   await other.goto(page.url());
   await expect.poll(() => other.evaluate((name) => localStorage.getItem(name), key)).toBe(value);
   await other.close();
@@ -146,7 +147,7 @@ test('peeking the rail on hover lays it over the main area, which does not move'
   await expect.poll(() => sidenavWidth(page), settles).toBe(60);
 });
 
-test('Tab into the rail peeks it at once, and focus looks exactly like hover', async ({ page, browserName }) => {
+test('Tab into the rail peeks it at once, and focus shows more than hover does', async ({ page, browserName }) => {
   // Safari moves through every control with Option+Tab; plain Tab skips buttons and links.
   const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   await openShell(page, { 'cz-demo-sidenav': 'rail' });
@@ -197,16 +198,21 @@ test('Tab into the rail peeks it at once, and focus looks exactly like hover', a
   const focused = await look('search');
   expect(focused).not.toEqual(resting);
 
-  // Focus leaving folds it at once; hovering the same items shows the same things focus did.
+  // Focus leaving folds it at once. Hover peeks the rail too and brings the plate under the item, but the item
+  // itself stays as it rests: the focus plate belongs to the keyboard alone, so focus is never mistaken for hover.
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await expect(app).not.toHaveAttribute('data-cz-peek');
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="search"]`);
   await expect(app).toHaveAttribute('data-cz-peek', '');
-  await expect.poll(() => look('search'), settles).toEqual(focused);
+  await expect.poll(async () => (await look('search'))[2], settles).not.toBe('none');
+  const hoveredSearch = await look('search');
+  expect(hoveredSearch[1]).toBe(resting[1]);
+  expect(hoveredSearch).not.toEqual(focused);
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="library"]`);
-  await expect.poll(() => look('library'), settles).toEqual(focusedCurrent);
+  await expect.poll(async () => (await look('library'))[2], settles).not.toBe('none');
+  expect(await look('library')).not.toEqual(focusedCurrent);
 
-  // The same holds where there is no plate: the account row in the foot.
+  // Where there is no plate, the account row in the foot, hover washes the row and focus paints the focus plate.
   const account = `${DEMO} .cz-sidenav-foot .cz-nav-item[popovertarget]`;
   const background = () =>
     page.locator(account).evaluate((el) => {
@@ -225,7 +231,8 @@ test('Tab into the rail peeks it at once, and focus looks exactly like hover', a
     if (await page.locator(account).evaluate((el) => el === document.activeElement)) break;
   }
   await expect(page.locator(account)).toBeFocused();
-  await expect.poll(background, settles).toBe(hovered);
+  await expect.poll(background, settles).not.toBe(hovered);
+  expect(await background()).not.toBe('rgba(0, 0, 0, 0)');
 });
 
 test('rail items name themselves in a tooltip on their end side', async ({ page }) => {
@@ -373,6 +380,8 @@ const decorations = (page: Page) =>
 test('no shell part draws a border, a shadow or a ring, in any state', async ({ page, browserName }) => {
   const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   await openShell(page);
+  // Two shells' worth of parts are read each time, so selectors that found none would check nothing.
+  expect(await page.locator('.cz-app > :is(.cz-sidenav, .cz-topbar, .cz-tabbar) *').count()).toBeGreaterThan(40);
   const seen: string[] = [...(await decorations(page))];
   // Hover and keyboard focus, open.
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="design"]`);
@@ -393,4 +402,32 @@ test('no shell part draws a border, a shadow or a ring, in any state', async ({ 
   await page.locator('.doc-app > .cz-tabbar .cz-tabbar-item').first().focus();
   seen.push(...(await decorations(page)));
   expect([...new Set(seen)]).toEqual([]);
+});
+
+test('undone, the collapse buttons show their own words again', async ({ page }) => {
+  await openDocs(page);
+  await addMarkup(
+    page,
+    `<div class="cz-app" id="late-app" data-cz-sidenav-key="late-shell">
+  <nav class="cz-sidenav" aria-label="Main">
+    <button type="button" class="cz-sidenav-toggle" id="late-worded" data-label-open="Fold the menu" data-label-rail="Open the menu"><span class="cz-nav-label">Menu</span></button>
+    <button type="button" class="cz-sidenav-toggle" id="late-named" aria-label="Menu" data-label-open="Fold the menu" data-label-rail="Open the menu"></button>
+    <div class="cz-sidenav-body"></div>
+  </nav>
+  <main class="cz-main">Main</main>
+</div>`,
+  );
+  await expect(page.locator('#late-worded .cz-nav-label')).toHaveText('Fold the menu');
+  await expect(page.locator('#late-named')).toHaveAttribute('aria-label', 'Fold the menu');
+  const left = await page.evaluate(async () => {
+    const app = document.getElementById('late-app') as HTMLElement;
+    app.remove();
+    // enhance() undoes a part as it hears it leave the page; a frame on, that has run.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    return [
+      app.querySelector('#late-worded .cz-nav-label')?.textContent,
+      app.querySelector('#late-named')?.getAttribute('aria-label'),
+    ];
+  });
+  expect(left).toEqual(['Menu', 'Menu']);
 });

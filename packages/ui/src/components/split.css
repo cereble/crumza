@@ -32,21 +32,17 @@
     min-height: 0;
     overflow: hidden;
   }
+  /* A shut pane takes no focus and reads as gone; while it opens or shuts it fades with its width. */
   .cz-pane[data-size] {
     flex: 0 0 auto;
     flex-basis: var(--cz-pane-size, calc(var(--cz-h-md) * 8));
-  }
-  .cz-pane[data-collapsed]:not([data-moving]) {
-    flex-basis: 0;
-  }
-  /* A shut pane takes no focus and reads as gone; while it opens or shuts it fades with its width. */
-  .cz-pane[data-size] {
     transition: opacity var(--cz-smooth);
   }
   .cz-pane[data-collapsed] {
     opacity: 0;
   }
   .cz-pane[data-collapsed]:not([data-moving]) {
+    flex-basis: 0;
     visibility: hidden;
   }
 
@@ -57,9 +53,12 @@
     border: 0;
     overflow: visible;
     position: relative;
-    z-index: 2;
+    /* Over the panes on either side, and over what they lift inside them. */
+    z-index: var(--cz-z-lift);
     flex: none;
     width: 0;
+    /* A reset may give an hr no height; the handle stretches along the seam. */
+    height: auto;
     outline: none;
     /* A sideways drag resizes; a finger moving along the seam still scrolls the panes. */
     touch-action: pan-y;
@@ -83,7 +82,8 @@
     inset-block: 0;
     inset-inline-start: -1px;
     width: 2px;
-    background: var(--cz-tone-9);
+    /* The tone at indicator strength, so the line shows on the page even for a pale brand. */
+    background: var(--cz-tone-indicator);
     opacity: 0;
     scale: 1 calc(1 - 0.4 * var(--cz-travel));
     transition:
@@ -120,7 +120,7 @@
     .cz-split-handle:hover::after {
       opacity: 1;
       scale: 1;
-      transition-delay: 250ms;
+      transition-delay: var(--cz-dwell);
     }
   }
   .cz-split-handle:is(:focus-visible, [data-dragging])::after {

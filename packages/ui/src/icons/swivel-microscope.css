@@ -1,0 +1,80 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Swivel microscope. */
+  .cz-ani-swivel-microscope {
+    --cz-ani-span: 1690ms;
+  }
+  /* The slide follows the lower end of the barrel past the fixed arm. */
+  .cz-ani-swivel-microscope [data-part="stage"] {
+    --cz-ani-track: cz-ani-swivel-microscope-stage;
+    animation-timing-function: cubic-bezier(0.43, 0, 0.3, 1);
+  }
+  @keyframes cz-ani-swivel-microscope-stage {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: translateX(0px);
+    }
+    12% {
+      transform: translateX(-0.45px);
+    }
+    33% {
+      transform: translateX(3.11px);
+    }
+    44% {
+      transform: translateX(2.85px);
+    }
+    52% {
+      transform: translateX(2.97px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.69, 0.61);
+    }
+    67% {
+      transform: translateX(1.12px);
+      animation-timing-function: cubic-bezier(0.31, 0.51, 0.48, 1);
+    }
+    81% {
+      transform: translateX(-0.4px);
+    }
+    92% {
+      transform: translateX(0.09px);
+    }
+  }
+  .cz-ani-swivel-microscope [data-part="barrel"] {
+    --cz-ani-track: cz-ani-swivel-microscope-barrel;
+    transform-origin: 9.77px 8.29px;
+    animation-timing-function: cubic-bezier(0.43, 0, 0.3, 1);
+  }
+  @keyframes cz-ani-swivel-microscope-barrel {
+    0%,
+    1%,
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(10deg);
+    }
+    33% {
+      transform: rotate(-51deg);
+    }
+    44% {
+      transform: rotate(-47deg);
+    }
+    52% {
+      transform: rotate(-48deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.69, 0.61);
+    }
+    67% {
+      transform: rotate(-15deg);
+      animation-timing-function: cubic-bezier(0.31, 0.51, 0.48, 1);
+    }
+    81% {
+      transform: rotate(9deg);
+    }
+    92% {
+      transform: rotate(-2deg);
+    }
+  }
+}

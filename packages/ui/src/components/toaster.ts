@@ -1,5 +1,8 @@
-import { capture } from '../lib/motion/env.ts';
+import { emit, track } from '../lib/dom.ts';
+import type { Behavior } from '../lib/enhance.ts';
+import { capture, type Disposer } from '../lib/motion/env.ts';
 import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
+import { onModalChange, topModal } from '../lib/overlays.ts';
 
 export interface ToasterOptions {
   /** Toasts drawn in the tucked stack; older ones fade out behind. */
@@ -8,15 +11,18 @@ export interface ToasterOptions {
   readonly duration?: number;
   /** Space between toasts when the stack fans out. */
   readonly gap?: number;
-  /** What screen readers call the list, unless it has its own label. Default: "Notifications". */
+  /** What screen readers call the list, in the page's language, unless it has an aria-label of its own. */
   readonly label?: string;
 }
 
 export interface ToastOptions {
-  /** Label of a single action button. */
+  /**
+   * Label of a single action button. A toast with an action stays until it is used, swiped or dismissed, so a
+   * keyboard or screen reader user always has time to reach it.
+   */
   readonly action?: string;
   readonly onAction?: () => void;
-  /** Overrides the toaster's duration for this toast. */
+  /** Overrides the toaster's duration for this toast. A toast with an action has none. */
   readonly duration?: number;
   /** Read out at once, interrupting the screen reader, for errors that need attention. */
   readonly urgent?: boolean;
@@ -34,6 +40,8 @@ export interface Toaster {
 
 interface Entry {
   readonly element: HTMLLIElement;
+  /** A toast with an action never leaves on its own. */
+  readonly stays: boolean;
   remaining: number;
   started: number;
   timer: number;
@@ -41,28 +49,39 @@ interface Entry {
   paused: boolean;
 }
 
-/** The modal dialog on top, if any: everything outside it is inert, so toasts must live inside it. */
-const topModal = (): HTMLDialogElement | undefined =>
-  [...document.querySelectorAll('dialog')].filter((dialog) => dialog.matches(':modal')).at(-1);
+// The stack made for each list, so a second call on the same list hands back the first instead of a second stack.
+const made = new WeakMap<HTMLElement, Toaster>();
 
 /**
  * A toast stack in `list` (an `ol`): new toasts rise from below, older ones tuck behind with a sliver showing,
  * the stack fans out while hovered or focused, or on a touch screen once tapped, and a toast swipes away toward the
- * inline end, thrown at the speed of the hand. Timers pause while the stack is open or the page is hidden. Toasts are
- * announced politely, or at once when `urgent`. While a modal dialog is open the stack moves into it, so its actions
- * stay usable.
+ * inline end, thrown at the speed of the hand. Timers pause while the stack is open or the page is hidden; a toast
+ * with an action has no timer. Toasts are announced politely, or at once when `urgent`. The list is a manual popover,
+ * shown in the top layer while it holds a toast, so it sits at the window's corner over anything open. While a modal
+ * dialog is open the stack lives inside the one on top, so it is heard and its actions stay usable, and goes back when
+ * it closes.
+ * Called again on the same list, it returns the stack it made, with its first options, until that is destroyed.
  */
 export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaster {
+  const existing = made.get(list);
+  if (existing) return existing;
   const { visible = 3, duration = 4000, gap = 8 } = options;
+  const controller = new AbortController();
+  const { signal } = controller;
+  // What the stack writes on the list goes back when it is destroyed.
+  const t = track(signal);
   const entries: Entry[] = [];
   let hovered = false;
   let focused = false;
   // A finger never hovers: a tap on the stack fans it out, and a press anywhere else tucks it back.
   let tapped = false;
   const open = (): boolean => hovered || focused || tapped;
-  if (!list.hasAttribute('aria-live')) list.setAttribute('aria-live', 'polite');
-  if (!list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) {
-    list.setAttribute('aria-label', options.label ?? 'Notifications');
+  if (!list.hasAttribute('aria-live')) t.attr(list, 'aria-live', 'polite');
+  // A manual popover, shown in the top layer while it holds a toast: there it is drawn against the window, even
+  // inside a modal dialog whose box would otherwise hold it, and nothing in the page covers or clips it.
+  if (list.getAttribute('popover') !== 'manual') t.attr(list, 'popover', 'manual');
+  if (options.label && !list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) {
+    t.attr(list, 'aria-label', options.label);
   }
 
   const layout = (): void => {
@@ -89,12 +108,12 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
       entry.element.toggleAttribute('data-behind', !fanned && i > 0);
     });
     const tucked = front + Math.min(entries.length - 1, visible - 1) * 10;
-    list.style.height = `${fanned ? Math.max(0, offset - gap) : Math.max(0, tucked)}px`;
+    t.style(list, 'height', `${fanned ? Math.max(0, offset - gap) : Math.max(0, tucked)}px`);
   };
 
   const start = (entry: Entry): void => {
     window.clearTimeout(entry.timer);
-    if (open() || document.hidden) return;
+    if (entry.stays || open() || document.hidden) return;
     entry.paused = false;
     entry.started = performance.now();
     entry.timer = window.setTimeout(() => dismiss(entry), entry.remaining);
@@ -112,7 +131,10 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     window.clearTimeout(entry.timer);
     if (entry.element.contains(document.activeElement)) handOff();
     entry.element.dataset.leaving = swiped ? 'swipe' : '';
-    window.setTimeout(() => entry.element.remove(), 320);
+    window.setTimeout(() => {
+      entry.element.remove();
+      show();
+    }, 320);
     // A stack a finger fanned out tucks back once there is nothing left to fan, so the next toast keeps its time.
     if (tapped && entries.length < 2) {
       tapped = false;
@@ -122,7 +144,7 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
   };
   const fan = (): void => {
     const was = list.hasAttribute('data-open');
-    list.toggleAttribute('data-open', open());
+    if (was !== open()) t.attr(list, 'data-open', open() ? '' : null);
     if (was === open()) return;
     for (const entry of entries) {
       if (open()) pause(entry);
@@ -142,30 +164,36 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     fan();
   };
 
-  // While a modal dialog is open, the stack lives inside it and goes home when the dialog closes.
+  // In the top layer while it holds a toast, even one still leaving; out of it once empty, when it stays on the page
+  // as the live region the next toast is read out from.
+  const show = (): void => {
+    if (signal.aborted) return;
+    const holds = list.querySelector(':scope > .cz-toast') !== null;
+    const shown = list.matches(':popover-open');
+    if (holds && !shown && list.isConnected) list.showPopover();
+    else if (!holds && shown) list.hidePopover();
+  };
+
+  // While a modal dialog is open, everything outside the top one is inert: the stack lives inside it, follows the
+  // stack of dialogs as they open and close, and goes home when the last one closes. Each move takes it out of the top
+  // layer, so it is shown again after.
   const home = { parent: list.parentNode, next: list.nextSibling };
-  let host: HTMLDialogElement | null = null;
   const goHome = (): void => {
-    host = null;
     if (!home.parent || list.parentNode === home.parent) return;
     // The node it sat before may have gone in the meantime; then it goes at the end.
     home.parent.insertBefore(list, home.next?.parentNode === home.parent ? home.next : null);
   };
-  const follow = (): void => {
-    const modal = topModal() ?? null;
-    if (modal === host) return;
-    host?.removeEventListener('close', goHome);
-    if (!modal) {
-      goHome();
-      return;
-    }
-    host = modal;
-    modal.append(list);
-    modal.addEventListener('close', goHome, { once: true });
+  // A dialog that closes drops out of view at once, and the list inside it with it, while the news that it closed
+  // comes a task later: its open attribute going is heard first, so the list has moved on before the next frame.
+  const leaving = new MutationObserver(() => follow());
+  const follow = (top: HTMLDialogElement | null = topModal()): void => {
+    if (!top) goHome();
+    else if (list.parentNode !== top) top.append(list);
+    leaving.disconnect();
+    if (top) leaving.observe(top, { attributes: true, attributeFilter: ['open'] });
+    show();
   };
-
-  const controller = new AbortController();
-  const { signal } = controller;
+  const unwatch = onModalChange(follow);
 
   const swipe = (entry: Entry): void => {
     const { element } = entry;
@@ -228,13 +256,15 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     follow();
     const element = document.createElement('li');
     element.className = 'cz-toast';
-    if (toastOptions.urgent) element.setAttribute('role', 'alert');
     const text = document.createElement('span');
     text.className = 'cz-toast-text';
+    // The alert goes on the words, so the list still holds list items only.
+    if (toastOptions.urgent) text.setAttribute('role', 'alert');
     text.textContent = message;
     element.append(text);
     const entry: Entry = {
       element,
+      stays: Boolean(toastOptions.action),
       remaining: toastOptions.duration ?? duration,
       started: 0,
       timer: 0,
@@ -258,6 +288,7 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     swipe(entry);
     entries.unshift(entry);
     list.append(element);
+    show();
     layout();
     start(entry);
     for (const extra of entries.slice(visible + 2)) dismiss(extra);
@@ -337,17 +368,77 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     { signal },
   );
 
-  return {
+  follow();
+  const stack: Toaster = {
     add,
     destroy: () => {
-      controller.abort();
-      host?.removeEventListener('close', goHome);
+      if (made.get(list) === stack) made.delete(list);
+      unwatch();
+      leaving.disconnect();
       goHome();
       for (const entry of entries.splice(0)) {
         window.clearTimeout(entry.timer);
         entry.element.remove();
       }
-      list.style.removeProperty('height');
+      if (list.matches(':popover-open')) list.hidePopover();
+      controller.abort();
     },
   };
+  made.set(list, stack);
+  return stack;
 }
+
+/**
+ * The toaster a `data-toast` button raises its toast in: the one it names with `data-toaster` (an id), else the
+ * nearest one around it, else none.
+ */
+function toasterFor(button: HTMLElement): HTMLElement | null {
+  const named = button.dataset.toaster ? document.getElementById(button.dataset.toaster) : null;
+  if (named) return named;
+  // Walking out from the button, the first part of the page that holds a toaster gives it: its own child first, as
+  // the body's list at the end of the page, else any inside it.
+  for (let around = button.parentElement; around; around = around.parentElement) {
+    const list =
+      around.querySelector<HTMLElement>(':scope > .cz-toaster') ?? around.querySelector<HTMLElement>('.cz-toaster');
+    if (list) return list;
+  }
+  return null;
+}
+
+/** What `cz:toast-action` carries to the button that raised a toast, when that toast's action is pressed. */
+export interface ToastActionDetail {
+  /** The action's words, from `data-toast-action`. */
+  readonly action: string;
+  /** The toast's message, from `data-toast`. */
+  readonly message: string;
+}
+
+/**
+ * Wires this component for `enhance()`: every `.cz-toaster` gets its stack, and a button with `data-toast="words"`
+ * raises those words as a toast in its toaster when pressed, with an action button from `data-toast-action`. Pressing
+ * the action fires `cz:toast-action` on the button, with a `ToastActionDetail`.
+ */
+export const behavior: readonly Behavior[] = [
+  { selector: '.cz-toaster', attach: (list) => toaster(list).destroy },
+  {
+    selector: '[data-toast]',
+    attach: (button): Disposer => {
+      const controller = new AbortController();
+      button.addEventListener(
+        'click',
+        () => {
+          const list = toasterFor(button);
+          if (!list) return;
+          const message = button.dataset.toast ?? '';
+          const action = button.dataset.toastAction;
+          const onAction = (): void => {
+            if (action) emit<ToastActionDetail>(button, 'cz:toast-action', { action, message });
+          };
+          toaster(list).add(message, action ? { action, onAction } : {});
+        },
+        { signal: controller.signal },
+      );
+      return () => controller.abort();
+    },
+  },
+];

@@ -1,0 +1,180 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Fingerprint check. */
+  .cz-ani-fingerprint-check {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-fingerprint-check [data-part="press"] {
+    --cz-ani-track: cz-ani-fingerprint-check-press;
+    transform-origin: 11px 11px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-fingerprint-check-press {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    13% {
+      transform: translate(-0.18px, 0.29px) rotate(-2.55deg);
+    }
+    49% {
+      transform: translate(0.06px, -0.59px) rotate(10.5deg);
+    }
+    69% {
+      transform: translate(-0.12px, 0.29px) rotate(-5deg);
+    }
+    82% {
+      transform: translate(0px, -0.08px) rotate(1.8deg);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-fingerprint-check [data-part="outer"] {
+    --cz-ani-track: cz-ani-fingerprint-check-outer;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-fingerprint-check-outer {
+    0%,
+    34% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+    44% {
+      transform: translateY(-0.11px);
+      opacity: 0.53;
+    }
+    56%,
+    100% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-fingerprint-check [data-part="middle"] {
+    --cz-ani-track: cz-ani-fingerprint-check-middle;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-fingerprint-check-middle {
+    0%,
+    25% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+    35% {
+      transform: translateY(-0.24px);
+      opacity: 0.53;
+    }
+    47%,
+    100% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-fingerprint-check [data-part="inner"] {
+    --cz-ani-track: cz-ani-fingerprint-check-inner;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-fingerprint-check-inner {
+    0%,
+    16% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+    26% {
+      transform: translateY(-0.33px);
+      opacity: 0.53;
+    }
+    38%,
+    100% {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+  .cz-ani-fingerprint-check [data-part="match"] {
+    --cz-ani-track: cz-ani-fingerprint-check-match;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-fingerprint-check-match {
+    0%,
+    1% {
+      transform: translate(0px, 0px);
+    }
+    11% {
+      transform: translate(0.1px, 0.66px);
+    }
+    27% {
+      transform: translate(0.08px, -0.52px);
+    }
+    49% {
+      transform: translate(-0.06px, -4.02px);
+    }
+    64% {
+      transform: translate(0px, 0.62px);
+    }
+    76% {
+      transform: translate(0px, -0.23px);
+    }
+    94%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+  .cz-ani-fingerprint-check [data-part="short"] {
+    --cz-ani-track: cz-ani-fingerprint-check-short;
+    transform-origin: 16.21px 19.72px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-fingerprint-check-short {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(3deg);
+    }
+    27%,
+    49% {
+      transform: rotate(-45deg);
+    }
+    64% {
+      transform: rotate(7deg);
+    }
+    76% {
+      transform: rotate(-3deg);
+    }
+    94%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-fingerprint-check [data-part="long"] {
+    --cz-ani-track: cz-ani-fingerprint-check-long;
+    transform-origin: 16.21px 19.72px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-fingerprint-check-long {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    11% {
+      transform: rotate(-3deg);
+    }
+    27%,
+    49% {
+      transform: rotate(45deg);
+    }
+    64% {
+      transform: rotate(-7deg);
+    }
+    76% {
+      transform: rotate(3deg);
+    }
+    94%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

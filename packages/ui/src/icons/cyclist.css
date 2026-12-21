@@ -1,0 +1,257 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Cyclist. */
+  .cz-ani-cyclist {
+    --cz-ani-span: 1590ms;
+  }
+  .cz-ani-cyclist [data-part="ride"] {
+    --cz-ani-track: cz-ani-cyclist-ride;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.28, 1);
+  }
+  @keyframes cz-ani-cyclist-ride {
+    0%,
+    100% {
+      transform: none;
+    }
+    15% {
+      transform: translate(-0.71px, 0.29px);
+    }
+    37% {
+      transform: translate(0.76px, -0.34px);
+    }
+    51% {
+      transform: translate(-0.5px, 0.13px);
+    }
+    74% {
+      transform: translate(0.82px, -0.42px);
+    }
+    88% {
+      transform: translate(-0.21px, 0.12px);
+    }
+  }
+  .cz-ani-cyclist [data-part="rider"] {
+    --cz-ani-track: cz-ani-cyclist-rider;
+    transform-origin: 18.46px 10.4px;
+  }
+  @keyframes cz-ani-cyclist-rider {
+    0% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+    }
+    11.8%,
+    26.4%,
+    46%,
+    56.6% {
+      transform: rotate(0.87deg);
+    }
+    16.6%,
+    23.6%,
+    48.5%,
+    53.8% {
+      transform: rotate(1.51deg);
+    }
+    20.4%,
+    51.1% {
+      transform: rotate(1.74deg);
+    }
+    29.1%,
+    43.6%,
+    59.7%,
+    100% {
+      transform: none;
+    }
+    31.7%,
+    41.2%,
+    63% {
+      transform: rotate(-0.87deg);
+    }
+    34.1%,
+    38.9%,
+    66.6%,
+    75.9% {
+      transform: rotate(-1.51deg);
+    }
+    36.5%,
+    70.9% {
+      transform: rotate(-1.74deg);
+    }
+    82.7% {
+      transform: rotate(-0.87deg);
+      animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+    }
+  }
+  .cz-ani-cyclist [data-part="head"] {
+    --cz-ani-track: cz-ani-cyclist-head;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.36, 1);
+  }
+  @keyframes cz-ani-cyclist-head {
+    0%,
+    100% {
+      transform: none;
+    }
+    17% {
+      transform: translate(0.71px, 0.6px);
+    }
+    31% {
+      transform: translate(0.25px, -0.12px);
+    }
+    42% {
+      transform: translate(0.12px, 0.09px);
+    }
+    54% {
+      transform: translate(0.95px, 0.83px);
+    }
+    75% {
+      transform: translate(0.13px, -0.18px);
+    }
+  }
+  .cz-ani-cyclist [data-part="thigh"] {
+    --cz-ani-track: cz-ani-cyclist-thigh;
+    transform-origin: 9.08px 10.33px;
+  }
+  @keyframes cz-ani-cyclist-thigh {
+    0% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+    }
+    11.8%,
+    46% {
+      transform: rotate(-0.29deg);
+    }
+    16.6%,
+    48.5% {
+      transform: rotate(-3.95deg);
+    }
+    20.4%,
+    51.1% {
+      transform: rotate(-9.62deg);
+    }
+    23.6%,
+    53.8% {
+      transform: rotate(-16.23deg);
+    }
+    26.4%,
+    56.6% {
+      transform: rotate(-22.53deg);
+    }
+    29.1%,
+    59.7% {
+      transform: rotate(-26.84deg);
+    }
+    31.7%,
+    63% {
+      transform: rotate(-27.63deg);
+    }
+    34.1%,
+    66.6% {
+      transform: rotate(-24.54deg);
+    }
+    36.5%,
+    70.9% {
+      transform: rotate(-18.45deg);
+    }
+    38.9%,
+    75.9% {
+      transform: rotate(-10.93deg);
+    }
+    41.2% {
+      transform: rotate(-3.98deg);
+    }
+    43.6%,
+    100% {
+      transform: none;
+    }
+    82.7% {
+      transform: rotate(-3.98deg);
+      animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+    }
+  }
+  .cz-ani-cyclist [data-part="shin"] {
+    --cz-ani-track: cz-ani-cyclist-shin;
+    transform-origin: 11.77px 13.44px;
+  }
+  @keyframes cz-ani-cyclist-shin {
+    0% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+    }
+    11.8%,
+    46% {
+      transform: rotate(6.05deg);
+    }
+    16.6%,
+    48.5% {
+      transform: rotate(17.16deg);
+    }
+    20.4%,
+    51.1% {
+      transform: rotate(29.38deg);
+    }
+    23.6%,
+    53.8% {
+      transform: rotate(39.64deg);
+    }
+    26.4%,
+    56.6% {
+      transform: rotate(45.65deg);
+    }
+    29.1%,
+    59.7% {
+      transform: rotate(46.13deg);
+    }
+    31.7%,
+    63% {
+      transform: rotate(41.27deg);
+    }
+    34.1%,
+    66.6% {
+      transform: rotate(32.47deg);
+    }
+    36.5%,
+    70.9% {
+      transform: rotate(21.56deg);
+    }
+    38.9%,
+    75.9% {
+      transform: rotate(10.52deg);
+    }
+    41.2% {
+      transform: rotate(2.06deg);
+    }
+    43.6%,
+    100% {
+      transform: none;
+    }
+    82.7% {
+      transform: rotate(2.06deg);
+      animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+    }
+  }
+  .cz-ani-cyclist [data-part="rear"] {
+    --cz-ani-track: cz-ani-cyclist-rear;
+    transform-origin: 5.5px 17.65px;
+    animation-timing-function: cubic-bezier(0.34, 0, 0.49, 1);
+  }
+  @keyframes cz-ani-cyclist-rear {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(720deg);
+    }
+  }
+  .cz-ani-cyclist [data-part="front"] {
+    --cz-ani-track: cz-ani-cyclist-front;
+    transform-origin: 18.5px 17.65px;
+    animation-timing-function: cubic-bezier(0.34, 0, 0.49, 1);
+  }
+  @keyframes cz-ani-cyclist-front {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(720deg);
+    }
+  }
+}

@@ -1,0 +1,173 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Let the hat rise before drawing the check, then clear both strokes before landing. */
+  .cz-ani-chef-badge {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-chef-badge [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-chef-badge [data-part="badge"] {
+    --cz-ani-track: cz-ani-chef-badge-badge;
+    transform-origin: 12px 12px;
+  }
+  .cz-ani-chef-badge [data-part="hat"] {
+    --cz-ani-track: cz-ani-chef-badge-hat;
+    transform-origin: 12px 12px;
+  }
+  .cz-ani-chef-badge [data-part="band"] {
+    --cz-ani-track: cz-ani-chef-badge-band;
+    transform-origin: 12px 14.58px;
+  }
+  .cz-ani-chef-badge [data-part="downstroke"] {
+    --cz-ani-track: cz-ani-chef-badge-downstroke;
+    transform-origin: 9.24px 16.9px;
+    opacity: 0;
+  }
+  .cz-ani-chef-badge [data-part="upstroke"] {
+    --cz-ani-track: cz-ani-chef-badge-upstroke;
+    transform-origin: 11.23px 18.83px;
+    opacity: 0;
+  }
+  @keyframes cz-ani-chef-badge-badge {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    13% {
+      transform: translate(-0.09px, 0.69px) rotate(9deg) scale(0.965, 0.81);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.25, 1);
+    }
+    30% {
+      transform: translate(0.17px, -0.51px) rotate(-15deg) scale(0.88, 0.95);
+    }
+    48% {
+      transform: translate(-0.06px, 0.14px) rotate(4deg) scale(0.975, 0.985);
+    }
+    62% {
+      transform: translate(-0.09px, 0.01px) rotate(0deg) scale(0.985);
+    }
+    76% {
+      transform: translate(-0.11px, 0.54px) rotate(-8deg) scale(0.965, 0.835);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    88% {
+      transform: translate(0.09px, -0.37px) rotate(6deg) scale(0.955, 0.945);
+    }
+  }
+  @keyframes cz-ani-chef-badge-hat {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    14% {
+      transform: translate(-0.14px, 0.61px) rotate(-18deg) scale(0.93, 0.82);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    30% {
+      transform: translate(0.06px, -2.98px) rotate(12deg) scale(0.735, 0.6);
+    }
+    39% {
+      transform: translate(-0.02px, -3.01px) rotate(-4deg) scale(0.785, 0.57);
+    }
+    51% {
+      transform: translateY(-3.01px) rotate(-3deg) scale(0.775, 0.6);
+    }
+    63% {
+      transform: translateY(-3.08px) rotate(0deg) scale(0.77, 0.6);
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    76% {
+      transform: translate(-0.13px, 0.81px) rotate(17deg) scale(0.96, 0.78);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    88% {
+      transform: translate(0.03px, -0.3px) rotate(-8deg) scale(0.97, 0.98);
+    }
+  }
+  @keyframes cz-ani-chef-badge-band {
+    0%,
+    100% {
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+    }
+    12% {
+      transform: translateY(0px) scale(0.83, 0.91);
+      opacity: 1;
+    }
+    23%,
+    75% {
+      transform: translateY(0.2px) scale(0.17, 0.85);
+      opacity: 0;
+    }
+    89% {
+      transform: translateY(-0.07px) scale(1.04, 1);
+      opacity: 1;
+    }
+  }
+  @keyframes cz-ani-chef-badge-downstroke {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+    28% {
+      transform: scale(0.28);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    32% {
+      transform: scale(0.8);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    36% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    64% {
+      transform: scale(1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    70% {
+      transform: scale(0.28);
+      opacity: 0;
+    }
+  }
+  @keyframes cz-ani-chef-badge-upstroke {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+    36% {
+      transform: scale(0.29);
+      opacity: 0;
+      animation-timing-function: linear;
+    }
+    40% {
+      transform: scale(0.82);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    47% {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+    54% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    57% {
+      transform: scale(1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.52, 0, 0.83, 0.36);
+    }
+    64% {
+      transform: scale(0.29);
+      opacity: 0;
+    }
+  }
+}

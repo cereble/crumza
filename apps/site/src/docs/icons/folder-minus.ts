@@ -6,11 +6,5 @@ export const folderMinus: IconDoc = {
   group: 'Files',
   summary: 'Removes a folder from a group.',
   tags: ['folder', 'minus', 'removes', 'group'],
-  designs: [
-    {
-      id: 'folder-minus',
-      label: 'Folder minus',
-      motion: 'The minus sign springs into an eject symbol as the folder tips.',
-    },
-  ],
+  motion: 'The minus sign springs into an eject symbol as the folder tips.',
 };

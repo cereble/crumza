@@ -6,11 +6,5 @@ export const fileCheck: IconDoc = {
   group: 'Files',
   summary: 'Marks a document as approved.',
   tags: ['file', 'check', 'document', 'approved'],
-  designs: [
-    {
-      id: 'file-check',
-      label: 'File check',
-      motion: 'The check stamps the page and the heading bounces.',
-    },
-  ],
+  motion: 'The check stamps the page and the heading bounces.',
 };

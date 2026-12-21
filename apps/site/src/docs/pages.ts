@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { GITHUB } from '../site.ts';
+import { desktopPart, desktopParts } from '../desktop-parts.ts';
+import { GITHUB, url } from '../site.ts';
 import { catalog } from './catalog.ts';
-import { COMPONENTS } from './components/index.ts';
+import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
 import { iconPages } from './icons/pages.ts';
 import { componentHref, docsPage, guideHref } from './layout.ts';
+import { componentMarkdown, guideMarkdown, inline } from './markdown.ts';
 import { code, example, keyboardTable, list, propsTable, slugify } from './render.ts';
 import type { ComponentDoc, Guide } from './types.ts';
 
@@ -19,6 +21,8 @@ export interface DocsPage {
   readonly sources: readonly string[];
   /** Stylesheets the page loads beyond the site's own. */
   readonly styles?: readonly string[];
+  /** The page as Markdown, for coding agents: the build writes it beside the page as index.md. */
+  readonly markdown?: string;
 }
 
 const strip = (html: string): string =>
@@ -47,6 +51,7 @@ function guidePage(guide: Guide): DocsPage {
     crumbs,
     body: docsPage({ path, title: guide.title, summary: guide.summary, content, toc }),
     sources: [`apps/site/src/docs/guides/${guide.slug}.ts`],
+    markdown: guideMarkdown(guide),
   };
 }
 
@@ -94,10 +99,15 @@ function componentPage(doc: ComponentDoc): DocsPage {
   const add = (title: string, body: string): void => {
     sections.push([slugify(title), title, body]);
   };
+  // A desktop part has no React component of its own: its behaviour serves both, and the playground shows it at work.
+  const desktop = desktopPart(doc.slug);
+  const brings = desktop
+    ? `the stylesheet and its behaviour. ${htmlNeeds(items)} In React, <code>useBehavior</code> wires the same behaviour to the element you render. See it at work in the <a href="${desktop.href}">desktop playground</a>.`
+    : `the stylesheet, and the React component or the plain HTML files. ${htmlNeeds(items)}`;
   add(
     'Installation',
     `${code(`npx crumza add ${items.join(' ')}`, 'sh')}
-<p>The CLI copies ${items.length > 1 ? 'them' : 'it'} into your Crumza folder with everything ${items.length > 1 ? 'they need' : 'it needs'}: the stylesheet, and the React component or the plain HTML files. ${htmlNeeds(items)}</p>`,
+<p>The CLI copies ${items.length > 1 ? 'them' : 'it'} into your Crumza folder with everything ${items.length > 1 ? 'they need' : 'it needs'}: ${brings}</p>`,
   );
   if (rest.length > 0) {
     add(
@@ -119,7 +129,7 @@ function componentPage(doc: ComponentDoc): DocsPage {
   if (source) add('Source', source);
   const toc = sections.map(([id, title]) => [id, title] as const);
   const content = [
-    lead ? `<div class="docs-lead">${example(lead)}</div>` : '',
+    lead ? `<div class="docs-lead">${example(lead, undefined, '/docs/components/')}</div>` : '',
     ...sections.map(
       ([id, title, body]) =>
         `<section class="docs-section"><h2 class="docs-h2" id="${id}">${title}</h2>\n${body}</section>`,
@@ -137,6 +147,7 @@ function componentPage(doc: ComponentDoc): DocsPage {
     crumbs,
     body: docsPage({ path, title: doc.name, summary: doc.summary, content, toc }),
     sources: [`apps/site/src/docs/components/${doc.slug}.ts`],
+    markdown: componentMarkdown(doc),
   };
 }
 
@@ -155,6 +166,25 @@ function indexPage(): DocsPage {
     crumbs,
     body: catalog(),
     sources: ['apps/site/src/docs/catalog.ts', 'apps/site/src/docs/components/index.ts'],
+    // Every component by group, each linked to its own Markdown copy, then which of them are desktop parts.
+    markdown: [
+      '# Components',
+      summary,
+      ...COMPONENT_GROUPS.flatMap((group) => [
+        `## ${group}`,
+        COMPONENTS.filter((doc) => doc.group === group)
+          .map((doc) => `- [${doc.name}](${url(`${componentHref(doc.slug)}index.md`)}): ${inline(doc.summary)}`)
+          .join('\n'),
+      ]),
+      '## Desktop parts',
+      'These are plain HTML with a behaviour, listed in their groups above too. `enhance()` wires them in plain HTML, and `useBehavior` in React. Each is at work in the desktop playground.',
+      desktopParts
+        .map(
+          (part) =>
+            `- [${part.name}](${url(`${componentHref(part.slug)}index.md`)}), in the [playground](${url(part.href)}): ${inline(part.summary)}`,
+        )
+        .join('\n'),
+    ].join('\n\n'),
   };
 }
 

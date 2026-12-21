@@ -6,11 +6,5 @@ export const calendarClock: IconDoc = {
   group: 'Time',
   summary: 'Sets an appointment time.',
   tags: ['calendar', 'clock', 'sets', 'appointment', 'time'],
-  designs: [
-    {
-      id: 'calendar-clock',
-      label: 'Calendar clock',
-      motion: 'The clock winds back half an hour, then catches up in two quick steps as the page rocks.',
-    },
-  ],
+  motion: 'The clock winds back half an hour, then catches up in two quick steps as the page rocks.',
 };

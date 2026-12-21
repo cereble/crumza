@@ -10,9 +10,11 @@
     position: absolute;
     top: 8px;
     inset-inline-end: 16px;
-    z-index: 10;
+    z-index: var(--cz-z-bar);
     display: grid;
     gap: 6px;
+    /* Its padding inside that width, so it keeps 16 px clear of each side, whatever the page's own reset says. */
+    box-sizing: border-box;
     width: min(420px, calc(100% - 32px));
     padding: 6px;
     border-radius: var(--cz-radius-lg);
@@ -49,7 +51,7 @@
     flex: 1;
     width: 0;
     min-width: 0;
-    height: var(--cz-h-md);
+    height: var(--cz-field-h);
     padding: 0 8px;
     border: 0;
     border-radius: var(--cz-radius-md);
@@ -61,11 +63,19 @@
     outline: none;
     transition: background-color var(--cz-hover) var(--cz-ease);
   }
+  /* A focused field keeps its light plate and draws a tone line at its foot; an invalid one, a danger line. */
   .cz-findbar-input:focus {
-    background: var(--cz-field-focus);
+    background:
+      linear-gradient(var(--cz-focus), var(--cz-focus)) 50% 100% / 100% 2px no-repeat,
+      var(--cz-field-focus);
   }
   .cz-findbar-input[aria-invalid="true"] {
     background: light-dark(var(--cz-danger-4), var(--cz-danger-3));
+  }
+  .cz-findbar-input[aria-invalid="true"]:focus {
+    background:
+      linear-gradient(var(--cz-danger-9), var(--cz-danger-9)) 50% 100% / 100% 2px no-repeat,
+      light-dark(var(--cz-danger-4), var(--cz-danger-3));
   }
   .cz-findbar-count {
     min-width: 64px;
@@ -77,14 +87,18 @@
     text-align: end;
     white-space: nowrap;
   }
+  /*
+   * Quiet ghost buttons; a toggle that is on (match case, whole word) keeps a fill. Focus is the button's own: it
+   * paints its colours directly, over these.
+   */
   .cz-findbar .cz-button[data-variant="ghost"] {
     --_fg: var(--cz-ink-2);
   }
-  .cz-findbar .cz-button[data-variant="ghost"]:is(:focus-visible, [aria-pressed="true"]) {
+  .cz-findbar .cz-button[data-variant="ghost"][aria-pressed="true"] {
     --_fg: var(--cz-ink);
   }
   @media (hover: hover) {
-    .cz-findbar .cz-button[data-variant="ghost"]:hover {
+    .cz-findbar .cz-button[data-variant="ghost"]:hover:not(:where(:disabled, [aria-disabled="true"])) {
       --_fg: var(--cz-ink);
     }
   }
@@ -96,14 +110,22 @@
   ::highlight(cz-find) {
     background-color: color-mix(in oklab, var(--cz-warning-9) 35%, transparent);
   }
+  /* The current match where something opaque, such as a table cell, would hide the plate: the plate's own colour. */
+  ::highlight(cz-find-current) {
+    background-color: color-mix(in oklab, var(--cz-warning-9) 75%, var(--cz-page));
+  }
 
-  /* It sits behind the text, inside the searched element, which the find bar makes a layer of its own. */
+  /*
+   * It sits behind the text, inside the searched element, which the find bar makes a layer of its own. The script
+   * places it by a translate in physical pixels from the element's left (the match's client rect), so it starts from
+   * the left on either side.
+   */
   .cz-find-plate {
     position: absolute;
     top: 0;
     left: 0;
-    z-index: -1;
-    border-radius: 3px;
+    z-index: var(--cz-z-under);
+    border-radius: var(--cz-radius-xs);
     /* The current match: the same warm tone as the others, stronger, so its words stay dark and readable. */
     background: color-mix(in oklab, var(--cz-warning-9) 75%, var(--cz-page));
     pointer-events: none;
@@ -115,5 +137,17 @@
   }
   .cz-findbar:focus-within .cz-findbar-count {
     color: var(--cz-tone-11);
+  }
+
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so a toggle that is on rings itself. */
+  @media (forced-colors: active) {
+    .cz-findbar .cz-button[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    ::highlight(cz-find-current) {
+      background-color: Highlight;
+      color: HighlightText;
+    }
   }
 }

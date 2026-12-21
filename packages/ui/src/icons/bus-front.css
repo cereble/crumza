@@ -1,0 +1,139 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Bus front. */
+  .cz-ani-bus-front {
+    --cz-ani-span: 1490ms;
+  }
+  .cz-ani-bus-front [data-part="cab"] {
+    --cz-ani-track: cz-ani-bus-front-cab;
+    transform-origin: 12px 19.2px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bus-front-cab {
+    0%,
+    1% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+    14% {
+      transform: translate(0.1px, 0.68px) rotate(-1.45deg);
+    }
+    34% {
+      transform: translate(0.13px, -0.56px) rotate(-7deg);
+    }
+    45% {
+      transform: translate(-0.09px, 0.39px) rotate(1.83deg);
+    }
+    59% {
+      transform: translate(-0.13px, -0.45px) rotate(6.69deg);
+    }
+    71% {
+      transform: translate(0.1px, 0.55px) rotate(-2.82deg);
+    }
+    83% {
+      transform: translate(0.02px, -0.11px) rotate(0.61deg);
+    }
+    98%,
+    100% {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+  }
+  .cz-ani-bus-front [data-part="left"] {
+    --cz-ani-track: cz-ani-bus-front-left;
+    transform-origin: 4.82px 8.54px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bus-front-left {
+    0%,
+    2% {
+      transform: rotate(0deg);
+    }
+    17% {
+      transform: rotate(4deg);
+    }
+    33% {
+      transform: rotate(-5deg);
+    }
+    48% {
+      transform: rotate(5deg);
+    }
+    64% {
+      transform: rotate(7deg);
+    }
+    74% {
+      transform: rotate(-5deg);
+    }
+    86% {
+      transform: rotate(2deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-bus-front [data-part="right"] {
+    --cz-ani-track: cz-ani-bus-front-right;
+    transform-origin: 19.18px 8.54px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bus-front-right {
+    0%,
+    1% {
+      transform: rotate(0deg);
+    }
+    16% {
+      transform: rotate(-4deg);
+    }
+    36% {
+      transform: rotate(-7deg);
+    }
+    47% {
+      transform: rotate(5deg);
+    }
+    60% {
+      transform: rotate(5deg);
+    }
+    76% {
+      transform: rotate(-3deg);
+    }
+    86% {
+      transform: rotate(-2deg);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-bus-front [data-part="wiper"] {
+    --cz-ani-track: cz-ani-bus-front-wiper;
+    transform-origin: 12px 13.91px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-bus-front-wiper {
+    0%,
+    6% {
+      transform: rotate(0deg);
+    }
+    17% {
+      transform: rotate(-3deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    42% {
+      transform: rotate(88deg);
+    }
+    51% {
+      transform: rotate(85deg);
+      animation-timing-function: cubic-bezier(0.57, 0, 0.45, 1);
+    }
+    72% {
+      transform: rotate(-2deg);
+    }
+    82% {
+      transform: rotate(3deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

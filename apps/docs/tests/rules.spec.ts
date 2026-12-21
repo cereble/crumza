@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openDocs, pause } from './page.ts';
+import { motionEnds, openDocs, openPlayground, settle } from './page.ts';
 
 const LABELLED = [
   '.cz-button:not([data-icon])',
@@ -73,7 +73,7 @@ const audit = (page: Page): Promise<Audit> =>
         labelHeight *= Math.max(1, lines.size);
       }
       const ratio = Number.parseFloat(cs.paddingInlineStart) / ((height - labelHeight) / 2);
-      // Crumza's rule (IP, 2026-12-08): the sides are twice the space above and below the label.
+      // Crumza's rule: the sides are twice the space above and below the label.
       if (Math.abs(ratio - 2) > 0.05) out.ratios.push(`${name(el)} ${ratio.toFixed(2)}`);
     }
     return out;
@@ -89,13 +89,16 @@ const clean = (found: Audit): Record<string, string[]> => {
 
 test('every surface and overlay keeps the house rules', async ({ page }) => {
   await openDocs(page);
+  // The spacing rule is read off every labelled control, so a selector that found none would check nothing.
+  expect(await page.locator(LABELLED).count()).toBeGreaterThan(100);
   const seen: Record<string, string[]>[] = [clean(await audit(page))];
+  // Each overlay is read once it has opened all the way, and the next opens once it has gone.
   const check = async (open: () => Promise<void>, close: () => Promise<void>) => {
     await open();
-    await pause(450);
+    await settle(page);
     seen.push(clean(await audit(page)));
     await close();
-    await pause(450);
+    await settle(page);
   };
   const pressEscape = () => page.keyboard.press('Escape');
   await check(() => page.click('[popovertarget="menu-actions"]'), pressEscape);
@@ -107,7 +110,7 @@ test('every surface and overlay keeps the house rules', async ({ page }) => {
   await check(
     async () => {
       await page.hover('[data-cz-hovercard]');
-      await pause(400);
+      await expect(page.locator('#card-asha')).toBeVisible();
     },
     () => page.mouse.move(5, 5),
   );
@@ -118,19 +121,6 @@ test('every surface and overlay keeps the house rules', async ({ page }) => {
   const problems = Object.assign({}, ...seen);
   expect(problems).toEqual({});
 });
-
-/** Waits until every finite animation and transition on the page has finished, however long a busy machine takes. */
-async function settled(page: Page): Promise<void> {
-  await pause(450);
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
-        .map((animation) => animation.finished.catch(() => undefined)),
-    ),
-  );
-}
 
 test('the app shell keeps the house rules folded, peeking and on a phone', async ({ page }) => {
   await page.addInitScript(() => {
@@ -143,10 +133,10 @@ test('the app shell keeps the house rules folded, peeking and on a phone', async
   // hover() scrolls the rail into view and checks it is what lies under the pointer, whatever the fonts make of the page.
   await page.locator('#shell-demo > .cz-sidenav').hover({ position: { x: 32, y: 150 } });
   await expect(page.locator('#shell-demo')).toHaveAttribute('data-cz-peek', '');
-  await settled(page);
+  await settle(page);
   seen.push(clean(await audit(page)));
   await page.setViewportSize({ width: 390, height: 844 });
-  await settled(page);
+  await settle(page);
   seen.push(clean(await audit(page)));
   expect(Object.assign({}, ...seen)).toEqual({});
 });
@@ -173,7 +163,6 @@ test('every Tab stop shows focus without a ring', async ({ page }) => {
   let wrapped = false;
   for (let i = 0; i < 600 && !wrapped; i++) {
     await page.keyboard.press('Tab');
-    await pause(80);
     const result = await page.evaluate(async () => {
       // Let a busy page finish the focus change (scrolling, plates, tooltips) before reading it.
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -235,6 +224,83 @@ test('every Tab stop shows focus without a ring', async ({ page }) => {
   expect([...new Set(invisible)]).toEqual([]);
 });
 
+// The parts whose focus sits on a thumb or a light, which the walk above cannot read, checked as they look with motion
+// on and with it off: focus must never be a scale alone, which reduced motion takes away.
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`thumbs and window lights look different focused than at rest, motion ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await openDocs(page);
+    // A slider's thumb is a pseudo-element computed styles cannot read: its picture is compared, in the neutral tone
+    // too, where the focus colour is the ink the thumb rests in.
+    const wrap = page.locator('.cz-slider-wrap:has(#volume-input)');
+    const slider = page.locator('#volume-input');
+    for (const tone of ['primary', 'neutral']) {
+      await wrap.evaluate((element, value) => element.setAttribute('data-tone', value), tone);
+      await slider.evaluate((element) => (element as HTMLElement).blur());
+      const resting = await slider.screenshot({ animations: 'disabled' });
+      await slider.evaluate((element) => (element as HTMLElement).focus({ focusVisible: true } as FocusOptions));
+      expect(await slider.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+      const focused = await slider.screenshot({ animations: 'disabled' });
+      expect(focused.equals(resting), `the ${tone} slider's thumb shows focus`).toBe(false);
+    }
+
+    await page.addInitScript(() => localStorage.clear());
+    await openPlayground(page, 'design');
+    await page.click('.cz-color-field');
+    const picker = page.locator('#design-fill .cz-color');
+    await expect(picker).toBeVisible();
+    for (const tone of ['primary', 'neutral']) {
+      const looks = await picker.evaluate(async (element, value) => {
+        element.setAttribute('data-tone', value);
+        const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+        const out: string[] = [];
+        for (const part of element.querySelectorAll<HTMLElement>('.cz-color-area, .cz-color-bar')) {
+          const thumb = part.querySelector('.cz-color-thumb') as HTMLElement;
+          const read = (): string => getComputedStyle(thumb).backgroundImage;
+          part.blur();
+          await frame();
+          const resting = read();
+          part.focus({ focusVisible: true } as FocusOptions);
+          await frame();
+          const focused = part.matches(':focus-visible') ? read() : 'not focus-visible';
+          if (focused === resting) out.push(`${part.className} ${part.dataset.channel ?? ''}`);
+        }
+        return out;
+      }, tone);
+      expect(looks, `${tone}: thumbs that look the same focused`).toEqual([]);
+    }
+
+    // The window lights, with the pointer away from them: only the focused one changes, and its own mark shows.
+    await page.keyboard.press('Escape');
+    await page.mouse.move(700, 600);
+    const controls = page.locator('#design .cz-titlebar .cz-window-controls');
+    await motionEnds(controls);
+    const look = (): Promise<{ looks: string[]; actions: string[] }> =>
+      controls.evaluate((element) => {
+        const buttons = [...element.querySelectorAll<HTMLElement>('.cz-window-button')];
+        return {
+          looks: buttons.map(
+            (button) => `${getComputedStyle(button).backgroundColor} ${getComputedStyle(button, '::before').opacity}`,
+          ),
+          actions: buttons.map((button) => button.dataset.action ?? ''),
+        };
+      });
+    const resting = await look();
+    await controls
+      .locator('[data-action="minimize"]')
+      .evaluate((button) => (button as HTMLElement).focus({ focusVisible: true } as FocusOptions));
+    await motionEnds(controls);
+    const focused = await look();
+    const lights = { resting: resting.looks, focused: focused.looks, actions: focused.actions };
+    const at = lights.actions.indexOf('minimize');
+    lights.actions.forEach((action, i) => {
+      if (i === at) expect(lights.focused[i], 'the focused light').not.toBe(lights.resting[i]);
+      else expect(lights.focused[i], `${action} keeps its resting look`).toBe(lights.resting[i]);
+    });
+    expect(lights.focused[at]?.endsWith(' 1'), 'its mark shows').toBe(true);
+  });
+}
+
 test('text reads on every surface it sits on, in both modes', async ({ page }) => {
   for (const mode of ['light', 'dark'] as const) {
     await openDocs(page, mode);
@@ -264,6 +330,7 @@ test('text reads on every surface it sits on, in both modes', async ({ page }) =
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
       };
       const out: string[] = [];
+      const measured: string[] = [];
       const surfaces: [string, string][] = [
         ['page', 'body'],
         ['card', '.cz-card'],
@@ -273,6 +340,7 @@ test('text reads on every surface it sits on, in both modes', async ({ page }) =
       for (const [name, selector] of surfaces) {
         const host = document.querySelector(selector);
         if (!host) continue;
+        measured.push(name);
         probe.remove();
         host.append(probe);
         const value = (role: string): string => getComputedStyle(probe).getPropertyValue(role).trim();
@@ -288,9 +356,10 @@ test('text reads on every surface it sits on, in both modes', async ({ page }) =
         }
       }
       probe.remove();
-      return out;
+      return { out, measured };
     });
-    expect(failing, mode).toEqual([]);
+    expect(failing.measured, `${mode}: every surface was measured`).toEqual(['page', 'card', 'popover', 'dialog']);
+    expect(failing.out, mode).toEqual([]);
   }
 });
 

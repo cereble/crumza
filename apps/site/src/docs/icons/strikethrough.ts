@@ -6,11 +6,5 @@ export const strikethrough: IconDoc = {
   group: 'Typography',
   summary: 'Crosses out selected text.',
   tags: ['strikethrough', 'crosses', 'out', 'selected', 'text'],
-  designs: [
-    {
-      id: 'strikethrough',
-      label: 'Strikethrough',
-      motion: 'The bar swipes through the S, shifting its halves in opposite directions.',
-    },
-  ],
+  motion: 'The bar swipes through the S, shifting its halves in opposite directions.',
 };

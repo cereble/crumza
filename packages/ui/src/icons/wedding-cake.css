@@ -1,0 +1,133 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Pivot each tier on its lower edge. The heart lags behind the icing, then springs back. */
+  .cz-ani-wedding-cake {
+    --cz-ani-span: 1490ms;
+  }
+  .cz-ani-wedding-cake [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-wedding-cake [data-part="base"] {
+    --cz-ani-track: cz-ani-wedding-cake-base;
+    transform-origin: 12px 21.68px;
+  }
+  .cz-ani-wedding-cake [data-part="middle"] {
+    --cz-ani-track: cz-ani-wedding-cake-middle;
+    transform-origin: 12px 16.24px;
+  }
+  .cz-ani-wedding-cake [data-part="top"] {
+    --cz-ani-track: cz-ani-wedding-cake-top;
+    transform-origin: 12px 12.15px;
+  }
+  .cz-ani-wedding-cake [data-part="heart"] {
+    --cz-ani-track: cz-ani-wedding-cake-heart;
+    transform-origin: 12px 3.64px;
+  }
+  @keyframes cz-ani-wedding-cake-base {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    14% {
+      transform: translate(0.33px, 0.09px) rotate(-2deg) scale(0.982, 0.85);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.25, 1);
+    }
+    29% {
+      transform: translate(-0.32px, -0.54px) rotate(5deg) scale(0.936, 0.922);
+    }
+    43% {
+      transform: translate(0.52px, 0.02px) rotate(-3.5deg) scale(0.96, 0.91);
+    }
+    57% {
+      transform: translate(-0.31px, -0.39px) rotate(-4deg) scale(0.948, 0.943);
+    }
+    73% {
+      transform: translate(0.21px, 0.18px) rotate(1.6deg) scale(0.99, 0.89);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    87% {
+      transform: translate(0.02px, -0.29px) rotate(-0.8deg) scale(0.986, 0.96);
+    }
+  }
+  @keyframes cz-ani-wedding-cake-middle {
+    0%,
+    100% {
+      transform: skewX(0deg) scale(1);
+    }
+    15% {
+      transform: skewX(-14deg) scale(1, 0.92);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.25, 1);
+    }
+    30% {
+      transform: skewX(18deg) scale(1, 1.02);
+    }
+    46% {
+      transform: skewX(-19deg) scale(1, 0.96);
+    }
+    61% {
+      transform: skewX(15deg) scale(1, 1.02);
+    }
+    75% {
+      transform: skewX(-11deg) scale(1, 0.97);
+    }
+    89% {
+      transform: skewX(6deg) scale(1);
+    }
+  }
+  @keyframes cz-ani-wedding-cake-top {
+    0%,
+    100% {
+      transform: skewX(0deg) scale(1);
+    }
+    17% {
+      transform: skewX(-5deg) scale(1, 1.01);
+      animation-timing-function: cubic-bezier(0.43, 0, 0.25, 1);
+    }
+    34% {
+      transform: skewX(8deg) scale(1, 0.96);
+    }
+    50% {
+      transform: skewX(-6deg) scale(1);
+    }
+    63% {
+      transform: skewX(5deg) scale(1, 0.94);
+    }
+    78% {
+      transform: skewX(-4deg) scale(1, 0.98);
+    }
+    91% {
+      transform: skewX(2deg) scale(1, 0.99);
+    }
+  }
+  @keyframes cz-ani-wedding-cake-heart {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    13% {
+      transform: translate(1.11px, 1.49px) rotate(-18deg) scale(0.86);
+    }
+    25% {
+      transform: translate(-1.4px, 0.23px) rotate(13deg) scale(0.96, 0.926);
+    }
+    36% {
+      transform: translate(-1.6px, 0.33px) rotate(7deg) scale(1, 0.96);
+    }
+    48% {
+      transform: translate(1.9px, 0.56px) rotate(-16deg) scale(1.02, 0.93);
+    }
+    60% {
+      transform: translate(-1.4px, 0.27px) rotate(14deg) scale(0.95, 0.91);
+    }
+    70% {
+      transform: translate(0.1px, 0.36px) rotate(-7deg) scale(0.98, 0.9);
+    }
+    76% {
+      transform: translate(0.96px, 1.21px) rotate(-13deg) scale(0.89, 0.85);
+    }
+    90% {
+      transform: translate(-0.21px, 0.17px) rotate(5deg) scale(1.02, 0.98);
+    }
+  }
+}

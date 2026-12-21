@@ -1,0 +1,136 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* The badge clicks into the shield. The mark trails each change of direction. */
+  .cz-ani-shield-warning {
+    --cz-ani-span: 1340ms;
+  }
+  .cz-ani-shield-warning [data-part] {
+    animation-timing-function: ease-in-out;
+  }
+  .cz-ani-shield-warning [data-part="shield"] {
+    --cz-ani-track: cz-ani-shield-warning-shield;
+    transform-origin: 9.8px 11.75px;
+  }
+  .cz-ani-shield-warning [data-part="badge"] {
+    --cz-ani-track: cz-ani-shield-warning-badge;
+    transform-origin: 16.67px 16.58px;
+  }
+  .cz-ani-shield-warning [data-part="stem"] {
+    --cz-ani-track: cz-ani-shield-warning-stem;
+    transform-origin: 16.67px 16.21px;
+  }
+  .cz-ani-shield-warning [data-part="dot"] {
+    --cz-ani-track: cz-ani-shield-warning-dot;
+    transform-origin: 16.67px 19.08px;
+  }
+  @keyframes cz-ani-shield-warning-shield {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    13% {
+      transform: translate(-0.26px, 0.37px) rotate(-4deg) scale(0.955);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    27% {
+      transform: translate(1.14px, -0.2px) rotate(5deg) scale(0.99);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.71, 0.69);
+    }
+    43% {
+      transform: translate(2.05px, 0.47px) rotate(-3deg) scale(1.048);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    54% {
+      transform: translate(2.2px, 0.14px) rotate(0deg) scale(1.085);
+    }
+    64% {
+      transform: translate(2.2px, 0.14px) rotate(0deg) scale(1.085);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.71, 0.69);
+    }
+    80% {
+      transform: translate(-0.24px, 0.21px) rotate(-2deg) scale(0.97);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+  }
+  @keyframes cz-ani-shield-warning-badge {
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    12% {
+      transform: translate(0.35px, 0.52px) rotate(6deg) scale(0.88);
+      animation-timing-function: cubic-bezier(0.29, 0.76, 0.47, 1);
+    }
+    25% {
+      transform: translate(-0.11px, -4.23px) rotate(-17deg) scale(0.988);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.71, 0.69);
+    }
+    42% {
+      transform: translate(-4.86px, -4.14px) rotate(4deg) scale(0.866);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    54% {
+      transform: translate(-4.67px, -5.95px) rotate(0deg) scale(0.931);
+    }
+    64% {
+      transform: translate(-4.67px, -5.95px) rotate(0deg) scale(0.931);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.71, 0.69);
+    }
+    80% {
+      transform: translateY(0.29px) rotate(5deg) scale(0.97);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    89% {
+      transform: translate(0.09px, -0.58px) rotate(-3deg) scale(0.985);
+    }
+  }
+  @keyframes cz-ani-shield-warning-stem {
+    0%,
+    66%,
+    100% {
+      transform: translateY(0px) scale(1);
+    }
+    16% {
+      transform: translateY(0.13px) scale(1, 0.73);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    31% {
+      transform: translateY(-0.16px) scale(1, 1.03);
+    }
+    43% {
+      transform: translate(0.11px, 0.13px) scale(1, 0.825);
+      animation-timing-function: cubic-bezier(0.09, 0.78, 0.29, 1);
+    }
+    54% {
+      transform: translateY(-0.05px) scale(1, 1.044);
+    }
+    81% {
+      transform: translateY(0.12px) scale(1, 0.72);
+      animation-timing-function: cubic-bezier(0.1, 0.62, 0.47, 1);
+    }
+    94% {
+      transform: translateY(-0.11px) scale(1, 1.03);
+    }
+  }
+  @keyframes cz-ani-shield-warning-dot {
+    0%,
+    55%,
+    66%,
+    100% {
+      transform: translateY(0px);
+    }
+    17% {
+      transform: translateY(0.2px);
+    }
+    31% {
+      transform: translateY(-0.05px);
+    }
+    45% {
+      transform: translate(0.15px, 0.16px);
+    }
+    82% {
+      transform: translateY(0.21px);
+    }
+  }
+}

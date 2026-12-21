@@ -6,11 +6,5 @@ export const rss: IconDoc = {
   group: 'Communication',
   summary: 'Subscribes to updates from a feed.',
   tags: ['rss', 'subscribes', 'updates', 'feed'],
-  designs: [
-    {
-      id: 'rss',
-      label: 'RSS',
-      motion: 'The dot sends a pulse through the two arcs, one after the other.',
-    },
-  ],
+  motion: 'The dot sends a pulse through the two arcs, one after the other.',
 };

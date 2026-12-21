@@ -6,11 +6,5 @@ export const fileExcel: IconDoc = {
   group: 'Files',
   summary: 'Opens a spreadsheet workbook.',
   tags: ['file', 'excel', 'spreadsheet', 'workbook'],
-  designs: [
-    {
-      id: 'file-excel',
-      label: 'Excel document',
-      motion: 'The x turns into a plus, folds into a minus and splits into an equals sign.',
-    },
-  ],
+  motion: 'The x turns into a plus, folds into a minus and splits into an equals sign.',
 };

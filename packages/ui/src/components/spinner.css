@@ -1,15 +1,19 @@
 @layer crumza.tokens, crumza.base, crumza.components;
 
 @layer crumza.components {
-  /* Spinner: an arc that turns and breathes, round by nature. It waits a moment so quick loads never flash. */
+  /*
+   * Spinner: an arc that turns and breathes, round by nature. It waits a moment so quick loads never flash. It sits in
+   * the line as an inline svg does, whatever a reset says about svg.
+   */
   .cz-spinner {
+    display: inline-block;
     flex: none;
     width: 16px;
     height: 16px;
     color: var(--cz-tone-11);
     animation:
-      cz-spin 1s linear infinite,
-      cz-fade-in 0.2s 0.2s both;
+      cz-spin var(--cz-spin) linear infinite,
+      cz-fade-in var(--cz-fade) calc(var(--cz-beat) * 5) both;
   }
   .cz-spinner[data-size="lg"] {
     width: 24px;
@@ -22,23 +26,23 @@
     stroke-linecap: round;
     stroke-dasharray: 40 57;
     transform-origin: center;
-    animation: cz-arc 1.4s var(--cz-ease) infinite;
+    animation: cz-arc var(--cz-loop) var(--cz-ease) infinite;
   }
 
   /* With less motion a fixed arc fades in place, after the same wait, so quick loads still never flash. */
   @media (prefers-reduced-motion: reduce) {
     .cz-spinner {
-      animation: cz-fade-in 0.2s 0.2s both;
+      animation: cz-fade-in var(--cz-fade) calc(var(--cz-beat) * 5) both;
     }
     .cz-spinner circle {
-      animation: cz-wait 1.2s ease-in-out infinite alternate;
+      animation: cz-wait var(--cz-loop) var(--cz-ease-in-out) infinite alternate;
     }
   }
   :where([data-motion="reduce"]) .cz-spinner {
-    animation: cz-fade-in 0.2s 0.2s both;
+    animation: cz-fade-in var(--cz-fade) calc(var(--cz-beat) * 5) both;
   }
   :where([data-motion="reduce"]) .cz-spinner circle {
-    animation: cz-wait 1.2s ease-in-out infinite alternate;
+    animation: cz-wait var(--cz-loop) var(--cz-ease-in-out) infinite alternate;
   }
 
   @keyframes cz-wait {

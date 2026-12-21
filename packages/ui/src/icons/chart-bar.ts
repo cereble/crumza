@@ -17,32 +17,3 @@ export const chartBarIcon: string = `<svg class="cz-ani cz-ani-chart-bar" data-t
   </g>
   <path stroke-linecap="butt" data-fill="solid" d="M2.35 17.75V18.6C2.35 19.95 2.8 20.4 4.15 20.4H4.85C6.2 20.4 6.65 19.95 6.65 18.6V17.75M9.85 17.75V18.6C9.85 19.95 10.3 20.4 11.65 20.4H12.35C13.7 20.4 14.15 19.95 14.15 18.6V17.75M17.35 17.75V18.6C17.35 19.95 17.8 20.4 19.15 20.4H19.85C21.2 20.4 21.65 19.95 21.65 18.6V17.75"/>
 </svg>`;
-
-/** Horizontal bars. */
-export const chartBarIcon2: string = `<svg class="cz-ani cz-ani-chart-bar-2" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path d="M2.4 2.15V21.85"/>
-  <path data-part="first" data-fill="solid" stroke-linecap="butt" d="M18.4 2.7H19.2C20.325 2.7 20.7 3.075 20.7 4.2V5C20.7 6.125 20.325 6.5 19.2 6.5H18.4"/>
-  <g data-part="first-sides">
-    <path data-fill="solid" stroke="none" d="M6.24 2.7H20.16V6.5H6.24Z"/>
-    <path stroke-linecap="butt" d="M7.2 2.7H19.2M7.2 6.5H19.2"/>
-  </g>
-  <path data-part="second" data-fill="solid" stroke-linecap="butt" d="M12.4 10.1H13.2C14.325 10.1 14.7 10.475 14.7 11.6V12.4C14.7 13.525 14.325 13.9 13.2 13.9H12.4"/>
-  <g data-part="second-sides">
-    <path data-fill="solid" stroke="none" d="M6.72 10.1H13.68V13.9H6.72Z"/>
-    <path stroke-linecap="butt" d="M7.2 10.1H13.2M7.2 13.9H13.2"/>
-  </g>
-  <path data-part="third" data-fill="solid" stroke-linecap="butt" d="M15.4 17.5H16.2C17.325 17.5 17.7 17.875 17.7 19V19.8C17.7 20.925 17.325 21.3 16.2 21.3H15.4"/>
-  <g data-part="third-sides">
-    <path data-fill="solid" stroke="none" d="M6.48 17.5H16.92V21.3H6.48Z"/>
-    <path stroke-linecap="butt" d="M7.2 17.5H16.2M7.2 21.3H16.2"/>
-  </g>
-  <path stroke-linecap="butt" data-fill="solid" d="M8 2.7H7.2C6.075 2.7 5.7 3.075 5.7 4.2V5C5.7 6.125 6.075 6.5 7.2 6.5H8M8 10.1H7.2C6.075 10.1 5.7 10.475 5.7 11.6V12.4C5.7 13.525 6.075 13.9 7.2 13.9H8M8 17.5H7.2C6.075 17.5 5.7 17.875 5.7 19V19.8C5.7 20.925 6.075 21.3 7.2 21.3H8"/>
-</svg>`;
-
-/** Bar chart tile. */
-export const chartBarIcon3: string = `<svg class="cz-ani cz-ani-chart-bar-3" data-trigger="hover" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path data-part="frame" data-fill="solid" d="M8.45 2.98H15.55C19.65 2.98 21.02 4.35 21.02 8.45V15.55C21.02 19.65 19.65 21.02 15.55 21.02H8.45C4.35 21.02 2.98 19.65 2.98 15.55V8.45C2.98 4.35 4.35 2.98 8.45 2.98Z"/>
-  <path data-part="climb" data-fill="cutout" d="M7.54 16.28V10.034"/>
-  <path data-part="dip" data-fill="cutout" d="M12 16.28V11.920"/>
-  <path data-part="peak" data-fill="cutout" d="M16.46 16.28V8.673"/>
-</svg>`;

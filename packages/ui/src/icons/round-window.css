@@ -1,0 +1,97 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Round window. */
+  .cz-ani-round-window {
+    --cz-ani-span: 1590ms;
+  }
+  .cz-ani-round-window [data-part="house"] {
+    --cz-ani-track: cz-ani-round-window-house;
+    transform-origin: 12px 7.69px;
+  }
+  @keyframes cz-ani-round-window-house {
+    0%,
+    1% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    10% {
+      transform: rotate(7.3deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    31% {
+      transform: rotate(-7.25deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    51% {
+      transform: rotate(5.65deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    69% {
+      transform: rotate(-3.4deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    85% {
+      transform: rotate(1.55deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-round-window [data-part="pendulum"] {
+    --cz-ani-track: cz-ani-round-window-pendulum;
+    transform-origin: 12px 7.69px;
+  }
+  @keyframes cz-ani-round-window-pendulum {
+    0%,
+    3% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    18% {
+      transform: rotate(-21deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    38% {
+      transform: rotate(25deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    58% {
+      transform: rotate(-18deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    76% {
+      transform: rotate(8.8deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    91% {
+      transform: rotate(-2.8deg);
+      animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+    }
+    99%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-round-window [data-part="arm"] {
+    --cz-ani-track: cz-ani-round-window-arm;
+  }
+  @keyframes cz-ani-round-window-arm {
+    0%,
+    3% {
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    12%,
+    72% {
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.48, 0.02, 0.27, 1);
+    }
+    86%,
+    100% {
+      opacity: 0;
+    }
+  }
+}

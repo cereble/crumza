@@ -8,7 +8,7 @@ const LOOKS: readonly (readonly [string, string])[] = [
   ['Coral', '#ff7b50'],
   ['Grape', '#7c3aed'],
   ['Lime', '#84cc16'],
-  ['Mochi', '#66736c'],
+  ['Sage', '#66736c'],
 ];
 
 const PLAIN_VARIABLES = `
@@ -118,13 +118,19 @@ ${code('<button type="button" class="cz-button" data-variant="soft" data-tone="d
     },
     {
       title: 'Corners',
-      body: `<p>Corners are <code>squircle</code>, <code>rounded</code> or <code>sharp</code>, set with <code>data-cz-corners</code> on <code>&lt;html&gt;</code> or on any element. <code>setCorners()</code> from <code>lib/theme</code> switches them for the page and remembers the choice; every radius morphs to its new size.</p>
+      body: `<p>Corners are <code>squircle</code>, <code>rounded</code> or <code>sharp</code>, set with <code>data-cz-corners</code> on <code>&lt;html&gt;</code> or on any element. <code>setCorners()</code> from <code>lib/theme</code> (<code>npx crumza add theme</code>) switches them for the page and remembers the choice; every radius morphs to its new size.</p>
 ${code('<html data-cz-corners="squircle">', 'html')}
 ${note('<p>Squircles use <code>corner-shape</code>, which only some browsers draw yet. The others show rounded corners of the same size.</p>')}`,
     },
     {
+      title: 'Density',
+      body: `<p>Crumza is made for desktop apps first, so its default density is desktop: 13 px text, 11 px small text, and controls 24, 28 and 32 px tall. Comfortable is the web's: 14 and 12 px text and 28, 32 and 40 px controls. Touch screens get comfortable unless the page asks for desktop. Set <code>data-cz-density</code> on <code>&lt;html&gt;</code> or on any element, and everything inside follows; a size prop such as a button's <code>size</code> picks one of the three heights of the density around it.</p>
+${code('<html data-cz-density="comfortable">\n\n<aside data-cz-density="desktop">...</aside>', 'html')}
+<p>Write your own sizes from the tokens so they follow density too: <code>--cz-text</code>, <code>--cz-small</code>, <code>--cz-h-sm</code>, <code>--cz-h-md</code>, <code>--cz-h-lg</code> and the rest. <code>npx crumza view core</code> lists every token with its value in each density.</p>`,
+    },
+    {
       title: 'Type',
-      body: `<p>Desktop controls use 13 px text and 11 px small text. Comfortable controls use 14 px and 12 px. Leading numbers can use 20 px. Text, headings and labels all use regular weight (400). Set the faces in <code>theme.css</code> with <code>--cz-font</code>, <code>--cz-font-display</code> and <code>--cz-mono</code>.</p>`,
+      body: `<p>Three sizes in all: the density's text and small text, and one 20 px display size for a number or a headline that leads a page. Text, headings and labels all use regular weight (400). Set the faces in <code>theme.css</code> with <code>--cz-font</code>, <code>--cz-font-display</code> and <code>--cz-mono</code>.</p>`,
     },
     {
       title: 'The recipe in script',

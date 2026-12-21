@@ -6,11 +6,5 @@ export const userX: IconDoc = {
   group: 'People',
   summary: 'Revokes access for an account.',
   tags: ['user', 'x', 'revokes', 'access', 'account'],
-  designs: [
-    {
-      id: 'user-x',
-      label: 'User x',
-      motion: 'The cross folds into a slash, drops and snaps open as the person recoils.',
-    },
-  ],
+  motion: 'The cross folds into a slash, drops and snaps open as the person recoils.',
 };

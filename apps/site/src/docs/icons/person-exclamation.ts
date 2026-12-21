@@ -6,11 +6,5 @@ export const personExclamation: IconDoc = {
   group: 'People',
   summary: 'Flags a profile that needs attention.',
   tags: ['person', 'exclamation', 'flags', 'profile', 'needs', 'attention'],
-  designs: [
-    {
-      id: 'person-exclamation',
-      label: 'Person exclamation',
-      motion: 'The person leans in, then recoils as the exclamation mark springs up.',
-    },
-  ],
+  motion: 'The person leans in, then recoils as the exclamation mark springs up.',
 };

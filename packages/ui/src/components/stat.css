@@ -3,7 +3,7 @@
 @layer crumza.components {
   /*
    * Stat: a number that leads a dashboard. It counts up when it first comes into view, its change sits beside it,
-   * and its sparkline draws itself in.
+   * and its sparkline draws itself in, in the tone's indicator so a pale brand's line still shows on the page.
    */
   .cz-stat {
     display: grid;
@@ -45,12 +45,12 @@
     display: block;
     width: 100%;
     height: 36px;
-    margin-top: 6px;
+    margin-block-start: 6px;
     overflow: visible;
   }
   .cz-spark .cz-spark-line {
     fill: none;
-    stroke: var(--cz-tone-9);
+    stroke: var(--cz-tone-indicator);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -60,12 +60,13 @@
      * width as the chart stretches measures its dashes on screen, so the dash never matched the line's length.
      */
     clip-path: inset(-50% 100% -50% -2%);
-    transition: clip-path calc(820ms * var(--cz-travel)) var(--cz-ease);
+    transition: clip-path calc(var(--cz-trace) * var(--cz-travel)) var(--cz-ease);
   }
   .cz-spark .cz-spark-area {
-    fill: color-mix(in oklab, var(--cz-tone-9) 12%, transparent);
+    fill: color-mix(in oklab, var(--cz-tone-indicator) 12%, transparent);
     opacity: 0;
-    transition: opacity 380ms var(--cz-ease) calc(260ms * var(--cz-travel));
+    /* The area fades in slowly once the line is a third of the way along. */
+    transition: opacity calc(var(--cz-fade) * 2) var(--cz-ease) calc(var(--cz-beat) * 6 * var(--cz-travel));
   }
   .cz-stat[data-shown] .cz-spark-line {
     clip-path: inset(-50% -2% -50% -2%);

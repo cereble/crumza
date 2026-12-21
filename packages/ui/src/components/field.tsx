@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { announce } from '../lib/announce.ts';
 import { shake } from '../lib/motion/effects.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 
@@ -44,7 +45,8 @@ export interface FieldProps extends ComponentProps<'div'> {
 /**
  * A label, one control, a hint and an error, spaced as one. The field hands its one child an id for the label, the
  * hint and the error as its description, and aria-invalid while there is an error. Input, Select and Slider pass them
- * to their native control, and so does a plain input, select or textarea.
+ * to their native control, and so does a plain input, select or textarea. An error that opens later is said to a
+ * screen reader.
  */
 export function Field({ label, hint, error, className, children, ref, ...props }: FieldProps): ReactElement {
   const own = useRef<HTMLDivElement>(null);
@@ -72,6 +74,15 @@ export function Field({ label, hint, error, className, children, ref, ...props }
     }
     wasInvalid.current = invalid;
   }, [invalid]);
+  // An error that opens later, or changes its words, is said to a screen reader, which would not notice text
+  // unfolding elsewhere on the page. One there from the start is read with the control instead.
+  const errorRef = useRef<HTMLSpanElement>(null);
+  const said = useRef<string | null>(null);
+  useEffect(() => {
+    const words = invalid ? (errorRef.current?.textContent ?? '').replace(/\s+/g, ' ').trim() : '';
+    if (said.current !== null && words && words !== said.current) announce(words);
+    said.current = words;
+  }, [invalid, error]);
 
   return (
     <div {...props} ref={merged} className={cx('cz-field', className)}>
@@ -94,7 +105,7 @@ export function Field({ label, hint, error, className, children, ref, ...props }
       )}
       {/* Always there, so the first error slides open too. */}
       <span className="cz-field-reveal">
-        <span className="cz-field-error" id={errorId}>
+        <span ref={errorRef} className="cz-field-error" id={errorId}>
           {invalid ? error : last}
         </span>
       </span>

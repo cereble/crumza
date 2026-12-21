@@ -6,11 +6,5 @@ export const selector: IconDoc = {
   group: 'Navigation',
   summary: 'Steps through available values.',
   tags: ['selector', 'steps', 'through', 'available', 'values'],
-  designs: [
-    {
-      id: 'selector',
-      label: 'Selector',
-      motion: 'The chevrons squeeze together, then spring up and down in turn.',
-    },
-  ],
+  motion: 'The chevrons squeeze together, then spring up and down in turn.',
 };

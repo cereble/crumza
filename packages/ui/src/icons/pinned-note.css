@@ -1,0 +1,67 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Pinned note. */
+  /* Both pivot on the needle tip. The paper follows the head a beat later. */
+  .cz-ani-pinned-note {
+    --cz-ani-span: 1470ms;
+  }
+  .cz-ani-pinned-note [data-part="pin"] {
+    --cz-ani-track: cz-ani-pinned-note-pin;
+    transform-origin: 12px 10.66px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-pinned-note-pin {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.47, 0.04, 0.42, 1);
+    }
+    15% {
+      transform: rotate(13.9deg);
+    }
+    36% {
+      transform: rotate(-39.6deg);
+    }
+    56% {
+      transform: rotate(15.92deg);
+    }
+    72% {
+      transform: rotate(-5.36deg);
+    }
+    86% {
+      transform: rotate(1.75deg);
+    }
+    98%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  .cz-ani-pinned-note [data-part="note"] {
+    --cz-ani-track: cz-ani-pinned-note-note;
+    transform-origin: 12px 10.66px;
+    animation-timing-function: cubic-bezier(0.365, 0, 0.635, 1);
+  }
+  @keyframes cz-ani-pinned-note-note {
+    0% {
+      transform: rotate(0deg);
+    }
+    21% {
+      transform: rotate(6.49deg);
+    }
+    44% {
+      transform: rotate(-16.38deg);
+    }
+    63% {
+      transform: rotate(11.91deg);
+    }
+    78% {
+      transform: rotate(-5.21deg);
+    }
+    90% {
+      transform: rotate(1.87deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+}

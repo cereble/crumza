@@ -1,0 +1,187 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Electric cloud. */
+  .cz-ani-electric-cloud {
+    --cz-ani-span: 1420ms;
+  }
+  .cz-ani-electric-cloud [data-part] {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.24, 1);
+  }
+  .cz-ani-electric-cloud [data-part="west"] {
+    --cz-ani-track: cz-ani-electric-cloud-west;
+    transform-origin: 7px 12px;
+  }
+  @keyframes cz-ani-electric-cloud-west {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translate(0.29px, 0.82px) rotate(-3deg);
+    }
+    29% {
+      transform: translate(0.02px, -1.39px) rotate(4deg);
+    }
+    42% {
+      transform: translate(-0.64px, 1.47px) rotate(-7deg);
+    }
+    52% {
+      transform: translate(0.31px, -0.05px) rotate(1deg);
+    }
+    63% {
+      transform: translate(-0.43px, -0.63px) rotate(-4deg);
+    }
+    79% {
+      transform: translate(0.21px, 0.63px) rotate(4deg);
+    }
+    90% {
+      transform: translate(-0.18px, -0.26px) rotate(-1deg);
+    }
+  }
+  .cz-ani-electric-cloud [data-part="east"] {
+    --cz-ani-track: cz-ani-electric-cloud-east;
+    transform-origin: 17px 12px;
+  }
+  @keyframes cz-ani-electric-cloud-east {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translate(-0.37px, -0.51px) rotate(4deg);
+    }
+    29% {
+      transform: translate(0.41px, 0.99px) rotate(-6deg);
+    }
+    42% {
+      transform: translate(0.57px, -1.13px) rotate(5deg);
+    }
+    54% {
+      transform: translate(-0.29px, 0.31px) rotate(-6deg);
+    }
+    63% {
+      transform: translate(0.44px, 0.88px) rotate(7deg);
+    }
+    79% {
+      transform: translate(-0.33px, -0.46px) rotate(-2deg);
+    }
+    90% {
+      transform: translate(0.17px, 0.08px) rotate(1deg);
+    }
+  }
+  .cz-ani-electric-cloud [data-part="bolt"] {
+    --cz-ani-track: cz-ani-electric-cloud-bolt;
+  }
+  @keyframes cz-ani-electric-cloud-bolt {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translate(0.36px, 1.03px) rotate(4deg);
+    }
+    29% {
+      transform: translate(-0.23px, -1.18px) rotate(-6deg);
+    }
+    40% {
+      transform: translate(-0.13px, 0.79px) rotate(4deg);
+    }
+    53% {
+      transform: translate(0.09px, -0.58px) rotate(-4deg);
+    }
+    61% {
+      transform: translate(0.06px, 0.93px) rotate(6deg);
+    }
+    78% {
+      transform: translate(-0.21px, -0.49px) rotate(-2deg);
+    }
+    91% {
+      transform: translate(0.06px, 0.2px) rotate(1deg);
+    }
+  }
+  .cz-ani-electric-cloud [data-part="surge"] {
+    --cz-ani-track: cz-ani-electric-cloud-surge;
+  }
+  @keyframes cz-ani-electric-cloud-surge {
+    0%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: translate(-0.08px, 0.14px) rotate(-5deg);
+    }
+    29% {
+      transform: translate(0.03px, 0.18px) rotate(7deg);
+    }
+    41% {
+      transform: translate(0.21px, 0.11px) rotate(-12deg);
+    }
+    52% {
+      transform: translate(0.11px, -0.01px) rotate(-7deg);
+    }
+    64% {
+      transform: translate(-0.04px, 0.04px) rotate(9deg);
+    }
+    78% {
+      transform: translate(-0.13px, -0.19px) rotate(4deg);
+    }
+    89% {
+      transform: translate(0px, 0.05px) rotate(-3deg);
+    }
+  }
+  .cz-ani-electric-cloud [data-part="branch-east"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-electric-cloud-branch-east;
+  }
+  @keyframes cz-ani-electric-cloud-branch-east {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    37% {
+      transform: translate(0.51px, -0.21px);
+      opacity: 0;
+    }
+    43% {
+      transform: translate(0.16px, -0.09px);
+      opacity: 1;
+    }
+    46% {
+      transform: translate(0px, 0.01px);
+      opacity: 1;
+    }
+    50% {
+      transform: translate(-0.29px, 0.24px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-electric-cloud [data-part="branch-west"] {
+    opacity: 0;
+    --cz-ani-track: cz-ani-electric-cloud-branch-west;
+  }
+  @keyframes cz-ani-electric-cloud-branch-west {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    61% {
+      transform: translate(-0.79px, -0.35px);
+      opacity: 0;
+    }
+    65% {
+      transform: translate(-1.04px, -0.22px);
+      opacity: 1;
+    }
+    68% {
+      transform: translate(-1.24px, -0.18px);
+      opacity: 1;
+    }
+    69.5% {
+      transform: translate(-1.37px, -0.14px);
+      opacity: 0;
+    }
+  }
+}

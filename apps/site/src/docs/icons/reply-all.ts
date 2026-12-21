@@ -6,11 +6,5 @@ export const replyAll: IconDoc = {
   group: 'Communication',
   summary: 'Replies to everyone in the conversation.',
   tags: ['reply', 'all', 'replies', 'everyone', 'conversation'],
-  designs: [
-    {
-      id: 'reply-all',
-      label: 'Reply all',
-      motion: 'The chevron sweeps left first. The curved arrow catches up and both settle together.',
-    },
-  ],
+  motion: 'The chevron sweeps left first. The curved arrow catches up and both settle together.',
 };

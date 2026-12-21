@@ -6,11 +6,5 @@ export const alignCenter: IconDoc = {
   group: 'Typography',
   summary: 'Centres each line of text.',
   tags: ['align', 'center', 'centres', 'each', 'line', 'text'],
-  designs: [
-    {
-      id: 'align-center',
-      label: 'Align center',
-      motion: 'Two guides mark the centre as each row snaps into place.',
-    },
-  ],
+  motion: 'Two guides mark the centre as each row snaps into place.',
 };

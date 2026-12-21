@@ -6,11 +6,5 @@ export const databaseSearch: IconDoc = {
   group: 'Development',
   summary: 'Finds a record in a database.',
   tags: ['database', 'search', 'finds', 'record'],
-  designs: [
-    {
-      id: 'database-search',
-      label: 'Database search',
-      motion: 'The lens sweeps from left to right, pauses and settles back in the centre.',
-    },
-  ],
+  motion: 'The lens sweeps from left to right, pauses and settles back in the centre.',
 };

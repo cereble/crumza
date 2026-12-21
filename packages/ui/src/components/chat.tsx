@@ -5,45 +5,30 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type SubmitEvent,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import { composing } from '../lib/dom.ts';
-import { calm } from '../lib/motion/env.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 import { Button } from './button.tsx';
+import { followLog } from './chat-follow.ts';
 
-export interface ChatProps extends ComponentProps<'div'> {}
+export type ChatProps = ComponentProps<'div'>;
 
 /**
- * The conversation: a log that follows new messages down, unless the reader has scrolled up to read. Name it with
- * `aria-label`.
+ * The conversation: a log that opens at its end and stays there as messages arrive and text streams into the last
+ * one, until the reader scrolls away or moves focus into an earlier message to read; back at the end, it follows
+ * again. While it overflows it takes keyboard focus, so the keys scroll it. Name it with `aria-label`.
  */
 export function Chat({ className, ref, ...props }: ChatProps): ReactElement {
   const own = useRef<HTMLDivElement>(null);
   const merged = useMergedRef(own, ref);
 
-  useEffect(() => {
+  // Before the first paint, so a log that starts with history shows its end at once.
+  useLayoutEffect(() => {
     const log = own.current;
-    if (!log) return;
-    let near = true;
-    const controller = new AbortController();
-    log.addEventListener(
-      'scroll',
-      () => {
-        near = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
-      },
-      { passive: true, signal: controller.signal },
-    );
-    const observer = new MutationObserver(() => {
-      if (near) log.scrollTo({ top: log.scrollHeight, behavior: calm(log) ? 'auto' : 'smooth' });
-    });
-    observer.observe(log, { childList: true });
-    return () => {
-      controller.abort();
-      observer.disconnect();
-    };
+    return log ? followLog(log) : undefined;
   }, []);
 
   return <div role="log" aria-live="polite" {...props} ref={merged} className={cx('cz-chat', className)} />;
@@ -59,29 +44,45 @@ export function ChatMessage({ from, className, ...props }: ChatMessageProps): Re
   return <div {...props} className={cx('cz-message', className)} data-from={from} />;
 }
 
-export interface ChatTypingProps extends Omit<ComponentProps<'div'>, 'children'> {}
+export interface ChatTypingProps extends Omit<ComponentProps<'div'>, 'children'> {
+  /** Who is writing, read out in the page's language, such as Pebble is typing. */
+  readonly label: string;
+}
 
-/** Dots that wave while the other side writes. Say who with `aria-label`, such as "Pebble is typing". */
-export function ChatTyping({ className, ...props }: ChatTypingProps): ReactElement {
+/** Dots that wave while the other side writes, with words that say who for assistive technology. */
+export function ChatTyping({ label, className, ...props }: ChatTypingProps): ReactElement {
   return (
     <div {...props} className={cx('cz-typing', className)}>
       <i />
       <i />
       <i />
+      <span className="cz-sr">{label}</span>
     </div>
   );
+}
+
+/** The words a composer shows and reads out, in the page's language. */
+export interface ChatComposerLabels {
+  /** The box's name, such as Message. */
+  readonly message: string;
+  /** The send button's name, such as Send. */
+  readonly send: string;
+  /** Shown in the empty box, such as Write a message. Left out, the box is empty. */
+  readonly placeholder?: string;
 }
 
 export interface ChatComposerProps extends Omit<ComponentProps<'form'>, 'children'> {
   /** Called with the text when it is sent, by Enter or the send button. Shift+Enter starts a new line instead. */
   readonly onSend?: (text: string) => void;
+  /** The words it shows and reads out: the box's name, the send button's name and the box's placeholder. */
+  readonly labels: ChatComposerLabels;
 }
 
 /**
  * Where a message is written. The box grows with its text and the send button wakes up once there is something to
  * send. Enter sends, unless an input method is still composing the text; Shift+Enter starts a new line.
  */
-export function ChatComposer({ onSend, onSubmit, className, ...props }: ChatComposerProps): ReactElement {
+export function ChatComposer({ onSend, labels, onSubmit, className, ...props }: ChatComposerProps): ReactElement {
   const [text, setText] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
 
@@ -105,13 +106,13 @@ export function ChatComposer({ onSend, onSubmit, className, ...props }: ChatComp
       <textarea
         ref={field}
         rows={1}
-        placeholder="Write a message"
-        aria-label="Message"
+        placeholder={labels.placeholder}
+        aria-label={labels.message}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={keys}
       />
-      <Button variant="solid" icon type="submit" aria-label="Send" disabled={text.trim() === ''}>
+      <Button variant="solid" icon type="submit" aria-label={labels.send} disabled={text.trim() === ''}>
         <svg className="cz-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 19V5M6 11l6-6 6 6" />
         </svg>

@@ -6,11 +6,5 @@ export const envelopeOpen: IconDoc = {
   group: 'Communication',
   summary: 'Shows an opened email.',
   tags: ['envelope', 'open', 'opened', 'email'],
-  designs: [
-    {
-      id: 'envelope-open',
-      label: 'Envelope open',
-      motion: 'A signed note lifts out of the open envelope and rocks back into its pocket.',
-    },
-  ],
+  motion: 'A signed note lifts out of the open envelope and rocks back into its pocket.',
 };

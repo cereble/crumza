@@ -6,11 +6,5 @@ export const listCheck: IconDoc = {
   group: 'Typography',
   summary: 'Tracks the completion of list items.',
   tags: ['list', 'check', 'tracks', 'completion', 'items'],
-  designs: [
-    {
-      id: 'list-check',
-      label: 'List check',
-      motion: 'The checks fold into bullets, then spring back one by one.',
-    },
-  ],
+  motion: 'The checks fold into bullets, then spring back one by one.',
 };

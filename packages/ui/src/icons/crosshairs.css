@@ -1,0 +1,106 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Crosshairs. Each pair of guides slides along one axis. Adding both translations keeps the point at their intersection. */
+  .cz-ani-crosshairs {
+    --cz-ani-span: 1560ms;
+  }
+  .cz-ani-crosshairs [data-part] {
+    animation-timing-function: cubic-bezier(0.41, 0, 0.33, 1);
+  }
+  .cz-ani-crosshairs [data-part="vertical"] {
+    --cz-ani-track: cz-ani-crosshairs-x;
+  }
+  .cz-ani-crosshairs [data-part="horizontal"] {
+    --cz-ani-track: cz-ani-crosshairs-y;
+  }
+  .cz-ani-crosshairs [data-part="point"] {
+    --cz-ani-track: cz-ani-crosshairs-x, cz-ani-crosshairs-y;
+    animation-composition: add;
+  }
+  @keyframes cz-ani-crosshairs-x {
+    0%,
+    100% {
+      translate: 0px;
+    }
+    8% {
+      translate: -0.39px;
+    }
+    23% {
+      translate: 2.28px;
+    }
+    31% {
+      translate: 2.08px;
+    }
+    50% {
+      translate: -2.78px;
+    }
+    56% {
+      translate: -2.45px;
+    }
+    73% {
+      translate: 1.82px;
+    }
+    80% {
+      translate: 1.61px;
+    }
+    92% {
+      translate: -0.25px;
+    }
+  }
+  @keyframes cz-ani-crosshairs-y {
+    0%,
+    100% {
+      translate: 0 0px;
+    }
+    6% {
+      translate: 0 0.42px;
+    }
+    26% {
+      translate: 0 -1.86px;
+    }
+    35% {
+      translate: 0 -1.68px;
+    }
+    53% {
+      translate: 0 0.36px;
+    }
+    58% {
+      translate: 0 0.17px;
+    }
+    73% {
+      translate: 0 2.34px;
+    }
+    80% {
+      translate: 0 2.05px;
+    }
+    91% {
+      translate: 0 -0.31px;
+    }
+    97% {
+      translate: 0 0.05px;
+    }
+  }
+  .cz-ani-crosshairs [data-part="frame"] {
+    --cz-ani-track: cz-ani-crosshairs-frame;
+  }
+  @keyframes cz-ani-crosshairs-frame {
+    0%,
+    7%,
+    100% {
+      translate: 0px 0px;
+    }
+    29% {
+      translate: 0.4px -0.34px;
+    }
+    56% {
+      translate: -0.42px 0.09px;
+    }
+    79% {
+      translate: 0.34px 0.41px;
+    }
+    95% {
+      translate: -0.06px -0.08px;
+    }
+  }
+}

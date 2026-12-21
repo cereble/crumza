@@ -4,9 +4,12 @@ import { desktopParts } from '../src/desktop-parts.ts';
 import { COMPONENTS } from '../src/docs/components/index.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { renderPrint } from '../src/prints.ts';
+import { watchConsole } from './site-pages.ts';
 
-// Every component the docs list, and every desktop part, has one tile in the gallery.
-const GALLERY = COMPONENTS.length + desktopParts.length;
+test.beforeEach(({ page }) => watchConsole(page));
+
+// Every component the docs list, the desktop parts among them, has one tile in the gallery.
+const GALLERY = COMPONENTS.length;
 
 test('a component filter survives navigation and can be cleared from an empty result', async ({ page }) => {
   await page.goto('/docs/components/');
@@ -96,39 +99,6 @@ test('turning motion off is remembered and the playground stays usable', async (
   await expect(page.locator('[data-layout-choice]')).toHaveAttribute('data-layout-choice', 'list');
 });
 
-test('a tour scene is reachable with reduced motion and arrow controls track the scroll position', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/showcase/');
-  const scenes = page.locator('[data-scene]');
-  const index = await page
-    .locator('[data-tour-step]')
-    .evaluateAll((steps) => steps.findIndex((s) => s.id === 'design'));
-  await scenes.selectOption(String(index));
-  await expect(page.locator('[data-tour-step="design"] .tour-card')).toBeInViewport();
-  await page.locator('[data-next]').click();
-  await expect(scenes).toHaveValue(String(index + 1));
-  await expect(page.locator('[data-tour-step="sheets"] .tour-card')).toBeInViewport();
-  await page.locator('[data-prev]').click();
-  await expect(scenes).toHaveValue(String(index));
-});
-
-test('the scene picker follows a deep link to the last example on a tall screen', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1600, height: 1440 });
-  await page.goto('/showcase/#terminal');
-  const scenes = page.locator('[data-scene]');
-  const last = (await scenes.locator('option').count()) - 1;
-  await expect(page.locator('[data-next]')).toBeDisabled();
-  await expect(scenes).toHaveValue(String(last));
-  await page.locator('[data-prev]').press('Enter');
-  await expect(page).toHaveURL('/showcase/#sheets');
-  await expect(scenes).toHaveValue(String(last - 1));
-  await scenes.selectOption('0');
-  await expect(page.locator('[data-workspaces]')).toBeInViewport();
-  await expect(page.locator('[data-prev]')).toBeDisabled();
-});
-
 test('without WebGL the instrument has a rendered poster and hides its unavailable controls', async ({ page }) => {
   await page.addInitScript(() => {
     const canvas = HTMLCanvasElement.prototype;
@@ -149,10 +119,8 @@ test('the icon field narrows to a search, opens an icon on its stage and gives t
   await page.goto('/icons/');
   const icons = page.getByRole('group', { name: 'Icons' }).getByRole('button');
   await expect(icons).toHaveCount(ICONS.length);
-  // An icon is found by its name, its tags and its designs' names, and the search lives in the address.
-  const found = ICONS.filter((doc) =>
-    [doc.name, ...doc.tags, ...doc.designs.map((design) => design.label)].join(' ').toLowerCase().includes('arrow'),
-  );
+  // An icon is found by its name and its tags, and the search lives in the address.
+  const found = ICONS.filter((doc) => [doc.name, ...doc.tags].join(' ').toLowerCase().includes('arrow'));
   const search = page.getByRole('searchbox', { name: 'Search icons' });
   await search.fill('arrow');
   await expect(icons).toHaveCount(found.length);
@@ -160,12 +128,15 @@ test('the icon field narrows to a search, opens an icon on its stage and gives t
   await expect(search).toHaveValue('arrow');
   await expect(icons).toHaveCount(found.length);
   // The field is one tab stop that the arrows move; Enter opens the focused icon, and Escape hands the focus back.
-  const chosen = found[1];
-  if (!chosen) throw new Error('The search needs two icons');
+  expect(found.length).toBeGreaterThan(1);
   await icons.first().focus();
   await page.keyboard.press('ArrowRight');
   const icon = icons.nth(1);
   await expect(icon).toBeFocused();
+  // The field ranks what the words find, so the second icon is read from the field itself.
+  const slug = await icon.getAttribute('data-slug');
+  const chosen = found.find((doc) => doc.slug === slug);
+  if (!chosen) throw new Error(`The second icon, ${slug}, is not one the search finds`);
   await page.keyboard.press('Enter');
   const stage = page.getByRole('dialog', { name: chosen.name });
   await expect(stage).toBeVisible();
@@ -175,9 +146,16 @@ test('the icon field narrows to a search, opens an icon on its stage and gives t
   await expect(icon).toBeFocused();
 });
 
-test('a desktop tile opens its app and selecting a component switches the running demo', async ({ page }) => {
+test('a desktop tile opens its docs, which lead to its app, where selecting a component switches the running demo', async ({
+  page,
+}) => {
   await page.goto('/docs/components/#desktop');
+  // The Desktop filter shows the desktop parts alone, each once, wherever its own group is.
+  await expect(page.locator('[data-item]:visible')).toHaveCount(desktopParts.length);
   await page.locator('[data-item="scrub"]').click();
+  await expect(page).toHaveURL('/docs/components/scrub/');
+  await page.locator('.docs-section a[href="/showcase/desktop/#scrub"]').click();
+  await expect(page).toHaveURL(/\/showcase\/desktop\/#scrub$/);
   const demo = page.frameLocator('[data-frame]');
   const width = demo.locator('#design-w');
   await width.fill('240/2');
@@ -221,6 +199,7 @@ test('the filter shares a moving plate and a single keyboard stop in both direct
 test('gallery links serve the full documentation with scripting disabled', async ({ browser, baseURL }) => {
   if (!baseURL) throw new Error('Playwright needs the local site URL');
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  watchConsole(page);
   try {
     await page.goto('/docs/components/');
     await expect(page.locator('a[data-item][href]')).toHaveCount(GALLERY);
@@ -252,32 +231,201 @@ test('gallery links serve the full documentation with scripting disabled', async
     await page.close();
   }
 });
-test('the showcase app choice carries through to the working playground', async ({ page }) => {
+// The showcase: the five desktop apps, one below the other, each live in its own window.
+const APPS = ['editor', 'design', 'docs', 'sheets', 'slides'];
+
+test('the showcase holds the five desktop apps alone, one below the other, all of them live', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // Where things stand is measured, so nothing may be on its way in: with less motion every part is simply there.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/showcase/');
-  const picker = page.locator('[data-workspaces]');
-  await picker.locator('button[value="sheets"]').click();
-  await expect(page.locator('[data-screen-id="sheets"]')).not.toHaveAttribute('data-away', '');
-  await page.locator('[data-open-app]').click();
+  const apps = page.locator('[data-show] > .show-app');
+  expect(await apps.evaluateAll((all) => all.map((each) => each.id))).toEqual(APPS);
+  await expect(page.locator('.show-app > h2')).toHaveText(['Code editor', 'Design', 'Document', 'Sheets', 'Slides']);
+  await expect(page.locator('.show-app > .show-window [data-screen] > .app')).toHaveCount(APPS.length);
+  await expect(page.locator('.show-app > [data-note]')).toHaveCount(APPS.length);
+  // Nothing chooses between them: the page has no switcher of its own, and no window is held back.
+  await expect(page.locator('[data-show] [role="tablist"]:not([data-screen] *)')).toHaveCount(0);
+  await expect(page.locator('[data-show] [inert]')).toHaveCount(0);
+  // A name, its window and its notes follow the app before, all at one left edge and one width.
+  const parts = page.locator('.show-title, .show-window, .show-note');
+  const boxes = () =>
+    parts.evaluateAll((all) =>
+      all.map((part) => {
+        const rect = part.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+      }),
+    );
+  const stacked = await boxes();
+  expect(stacked).toHaveLength(APPS.length * 3);
+  for (const [i, box] of stacked.entries()) {
+    expect(box.left, `left edge of part ${i}`).toBeCloseTo(stacked[0]?.left ?? 0, 1);
+    expect(box.right, `right edge of part ${i}`).toBeCloseTo(stacked[0]?.right ?? 0, 1);
+    if (i) expect(box.top, `part ${i} below the one before`).toBeGreaterThanOrEqual(stacked[i - 1]?.bottom ?? 0);
+  }
+  // On a wide screen the windows alone take more room, by the same plain distance on either side of the words.
+  await page.setViewportSize({ width: 1728, height: 1000 });
+  const [title, window] = await boxes();
+  if (!title || !window) throw new Error('no window');
+  expect(title.left - window.left).toBeGreaterThan(64);
+  expect(title.left - window.left).toBeCloseTo(window.right - title.right, 1);
+});
+
+test('a pane that scrolls inside a window hands the wheel on to the page at its own end', async ({ page }) => {
+  await page.goto('/showcase/');
+  // Menus, palettes and dialogs open over the page and keep the wheel; a pane that is part of a window must not.
+  const held = await page.locator('.show-screen').evaluateAll((screens) =>
+    screens.flatMap((screen) =>
+      [...screen.querySelectorAll('*')]
+        .filter((part) => {
+          const style = getComputedStyle(part);
+          const scrolls = /auto|scroll/.test(style.overflowY);
+          return scrolls && style.overscrollBehaviorY !== 'auto' && !part.closest('[popover], dialog, .cz-popover');
+        })
+        .map((part) => `${screen.getAttribute('data-screen')}: ${part.className}`),
+    ),
+  );
+  expect(held).toEqual([]);
+});
+
+test("an app's icon plays once as its name comes into view", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // Every play is written down as it starts, so nothing here depends on how long one lasts.
+  await page.addInitScript(() => {
+    const played: string[] = [];
+    (window as Window & { played?: string[] }).played = played;
+    new MutationObserver((records) => {
+      for (const record of records) {
+        const icon = record.target as Element;
+        if (icon.hasAttribute('data-playing')) played.push(icon.closest('.show-app')?.id ?? '');
+      }
+    }).observe(document, { subtree: true, attributeFilter: ['data-playing'] });
+  });
+  await page.goto('/showcase/');
+  // What is in view is worked out as the page is drawn. Two drawn frames after a move the page has looked, so each
+  // step waits for the page's own turn and not for a length of time a busy machine might outlast.
+  const drawn = () =>
+    page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  const played = () => page.evaluate(() => (window as Window & { played?: string[] }).played);
+  const land = async (app: string) => {
+    await page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }), app);
+    await drawn();
+  };
+  await drawn();
+  await expect.poll(played).toEqual(['editor']);
+  await land('design');
+  await expect.poll(played).toEqual(['editor', 'design']);
+  // Back at the first app, then on to a third: neither of the two already seen plays again.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await drawn();
+  await expect(page.locator('#editor .show-title')).toBeInViewport({ ratio: 1 });
+  await land('docs');
+  await expect.poll(played).toEqual(['editor', 'design', 'docs']);
+});
+
+test('each address lands on its app under the bar, an old one stays at the top, and the playground link carries the app', async ({
+  page,
+}) => {
+  for (const [app, part] of [
+    ['design', 'canvas'],
+    ['docs', 'ribbon'],
+    ['slides', 'sortable'],
+  ] as const) {
+    await page.goto(`/showcase/#${app}`);
+    const title = page.locator(`#${app} .show-title`);
+    await expect(title).toBeInViewport({ ratio: 1 });
+    // The name is clear of the bar and close under it, so the app's window follows in the same view.
+    const under = () =>
+      title.evaluate((node) => {
+        const bar = document.querySelector('.site-bar')?.getBoundingClientRect().bottom ?? 0;
+        return Math.round(node.getBoundingClientRect().top - bar);
+      });
+    await expect.poll(under).toBeGreaterThanOrEqual(0);
+    await expect.poll(under).toBeLessThanOrEqual(48);
+    await expect(page.locator(`[data-note="${app}"] [data-playground]`)).toHaveAttribute(
+      'href',
+      `/showcase/desktop/#${part}`,
+    );
+  }
+  for (const old of ['website', 'terminal', 'top']) {
+    await page.goto('about:blank');
+    await page.goto(`/showcase/#${old}`);
+    await expect(page.locator('#editor .show-title')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  }
+  await page.goto('/showcase/#sheets');
+  await page.locator('[data-note="sheets"] [data-playground]').click();
   await expect(page).toHaveURL('/showcase/desktop/#spreadsheet');
-  await expect(picker.locator('[aria-pressed=true]')).toHaveAttribute('value', 'sheets');
-  // A native navigation holds the previous screen above the iframe until
-  // the browser finishes presenting it. Wait for the actual hit target.
+  await expect(page.locator('[data-workspaces] [aria-pressed=true]')).toHaveAttribute('value', 'sheets');
   await expect(page.locator('html')).not.toHaveAttribute('data-cz-page', /.+/);
   const app = page.frameLocator('[data-frame]');
-  const grid = app.locator('.sx-grid');
-  const first = grid.locator('tbody td').first();
+  const first = app.locator('.sx-grid tbody td').first();
   await expect(first).toHaveText('Client');
   await app.locator('.sx-sheets .cz-doctab').nth(2).click();
   await expect(first).toHaveText('Invoice status');
-  await app.locator('[data-new-sheet]').click();
-  await expect(first).toHaveText('');
-  await first.dblclick();
-  await page.keyboard.type('Budget');
+});
+
+test('a part in the made-of list leads to its docs, whose playground link lands on that part', async ({ page }) => {
+  await page.goto('/showcase/#design');
+  const made = page.locator('[data-note="design"] .show-made');
+  await expect(made.getByRole('link', { name: 'Canvas', exact: true })).toBeVisible();
+  await made.getByRole('link', { name: 'Scrub field', exact: true }).click();
+  await expect(page).toHaveURL('/docs/components/scrub/');
+  await page.locator('.docs-section a[href="/showcase/desktop/#scrub"]').click();
+  await expect(page).toHaveURL(/\/showcase\/desktop\/#scrub$/);
+  await expect(page.locator('.desk-select select')).toHaveValue('scrub');
+});
+
+test('the spreadsheet adds up the selection and Sum writes it below', async ({ page }) => {
+  await page.goto('/showcase/#sheets');
+  const app = page.locator('#s-sheets');
+  const cells = app.locator('.sx-grid tbody tr');
+  await cells.nth(1).locator('td').nth(4).click();
+  await cells
+    .nth(3)
+    .locator('td')
+    .nth(4)
+    .click({ modifiers: ['Shift'] });
+  await expect(app.locator('#s-sheets-sum')).toHaveText('Sum $7,370.00');
+  await app.locator('[data-sum]').click();
+  await expect(app.locator('.cz-toaster')).toContainText('Sum in E13');
+});
+
+test("the code editor's right-click menu acts on the file under the pointer", async ({ page }) => {
+  await page.goto('/showcase/');
+  const app = page.locator('#s-editor');
+  const menu = page.locator('#s-editor-ctx-tree');
+  const row = (file: string) => app.locator(`[data-file="${file}"] > .cz-tree-row`);
+  // Another file is the one selected, so the menu has to go by where it was asked for.
+  await expect(app.locator('#s-editor-files [aria-selected="true"]')).toHaveAttribute('data-file', 'page');
+  await row('layout').click({ button: 'right' });
+  await menu.locator('[data-value="rename"]').click();
+  const editing = app.locator('#s-editor-files [role="treeitem"]:has(> .cz-tree-row :is(input, [contenteditable]))');
+  await expect(editing).toHaveAttribute('data-file', 'layout');
+  await page.keyboard.press('Escape');
+  await expect(editing).toHaveCount(0);
+  await row('globals').click({ button: 'right' });
+  await menu.locator('.cz-menu-sub > .cz-menu-item').hover();
+  await menu.locator('[data-value="copy-name"]').click();
+  await expect(app.locator('.cz-toaster')).toContainText('Name copied');
+  await row('globals').click({ button: 'right' });
+  await menu.locator('[data-value="delete"]').click();
+  await expect(app.locator('#s-editor-files [data-file="globals"]')).toHaveCount(0);
+  await expect(app.locator('#s-editor-files [data-file="page"]')).toHaveCount(1);
+});
+
+test('the code editor opens its palette on Cmd P and opens a file from it', async ({ page }) => {
+  await page.goto('/showcase/');
+  const app = page.locator('#s-editor');
+  await app.locator('.win-code').click();
+  await page.keyboard.press('ControlOrMeta+p');
+  const palette = page.getByRole('dialog', { name: 'Command palette' });
+  await expect(palette).toBeVisible();
+  await palette.locator('.cz-command-search input').fill('api');
   await page.keyboard.press('Enter');
-  await app.locator('.sx-sheets .cz-doctab').first().click();
-  await expect(first).toHaveText('Client');
-  await app.locator('.sx-sheets .cz-doctab').last().click();
-  await expect(first).toHaveText('Budget');
+  await expect(palette).toBeHidden();
+  await expect(app.locator('.cz-doctab[aria-selected="true"]')).toHaveAttribute('data-file', 'api');
 });
 
 test('a gallery preview travels to its real page and keyboard navigation lands immediately', async ({ page }) => {
@@ -323,68 +471,29 @@ test('editor panel tabs have one plate, live panels and roving focus', async ({ 
   await expect(strip.getByRole('tab', { name: 'Output' })).toBeFocused();
   await expect(app.getByRole('tabpanel', { name: 'Output' })).toBeVisible();
 });
-test('inbox filters remove non-matches, update the reader and handle an empty result', async ({ page }) => {
+test('the apps are live together, and a window keeps its desktop layout on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/showcase/#phone');
-  const mail = page.locator('.mail');
-  const rows = mail.locator('.mail-row:visible');
-  // The counts come from the sample messages themselves, so editing them changes no test.
-  const total = await mail.locator('.mail-row').count();
-  const flagged = await mail.locator('.mail-row[data-flagged]').count();
-  expect(flagged).toBeGreaterThan(0);
-  expect(total).toBeGreaterThan(flagged);
-  await mail.getByText('Flagged', { exact: true }).click();
-  await expect(rows).toHaveCount(flagged);
-  await expect(rows.first()).toHaveAttribute('data-flagged', '');
-  const selected = mail.locator('.letter:visible');
-  await expect(selected).toHaveCount(1);
-  // Unflagging the open message takes it off the list and opens the next, until none is left.
-  for (let left = flagged - 1; left >= 0; left--) {
-    await selected.locator('[data-flag]').click();
-    await expect(rows).toHaveCount(left);
-    if (left) await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
-  }
-  await expect(selected).toHaveCount(0);
-  await mail.getByText('All', { exact: true }).click();
-  await expect(rows).toHaveCount(total);
-  // Searching for the first sender keeps every message that mentions them and reads theirs.
-  const sender = (await mail.locator('.mail-row strong').first().textContent())?.split(' ')[0] ?? '';
-  const mentions = await mail.locator('.mail-row', { hasText: sender }).count();
-  await mail.getByRole('button', { name: 'Search messages' }).click();
-  await mail.getByRole('searchbox').fill(sender.toLowerCase());
-  await expect(rows).toHaveCount(mentions);
-  await expect(selected).toContainText(sender);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await rows.first().click();
-  await expect(selected).toBeVisible();
-  await mail.locator('.mail-back').click();
-  await expect(rows.first()).toBeFocused();
-});
-
-test('a live app keeps its selection when changing apps and the slide rail follows the viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/showcase/');
-  const rail = page.locator('#b-slides-list');
+  await page.goto('/showcase/#slides');
+  const rail = page.locator('#s-slides-list');
   const current = rail.locator('[aria-selected=true]');
   await rail.locator('[role=option]').nth(1).click();
   await expect(current).toHaveAttribute('aria-label', /Slide 2/);
-  const strip = page.locator('[data-workspaces]');
-  await strip.locator('[value=editor]').click();
-  await expect(rail).toBeHidden();
-  await strip.locator('[value=slides]').click();
+  // Another app is used straight away, with nothing to choose or bring forward first, and the slides stay as left.
+  const editor = page.locator('#s-editor');
+  await editor.locator('.cz-doctab[data-file="api"]').click();
+  await expect(editor.locator('.cz-doctab[aria-selected="true"]')).toHaveAttribute('data-file', 'api');
   await expect(current).toHaveAttribute('aria-label', /Slide 2/);
+  // On a phone the window keeps its desktop layout and scrolls sideways in its box, so the rail stays upright.
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(rail).toHaveAttribute('aria-orientation', 'horizontal');
-  await current.press('ArrowRight');
-  await expect(current).toHaveAttribute('aria-label', /Slide 3/);
-  await page.setViewportSize({ width: 1280, height: 800 });
   await expect(rail).toHaveAttribute('aria-orientation', 'vertical');
+  await current.press('ArrowDown');
+  await expect(current).toHaveAttribute('aria-label', /Slide 3/);
   await current.press('ArrowUp');
   await expect(current).toHaveAttribute('aria-label', /Slide 2/);
 });
 test('Present uses the edited deck, then returns to the selected slide', async ({ page }) => {
-  await page.goto('/showcase/');
-  const app = page.locator('#b-slides');
+  await page.goto('/showcase/#slides');
+  const app = page.locator('#s-slides');
   const slides = app.locator('.sl-thumb');
   const input = app.getByRole('textbox', { name: 'Slide title' });
   await input.fill('Team update');
@@ -574,8 +683,8 @@ test('a moving print can be paused and saved at its current twist', async ({ pag
 });
 
 test('changing slides never scales the artwork fit or animates the text', async ({ page }) => {
-  await page.goto('/showcase/#top');
-  const app = page.locator('#b-slides');
+  await page.goto('/showcase/#slides');
+  const app = page.locator('#s-slides');
   const slide = app.locator('.sl-stage .sl-slide');
   const scale = await slide.evaluate((node) => getComputedStyle(node).scale);
   for (const i of [1, 2, 0]) {
@@ -588,28 +697,6 @@ test('changing slides never scales the artwork fit or animates the text', async 
       ),
     ).toBe(0);
   }
-});
-
-test('the portfolio works without a GPU and with reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => {
-    const canvas = HTMLCanvasElement.prototype;
-    canvas.getContext = new Proxy(canvas.getContext, {
-      apply(target, receiver, args) {
-        return args[0] === 'webgl2' ? null : Reflect.apply(target, receiver, args);
-      },
-    });
-  });
-  await page.goto('/showcase/#website');
-  const art = page.locator('.ws-gallery');
-  await expect(art.locator('img')).toBeVisible();
-  await art.getByRole('button', { name: 'Previous sculpture' }).click();
-  await expect(art).toHaveAttribute('data-work', '2');
-  await art.getByRole('button', { name: 'About the work' }).click();
-  await expect(art.locator('[data-work-description]')).toBeVisible();
-  await art.getByRole('button', { name: 'Next sculpture' }).click();
-  await expect(art).toHaveAttribute('data-work', '0');
-  await expect(art.locator('[data-spin]')).toBeHidden();
 });
 
 test.describe('on a touch screen', () => {

@@ -6,11 +6,5 @@ export const alignTop: IconDoc = {
   group: 'Typography',
   summary: 'Aligns the top edges of selected objects.',
   tags: ['align', 'top', 'arrange', 'upper', 'aligns', 'edges', 'selected', 'objects'],
-  designs: [
-    {
-      id: 'align-top',
-      label: 'Align top',
-      motion: 'The short block swings down, turns sideways and snaps back to the top guide.',
-    },
-  ],
+  motion: 'The short block swings down, turns sideways and snaps back to the top guide.',
 };

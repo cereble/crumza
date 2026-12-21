@@ -1,0 +1,98 @@
+@layer crumza.tokens, crumza.base, crumza.components;
+
+@layer crumza.components {
+  /* Dislike tile. */
+  .cz-ani-dislike-tile {
+    --cz-ani-span: 1340ms;
+  }
+  .cz-ani-dislike-tile [data-part] {
+    animation-timing-function: cubic-bezier(0.38, 0, 0.26, 1);
+  }
+  .cz-ani-dislike-tile [data-part="seat"] {
+    --cz-ani-track: cz-ani-dislike-tile-seat;
+    opacity: 0;
+  }
+  @keyframes cz-ani-dislike-tile-seat {
+    0%,
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+    8% {
+      transform: translateY(0.24px);
+      opacity: 1;
+    }
+    23%,
+    59% {
+      transform: translateY(1.66px);
+      opacity: 1;
+    }
+    71% {
+      transform: translateY(0.68px);
+      opacity: 1;
+    }
+    86% {
+      transform: translateY(-0.24px);
+      opacity: 0;
+    }
+  }
+  .cz-ani-dislike-tile [data-part="face"] {
+    --cz-ani-track: cz-ani-dislike-tile-face;
+  }
+  @keyframes cz-ani-dislike-tile-face {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translateY(0.24px);
+    }
+    25%,
+    30% {
+      transform: translateY(-1.69px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.43);
+    }
+    43% {
+      transform: translateY(1.66px);
+    }
+    58% {
+      transform: translateY(-1.17px);
+    }
+    71% {
+      transform: translateY(0.68px);
+    }
+    84% {
+      transform: translateY(-0.25px);
+    }
+  }
+  .cz-ani-dislike-tile [data-part="press"] {
+    --cz-ani-track: cz-ani-dislike-tile-press;
+    transform-origin: 12px 10.15px;
+  }
+  @keyframes cz-ani-dislike-tile-press {
+    0%,
+    98%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translateY(0.23px) rotate(-3deg);
+    }
+    29% {
+      transform: translateY(-0.27px) rotate(7deg);
+      animation-timing-function: cubic-bezier(0.47, 0, 0.75, 0.38);
+    }
+    40% {
+      transform: translateY(0.26px) rotate(-7deg);
+    }
+    55% {
+      transform: translateY(-0.15px) rotate(4deg);
+    }
+    69% {
+      transform: translateY(0.19px) rotate(-2deg);
+    }
+    82% {
+      transform: rotate(1deg);
+    }
+  }
+}

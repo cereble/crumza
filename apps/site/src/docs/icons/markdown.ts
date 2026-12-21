@@ -6,11 +6,5 @@ export const markdown: IconDoc = {
   group: 'Typography',
   summary: 'Switches to Markdown formatting.',
   tags: ['markdown', 'switches', 'formatting'],
-  designs: [
-    {
-      id: 'markdown',
-      label: 'Markdown',
-      motion: 'The arrow drops and tips the key, bouncing the M up.',
-    },
-  ],
+  motion: 'The arrow drops and tips the key, bouncing the M up.',
 };
