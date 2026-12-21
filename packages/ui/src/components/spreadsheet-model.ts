@@ -241,6 +241,16 @@ export function readPaste(text: string): string[][] {
   }
 }
 
+/** Rows of cells as a spreadsheet copies them: `readPaste()` reads the same cells back. */
+export function writeCopy(rows: readonly (readonly string[])[]): string {
+  const lines = rows.map((row) =>
+    row.map((cell) => (/[\t\n\r"]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell)).join('\t'),
+  );
+  // A last row that is empty would read as the newline a copy ends with, so it gets one of its own.
+  if (lines.length > 1 && lines.at(-1) === '') lines.push('');
+  return lines.join('\n');
+}
+
 const FUNCTIONS: Readonly<Record<string, (values: number[]) => number>> = {
   SUM: (values) => values.reduce((a, b) => a + b, 0),
   AVERAGE: (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0),

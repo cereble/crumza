@@ -1,6 +1,7 @@
 import { announce } from '../lib/announce.ts';
-import { closest, composing, emit, label, reveal, rtl, track } from '../lib/dom.ts';
+import { closest, emit, label, reveal, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing, typesText } from '../lib/keys.ts';
 import { byKeyboard, byTouch, calm, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { collapse, expand } from '../lib/motion/layout.ts';
@@ -26,6 +27,8 @@ export interface TreeMoveDetail {
 }
 
 const ITEM = '[role="treeitem"]';
+/** How long a pause in typing a name starts it again, in milliseconds. */
+const PAUSE = 600;
 const groupOf = (item: Element): HTMLElement | null => item.querySelector<HTMLElement>(':scope > [role="group"]');
 const rowOf = (item: Element): HTMLElement | null => item.querySelector<HTMLElement>(':scope > .cz-tree-row');
 const labelElement = (item: Element): HTMLElement | null =>
@@ -126,8 +129,11 @@ export function tree(root: HTMLElement): Disposer {
       anchorItem = item;
     } else {
       const list = visible();
-      const a = list.indexOf(anchorItem ?? item);
       const b = list.indexOf(item);
+      const from = anchorItem ? list.indexOf(anchorItem) : -1;
+      // An anchor folded away or taken out since leaves the range to start from this item.
+      if (from < 0) anchorItem = item;
+      const a = from < 0 ? b : from;
       const [low, high] = a < b ? [a, b] : [b, a];
       list.forEach((other, i) => {
         other.setAttribute('aria-selected', String(i >= low && i <= high));
@@ -229,6 +235,17 @@ export function tree(root: HTMLElement): Disposer {
       const back = rtl(root) ? 'ArrowRight' : 'ArrowLeft';
       const meta = event.metaKey || event.ctrlKey;
       let next: HTMLElement | undefined;
+      // Typing goes to the next item whose name starts with the letters; a pause starts the word again.
+      const spelling = typed !== '' && event.timeStamp - typedAt <= PAUSE;
+      const spell = (): HTMLElement | undefined => {
+        typed = spelling ? typed + event.key : event.key;
+        typedAt = event.timeStamp;
+        const word = typed.toLowerCase();
+        const from = typed.length === 1 ? index + 1 : index;
+        return [...list.slice(from), ...list.slice(0, from)].find((other) =>
+          nameOf(other).toLowerCase().startsWith(word),
+        );
+      };
       switch (event.key) {
         case 'ArrowDown':
           next = list[index + 1];
@@ -259,6 +276,11 @@ export function tree(root: HTMLElement): Disposer {
           return;
         case ' ':
           event.preventDefault();
+          // Inside a word being typed, a space is part of the name.
+          if (spelling && typesText(event)) {
+            next = spell();
+            break;
+          }
           choose(item, multi && meta ? 'add' : 'only');
           return;
         case 'F2':
@@ -278,15 +300,7 @@ export function tree(root: HTMLElement): Disposer {
             selectionChanged(item);
             return;
           }
-          if (event.key.length === 1 && !meta && !event.altKey) {
-            typed = event.timeStamp - typedAt > 600 ? event.key : typed + event.key;
-            typedAt = event.timeStamp;
-            const word = typed.toLowerCase();
-            const from = typed.length === 1 ? index + 1 : index;
-            next = [...list.slice(from), ...list.slice(0, from)].find((other) =>
-              nameOf(other).toLowerCase().startsWith(word),
-            );
-          }
+          if (typesText(event)) next = spell();
       }
       if (!next) return;
       event.preventDefault();

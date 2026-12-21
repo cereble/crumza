@@ -1,5 +1,6 @@
-import { closest, composing, emit, label, reveal, track } from '../lib/dom.ts';
+import { closest, emit, label, reveal, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing, isShortcut } from '../lib/keys.ts';
 import { roll } from '../lib/motion/effects.ts';
 import { calm, type Disposer } from '../lib/motion/env.ts';
 import { edgePlate } from '../lib/motion/plate.ts';
@@ -147,10 +148,6 @@ export function findbar(root: HTMLElement): Disposer {
   const count = (text: string): void => {
     if (!counter || text === shown) return;
     shown = text;
-    if (calm(root)) {
-      counter.textContent = text;
-      return;
-    }
     rolling += 1;
     t.attr(counter, 'aria-busy', 'true');
     void roll(counter, text).finally(() => {
@@ -324,7 +321,7 @@ export function findbar(root: HTMLElement): Disposer {
   document.addEventListener(
     'keydown',
     (event) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'f' || event.altKey) return;
+      if (event.defaultPrevented || !isShortcut(event, 'f')) return;
       const host = target();
       const inside = event.target instanceof Node && (host?.contains(event.target) || root.contains(event.target));
       if (!inside) return;

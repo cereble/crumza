@@ -11,6 +11,7 @@ import {
   Sheet,
   selectDetail,
   toRaw,
+  writeCopy,
 } from '../src/components/spreadsheet-model.ts';
 
 // The spreadsheet's model: what a cell holds, what it works out to and how it shows, apart from the page, so the
@@ -126,6 +127,29 @@ describe('input', () => {
     // A quote that never closes, or one that is only part of the words, is a quote mark like any other.
     assert.deepEqual(readPaste('"a\tb\nc'), [['"a', 'b'], ['c']]);
     assert.deepEqual(readPaste('"hi" there\t5" screen'), [['"hi" there', '5" screen']]);
+  });
+
+  test('a copied block pastes back the same, whatever its cells hold', () => {
+    assert.equal(
+      writeCopy([
+        ['1', 'two words'],
+        ['', '3'],
+      ]),
+      '1\ttwo words\n\t3',
+    );
+    const blocks = [
+      [['only']],
+      [
+        ['a\nb', 'c\td'],
+        ['say "hi"', '"quoted"'],
+      ],
+      [['a'], ['']],
+      [
+        ['', ''],
+        ['', ''],
+      ],
+    ];
+    for (const block of blocks) assert.deepEqual(readPaste(writeCopy(block)), block);
   });
 });
 

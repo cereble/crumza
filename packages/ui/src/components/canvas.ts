@@ -1,8 +1,9 @@
 import { announce } from '../lib/announce.ts';
-import { closest, composing, emit, label, localeOf, rtl, track } from '../lib/dom.ts';
+import { closest, emit, label, openerOf, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import { roll } from '../lib/motion/effects.ts';
-import { byKeyboard, calm, capture, type Disposer, uniqueId } from '../lib/motion/env.ts';
+import { byKeyboard, calm, capture, type Disposer, localeOf, uniqueId } from '../lib/motion/env.ts';
 import { type Edges, edgePlate } from '../lib/motion/plate.ts';
 import { SPRING, Spring } from '../lib/motion/spring.ts';
 import { rove } from '../lib/roving.ts';
@@ -40,6 +41,15 @@ const STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8, 16];
 const INTERACTIVE = 'input, textarea, select, button, a[href], [contenteditable]:not([contenteditable="false"])';
 
 const clampZoom = (zoom: number): number => Math.min(MAX, Math.max(MIN, zoom));
+/** Writes numbers in the language around `element`, with its digits; made again when that language changes. */
+const numbersOf = (element: Element, options: Intl.NumberFormatOptions): ((value: number) => string) => {
+  let made: { readonly locale: string | undefined; readonly format: Intl.NumberFormat } | null = null;
+  return (value) => {
+    const locale = localeOf(element);
+    if (made?.locale !== locale || !made) made = { locale, format: new Intl.NumberFormat(locale, options) };
+    return made.format.format(value);
+  };
+};
 const union = (boxes: readonly Box[]): Box | null => {
   if (boxes.length === 0) return null;
   const x = Math.min(...boxes.map((b) => b.x));
@@ -173,7 +183,7 @@ export function canvas(root: HTMLElement): Disposer {
     world.contains(item) && item.matches(SELECTABLE) && !item.closest('[data-hidden]') && !locked(item);
   const fit = (boxes: readonly Box[], animate: boolean): void => {
     const all = union(boxes);
-    if (!all) return;
+    if (!all || root.clientWidth === 0 || root.clientHeight === 0) return;
     const pad = 48;
     const z = clampZoom(Math.min((root.clientWidth - pad * 2) / all.w, (root.clientHeight - pad * 2) / all.h, 1));
     set((root.clientWidth - all.w * z) / 2 - all.x * z, (root.clientHeight - all.h * z) / 2 - all.y * z, z, animate);
@@ -208,21 +218,7 @@ export function canvas(root: HTMLElement): Disposer {
     ring.toggleAttribute('data-shown', on && active !== null);
   };
 
-  // The size label writes its numbers in the page's language, with its digits, made again when the language changes.
-  let sizes: { readonly locale: string | undefined; readonly format: Intl.NumberFormat } | null = null;
-  const digits = (): Intl.NumberFormat => {
-    const locale = localeOf(root);
-    if (!sizes || sizes.locale !== locale) {
-      let format: Intl.NumberFormat;
-      try {
-        format = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-      } catch {
-        format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-      }
-      sizes = { locale, format };
-    }
-    return sizes.format;
-  };
+  const whole = numbersOf(root, { maximumFractionDigits: 0 });
   /** Puts the selection box on the selection: at once while the view moves, gliding when the selection changes. */
   const frame = (instant = false): void => {
     if (active?.isConnected) {
@@ -235,7 +231,7 @@ export function canvas(root: HTMLElement): Disposer {
     }
     const target = onScreen(all);
     boxPlate.move(target, { instant: instant || !('shown' in box.dataset) || calm(root) });
-    size.textContent = `${digits().format(Math.round(all.w))} × ${digits().format(Math.round(all.h))}`;
+    size.textContent = `${whole(all.w)} × ${whole(all.h)}`;
     // On screen, an edge handle's 44 px target needs room between the two corner handles (9 px between them).
     box.toggleAttribute('data-narrow', target.r - target.l < 53);
     box.toggleAttribute('data-short', target.b - target.t < 53);
@@ -258,14 +254,8 @@ export function canvas(root: HTMLElement): Disposer {
     const title = item.querySelector(':scope > .cz-canvas-name');
     return (title ?? item).textContent?.replace(/\s+/g, ' ').trim() ?? '';
   };
-  const namesOf = (items: readonly HTMLElement[]): string => {
-    const names = items.map(nameOf);
-    try {
-      return new Intl.ListFormat(localeOf(root), { type: 'conjunction' }).format(names);
-    } catch {
-      return names.join(', ');
-    }
-  };
+  const namesOf = (items: readonly HTMLElement[]): string =>
+    new Intl.ListFormat(localeOf(root), { type: 'conjunction' }).format(items.map(nameOf));
   /** Where the objects are: one object's own place and size, or the box around several in world pixels. */
   const placeOf = (items: readonly HTMLElement[]): Box => {
     const [one] = items;
@@ -302,6 +292,7 @@ export function canvas(root: HTMLElement): Disposer {
   // The objects as the options of one list. Nested ones are owned by the canvas in reading order, since an option
   // inside an option reads as plain text.
   const marked = new Set<HTMLElement>();
+  /** Selects the objects, those that may be, and returns whether that changed anything; only then is it told. */
   const select = (items: readonly HTMLElement[], instant = byKeyboard()): boolean => {
     const next = items.filter((item, i) => items.indexOf(item) === i && selectable(item));
     const changed = next.length !== selected.length || next.some((item, i) => item !== selected[i]);
@@ -319,7 +310,7 @@ export function canvas(root: HTMLElement): Disposer {
     }
     frame(instant);
     const detail: CanvasSelectDetail = { items: selected };
-    emit(root, 'cz:select', detail);
+    if (changed) emit(root, 'cz:select', detail);
     return changed;
   };
   const activate = (item: HTMLElement | null): void => {
@@ -770,18 +761,21 @@ export function canvas(root: HTMLElement): Disposer {
       const marquee = document.createElement('div');
       marquee.className = 'cz-marquee';
       marquee.setAttribute('aria-hidden', 'true');
-      let shown = false;
       const kept = [...selected];
+      // What the marquee can catch and where it stands, read once as it starts: nothing else moves meanwhile.
+      let standing: { readonly one: HTMLElement; readonly at: Box }[] | null = null;
       capture(root, event.pointerId);
       follow(
         event,
         (moved) => {
           const at = local(moved);
-          if (!shown && Math.hypot(at.x - start.x, at.y - start.y) < 3) return;
-          if (!shown) {
+          if (!standing) {
+            if (Math.hypot(at.x - start.x, at.y - start.y) < 3) return;
             // Made through the recorder, so a canvas undone mid-drag leaves no marquee behind.
             root.append(t.made(marquee));
-            shown = true;
+            standing = topObjects()
+              .filter(selectable)
+              .map((one) => ({ one, at: boxOf(one) }));
           }
           const l = Math.min(start.x, at.x);
           const top = Math.min(start.y, at.y);
@@ -789,12 +783,11 @@ export function canvas(root: HTMLElement): Disposer {
           const h = Math.abs(at.y - start.y);
           Object.assign(marquee.style, { translate: `${l}px ${top}px`, width: `${w}px`, height: `${h}px` });
           const area = { x: (l - view.x) / view.z, y: (top - view.y) / view.z, w: w / view.z, h: h / view.z };
-          const caught = topObjects().filter((one) => {
-            if (!selectable(one)) return false;
-            const b = boxOf(one);
-            return b.x < area.x + area.w && b.x + b.w > area.x && b.y < area.y + area.h && b.y + b.h > area.y;
-          });
-          select([...kept, ...caught]);
+          const caught = standing.filter(
+            ({ at: b }) => b.x < area.x + area.w && b.x + b.w > area.x && b.y < area.y + area.h && b.y + b.h > area.y,
+          );
+          const next = [...new Set([...kept, ...caught.map(({ one }) => one)])];
+          if (next.length !== selected.length || next.some((one, i) => one !== selected[i])) select(next);
         },
         () => {
           marquee.remove();
@@ -835,8 +828,8 @@ export function canvas(root: HTMLElement): Disposer {
     'cz:zoom-to',
     (event) => {
       if (event.target !== root) return;
-      const request = (event as CustomEvent<ZoomRequest>).detail;
-      if (request !== undefined) zoomTo(request);
+      const request = (event as CustomEvent<ZoomRequest | undefined>).detail;
+      if (request && (typeof request === 'string' || request > 0)) zoomTo(request);
     },
     { signal },
   );
@@ -917,12 +910,19 @@ export function canvas(root: HTMLElement): Disposer {
     { signal },
   );
 
-  const resized = new ResizeObserver(() => frame(true));
-  resized.observe(root);
-  // First view: everything fitted, or the zoom the page asks for.
+  // First view: the zoom the page asks for, or everything fitted once the canvas has a size, which one in a closed tab
+  // or panel gets only as it shows.
   const asked = Number(root.dataset.zoom);
-  if (Number.isFinite(asked) && asked > 0) set(Number(root.dataset.x) || 0, Number(root.dataset.y) || 0, asked);
-  else later(() => fit(topObjects().map(boxOf), false));
+  let unseen = !(Number.isFinite(asked) && asked > 0);
+  if (!unseen) set(Number(root.dataset.x) || 0, Number(root.dataset.y) || 0, asked);
+  const resized = new ResizeObserver(() => {
+    if (unseen && root.clientWidth > 0 && root.clientHeight > 0) {
+      unseen = false;
+      fit(topObjects().map(boxOf), false);
+    }
+    frame(true);
+  });
+  resized.observe(root);
 
   return () => {
     observer.disconnect();
@@ -972,23 +972,18 @@ export function zoomControl(root: HTMLElement): Disposer {
       if (!button) return;
       const inside = root.contains(button);
       const menu = button.closest<HTMLElement>('.cz-menu');
-      const ours = menu?.id && root.querySelector(`[popovertarget="${CSS.escape(menu.id)}"]`);
+      const ours = menu !== null && openerOf(menu, root) !== null;
       if (inside || ours) ask(button.dataset.zoom);
     },
     { signal },
   );
   let shown = '';
-  let percent: Intl.NumberFormat | null = null;
+  const percent = numbersOf(root, { style: 'percent', maximumFractionDigits: 0 });
   document.addEventListener(
     'cz:zoom',
     (event) => {
       if (event.target !== target() || !value) return;
-      try {
-        percent ??= new Intl.NumberFormat(localeOf(root), { style: 'percent', maximumFractionDigits: 0 });
-      } catch {
-        percent = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 0 });
-      }
-      const text = percent.format((event as CustomEvent<CanvasZoomDetail>).detail.zoom);
+      const text = percent((event as CustomEvent<CanvasZoomDetail>).detail.zoom);
       if (text === shown) return;
       shown = text;
       void roll(value, text);

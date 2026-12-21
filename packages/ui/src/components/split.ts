@@ -35,6 +35,28 @@ const GIVE = 28;
 const rubber = (over: number): number => GIVE * (1 - Math.exp(-over / (GIVE * 2.5)));
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 
+/** What a pane always leaves for the others, in pixels. */
+const REST = 160;
+
+/** A size from the markup, 0 included, or `fallback` where there is none. */
+const given = (text: string | undefined, fallback: number): number => {
+  const size = text?.trim() ? Number(text) : Number.NaN;
+  return Number.isNaN(size) ? fallback : size;
+};
+
+/** What `data-persist` keeps of each pane, by id; whatever else the storage holds is read as nothing kept. */
+interface Kept {
+  readonly size?: unknown;
+  readonly collapsed?: unknown;
+}
+function keptUnder(key: string | null): Record<string, Kept | undefined> {
+  try {
+    return (key && JSON.parse(localStorage.getItem(key) ?? '{}')) || {};
+  } catch {
+    return {};
+  }
+}
+
 /**
  * A split view. Each `.cz-split-handle` resizes the `.cz-pane[data-size]` beside it (pixels; `data-min`,
  * `data-max`, `data-collapsible`). Dragging past a limit stretches like rubber and springs back on release; past
@@ -48,12 +70,7 @@ const clamp = (value: number, low: number, high: number): number => Math.min(hig
 export function split(root: HTMLElement): Disposer {
   const vertical = root.dataset.orientation === 'vertical';
   const key = root.dataset.persist ? `cz-split:${root.dataset.persist}` : null;
-  let saved: Record<string, { size: number; collapsed: boolean }> = {};
-  try {
-    saved = key ? JSON.parse(localStorage.getItem(key) ?? '{}') : {};
-  } catch {
-    saved = {};
-  }
+  const kept = keptUnder(key);
   const controller = new AbortController();
   const { signal } = controller;
   const t = track(signal);
@@ -65,7 +82,16 @@ export function split(root: HTMLElement): Disposer {
     t.attr(s.handle, 'aria-valuenow', String(Math.round(s.collapsed ? 0 : size)));
   };
   const room = (): number => (vertical ? root.clientHeight : root.clientWidth);
-  const maxOf = (s: Sized): number => Math.max(s.min, Math.min(s.maxAttr, room() - 160));
+  // A split that is not showing has no room to go by, so only the markup's own limit holds.
+  const maxOf = (s: Sized): number => {
+    const space = room();
+    return space > 0 ? Math.max(s.min, Math.min(s.maxAttr, space - REST)) : s.maxAttr;
+  };
+  const limits = (s: Sized): void => {
+    const max = maxOf(s);
+    t.attr(s.handle, 'aria-valuemin', String(s.min));
+    t.attr(s.handle, 'aria-valuemax', Number.isFinite(max) ? String(Math.round(max)) : null);
+  };
   const save = (): void => {
     if (!key) return;
     const state = Object.fromEntries(all.map((s) => [s.pane.id, { size: s.size, collapsed: s.collapsed }]));
@@ -78,6 +104,7 @@ export function split(root: HTMLElement): Disposer {
       if (s.spring.resting) t.attr(s.pane, 'data-moving', null);
     });
     save();
+    limits(s);
     for (const toggle of togglesOf(s)) t.attr(toggle, 'aria-expanded', String(!s.collapsed));
     const detail: ResizeDetail = { pane: s.pane, size: s.collapsed ? 0 : s.size, collapsed: s.collapsed };
     emit(s.pane, 'cz:resize', detail);
@@ -119,26 +146,27 @@ export function split(root: HTMLElement): Disposer {
           : null;
     if (!pane) continue;
     if (!pane.id) t.attr(pane, 'id', uniqueId('cz-pane'));
-    const initial = Number(pane.dataset.size) || 240;
-    const memory = saved[pane.id];
+    const initial = given(pane.dataset.size, 240);
+    const memory = kept[pane.id];
     const s: Sized = {
       pane,
       handle,
       after: pane === next,
       initial,
-      min: Number(pane.dataset.min) || Math.min(initial, 120),
-      maxAttr: Number(pane.dataset.max) || Number.POSITIVE_INFINITY,
+      min: given(pane.dataset.min, Math.min(initial, 120)),
+      maxAttr: given(pane.dataset.max, Number.POSITIVE_INFINITY),
       collapsible: pane.hasAttribute('data-collapsible'),
       spring: new Spring(0, { config: SPRING.smooth, onUpdate: (value) => apply(s, value) }),
-      size: memory?.size ?? initial,
+      size: initial,
       collapsed: false,
     };
+    // A kept size may come from a larger window, or from before the limits changed.
+    if (typeof memory?.size === 'number') s.size = clamp(memory.size, s.min, maxOf(s));
     all.push(s);
     t.attr(handle, 'role', 'separator');
     t.attr(handle, 'aria-orientation', vertical ? 'horizontal' : 'vertical');
     t.attr(handle, 'aria-controls', pane.id);
-    t.attr(handle, 'aria-valuemin', String(s.min));
-    if (Number.isFinite(s.maxAttr)) t.attr(handle, 'aria-valuemax', String(s.maxAttr));
+    limits(s);
     if (!handle.hasAttribute('tabindex')) t.attr(handle, 'tabindex', '0');
     if (!handle.hasAttribute('aria-label') && !handle.hasAttribute('aria-labelledby')) {
       const words = label(root, 'resize');
@@ -163,8 +191,9 @@ export function split(root: HTMLElement): Disposer {
         const id = event.pointerId;
         const start = vertical ? event.clientY : event.clientX;
         const sign = (s.after ? -1 : 1) * (!vertical && rtl(root) ? -1 : 1);
-        const from = s.spring.value;
         const max = maxOf(s);
+        // In a window made smaller since, the pane may stand past what it may take now.
+        const from = Math.min(s.spring.value, max);
         let collapse = s.collapsed;
         let size = s.size;
         t.attr(handle, 'data-dragging', '');
@@ -212,6 +241,8 @@ export function split(root: HTMLElement): Disposer {
     handle.addEventListener(
       'keydown',
       (event) => {
+        // With these the keys are the browser's, such as Alt and an arrow to go back a page.
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
         // The arrows move the handle the way they point, so on a right-to-left page, where the panes run from the
         // right, left and right swap what they do to the pane.
         const grow = vertical ? 'ArrowDown' : rtl(root) ? 'ArrowLeft' : 'ArrowRight';

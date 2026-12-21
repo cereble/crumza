@@ -5,6 +5,7 @@ import {
   createContext,
   type MouseEvent,
   type ReactNode,
+  type ToggleEvent,
   use,
   useEffect,
   useLayoutEffect,
@@ -134,28 +135,38 @@ export function AccordionItem({
     element.style.removeProperty('overflow');
   }, [moving, shown]);
 
-  const toggle = (event: MouseEvent<HTMLElement>): void => {
-    // The item moves on its own springs, so the element is not left to toggle itself. A press during a motion takes
-    // it back from where it got to.
-    event.preventDefault();
-    if (!shown && accordion.exclusive) {
+  const change = (next: boolean): void => {
+    if (next && accordion.exclusive) {
       // Every other open item closes, one still opening included, so only one is ever left open.
       for (const item of accordion.items) if (item !== self && item.current.open) item.current.close();
     }
-    setShown(!shown);
+    setShown(next);
+  };
+  const press = (event: MouseEvent<HTMLElement>): void => {
+    // The item moves on its own springs, so the element is not left to toggle itself. A press during a motion takes
+    // it back from where it got to.
+    event.preventDefault();
+    change(!shown);
+  };
+  // The browser opens an item by itself to show what it found in it, as find in page does: the state follows, at once.
+  const toggled = (event: ToggleEvent<HTMLDetailsElement>): void => {
+    onToggle?.(event);
+    if (moving !== null || shown || !event.currentTarget.open) return;
+    setSeen(true);
+    change(true);
   };
 
   return (
     <details
       {...props}
       // React hands this item the toggles of an item or a details element inside it too; those are never its own.
-      onToggle={ownEvent(onToggle)}
+      onToggle={ownEvent(toggled)}
       open={shown || moving === 'closing'}
       data-opening={moving === 'opening' ? '' : undefined}
       data-closing={moving === 'closing' ? '' : undefined}
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is its details element's own button. */}
-      <summary onClick={toggle}>{summary}</summary>
+      <summary onClick={press}>{summary}</summary>
       <div ref={panel} className="cz-accordion-panel">
         <div className="cz-accordion-body">{children}</div>
       </div>

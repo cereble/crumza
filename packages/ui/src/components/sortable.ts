@@ -1,6 +1,7 @@
 import { announce } from '../lib/announce.ts';
-import { composing, emit, label, labelOf, rtl, type Tracker, track } from '../lib/dom.ts';
+import { closest, emit, label, labelOf, rtl, type Tracker, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import { capture, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, Spring } from '../lib/motion/spring.ts';
@@ -13,12 +14,16 @@ export interface SortDetail {
   readonly index: number;
 }
 
+/** Where a press is for the text: it selects letters there, and never lifts the item. */
+const TYPED = 'input, textarea, select, [contenteditable]';
+
 /**
  * A sortable list (`.cz-sortable`, its children the items; `data-orientation="horizontal"` for a row). Pressing an
  * item chooses it (`aria-selected`, `cz:select`); dragging lifts it and the others part around where it will land;
  * letting go settles everything (`cz:reorder`). On a touch screen a tap chooses, a quick swipe scrolls the list, and a
  * finger that rests on an item lifts it to drag. The Up and Down arrows (Left and Right in a row, mirrored on a
  * right-to-left page) move focus; with Alt they move the item, and `data-label-moved` on the list says where it went.
+ * One item is the list's Tab stop, the chosen one or else the first, also as the page adds items or takes them away.
  */
 export function sortable(root: HTMLElement): Disposer {
   // A responsive rail can move below its workspace. Keep one axis for the duration of each gesture.
@@ -34,10 +39,17 @@ export function sortable(root: HTMLElement): Disposer {
   // What wiring sets, put back when the list is disposed.
   const t = track(signal);
   const plate = glide(root, { items: '.cz-sortable > *', selected: chosen, hover: false, press: false });
-  for (const item of items()) {
-    if (!item.hasAttribute('tabindex')) t.attr(item, 'tabindex', item === chosen() ? '0' : '-1');
-    if (!item.hasAttribute('aria-selected')) t.attr(item, 'aria-selected', 'false');
-  }
+  const prepare = (): void => {
+    const list = items();
+    const stop = chosen() ?? list.find((item) => item.getAttribute('tabindex') === '0') ?? list[0];
+    for (const item of list) {
+      t.attr(item, 'tabindex', item === stop ? '0' : '-1');
+      if (!item.hasAttribute('aria-selected')) t.attr(item, 'aria-selected', 'false');
+    }
+  };
+  prepare();
+  const changed = new MutationObserver(prepare);
+  changed.observe(root, { childList: true });
   // A drag in progress, or one settling, ends here when the list is disposed.
   const live = new Set<Disposer>();
   const nameOf = (item: HTMLElement): string => item.getAttribute('aria-label') ?? labelOf(item);
@@ -106,6 +118,10 @@ export function sortable(root: HTMLElement): Disposer {
       // A mouse or a pen chooses at once. A finger chooses as it lifts, or as it rests to drag, so a swipe that
       // scrolls the list chooses nothing.
       const touch = event.pointerType === 'touch';
+      if (closest(event.target, TYPED)) {
+        if (!touch) choose(target);
+        return;
+      }
       const take = (): void => {
         choose(target);
         target.focus({ preventScroll: true });
@@ -230,6 +246,7 @@ export function sortable(root: HTMLElement): Disposer {
   return () => {
     for (const stop of [...live]) stop();
     land();
+    changed.disconnect();
     controller.abort();
     hold.destroy();
     plate.destroy();

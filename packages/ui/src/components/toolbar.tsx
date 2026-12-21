@@ -15,7 +15,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { composing, rtl } from '../lib/dom.ts';
+import { rtl } from '../lib/dom.ts';
+import { composing } from '../lib/keys.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 import { Button, type ButtonProps } from './button.tsx';
@@ -23,6 +24,7 @@ import { Menu, type MenuEntry, type MenuOption, MenuTrigger } from './menu.tsx';
 import { Popover } from './popover.tsx';
 import {
   controlsOf,
+  itemsOf,
   nameOf,
   overflowStart,
   pop,
@@ -169,14 +171,6 @@ function iconOf(button: HTMLElement): ReactNode {
   );
 }
 
-/** The toolbar's items that can move into the More menu: its children but its plate, tip, spacer and More parts. */
-const itemsOf = (root: HTMLElement): HTMLElement[] =>
-  [...root.children].filter(
-    (child): child is HTMLElement =>
-      child instanceof HTMLElement &&
-      !child.matches('.cz-glide, .cz-tip, .cz-popover, .cz-toolbar-more, .cz-toolbar-spacer'),
-  );
-
 interface Overflow {
   /** Says what the rows hold, so the same cut sets no state. */
   readonly key: string;
@@ -275,7 +269,7 @@ export function Toolbar({
     const target = event.target instanceof HTMLElement ? event.target : null;
     if (event.defaultPrevented || !target || composing(event.nativeEvent) || target.closest('.cz-popover')) return;
     const list = controlsOf(event.currentTarget);
-    const to = toolbarKey(event.key, {
+    const to = toolbarKey(event, {
       index: list.indexOf(target),
       count: list.length,
       rtl: rtl(event.currentTarget),

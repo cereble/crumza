@@ -20,8 +20,8 @@ interface WindowControls {
 export function platform(): Platform {
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
   const name = (nav.userAgentData?.platform ?? navigator.platform ?? '').toLowerCase();
-  if (name.includes('mac') || /iphone|ipad/.test(name)) return 'mac';
-  if (name.includes('win')) return 'windows';
+  if (/^(mac|iphone|ipad)/.test(name)) return 'mac';
+  if (name.startsWith('win')) return 'windows';
   return name ? 'linux' : 'mac';
 }
 
