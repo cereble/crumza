@@ -35,8 +35,9 @@ const firsts = new WeakMap<HTMLElement, Choice>();
  * or a click chooses: the field takes the option's words, a hidden input in the `.cz-combobox` takes its value for a
  * form, and `cz:select` fires with the option as `item`, its value and its words. Leaving the field with words that
  * name no option puts back the chosen option's words; emptying it, or Escape on a closed list, clears the value. Every
- * change of value fires `cz:change`. An option with `aria-disabled="true"` cannot be chosen. A `.cz-option-empty` in
- * the list shows when nothing matches, and its words are said in the page's status region.
+ * change of value fires `cz:change`; dispatch `cz:value-set` with a value as detail to set it from outside. An option
+ * with `aria-disabled="true"` cannot be chosen. A `.cz-option-empty` in the list shows when nothing matches, and its
+ * words are said in the page's status region.
  */
 export function combobox(root: HTMLElement): Disposer {
   const input = root.querySelector<HTMLInputElement>('input[role="combobox"]');
@@ -151,8 +152,8 @@ export function combobox(root: HTMLElement): Disposer {
   };
 
   // The chosen option is marked, and the hidden input holds its value. Both stay when the behaviour is undone, as a
-  // native field keeps its value.
-  const hold = (next: Choice): void => {
+  // native field keeps its value. The page hears of a change, unless it made it.
+  const hold = (next: Choice, tell = true): void => {
     const option = next.value || next.label ? byValue(next.value) : null;
     for (const other of read.all()) {
       const chosen = String(other === option);
@@ -161,7 +162,7 @@ export function combobox(root: HTMLElement): Disposer {
     if (field && field.value !== next.value) field.value = next.value;
     const changed = next.value !== now.value;
     now = next;
-    if (changed) emit<ComboboxChangeDetail>(root, 'cz:change', { value: next.value });
+    if (changed && tell) emit<ComboboxChangeDetail>(root, 'cz:change', { value: next.value });
   };
   const choiceOf = (option: HTMLElement): Choice => ({ value: read.value(option), label: read.label(option) });
   const choose = (option: HTMLElement): void => {
@@ -308,6 +309,19 @@ export function combobox(root: HTMLElement): Disposer {
       }
       input.focus();
       openOn();
+    },
+    { signal },
+  );
+  // A value the page sets shows its option's words; one whose option has not come shows none until it does.
+  root.addEventListener(
+    'cz:value-set',
+    (event) => {
+      if (event.target !== root) return;
+      const value = String((event as CustomEvent<unknown>).detail ?? '');
+      const option = value ? byValue(value) : null;
+      close();
+      hold(option ? choiceOf(option) : { value, label: '' }, false);
+      input.value = now.label;
     },
     { signal },
   );

@@ -491,7 +491,8 @@ const firsts = new WeakMap<HTMLElement, string | null>();
  * it. The chosen option carries `aria-selected="true"`; a hidden input in the select takes its value for a form, and a
  * form reset puts back the option chosen at first. A value the hidden input names before its option is in the list
  * waits for the option, as when options come after a fetch. With `data-placeholder`, nothing is chosen until someone
- * chooses; without it, the first option is. Every choice fires `cz:change` with the value.
+ * chooses; without it, the first option is. Every choice fires `cz:change` with the value; dispatch `cz:value-set`
+ * with a value as detail to set it from outside.
  */
 export function select(root: HTMLElement): Disposer {
   const trigger = root.querySelector<HTMLButtonElement>(':scope > .cz-select-trigger');
@@ -592,6 +593,16 @@ export function select(root: HTMLElement): Disposer {
     () => {
       window.clearTimeout(resetting);
       resetting = window.setTimeout(reset);
+    },
+    { signal },
+  );
+  // The page set it, so it is told nothing, as a native select tells nothing. A value whose option has not come waits.
+  root.addEventListener(
+    'cz:value-set',
+    (event) => {
+      if (event.target !== root) return;
+      const set = String((event as CustomEvent<unknown>).detail ?? '');
+      show(set ? byValue(set) : null, true, set);
     },
     { signal },
   );
