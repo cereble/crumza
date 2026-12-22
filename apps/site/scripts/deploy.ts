@@ -72,4 +72,9 @@ if (differ.length || missing.length) {
 
 console.log(`npm serves crumza@${version} with this registry, and dist is a whole build of ${now.commit}. Deploying.`);
 // The site's own pinned wrangler, never one fetched at deploy time with the Cloudflare credentials in reach.
-execFileSync('pnpm', ['exec', 'wrangler', 'deploy'], { cwd: site, stdio: 'inherit' });
+const wrangler = (...given: string[]): void => {
+  execFileSync('pnpm', ['exec', 'wrangler', ...given], { cwd: site, stdio: 'inherit' });
+};
+// The tables that visits are counted in come before the Worker that writes to them.
+wrangler('d1', 'migrations', 'apply', 'DB', '--remote');
+wrangler('deploy');

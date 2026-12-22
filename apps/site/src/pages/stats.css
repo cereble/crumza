@@ -1,0 +1,455 @@
+/* The owner's page of numbers: the figures over the line of the one that is chosen, then lists ranked by a bar. */
+.stats {
+  padding-block: 40px 0;
+}
+.stats [hidden] {
+  display: none;
+}
+.stats-key {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  justify-items: start;
+  max-width: 320px;
+  min-height: 50svh;
+}
+.stats-key .cz-field {
+  width: 100%;
+}
+.stats-wait:empty {
+  display: none;
+}
+.stats-body {
+  display: grid;
+  gap: 12px;
+}
+.stats-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 24px;
+  align-items: center;
+  margin-block-end: 20px;
+}
+.stats-live {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  color: var(--cz-ink-2);
+}
+.stats-live [data-stats-here]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--cz-ink-3);
+}
+.stats-live [data-on]::before {
+  background: var(--cz-success-9);
+  animation: stats-here var(--cz-breathe) ease-in-out infinite;
+}
+@keyframes stats-here {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.stats-main,
+.stats-panel {
+  border-radius: var(--cz-radius-xl);
+  corner-shape: var(--cz-shape);
+  background: var(--surface);
+  /* What lies on the tinted surface is a wash of the same ink, and a bar is a tint of the line's own colour. */
+  --cz-field: var(--cz-wash);
+  --stats-bar: color-mix(in oklab, var(--cz-tone-indicator) 13%, transparent);
+}
+.stats-main {
+  padding: 8px 8px 24px;
+}
+.stats-measures {
+  --_glide: var(--cz-plate);
+  --_glide-radius: var(--cz-radius-lg);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.stats-measure {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  padding: 16px;
+  border-radius: var(--cz-radius-lg);
+  corner-shape: var(--cz-shape);
+  cursor: pointer;
+  transition: background-color var(--cz-hover) var(--cz-ease);
+}
+.stats-measure input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.stats-label {
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+  line-height: var(--cz-leading-small);
+  white-space: nowrap;
+}
+.stats-figure {
+  grid-column: 1 / -1;
+  font-family: var(--cz-font-display);
+  font-size: var(--site-display);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--site-leading-display);
+}
+.stats-change {
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+  line-height: var(--cz-leading-small);
+  white-space: nowrap;
+}
+.stats-change[data-up] {
+  color: var(--cz-success-11);
+}
+.stats-measure:has(:disabled) {
+  color: var(--cz-ink-2);
+  cursor: default;
+}
+.stats-measure:has(:focus-visible) {
+  background: var(--cz-focus);
+  color: var(--cz-on-focus);
+}
+.stats-measure:has(:focus-visible) :is(.stats-label, .stats-change) {
+  color: inherit;
+}
+@media (hover: hover) {
+  .stats-measure:not(:has(:checked, :disabled, :focus-visible)):hover {
+    background: var(--cz-wash);
+  }
+}
+
+/* The chart: names of the values on the left, of the moments below, and a line that says its number where it is held. */
+.stats-chart {
+  display: grid;
+  grid-template: 240px auto / 48px minmax(0, 1fr);
+  gap: 12px 8px;
+  padding: 48px 24px 0 8px;
+  outline: none;
+}
+.stats-scale,
+.stats-slots {
+  position: relative;
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cz-leading-small);
+}
+.stats-scale span {
+  position: absolute;
+  inset-block-start: calc((1 - var(--y)) * 100%);
+  inset-inline-end: 0;
+  translate: 0 -50%;
+}
+.stats-plot,
+.stats-slots {
+  container-type: inline-size;
+}
+.stats-plot {
+  position: relative;
+  /* Three quiet lines, at nothing, the half and the top. */
+  background:
+    linear-gradient(var(--cz-wash-2) 0 0) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--cz-wash-2) 0 0) 0 50% / 100% 1px no-repeat,
+    linear-gradient(var(--cz-wash-2) 0 0) 0 100% / 100% 1px no-repeat;
+  cursor: crosshair;
+  /* A finger drawn across the line reads it; one drawn up or down scrolls the page. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stats-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.stats-area {
+  fill: var(--stats-bar);
+}
+.stats-line {
+  fill: none;
+  stroke: var(--cz-tone-indicator);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.stats-running {
+  stroke-dasharray: 2 6;
+}
+.stats-dot,
+.stats-cursor {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  pointer-events: none;
+}
+.stats-dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: var(--cz-tone-indicator);
+  translate: calc(var(--x) * 100cqi) calc((1 - var(--y)) * 240px);
+}
+.stats-cursor {
+  width: 1px;
+  height: 100%;
+  background: var(--cz-ink-3);
+  opacity: 0;
+  translate: calc(var(--x) * 100cqi) 0;
+}
+.stats-readout {
+  position: absolute;
+  inset-block-end: calc(100% + 10px);
+  left: 0;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--cz-radius-sm);
+  corner-shape: var(--cz-shape);
+  background: var(--cz-invert);
+  color: var(--cz-on-invert);
+  font-size: var(--cz-small);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cz-leading-small);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: clamp(0px, calc(var(--x) * 100cqi - 50%), calc(100cqi - 100%)) 0;
+  transition: opacity var(--cz-hover) var(--cz-ease);
+}
+.stats-readout strong {
+  margin-inline-end: 6px;
+  font-weight: var(--cz-w-label);
+}
+.stats-readout span {
+  opacity: 0.72;
+}
+.stats-plot[data-picked] :is(.stats-cursor, .stats-readout) {
+  opacity: 1;
+}
+/* While a moment is held, what marks it glides from one to the next. */
+.stats-plot[data-picked] :is(.stats-dot, .stats-cursor) {
+  transition: translate var(--cz-snappy);
+}
+.stats-plot[data-picked] .stats-readout {
+  transition:
+    opacity var(--cz-hover) var(--cz-ease),
+    translate var(--cz-snappy);
+}
+.stats-slots {
+  grid-column: 2;
+  height: var(--cz-leading-small);
+}
+.stats-slots span {
+  position: absolute;
+  left: 0;
+  white-space: nowrap;
+  translate: clamp(0px, calc(var(--x) * 100cqi - 50%), calc(100cqi - 100%));
+}
+
+.stats-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.stats-panel {
+  container-type: inline-size;
+  padding: 20px 24px 24px;
+}
+.stats-panel header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 12px;
+}
+/* Where four choices have no room beside a title, every panel's move under theirs. */
+@container (max-width: 459.98px) {
+  .stats-panel header {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+.stats-panel h2 {
+  margin: 0;
+  font-size: var(--cz-text);
+  font-weight: var(--cz-w-label);
+  line-height: var(--cz-leading);
+}
+
+/* The stream from a visit to code, as high at each step as the share of visitors who took it. */
+.stats-flow {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+.stats-flow svg {
+  width: 100%;
+  height: 96px;
+  border-radius: var(--cz-radius-md);
+}
+/* Deeper in colour the nearer it comes to code. */
+.stats-flow stop {
+  stop-color: var(--cz-tone-indicator);
+  stop-opacity: 0.13;
+}
+.stats-flow stop:last-child {
+  stop-opacity: 0.7;
+}
+.stats-flow path {
+  transition: d var(--cz-smooth);
+}
+.stats-flow dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+/* The number stands over its name, so the numbers keep one line however the names wrap. */
+.stats-flow dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding-inline-end: 8px;
+}
+.stats-flow dt {
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+  line-height: var(--cz-leading-small);
+}
+.stats-flow dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A line's bar lies behind its name, and its number stands at the end, in line with the others. */
+.stats-list {
+  width: 100%;
+  border-spacing: 0 2px;
+}
+.stats-list :is(th, td) {
+  padding: 6px 10px;
+  font-weight: var(--cz-w-text);
+  line-height: var(--cz-leading);
+  text-align: start;
+}
+.stats-list :is(th, td):nth-child(2) {
+  padding-inline-end: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.stats-list thead th {
+  padding-block: 0 4px;
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+  line-height: var(--cz-leading-small);
+}
+.stats-list tbody th {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-list tbody th::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--stats-bar);
+  clip-path: inset(0 calc(100% - max(4px, var(--share, 0) * 100%)) 0 0 round var(--cz-radius-sm));
+  transition: clip-path var(--cz-smooth);
+}
+.stats-list a {
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .stats-list a:hover {
+    color: var(--cz-primary-11);
+  }
+}
+.stats-list a:focus-visible {
+  border-radius: var(--cz-radius-xs);
+  background: var(--cz-focus);
+  color: var(--cz-on-focus);
+}
+.stats small {
+  margin-inline-start: 4px;
+  color: var(--cz-ink-2);
+  font-size: var(--cz-small);
+}
+.stats-list .stats-none {
+  color: var(--cz-ink-2);
+}
+
+@media (max-width: 899.98px) {
+  .stats-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats-measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats-measure:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 599.98px) {
+  .stats-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .stats-panel {
+    padding-inline: 16px;
+  }
+  .stats-measure {
+    padding: 12px;
+  }
+  .stats-chart {
+    grid-template-columns: 32px minmax(0, 1fr);
+    padding-inline: 4px 12px;
+  }
+  .stats-slots [data-spare] {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .stats-main,
+  .stats-panel {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .stats-dot,
+  .stats-list tbody th::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .stats-list tbody th::before {
+    opacity: 0.35;
+  }
+  .stats-line {
+    stroke: Highlight;
+  }
+  .stats-measure:has(:focus-visible) {
+    outline: 2px solid Highlight;
+  }
+}

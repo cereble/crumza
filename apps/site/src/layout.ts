@@ -96,6 +96,7 @@ ${path === '/docs/components/' ? '<link rel="stylesheet" href="/gallery.css">' :
 ${path === '/showcase/' ? '<link rel="stylesheet" href="/showcase.css">' : ''}
 ${path === '/docs/icons/' ? '<link rel="stylesheet" href="/icons/rest.css">' : ''}
 ${path === '/icons/' ? '<link rel="stylesheet" href="/icon-showcase.css">' : ''}
+${path === '/stats/' ? '<link rel="stylesheet" href="/stats.css">' : ''}
 ${styles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
 <script src="/transitions.js" async blocking="render"></script>
 <script src="/site.js" defer></script>
@@ -149,6 +150,7 @@ ${body}
 <ol class="cz-toaster" aria-label="Notifications" aria-live="polite"></ol>
 ${path === '/showcase/' ? '<script src="/showcase.js" defer></script>' : ''}
 ${path === '/icons/' ? '<script src="/icon-showcase.js" defer></script>' : ''}
+${path === '/stats/' ? '<script src="/stats.js" defer></script>' : ''}
 </body>
 </html>
 `;

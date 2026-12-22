@@ -1,15 +1,31 @@
 {
-  // crumza.com: the built site, served as static assets by a Worker with no script of its own.
+  // crumza.com: the built site, served as static files. On the few addresses named below a small script runs first: it
+  // counts visits, shows the numbers to their owner, and notes which coding agents read the docs.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "crumza-site",
   "compatibility_date": "2026-12-01",
   // Served on crumza.com only, never on a workers.dev address.
   "workers_dev": false,
   "preview_urls": false,
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/e", "/stats/*", "/llms.txt", "/llms-full.txt", "/docs/*.md"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
+  // Without logs, so an address that a request came from is written down nowhere.
+  "observability": { "enabled": false },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crumza-site",
+      "database_id": "7d8ff968-8950-4530-ac4f-f5f4bea51554"
+    }
+  ],
+  "kv_namespaces": [{ "binding": "KEPT", "id": "81d9a9350a8a46b3bbfad59886f00a5b" }],
+  // What one address may send in a minute: more than a whole office reading at once, less than a flood.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "9301", "simple": { "limit": 300, "period": 60 } }],
   "routes": [{ "pattern": "crumza.com", "custom_domain": true }, { "pattern": "www.crumza.com", "custom_domain": true }]
 }

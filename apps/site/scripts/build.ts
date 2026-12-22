@@ -20,6 +20,7 @@ import { WALL } from '../src/pages/icon-band.ts';
 import { iconShowcase, iconStageData, restingIconStyles } from '../src/pages/icon-showcase.ts';
 import { notFound } from '../src/pages/not-found.ts';
 import { showcase } from '../src/pages/showcase.ts';
+import { stats } from '../src/pages/stats.ts';
 import { DEFINITION, GITHUB, NAME, NPM, ONE_LINER, url, VERSION } from '../src/site.ts';
 import { cspHashes, headersFile } from './headers.ts';
 import { playgroundArt } from './playground-art.ts';
@@ -124,6 +125,7 @@ async function site(): Promise<void> {
         transitions: join(root, 'src/transitions.ts'),
         showcase: join(root, 'src/showcase.ts'),
         'icon-showcase': join(root, 'src/icon-showcase.ts'),
+        stats: join(root, 'src/stats.ts'),
       },
       bundle: true,
       format: 'iife',
@@ -141,6 +143,7 @@ async function site(): Promise<void> {
         gallery: join(root, 'src/docs/miniatures.css'),
         showcase: join(root, 'src/pages/showcase.css'),
         'icon-showcase': join(root, 'src/pages/icon-showcase.css'),
+        stats: join(root, 'src/pages/stats.css'),
         'icons/rest': join(root, 'src/crumza/site-icons-rest.css'),
         'icons/home': homeIcons,
         ...motionSheets,
@@ -334,6 +337,7 @@ async function site(): Promise<void> {
   for (const { file, html: text } of pages) write(file, text);
   for (const { file, html: text } of desktopFrames(sprite)) write(join('showcase/desktop', file), text);
   write('404.html', page({ path: '/404.html', title: 'Page not found', noindex: true, body: notFound, sprite }));
+  write('stats/index.html', page({ path: '/stats/', title: 'Numbers', noindex: true, body: stats, sprite }));
 
   // The docs: the guides, the components index and a page for every component, in the site's own layout. A page with
   // a Markdown copy carries it beside itself, as index.md, for coding agents.

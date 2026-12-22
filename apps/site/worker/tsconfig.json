@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "declarationMap": false,
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  },
+  "include": ["."]
+}

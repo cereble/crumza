@@ -1,6 +1,7 @@
 import type { SelectDetail } from './crumza/lib/dom';
 import { isShortcut } from './crumza/lib/keys';
 import type { SearchIndex } from './docs/layout';
+import { happened } from './visits';
 
 // The site's search, opened with ⌘K or Ctrl+K anywhere or from the bar's button. The page carries only its empty
 // shell, in a template; the pages it lists come from /search.json the first time someone may want them (a pointer on
@@ -46,10 +47,17 @@ function draw(shell: HTMLTemplateElement, index: SearchIndex): HTMLDialogElement
     }
     list.insertBefore(box, list.querySelector('.cz-command-empty'));
   });
+  const typed = (): string => dialog.querySelector('input')?.value.trim().toLowerCase() ?? '';
   // Choosing a page goes there.
   dialog.addEventListener('cz:select', (event) => {
     const { value } = (event as CustomEvent<SelectDetail>).detail;
+    if (typed()) happened('search', typed());
     if (value.startsWith('/')) location.href = value;
+  });
+  // Words nothing matched say which page is missing.
+  dialog.addEventListener('close', () => {
+    const none = dialog.querySelector('.cz-command-empty:not([hidden])');
+    if (none && typed().length > 2) happened('search', typed(), 0);
   });
   return dialog;
 }

@@ -30,6 +30,8 @@ ties it to the commit and the workflow run that built it. `publishConfig.provena
 5. Once npm serves the new version, deploy the site: `pnpm --filter @crumza/site run deploy`. The deploy refuses while
    the registry it documents differs from the one npm serves as `latest`, so crumza.com never documents what
    `npx crumza` cannot add.
+   It also brings the database that visits are counted in up to date (`apps/site/migrations`). The password of the
+   page that shows them, `/stats/`, is the Worker's secret `STATS_PASSWORD`.
 
 ## Dist-tags
 

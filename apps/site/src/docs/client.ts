@@ -4,6 +4,7 @@ import { announce } from '../crumza/lib/announce';
 import { toClipboard } from '../crumza/lib/dom';
 import { glide, transitionPanel } from '../crumza/lib/motion';
 import { choices } from '../motion/choices';
+import { copied } from '../visits';
 import { explore } from './explore';
 import { highlight } from './highlight';
 
@@ -100,6 +101,7 @@ export function docs(): void {
         return;
       }
       announce('Copied');
+      copied(text, shown?.dataset.lang);
       button.setAttribute('data-copied', '');
       window.setTimeout(() => button.removeAttribute('data-copied'), 1400);
     });

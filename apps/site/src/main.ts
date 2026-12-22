@@ -7,8 +7,10 @@ import { desk } from './motion/desk';
 import { look } from './motion/look';
 import { springLabs } from './motion/spring-lab';
 import { search } from './search';
+import { visits } from './visits';
 
 // Every page's code. The home page adds home.js and the showcase showcase.js, each after this one.
+visits();
 docsBefore();
 look();
 enhance();
