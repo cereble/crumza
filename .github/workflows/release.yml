@@ -74,6 +74,11 @@ jobs:
               tag="${tag%%.*}"
             fi
           fi
+          # A rerun after a later step failed finds the version on npm already, and goes on from there.
+          if npm view "crumza@$VERSION" version >/dev/null 2>&1; then
+            echo "crumza@$VERSION is on npm already"
+            exit 0
+          fi
           echo "Publishing crumza@$VERSION as $tag"
           npm publish "$TARBALL" --provenance --access public --tag "$tag"
 
