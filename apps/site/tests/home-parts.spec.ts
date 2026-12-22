@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test';
-import { motionEnds, watchConsole } from './site-pages.ts';
+import { motionEnds, PATIENCE, watchConsole } from './site-pages.ts';
 
 test.beforeEach(({ page }) => watchConsole(page));
 
@@ -48,7 +48,7 @@ test('the parts stage plays its tiles on its own and holds still under a pointer
   await stage.evaluate((root) => root.scrollIntoView({ block: 'center' }));
   const start = await read(stage);
   await expect
-    .poll(async () => (await read(stage)).filter((tile, i) => tile !== start[i]).length, { timeout: 12_000 })
+    .poll(async () => (await read(stage)).filter((tile, i) => tile !== start[i]).length, { timeout: PATIENCE })
     .toBeGreaterThanOrEqual(2);
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
 
@@ -57,7 +57,7 @@ test('the parts stage plays its tiles on its own and holds still under a pointer
   const box = await stage.boundingBox();
   if (!box) throw new Error('The parts stage has no box.');
   await page.mouse.move(box.x + box.width / 2, box.y + 12);
-  await expect.poll(() => holds(stage, BEAT), { timeout: 12_000 }).toBe(true);
+  await expect.poll(() => holds(stage, BEAT), { timeout: PATIENCE }).toBe(true);
   await motionEnds(stage);
   expect(await holds(stage, 2 * BEAT)).toBe(true);
 });

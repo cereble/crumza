@@ -1,9 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
-import { addMarkup, openDocs, watchConsole } from './page.ts';
+import { addMarkup, openDocs, PATIENCE, watchConsole } from './page.ts';
 
 // The app shell, in the docs' own contained demo (#shell-demo) and in the docs page itself (.doc-app).
 const DEMO = '#shell-demo';
-const settles = { timeout: 3000 } as const;
 
 /** Brings the whole demo frame into the middle of the window, clear of the docs' own top bar. */
 const centreDemo = (page: Page) =>
@@ -56,7 +55,7 @@ test('the collapse button folds the side nav to a rail and back, and the choice 
   await expect(toggle).toHaveAccessibleName('Collapse sidebar');
   await toggle.click();
   await expect(app).toHaveAttribute('data-cz-sidenav', 'rail');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
+  await expect.poll(() => sidenavWidth(page)).toBe(60);
   // The page gave the words for each state; the library has none of its own.
   await expect(toggle).toHaveAccessibleName('Open sidebar');
 
@@ -69,7 +68,7 @@ test('the collapse button folds the side nav to a rail and back, and the choice 
 
   await toggle.click();
   await expect(app).toHaveAttribute('data-cz-sidenav', 'open');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(200);
+  await expect.poll(() => sidenavWidth(page)).toBe(200);
   await reloadWhenStored(page, 'cz-demo-sidenav', 'open');
   await expect(app).toHaveAttribute('data-cz-sidenav', 'open');
 });
@@ -117,34 +116,37 @@ test('peeking the rail on hover lays it over the main area, which does not move'
   const before = await box(page, `${DEMO} > .cz-main`);
   // Record the main area on every frame from before the pointer arrives until the peek has landed, however few
   // frames a busy machine draws on the way.
-  await page.evaluate((selector) => {
-    const main = document.querySelector(`${selector} > .cz-main`) as HTMLElement;
-    const nav = document.querySelector(`${selector} > .cz-sidenav`) as HTMLElement;
-    const sampling = { seen: [] as number[][], done: false };
-    Object.assign(window, { sampling });
-    const until = performance.now() + 5000;
-    const tick = (): void => {
-      const { left, top, width, height } = main.getBoundingClientRect();
-      sampling.seen.push([left, top, width, height]);
-      if (nav.getBoundingClientRect().width < 200 && performance.now() < until) requestAnimationFrame(tick);
-      else sampling.done = true;
-    };
-    requestAnimationFrame(tick);
-  }, DEMO);
+  await page.evaluate(
+    ([selector, patience]) => {
+      const main = document.querySelector(`${selector} > .cz-main`) as HTMLElement;
+      const nav = document.querySelector(`${selector} > .cz-sidenav`) as HTMLElement;
+      const sampling = { seen: [] as number[][], done: false };
+      Object.assign(window, { sampling });
+      const until = performance.now() + patience;
+      const tick = (): void => {
+        const { left, top, width, height } = main.getBoundingClientRect();
+        sampling.seen.push([left, top, width, height]);
+        if (nav.getBoundingClientRect().width < 200 && performance.now() < until) requestAnimationFrame(tick);
+        else sampling.done = true;
+      };
+      requestAnimationFrame(tick);
+    },
+    [DEMO, PATIENCE] as const,
+  );
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="design"]`);
   await expect(page.locator(DEMO)).toHaveAttribute('data-cz-peek', '');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(200);
+  await expect.poll(() => sidenavWidth(page)).toBe(200);
   const sidenav = await box(page, `${DEMO} > .cz-sidenav`);
   expect(sidenav.right).toBeGreaterThan(before.left + 100);
   type Sampling = { sampling: { seen: number[][]; done: boolean } };
-  await expect.poll(() => page.evaluate(() => (window as unknown as Sampling).sampling.done), settles).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Sampling).sampling.done)).toBe(true);
   const seen = await page.evaluate(() => (window as unknown as Sampling).sampling.seen);
   expect(seen.length).toBeGreaterThan(1);
   for (const frame of seen) expect(frame).toEqual([before.left, before.top, before.width, before.height]);
   // Leaving folds it again.
   await page.mouse.move(before.right - 20, before.bottom - 20);
   await expect(page.locator(DEMO)).not.toHaveAttribute('data-cz-peek');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
+  await expect.poll(() => sidenavWidth(page)).toBe(60);
 });
 
 test('Tab into the rail peeks it at once, and focus shows more than hover does', async ({ page, browserName }) => {
@@ -204,12 +206,12 @@ test('Tab into the rail peeks it at once, and focus shows more than hover does',
   await expect(app).not.toHaveAttribute('data-cz-peek');
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="search"]`);
   await expect(app).toHaveAttribute('data-cz-peek', '');
-  await expect.poll(async () => (await look('search'))[2], settles).not.toBe('none');
+  await expect.poll(async () => (await look('search'))[2]).not.toBe('none');
   const hoveredSearch = await look('search');
   expect(hoveredSearch[1]).toBe(resting[1]);
   expect(hoveredSearch).not.toEqual(focused);
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="library"]`);
-  await expect.poll(async () => (await look('library'))[2], settles).not.toBe('none');
+  await expect.poll(async () => (await look('library'))[2]).not.toBe('none');
   expect(await look('library')).not.toEqual(focusedCurrent);
 
   // Where there is no plate, the account row in the foot, hover washes the row and focus paints the focus plate.
@@ -220,7 +222,7 @@ test('Tab into the rail peeks it at once, and focus shows more than hover does',
       return getComputedStyle(el).backgroundColor;
     });
   await pointAt(page, account);
-  await expect.poll(background, settles).not.toBe('rgba(0, 0, 0, 0)');
+  await expect.poll(background).not.toBe('rgba(0, 0, 0, 0)');
   const hovered = await background();
   await page.mouse.move(5, 300);
   await expect(app).not.toHaveAttribute('data-cz-peek');
@@ -231,7 +233,7 @@ test('Tab into the rail peeks it at once, and focus shows more than hover does',
     if (await page.locator(account).evaluate((el) => el === document.activeElement)) break;
   }
   await expect(page.locator(account)).toBeFocused();
-  await expect.poll(background, settles).not.toBe(hovered);
+  await expect.poll(background).not.toBe(hovered);
   expect(await background()).not.toBe('rgba(0, 0, 0, 0)');
 });
 
@@ -240,19 +242,19 @@ test('rail items name themselves in a tooltip on their end side', async ({ page 
   // Resting on the rail peeks it open; Escape folds it again under the pointer, which leaves it folded.
   const library = `${DEMO} .cz-nav-item[data-place="library"]`;
   await pointAt(page, library, 6);
-  await expect(page.locator(DEMO)).toHaveAttribute('data-cz-peek', '', settles);
+  await expect(page.locator(DEMO)).toHaveAttribute('data-cz-peek', '');
   await page.locator(library).focus();
   await page.keyboard.press('Escape');
   await expect(page.locator(DEMO)).not.toHaveAttribute('data-cz-peek');
-  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
+  await expect.poll(() => sidenavWidth(page)).toBe(60);
   // Labels are hidden in the rail; they stay in the accessibility tree.
   const label = page.locator(`${DEMO} .cz-nav-item[data-place="general"] .cz-nav-label`);
-  await expect.poll(() => label.evaluate((el) => getComputedStyle(el).opacity), settles).toBe('0');
+  await expect.poll(() => label.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
   await expect(page.locator(`${DEMO} .cz-nav-item[data-place="general"]`)).toHaveAccessibleName('General');
 
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="general"]`, 6);
   const tip = page.locator(`${DEMO} > .cz-sidenav > .cz-tip`);
-  await expect(tip).toHaveAttribute('data-shown', '', settles);
+  await expect(tip).toHaveAttribute('data-shown', '');
   await expect(tip).toHaveText('General');
   await expect(page.locator(DEMO)).not.toHaveAttribute('data-cz-peek');
   const item = await box(page, `${DEMO} .cz-nav-item[data-place="general"]`);
@@ -260,11 +262,11 @@ test('rail items name themselves in a tooltip on their end side', async ({ page 
     .poll(async () => {
       const at = await box(page, `${DEMO} > .cz-sidenav > .cz-tip`);
       return at.left >= item.right && Math.abs(at.top + at.height / 2 - (item.top + item.height / 2)) < 1;
-    }, settles)
+    })
     .toBe(true);
   // It moves on to the next item and takes its name.
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="settings"]`, 6);
-  await expect(tip).toHaveText('Settings', settles);
+  await expect(tip).toHaveText('Settings');
 });
 
 test('under reduced motion the side nav changes size at once', async ({ browser }) => {
@@ -298,7 +300,7 @@ test('right to left mirrors the shell', async ({ page }) => {
   expect(main.right).toBeLessThanOrEqual(rail.left + 1);
   // The peek opens toward the inline end, the left, over the main area, which stays put.
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="design"]`);
-  await expect.poll(() => sidenavWidth(page), settles).toBe(200);
+  await expect.poll(() => sidenavWidth(page)).toBe(200);
   const peek = await box(page, `${DEMO} > .cz-sidenav`);
   expect(Math.abs(peek.right - app.right)).toBeLessThan(1);
   expect(peek.left).toBeLessThan(main.right - 100);
@@ -319,7 +321,7 @@ test('on a phone the tab bar takes the side nav’s place and nothing sits under
 
   // The page's tab bar holds to the foot of the screen; at the very end the content stops above it.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => box(page, '.doc-app > .cz-tabbar').then((bar) => Math.round(bar.bottom)), settles).toBe(844);
+  await expect.poll(() => box(page, '.doc-app > .cz-tabbar').then((bar) => Math.round(bar.bottom))).toBe(844);
   const bar = await box(page, '.doc-app > .cz-tabbar');
   expect(bar.height).toBe(56);
   const last = await box(page, '.doc-main > :last-child');
@@ -391,11 +393,11 @@ test('no shell part draws a border, a shadow or a ring, in any state', async ({ 
   seen.push(...(await decorations(page)));
   // Folded, peeking, and with a tooltip.
   await page.locator(`${DEMO} .cz-sidenav-toggle`).click();
-  await expect.poll(() => sidenavWidth(page), settles).toBe(60);
+  await expect.poll(() => sidenavWidth(page)).toBe(60);
   seen.push(...(await decorations(page)));
   await page.mouse.move(5, 400);
   await pointAt(page, `${DEMO} .cz-nav-item[data-place="general"]`);
-  await expect.poll(() => sidenavWidth(page), settles).toBe(200);
+  await expect.poll(() => sidenavWidth(page)).toBe(200);
   seen.push(...(await decorations(page)));
   // The tab bar on a phone, with an item focused.
   await page.setViewportSize({ width: 390, height: 844 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { watchConsole } from './site-pages.ts';
+import { PATIENCE, watchConsole } from './site-pages.ts';
 
 test.beforeEach(({ page }) => watchConsole(page));
 
@@ -23,9 +23,9 @@ test('picking an icon puts it in the spotlight with its own add command, and Sol
   await expect(band.locator('[data-spot-glyph] svg')).toHaveClass(/cz-ani-rocket/);
 
   await band.locator('.cz-segmented label', { hasText: 'Solid' }).click();
-  await expect.poll(() => band.locator('svg.cz-ani:not([data-variant="fill"])').count(), { timeout: 4000 }).toBe(0);
+  await expect.poll(() => band.locator('svg.cz-ani:not([data-variant="fill"])').count()).toBe(0);
   await band.locator('.cz-segmented label', { hasText: 'Line' }).click();
-  await expect.poll(() => band.locator('svg.cz-ani[data-variant="fill"]').count(), { timeout: 4000 }).toBe(0);
+  await expect.poll(() => band.locator('svg.cz-ani[data-variant="fill"]').count()).toBe(0);
 });
 
 test('a pointer passing over the wall plays the icons near it, and each lets go when its play ends', async ({
@@ -44,5 +44,5 @@ test('a pointer passing over the wall plays the icons near it, and each lets go 
   await expect.poll(() => wall.locator('svg[data-playing]').count()).toBeGreaterThan(2);
   // Holding the end pose blurs small strokes, so every play is released once it ends.
   await page.mouse.move(box.x + box.width / 2, box.y - 200);
-  await expect.poll(() => wall.locator('svg[data-playing]').count(), { timeout: 6000 }).toBe(0);
+  await expect.poll(() => wall.locator('svg[data-playing]').count(), { timeout: PATIENCE }).toBe(0);
 });

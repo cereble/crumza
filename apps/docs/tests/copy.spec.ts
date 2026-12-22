@@ -18,7 +18,7 @@ test('copy: a click puts the value on the clipboard, shows the tick and says so,
   expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([
     'https://example.com/mcp',
   ]);
-  await expect(copy).not.toHaveAttribute('data-copied', { timeout: 3000 });
+  await expect(copy).not.toHaveAttribute('data-copied');
   await expect(copy.locator('[aria-live]')).toHaveText('');
 });
 

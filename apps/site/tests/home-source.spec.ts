@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { watchConsole } from './site-pages.ts';
+import { PATIENCE, watchConsole } from './site-pages.ts';
 
 test.beforeEach(({ page }) => watchConsole(page));
 
@@ -15,13 +15,13 @@ test('the source chapter writes the select into the project once in view, and th
 
   await page.locator('[data-source-stage]').scrollIntoViewIfNeeded();
   const you = page.getByRole('tabpanel', { name: 'You', exact: true });
-  await expect(you.locator('[data-pending], [data-typing]')).toHaveCount(0, { timeout: 20_000 });
+  await expect(you.locator('[data-pending], [data-typing]')).toHaveCount(0, { timeout: PATIENCE });
   await expect(you.locator('.source-line[data-kind="out"]').last()).toHaveText(/^Added select: \d+ files written\.$/);
   for (const name of ['select.tsx', 'select.css', 'crumza.json', 'AGENTS.md']) await expect(file(name)).toBeVisible();
 
   await page.getByRole('tab', { name: 'Your agent' }).click();
   const agent = page.getByRole('tabpanel', { name: 'Your agent' });
-  await expect(agent.locator('[data-pending], [data-typing]')).toHaveCount(0, { timeout: 20_000 });
+  await expect(agent.locator('[data-pending], [data-typing]')).toHaveCount(0, { timeout: PATIENCE });
   await expect(agent.getByRole('button', { name: 'Copy claude mcp add crumza -- npx crumza mcp' })).toHaveText(
     'claude mcp add crumza -- npx crumza mcp',
     { useInnerText: true },

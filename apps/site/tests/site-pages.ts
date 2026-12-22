@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export { motionEnds, watchConsole } from '../../../packages/ui/tests/browser.ts';
+export { motionEnds, PATIENCE, watchConsole } from '../../../packages/ui/tests/browser.ts';
 
 // Every page the sitemap lists, read from the build, so a new page is checked without being named here.
 const sitemap = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');

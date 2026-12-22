@@ -3,6 +3,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 // What the browser suites of the docs, React and site apps share: a page that fails its test when it logs an error,
 // waits that count the page's own frames rather than time, and what a screen reader was last told.
 
+/**
+ * How long a wait may last, in milliseconds, before the page counts as stuck. A wait ends as soon as what it waits for
+ * has come, so only a stuck page takes this long. A busy machine draws few frames a second, and a spring in script
+ * takes as many of them as on any other.
+ */
+export const PATIENCE = 20_000;
+
 // What each watched page may log on purpose, added to by every later call for the same page.
 const allowed = new WeakMap<Page, RegExp[]>();
 
@@ -66,7 +73,7 @@ export async function motionEnds(target: Locator): Promise<void> {
  * plate, which a spring in script moves with no animation to wait on, holds still from one frame to the next.
  */
 export async function settle(page: Page): Promise<void> {
-  const still = await page.evaluate(async () => {
+  const still = await page.evaluate(async (patience) => {
     await document.fonts.ready;
     const plates = (): string =>
       [...document.querySelectorAll('.cz-glide')]
@@ -84,7 +91,7 @@ export async function settle(page: Page): Promise<void> {
             animation.playState === 'running' && animation.effect?.getComputedTiming().endTime !== Infinity,
         );
     let last = '';
-    const until = performance.now() + 5000;
+    const until = performance.now() + patience;
     while (performance.now() < until) {
       await Promise.allSettled(ending().map((animation) => animation.finished));
       // A frame apart, so work the page put off to the next frame has started, and a plate in flight shows it moved.
@@ -94,7 +101,7 @@ export async function settle(page: Page): Promise<void> {
       last = now;
     }
     return false;
-  });
+  }, PATIENCE);
   expect(still, 'the page stops moving').toBe(true);
 }
 

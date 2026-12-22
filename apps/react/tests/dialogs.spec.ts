@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { motionEnds, openPage } from './page.ts';
+import { motionEnds, openPage, PATIENCE } from './page.ts';
 
 // Where things land is waited for, so a slow machine only takes longer.
-const settles = { timeout: 3000 } as const;
 
 test('dialog: a click opens it, named and described; Escape and a submit button close it, and the parent hears', async ({
   page,
@@ -65,7 +64,7 @@ test('sheet: slides in; a short drag springs back, a long one throws it away and
   await page.locator('#sheet-open').click();
   await expect(sheet).toBeVisible();
   await expect(page.locator('#sheet-value')).toHaveText('open');
-  await expect.poll(drag, settles).toBeLessThan(1);
+  await expect.poll(drag).toBeLessThan(1);
   const grabber = await sheet.locator('.cz-sheet-grabber').boundingBox();
   if (!grabber) throw new Error('no grabber');
   const x = grabber.x + grabber.width / 2;
@@ -86,7 +85,7 @@ test('sheet: slides in; a short drag springs back, a long one throws it away and
   await page.mouse.move(x, y + 41);
   await page.mouse.up();
   await page.clock.resume();
-  await expect.poll(drag, settles).toBeLessThan(1);
+  await expect.poll(drag).toBeLessThan(1);
   await expect(page.locator('#sheet-value')).toHaveText('open');
 
   // A long one throws it away.
@@ -136,7 +135,7 @@ test('command: the shortcut opens it, typing filters, the arrows move and Enter 
   await expect(palette).toBeVisible();
   await expect(search).toBeFocused();
   await page.keyboard.type('inv');
-  await expect.poll(shown, settles).toEqual(['invoices', 'invite']);
+  await expect.poll(shown).toEqual(['invoices', 'invite']);
   await expect.poll(active).toBe('invoices');
   await expect(palette.locator('.cz-command-list > .cz-glide')).toHaveAttribute('data-shown', '');
   await page.keyboard.press('ArrowDown');
@@ -176,7 +175,7 @@ test('toast: the hook raises a toast in a polite list, and it leaves on its own'
   const toast = list.locator('.cz-toast', { hasText: 'Changes saved' });
   await expect(toast).toHaveCount(1);
   await expect(list).toHaveAttribute('aria-live', 'polite');
-  await expect(toast).toHaveCount(0, { timeout: 7000 });
+  await expect(toast).toHaveCount(0, { timeout: PATIENCE });
 });
 
 test('toast: its action runs and takes it away', async ({ page }) => {
@@ -210,5 +209,5 @@ test('toast: one raised while a modal dialog is open moves into it, and goes hom
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   const home = () => page.evaluate(() => document.querySelector('ol.cz-toaster')?.parentElement === document.body);
-  await expect.poll(home, settles).toBe(true);
+  await expect.poll(home).toBe(true);
 });

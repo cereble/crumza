@@ -390,7 +390,7 @@ test('right to left: controls, fields and toasts mirror', async ({ page }) => {
       const input = [...document.querySelectorAll<HTMLInputElement>('.cz-switch > input')].find((s) => s.checked);
       return input ? getComputedStyle(input, '::after').translate : '';
     });
-  await expect.poll(checkedThumb, { timeout: 3000 }).toContain('-14px');
+  await expect.poll(checkedThumb).toContain('-14px');
   const mirrored = await page.evaluate(() => {
     const box = (el: Element | null | undefined) => el?.getBoundingClientRect();
     const switches = [...document.querySelectorAll<HTMLInputElement>('.cz-switch > input')];

@@ -92,9 +92,7 @@ async function placements(page: Page): Promise<void> {
     const from = await box(page, trigger);
     await page.click(trigger);
     await settle(page);
-    await expect
-      .poll(async () => check(await box(page, target), from, await viewOf()), { message: target, timeout: 3000 })
-      .toBeNull();
+    await expect.poll(async () => check(await box(page, target), from, await viewOf()), { message: target }).toBeNull();
     await page.keyboard.press('Escape');
     await settle(page);
   };

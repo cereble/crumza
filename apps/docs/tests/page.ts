@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
+import { PATIENCE, settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
 
-export { motionEnds, nextFrame, said, settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
+export { motionEnds, nextFrame, PATIENCE, said, settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
 
 export const DOCS = new URL('../index.html', import.meta.url).href;
 
@@ -13,13 +13,13 @@ export const playground = (name: string): string => new URL(`../dist/${name}.htm
  * script drives, which has no animation to wait on.
  */
 export async function holdsStill(target: Locator): Promise<void> {
-  const still = await target.evaluate(async (element) => {
+  const still = await target.evaluate(async (element, patience) => {
     const where = (): string => {
       const box = element.getBoundingClientRect();
       return `${box.x},${box.y},${box.width},${box.height}`;
     };
     let last = where();
-    const until = performance.now() + 5000;
+    const until = performance.now() + patience;
     while (performance.now() < until) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       const now = where();
@@ -27,7 +27,7 @@ export async function holdsStill(target: Locator): Promise<void> {
       last = now;
     }
     return false;
-  });
+  }, PATIENCE);
   expect(still, 'the element stops moving').toBe(true);
 }
 

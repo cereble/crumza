@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { openDocs, openPlayground, settle } from './page.ts';
+import { openDocs, openPlayground, PATIENCE, settle } from './page.ts';
 
 // Every part that glides one plate between its items, driven the way people drive it, often while something is still
 // moving: a list growing in, rows sliding in, a pane folding, rows sorting. Once everything has stopped, the plate
@@ -56,7 +56,7 @@ interface Landing {
 async function land(host: Locator, item: Locator, items: string): Promise<Landing> {
   const target = await item.elementHandle();
   return host.evaluate(
-    async (root, { target, items }) => {
+    async (root, { target, items, patience }) => {
       const plate = root.querySelector(':scope > .cz-glide');
       if (!plate || !target) throw new Error('no plate or no item');
       // An endless loop, such as a spinner, turns in place and is never done.
@@ -86,7 +86,7 @@ async function land(host: Locator, item: Locator, items: string): Promise<Landin
           .join();
       let last = '';
       let frames = 0;
-      const until = performance.now() + 5000;
+      const until = performance.now() + patience;
       while (frames < 5 && performance.now() < until) {
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const now = state();
@@ -121,7 +121,7 @@ async function land(host: Locator, item: Locator, items: string): Promise<Landin
         moved,
       };
     },
-    { target, items },
+    { target, items, patience: PATIENCE },
   );
 }
 

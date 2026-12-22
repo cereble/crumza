@@ -6,7 +6,6 @@ test.beforeEach(async ({ page }) => {
   await page.locator('#chip-input').scrollIntoViewIfNeeded();
 });
 
-const settles = { timeout: 3000 } as const;
 const chips = (page: Page): Locator => page.locator('#invite-chips > .cz-chip-input-item:not([data-leaving])');
 
 /** Pastes text into an element as the clipboard would, in either engine. */
@@ -192,7 +191,7 @@ test('a new chip pops in and the input slides on; a removed chip shrinks away wh
   expect(motion.moved).toBeGreaterThan(4);
   expect(motion.leaving).toBe(true);
   expect(motion.slid).toBeGreaterThan(4);
-  await expect(page.locator('#invite-chips > [data-leaving]')).toHaveCount(0, settles);
+  await expect(page.locator('#invite-chips > [data-leaving]')).toHaveCount(0);
   await expect(chips(page)).toHaveText(['dev@example.com', 'lee@example.net']);
 });
 

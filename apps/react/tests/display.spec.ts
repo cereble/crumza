@@ -56,7 +56,7 @@ test('kbd: a key presses down while that key is held, and letting go of Meta let
     await page.keyboard.up('Escape');
     await page.keyboard.down('Escape');
     await expect(esc).toHaveAttribute('data-pressed', '', { timeout: 1000 });
-  }).toPass({ timeout: 10_000 });
+  }).toPass();
   await expect(k).not.toHaveAttribute('data-pressed');
   await page.keyboard.up('Escape');
   await expect(esc).not.toHaveAttribute('data-pressed');

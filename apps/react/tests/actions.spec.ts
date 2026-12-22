@@ -138,7 +138,7 @@ test('copy: a click puts the value on the clipboard, shows the tick and says so,
   await expect(copy).toHaveAttribute('data-copied', '');
   await expect(copy.locator('[aria-live]')).toHaveText('Copied');
   await expect(page.locator('#copy-value')).toHaveText('https://example.com/mcp');
-  await expect(copy).not.toHaveAttribute('data-copied', { timeout: 3000 });
+  await expect(copy).not.toHaveAttribute('data-copied');
   await expect(copy.locator('[aria-live]')).toHaveText('');
 
   // A value and a label of its own replace the text it shows and the word it says.

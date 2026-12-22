@@ -108,7 +108,7 @@ test('copy: a refused clipboard is reported, with an event, a state and the text
   expect(await page.evaluate(() => (window as unknown as { failed: string[] }).failed)).toEqual([
     'https://example.com/mcp',
   ]);
-  await expect(button).not.toHaveAttribute('data-failed', { timeout: 3000 });
+  await expect(button).not.toHaveAttribute('data-failed');
   await expect(button.locator('[aria-live]')).toHaveText('');
 });
 
@@ -303,7 +303,7 @@ test('chat: a second message during the glide to the first is followed too', asy
       }),
   );
   expect(setOff, 'the log sets off for the first message').toBe(true);
-  await expect.poll(() => gap(page), { timeout: 3000 }).toBeLessThan(2);
+  await expect.poll(() => gap(page)).toBeLessThan(2);
 });
 
 test('chat: the log stops following only when the reader scrolls away, and follows again back at the end', async ({
