@@ -73,8 +73,8 @@ export interface Detected {
   readonly cssEntry: string | undefined;
 }
 
-// Where frameworks keep the stylesheet their root imports: Next, Vite, React Router, Astro and others.
-// Where Next.js, Vite, Astro, React Router, TanStack, Electron, Tauri and Laravel projects keep their stylesheet.
+// Where Next.js, Vite, Astro, React Router, TanStack, Electron, Tauri and Laravel projects keep the stylesheet their
+// root imports.
 const CSS_ENTRIES = [
   'src/app/globals.css',
   'app/globals.css',

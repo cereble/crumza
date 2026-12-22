@@ -36,13 +36,12 @@ function separatorsOf(root: HTMLElement): readonly string[] {
  * before it; a pasted list becomes chips at once; Backspace in an empty input takes the last chip off, and a chip's
  * remove button takes that one off. Each value appears once, compared without case. Enter never sends the form.
  * Every change fires `cz:change` with the values; dispatch `cz:value-set` with a list of values as detail to set them
- * from outside. With `data-validate="email"`, or `options.validate`, wrong values
- * are marked `data-invalid` and the input `aria-invalid`. With `data-name`, each chip goes with the input's form as a
- * hidden input of that name, and not while the input is disabled. The words come from the page, with `{value}` for
- * the chip's value: `data-label-remove` names a remove button, `data-label-invalid` a wrong chip's, and
- * `data-label-added` and `data-label-removed` are said as chips come and go. Remove buttons are off while the input is
- * disabled or read-only, and a read-only field keeps its chips: Backspace and paste change nothing, and its values
- * still go with the form.
+ * from outside. With `data-validate="email"`, or `options.validate`, wrong values are marked `data-invalid` and the
+ * input `aria-invalid`. With `data-name`, each chip goes with the input's form as a hidden input of that name, and not
+ * while the input is disabled. The words come from the page, with `{value}` for the chip's value: `data-label-remove`
+ * names a remove button, `data-label-invalid` a wrong chip's, and `data-label-added` and `data-label-removed` are said
+ * as chips come and go. Remove buttons are off while the input is disabled or read-only, and a read-only field keeps
+ * its chips: Backspace and paste change nothing, and its values still go with the form.
  */
 export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Disposer {
   const input = root.querySelector<HTMLInputElement>(':scope > input:not([type="hidden"])');

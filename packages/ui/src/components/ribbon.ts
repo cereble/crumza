@@ -12,10 +12,9 @@ import { rove } from '../lib/roving.ts';
  * move between tabs. Double-clicking a tab, or a button with `data-ribbon-fold`, folds the ribbon to its tabs; folded,
  * a tab opens its panel over the page until a command runs, Escape closes it (focus goes back to its tab), focus
  * moves out of the ribbon, or you click elsewhere; a button that opens a menu keeps it open under the menu. The fold
- * button shows its state in `aria-pressed`, and folded, the
- * chosen tab tells whether its panel is open in `aria-expanded`. The arrows pass over hidden and disabled tabs, and
- * one tab is the Tab stop however the page adds, hides or takes away tabs. Fires `cz:change` with the tab. The
- * disposer puts back every attribute the ribbon wrote.
+ * button shows its state in `aria-pressed`, and folded, the chosen tab tells whether its panel is open in
+ * `aria-expanded`. The arrows pass over hidden and disabled tabs, and one tab is the Tab stop however the page adds,
+ * hides or takes away tabs. Fires `cz:change` with the tab. The disposer puts back every attribute the ribbon wrote.
  */
 export function ribbon(root: HTMLElement): Disposer {
   const strip = root.querySelector<HTMLElement>('.cz-ribbon-tabs');
