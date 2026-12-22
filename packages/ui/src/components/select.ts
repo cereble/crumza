@@ -1,7 +1,7 @@
 import { closest, combine, emit, label, noop, reveal, type Tracker, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { composing, typesText } from '../lib/keys.ts';
-import { byKeyboard, type Disposer, uniqueId } from '../lib/motion/env.ts';
+import { byKeyboard, type Disposer, pointerMoved, uniqueId } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import {
   first,
@@ -356,7 +356,7 @@ export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null 
   list.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || !pointerMoved(event)) return;
       const option = closest(event.target, OPTION);
       if (option && option !== active && list.contains(option) && !read.disabled(option))
         activate(option, false, false);

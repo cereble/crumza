@@ -6,16 +6,7 @@ import { stripVTControlCharacters } from 'node:util';
  * registry that is down without reading the message.
  */
 export type ErrorCode =
-  | 'usage'
-  | 'not-found'
-  | 'network'
-  | 'kept'
-  | 'no-project'
-  | 'invalid-config'
-  | 'exists'
-  | 'needed'
-  | 'link'
-  | 'error';
+  'usage' | 'not-found' | 'network' | 'kept' | 'no-project' | 'invalid-config' | 'exists' | 'needed' | 'link' | 'error';
 
 /** 2 for a wrong command line, 3 for no such item, 4 for a registry out of reach, 5 for files kept; 1 for the rest. */
 export const EXIT_CODES: Readonly<Record<ErrorCode, number>> = {

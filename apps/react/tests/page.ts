@@ -1,7 +1,15 @@
 import type { Page } from '@playwright/test';
 import { settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
 
-export { motionEnds, nextFrame, PATIENCE, said, settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
+export {
+  keysKeepTheirOption,
+  motionEnds,
+  nextFrame,
+  PATIENCE,
+  said,
+  settle,
+  watchConsole,
+} from '../../../packages/ui/tests/browser.ts';
 
 export const PAGE = new URL('../index.html', import.meta.url).href;
 

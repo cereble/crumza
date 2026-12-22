@@ -35,6 +35,10 @@ let keyboard = false;
 let finger = false;
 let touched = Number.NEGATIVE_INFINITY;
 let tracking = false;
+// Where in the window the pointer was last seen, and the moves that came without it going anywhere. Its place on the
+// screen would not do: some browsers on Linux do not tell it.
+let seen = '';
+const resting = new WeakSet<Event>();
 
 /** How long what a finger does (focus from a tap) is still the finger's, in milliseconds. */
 const TAP_WINDOW = 500;
@@ -48,6 +52,12 @@ export function trackInput(): void {
   tracking = true;
   const options: AddEventListenerOptions = { capture: true, passive: true };
   const pointer = (event: PointerEvent): void => {
+    const at = `${event.clientX} ${event.clientY}`;
+    if (event.type === 'pointermove' && at === seen) {
+      resting.add(event);
+      return;
+    }
+    seen = at;
     keyboard = false;
     finger = event.pointerType === 'touch';
     if (finger && event.type !== 'pointermove') touched = event.timeStamp;
@@ -57,6 +67,15 @@ export function trackInput(): void {
   window.addEventListener('pointerup', pointer, options);
   window.addEventListener('pointermove', pointer, options);
   document.addEventListener('touchstart', () => {}, options);
+}
+
+/**
+ * True when a pointermove comes from a pointer that moved. Safari also sends one when the page scrolls or changes under
+ * a pointer at rest: a list that took it would give up the row the keys are on for the one the mouse happens to lie on.
+ */
+export function pointerMoved(event: PointerEvent): boolean {
+  trackInput();
+  return !resting.has(event);
 }
 
 /** True when the last input was a key press. Keyboard-driven changes land at once instead of animating. */

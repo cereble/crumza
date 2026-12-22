@@ -18,7 +18,7 @@ import {
 import { announce } from '../lib/announce.ts';
 import { reveal } from '../lib/dom.ts';
 import { composing } from '../lib/keys.ts';
-import { byKeyboard } from '../lib/motion/env.ts';
+import { byKeyboard, pointerMoved } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
 import { type Choice, first, last, matchAt, settledOn, step } from './option-list.ts';
@@ -478,7 +478,7 @@ export function ComboboxOption({
       onPointerMove={(event) => {
         onPointerMove?.(event);
         // A finger moving over the list is scrolling it, not reaching for this option.
-        if (event.pointerType !== 'touch') combobox.activate(index);
+        if (event.pointerType !== 'touch' && pointerMoved(event.nativeEvent)) combobox.activate(index);
       }}
     >
       <span className="cz-option-label">

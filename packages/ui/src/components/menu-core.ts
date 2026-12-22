@@ -1,6 +1,6 @@
 import { anchor, closest, emit, follow, labelOf, placeBeside, rtl, selectDetail, track, unplace } from '../lib/dom.ts';
 import { composing, type KeyPress, typesText } from '../lib/keys.ts';
-import { byKeyboard, type Disposer } from '../lib/motion/env.ts';
+import { byKeyboard, type Disposer, pointerMoved } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { type RoveKey, roveIndex } from '../lib/roving.ts';
 
@@ -57,8 +57,7 @@ export interface MenuKeyContext {
  * menu (Tab), or hold the key so the focused row is not pressed (Space while a search is under way).
  */
 export type MenuStep =
-  | { readonly kind: 'move'; readonly index: number }
-  | { readonly kind: 'open' | 'back' | 'leave' | 'hold' };
+  { readonly kind: 'move'; readonly index: number } | { readonly kind: 'open' | 'back' | 'leave' | 'hold' };
 
 /** The row a word lands on: from the focused row on (past it for a new word), the first label that starts with it. */
 function findRow(labels: readonly string[], index: number, word: string): number {
@@ -99,8 +98,7 @@ export function menuKey(press: MenuKeyPress, context: MenuKeyContext): { step: M
 
 /** What a key does on a menu bar's name: move along the bar, or open its menu with focus on the first or last row. */
 export type MenubarStep =
-  | { readonly kind: 'move'; readonly index: number }
-  | { readonly kind: 'open'; readonly focus: 'first' | 'last' };
+  { readonly kind: 'move'; readonly index: number } | { readonly kind: 'open'; readonly focus: 'first' | 'last' };
 
 /** The menu bar's key map on its names: the sideways arrows (mirrored right to left), Home, End, Down, Up, Enter, Space. */
 export function menubarKey(press: RoveKey | string, index: number, count: number, rtl: boolean): MenubarStep | null {
@@ -309,7 +307,7 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
   root.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || !pointerMoved(event)) return;
       prev = now;
       now = { x: event.clientX, y: event.clientY };
       if (closest(event.target, '.cz-menu') !== root) {

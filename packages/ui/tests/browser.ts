@@ -107,3 +107,55 @@ export async function settle(page: Page): Promise<void> {
 
 /** The page's one polite live region, whose text is what the kit last said to a screen reader. */
 export const said = (page: Page): Locator => page.locator('.cz-sr[aria-live="polite"][aria-atomic="true"]');
+
+type Pointed = { pointed: PointerEvent };
+
+/** Notes where the mouse goes, for `restingMove()`; call it before the mouse moves. */
+export const watchPointer = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const note = (event: PointerEvent): void => {
+      if (event.isTrusted) (window as unknown as Pointed).pointed = event;
+    };
+    window.addEventListener('pointermove', note, { capture: true });
+  });
+
+/**
+ * Sends `target` the move Safari sends when the page scrolls or changes under a mouse at rest: a pointermove where the
+ * mouse already was. The other engines send none, so there this stands in for Safari's.
+ */
+export const restingMove = (target: Locator): Promise<void> =>
+  target.evaluate((element) => {
+    const { clientX, clientY } = (window as unknown as Pointed).pointed;
+    element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX, clientY }));
+  });
+
+/**
+ * Checks that a mouse at rest on an open list takes nothing from the keys: the option they moved to stays in hand when
+ * the list moves under the mouse, and a mouse that does move takes the option it moves to. `holder` names the option in
+ * hand in `aria-activedescendant`.
+ */
+export async function keysKeepTheirOption(holder: Locator, options: Locator): Promise<void> {
+  const page = holder.page();
+  const inHand = (): Promise<string | null> => holder.getAttribute('aria-activedescendant');
+  const [first, second] = [options.nth(0), options.nth(1)];
+  // hover() may go to one spot twice, which is a mouse at rest: a few pixels more are a move for certain.
+  const pointAt = async (option: Locator): Promise<void> => {
+    await option.hover();
+    const box = await option.boundingBox();
+    if (box) await page.mouse.move(box.x + box.width / 2 + 4, box.y + box.height / 2);
+  };
+  await watchPointer(page);
+  await pointAt(second);
+  await expect.poll(async () => (await inHand()) === (await second.getAttribute('id'))).toBe(true);
+  const under = await inHand();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(inHand, 'the keys move on from the mouse').not.toBe(under);
+  const next = await inHand();
+  await restingMove(second);
+  await nextFrame(page);
+  expect(await inHand(), 'a mouse at rest takes nothing back').toBe(next);
+  await pointAt(first);
+  await expect
+    .poll(async () => (await inHand()) === (await first.getAttribute('id')), 'one that moves does')
+    .toBe(true);
+}

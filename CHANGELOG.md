@@ -3,6 +3,14 @@
 Each release lists what it adds. The release workflow publishes the section whose heading matches the tag as the
 GitHub release, so keep each heading to the bare version.
 
+## 0.1.0-beta.1
+
+Fixes for Safari 27, and for a very fast Escape in React.
+
+- **Bug fixes**: in Safari, a mouse at rest no longer takes the option the arrow keys are on, and spinners and the app
+  shell no longer slow a large page down; in React, an Escape right behind the opening of a hover card or a context menu
+  closes it.
+
 ## 0.1.0-beta.0
 
 The first beta: 841 animated icons, React that works in server components, a command line and docs made for coding

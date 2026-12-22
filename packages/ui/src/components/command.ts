@@ -4,7 +4,7 @@ import type { Behavior } from '../lib/enhance.ts';
 import { composing, isShortcut } from '../lib/keys.ts';
 import { animate } from '../lib/motion/animate.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
-import { type Disposer, uniqueId } from '../lib/motion/env.ts';
+import { type Disposer, pointerMoved, uniqueId } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { opened } from '../lib/overlays.ts';
@@ -173,7 +173,7 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
   list.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || !pointerMoved(event)) return;
       const item = closest(event.target, ITEM);
       if (item && item !== active) activate(item, false);
     },

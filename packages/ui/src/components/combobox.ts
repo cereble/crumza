@@ -2,7 +2,7 @@ import { announce } from '../lib/announce.ts';
 import { closest, combine, emit, noop, reveal, type SelectDetail, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { composing } from '../lib/keys.ts';
-import { byKeyboard, type Disposer, uniqueId } from '../lib/motion/env.ts';
+import { byKeyboard, type Disposer, pointerMoved, uniqueId } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import {
   type Choice,
@@ -284,7 +284,7 @@ export function combobox(root: HTMLElement): Disposer {
   list.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || !pointerMoved(event)) return;
       const option = closest(event.target, OPTION);
       if (option && option !== active && list.contains(option) && !read.disabled(option))
         activate(option, false, false);

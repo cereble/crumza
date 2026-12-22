@@ -493,6 +493,38 @@ test('durations and easings come from the motion tokens', () => {
   assert.deepEqual(report(found), []);
 });
 
+// What a frame may change without the browser placing anything again. A custom property counts by what it feeds.
+const PAINTED =
+  /^(opacity|translate|rotate|scale|transform|filter|color|clip-path|background-(color|position|size)|--[\w-]+)$/;
+
+test('an animation that never ends changes nothing the page has to lay out', () => {
+  // Safari lays the whole page out again on each frame in which two parts change shape, such as two spinners.
+  const keyframes = new Map<string, Rule[]>();
+  for (const rule of rules) {
+    const name = rule.within.map((at) => /^@keyframes\s+([\w-]+)/.exec(at)?.[1]).find((one) => one !== undefined);
+    if (name) keyframes.set(name, [...(keyframes.get(name) ?? []), rule]);
+  }
+  const endless = new Set<string>();
+  for (const { decls } of rules) {
+    for (const { prop, value } of decls) {
+      if (prop !== 'animation') continue;
+      const names = split(value, /,/)
+        .filter((one) => /\binfinite\b/.test(one))
+        .flatMap((one) => split(one, /\s/));
+      for (const name of names) if (keyframes.has(name)) endless.add(name);
+    }
+  }
+  assert.ok(endless.size > 5, `found ${endless.size} endless animations`);
+  const found = [...endless].flatMap((name) =>
+    (keyframes.get(name) ?? []).flatMap((rule) =>
+      rule.decls
+        .filter((decl) => !PAINTED.test(decl.prop) && !/^animation-/.test(decl.prop))
+        .map((decl) => problem('layout', { ...rule, selector: `@keyframes ${name} ${rule.selector}` }, decl)),
+    ),
+  );
+  assert.deepEqual(report(found), []);
+});
+
 test('stacking uses the z-index scale', () => {
   const found: Problem[] = [];
   for (const rule of rules) {

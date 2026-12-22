@@ -17,6 +17,7 @@ import { reveal } from '../lib/dom.ts';
 import { composing, isShortcut } from '../lib/keys.ts';
 import { animate } from '../lib/motion/animate.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
+import { pointerMoved } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { opened } from '../lib/overlays.ts';
@@ -299,7 +300,8 @@ export function Command({
                 hidden={hidden}
                 onPointerMove={(event) => {
                   // A finger moving over the list is scrolling it, not reaching for this item.
-                  if (event.pointerType !== 'touch' && id !== activeId) setPicked(id);
+                  if (event.pointerType !== 'touch' && id !== activeId && pointerMoved(event.nativeEvent))
+                    setPicked(id);
                 }}
                 onClick={() => choose(item)}
               >

@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test';
-import { holdsStill, motionEnds, openDocs, said } from './page.ts';
+import { holdsStill, keysKeepTheirOption, motionEnds, openDocs, said } from './page.ts';
 
 test.beforeEach(async ({ page }) => {
   await openDocs(page);
@@ -48,6 +48,22 @@ test('a select opens on the chosen option; the pointer and the keys choose, and 
   await expect(page.locator('#country-value')).toHaveText('Kenya');
   await expect(page.locator('#select-form input[name="country"]')).toHaveValue('ke');
   expect(await page.evaluate(() => (window as unknown as { changes: string[] }).changes)).toEqual(['jp', 'ke']);
+});
+
+test('a mouse at rest takes no option from the keys, in a select, a combobox or the command palette', async ({
+  page,
+}) => {
+  const trigger = page.locator('#country-trigger');
+  await trigger.click();
+  await keysKeepTheirOption(trigger, page.locator('#country-list [role="option"]'));
+  await page.keyboard.press('Escape');
+  const city = page.locator('#city-input');
+  await city.focus();
+  await page.keyboard.press('ArrowDown');
+  await keysKeepTheirOption(city, page.locator('#city-list [role="option"]'));
+  await page.keyboard.press('Escape');
+  await page.locator('[commandfor="command"][command="show-modal"]').click();
+  await keysKeepTheirOption(page.locator('#command [role="combobox"]'), page.locator('#command [role="option"]'));
 });
 
 test('as a list opens, its plate lands on the option in hand, not where that option is still sliding in', async ({

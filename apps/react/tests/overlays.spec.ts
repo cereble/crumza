@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { motionEnds, openPage } from './page.ts';
 
 test('popover: the trigger opens it and shows data-open; Escape and a button inside close it, telling the parent', async ({
   page,
@@ -20,6 +20,8 @@ test('popover: the trigger opens it and shows data-open; Escape and a button ins
 
   await trigger.click();
   await expect(value).toHaveText('open');
+  // Its rows settle in one after another, so the button is pressed once it has come to rest.
+  await motionEnds(panel);
   await panel.getByRole('button', { name: 'Copy link' }).click();
   await expect(panel).toBeHidden();
   await expect(value).toHaveText('closed');
@@ -125,8 +127,11 @@ test('hover card: it waits, then grows out of its link and stays while the point
   await expect(card).toBeVisible();
   // The link goes to its page when pressed, so it says nothing of being expanded.
   await expect(link).not.toHaveAttribute('aria-expanded');
-  // Crossing over to the card keeps it past the quarter second of grace.
-  await card.hover();
+  // Crossing over to the card keeps it past the quarter second of grace. The mouse goes there as a hand would: hover()
+  // may scroll the page first, and the card then moves off with its link.
+  const box = await card.boundingBox();
+  if (!box) throw new Error('no card');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.clock.runFor(400);
   expect(await open()).toBe(true);
   await page.mouse.move(0, 0);
@@ -138,4 +143,28 @@ test('hover card: it waits, then grows out of its link and stays while the point
   await expect(card).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
+});
+
+test('hover card and context menu: Escape closes them from the moment they show', async ({ page }) => {
+  await openPage(page);
+  // An Escape right behind the showing, before the browser does anything else: a slow machine leaves that gap open.
+  await page.evaluate(() => {
+    const escapes = { sent: 0 };
+    Object.assign(window, { escapes });
+    const show = HTMLElement.prototype.showPopover;
+    HTMLElement.prototype.showPopover = function (...options) {
+      show.apply(this, options);
+      queueMicrotask(() => {
+        escapes.sent += 1;
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      });
+    };
+  });
+  const sent = () => page.evaluate(() => (window as unknown as { escapes: { sent: number } }).escapes.sent);
+  await page.locator('#hover-card').getByRole('link', { name: 'Asha Rao' }).hover();
+  await expect.poll(sent).toBe(1);
+  await expect(page.locator('#hover-card .cz-hovercard')).toBeHidden();
+  await page.locator('#context-menu .cz-context').click({ button: 'right' });
+  await expect.poll(sent).toBe(2);
+  await expect(page.locator('#context-menu').getByRole('menu')).toBeHidden();
 });
