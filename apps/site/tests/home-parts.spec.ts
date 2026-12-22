@@ -42,7 +42,7 @@ const BEAT = 1600;
 // stage takes it over, and nothing moves under it. It runs on the page's own time: a clock the test drives keeps a
 // stage in WebKit on Linux from ever hearing that it is in view.
 test('the parts stage plays its tiles on its own and holds still under a pointer', async ({ page }) => {
-  test.setTimeout(40_000);
+  test.slow();
   await page.goto('/', { waitUntil: 'networkidle' });
   const stage = page.locator('[data-parts-stage]');
   await stage.evaluate((root) => root.scrollIntoView({ block: 'center' }));

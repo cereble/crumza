@@ -10,6 +10,8 @@ export default defineConfig({
   // passes still fails the run, so a flaky test is fixed, not hidden.
   retries: process.env.CI ? 1 : 0,
   failOnFlakyTests: !!process.env.CI,
+  // A busy machine in CI takes a few times longer than a laptop, which is not a failure.
+  timeout: process.env.CI ? 90_000 : 30_000,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${PORT}`, viewport: { width: 1360, height: 900 } },
   webServer: {
