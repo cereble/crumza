@@ -108,7 +108,7 @@ describe('a project meets a later Crumza', () => {
   test('line endings Git changed on Windows are no change', async () => {
     const { dir, at } = await withButton('update-crlf');
     for (const path of ['core/tokens.css', 'components/button.tsx']) {
-      writeFileSync(at(path), read(at(path)).replaceAll('\n', '\r\n'));
+      writeFileSync(at(path), read(at(path)).replace(/\r?\n/g, '\r\n'));
     }
     assert.match((await run(registry, dir, 'update')).text, /up to date/);
     assert.match((await run(registry, dir, 'diff')).text, /No changes/);
