@@ -1,19 +1,15 @@
 import { capture, SPRING, Spring, Throw } from '../crumza/lib/motion';
 import { swallowClick } from '../crumza/lib/motion/env';
 
-/** How large an icon waits beside the open one, how faint, and how far in from the well's edge its centre lies. */
-const SIZE = 28;
-const FAINT = 0.36;
-const INSET = 62;
+/** How small an icon is as it leaves or comes in, against its size in the middle. */
+const SMALL = 0.5;
 
 export interface IconStrip {
-  /** Draws who waits: two icons on either side, nearest last to first, so one is ready to follow each that comes in. */
-  wait(drawings: readonly [SVGSVGElement, SVGSVGElement, SVGSVGElement, SVGSVGElement] | null): void;
-  /** Follows the open icon's size, in pixels. */
-  resize(size: number): void;
+  /** Draws the icons that lie on either side, out of sight, each ready to come in. */
+  wait(before: SVGSVGElement | null, after: SVGSVGElement | null): void;
   /**
-   * What was beside the middle has just been put in it: the strip starts one place off, where that icon was seen, and
-   * comes to rest from there. Another move on the way carries on from where the strip is.
+   * What lay beside the middle has just been put in it: the strip starts one place off, where that icon was, and comes
+   * to rest from there. Another move on the way carries on from where the strip is.
    */
   move(by: 1 | -1): Promise<void>;
   /** Lands at once. */
@@ -21,12 +17,12 @@ export interface IconStrip {
 }
 
 /**
- * The open icon and its neighbours as one strip across the well. The neighbours wait at its sides, small and faint; as
- * the strip moves, the open one shrinks away to its side and the next grows into the middle. A finger or a mouse drawn
- * across the well takes the strip along, and `step` runs when it is let go far enough, or fast enough.
+ * The open icon and the ones beside it as one strip across the well: as it moves, the open one leaves to its side and
+ * the next comes in from the other. A finger or a mouse drawn across the well takes the strip along, and `step` runs
+ * when it is let go far enough, or fast enough.
  */
 export function iconStrip(well: HTMLElement, middle: readonly HTMLElement[], step: (by: 1 | -1) => void): IconStrip {
-  const beside = [-2, -1, 1, 2].map((place) => {
+  const beside = ([-1, 1] as const).map((place) => {
     const element = document.createElement('span');
     element.className = 'icon-beside';
     element.setAttribute('aria-hidden', 'true');
@@ -34,28 +30,22 @@ export function iconStrip(well: HTMLElement, middle: readonly HTMLElement[], ste
     return { element, place };
   });
   const all = [...middle.map((element) => ({ element, place: 0 })), ...beside];
-  let size = 0;
   let waiting = false;
 
-  const reach = (): number => Math.max(1, well.clientWidth / 2 - INSET);
+  const reach = (): number => Math.max(1, well.clientWidth / 2);
   /** Draws the strip `off` places from rest: 1 when what is in the middle still lies one place to the right. */
   const paint = (off: number): void => {
     const width = reach();
-    const small = Math.min(1, SIZE / Math.max(1, size));
     for (const { element, place } of all) {
       const at = place + off;
-      const far = Math.abs(at);
-      const near = Math.min(1, far);
-      // Past its side an icon drifts on a little and is gone half a place later.
-      const x = Math.sign(at) * width * (near + Math.max(0, far - 1) * 0.4);
-      const opacity = far <= 1 ? 1 - far * (1 - FAINT) : Math.max(0, FAINT * (3 - 2 * far));
-      element.style.translate = far < 0.001 ? '' : `${x}px 0`;
-      element.style.scale = far < 0.001 ? '' : String(1 - (1 - small) * near);
-      element.style.opacity = far < 0.001 ? '' : String(opacity);
+      const far = Math.min(1, Math.abs(at));
+      element.style.translate = far < 0.001 ? '' : `${Math.sign(at) * far * width}px 0`;
+      element.style.scale = far < 0.001 ? '' : String(1 - (1 - SMALL) * far);
+      element.style.opacity = far < 0.001 ? '' : String(1 - far);
     }
   };
   const off = new Spring(0, { precision: 0.001, element: well, onUpdate: paint });
-  new ResizeObserver(() => paint(off.value)).observe(well);
+  paint(0);
 
   let pointer = -1;
   let dragging = false;
@@ -98,17 +88,13 @@ export function iconStrip(well: HTMLElement, middle: readonly HTMLElement[], ste
   for (const type of ['pointerup', 'pointercancel'] as const) well.addEventListener(type, release);
 
   return {
-    wait(drawings) {
-      waiting = drawings !== null;
-      for (const [i, { element }] of beside.entries())
-        element.replaceChildren(...(drawings ? [drawings[i] as Node] : []));
-    },
-    resize(next) {
-      size = next;
-      paint(off.value);
+    wait(before, after) {
+      waiting = before !== null && after !== null;
+      for (const { element, place } of beside)
+        element.replaceChildren(...([place < 0 ? before : after].filter(Boolean) as Node[]));
     },
     move(by) {
-      off.value = Math.max(-1.6, Math.min(1.6, off.value + by));
+      off.value = Math.max(-1, Math.min(1, off.value + by));
       paint(off.value);
       return off.to(0, SPRING.smooth).settled();
     },

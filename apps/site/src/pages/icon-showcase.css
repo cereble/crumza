@@ -380,8 +380,11 @@
 }
 /* As a dialog the stage is a frame for its surface, which draws the card; as a sheet the kit's sheet draws it. */
 .icon-stage:not(.cz-sheet) {
+  /* The arrows and the space on both sides of each are left free beside it. */
+  --step: 56px;
+  --step-gap: 16px;
   box-sizing: border-box;
-  width: min(1000px, 100vw - 64px);
+  width: min(1000px, 100vw - 2 * var(--step) - 4 * var(--step-gap));
   max-width: none;
   max-height: none;
   margin: auto;
@@ -434,19 +437,22 @@ html:has(.icon-stage[open]:modal) {
   grid-area: head;
   padding-inline-end: 48px;
 }
+.icon-stage-tools {
+  --cz-ani-size: 18px;
+  position: absolute;
+  display: flex;
+  /* Level with the name, its last mark in line with the edge of what lies below. */
+  inset-block-start: calc((var(--cz-leading) - var(--cz-h-md)) / 2);
+  inset-inline-end: calc((18px - var(--cz-h-md)) / 2);
+}
+.icon-turn {
+  display: none;
+}
 .icon-stage-head h2 {
   color: var(--cz-ink);
   font-size: var(--cz-text);
   line-height: var(--cz-leading);
   overflow-wrap: anywhere;
-}
-.icon-stage-close {
-  --cz-ani-size: 18px;
-  --_icon: 18px;
-  position: absolute;
-  /* Level with the name, its mark in line with the edge of what lies below. */
-  inset-block-start: calc((var(--cz-leading) - var(--_h)) / 2);
-  inset-inline-end: calc((var(--_icon) - var(--_h)) / 2);
 }
 .icon-stage-summary {
   grid-area: summary;
@@ -628,31 +634,43 @@ html:has(.icon-stage[open]:modal) {
   grid-area: 1 / 1;
   place-items: center;
 }
-/* The icons before and after the open one wait at its sides (motion/icon-strip.ts), under the arrows that call them. */
+/* The icons before and after the open one, out of sight until the strip brings one in (motion/icon-strip.ts). */
 .icon-beside {
   pointer-events: none;
 }
 .icon-well[data-xray] .icon-beside {
   visibility: hidden;
 }
+/* The arrows stand outside the stage, on either side of it, for all that it holds changes with them. */
 .icon-step {
-  --_icon: 20px;
-  --cz-ani-size: 20px;
+  --cz-ani-size: 22px;
   position: absolute;
-  inset-block-start: 50%;
-  width: 84px;
-  height: 96px;
-  padding: 0 8px;
-  color: var(--cz-ink-2);
-  translate: 0 -50%;
+  inset-block-start: calc(50dvh - var(--stage-top, 0px) - var(--step) / 2);
+  width: var(--step);
+  height: var(--step);
+  border-radius: var(--cz-radius-xl);
+  opacity: var(--stage-open, 1);
+}
+.icon-step:not(:focus-visible) {
+  background: var(--cz-dialog);
+  color: var(--cz-ink);
+}
+/* A press just beside an arrow is for the arrow, not for the page behind, which would close the stage. */
+.icon-step::before {
+  content: "";
+  position: absolute;
+  inset: -80px calc(-1 * var(--step-gap));
 }
 .icon-step[data-icon-step="-1"] {
-  left: 8px;
-  justify-content: flex-start;
+  right: calc(100% + var(--step-gap));
 }
 .icon-step[data-icon-step="1"] {
-  right: 8px;
-  justify-content: flex-end;
+  left: calc(100% + var(--step-gap));
+}
+@media (hover: hover) {
+  .icon-step:not(:focus-visible):hover {
+    background: color-mix(in oklab, var(--cz-wash-ink) 9%, var(--cz-dialog));
+  }
 }
 .icon-place {
   color: var(--quiet);
@@ -835,6 +853,8 @@ html:has(.icon-stage[open]:modal) {
   width: 100%;
   min-width: 0;
   margin: 0;
+  /* The code slides in from the side with the next icon, inside its box. */
+  overflow: clip;
 }
 /* As high for every icon, so the stage holds still from one to the next. */
 .icon-stage-code .docs-pre {
@@ -913,6 +933,12 @@ html:has(.icon-stage[open]:modal) {
 }
 
 /* Tablets: the stage's install command and code take its whole width, under the well and the controls. */
+@media (max-width: 1099.98px) {
+  .icon-stage:not(.cz-sheet) {
+    --step: 44px;
+    --step-gap: 10px;
+  }
+}
 @media (max-width: 959.98px) {
   .icon-head {
     grid-template-columns: minmax(0, 1fr);
@@ -929,7 +955,7 @@ html:has(.icon-stage[open]:modal) {
       "code code";
   }
   .icon-install {
-    margin-block-start: 8px;
+    margin-block-start: 16px;
   }
 }
 
@@ -1022,24 +1048,48 @@ html:has(.icon-stage[open]:modal) {
     grid-template-rows: none;
     grid-template-areas:
       "head"
-      "summary"
       "screen"
       "bar"
       "install"
       "controls"
+      "summary"
       "motion"
       "refresh"
       "code";
     max-height: none;
-    padding: 8px 0 0;
+    padding: 0;
     overflow: visible;
   }
   .icon-stage.cz-sheet .icon-stage-show {
     display: contents;
   }
+  /* No room outside a sheet, so the arrows are in its first line, beside Close: what is under them changes with them. */
+  .icon-stage.cz-sheet .icon-step {
+    display: none;
+  }
+  .icon-stage.cz-sheet .icon-turn {
+    display: inline-flex;
+  }
+  .icon-stage.cz-sheet .icon-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+  }
+  .icon-stage.cz-sheet .icon-stage-tools {
+    position: static;
+    margin-inline-end: -13px;
+  }
+  .icon-stage.cz-sheet .icon-stage-tools .cz-button {
+    width: 44px;
+    height: 44px;
+  }
   .icon-stage.cz-sheet .icon-screen {
     grid-area: screen;
-    margin-block-start: 16px;
+    margin-block-start: 4px;
+  }
+  .icon-stage.cz-sheet .icon-stage-summary {
+    padding: 0;
   }
   .icon-stage.cz-sheet .icon-show-bar {
     grid-area: bar;
@@ -1064,10 +1114,6 @@ html:has(.icon-stage[open]:modal) {
     aspect-ratio: auto;
     height: clamp(290px, 75vw, 372px);
     padding-block-end: 54px;
-  }
-  /* Level with the icon, which the timeline under it lifts by half of what its padding adds. */
-  .icon-stage.cz-sheet .icon-step {
-    inset-block-start: calc(50% - 15px);
   }
   .icon-stage.cz-sheet .icon-controls {
     gap: 0;

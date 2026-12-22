@@ -11,7 +11,6 @@ import {
   SPRING,
   Spring,
   springEasing,
-  transitionPanel,
 } from '../crumza/lib/motion';
 import { highlight } from '../docs/highlight';
 import { ensureMotionSheet } from '../icon-motion';
@@ -165,7 +164,6 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       svg.dataset.variant = look.variant;
       svg.style.setProperty('--cz-ani-size', `${look.size}px`);
     }
-    strip.resize(look.size);
   };
 
   /** Draws the icon large, from the stage's data, or from the field's own drawing until that arrives. */
@@ -202,28 +200,30 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     const at = list.findIndex(({ slug }) => slug === icon?.slug);
     return at < 0 ? undefined : list[(at + by + 2 * list.length) % list.length];
   };
-  /** Says where the open icon stands, and draws who waits on either side of it. */
+  /** Says where the open icon stands, and draws the icons on either side of it. */
   const stand = (): string => {
     const list = field?.list() ?? [];
     const alone = list.length < 2;
-    const beside = [-2, -1, 1, 2].map((by) => neighbour(list, by));
-    const drawings = beside.map((waiting) => {
-      if (!waiting) return null;
+    const [before, after] = [neighbour(list, -1), neighbour(list, 1)];
+    const drawing = (waiting: FieldIcon | undefined): SVGSVGElement | null => {
+      if (!waiting || alone) return null;
       const box = document.createElement('span');
       box.innerHTML = markupOf(waiting.glyph);
       const svg = box.querySelector('svg');
       svg?.removeAttribute('data-trigger');
       return svg;
-    });
-    const [far, before, after, further] = drawings;
-    strip.wait(!alone && far && before && after && further ? [far, before, after, further] : null);
+    };
+    strip.wait(drawing(before), drawing(after));
     for (const button of steps) {
-      const by = Number(button.dataset.iconStep);
+      const back = button.dataset.iconStep === '-1';
       button.hidden = alone;
-      button.setAttribute('aria-label', `${by < 0 ? 'Previous' : 'Next'} icon, ${beside[by < 0 ? 1 : 2]?.name ?? ''}`);
+      button.setAttribute('aria-label', `${back ? 'Previous' : 'Next'} icon, ${(back ? before : after)?.name ?? ''}`);
     }
     // Asked for now, so they are there when their turn comes.
-    for (const waiting of beside) if (waiting) void prepare(waiting.slug);
+    for (const by of [-2, -1, 1, 2]) {
+      const waiting = neighbour(list, by);
+      if (waiting) void prepare(waiting.slug);
+    }
     const at = list.findIndex(({ slug }) => slug === icon?.slug) + 1;
     place.textContent = at > 0 ? `${at} of ${list.length}` : '';
     return place.textContent;
@@ -238,8 +238,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       ...new Set([...svg.querySelectorAll('[data-part]')].map((part) => part.getAttribute('data-part') ?? '')),
     ].filter(Boolean);
     const columns = names.length === 1 ? 1 : names.length <= 4 ? 2 : names.length <= 9 ? 3 : 4;
-    // The arrows at the sides keep their room.
-    const room = well.clientWidth - 112 - (columns - 1) * 12;
+    const room = well.clientWidth - 48 - (columns - 1) * 12;
     const size = Math.max(
       28,
       Math.min(
@@ -448,7 +447,11 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
   /** Keeps the stage's top where it is, so the next icon, whose name or summary is longer, does not move it. */
   const hold = (): void => {
     dialog.style.removeProperty('margin-block');
-    if (mode === 'dialog') dialog.style.marginBlock = `${dialog.getBoundingClientRect().top}px auto`;
+    if (mode !== 'dialog') return;
+    const { top } = dialog.getBoundingClientRect();
+    dialog.style.marginBlock = `${top}px auto`;
+    // The arrows outside stand at the middle of the window, however tall the stage is.
+    dialog.style.setProperty('--stage-top', `${top}px`);
   };
   window.addEventListener('resize', () => dialog.open && hold());
 
@@ -509,6 +512,16 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       });
   };
 
+  // All that the stage says of an icon changes with it, so all of it comes in from the side the icon comes from.
+  const words = [name, install, summary, place, htmlPanel.parentElement, reactPanel.parentElement, docs, motion];
+  const follow = (by: 1 | -1): void => {
+    for (const [i, part] of words.entries()) {
+      if (!part) continue;
+      const from = { opacity: [0, 1], translate: [`${by * 32}px 0`, '0 0'] };
+      void animate(part, from, { ...springEasing(SPRING.smooth), delay: i * 12, fill: 'backwards' });
+    }
+  };
+
   /** Goes on to the icon beside the open one. */
   function step(by: 1 | -1): void {
     const target = neighbour(field?.list() ?? [], by);
@@ -520,11 +533,11 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       land();
     }
     field.restore(icon, false);
-    const words = take(target);
+    const where = take(target);
     // The page behind goes along, so the icon flies home to a place that can be seen.
     field.reveal(target);
-    announce(`${target.name}, ${words}`);
-    for (const part of [name, summary, motion]) void transitionPanel(part, by);
+    announce(`${target.name}, ${where}`);
+    follow(by);
     void strip.move(by).then(() => {
       if (mine !== generation) return;
       // Those only passed on the way were not opened.

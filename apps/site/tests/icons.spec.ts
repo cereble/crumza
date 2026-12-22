@@ -274,12 +274,23 @@ test('the open icon gives way to the ones beside it, in the order the field show
   await expect(heading).toHaveText(second);
   await expect(stage.locator('[data-icon-place]')).toHaveText(`2 of ${order.length}`);
 
-  // The arrows at its sides say who comes, and the install command follows.
-  await stage.getByRole('button', { name: `Next icon, ${third}` }).click();
+  // The arrows stand outside the window they change. They say who comes, and the install command follows.
+  const next = stage.getByRole('button', { name: `Next icon, ${third}` });
+  await motionEnds(stage);
+  const [arrow, window] = [await next.boundingBox(), await stage.boundingBox()];
+  if (!arrow || !window) throw new Error('The stage is not drawn');
+  expect(arrow.x).toBeGreaterThan(window.x + window.width);
+  await next.click();
   await expect(heading).toHaveText(third);
   const slug = await page.locator(`.icon-cell[data-name="${third}"]`).getAttribute('data-slug');
   await expect(stage.locator('.icon-install code')).toHaveText(`npx crumza add icon-${slug}`);
   await motionEnds(stage);
+  expect(await stage.boundingBox()).toEqual(window);
+  // A press that just misses an arrow is still for it, not for the page behind, which would close the window.
+  await page.mouse.click(arrow.x + arrow.width / 2, arrow.y - 30);
+  await expect(heading).toHaveText(order[3] ?? '');
+  await page.keyboard.press('ArrowLeft');
+  await expect(heading).toHaveText(third);
 
   // The keys turn too, all the way round, but a slider keeps them for itself.
   await page.keyboard.press('ArrowLeft');
