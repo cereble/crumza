@@ -58,6 +58,9 @@
   WebKit. The browser tests fail on any border, shadow, focus ring, off-scale type, weak contrast or invisible focus,
   and on any page that breaks a word inside itself, scrolls sideways or shows an empty table column. Before a push, run
   the CI workflow under Linux with act as well: Linux wraps text differently, and the house rules test catches it.
+- CI leaves out the browser suites a pull request cannot break. An app that starts to import from another needs a rule in
+  `.github/scripts/affected.ts`; its test names the files that have none. Every browser test stands alone, in any order,
+  since CI shares each suite out over several machines.
 - Touch: hover belongs to a mouse or a pen. Every `:hover` style sits inside `@media (hover: hover)`, and hover-driven
   motion (plates, tooltips, peeks, hover cards, menu bars) ignores `pointerType` touch; under a finger a plate moves
   only when the choice does. Every pressable control answers touch-down in the first frame with `:active` on the
@@ -84,10 +87,11 @@
   specificity by accident, as the switch's focus colour and the forced-colours fixes showed.
 - Logic that React and plain HTML share lives in one pure module with unit tests, as `chip-list.ts` does for the chip
   input. A test that walks a page walks to its end and asserts that it got there.
-- Release by pushing a version tag on main: `.github/workflows/release.yml` validates, packs, publishes `crumza` to npm
-  with provenance and writes the GitHub release from `CHANGELOG.md` (see `RELEASING.md`). Then deploy the site
-  (`pnpm --filter @crumza/site run deploy` refuses while npm serves a different registry, so crumza.com never documents
-  what `npx crumza` cannot add). The changelog lists features, with one "Bug fixes" line per release.
+- Release by pushing a version tag on main: `.github/workflows/release.yml` waits for CI on that commit, packs,
+  publishes `crumza` to npm with provenance and writes the GitHub release from `CHANGELOG.md` (see `RELEASING.md`).
+  Then deploy the site (`pnpm --filter @crumza/site run deploy` refuses while npm serves a different registry, so
+  crumza.com never documents what `npx crumza` cannot add). The changelog lists features, with one "Bug fixes" line per
+  release.
 - Tests: only ones that pin down core behaviour; none for copy or layout trivia.
 - Do not commit, push or publish without explicit approval. Never copy reference repositories, credentials or private
   plans into this public repository.

@@ -5,6 +5,5 @@ export default defineConfig({
   ...suite,
   // The motion checks sample animations in flight, so they run one at a time.
   workers: 1,
-  fullyParallel: false,
   projects: [chromium, webkit],
 });

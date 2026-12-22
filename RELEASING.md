@@ -21,8 +21,9 @@ ties it to the commit and the workflow run that built it. `publishConfig.provena
 4. The release workflow then:
    1. checks that the tag matches the package's version, that the commit is on main, and that `CHANGELOG.md` has the
       version's section;
-   2. installs with the frozen lockfile;
-   3. runs `pnpm validate`: Biome, the build, the types, the unit tests and every browser test;
+   2. waits until CI has passed on that commit on main, every check of it, so the tag can be pushed right after the
+      merge;
+   3. installs with the frozen lockfile;
    4. builds the kit, the registry and the CLI;
    5. packs the CLI and runs the tarball in a new project (`init`, `add button`, `view button`, `update`);
    6. publishes that tarball with `npm publish --provenance --access public`;

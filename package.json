@@ -11,7 +11,7 @@
     "check": "biome check --error-on-warnings . && pnpm --filter @crumza/ui lint:react",
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r --filter '!@crumza/floor' test",
+    "test": "node --test .github/scripts/*.test.ts && pnpm -r --filter '!@crumza/floor' test",
     "e2e": "pnpm --filter @crumza/docs e2e && pnpm --filter @crumza/react-check e2e && pnpm --filter @crumza/site e2e",
     "validate": "pnpm check && pnpm build && pnpm typecheck && pnpm test && pnpm e2e"
   },

@@ -1,5 +1,9 @@
 name: CI
 
+# A pull request runs lint, types and the unit tests, and of the slow checks those that its changes can break
+# (.github/scripts/affected.ts). Main runs them all on every commit, which is what a release waits for. Each browser
+# suite is shared out over several machines, so none takes much longer than the others, and runs in Playwright's own
+# image, which holds the browsers and the system libraries they need: nothing is downloaded but our dependencies.
 on:
   push:
     branches: [main]
@@ -14,155 +18,269 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  affected:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      checks: ${{ steps.affected.outputs.checks }}
+      playwright: ${{ steps.affected.outputs.playwright }}
+    steps:
+      # A pull request is checked out as its merge with main: that commit and its two parents are enough to compare.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: affected
+        run: node .github/scripts/affected.ts
+
   lint:
     name: Lint and types
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # pnpm first, so setup-node can find it for the cache.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm check
       # Both test apps take Crumza through the CLI and typecheck what it copies in, so build first.
       - run: pnpm build
       - run: pnpm typecheck
 
   unit:
-    name: Unit tests (${{ matrix.name }})
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  # The CLI runs in people's projects: on the oldest Node it supports, and on Windows paths.
+  cli:
+    name: CLI on ${{ matrix.name }}
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.checks), 'cli')
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Node 22.18
+            os: ubuntu-latest
+            node: "22.18"
+          - name: Windows
+            os: windows-latest
+            node: "24"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node }}
+      - run: pnpm --filter crumza test
+
+  pack:
+    name: Packed CLI
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.checks), 'cli')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # npm pack runs the package's prepack, which builds the kit, the registry and the CLI first.
+      - run: bash .github/scripts/pack-smoke.sh
+
+  site:
+    name: Site in ${{ matrix.name }} (${{ matrix.share }})
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.checks), 'site')
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        # WebKit takes more than twice as long as Chromium, so it gets more machines.
         include:
-          - name: every package
-            os: ubuntu-latest
-            node: "24"
-            test: pnpm test
-          # The CLI runs in people's projects: on the oldest Node it supports, and on Windows paths.
-          - name: CLI on Node 22.18
-            os: ubuntu-latest
-            node: "22.18"
-            test: pnpm --filter crumza test
-          - name: CLI on Windows
-            os: windows-latest
-            node: "24"
-            test: pnpm --filter crumza test
+          - { name: Chromium, browser: chromium, share: 1/2 }
+          - { name: Chromium, browser: chromium, share: 2/2 }
+          - { name: WebKit, browser: webkit, share: 1/5 }
+          - { name: WebKit, browser: webkit, share: 2/5 }
+          - { name: WebKit, browser: webkit, share: 3/5 }
+          - { name: WebKit, browser: webkit, share: 4/5 }
+          - { name: WebKit, browser: webkit, share: 5/5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: ${{ matrix.test }}
-
-  e2e:
-    name: Browser tests (${{ matrix.label }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The docs suite runs one test at a time, since its motion checks sample animations in flight, so each
-          # engine has a job of its own. Firefox runs only the alignment check.
-          - id: docs-chromium
-            label: docs in Chromium
-            suite: docs
-            package: "@crumza/docs"
-            browsers: chromium
-            projects: --project=chromium
-          - id: docs-webkit
-            label: docs in WebKit and Firefox
-            suite: docs
-            package: "@crumza/docs"
-            browsers: webkit firefox
-            projects: --project=webkit --project=firefox
-          - id: react
-            label: react
-            suite: react
-            package: "@crumza/react-check"
-            browsers: chromium webkit
-            projects: ""
-          - id: site
-            label: site
-            suite: site
-            package: "@crumza/site"
-            browsers: chromium webkit
-            projects: ""
-    env:
-      BROWSERS: ${{ matrix.browsers }}
-      PROJECTS: ${{ matrix.projects }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm build
-      - name: Read the Playwright version
-        id: playwright
-        run: echo "version=$(pnpm exec playwright --version | cut -d ' ' -f 2)" >>"$GITHUB_OUTPUT"
-      - name: Cache the browsers
-        id: browsers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.id }}
-      - if: steps.browsers.outputs.cache-hit != 'true'
-        run: |
-          # shellcheck disable=SC2086 # one word per browser
-          pnpm exec playwright install --with-deps $BROWSERS
-      # The browsers came from the cache, but the system libraries they need did not.
-      - if: steps.browsers.outputs.cache-hit == 'true'
-        run: |
-          # shellcheck disable=SC2086 # one word per browser
-          pnpm exec playwright install-deps $BROWSERS
-      - run: |
-          # shellcheck disable=SC2086 # one word per project, or none for a suite that runs them all
-          pnpm --filter "${{ matrix.package }}" e2e --trace retain-on-failure $PROJECTS
+      - run: pnpm --filter @crumza/site e2e --trace retain-on-failure --shard ${{ matrix.share }} --project ${{ matrix.browser }}
       - name: Upload the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: traces-${{ matrix.id }}
-          path: apps/${{ matrix.suite }}/test-results/
+          name: traces-site-${{ strategy.job-index }}
+          path: apps/site/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The docs and React suites run one test at a time on each machine, since their motion checks sample animations in
+  # flight. Firefox runs only the alignment check.
+  docs-chromium:
+    name: Docs in Chromium (${{ matrix.share }})
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.checks), 'docs')
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm --filter @crumza/docs e2e --trace retain-on-failure --shard ${{ matrix.share }} --project chromium
+      - name: Upload the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-docs-chromium-${{ strategy.job-index }}
+          path: apps/docs/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  docs-webkit:
+    name: Docs in WebKit and Firefox (${{ matrix.share }})
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.checks), 'docs')
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm --filter @crumza/docs e2e --trace retain-on-failure --shard ${{ matrix.share }} --project webkit --project firefox
+      - name: Upload the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-docs-webkit-${{ strategy.job-index }}
+          path: apps/docs/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  react:
+    name: React (${{ matrix.share }})
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.checks), 'react')
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm --filter @crumza/react-check e2e --trace retain-on-failure --shard ${{ matrix.share }}
+      - name: Upload the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-react-${{ strategy.job-index }}
+          path: apps/react/test-results/
           retention-days: 7
           if-no-files-found: ignore
 
   # The oldest browsers Crumza supports, from packages/ui/browsers.json: the floor package checks each engine's build
   # through the old Playwright that ships it, and the docs suite runs whole on the floor's Chromium.
   floor:
-    name: Browser floor
-    # The newest Ubuntu the floor's two Playwright releases have browser builds for.
-    runs-on: ubuntu-24.04
-    # The whole docs suite, one test at a time, after the three old engines are downloaded and checked.
-    timeout-minutes: 45
+    name: Oldest browsers (${{ matrix.name }})
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.checks), 'floor')
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The old browsers are kept apart from the image's own.
+      PLAYWRIGHT_BROWSERS_PATH: /opt/floor-browsers
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: each engine
+            run: pnpm --filter @crumza/floor test
+          - name: docs 1/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 1/4
+          - name: docs 2/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 2/4
+          - name: docs 3/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 3/4
+          - name: docs 4/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 4/4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm build
       - name: Read the floor's Playwright versions
         id: floor
@@ -170,41 +288,42 @@ jobs:
         run: |
           echo "chromium=$(node -p "require('chromium-floor/package.json').version")" >>"$GITHUB_OUTPUT"
           echo "gecko-webkit=$(node -p "require('gecko-webkit-floor/package.json').version")" >>"$GITHUB_OUTPUT"
-      - name: Cache the floor browsers
+      - name: Bring back the floor browsers
         id: browsers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/ms-playwright
+          path: /opt/floor-browsers
           key: playwright-floor-${{ runner.os }}-${{ runner.arch }}-${{ steps.floor.outputs.chromium }}-${{ steps.floor.outputs.gecko-webkit }}
-      # The system libraries come from the workspace's own Playwright, which knows this Ubuntu; the floor's older
-      # Playwright releases would ask for packages it has renamed, so they only download their browser builds.
-      - run: pnpm exec playwright install-deps chromium firefox webkit
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: pnpm --filter @crumza/floor browsers
-      - run: pnpm --filter @crumza/floor test
-      - run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure
+      - name: Keep the floor browsers
+        if: github.ref == 'refs/heads/main' && steps.browsers.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /opt/floor-browsers
+          key: ${{ steps.browsers.outputs.cache-primary-key }}
+      - run: ${{ matrix.run }}
       - name: Upload the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: traces-floor
+          name: traces-floor-${{ strategy.job-index }}
           path: apps/docs/test-results/
           retention-days: 7
           if-no-files-found: ignore
 
-  pack:
-    name: Packed CLI
+  # The one result to look at, and the one check a merge should require: it passes when nothing that ran has failed. A
+  # check left out as not needed counts as passed.
+  passed:
+    name: All checks passed
+    if: always()
+    needs: [affected, lint, unit, cli, pack, site, docs-chromium, docs-webkit, react, floor]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # npm pack runs the package's prepack, which builds the kit, the registry and the CLI first.
-      - run: bash .github/scripts/pack-smoke.sh
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$RESULTS"
+          [ "$FAILED" = false ]
