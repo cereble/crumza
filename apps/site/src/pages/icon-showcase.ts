@@ -90,6 +90,8 @@ function stage(doc: IconDoc, revision: string): string {
         <span class="icon-well-glyph" data-icon-big>${compact(iconSvg(doc, { size: STAGE_LOOK.size }))}</span>
         <span class="icon-xray" data-icon-xray hidden></span>
       </button>
+      <button type="button" class="cz-button icon-step" data-variant="ghost" data-tone="neutral" data-icon aria-label="Previous icon" data-icon-step="-1">${glyph('chevron-left', 20)}</button>
+      <button type="button" class="cz-button icon-step" data-variant="ghost" data-tone="neutral" data-icon aria-label="Next icon" data-icon-step="1">${glyph('chevron-right', 20)}</button>
       <div class="icon-timeline">
         <button type="button" class="cz-button" data-icon data-variant="ghost" data-tone="neutral" aria-label="Play preview" data-icon-playback>
           <svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.25Q6 3 8 4.1L20 11q1.7 1 0 2L8 19.9q-2 1.1-2-1.15Z"/><path d="M8 5v14M16 5v14"/></svg>
@@ -99,6 +101,7 @@ function stage(doc: IconDoc, revision: string): string {
       </div>
       </div>
       <div class="icon-show-bar" data-stagger>
+        <span class="icon-place" data-icon-place></span>
         <label class="cz-switch icon-xray-switch"><input type="checkbox" role="switch" data-icon-xray-toggle>X-ray</label>
       </div>
       <p class="icon-motion" data-icon-motion data-stagger>${doc.motion}</p>

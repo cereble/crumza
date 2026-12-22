@@ -1,4 +1,5 @@
 import { sheet } from '../crumza/components/sheet';
+import { announce } from '../crumza/lib/announce';
 import { onBackdrop } from '../crumza/lib/dom';
 import {
   animate,
@@ -10,6 +11,7 @@ import {
   SPRING,
   Spring,
   springEasing,
+  transitionPanel,
 } from '../crumza/lib/motion';
 import { highlight } from '../docs/highlight';
 import { ensureMotionSheet } from '../icon-motion';
@@ -19,6 +21,7 @@ import { happened } from '../visits';
 import { choices } from './choices';
 import type { FieldIcon, IconField } from './icon-field';
 import { iconPlayer } from './icon-player';
+import { iconStrip } from './icon-strip';
 
 export interface IconStage {
   /** Opens an icon from the field: it flies from its place into the stage. */
@@ -67,6 +70,8 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
   const docsLabel = find<HTMLElement>('[data-icon-docs-label]');
   const plays = find<HTMLElement>('[data-icon-plays]');
   const colours = find<HTMLElement>('[data-icon-colours]');
+  const steps = [...dialog.querySelectorAll<HTMLButtonElement>('[data-icon-step]')];
+  const place = find<HTMLElement>('[data-icon-place]');
   const htmlPanel = find<HTMLElement>('.docs-code-panel[data-framework="html"] code');
   const reactPanel = find<HTMLElement>('.docs-code-panel[data-framework="react"] code');
 
@@ -156,6 +161,11 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       if (look.plays === 'loop') svg.setAttribute('data-trigger', 'loop');
       else svg.removeAttribute('data-trigger');
     }
+    for (const svg of well.querySelectorAll<SVGSVGElement>('.icon-beside svg')) {
+      svg.dataset.variant = look.variant;
+      svg.style.setProperty('--cz-ani-size', `${look.size}px`);
+    }
+    strip.resize(look.size);
   };
 
   /** Draws the icon large, from the stage's data, or from the field's own drawing until that arrives. */
@@ -186,6 +196,39 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     code();
   };
 
+  // The icons beside the open one, in the order the field shows them. After the last comes the first.
+  const strip = iconStrip(well, [big, xrayBox], (by) => step(by));
+  const neighbour = (list: readonly FieldIcon[], by: number): FieldIcon | undefined => {
+    const at = list.findIndex(({ slug }) => slug === icon?.slug);
+    return at < 0 ? undefined : list[(at + by + 2 * list.length) % list.length];
+  };
+  /** Says where the open icon stands, and draws who waits on either side of it. */
+  const stand = (): string => {
+    const list = field?.list() ?? [];
+    const alone = list.length < 2;
+    const beside = [-2, -1, 1, 2].map((by) => neighbour(list, by));
+    const drawings = beside.map((waiting) => {
+      if (!waiting) return null;
+      const box = document.createElement('span');
+      box.innerHTML = markupOf(waiting.glyph);
+      const svg = box.querySelector('svg');
+      svg?.removeAttribute('data-trigger');
+      return svg;
+    });
+    const [far, before, after, further] = drawings;
+    strip.wait(!alone && far && before && after && further ? [far, before, after, further] : null);
+    for (const button of steps) {
+      const by = Number(button.dataset.iconStep);
+      button.hidden = alone;
+      button.setAttribute('aria-label', `${by < 0 ? 'Previous' : 'Next'} icon, ${beside[by < 0 ? 1 : 2]?.name ?? ''}`);
+    }
+    // Asked for now, so they are there when their turn comes.
+    for (const waiting of beside) if (waiting) void prepare(waiting.slug);
+    const at = list.findIndex(({ slug }) => slug === icon?.slug) + 1;
+    place.textContent = at > 0 ? `${at} of ${list.length}` : '';
+    return place.textContent;
+  };
+
   // X-ray: the icon comes apart into its named parts, each a drawing of the whole with that part in ink, still moving.
   const parts = (): HTMLElement[] => [...xrayBox.querySelectorAll<HTMLElement>('.icon-part')];
   function apart(instant: boolean): void {
@@ -195,7 +238,8 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       ...new Set([...svg.querySelectorAll('[data-part]')].map((part) => part.getAttribute('data-part') ?? '')),
     ].filter(Boolean);
     const columns = names.length === 1 ? 1 : names.length <= 4 ? 2 : names.length <= 9 ? 3 : 4;
-    const room = well.clientWidth - 48 - (columns - 1) * 12;
+    // The arrows at the sides keep their room.
+    const room = well.clientWidth - 112 - (columns - 1) * 12;
     const size = Math.max(
       28,
       Math.min(
@@ -377,27 +421,46 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     dialog.dispatchEvent(event);
   };
 
-  const open = (target: FieldIcon): void => {
-    if (dialog.open || !field) return;
-    const mine = ++generation;
+  /** Puts an icon in the middle, with its words and its code. Returns where it stands among the others. */
+  const take = (target: FieldIcon): string => {
     icon = target;
-    happened('icon', target.slug);
-    setXray(false, true);
+    const words = stand();
     fill();
     draw();
-    // Opened before its data arrived, the field's own drawing stays on the stage and the rest fills in when it lands.
+    // Shown before its data arrived, the field's own drawing stays on the stage and the rest fills in when it lands.
     if (!known.has(target.slug)) {
       void prepare(target.slug).then((arrived) => {
-        if (!arrived || icon !== target || mine !== generation) return;
+        if (!arrived || icon !== target) return;
         fill();
         dress();
         motion.textContent = arrived.motion;
       });
     }
+    field?.lend(target);
+    return words;
+  };
+  /** The icon in the middle plays once, so its motion shows without a hover. */
+  const show = (): void => {
+    const svg = drawn();
+    if (svg && look.plays !== 'loop' && !xray && !player.busy()) replay(svg);
+  };
+
+  /** Keeps the stage's top where it is, so the next icon, whose name or summary is longer, does not move it. */
+  const hold = (): void => {
+    dialog.style.removeProperty('margin-block');
+    if (mode === 'dialog') dialog.style.marginBlock = `${dialog.getBoundingClientRect().top}px auto`;
+  };
+  window.addEventListener('resize', () => dialog.open && hold());
+
+  const open = (target: FieldIcon): void => {
+    if (dialog.open || !field) return;
+    const mine = ++generation;
+    happened('icon', target.slug);
+    setXray(false, true);
+    take(target);
     mode = matchMedia(PHONE).matches ? 'sheet' : 'dialog';
     dialog.dataset.mode = mode;
     dialog.classList.toggle('cz-sheet', mode === 'sheet');
-    field.lend(target);
     if (mode === 'sheet') {
       const behaviour = sheet(dialog);
       // The sheet carries the icon down as it goes; the icon is home the moment the sheet has left the screen, which is
@@ -419,7 +482,10 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
         behaviour();
       };
       command('show-modal', target.button);
-    } else dialog.showModal();
+    } else {
+      dialog.showModal();
+      hold();
+    }
     // The stage takes the focus itself: a screen reader hears its name and summary, and Tab goes on to Close.
     dialog.focus({ preventScroll: true });
     corners = [radius(target.button) || 16, radius(surface) || 30];
@@ -439,11 +505,42 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       .then(() => {
         if (mine !== generation || !flyer.childElementCount) return;
         land();
-        // It arrives and plays once, so its motion shows without a hover.
-        const svg = drawn();
-        if (svg && look.plays !== 'loop' && !xray && !player.busy()) replay(svg);
+        show();
       });
   };
+
+  /** Goes on to the icon beside the open one. */
+  function step(by: 1 | -1): void {
+    const target = neighbour(field?.list() ?? [], by);
+    if (!dialog.open || closing || !icon || !field || !target || target.slug === icon.slug) return;
+    const mine = ++generation;
+    // One still flying in from the field has arrived.
+    if (flyer.childElementCount) {
+      flight.jump(1);
+      land();
+    }
+    field.restore(icon, false);
+    const words = take(target);
+    // The page behind goes along, so the icon flies home to a place that can be seen.
+    field.reveal(target);
+    announce(`${target.name}, ${words}`);
+    for (const part of [name, summary, motion]) void transitionPanel(part, by);
+    void strip.move(by).then(() => {
+      if (mine !== generation) return;
+      // Those only passed on the way were not opened.
+      happened('icon', target.slug);
+      show();
+    });
+  }
+  for (const button of steps) button.addEventListener('click', () => step(button.dataset.iconStep === '1' ? 1 : -1));
+  dialog.addEventListener('keydown', (event) => {
+    const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : null;
+    if (!by || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    // A slider, a choice, the colours and code wider than its box have a use of their own for the arrows.
+    if (event.target instanceof Element && event.target.closest('input, [role="toolbar"], .docs-pre')) return;
+    event.preventDefault();
+    step(by);
+  });
 
   const close = (): void => {
     if (!dialog.open || closing) return;
@@ -452,6 +549,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
       return;
     }
     closing = true;
+    strip.land();
     const mine = ++generation;
     if (calm() || !icon) {
       landed = true;
@@ -500,6 +598,8 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     surface.style.removeProperty('border-radius');
     body.style.removeProperty('clip-path');
     dialog.style.removeProperty('--stage-open');
+    dialog.style.removeProperty('margin-block');
+    strip.land();
     detach?.();
     detach = null;
     dialog.classList.remove('cz-sheet');
