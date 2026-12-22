@@ -1,7 +1,8 @@
 import { code, names, note } from '../render.ts';
 import type { Guide } from '../types.ts';
 
-const COMMANDS: readonly (readonly [string, string])[] = [
+/** Every command with what it does, `add <items...>` as the help writes it. */
+export const COMMANDS: readonly (readonly [string, string])[] = [
   ['init', 'Sets up crumza.json, the core and your brand in theme.css; with --tailwind, tailwind.css too.'],
   [
     'add <items...>',

@@ -1,8 +1,8 @@
 /**
- * Checks that the docs pages say what the code does: each page's props against the React prop types, its `data-*`
- * attributes and events against the behaviours, its keyboard table against the key handlers, and its add line against
- * what its examples use. Each check returns its problems in words, none when the page is right. A unit test runs them
- * in CI, so a page cannot drift from its component unnoticed.
+ * Checks that the docs pages say what the code does: each page's props and their defaults against the React code, its
+ * `data-*` attributes and events against the behaviours, its keyboard table against the key handlers, and its add line
+ * against what its examples use. Each check returns its problems in words, none when the page is right. A unit test
+ * runs them in CI, so a page cannot drift from its component unnoticed.
  */
 
 import { addItems, kit, needs } from './kit.ts';
@@ -214,6 +214,25 @@ export function checkProps(doc: ComponentDoc, pages: readonly string[] = [doc.sl
   return problems;
 }
 
+/**
+ * Defaults the props table gives that the code writes otherwise, where a component takes its props: `{ delay = 500 }`.
+ * Only plain values are compared; a default the code works out is the page's to say in words.
+ */
+export function checkDefaults(doc: ComponentDoc): string[] {
+  const code = ownCode(named(doc), /\.tsx$/);
+  return (doc.props ?? []).flatMap(({ name, fallback }) => {
+    const prop = /^\w+(?=$| \()/.exec(name)?.[0];
+    if (!prop || fallback === undefined) return [];
+    const written = [
+      ...code.matchAll(new RegExp(`[{,]\\s*${prop}(?:: \\w+)? = ('[^']*'|[\\d.]+|true|false|null)`, 'g')),
+    ].map((match) => (match[1] ?? '').replaceAll("'", ''));
+    if (written.length === 0 || written.includes(decode(fallback))) return [];
+    return [
+      `${doc.slug}: the props table says ${prop} is ${fallback} by default, and the code ${written.join(' or ')}.`,
+    ];
+  });
+}
+
 const kebab = (name: string): string => `data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
 /** The `data-*` attributes code reads and writes, in each of the ways it can. */
@@ -397,6 +416,7 @@ export function drift(docs: readonly ComponentDoc[]): string[] {
   const pages = docs.map((doc) => doc.slug);
   return docs.flatMap((doc) => [
     ...checkProps(doc, pages),
+    ...checkDefaults(doc),
     ...checkAttributes(doc),
     ...checkEvents(doc),
     ...checkKeyboard(doc),

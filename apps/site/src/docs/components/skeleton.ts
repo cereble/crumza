@@ -1,3 +1,4 @@
+import { styleValue } from '../reference.ts';
 import type { ComponentDoc } from '../types.ts';
 
 export const skeleton: ComponentDoc = {
@@ -75,6 +76,6 @@ export function Example() {
   ],
   notes: [
     'Render the placeholders while the data loads, and the content in their place once it arrives. The light goes with them: there is nothing to switch off.',
-    "The light crosses the block every 1.8 seconds. The corners take the theme's small radius and corner shape; a stand-in for a 32 px avatar takes <code>var(--cz-radius-md)</code>, as the avatar does.",
+    `The light crosses the block every ${styleValue('core/tokens.css', '--cz-loop')}. The corners take the theme's small radius and corner shape; a stand-in for a 32 px avatar takes <code>var(--cz-radius-md)</code>, as the avatar does.`,
   ],
 };

@@ -242,6 +242,18 @@ export function stringConstant(path: string, name: string): string | undefined {
   return ok && !text.includes('${') ? text : undefined;
 }
 
+/**
+ * What a stylesheet of the kit gives a property first, in words: `width: 288px` reads "288 px" and `--cz-loop: 1.4s`
+ * "1.4 seconds". Pages that state a size or a time take it from here, so they follow the stylesheet.
+ */
+export function styleValue(path: string, property: string): string {
+  const value = new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`).exec(kit().source(path))?.[1]?.trim();
+  if (!value) throw new Error(`${path} gives ${property} no value.`);
+  return value.replace(/^([\d.]+)(px|ms|s)$/, (_, number: string, unit: string) =>
+    unit === 's' ? `${number} seconds` : `${number} ${unit}`,
+  );
+}
+
 /** A name declared in a file, exported or not. */
 export function declared(path: string, name: string): ExportDoc | undefined {
   const src = kit().source(path);

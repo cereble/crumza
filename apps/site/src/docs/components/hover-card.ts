@@ -1,4 +1,7 @@
+import { styleValue } from '../reference.ts';
 import type { ComponentDoc } from '../types.ts';
+
+const size = (property: string): string => styleValue('components/hover-card.css', property);
 
 export const hoverCard: ComponentDoc = {
   slug: 'hover-card',
@@ -99,7 +102,7 @@ export function Example() {
     'Focus can move from the link into the card and back, and the card stays while it does. Put the card right after its link, so Tab reaches it next.',
   ],
   notes: [
-    '<code>HoverCard</code> holds the state and draws nothing. <code>HoverCardTrigger</code> is the link, with the <code>cz-link</code> look, and <code>HoverCardContent</code> is the card: 272 px wide, its children in a column 10 px apart.',
+    `<code>HoverCard</code> holds the state and draws nothing. <code>HoverCardTrigger</code> is the link, with the <code>cz-link</code> look, and <code>HoverCardContent</code> is the card: ${size('width')} wide, its children in a column ${size('gap')} apart.`,
     'The card grows out of the link and stays while the pointer is on the link or on the card.',
   ],
 };
