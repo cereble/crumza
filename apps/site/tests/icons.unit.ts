@@ -22,6 +22,8 @@ test('every icon has a slug of its own, its three kit files and a registry item 
     for (const ext of ['css', 'tsx', 'ts']) {
       if (!existsSync(new URL(`src/icons/${doc.slug}.${ext}`, kit))) wrong.push(`${doc.slug}.${ext} is missing`);
     }
+    // A name and one more word leave an icon that people look for by another word unfound.
+    if (new Set(doc.tags).size < 3) wrong.push(`${doc.slug} has fewer than three search words`);
     const description = described.get(`icon-${doc.slug}`);
     if (description === undefined) wrong.push(`icon-${doc.slug} is not in the registry`);
     else if (description !== doc.summary) wrong.push(`icon-${doc.slug} describes itself otherwise`);

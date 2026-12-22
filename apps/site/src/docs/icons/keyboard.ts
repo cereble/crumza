@@ -5,6 +5,6 @@ export const keyboard: IconDoc = {
   name: 'Keyboard',
   group: 'Devices',
   summary: 'Opens the on-screen keyboard.',
-  tags: ['keyboard', 'screen'],
+  tags: ['keyboard', 'screen', 'typing', 'keys', 'input', 'device'],
   motion: 'The keystrokes move inward from both sides and finish on the space bar.',
 };

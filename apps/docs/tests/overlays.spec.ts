@@ -437,6 +437,8 @@ test('sheet and toast: a press of the right button takes hold of neither', async
         const box = element.getBoundingClientRect();
         return [Math.round(box.x), Math.round(box.y)];
       });
+    // Its entrance has ended, and a spring that moves it in script has come to rest.
+    await motionEnds(part);
     await holdsStill(part);
     const box = await part.boundingBox();
     if (!box) throw new Error(`no ${selector}`);

@@ -319,7 +319,10 @@ test.describe('on a narrow touch screen', () => {
   });
 
   test("a tap on the dimmed page only closes the sheet, even over a chip's remove button", async ({ page }) => {
-    await page.locator('#multi-select').scrollIntoViewIfNeeded();
+    // Near the top of the window, so the chip is over the dimmed page and not under the sheet.
+    await page.locator('#labels-trigger').evaluate((trigger) => {
+      window.scrollBy(0, trigger.getBoundingClientRect().top - 120);
+    });
     const chips = page.locator('#multi-select .cz-chip-input-item:not([data-leaving])');
     const box = await page.getByRole('button', { name: 'Remove Design' }).boundingBox();
     if (!box) throw new Error('no chip');
