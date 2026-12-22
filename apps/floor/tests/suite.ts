@@ -531,31 +531,34 @@ export function floorSuite(engine: Engine): void {
       const item = '.cz-accordion[data-exclusive] > details:nth-of-type(2)';
       await page.$eval(item, (element) => element.scrollIntoView({ block: 'center' }));
       await rest(page);
-      // Heights read every frame from the press until the panel rests, so a jump without motion shows.
-      const watch = (): Promise<number[]> =>
-        page.$eval(
-          item,
-          async (details, patience) => {
-            const panel = details.querySelector('.cz-accordion-panel');
-            const heights: number[] = [];
-            const until = performance.now() + patience;
+      // Heights read on every frame from the press until the panel rests, so a jump without motion shows. The page waits
+      // for the press itself: told to start after it, a busy machine would miss most of the motion.
+      const press = async (): Promise<number[]> => {
+        await page.$eval(item, (details) => {
+          const panel = details.querySelector('.cz-accordion-panel');
+          const recording = { heights: [] as number[], done: false };
+          Object.assign(window, { recording });
+          const { heights } = recording;
+          let still = 0;
+          let moved = false;
+          const read = (): void => {
+            const height = panel?.getBoundingClientRect().height ?? -1;
+            const last = heights.at(-1);
+            if (last !== undefined && last !== height) moved = true;
+            still = last === height ? still + 1 : 0;
+            heights.push(height);
             // Done once the height has changed and then held for a few frames: a motion may start a frame late.
-            let still = 0;
-            let moved = false;
-            while (performance.now() < until && !(moved && still >= 4)) {
-              await new Promise((resolve) => requestAnimationFrame(resolve));
-              const height = panel?.getBoundingClientRect().height ?? -1;
-              const last = heights.at(-1);
-              if (last !== undefined && last !== height) moved = true;
-              still = last === height ? still + 1 : 0;
-              heights.push(height);
-            }
-            return heights;
-          },
-          PATIENCE,
-        );
-      await page.click(`${item} > summary`);
-      const opening = await watch();
+            recording.done = moved && still >= 4;
+            if (!recording.done) requestAnimationFrame(read);
+          };
+          details.addEventListener('click', read, { once: true });
+        });
+        await page.click(`${item} > summary`);
+        type Recorder = { readonly recording: { readonly heights: number[]; readonly done: boolean } };
+        await page.waitForFunction(() => (window as unknown as Recorder).recording.done);
+        return page.evaluate(() => (window as unknown as Recorder).recording.heights);
+      };
+      const opening = await press();
       const content = await page.$eval(`${item} .cz-accordion-body`, (body) => body.getBoundingClientRect().height);
       const full = opening.at(-1) ?? -1;
       assert.ok(content > 0 && Math.abs(full - content) <= 1, `opens to its content, ${full} for ${content}`);
@@ -563,8 +566,7 @@ export function floorSuite(engine: Engine): void {
         opening.some((height) => height > 1 && height < full - 1),
         'it grows rather than jumps',
       );
-      await page.click(`${item} > summary`);
-      const closing = await watch();
+      const closing = await press();
       // The motion ends at nothing; the closed item may then lay out its hidden panel again, as newer engines do.
       const end = closing.indexOf(0);
       assert.ok(
