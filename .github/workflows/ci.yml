@@ -2,7 +2,8 @@ name: CI
 
 # A pull request runs lint, types and the unit tests, and of the slow checks those that its changes can break
 # (.github/scripts/affected.ts). Main runs them all on every commit, which is what a release waits for. Each browser
-# suite is shared out over several machines, so none takes much longer than the others.
+# suite is shared out over several machines, so none takes much longer than the others, and runs in Playwright's own
+# image, which holds the browsers and the system libraries they need: nothing is downloaded but our dependencies.
 on:
   push:
     branches: [main]
@@ -23,6 +24,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       checks: ${{ steps.affected.outputs.checks }}
+      playwright: ${{ steps.affected.outputs.playwright }}
     steps:
       # A pull request is checked out as its merge with main: that commit and its two parents are enough to compare.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -106,7 +108,14 @@ jobs:
     needs: affected
     if: contains(fromJSON(needs.affected.outputs.checks), 'site')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -124,12 +133,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/browser-tests
-        with:
-          suite: site
-          browsers: ${{ matrix.browser }}
-          projects: --project=${{ matrix.browser }}
-          share: ${{ matrix.share }}
+      - run: pnpm build
+      - run: pnpm --filter @crumza/site e2e --trace retain-on-failure --shard ${{ matrix.share }} --project ${{ matrix.browser }}
       - name: Upload the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -146,7 +151,14 @@ jobs:
     needs: affected
     if: contains(fromJSON(needs.affected.outputs.checks), 'docs')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -156,12 +168,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/browser-tests
-        with:
-          suite: docs
-          browsers: chromium
-          projects: --project=chromium
-          share: ${{ matrix.share }}
+      - run: pnpm build
+      - run: pnpm --filter @crumza/docs e2e --trace retain-on-failure --shard ${{ matrix.share }} --project chromium
       - name: Upload the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -176,7 +184,14 @@ jobs:
     needs: affected
     if: contains(fromJSON(needs.affected.outputs.checks), 'docs')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -186,12 +201,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/browser-tests
-        with:
-          suite: docs
-          browsers: webkit firefox
-          projects: --project=webkit --project=firefox
-          share: ${{ matrix.share }}
+      - run: pnpm build
+      - run: pnpm --filter @crumza/docs e2e --trace retain-on-failure --shard ${{ matrix.share }} --project webkit --project firefox
       - name: Upload the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -206,7 +217,14 @@ jobs:
     needs: affected
     if: contains(fromJSON(needs.affected.outputs.checks), 'react')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -216,11 +234,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/browser-tests
-        with:
-          suite: react
-          browsers: chromium webkit
-          share: ${{ matrix.share }}
+      - run: pnpm build
+      - run: pnpm --filter @crumza/react-check e2e --trace retain-on-failure --shard ${{ matrix.share }}
       - name: Upload the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -236,9 +251,17 @@ jobs:
     name: Oldest browsers (${{ matrix.name }})
     needs: affected
     if: contains(fromJSON(needs.affected.outputs.checks), 'floor')
-    # The newest Ubuntu the floor's two Playwright releases have browser builds for.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.affected.outputs.playwright }}-noble
+      # Chromium runs out of shared memory otherwise.
+      options: --ipc=host
+    env:
+      # The old browsers are kept apart from the image's own.
+      PLAYWRIGHT_BROWSERS_PATH: /opt/floor-browsers
+      # The image's user is root, whose home Firefox insists on.
+      HOME: /root
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -269,18 +292,15 @@ jobs:
         id: browsers
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/ms-playwright
+          path: /opt/floor-browsers
           key: playwright-floor-${{ runner.os }}-${{ runner.arch }}-${{ steps.floor.outputs.chromium }}-${{ steps.floor.outputs.gecko-webkit }}
-      # The system libraries come from the workspace's own Playwright, which knows this Ubuntu; the floor's older
-      # Playwright releases would ask for packages it has renamed, so they only download their browser builds.
-      - run: pnpm exec playwright install-deps chromium firefox webkit
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: pnpm --filter @crumza/floor browsers
       - name: Keep the floor browsers
         if: github.ref == 'refs/heads/main' && steps.browsers.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/ms-playwright
+          path: /opt/floor-browsers
           key: ${{ steps.browsers.outputs.cache-primary-key }}
       - run: ${{ matrix.run }}
       - name: Upload the traces of failed tests

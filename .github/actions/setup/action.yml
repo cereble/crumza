@@ -17,3 +17,6 @@ runs:
         cache: pnpm
     - run: pnpm install --frozen-lockfile
       shell: bash
+    # Inside an image the checkout belongs to another user, and git refuses to read it until told that it may.
+    - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      shell: bash

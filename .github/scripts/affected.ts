@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 
 /*
  * Which checks a pull request needs. Lint, types and the unit tests always run, so this names only the slow ones: the
@@ -50,5 +50,10 @@ if (import.meta.main) {
   console.log(
     files ? `${files.length} changed files need: ${checks.join(', ') || 'no slow check'}` : 'Everything runs.',
   );
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `checks=${JSON.stringify(checks)}\n`);
+  // The browser suites run in Playwright's own image, of the version the workspace has.
+  const { devDependencies } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+    devDependencies: Record<string, string>;
+  };
+  const outputs = [`checks=${JSON.stringify(checks)}`, `playwright=${devDependencies['@playwright/test']}`];
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${outputs.join('\n')}\n`);
 }
