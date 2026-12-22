@@ -1,0 +1,55 @@
+name: Run a share of a browser suite
+description: Builds everything, installs the browsers and runs one machine's share of a suite. Set up the workspace first.
+
+inputs:
+  suite:
+    description: The app in apps/ whose suite runs
+    required: true
+  browsers:
+    description: The browsers it needs, one word each
+    required: true
+  projects:
+    description: The Playwright projects to run, one flag each; all of them when empty
+    default: ""
+  share:
+    description: Which share of the suite this machine runs, as 1/4
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - run: pnpm build
+      shell: bash
+    - name: Read the Playwright version
+      id: playwright
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: echo "key=playwright-$RUNNER_OS-$(pnpm exec playwright --version | cut -d ' ' -f 2)-${BROWSERS// /-}" >>"$GITHUB_OUTPUT"
+      shell: bash
+    - name: Bring back the browsers
+      id: browsers
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.playwright.outputs.key }}
+    # From the cache the browsers come without the system libraries they need.
+    - env:
+        BROWSERS: ${{ inputs.browsers }}
+        INSTALL: ${{ steps.browsers.outputs.cache-hit == 'true' && 'install-deps' || 'install --with-deps' }}
+      # Both are left without quotes, to fall into their words.
+      run: pnpm exec playwright $INSTALL $BROWSERS
+      shell: bash
+    # Only main keeps them, for every pull request to use; one kept by a pull request would serve that one alone.
+    - name: Keep the browsers
+      if: github.ref == 'refs/heads/main' && steps.browsers.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.playwright.outputs.key }}
+    - env:
+        PROJECTS: ${{ inputs.projects }}
+        SHARE: ${{ inputs.share }}
+        SUITE: ${{ inputs.suite }}
+      # The projects are left without quotes, to fall into their flags, or into none for a suite that runs them all.
+      run: pnpm --dir "apps/$SUITE" run e2e --trace retain-on-failure --shard "$SHARE" $PROJECTS
+      shell: bash

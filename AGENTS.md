@@ -58,6 +58,9 @@
   WebKit. The browser tests fail on any border, shadow, focus ring, off-scale type, weak contrast or invisible focus,
   and on any page that breaks a word inside itself, scrolls sideways or shows an empty table column. Before a push, run
   the CI workflow under Linux with act as well: Linux wraps text differently, and the house rules test catches it.
+- CI leaves out the browser suites a pull request cannot break. An app that starts to import from another needs a rule in
+  `.github/scripts/affected.ts`; its test names the files that have none. Every browser test stands alone, in any order,
+  since CI shares each suite out over several machines.
 - Touch: hover belongs to a mouse or a pen. Every `:hover` style sits inside `@media (hover: hover)`, and hover-driven
   motion (plates, tooltips, peeks, hover cards, menu bars) ignores `pointerType` touch; under a finger a plate moves
   only when the choice does. Every pressable control answers touch-down in the first frame with `:active` on the

@@ -21,6 +21,11 @@ component on one page.
 Linux wraps text differently from macOS, and the house rules test catches it. If you can, run the CI workflow under
 Linux with [act](https://github.com/nektos/act) before you push.
 
+On a pull request, CI always runs lint, types and the unit tests, and of the browser suites only those your change can
+break: a change to the website runs the website's, a change to the kit runs them all. `.github/scripts/affected.ts` holds
+the rules, and a unit test fails when one app starts to import from another without a rule for it. Main runs everything on
+every commit, and a release waits for that.
+
 ### The browser floor
 
 The oldest browsers Crumza supports are set once, in `packages/ui/browsers.json`: the builds target them, the READMEs

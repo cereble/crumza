@@ -7,6 +7,8 @@ const viewport = { width: 1360, height: 900 };
 /** What the browser suites of the docs, React and site apps have in common; each adds what it alone needs. */
 export const suite = {
   testDir: 'tests',
+  // Every test stands alone, so CI can share a suite out over machines test by test rather than file by file.
+  fullyParallel: true,
   forbidOnly: ci,
   // One retry in CI shows whether a failure repeats, and keeps a trace of the first try; a test that fails and then
   // passes still fails the run, so a flaky test is fixed, not hidden.
