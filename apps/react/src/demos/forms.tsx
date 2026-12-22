@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Button } from '../crumza/components/button';
 import { Checkbox, Radio, RadioGroup } from '../crumza/components/checkbox';
+import { isEmail } from '../crumza/components/chip-list';
 import { Field } from '../crumza/components/field';
 import { Input, InputClear } from '../crumza/components/input';
 import { Slider } from '../crumza/components/slider';
 import { Switch } from '../crumza/components/switch';
 import type { Demo } from './index.tsx';
 
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const validEmail = (value: string): boolean => value === '' || EMAIL.test(value);
+const validEmail = (value: string): boolean => value === '' || isEmail(value);
 
 function FieldDemo() {
   const [email, setEmail] = useState('asha@');

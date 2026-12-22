@@ -388,3 +388,42 @@ test('a sortable item drags after a long press, while a quick swipe scrolls', as
     .evaluateAll((slides) => slides.findIndex((slide) => slide.hasAttribute('data-first')));
   expect(index).toBeGreaterThan(0);
 });
+
+test('a finger that rests on an area opens its context menu; a second finger makes it a pinch, which opens none', async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright moves a finger only in Chromium');
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  const area = page.locator('[data-cz-contextmenu="context-actions"]');
+  await area.scrollIntoViewIfNeeded();
+  const box = await area.boundingBox();
+  if (!box) throw new Error('no area');
+  const cdp = await page.context().newCDPSession(page);
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const touch = (type: 'touchStart' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const isOpen = (): Promise<boolean> =>
+    page.evaluate(() => document.getElementById('context-actions')?.matches(':popover-open') ?? false);
+  await touch('touchStart', [{ x: x - 40, y, id: 0 }]);
+  await touch('touchStart', [
+    { x: x - 40, y, id: 0 },
+    { x: x + 40, y, id: 1 },
+  ]);
+  // Longer than a press must rest: a menu the first finger still asked for would be open by then.
+  const opened = await page.evaluate(async () => {
+    const menu = document.getElementById('context-actions');
+    for (const until = performance.now() + 900; performance.now() < until; ) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (menu?.matches(':popover-open')) return true;
+    }
+    return false;
+  });
+  expect(opened).toBe(false);
+  await touch('touchEnd', []);
+  await touch('touchStart', [{ x, y, id: 0 }]);
+  await expect.poll(isOpen).toBe(true);
+  await touch('touchEnd', []);
+  expect(await isOpen()).toBe(true);
+});

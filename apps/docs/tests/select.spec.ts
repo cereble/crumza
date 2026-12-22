@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test';
-import { holdsStill, motionEnds, openDocs } from './page.ts';
+import { holdsStill, motionEnds, openDocs, said } from './page.ts';
 
 test.beforeEach(async ({ page }) => {
   await openDocs(page);
@@ -166,7 +166,7 @@ test('a multi select toggles values while its list stays open; chips come and go
   await expect(trigger).toBeFocused();
   // The count is said in the page's one status region, which says changes made close together at once: the last is
   // the count now.
-  await expect(page.locator('.cz-sr[aria-live="polite"][aria-atomic="true"]')).toHaveText(/(^| )4 chosen$/);
+  await expect(said(page)).toHaveText(/(^| )4 chosen$/);
   await page.keyboard.press('Backspace');
   await expect(chips).toHaveText(['Research', 'Bug', 'Security']);
   await page.getByRole('button', { name: 'Remove Bug' }).click();

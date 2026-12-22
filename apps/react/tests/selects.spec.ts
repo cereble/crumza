@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { openPage, said } from './page.ts';
 
 /** The list a trigger opens. */
 const listOf = async (page: Page, trigger: Locator): Promise<Locator> =>
@@ -88,7 +88,7 @@ test('multi select: options toggle while the list stays open, chips come and go,
   await expect(labels).toHaveAccessibleName('Labels 3 chosen');
   // The count is said in the page's one status region, which says changes made close together at once: the last is
   // the count now.
-  await expect(page.locator('.cz-sr[aria-live="polite"][aria-atomic="true"]')).toHaveText(/(^| )3 chosen$/);
+  await expect(said(page)).toHaveText(/(^| )3 chosen$/);
   await page.keyboard.press('Backspace');
   await expect(page.locator('#multi-select-value')).toHaveText('design research');
   await page.getByRole('button', { name: 'Remove Design' }).click();

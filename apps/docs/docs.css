@@ -144,13 +144,6 @@
   font-size: var(--cz-small);
   line-height: var(--cz-leading-small);
 }
-.doc-props td:first-child {
-  font-weight: var(--cz-w-label);
-  white-space: nowrap;
-}
-.doc-props td:nth-child(2) {
-  color: var(--cz-ink-2);
-}
 .doc-value {
   min-width: 4ch;
   color: var(--cz-ink-2);
@@ -164,9 +157,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.doc-skeleton-part[hidden] {
-  display: none;
 }
 .doc-skeleton-lines {
   display: grid;
@@ -186,15 +176,6 @@
   .doc-main {
     gap: 40px;
     padding-block-end: 0;
-  }
-}
-@media (max-width: 600px) {
-  .doc-props td:first-child {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .doc-props :is(th, td) {
-    padding-inline: 8px;
   }
 }
 

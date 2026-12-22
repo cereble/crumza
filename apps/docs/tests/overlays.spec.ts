@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { addMarkup as add, motionEnds, openDocs } from './page.ts';
+import { addMarkup as add, holdsStill, motionEnds, nextFrame, openDocs, said } from './page.ts';
 
 // Dialogs, toasts, hover cards, tabs, the command palette, the accordion and the activity bar on the docs page, at
 // their edges: nested dialogs, a cancel with a required field, toasts that follow the top dialog, Escape owned by what
@@ -414,4 +414,49 @@ test('popover and menu: data-side and data-align choose the side of the trigger 
   if (!centre) return;
   expect(centre.p.top).toBeGreaterThanOrEqual(centre.t.bottom);
   expect(Math.abs(centre.p.left + centre.p.right - (centre.t.left + centre.t.right)) / 2).toBeLessThan(2);
+});
+
+test('command palette: it says when nothing matches, and Ctrl+Shift+K is left to the page', async ({ page }) => {
+  await openDocs(page);
+  await page.keyboard.press('Control+Shift+K');
+  await nextFrame(page);
+  expect(await isOpen(page, 'command')).toBe(false);
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#command')).toBeVisible();
+  await page.keyboard.type('zzz');
+  await expect(said(page)).toContainText('Nothing matches. Try another word.');
+});
+
+test('sheet and toast: a press of the right button takes hold of neither', async ({ page }) => {
+  await openDocs(page);
+  /** Presses the right button on the middle of a part, moves on and lets go; gives where the part was before and after. */
+  const pull = async (selector: string, dx: number, dy: number): Promise<[number, number][]> => {
+    const part = page.locator(selector);
+    const at = (): Promise<[number, number]> =>
+      part.evaluate((element): [number, number] => {
+        const box = element.getBoundingClientRect();
+        return [Math.round(box.x), Math.round(box.y)];
+      });
+    await holdsStill(part);
+    const box = await part.boundingBox();
+    if (!box) throw new Error(`no ${selector}`);
+    const [x, y] = [box.x + box.width / 2, box.y + 8];
+    const before = await at();
+    await page.mouse.move(x, y);
+    await page.mouse.down({ button: 'right' });
+    await page.mouse.move(x + dx, y + dy, { steps: 4 });
+    await nextFrame(page);
+    const after = await at();
+    await page.mouse.up({ button: 'right' });
+    return [before, after];
+  };
+  await page.locator('#sheet').scrollIntoViewIfNeeded();
+  await page.click('[commandfor="sheet-bottom"]');
+  const [sheet, pulled] = await pull('#sheet-bottom', 0, 160);
+  expect(pulled).toEqual(sheet);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => isOpen(page, 'sheet-bottom')).toBe(false);
+  await page.click('[data-toast-action="Undo"]');
+  const [toast, dragged] = await pull('.cz-toast', 60, 0);
+  expect(dragged).toEqual(toast);
 });
