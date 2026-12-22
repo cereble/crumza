@@ -68,6 +68,10 @@ function styles(name: string): string {
    <label><input type="radio" data-icon-style name="${name}" value="fill">${glyph('circle', 16).replace('<svg ', '<svg data-variant="fill" ')}Solid</label>
  </div>`;
 }
+/** An arrow to the icon before or after: one pair stands outside the stage, another beside Close where it is a sheet. */
+const arrow = (by: 1 | -1, place: 'icon-step' | 'icon-turn'): string =>
+  `<button type="button" class="cz-button ${place}" data-variant="ghost" data-tone="neutral" data-icon aria-label="${by < 0 ? 'Previous' : 'Next'} icon" data-icon-step="${by}">${glyph(by < 0 ? 'chevron-left' : 'chevron-right', 20)}</button>`;
+
 function stage(doc: IconDoc, revision: string): string {
   const source: IconSource = {
     slug: doc.slug,
@@ -78,10 +82,16 @@ function stage(doc: IconDoc, revision: string): string {
   return `<dialog class="icon-stage" aria-labelledby="icon-stage-name" aria-describedby="icon-stage-summary" data-icon-stage data-icon-revision="${revision}" data-icon-data="${STAGE_DATA}" tabindex="-1" autofocus>
   <span class="icon-stage-surface" aria-hidden="true"></span>
   <span class="cz-sheet-grabber" aria-hidden="true"></span>
+  ${arrow(-1, 'icon-step')}
+  ${arrow(1, 'icon-step')}
   <div class="icon-stage-body">
     <header class="icon-stage-head" data-stagger>
       <h2 id="icon-stage-name" data-icon-name>${doc.name}</h2>
-      <button type="button" class="cz-button icon-stage-close" data-variant="ghost" data-tone="neutral" data-icon aria-label="Close" data-icon-close>${glyph('x', 18)}</button>
+      <div class="icon-stage-tools">
+        ${arrow(-1, 'icon-turn')}
+        ${arrow(1, 'icon-turn')}
+        <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-icon aria-label="Close" data-icon-close>${glyph('x', 18)}</button>
+      </div>
     </header>
     <p class="icon-stage-summary" id="icon-stage-summary" data-icon-summary data-stagger>${doc.summary}</p>
     <div class="icon-stage-show">
@@ -90,8 +100,6 @@ function stage(doc: IconDoc, revision: string): string {
         <span class="icon-well-glyph" data-icon-big>${compact(iconSvg(doc, { size: STAGE_LOOK.size }))}</span>
         <span class="icon-xray" data-icon-xray hidden></span>
       </button>
-      <button type="button" class="cz-button icon-step" data-variant="ghost" data-tone="neutral" data-icon aria-label="Previous icon" data-icon-step="-1">${glyph('chevron-left', 20)}</button>
-      <button type="button" class="cz-button icon-step" data-variant="ghost" data-tone="neutral" data-icon aria-label="Next icon" data-icon-step="1">${glyph('chevron-right', 20)}</button>
       <div class="icon-timeline">
         <button type="button" class="cz-button" data-icon data-variant="ghost" data-tone="neutral" aria-label="Play preview" data-icon-playback>
           <svg class="cz-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.25Q6 3 8 4.1L20 11q1.7 1 0 2L8 19.9q-2 1.1-2-1.15Z"/><path d="M8 5v14M16 5v14"/></svg>
