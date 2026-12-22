@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { addMarkup as add, motionEnds, openPlayground as open, openDocs } from './page.ts';
+import { addMarkup as add, motionEnds, openPlayground as open, openDocs, watchPointer } from './page.ts';
 
 // Menus, the menu bar, the context menu and the toolbar on the docs page and the desktop playground: what they do
 // with parts added later, with menus shared between areas, and what they leave behind when they are undone.
@@ -89,6 +89,25 @@ test('a context menu shared by two areas gives focus back to the one that opened
   await page.keyboard.press('Escape');
   await expect.poll(() => openMenus(page)).toEqual([]);
   await expect(page.locator('#area-a')).toBeFocused();
+});
+
+test('a menu opened from the keys puts focus on its first row, though the page moves under a mouse at rest', async ({
+  page,
+}) => {
+  await openDocs(page);
+  const trigger = page.locator('[popovertarget="menu-actions"]');
+  await watchPointer(page);
+  await trigger.hover();
+  // Between the key and the menu's opening, what Safari sends as a page scrolls under the mouse.
+  await trigger.evaluate((element) => {
+    element.addEventListener('keydown', () => {
+      const { screenX, screenY } = (window as unknown as { pointed: PointerEvent }).pointed;
+      element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, screenX, screenY }));
+    });
+  });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#menu-actions .cz-menu-item').first()).toBeFocused();
 });
 
 test('a context menu whose area is undone while it is open closes, and its popover attribute comes back', async ({

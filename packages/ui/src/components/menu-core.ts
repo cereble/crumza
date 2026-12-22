@@ -1,6 +1,6 @@
 import { anchor, closest, emit, follow, labelOf, placeBeside, rtl, selectDetail, track, unplace } from '../lib/dom.ts';
 import { composing, type KeyPress, typesText } from '../lib/keys.ts';
-import { byKeyboard, type Disposer } from '../lib/motion/env.ts';
+import { byKeyboard, type Disposer, pointerMoved } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { type RoveKey, roveIndex } from '../lib/roving.ts';
 
@@ -307,7 +307,7 @@ export function wireMenu(root: HTMLElement, hooks: MenuHooks): Disposer {
   root.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || !pointerMoved(event)) return;
       prev = now;
       now = { x: event.clientX, y: event.clientY };
       if (closest(event.target, '.cz-menu') !== root) {

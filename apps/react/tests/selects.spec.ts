@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { openPage, said } from './page.ts';
+import { keysKeepTheirOption, openPage, said } from './page.ts';
 
 /** The list a trigger opens. */
 const listOf = async (page: Page, trigger: Locator): Promise<Locator> =>
@@ -26,6 +26,26 @@ test('select: the pointer and the keys choose and tell the parent, and the field
   await page.keyboard.press('Enter');
   await expect(page.locator('#select-value')).toHaveText('ke');
   await expect(country).toBeFocused();
+});
+
+test('a mouse at rest takes no option from the keys, in a select, a combobox or the command palette', async ({
+  page,
+}) => {
+  await openPage(page);
+  const country = page.locator(
+    `[id="${await page.getByRole('combobox', { name: 'Country India' }).getAttribute('id')}"]`,
+  );
+  await country.click();
+  await keysKeepTheirOption(country, (await listOf(page, country)).getByRole('option'));
+  await page.keyboard.press('Escape');
+  const station = page.locator('#combobox-station');
+  await station.focus();
+  await page.keyboard.press('ArrowDown');
+  await keysKeepTheirOption(station, page.getByRole('listbox', { name: 'Station' }).getByRole('option'));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ControlOrMeta+k');
+  const palette = page.locator('#command-palette');
+  await keysKeepTheirOption(palette.getByRole('combobox', { name: 'Search' }), palette.getByRole('option'));
 });
 
 test('select: a search filters and Enter chooses; the form takes the values and a reset puts the first ones back', async ({

@@ -1,7 +1,17 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { PATIENCE, settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
 
-export { motionEnds, nextFrame, PATIENCE, said, settle, watchConsole } from '../../../packages/ui/tests/browser.ts';
+export {
+  keysKeepTheirOption,
+  motionEnds,
+  nextFrame,
+  PATIENCE,
+  restingMove,
+  said,
+  settle,
+  watchConsole,
+  watchPointer,
+} from '../../../packages/ui/tests/browser.ts';
 
 export const DOCS = new URL('../index.html', import.meta.url).href;
 

@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { closest, reveal } from '../lib/dom.ts';
 import { composing, typesText } from '../lib/keys.ts';
-import { byKeyboard } from '../lib/motion/env.ts';
+import { byKeyboard, pointerMoved } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { cx, useControllable, useFormReset, useLatest, useMergedRef } from '../lib/react.ts';
 import {
@@ -248,7 +248,7 @@ export function useListbox(config: ListboxOptions): Listbox {
   };
   // The pointer puts an option in hand; a finger only chooses, so the plate moves with the choice.
   const hover = (event: PointerEvent<HTMLDivElement>): void => {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch' || !pointerMoved(event.nativeEvent)) return;
     const value = closest(event.target, OPTION)?.dataset.value;
     const option = options.find((candidate) => candidate.value === value);
     if (option && !option.disabled && value !== active) {
