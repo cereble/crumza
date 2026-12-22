@@ -40,7 +40,7 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
 const NO_DATE_PICKER = 'Crumza has no date picker.';
 
 /** Parts people ask for that Crumza does not have, and the line that says so. */
-export const GAPS: Readonly<Record<string, string>> = {
+const GAPS: Readonly<Record<string, string>> = {
   date: NO_DATE_PICKER,
   'date picker': NO_DATE_PICKER,
   datepicker: NO_DATE_PICKER,
@@ -101,7 +101,7 @@ const holds = (words: readonly string[], term: readonly string[]): boolean =>
  * when at least half the terms hit, so one word the catalog does not use cannot hide everything. Words match whole:
  * a name by its parts between dashes, a title or description by its words.
  */
-export function relevance(entry: CatalogEntry, query: readonly Term[]): number {
+function relevance(entry: CatalogEntry, query: readonly Term[]): number {
   if (query.length === 0) return 1;
   const slug = query.map((term) => term.text.replaceAll(' ', '-')).join('-');
   const name = entry.name.split('-');

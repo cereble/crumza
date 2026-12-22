@@ -5,7 +5,7 @@ import { type Config, type Framework, parseConfig } from './schema.ts';
 import { CliError } from './ui.ts';
 
 export const CONFIG_FILE = 'crumza.json';
-export const SCHEMA_URL = 'https://unpkg.com/crumza/schema/config.json';
+const SCHEMA_URL = 'https://unpkg.com/crumza/schema/config.json';
 
 export interface Project {
   readonly root: string;

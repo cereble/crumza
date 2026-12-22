@@ -90,7 +90,7 @@ const exampleMarkdown = (example: Example, i: number): string[] => [
  * The command that adds what a page's examples use, so every example works after it: the page's own items, then any
  * other item an example's classes or imports need that those do not bring.
  */
-export function addLine(named: readonly string[], examples: readonly Example[]): string {
+function addLine(named: readonly string[], examples: readonly Example[]): string {
   return `npx crumza add ${addItems(named, examples).join(' ')}`;
 }
 
@@ -202,7 +202,7 @@ const LIBRARY_NOTES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** A library item's docs: what it is for, how to import it, and every export, read from its source. */
-export function libraryMarkdown(name: string): string {
+function libraryMarkdown(name: string): string {
   const item = kit().items.get(name);
   if (!item) return '';
   const modules = modulesOf(item);
@@ -344,7 +344,7 @@ function blocks(node: HtmlNode, nested = false): string[] {
 }
 
 /** HTML blocks, as the guides write them, in Markdown. */
-export const htmlMarkdown = (html: string): string => blocks(parse(html)).join('\n\n');
+const htmlMarkdown = (html: string): string => blocks(parse(html)).join('\n\n');
 
 /** A guide in Markdown: its title, its summary and each section under its own heading. */
 export function guideMarkdown(guide: Guide): string {

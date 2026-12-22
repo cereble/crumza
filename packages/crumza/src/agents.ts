@@ -346,7 +346,7 @@ export function agentsSection(config: Config, found: Setup): string {
 }
 
 /** The text with the section in it: in place of the one between the markers, or after everything else. */
-export function withSection(text: string, section: string): string {
+function withSection(text: string, section: string): string {
   const end = text.indexOf(END);
   const start = end === -1 ? -1 : text.lastIndexOf(START, end);
   if (start !== -1) return `${text.slice(0, start)}${section}${text.slice(end + END.length)}`;

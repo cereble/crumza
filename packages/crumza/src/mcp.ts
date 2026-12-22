@@ -19,7 +19,7 @@ const MODERN: readonly string[] = ['2026-07-28'];
 const HANDSHAKE: readonly string[] = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 /** The protocol versions this server speaks, newest first. It serves clients of both kinds, side by side. */
-export const PROTOCOL_VERSIONS: readonly string[] = [...MODERN, ...HANDSHAKE];
+const PROTOCOL_VERSIONS: readonly string[] = [...MODERN, ...HANDSHAKE];
 
 /** The version that took batches out of the protocol. */
 const NO_BATCHES = '2025-06-18';

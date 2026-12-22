@@ -5,7 +5,7 @@ import type { Config, Item, ItemFile } from './schema.ts';
 import { CliError } from './ui.ts';
 
 /** The files the CLI itself writes at the top of the crumza folder; no item may claim them. */
-export const RESERVED: ReadonlySet<string> = new Set([
+const RESERVED: ReadonlySet<string> = new Set([
   'crumza.css',
   'enhance.ts',
   'enhance.js',

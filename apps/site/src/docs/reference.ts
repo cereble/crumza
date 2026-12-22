@@ -129,7 +129,7 @@ function docComment(src: string, at: number): string {
 }
 
 /** The first sentence: up to a full stop that ends the text or comes before a capital or a backtick. */
-export function firstSentence(text: string): string {
+function firstSentence(text: string): string {
   const match = /^(.+?[.!?])(?=\s+[A-Z`(]|\s*$)/.exec(text);
   return (match?.[1] ?? text).trim();
 }

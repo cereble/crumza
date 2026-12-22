@@ -20,7 +20,7 @@ const CORE_ORDER = [
 export const LAYERS = '@layer crumza.tokens, crumza.base, crumza.components;';
 
 /** Every stylesheet in the folder, core first in its order, then the rest by path. */
-export function indexCss(files: readonly string[]): string {
+function indexCss(files: readonly string[]): string {
   const sheets = files.filter((file) => file.endsWith('.css') && file !== INDEX_CSS);
   const core = CORE_ORDER.filter((file) => sheets.includes(file));
   const rest = sheets.filter((file) => !CORE_ORDER.includes(file)).sort();

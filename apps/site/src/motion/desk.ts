@@ -2,7 +2,7 @@ import { byKeyboard, calm, SPRING, springEasing, transitionPanel } from '../crum
 import { choices } from './choices';
 
 // A frame may be lazy loaded after a theme or motion change.
-export function syncAppearance(frame: HTMLIFrameElement): void {
+function syncAppearance(frame: HTMLIFrameElement): void {
   const sync = () => {
     const child = frame.contentDocument?.documentElement;
     if (!child) return;

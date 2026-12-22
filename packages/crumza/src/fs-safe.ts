@@ -55,7 +55,7 @@ const code = (error: unknown): string | undefined =>
   error instanceof Error && 'code' in error ? String(error.code) : undefined;
 
 /** The most Crumza reads of one file unless told otherwise: far more than any source file or setting needs. */
-export const READ_LIMIT: number = 16 * 1024 * 1024;
+const READ_LIMIT: number = 16 * 1024 * 1024;
 
 // What the system answers when a folder on the way was swapped while it was used.
 const RACED = ['ENOENT', 'EEXIST', 'ENOTDIR', 'EINVAL', 'ELOOP'];

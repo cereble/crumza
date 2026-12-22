@@ -23,7 +23,7 @@ import {
 } from './schema.ts';
 import { CliError } from './ui.ts';
 
-export const ITEM_SCHEMA_URL = 'https://unpkg.com/crumza/schema/item.json';
+const ITEM_SCHEMA_URL = 'https://unpkg.com/crumza/schema/item.json';
 
 /** A guide: docs alone, added to the registry as an item of type `guide`, with no files. */
 export interface Guide {
@@ -96,7 +96,7 @@ export function findBin(name: string, from: string): string | undefined {
  * TypeScript's own `bin/tsc` script, found from `from` as Node finds a package, to run with `process.execPath`: not a
  * `.bin` shim, which Windows cannot start directly, and not whatever another tool put on the way up.
  */
-export function findTypeScript(from: string): string | undefined {
+function findTypeScript(from: string): string | undefined {
   try {
     const require = createRequire(join(from, 'package.json'));
     const manifest = require.resolve('typescript/package.json');

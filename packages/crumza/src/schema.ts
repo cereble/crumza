@@ -83,7 +83,7 @@ export interface Manifest {
 }
 
 /** The extensions an item's files may have: every file Crumza ships, and the twins it writes for JavaScript. */
-export const EXTENSIONS: readonly string[] = ['css', 'ts', 'tsx', 'js', 'jsx', 'svg'];
+const EXTENSIONS: readonly string[] = ['css', 'ts', 'tsx', 'js', 'jsx', 'svg'];
 
 export class SchemaError extends Error {
   override name = 'SchemaError';
@@ -289,7 +289,7 @@ export const dependencyError = (dep: string): string => `${quoted(dep)} must be 
  * An npm package an item's code imports: a name or @scope/name, with an optional version or tag, and nothing else.
  * The CLI prints these inside an install command, so no space, no shell character and no control character.
  */
-export const NPM_SPEC: RegExp = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*(@[A-Za-z0-9._^~+-]+)?$/;
+const NPM_SPEC: RegExp = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*(@[A-Za-z0-9._^~+-]+)?$/;
 
 /** Whether an item is of a kind this version does not know, as a registry built for a later one may hold. */
 const newerKind = (json: Json): boolean =>

@@ -260,7 +260,7 @@ const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([\w-]*)/;
 const OTHER_FENCES: Readonly<Record<Framework, readonly string[]>> = { react: ['html'], html: ['tsx', 'jsx'] };
 
 /** The docs without the other framework's code fences; all of them when no framework is given. */
-export function forFramework(markdown: string, framework: Framework | undefined): string {
+function forFramework(markdown: string, framework: Framework | undefined): string {
   if (!framework) return markdown;
   const drop = OTHER_FENCES[framework];
   const lines = markdown.split('\n');
