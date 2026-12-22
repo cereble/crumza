@@ -17,6 +17,12 @@ runs:
         cache: pnpm
     - run: pnpm install --frozen-lockfile
       shell: bash
-    # Inside an image the checkout belongs to another user, and git refuses to read it until told that it may.
-    - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    # In Playwright's image the checkout belongs to another user, which git refuses to read until told that it may, and
+    # text needs an ordinary face (fonts.conf).
+    - run: |
+        if [ -d /ms-playwright ]; then
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cp "$GITHUB_ACTION_PATH/fonts.conf" /etc/fonts/local.conf
+          fc-match sans-serif
+        fi
       shell: bash
