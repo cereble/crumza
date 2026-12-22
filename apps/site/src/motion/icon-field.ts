@@ -3,6 +3,7 @@ import { animate, byKeyboard, calm, EASE_OUT, glide, roll, SPRING, Spring } from
 import { swallowClick } from '../crumza/lib/motion/env';
 import { tally as countFound, inSet, nameRank, queryWords, searchTerms } from '../icon-search';
 import type { StageIcon } from '../pages/icon-showcase';
+import { happened } from '../visits';
 
 /** An icon in the field, as the stage takes it. */
 export interface FieldIcon {
@@ -671,6 +672,15 @@ export function iconField(
   };
   // Typing rearranges on the springs as it goes; a category chosen with the keys lands at once.
   query.addEventListener('input', () => choose(true));
+  // What people look for, noted once they stop typing: words that find nothing say which icon is missing.
+  let looking = 0;
+  query.addEventListener('input', () => {
+    window.clearTimeout(looking);
+    looking = window.setTimeout(() => {
+      const words = query.value.trim().toLowerCase();
+      if (words.length > 2) happened('icon-search', words, shown().length > 0 ? 1 : 0);
+    }, 1500);
+  });
   groups.addEventListener('change', (event) => {
     const radio = event.target;
     if (!(radio instanceof HTMLInputElement) || !radio.checked) return;

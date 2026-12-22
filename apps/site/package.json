@@ -6,7 +6,7 @@
     "build": "node scripts/build.ts",
     "serve": "node scripts/serve.ts",
     "test": "node --test tests/*.unit.ts",
-    "typecheck": "tsc -p tsconfig.json && node scripts/check-snippets.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json && node scripts/check-snippets.ts",
     "e2e": "playwright test",
     "deploy": "node scripts/deploy.ts"
   },

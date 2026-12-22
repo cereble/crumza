@@ -15,6 +15,7 @@ import { highlight } from '../docs/highlight';
 import { ensureMotionSheet } from '../icon-motion';
 import { htmlCode, type IconLook, type IconSource, reactCode, STAGE_LOOK } from '../pages/icon-code';
 import type { StageIcon } from '../pages/icon-showcase';
+import { happened } from '../visits';
 import { choices } from './choices';
 import type { FieldIcon, IconField } from './icon-field';
 import { iconPlayer } from './icon-player';
@@ -380,6 +381,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     if (dialog.open || !field) return;
     const mine = ++generation;
     icon = target;
+    happened('icon', target.slug);
     setXray(false, true);
     fill();
     draw();
