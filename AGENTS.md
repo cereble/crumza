@@ -1,10 +1,11 @@
 # Working on Crumza
 
-- Layout: `packages/crumza` (the `crumza` CLI, published to npm, zero runtime dependencies), `packages/ui` (every
-  item, laid out as it lands in a project: `core/`, `lib/`, `components/`, listed in `registry.json`), `apps/docs`
-  (every component on one plain HTML page, the bed for the browser tests), `apps/react` (a React project) and
-  `apps/site` (crumza.com: the home page and the docs, whose pages are data in `src/docs/`). All three take Crumza
-  through the CLI on every build. pnpm workspace, TypeScript run directly by Node 22.18 or later.
+- Layout: `packages/crumza` (the `crumza` CLI, published to npm, zero runtime dependencies), `packages/ui` (every item,
+  laid out as it lands in a project: `core/`, `lib/`, `components/`, listed in `registry.json`), `apps/docs` (every
+  component on one plain HTML page, the bed for the browser tests), `apps/react` (a React project), `apps/site`
+  (crumza.com: the home page and the docs, whose pages are data in `src/docs/`) and `apps/floor` (the checks on the
+  oldest browsers supported). The first three take Crumza through the CLI on every build. pnpm workspace, TypeScript
+  run directly by Node 22.18 or later.
 - Docs pages: a component page is a `ComponentDoc` in `apps/site/src/docs/components/<slug>.ts`; each example's HTML
   is its live preview and its HTML code, and its React module is compiled against the real components by
   `apps/site/scripts/check-snippets.ts` (part of the site's typecheck).
@@ -68,6 +69,14 @@
   `--cz-touch-row` for stacked rows), and fields type at `--cz-field-text`, 16 px, under which Safari on iPhone zooms
   in; these are the touch exceptions to the sizes above. A throw hands its release speed (`Throw`) to its spring.
   `apps/docs/tests/touch.spec.ts` pins this.
+- Forced colours (Windows contrast themes): change a part's tokens to system colours (`--cz-ink: CanvasText`,
+  `--cz-focus: Highlight`) rather than writing each state again, name the system colour on every mark a pseudo-element
+  or a gradient draws, and give a row filled with `Highlight` `forced-color-adjust: none`, or the browser draws a plate
+  over its words. `apps/docs/tests/forced-colours.spec.ts` finds every look written there and fails when one does not
+  show.
+- A plain HTML field that holds a value can be set from the page by an event dispatched on its root (`cz:value-set`,
+  `cz:color-set`). It takes the value at once and fires no change event, as a native field fires none when a script
+  sets its `value`.
 - Pages: a link in a persistent bar (`data-cz-persist`) or a list of sibling pages (`data-cz-peers`) marks its place
   the moment it is pressed and the pages fade through as peers; the forward reveal is for opening something from a
   page. A tab change never waits on the network to answer the finger.

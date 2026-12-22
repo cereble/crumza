@@ -74,6 +74,7 @@ export interface Detected {
 }
 
 // Where frameworks keep the stylesheet their root imports: Next, Vite, React Router, Astro and others.
+// Where Next.js, Vite, Astro, React Router, TanStack, Electron, Tauri and Laravel projects keep their stylesheet.
 const CSS_ENTRIES = [
   'src/app/globals.css',
   'app/globals.css',
@@ -90,6 +91,13 @@ const CSS_ENTRIES = [
   'styles/global.css',
   'app/app.css',
   'src/assets/main.css',
+  'src/styles/app.css',
+  'src/App.css',
+  'app/styles/app.css',
+  'app/tailwind.css',
+  'src/renderer/src/assets/main.css',
+  'src/renderer/index.css',
+  'resources/css/app.css',
 ];
 
 const LOCKFILES: readonly [string, PackageManager][] = [

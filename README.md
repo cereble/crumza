@@ -53,10 +53,20 @@ The markup works on its own; `enhance()` adds the motion and the keyboard handli
 [crumza.com/docs/installation](https://crumza.com/docs/installation/). Every command and option:
 [packages/crumza/README.md](packages/crumza/README.md).
 
+### Staying up to date
+
+```sh
+npx crumza@latest update
+```
+
+Crumza keeps a record of what it wrote, so `update` brings every file you have not touched to the new version and keeps
+the ones you changed, naming those that changed on both sides.
+
 ## For AI coding agents
 
 - `npx crumza view <name>` prints an item's docs: what it is for, an example in your framework, its props, keys and
   accessibility notes. `--json` gives the same for scripts.
+- `npx crumza search <words>` finds an item by what people call it, such as `dropdown`.
 - `npx crumza mcp` is an MCP server with `search`, `view`, `add` and `info`. In Claude Code:
   `claude mcp add crumza -- npx crumza mcp`.
 - `init` writes a short Crumza section into your `AGENTS.md` (and `CLAUDE.md` when you have one), between markers, so
@@ -79,6 +89,7 @@ script.
 | [`apps/docs`](apps/docs)             | Every component on one plain HTML page, the bed for the browser tests.                       |
 | [`apps/react`](apps/react)           | A React project that takes Crumza through the CLI, with the React components' browser tests. |
 | [`apps/site`](apps/site)             | crumza.com: the home page, the gallery, the showcase and the docs, built as static pages.    |
+| [`apps/floor`](apps/floor)           | The checks that run on the oldest browsers Crumza supports.                                  |
 
 ```sh
 pnpm install
