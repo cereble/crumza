@@ -102,7 +102,7 @@ jobs:
       - run: bash .github/scripts/pack-smoke.sh
 
   site:
-    name: Site (${{ matrix.share }})
+    name: Site in ${{ matrix.name }} (${{ matrix.share }})
     needs: affected
     if: contains(fromJSON(needs.affected.outputs.checks), 'site')
     runs-on: ubuntu-latest
@@ -110,7 +110,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        share: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
+        # WebKit takes more than twice as long as Chromium, so it gets more machines.
+        include:
+          - { name: Chromium, browser: chromium, share: 1/2 }
+          - { name: Chromium, browser: chromium, share: 2/2 }
+          - { name: WebKit, browser: webkit, share: 1/5 }
+          - { name: WebKit, browser: webkit, share: 2/5 }
+          - { name: WebKit, browser: webkit, share: 3/5 }
+          - { name: WebKit, browser: webkit, share: 4/5 }
+          - { name: WebKit, browser: webkit, share: 5/5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -119,7 +127,8 @@ jobs:
       - uses: ./.github/actions/browser-tests
         with:
           suite: site
-          browsers: chromium webkit
+          browsers: ${{ matrix.browser }}
+          projects: --project=${{ matrix.browser }}
           share: ${{ matrix.share }}
       - name: Upload the traces of failed tests
         if: failure()
@@ -141,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        share: [1/2, 2/2]
+        share: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,7 +180,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        share: [1/3, 2/3, 3/3]
+        share: [1/4, 2/4, 3/4, 4/4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -236,12 +245,14 @@ jobs:
         include:
           - name: each engine
             run: pnpm --filter @crumza/floor test
-          - name: docs 1/3
-            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 1/3
-          - name: docs 2/3
-            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 2/3
-          - name: docs 3/3
-            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 3/3
+          - name: docs 1/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 1/4
+          - name: docs 2/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 2/4
+          - name: docs 3/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 3/4
+          - name: docs 4/4
+            run: pnpm --filter @crumza/docs e2e:floor --trace retain-on-failure --shard 4/4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
