@@ -57,8 +57,7 @@ export interface MenuKeyContext {
  * menu (Tab), or hold the key so the focused row is not pressed (Space while a search is under way).
  */
 export type MenuStep =
-  | { readonly kind: 'move'; readonly index: number }
-  | { readonly kind: 'open' | 'back' | 'leave' | 'hold' };
+  { readonly kind: 'move'; readonly index: number } | { readonly kind: 'open' | 'back' | 'leave' | 'hold' };
 
 /** The row a word lands on: from the focused row on (past it for a new word), the first label that starts with it. */
 function findRow(labels: readonly string[], index: number, word: string): number {
@@ -99,8 +98,7 @@ export function menuKey(press: MenuKeyPress, context: MenuKeyContext): { step: M
 
 /** What a key does on a menu bar's name: move along the bar, or open its menu with focus on the first or last row. */
 export type MenubarStep =
-  | { readonly kind: 'move'; readonly index: number }
-  | { readonly kind: 'open'; readonly focus: 'first' | 'last' };
+  { readonly kind: 'move'; readonly index: number } | { readonly kind: 'open'; readonly focus: 'first' | 'last' };
 
 /** The menu bar's key map on its names: the sideways arrows (mirrored right to left), Home, End, Down, Up, Enter, Space. */
 export function menubarKey(press: RoveKey | string, index: number, count: number, rtl: boolean): MenubarStep | null {

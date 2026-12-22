@@ -167,49 +167,49 @@
    */
   @media (pointer: coarse) {
     :where(
-        .cz-button,
-        .cz-chip,
-        .cz-tab,
-        .cz-segmented > label,
-        .cz-page,
-        .cz-menubar-item,
-        .cz-ribbon-tab,
-        .cz-activity,
-        .cz-nav-action,
-        .cz-alert-close,
-        .cz-toast-action,
-        .cz-copy,
-        .cz-table-sort,
-        .cz-breadcrumbs a,
-        .cz-color-field,
-        .cz-color-chip,
-        button.cz-status-item,
-        .cz-check,
-        .cz-switch
-      ) {
+      .cz-button,
+      .cz-chip,
+      .cz-tab,
+      .cz-segmented > label,
+      .cz-page,
+      .cz-menubar-item,
+      .cz-ribbon-tab,
+      .cz-activity,
+      .cz-nav-action,
+      .cz-alert-close,
+      .cz-toast-action,
+      .cz-copy,
+      .cz-table-sort,
+      .cz-breadcrumbs a,
+      .cz-color-field,
+      .cz-color-chip,
+      button.cz-status-item,
+      .cz-check,
+      .cz-switch
+    ) {
       position: relative;
     }
     :where(
-        .cz-button,
-        .cz-chip,
-        .cz-tab,
-        .cz-segmented > label,
-        .cz-page,
-        .cz-menubar-item,
-        .cz-ribbon-tab,
-        .cz-activity,
-        .cz-nav-action,
-        .cz-alert-close,
-        .cz-toast-action,
-        .cz-copy,
-        .cz-table-sort,
-        .cz-breadcrumbs a,
-        .cz-color-field,
-        .cz-color-chip,
-        button.cz-status-item,
-        .cz-check,
-        .cz-switch
-      )::after {
+      .cz-button,
+      .cz-chip,
+      .cz-tab,
+      .cz-segmented > label,
+      .cz-page,
+      .cz-menubar-item,
+      .cz-ribbon-tab,
+      .cz-activity,
+      .cz-nav-action,
+      .cz-alert-close,
+      .cz-toast-action,
+      .cz-copy,
+      .cz-table-sort,
+      .cz-breadcrumbs a,
+      .cz-color-field,
+      .cz-color-chip,
+      button.cz-status-item,
+      .cz-check,
+      .cz-switch
+    )::after {
       content: "";
       position: absolute;
       inset: 50% auto auto 50%;
