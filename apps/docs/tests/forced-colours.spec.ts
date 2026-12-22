@@ -164,6 +164,8 @@ const missed = (page: Page, looks: readonly Look[], scope = 'body'): Promise<str
           // One wiped away or not shown yet, as an unchosen option's tick is, has nothing to show.
           if (cs.maskImage === 'none' || cs.backgroundImage !== 'none' || cs.opacity === '0') continue;
           if (!drawn(el) || !has(el, pseudo) || !['none', 'inset(0px)'].includes(cs.clipPath)) continue;
+          // A drawing seen through a mask, as the spinner's ring is, shows its own lines rather than a fill.
+          if (el instanceof SVGElement && !pseudo) continue;
           const fill = cs.backgroundColor;
           // It lies on its own box, where the part draws one before it, or on the nearest fill around it.
           const box = pseudo === '::after' && has(el, '::before') ? getComputedStyle(el, '::before') : null;
