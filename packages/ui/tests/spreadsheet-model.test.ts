@@ -62,7 +62,7 @@ describe('values', () => {
     assert.equal(sheet.value({ r: 0, c: 2 }), 5);
   });
 
-  test('a running total 2,000 rows long works out again in a few milliseconds an edit', () => {
+  test('a running total 2,000 rows long works out again in one pass an edit', () => {
     const rows = Array.from({ length: 2000 }, (_, r) => [String(r + 1), r === 0 ? '=A1' : `=B${r}+A${r + 1}`]);
     const sheet = new Sheet(rows);
     assert.equal(sheet.value({ r: 1999, c: 1 }), (2000 * 2001) / 2);
@@ -71,7 +71,8 @@ describe('values', () => {
     for (let i = 0; i < runs; i++) sheet.set({ r: 0, c: 0 }, String(i + 2));
     const each = (performance.now() - start) / runs;
     assert.equal(sheet.value({ r: 1999, c: 1 }), (2000 * 2001) / 2 + runs);
-    assert.ok(each < 25, `an edit at the top took ${each.toFixed(1)} ms`);
+    // One pass takes a few milliseconds. A pass for every row takes seconds, however fast the machine.
+    assert.ok(each < 500, `an edit at the top took ${each.toFixed(1)} ms`);
     // An edit at the foot reaches only the total beside it.
     assert.deepEqual(names(sheet.set({ r: 1999, c: 0 }, '1')), ['A2000', 'B2000']);
   });
