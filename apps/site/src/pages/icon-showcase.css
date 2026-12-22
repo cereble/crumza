@@ -368,8 +368,11 @@
  * The stage, as a dialog: one card whose surface grows out of the icon's place in the field, the icon large on its well
  * beside its name, the controls, the install command and the code. Tablets give the last two the card's whole width.
  */
-.icon-stage {
+.icon-stage,
+.icon-stage.cz-sheet {
   color: var(--cz-ink);
+  /* The tracks of its choices are a wash of the brand's ink, as the well and the code they lie on or beside are. */
+  --cz-field: var(--cz-wash);
 }
 /* It takes the focus itself when it opens, so a screen reader hears its name and Tab reaches Close first. */
 .icon-stage:focus-visible {
@@ -425,35 +428,31 @@ html:has(.icon-stage[open]:modal) {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+/* A tool, not a poster: the name reads at the size of everything else on the stage, and the icon is what is large. */
 .icon-stage-head {
+  position: relative;
   grid-area: head;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-block: -4px 6px;
+  padding-inline-end: 48px;
 }
 .icon-stage-head h2 {
-  font:
-    var(--cz-w-label) var(--site-headline) / 1.04 "Helvetica Neue",
-    Arial,
-    sans-serif;
-  font-size-adjust: from-font;
   color: var(--cz-ink);
+  font-size: var(--cz-text);
+  line-height: var(--cz-leading);
   overflow-wrap: anywhere;
 }
 .icon-stage-close {
   --cz-ani-size: 18px;
   --_icon: 18px;
-  flex: none;
-  /* Level with the name's first line, however many lines the name takes. */
-  margin-block-start: calc((var(--site-headline) * 1.04 - var(--_h)) / 2);
-  margin-inline-end: -6px;
+  position: absolute;
+  /* Level with the name, its mark in line with the edge of what lies below. */
+  inset-block-start: calc((var(--cz-leading) - var(--_h)) / 2);
+  inset-inline-end: calc((var(--_icon) - var(--_h)) / 2);
 }
 .icon-stage-summary {
   grid-area: summary;
+  padding-inline-end: 48px;
   color: var(--quiet);
-  line-height: 1.6;
+  line-height: var(--cz-leading);
 }
 .icon-stage-show {
   min-width: 0;
@@ -562,7 +561,7 @@ html:has(.icon-stage[open]:modal) {
 }
 .icon-timeline [data-running] path:first-child,
 .icon-timeline button:not([data-running]) path:last-child,
-.icon-well[data-xray] + .icon-timeline,
+.icon-well[data-xray] ~ .icon-timeline,
 [data-motion="reduce"] .icon-timeline {
   display: none;
 }
@@ -600,6 +599,9 @@ html:has(.icon-stage[open]:modal) {
   --cz-ani-cutout: var(--surface);
   background: var(--cz-ani-cutout);
   color: var(--stage-ink, var(--cz-ink));
+  /* A finger drawn across it turns to the next icon; one drawn up or down scrolls. */
+  touch-action: pan-y;
+  overflow: clip;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -620,9 +622,41 @@ html:has(.icon-stage[open]:modal) {
 .icon-well[data-xray] {
   cursor: default;
 }
-.icon-well-glyph {
+.icon-well-glyph,
+.icon-beside {
   display: grid;
+  grid-area: 1 / 1;
   place-items: center;
+}
+/* The icons before and after the open one wait at its sides (motion/icon-strip.ts), under the arrows that call them. */
+.icon-beside {
+  pointer-events: none;
+}
+.icon-well[data-xray] .icon-beside {
+  visibility: hidden;
+}
+.icon-step {
+  --_icon: 20px;
+  --cz-ani-size: 20px;
+  position: absolute;
+  inset-block-start: 50%;
+  width: 84px;
+  height: 96px;
+  padding: 0 8px;
+  color: var(--cz-ink-2);
+  translate: 0 -50%;
+}
+.icon-step[data-icon-step="-1"] {
+  left: 8px;
+  justify-content: flex-start;
+}
+.icon-step[data-icon-step="1"] {
+  right: 8px;
+  justify-content: flex-end;
+}
+.icon-place {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
 }
 .icon-show-bar {
   display: flex;
@@ -802,8 +836,9 @@ html:has(.icon-stage[open]:modal) {
   min-width: 0;
   margin: 0;
 }
+/* As high for every icon, so the stage holds still from one to the next. */
 .icon-stage-code .docs-pre {
-  max-height: 240px;
+  height: 240px;
   overflow-y: auto;
 }
 .icon-docs-link .cz-ani {
@@ -981,29 +1016,65 @@ html:has(.icon-stage[open]:modal) {
   .icon-stage.cz-sheet .icon-stage-surface {
     display: none;
   }
+  /* One screen holds what people come for: the icon, its command and every control. The words and the code follow. */
   .icon-stage.cz-sheet .icon-stage-body {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     grid-template-areas:
       "head"
       "summary"
-      "show"
-      "controls"
+      "screen"
+      "bar"
       "install"
+      "controls"
+      "motion"
+      "refresh"
       "code";
     max-height: none;
-    padding: 0;
+    padding: 8px 0 0;
     overflow: visible;
   }
-  .icon-stage.cz-sheet .icon-stage-summary {
-    margin-block-end: 16px;
+  .icon-stage.cz-sheet .icon-stage-show {
+    display: contents;
+  }
+  .icon-stage.cz-sheet .icon-screen {
+    grid-area: screen;
+    margin-block-start: 16px;
+  }
+  .icon-stage.cz-sheet .icon-show-bar {
+    grid-area: bar;
+    min-height: 48px;
+  }
+  .icon-stage.cz-sheet .icon-motion {
+    grid-area: motion;
+    min-height: 0;
+  }
+  .icon-stage.cz-sheet [data-icon-refresh] {
+    grid-area: refresh;
+    margin-block-start: 12px;
+  }
+  .icon-stage.cz-sheet .icon-install {
+    margin: 0;
+  }
+  .icon-stage.cz-sheet .icon-install .cz-copy {
+    width: 100%;
+    justify-content: space-between;
   }
   .icon-stage.cz-sheet .icon-well {
     aspect-ratio: auto;
     height: clamp(290px, 75vw, 372px);
     padding-block-end: 54px;
   }
+  /* Level with the icon, which the timeline under it lifts by half of what its padding adds. */
+  .icon-stage.cz-sheet .icon-step {
+    inset-block-start: calc(50% - 15px);
+  }
   .icon-stage.cz-sheet .icon-controls {
-    margin-block: 12px 16px;
+    gap: 0;
+    margin-block: 12px;
+  }
+  .icon-stage.cz-sheet .icon-control {
+    min-height: 44px;
   }
 }
 @media (max-width: 719.98px) and (pointer: coarse) {

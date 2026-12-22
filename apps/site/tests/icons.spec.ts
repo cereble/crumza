@@ -4,7 +4,7 @@ import { play, stop } from '../src/crumza/icons/icon';
 import { iconSvg, reactName } from '../src/docs/icons/assets.ts';
 import { ICONS } from '../src/docs/icons/index.ts';
 import { matchesIcon, searchTerms } from '../src/icon-search.ts';
-import { watchConsole } from './site-pages.ts';
+import { motionEnds, watchConsole } from './site-pages.ts';
 
 test.beforeEach(({ page }) => watchConsole(page));
 
@@ -260,6 +260,77 @@ test('the first icons play in full before any category stylesheet loads', async 
       ),
     )
     .toBe(0);
+});
+
+test('the open icon gives way to the ones beside it, in the order the field shows them', async ({ page }) => {
+  await page.goto('/icons/?q=chevron');
+  const order = await page.locator('button.icon-cell:not([hidden]) .icon-name').allTextContents();
+  expect(order.length).toBeLessThan(40);
+  const [first = '', second = '', third = ''] = order;
+  const last = order.at(-1) ?? '';
+  const stage = page.locator('[data-icon-stage]');
+  const heading = stage.getByRole('heading', { level: 2 });
+  await page.getByRole('button', { name: `${second} icon`, exact: true }).click();
+  await expect(heading).toHaveText(second);
+  await expect(stage.locator('[data-icon-place]')).toHaveText(`2 of ${order.length}`);
+
+  // The arrows at its sides say who comes, and the install command follows.
+  await stage.getByRole('button', { name: `Next icon, ${third}` }).click();
+  await expect(heading).toHaveText(third);
+  const slug = await page.locator(`.icon-cell[data-name="${third}"]`).getAttribute('data-slug');
+  await expect(stage.locator('.icon-install code')).toHaveText(`npx crumza add icon-${slug}`);
+  await motionEnds(stage);
+
+  // The keys turn too, all the way round, but a slider keeps them for itself.
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(heading).toHaveText(first);
+  await page.keyboard.press('ArrowLeft');
+  await expect(heading).toHaveText(last);
+  await stage.getByRole('slider', { name: 'Size' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(heading).toHaveText(last);
+
+  // Drawn to the left across the well, the next one comes: after the last, the first again.
+  const well = await stage.locator('[data-icon-well]').boundingBox();
+  if (!well) throw new Error('The well is not drawn');
+  const [x, y] = [well.x + well.width / 2, well.y + well.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 60, y, { steps: 4 });
+  await page.mouse.move(x - 160, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(heading).toHaveText(first);
+
+  // It goes home to the icon it ended on.
+  await page.keyboard.press('Escape');
+  await expect(stage).toBeHidden();
+  await expect(page.getByRole('button', { name: `${first} icon`, exact: true })).toBeFocused();
+});
+
+test('the open icon reads at one size, and a phone shows its command without a scroll', async ({ page }) => {
+  for (const [width, height] of [
+    [1360, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/icons/?q=heart');
+    await page.locator('button.icon-cell[data-slug="heart"]').click();
+    const stage = page.locator('[data-icon-stage]');
+    await motionEnds(stage);
+    const sizes = await stage.evaluate((dialog) => {
+      const found = new Set<string>();
+      const walker = document.createTreeWalker(dialog, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement;
+        if (node.textContent?.trim() && parent?.checkVisibility()) found.add(getComputedStyle(parent).fontSize);
+      }
+      return [...found].sort();
+    });
+    // The text size, and the small one of a choice's labels.
+    expect(sizes, `${width} px`).toEqual(['12px', '14px']);
+    await expect(stage.locator('.icon-install .cz-copy')).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test('X-ray reveals a nested stroke with reduced motion', async ({ page }) => {

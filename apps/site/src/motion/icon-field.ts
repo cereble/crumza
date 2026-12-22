@@ -18,6 +18,10 @@ export interface IconField {
   lend(icon: FieldIcon): void;
   /** Takes it back; `pop` springs it into place, for when nothing flew it home. */
   restore(icon: FieldIcon, pop: boolean): void;
+  /** The icons it shows now, in reading order. */
+  list(): readonly FieldIcon[];
+  /** Brings an icon onto the screen. */
+  reveal(icon: FieldIcon): void;
 }
 
 /** How far a pointer's ripple reaches, in pixels, and how fast it spreads, in pixels a millisecond. */
@@ -435,6 +439,15 @@ export function iconField(
     activate(cell);
     if (cell) stage.interest(cell.slug);
   });
+  /** The tools stick under the bar, so an icon is brought clear of them, not merely onto the screen. */
+  const onScreen = (button: HTMLElement): void => {
+    const clear = (root.querySelector('.icon-tools')?.getBoundingClientRect().bottom ?? 0) + 8;
+    const box = button.getBoundingClientRect();
+    if (box.top < clear) window.scrollBy({ top: box.top - clear, behavior: 'instant' });
+    else if (box.bottom > window.innerHeight - 8) {
+      window.scrollBy({ top: box.bottom - window.innerHeight + 8, behavior: 'instant' });
+    }
+  };
   field.addEventListener('keydown', (event) => {
     const cell = cellAt(event.target);
     if (!cell || event.altKey || event.metaKey) return;
@@ -458,13 +471,7 @@ export function iconField(
     activate(target);
     if (!target) return;
     target.button.focus({ preventScroll: true });
-    // The tools stick under the bar, so the icon is brought clear of them, not merely onto the screen.
-    const clear = (root.querySelector('.icon-tools')?.getBoundingClientRect().bottom ?? 0) + 8;
-    const box = target.button.getBoundingClientRect();
-    if (box.top < clear) window.scrollBy({ top: box.top - clear, behavior: 'instant' });
-    else if (box.bottom > window.innerHeight - 8) {
-      window.scrollBy({ top: box.bottom - window.innerHeight + 8, behavior: 'instant' });
-    }
+    onScreen(target.button);
   });
 
   // The set: a search by name and tags, a category, both kept in the address.
@@ -745,6 +752,8 @@ export function iconField(
   });
 
   return {
+    list: shown,
+    reveal: ({ button }) => onScreen(button),
     lend: (icon) => {
       const cell = byButton.get(icon.button);
       if (!cell) {

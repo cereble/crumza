@@ -1,5 +1,7 @@
 /* The owner's page of numbers: the figures over the line of the one that is chosen, then lists ranked by a bar. */
 .stats {
+  /* One large size, for the title and the figures alike: a dashboard is read, not announced. */
+  --site-display: 28px;
   padding-block: 40px 0;
 }
 .stats [hidden] {
