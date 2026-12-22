@@ -235,9 +235,12 @@ export function tree(root: HTMLElement): Disposer {
       const back = rtl(root) ? 'ArrowRight' : 'ArrowLeft';
       const meta = event.metaKey || event.ctrlKey;
       let next: HTMLElement | undefined;
-      // Typing goes to the next item whose name starts with the letters; a pause starts the word again.
+      let extend = event.shiftKey && multi;
+      // Typing goes to the next item whose name starts with the letters; a pause starts the word again. Shift held for
+      // a capital extends nothing.
       const spelling = typed !== '' && event.timeStamp - typedAt <= PAUSE;
       const spell = (): HTMLElement | undefined => {
+        extend = false;
         typed = spelling ? typed + event.key : event.key;
         typedAt = event.timeStamp;
         const word = typed.toLowerCase();
@@ -305,7 +308,7 @@ export function tree(root: HTMLElement): Disposer {
       if (!next) return;
       event.preventDefault();
       focusItem(next);
-      if (event.shiftKey && multi) choose(next, 'range');
+      if (extend) choose(next, 'range');
       else if (!meta) choose(next, 'only');
     },
     { signal },
