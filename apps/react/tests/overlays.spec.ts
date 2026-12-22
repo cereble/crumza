@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { motionEnds, openPage } from './page.ts';
 
 test('popover: the trigger opens it and shows data-open; Escape and a button inside close it, telling the parent', async ({
   page,
@@ -20,6 +20,8 @@ test('popover: the trigger opens it and shows data-open; Escape and a button ins
 
   await trigger.click();
   await expect(value).toHaveText('open');
+  // Its rows settle in one after another, so the button is pressed once it has come to rest.
+  await motionEnds(panel);
   await panel.getByRole('button', { name: 'Copy link' }).click();
   await expect(panel).toBeHidden();
   await expect(value).toHaveText('closed');
