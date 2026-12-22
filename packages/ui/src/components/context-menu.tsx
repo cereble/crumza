@@ -71,7 +71,8 @@ export function ContextMenu({
     if (open && at && panel) placeAt(panel, at.x, at.y, (property, value) => panel.style.setProperty(property, value));
   }, [open, at]);
 
-  useEffect(() => {
+  // What closes it is listened for from the moment it shows, so an Escape right behind the opening is not lost.
+  useLayoutEffect(() => {
     const panel = menu.current;
     if (!open || !panel) return;
     const controller = new AbortController();

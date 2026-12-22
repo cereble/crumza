@@ -108,8 +108,8 @@ export function HoverCard({ delay = 500, grace = 250, children }: HoverCardProps
       window.clearTimeout(away.current);
     };
   }, []);
-  // A shown card takes Escape and uses it up, so a dialog around it stays open.
-  useEffect(() => {
+  // A shown card takes Escape from the moment it shows, and uses it up, so a dialog around it stays open.
+  useLayoutEffect(() => {
     const card = content.current;
     if (!open || !card) return;
     return claimEscape(card, () => setOpen(false));

@@ -319,8 +319,9 @@ export function useListbox(config: ListboxOptions): Listbox {
     if (scroll.current) reveal(option, list);
     scroll.current = false;
   }, [activeId]);
-  // A press anywhere else, focus leaving the select (Tab past its last part), or the window losing focus closes it.
-  useEffect(() => {
+  // From the moment it shows, a press anywhere else, focus leaving the select (Tab past its last part), or the window
+  // losing focus closes it.
+  useLayoutEffect(() => {
     const host = root.current;
     if (!open || !host) return;
     const controller = new AbortController();
