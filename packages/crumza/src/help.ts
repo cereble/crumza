@@ -1,5 +1,6 @@
 // The command line, written once: the parser takes its options from here, and the text help and the JSON help an
 // agent reads are both drawn from the same table, so none of the three can drift from the others.
+import { quoted } from './schema.ts';
 import { accent, dim, type ErrorCode, EXIT_CODES } from './ui.ts';
 
 interface Flag {
@@ -83,7 +84,19 @@ export const COMMANDS: readonly Command[] = [
     arguments: [items(false, `What to add. ${ITEMS}`)],
     flags: ['all', 'icons', 'overwrite'],
   },
+  {
+    name: 'update',
+    summary: 'Bring everything Crumza wrote here up to this version. Files you changed are kept.',
+    arguments: [],
+    flags: ['overwrite'],
+  },
   { name: 'remove', summary: 'Take items out again.', arguments: [items(true)], flags: ['force'] },
+  {
+    name: 'search',
+    summary: 'Find items by what they do, such as dropdown or loading.',
+    arguments: [{ name: 'words', required: false, many: true, about: 'What you are looking for, in your own words.' }],
+    flags: ['kind'],
+  },
   { name: 'list', summary: 'What you can add, and what is added.', arguments: [], flags: ['kind', 'registry'] },
   {
     name: 'view',
@@ -169,6 +182,33 @@ export function flagProblem(command: string | undefined, given: readonly string[
   }
   const both = OPPOSITES.find(([a, b]) => given.includes(a) && given.includes(b));
   return both ? `--${both[0]} and --${both[1]} say opposite things: give one of them.` : undefined;
+}
+
+// Where a word goes instead, for the commands that take none.
+const INSTEAD: Readonly<Record<string, (words: string) => string>> = {
+  init: () => 'init sets up the folder it runs in: go there first, or name it with --cwd.',
+  update: () => 'update brings all of it up to date together, since the parts share code.',
+  list: (words) => `To look for a part, run "npx crumza search ${words}".`,
+  info: (words) => `To read about an item, run "npx crumza view ${words}".`,
+};
+
+/**
+ * Why these words do not fit `command`, or undefined: it takes none, or fewer. A word passed over in silence would
+ * have `init my-app` set up the wrong folder.
+ */
+export function strayWords(
+  command: string,
+  words: readonly string[],
+): { readonly message: string; readonly hint: string } | undefined {
+  const takes = find(command)?.arguments ?? [];
+  const extra = takes.some((arg) => arg.many) ? [] : words.slice(takes.length);
+  if (extra.length === 0) return undefined;
+  const shown = extra.map(quoted).join(' ');
+  const plain = extra.every((word) => /^[\w@/.-]+$/.test(word)) ? extra.join(' ') : '<name>';
+  return {
+    message: `${command} takes ${takes.length === 0 ? 'no names' : `only ${takes.map((arg) => arg.name).join(', ')}`}: ${shown} ${extra.length === 1 ? 'was' : 'were'} not used, and nothing was done.`,
+    hint: INSTEAD[command]?.(plain) ?? `See "npx crumza ${command} --help".`,
+  };
 }
 
 /** The help as one JSON document: every command, or only `command`, the flags, the exit codes and the error shape. */

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { addMarkup, holdsStill, openPlayground } from './page.ts';
+import { addMarkup, holdsStill, openPlayground, said } from './page.ts';
 
 // The spreadsheet on the sheets playground: a grid a keyboard can leave, that assistive technology can read, that
 // mirrors on a right-to-left page and that leaves nothing behind when it is undone.
@@ -36,8 +36,6 @@ const fired = (page: Page, type: string): Promise<{ range: string; ref: string; 
   );
 const lastRange = async (page: Page): Promise<string | undefined> => (await fired(page, 'cz:select')).at(-1)?.range;
 const activeRef = (page: Page): Promise<string | null> => page.locator('#sheets-formula .cz-formula-ref').textContent();
-// The page's one polite live region, which announce() fills.
-const spoken = (page: Page): Locator => page.locator('body > div.cz-sr[aria-live="polite"]');
 
 test('Tab leaves the grid at its first and last columns, and moves along between them', async ({ page }) => {
   const grid = await open(page);
@@ -77,12 +75,12 @@ test('assistive technology reads a grid: headers, the active cell and the select
   expect(active).toBe('4');
   await expect(grid.locator('td[aria-selected="true"]')).toHaveCount(4);
   await expect(grid.getByRole('gridcell', { selected: true })).toHaveCount(4);
-  await expect(spoken(page)).toHaveText('B3 to C4 selected');
+  await expect(said(page)).toHaveText('B3 to C4 selected');
   // An edit is read out in the page's words.
   await cell(page, 'E3').click();
   await page.keyboard.type('2000');
   await page.keyboard.press('Enter');
-  await expect(spoken(page)).toHaveText('E3: $2,000.00');
+  await expect(said(page)).toHaveText('E3: $2,000.00');
 });
 
 test('arrows and column widths mirror on a right-to-left page', async ({ page }) => {
@@ -124,7 +122,7 @@ test('a column widens and narrows from the keyboard', async ({ page }) => {
   await cell(page, 'C3').click();
   await page.keyboard.press('Alt+Shift+ArrowRight');
   expect(await width()).toBe(before + 8);
-  await expect(spoken(page)).toHaveText(`Column C, ${before + 8} pixels`);
+  await expect(said(page)).toHaveText(`Column C, ${before + 8} pixels`);
   await page.keyboard.press('Alt+Shift+ArrowLeft');
   await page.keyboard.press('Alt+Shift+ArrowLeft');
   expect(await width()).toBe(before - 8);
@@ -158,7 +156,7 @@ test('a paste ignores the newline a spreadsheet ends it with, and cz:change name
   let change = (await fired(page, 'cz:change')).at(-1);
   expect(change?.range).toBe('A10:B11');
   expect(change?.cells).toHaveLength(4);
-  await expect(spoken(page)).toHaveText('Pasted into A10:B11');
+  await expect(said(page)).toHaveText('Pasted into A10:B11');
   // Clearing a range reports the range too.
   await cell(page, 'A10').click();
   await cell(page, 'B11').click({ modifiers: ['Shift'] });
@@ -325,4 +323,24 @@ test('what a cell holds is the sheet’s value: an edit stays when the sheet is 
   await expect(first).toHaveText('9');
   await expect(second).toHaveText('8');
   await expect(sheet.locator('.cz-spreadsheet-value')).toHaveCount(2);
+});
+
+test('a cut takes the range’s values with it and leaves its cells empty', async ({ page }) => {
+  const grid = await open(page);
+  await cell(page, 'A10').click();
+  await cell(page, 'B11').click({ modifiers: ['Shift'] });
+  const before = await Promise.all(['A10', 'B10', 'A11', 'B11'].map((ref) => cell(page, ref).textContent()));
+  const carried = await grid.evaluate((element) => {
+    const data = new DataTransfer();
+    element.dispatchEvent(new ClipboardEvent('cut', { clipboardData: data, bubbles: true, cancelable: true }));
+    return data.getData('text/plain');
+  });
+  expect(
+    carried
+      .trimEnd()
+      .split(/\r?\n/)
+      .map((row) => row.split('\t')),
+  ).toEqual([before.slice(0, 2), before.slice(2)]);
+  for (const ref of ['A10', 'B10', 'A11', 'B11']) await expect(cell(page, ref)).toHaveText('');
+  expect((await fired(page, 'cz:change')).at(-1)?.range).toBe('A10:B11');
 });

@@ -1,6 +1,7 @@
 import { announce } from '../lib/announce.ts';
-import { closest, combine, composing, emit, label, noop, track } from '../lib/dom.ts';
+import { closest, combine, emit, label, noop, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 import { addValues, isEmail, measure, SEPARATORS, settle, splitDraft, splitValues } from './chip-list.ts';
 
@@ -34,13 +35,13 @@ function separatorsOf(root: HTMLElement): readonly string[] {
  * semicolon, space or Enter, or the characters in `data-separators`) or leaving the field makes a chip of the text
  * before it; a pasted list becomes chips at once; Backspace in an empty input takes the last chip off, and a chip's
  * remove button takes that one off. Each value appears once, compared without case. Enter never sends the form.
- * Every change fires `cz:change` with the values. With `data-validate="email"`, or `options.validate`, wrong values
- * are marked `data-invalid` and the input `aria-invalid`. With `data-name`, each chip goes with the input's form as a
- * hidden input of that name, and not while the input is disabled. The words come from the page, with `{value}` for
- * the chip's value: `data-label-remove` names a remove button, `data-label-invalid` a wrong chip's, and
- * `data-label-added` and `data-label-removed` are said as chips come and go. Remove buttons are off while the input is
- * disabled or read-only, and a read-only field keeps its chips: Backspace and paste change nothing, and its values
- * still go with the form.
+ * Every change fires `cz:change` with the values; dispatch `cz:value-set` with a list of values as detail to set them
+ * from outside. With `data-validate="email"`, or `options.validate`, wrong values are marked `data-invalid` and the
+ * input `aria-invalid`. With `data-name`, each chip goes with the input's form as a hidden input of that name, and not
+ * while the input is disabled. The words come from the page, with `{value}` for the chip's value: `data-label-remove`
+ * names a remove button, `data-label-invalid` a wrong chip's, and `data-label-added` and `data-label-removed` are said
+ * as chips come and go. Remove buttons are off while the input is disabled or read-only, and a read-only field keeps
+ * its chips: Backspace and paste change nothing, and its values still go with the form.
  */
 export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Disposer {
   const input = root.querySelector<HTMLInputElement>(':scope > input:not([type="hidden"])');
@@ -124,12 +125,21 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
 
   // Each chip that comes or goes is said, in the page's words.
   const say = (words: string): void => announce(words);
-  const change = (edit: () => void): void => {
+  const change = (edit: () => void, tell = true): void => {
     const before = measure(root);
     edit();
     settle(root, before);
     sync();
-    emit<ChipInputDetail>(root, 'cz:change', { value: values() });
+    if (tell) emit<ChipInputDetail>(root, 'cz:change', { value: values() });
+  };
+  // Lays the chips out as these values, in their order, keeping the chips it has for any of them.
+  const lay = (next: readonly string[]): void => {
+    const kept = new Map(items().map((item) => [chipValue(item), item]));
+    for (const value of next) {
+      input.before(kept.get(value) ?? make(value));
+      kept.delete(value);
+    }
+    for (const item of kept.values()) item.remove();
   };
   const add = (text: string): void => {
     const current = values();
@@ -243,16 +253,19 @@ export function chipInput(root: HTMLElement, options: ChipInputOptions = {}): Di
       window.clearTimeout(resetting);
       resetting = window.setTimeout(() => {
         const first = firsts.get(root) ?? [];
-        if (values().join('\n') === first.join('\n')) return;
-        change(() => {
-          const kept = new Map(items().map((item) => [chipValue(item), item]));
-          for (const value of first) {
-            input.before(kept.get(value) ?? make(value));
-            kept.delete(value);
-          }
-          for (const item of kept.values()) item.remove();
-        });
+        if (values().join('\n') !== first.join('\n')) change(() => lay(first));
       });
+    },
+    { signal },
+  );
+  // The page set them, so it is told nothing, and nothing is said. Text being typed stays.
+  root.addEventListener(
+    'cz:value-set',
+    (event) => {
+      if (event.target !== root) return;
+      const { detail } = event as CustomEvent<readonly unknown[] | string | null>;
+      const next = addValues([], [detail ?? []].flat().map(String));
+      change(() => lay(next), false);
     },
     { signal },
   );

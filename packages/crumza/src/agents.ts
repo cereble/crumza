@@ -1,7 +1,8 @@
 import { posix } from 'node:path';
 import { present, projectFile, projectFolder, readProjectFile, writeProjectFile } from './fs-safe.ts';
+import { LOCK_FILE } from './lock.ts';
 import { enhanceFile, INDEX_CSS } from './managed.ts';
-import { depends } from './project.ts';
+import { depends, unmarked } from './project.ts';
 import { type Config, quoted } from './schema.ts';
 import { CliError } from './ui.ts';
 
@@ -115,7 +116,7 @@ export async function importAlias(
     if (text === undefined) continue;
     let config: unknown;
     try {
-      config = jsonc(text);
+      config = jsonc(unmarked(text));
     } catch {
       continue;
     }
@@ -321,7 +322,7 @@ export function agentsSection(config: Config, found: Setup): string {
     '',
     `This project uses Crumza for ${react ? 'React' : 'plain HTML'}. Its components are source files in \`${config.dir}\`, yours to change.`,
     '',
-    '- Before writing a component by hand, look for one with `npx crumza list` and add it with `npx crumza add <name>`.',
+    '- Before writing a component by hand, look for one with `npx crumza search <words>` and add it with `npx crumza add <name>`. `npx crumza list` shows everything.',
     '- `npx crumza view <name>` shows its props, its HTML attributes, its keys and examples for this project.',
     '- Theming, dark mode and motion have guides: `npx crumza view guide-theming`, `guide-dark-mode` and `guide-motion`.',
     imports,
@@ -337,14 +338,15 @@ export function agentsSection(config: Config, found: Setup): string {
         ]
       : []),
     ...next,
-    `- Leave \`${at(INDEX_CSS)}\`${react ? '' : ` and \`${at(enhance)}\``} to the CLI: it rewrites ${react ? 'it' : 'them'} on every add and remove.`,
+    `- Leave ${[INDEX_CSS, ...(react ? [] : [enhance])].map((name) => `\`${at(name)}\``).join(', ')} and \`${at(LOCK_FILE)}\` to the CLI: it rewrites them on every add, update and remove.`,
+    '- `npx crumza@latest update` brings every file nobody changed up to date and keeps the ones you did.',
     '- Coding agents can search, view and add over MCP: `claude mcp add crumza -- npx crumza mcp`.',
     END,
   ].join('\n');
 }
 
 /** The text with the section in it: in place of the one between the markers, or after everything else. */
-export function withSection(text: string, section: string): string {
+function withSection(text: string, section: string): string {
   const end = text.indexOf(END);
   const start = end === -1 ? -1 : text.lastIndexOf(START, end);
   if (start !== -1) return `${text.slice(0, start)}${section}${text.slice(end + END.length)}`;

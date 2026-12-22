@@ -1,4 +1,4 @@
-import { emit, track } from '../lib/dom.ts';
+import { closest, emit, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import { capture, type Disposer } from '../lib/motion/env.ts';
 import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
@@ -200,7 +200,8 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     // Positive distance points toward dismissal: right, or left on a right-to-left page.
     let sign = 1;
     let startX = 0;
-    let dragging = false;
+    // The pointer that holds the toast, or -1.
+    let pointer = -1;
     const flight = new Throw();
     // Let go, the toast goes on from where the hand left it, at the hand's speed: out, or back into the stack.
     const dx = new Spring(0, {
@@ -212,15 +213,15 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     element.addEventListener(
       'pointerdown',
       (event) => {
-        if (event.target instanceof Element && event.target.closest('button')) return;
-        dragging = true;
+        if (event.button !== 0 || pointer !== -1 || closest(event.target, 'button')) return;
+        pointer = event.pointerId;
         sign = getComputedStyle(element).direction === 'rtl' ? -1 : 1;
         // Caught on its way back, it stays where it is under the hand.
         startX = event.clientX - Math.max(0, dx.value * sign) * sign;
         flight.clear();
         flight.add(dx.value, event.timeStamp);
         dx.stop();
-        capture(element, event.pointerId);
+        capture(element, pointer);
         element.dataset.dragging = '';
       },
       { signal },
@@ -228,7 +229,7 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
     element.addEventListener(
       'pointermove',
       (event) => {
-        if (!dragging) return;
+        if (event.pointerId !== pointer) return;
         const distance = (event.clientX - startX) * sign;
         // The wrong way the toast resists, so a mistaken drag feels heavy, and is thrown only as fast as it moved.
         dx.jump((distance > 0 ? distance : distance * 0.2) * sign);
@@ -237,8 +238,8 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
       { signal },
     );
     const release = (event: PointerEvent): void => {
-      if (!dragging) return;
-      dragging = false;
+      if (event.pointerId !== pointer) return;
+      pointer = -1;
       delete element.dataset.dragging;
       element.dataset.thrown = '';
       dx.velocity = flight.velocity(event.timeStamp);
@@ -248,8 +249,10 @@ export function toaster(list: HTMLElement, options: ToasterOptions = {}): Toaste
       if (dx.resting) delete element.dataset.thrown;
       if (out) dismiss(entry, true);
     };
-    element.addEventListener('pointerup', release, { signal });
-    element.addEventListener('pointercancel', release, { signal });
+    // A lost capture ends the drag too, so a toast never stays in a hand that has gone.
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+      element.addEventListener(type, release, { signal });
+    }
   };
 
   const add = (message: string, toastOptions: ToastOptions = {}): Toast => {

@@ -1,5 +1,6 @@
-import { anchor, closest, composing, follow, rtl, track } from '../lib/dom.ts';
+import { anchor, closest, follow, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import { calm, type Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
@@ -166,7 +167,7 @@ export function menubar(root: HTMLElement): Disposer {
       const item = closest(event.target, ITEM);
       if (!item || !root.contains(item) || composing(event)) return;
       const list = items();
-      const step = menubarKey(event.key, list.indexOf(item), list.length, rtl(root));
+      const step = menubarKey(event, list.indexOf(item), list.length, rtl(root));
       if (!step) return;
       event.preventDefault();
       if (step.kind === 'open') {

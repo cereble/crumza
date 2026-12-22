@@ -4,18 +4,12 @@ import { svg } from '../icons.ts';
 import { docsPage, iconHref } from '../layout.ts';
 import { iconMarkdown, inline } from '../markdown.ts';
 import type { DocsPage } from '../pages.ts';
-import { code, dedent, example, frameworks, icon, list, propsTable, slugify } from '../render.ts';
+import { code, dedent, example, frameworks, icon, list, plain, propsTable, slugify } from '../render.ts';
 import type { IconDoc } from '../types.ts';
 import { htmlName, iconDuration, iconSheet, iconSvg, importPath, reactName, sourceFiles } from './assets.ts';
 import { iconExamples, iconSample } from './examples.ts';
 import { ICON_GROUPS, ICONS } from './index.ts';
 import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS, iconNotes } from './shared.ts';
-
-const strip = (html: string): string =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
 
 /** How long one play lasts, in seconds as the page writes them: 1.54, 1.5, 2. */
 const seconds = (doc: IconDoc): string => String(Number((iconDuration(doc) / 1000).toFixed(2)));
@@ -110,7 +104,7 @@ ${PROPERTIES_TABLE}`,
   return {
     path,
     title: `${doc.name} animated icon for React and HTML`,
-    description: `${strip(doc.summary)} Preview the animated ${doc.name} icon and copy the SVG or React code.`,
+    description: `${plain(doc.summary)} Preview the animated ${doc.name} icon and copy the SVG or React code.`,
     crumbs,
     body: docsPage({ path, title: doc.name, summary: doc.summary, content, toc }),
     sources: [`apps/site/src/docs/icons/${doc.slug}.ts`],

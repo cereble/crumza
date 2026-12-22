@@ -246,7 +246,7 @@ describe('help for agents', () => {
       const doc = JSON.parse(text) as Doc;
       assert.deepEqual(
         doc.commands.map((command) => command.name),
-        ['init', 'add', 'remove', 'list', 'view', 'diff', 'info', 'mcp', 'build'],
+        ['init', 'add', 'update', 'remove', 'search', 'list', 'view', 'diff', 'info', 'mcp', 'build'],
       );
       for (const command of doc.commands) {
         assert.ok(command.summary && Array.isArray(command.arguments) && Array.isArray(command.flags), command.name);

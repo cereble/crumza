@@ -429,7 +429,19 @@ export function wireDesign(root: HTMLElement): void {
     const { value } = (event as CustomEvent<{ value: string }>).detail;
     if (current) current.style.color = value;
   });
-  document.getElementById(`${id}-tools`)?.addEventListener('cz:change', (event) => {
+  // The letter a tool's tip names picks it, while the canvas has focus.
+  const tools = document.getElementById(`${id}-tools`);
+  canvas?.addEventListener('keydown', (event) => {
+    if (event.target !== canvas || event.metaKey || event.ctrlKey || event.altKey) return;
+    const letter = ` ${event.key.toUpperCase()}`;
+    const tool = [...(tools?.querySelectorAll<HTMLElement>('[data-tip]') ?? [])].find(
+      (button) => letter.length === 2 && button.dataset.tip?.endsWith(letter),
+    );
+    if (!tool) return;
+    event.preventDefault();
+    tool.click();
+  });
+  tools?.addEventListener('cz:change', (event) => {
     const { item } = (event as CustomEvent<{ item: HTMLElement }>).detail;
     if (canvas) canvas.dataset.tool = item.dataset.value ?? 'move';
   });

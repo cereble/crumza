@@ -1,13 +1,16 @@
 import { code, names, note } from '../render.ts';
 import type { Guide } from '../types.ts';
 
-const COMMANDS: readonly (readonly [string, string])[] = [
+/** Every command with what it does, `add <items...>` as the help writes it. */
+export const COMMANDS: readonly (readonly [string, string])[] = [
   ['init', 'Sets up crumza.json, the core and your brand in theme.css; with --tailwind, tailwind.css too.'],
   [
     'add <items...>',
     'Adds items with what they need. --all adds every component and library; --icons adds every icon.',
   ],
+  ['update', 'Brings everything Crumza wrote here up to date. Files you changed are kept.'],
   ['remove <items...>', 'Takes items out again; refused while another item needs one, unless --force.'],
+  ['search <words...>', 'Finds items by what they do, such as dropdown or loading. --kind narrows it.'],
   [
     'list',
     'What you can add, and what is added. --kind component, icons, lib or guide narrows it; --registry @name lists another registry.',
@@ -51,7 +54,7 @@ const COMMON: readonly (readonly [string, string])[] = [
     '--json',
     'One JSON document on stdout, for scripts and agents, from every command; errors too. With --help, or alone, the help itself: every command, its flags, the exit codes and the error shape.',
   ],
-  ['--overwrite', 'With add: replace files you changed, which are otherwise kept.'],
+  ['--overwrite', 'With add or update: replace files you changed, which are otherwise kept.'],
   ['--all-frameworks', 'With view, in a project: keep the examples for the other framework too.'],
   ['--cwd <dir>', 'Run in another folder.'],
 ];
@@ -132,6 +135,13 @@ ${code('npx crumza add dialog\nnpx crumza add --all', 'sh')}
 <p>An item can be a name, a guide (<code>guide-theming</code>), a name from another registry (<code>@acme/chart</code>), a URL or a <code>.json</code> file. Names take any case, and the docs' page names work too: <code>text-field</code> is <code>field</code>, <code>theming</code> is <code>guide-theming</code>. A name that is not there gets the closest ones. <code>add</code> of a guide writes nothing and points to <code>view</code>.</p>`,
     },
     {
+      title: 'update',
+      body: `<p>After a new release, bring your project up to date:</p>
+${code('npx crumza@latest update --dry-run\nnpx crumza@latest update', 'sh')}
+<p>Every file you have not changed takes its new text, all together, since the parts share code. A file you changed is kept, and named when Crumza changed it too: <code>npx crumza diff</code> shows both. Adding one part from a newer Crumza updates the rest in the same way.</p>
+<p>The CLI knows its own text from <code>crumza.lock.json</code>, which it keeps in your Crumza folder. Commit that file, and keep code formatters off the folder: a reformatted file counts as one you changed.</p>`,
+    },
+    {
       title: 'Options for every command',
       body: rows(COMMON),
     },
@@ -170,7 +180,7 @@ ${note('<p>The site publishes <a href="/llms.txt">llms.txt</a>, a short guide to
     },
     {
       title: 'MCP server',
-      body: `<p><code>npx crumza mcp</code> runs a Model Context Protocol server on stdio, so a coding agent can use Crumza without a shell. It has four tools: <code>search</code> finds components, icons, libraries and guides by what they do, <code>view</code> returns what <code>crumza view</code> prints, <code>add</code> adds items as <code>crumza add --yes</code> does, keeping the files you changed, and <code>info</code> describes the project as <code>crumza info --json</code> does. <code>view</code> and <code>add</code> take names and <code>@namespace/name</code> only, never a URL or a path. <code>view</code> also returns the item as <code>structuredContent</code>, with <code>source</code> and <code>thirdParty</code>; for an outside item it holds no docs and no file contents, only paths and sizes. Over MCP, any item's docs stop at 200 KB with a line that says how to read the rest. It works in the folder it starts in, or in the one <code>--cwd</code> names.</p>
+      body: `<p><code>npx crumza mcp</code> runs a Model Context Protocol server on stdio, so a coding agent can use Crumza without a shell. It has four tools: <code>search</code> finds components, icons, libraries and guides by what they do, <code>view</code> returns what <code>crumza view</code> prints, <code>add</code> adds items as <code>crumza add --yes</code> does, keeping the files you changed, and <code>info</code> describes the project as <code>crumza info --json</code> does. <code>view</code> and <code>add</code> take names and <code>@namespace/name</code> only, never a URL or a path. <code>view</code> answers with the docs and the paths of an item's files, never what the files hold, and any item's docs stop at 200 KB with a line that says how to read the rest. It works in the folder it starts in, or in the one <code>--cwd</code> names.</p>
 <p>In Claude Code:</p>
 ${code('claude mcp add crumza -- npx crumza mcp', 'sh')}
 <p>To share it with the team, add <code>--scope project</code>: Claude Code then keeps it in the project's <code>.mcp.json</code>, which you can also write by hand. Cursor reads the same from <code>.cursor/mcp.json</code>:</p>

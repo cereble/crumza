@@ -119,7 +119,8 @@ function playStat(root: HTMLElement): Play {
   const words = delta ? [...delta.childNodes].find((node) => node.nodeType === Node.TEXT_NODE) : undefined;
   const prefix = value?.dataset.prefix ?? '';
   const suffix = value?.dataset.suffix ?? '';
-  const format = (n: number): string => `${prefix}${Math.round(n).toLocaleString()}${suffix}`;
+  const format = (n: number): string =>
+    `${prefix}${Math.round(n).toLocaleString(document.documentElement.lang)}${suffix}`;
   const months = [51_384, 49_920, 53_105, 48_210];
   let turn = 0;
   let counting: Disposer = () => {};

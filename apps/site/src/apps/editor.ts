@@ -241,7 +241,7 @@ export const editorApp = (id = 'editor'): string => `
       <div class="cz-command-item" data-value="assistant" data-keywords="chat ai hide show"><svg class="cz-icon" aria-hidden="true"><use href="#i-panel-right"/></svg>Toggle the assistant</div>
       <div class="cz-command-item" data-value="new-file" data-keywords="create add"><svg class="cz-icon" aria-hidden="true"><use href="#i-file-plus"/></svg>New file</div>
     </div>
-    <div class="cz-command-empty" hidden>Nothing matches. Try another word.</div>
+    <div class="cz-command-empty" aria-hidden="true" hidden>Nothing matches. Try another word.</div>
   </div>
 </dialog>
 
@@ -306,6 +306,8 @@ const s = (text: string): string => `<span class="tk-s">${text}</span>`;
 const n = (text: string): string => `<span class="tk-n">${text}</span>`;
 const f = (text: string): string => `<span class="tk-f">${text}</span>`;
 const c = (text: string): string => `<span class="tk-c">${text}</span>`;
+/** A name someone typed, as text rather than markup. */
+const plain = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 interface File {
   readonly name: string;
@@ -382,7 +384,7 @@ const fallback = (name: string): File => ({
   name,
   path: ['harbor-web'],
   icon: 'i-doc',
-  lines: [c(`// ${name}`), '', `${k('export')} {};`],
+  lines: [c(`// ${plain(name)}`), '', `${k('export')} {};`],
 });
 
 /** What the page can lend the editor: a way to change the colour mode, for the View menu's appearance rows. */
@@ -416,7 +418,7 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
         .join('');
       code.setAttribute('aria-label', file.name);
     }
-    if (path) path.innerHTML = [...file.path, file.name].map((part) => `<span>${part}</span>`).join('');
+    if (path) path.innerHTML = [...file.path, file.name].map((part) => `<span>${plain(part)}</span>`).join('');
     if (title) title.textContent = file.name;
   };
 
@@ -431,7 +433,7 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
       tab = document.createElement('div');
       tab.className = 'cz-doctab';
       tab.dataset.file = id;
-      tab.innerHTML = `<svg class="cz-icon" aria-hidden="true"><use href="#${icon}"/></svg><span class="cz-doctab-label">${name}</span><span class="cz-doctab-close"></span>`;
+      tab.innerHTML = `<svg class="cz-icon" aria-hidden="true"><use href="#${icon}"/></svg><span class="cz-doctab-label">${plain(name)}</span><span class="cz-doctab-close"></span>`;
       tabs.append(tab);
     }
     tab.dispatchEvent(new CustomEvent('cz:activate', { bubbles: true }));
@@ -547,9 +549,14 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
     view?.querySelector(`[data-value="${name}"]`)?.setAttribute('aria-checked', String(!collapsed));
   });
   document.addEventListener('keydown', (event) => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || !root.contains(document.activeElement)) return;
+    if (!(event.metaKey || event.ctrlKey) || !root.contains(document.activeElement)) return;
     const key = event.key.toLowerCase();
-    const pane = key === 'b' ? `${id}-pane-side` : key === 'j' ? `${id}-pane-panel` : null;
+    // With Option a Mac types another character, so the assistant's key is read by its place.
+    const pane = event.altKey
+      ? event.code === 'KeyB' && `${id}-pane-ai`
+      : key === 'b'
+        ? `${id}-pane-side`
+        : key === 'j' && `${id}-pane-panel`;
     if (!pane) return;
     event.preventDefault();
     document.dispatchEvent(new CustomEvent('cz:pane', { detail: { id: pane } }));
@@ -563,7 +570,16 @@ export function wireEditor(root: HTMLElement, options: EditorOptions = {}): void
     wrapButton?.setAttribute('aria-pressed', String(on));
     wrapRow?.setAttribute('aria-checked', String(on));
   };
-  wrapButton?.addEventListener('click', () => wrap(wrapButton.getAttribute('aria-pressed') !== 'true'));
+  const turnWrap = (): void => wrap(wrapButton?.getAttribute('aria-pressed') !== 'true');
+  wrapButton?.addEventListener('click', turnWrap);
+  document.addEventListener('keydown', (event) => {
+    if (!event.altKey || event.metaKey || event.ctrlKey || event.code !== 'KeyZ') return;
+    // In a field, Option with a letter types a character.
+    const at = document.activeElement;
+    if (!root.contains(at) || at?.matches('input, textarea')) return;
+    event.preventDefault();
+    turnWrap();
+  });
   view?.addEventListener('cz:select', (event) => {
     const { value, checked } = (event as CustomEvent<MenuSelectDetail>).detail;
     if (value === 'wrap') wrap(checked === true);

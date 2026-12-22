@@ -6,9 +6,11 @@ export type Corners = 'rounded' | 'squircle' | 'sharp';
 const MODE_KEY = 'cz-mode';
 const CORNERS_KEY = 'cz-corners';
 
-const remember = (key: string, value: string): void => {
+/** Keeps a choice for the next visit, or forgets it with null. */
+const remember = (key: string, value: string | null): void => {
   try {
-    localStorage.setItem(key, value);
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
     // Private windows and blocked storage: the choice simply is not remembered.
   }
@@ -23,13 +25,15 @@ export function currentMode(): Mode {
 }
 
 /**
- * Switches the page's mode, revealed from (x, y) or at once with `instant`, and remembers it. Theme toggles follow the
- * page's mode by themselves.
+ * Switches the page's mode, revealed from (x, y) or at once with `instant`, and remembers it. `'system'` forgets the
+ * choice instead, so the page follows the system again. Theme toggles follow the page's mode by themselves.
  */
-export function setMode(mode: Mode, options?: RevealOptions): Promise<void> {
-  remember(MODE_KEY, mode);
+export function setMode(mode: Mode | 'system', options?: RevealOptions): Promise<void> {
+  remember(MODE_KEY, mode === 'system' ? null : mode);
   return reveal(() => {
-    document.documentElement.dataset.mode = mode;
+    const { dataset } = document.documentElement;
+    if (mode === 'system') delete dataset.mode;
+    else dataset.mode = mode;
   }, options);
 }
 

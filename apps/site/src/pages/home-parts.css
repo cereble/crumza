@@ -30,6 +30,7 @@
 }
 .parts-tile[data-tile="stat"] {
   grid-area: stat;
+  overflow: clip;
 }
 .parts-tile[data-tile="tabs"] {
   grid-area: tabs;
@@ -51,6 +52,7 @@
 }
 .parts-tile[data-tile="toast"] {
   grid-area: toast;
+  overflow: clip;
 }
 .parts-tile[data-tile="checkbox"] {
   grid-area: checkbox;
@@ -124,9 +126,6 @@
 }
 
 /* The stat is the whole tile: its number at the page's display size, its line running out to the tile's edges. */
-.parts-tile[data-tile="stat"] {
-  overflow: clip;
-}
 .parts-tile[data-tile="stat"] .parts-body {
   place-items: stretch;
 }
@@ -148,9 +147,6 @@
 }
 
 /* Toasts rise from the tile's own lower edge, where its toaster lives, instead of the page's corner. */
-.parts-tile[data-tile="toast"] {
-  overflow: clip;
-}
 .parts-tile .cz-toaster {
   position: absolute;
   inset-inline: 16px;

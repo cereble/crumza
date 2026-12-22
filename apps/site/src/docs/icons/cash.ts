@@ -5,6 +5,6 @@ export const cash: IconDoc = {
   name: 'Cash',
   group: 'Shopping',
   summary: 'Pays with cash.',
-  tags: ['cash', 'pays'],
+  tags: ['cash', 'money', 'payment', 'pays', 'banknote', 'bill'],
   motion: 'The top banknote lifts to reveal two more, then settles back onto the stack.',
 };

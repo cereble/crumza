@@ -83,7 +83,7 @@ export interface Manifest {
 }
 
 /** The extensions an item's files may have: every file Crumza ships, and the twins it writes for JavaScript. */
-export const EXTENSIONS: readonly string[] = ['css', 'ts', 'tsx', 'js', 'jsx', 'svg'];
+const EXTENSIONS: readonly string[] = ['css', 'ts', 'tsx', 'js', 'jsx', 'svg'];
 
 export class SchemaError extends Error {
   override name = 'SchemaError';
@@ -289,7 +289,11 @@ export const dependencyError = (dep: string): string => `${quoted(dep)} must be 
  * An npm package an item's code imports: a name or @scope/name, with an optional version or tag, and nothing else.
  * The CLI prints these inside an install command, so no space, no shell character and no control character.
  */
-export const NPM_SPEC: RegExp = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*(@[A-Za-z0-9._^~+-]+)?$/;
+const NPM_SPEC: RegExp = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*(@[A-Za-z0-9._^~+-]+)?$/;
+
+/** Whether an item is of a kind this version does not know, as a registry built for a later one may hold. */
+const newerKind = (json: Json): boolean =>
+  typeof json.type === 'string' && !(ITEM_TYPES as readonly string[]).includes(json.type);
 
 // Shared by items, catalog entries and manifest items.
 function common(json: Json, where: string): Omit<Item, 'files' | 'docs'> {
@@ -298,6 +302,12 @@ function common(json: Json, where: string): Omit<Item, 'files' | 'docs'> {
   const deps = stringsAt(json.registryDependencies, `${where}.registryDependencies`);
   for (const dep of deps ?? []) {
     if (!DEPENDENCY.test(dep)) fail(`${where}.registryDependencies`, dependencyError(dep));
+  }
+  if (newerKind(json)) {
+    fail(
+      `${where}.type`,
+      `${quoted(String(json.type))} is a kind this version of Crumza does not know. Try crumza@latest`,
+    );
   }
   const item: { -readonly [K in keyof Item]?: Item[K] } = {
     name,
@@ -353,14 +363,22 @@ export function parseItem(value: unknown, source: string): Item {
 export function parseCatalog(value: unknown, source: string): Catalog {
   const json = objectAt(value, source);
   if (!Array.isArray(json.items)) fail(`${source}.items`, 'expected a list of items');
-  const items = (json.items as unknown[]).map((entry, i): CatalogEntry => {
+  // An item of a kind from a later version is passed over, so one new item never hides the rest of a registry.
+  const later = new Set<string>();
+  const items = (json.items as unknown[]).flatMap((entry, i): CatalogEntry[] => {
     const where = `${source}.items[${i}]`;
     const object = objectAt(entry, where);
+    if (newerKind(object)) {
+      later.add(String(object.name));
+      return [];
+    }
     const frameworks = stringsAt(object.frameworks, `${where}.frameworks`) ?? FRAMEWORKS;
-    return {
-      ...common(object, where),
-      frameworks: frameworks.map((f, j) => oneOf(f, FRAMEWORKS, `${where}.frameworks[${j}]`)),
-    };
+    return [
+      {
+        ...common(object, where),
+        frameworks: frameworks.map((f, j) => oneOf(f, FRAMEWORKS, `${where}.frameworks[${j}]`)),
+      },
+    ];
   });
   const catalog: { -readonly [K in keyof Catalog]?: Catalog[K] } = {
     name: stringAt(json.name, `${source}.name`),
@@ -371,7 +389,10 @@ export function parseCatalog(value: unknown, source: string): Catalog {
   if (version !== undefined) catalog.version = version;
   if (homepage !== undefined) catalog.homepage = homepage;
   const aliases = recordAt(json.aliases, `${source}.aliases`);
-  if (aliases) catalog.aliases = checkAliases(aliases, new Set(items.map((item) => item.name)), `${source}.aliases`);
+  if (aliases) {
+    const names = new Set([...items.map((item) => item.name), ...later]);
+    catalog.aliases = checkAliases(aliases, names, `${source}.aliases`);
+  }
   return catalog as Catalog;
 }
 

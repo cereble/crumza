@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packs the crumza CLI exactly as npm publishes it, then runs the tarball in a new plain HTML project outside the
-# workspace: init, add button, view button. The package's prepack rebuilds the kit and the registry first, so this is
-# also what `npm publish` ships. In a workflow step, the tarball's path becomes the step output `tarball`.
+# workspace: init, add button, view button, update. The package's prepack rebuilds the kit and the registry first, so
+# this is also what `npm publish` ships. In a workflow step, the tarball's path becomes the step output `tarball`.
 set -euo pipefail
 
 work="$(mktemp -d)"
@@ -35,6 +35,8 @@ for file in crumza.json crumza/crumza.css crumza/enhance.js crumza/components/bu
 done
 npx --no -- crumza view button >view.txt
 grep -qx '# Button' view.txt || { echo "::error::view button did not print the button's docs"; exit 1; }
+# What the CLI just wrote is on its record, so an update finds every file up to date.
+npx --no -- crumza update --json | grep -q '"updated": \[\]' || { echo "::error::update found something to change"; exit 1; }
 # A drawing under another project's licence takes its notice along, in the JavaScript twin too.
 npx --no -- crumza add icon-github --yes
 grep -q 'ISC License' crumza/icons/github.js || { echo "::error::the GitHub icon lost its licence notice"; exit 1; }

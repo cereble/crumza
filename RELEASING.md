@@ -24,7 +24,7 @@ ties it to the commit and the workflow run that built it. `publishConfig.provena
    2. installs with the frozen lockfile;
    3. runs `pnpm validate`: Biome, the build, the types, the unit tests and every browser test;
    4. builds the kit, the registry and the CLI;
-   5. packs the CLI and runs the tarball in a new project (`init`, `add button`, `view button`);
+   5. packs the CLI and runs the tarball in a new project (`init`, `add button`, `view button`, `update`);
    6. publishes that tarball with `npm publish --provenance --access public`;
    7. creates the GitHub release from the version's `CHANGELOG.md` section, marked as a prerelease for a prerelease.
 5. Once npm serves the new version, deploy the site: `pnpm --filter @crumza/site run deploy`. The deploy refuses while
@@ -40,4 +40,7 @@ except while npm has no stable version of crumza: until 1.0, each prerelease is 
 
 Nothing is published before the smoke test passes. If the workflow fails before "Publish to npm", fix the cause on a
 branch, merge it, delete the tag (`git push origin :refs/tags/v<version>`, then `git tag -d v<version>`) and tag the new
-commit. Once npm has a version it cannot be published again: bump the version instead.
+commit.
+
+If a later step fails, run the job again: it finds the version on npm, leaves it as it is and writes the GitHub release.
+Once npm has a version it cannot be published again, so a fix to what it holds needs a new version.

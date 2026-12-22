@@ -20,6 +20,7 @@ export interface RoveOptions {
 /** What roving reads from a key press. */
 export interface RoveKey {
   readonly key: string;
+  readonly altKey?: boolean;
   readonly ctrlKey?: boolean;
   readonly metaKey?: boolean;
 }
@@ -28,7 +29,8 @@ export interface RoveKey {
  * The index a key moves to from `index` among `count` items, or null when the key does not rove (then leave the event
  * alone; otherwise prevent its default). Home and End go to the first and last item; in a grid they go to the start
  * and end of the row, and with Control (Command on a Mac) to the first and last cell. From no item (`index` -1),
- * forward keys go to the first and back keys to the last.
+ * forward keys go to the first and back keys to the last. A key with Alt never roves, nor, outside a grid, one with
+ * Control or Command: those are the browser's or the page's own, such as Alt+Left for Back.
  */
 export function roveIndex(
   event: RoveKey | string,
@@ -36,10 +38,11 @@ export function roveIndex(
   count: number,
   options: RoveOptions = {},
 ): number | null {
-  const { key, ctrlKey = false, metaKey = false } = typeof event === 'string' ? { key: event } : event;
+  const press: RoveKey = typeof event === 'string' ? { key: event } : event;
+  const { key, altKey = false, ctrlKey = false, metaKey = false } = press;
   const { orientation = 'horizontal', rtl = false } = options;
-  if (count <= 0) return null;
   const grid = orientation === 'grid';
+  if (count <= 0 || altKey || (!grid && (ctrlKey || metaKey))) return null;
   const wrap = options.wrap ?? !grid;
   const columns = grid ? Math.max(1, Math.floor(options.columns ?? count)) : count;
   const last = count - 1;

@@ -30,7 +30,8 @@ const render: Record<Workspace, (id: string) => string> = {
 };
 
 const kbd = (key: string, label = key): string => `<kbd class="cz-kbd" data-key="${key}">${label}</kbd>`;
-const mod = kbd('Meta', '⌘');
+/** The command key, or Control where a keyboard has that instead (docs/client.ts names it). */
+const mod = '<kbd class="cz-kbd" data-key="Meta" data-mod>⌘</kbd>';
 
 /** Three things to do in each app, each true of it, so a visitor knows where to start. */
 const TRY: Record<Workspace, readonly [string, string, string]> = {
@@ -124,7 +125,7 @@ const section = (app: Workspace): string =>
 export const showcase = `<div class="show" data-show>
   <header class="show-head">
     <h1 class="display">Showcase</h1>
-    <p>Five desktop apps, made from Crumza alone. Every control works.</p>
+    <p>Five desktop apps, made from Crumza alone, all live on this page.</p>
   </header>
   ${SHOWCASE_APPS.map(section).join('\n  ')}
 </div>`;

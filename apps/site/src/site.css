@@ -267,6 +267,12 @@
   height: 24px;
   color: white;
 }
+/* Forced colours (Windows High Contrast): a swatch's colour is what it says, so it keeps its own. */
+@media (forced-colors: active) {
+  .site-swatch {
+    forced-color-adjust: none;
+  }
+}
 /* Plain is black on light pages and white on dark ones, as the brand it picks; its tick takes the other. */
 [data-look="plain"] .site-swatch {
   background: light-dark(#171717, #fafafa);

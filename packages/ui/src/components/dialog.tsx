@@ -12,9 +12,9 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import { onBackdrop, onCommand } from '../lib/dom.ts';
+import { onModalRequest } from '../lib/dom.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
-import { opened, topModal } from '../lib/overlays.ts';
+import { opened } from '../lib/overlays.ts';
 import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 
 // The element the last click landed on, kept until that task ends, so a dialog the click opens can grow out of it.
@@ -120,43 +120,11 @@ export function useModal(own: RefObject<HTMLDialogElement | null>, options: Moda
     trackPresses();
     const controller = new AbortController();
     const { signal } = controller;
-    const dismiss = (): void => {
-      if (latest.current.dismissable) modal.close('cancel');
-    };
-    onCommand(
+    onModalRequest(
       dialog,
-      (command, source) => {
-        if (command === 'show-modal') modal.show(source);
-        else if (command === 'close') modal.close();
-        else if (command === 'request-close') {
-          if (latest.current.dismissable) modal.close();
-        } else return false;
-        return true;
-      },
+      { open: modal.show, close: modal.close, dismissable: () => latest.current.dismissable },
       signal,
     );
-    dialog.addEventListener(
-      'cancel',
-      (event) => {
-        event.preventDefault();
-        dismiss();
-      },
-      { signal },
-    );
-    // While it may not be dismissed, Escape is held at the key when it is the dialog's own: the modal on top, with no
-    // popover the browser closes on Escape open over it. Chrome lets a page refuse only the first close request after
-    // a press, so a second Escape would close it through a cancel event that cannot be refused; an Escape whose keydown
-    // is refused sends no close request at all.
-    window.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || latest.current.dismissable) return;
-        if (topModal() !== dialog || document.querySelector(':popover-open:not([popover="manual"])')) return;
-        event.preventDefault();
-      },
-      { signal },
-    );
-    onBackdrop(dialog, dismiss, signal);
     dialog.addEventListener(
       'close',
       () => {

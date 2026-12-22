@@ -262,16 +262,6 @@
   --cz-brand-primary: #66736c;
 }</pre>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Variable</th><th>What it sets</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>--cz-brand-primary</td><td>The brand colour; greys take its hue</td><td>#66736c</td></tr>
-          <tr><td>--cz-brand-secondary, -accent</td><td>More brand colours; otherwise the greys and the primary</td><td></td></tr>
-          <tr><td>--cz-brand-danger, -warning, -success, -info</td><td>Status colours</td><td>Sage's</td></tr>
-          <tr><td>--cz-brand-paper, -ink</td><td>The brand's own page and text colours</td><td>From the primary</td></tr>
-          <tr><td>--cz-brand-*-dark</td><td>Any of the above for dark mode; otherwise a light tone of each</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Actions -->
@@ -314,17 +304,6 @@
           <button type="button" class="cz-button" data-variant="soft" disabled>Disabled</button>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>variant</td><td>solid, soft, ghost</td><td>solid</td></tr>
-          <tr><td>tone</td><td>primary, neutral, danger, success, warning, info</td><td>primary</td></tr>
-          <tr><td>size</td><td>sm 28, md 32, lg 40</td><td>md</td></tr>
-          <tr><td>state</td><td>idle, busy, done; the width springs between labels</td><td>idle</td></tr>
-          <tr><td>motion</td><td>Icon move on hover: nudge, turn, tilt</td><td></td></tr>
-          <tr><td>icon</td><td>Square button; the name goes in aria-label</td><td>false</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="link">
@@ -332,13 +311,6 @@
       <div class="doc-row"><span class="doc-caption">In text</span>
         <p>Read the <a class="cz-link" href="#link">pricing guide</a> before you change plans, or <a class="cz-link" href="#link">talk to us</a>.</p>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>href</td><td>Where it goes</td><td></td></tr>
-          <tr><td>render</td><td>The router's link component</td><td>a</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="chip">
@@ -351,13 +323,6 @@
           <button type="button" class="cz-chip" aria-pressed="false"><svg class="cz-chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Overdue</button>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>pressed</td><td>true, false</td><td>false</td></tr>
-          <tr><td>onPressedChange</td><td>Called with the new state</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="theme-toggle">
@@ -384,13 +349,6 @@
         </button>
         <span class="doc-caption">Press it: the whole page switches</span>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>pressed, onPressedChange</td><td>Dark when pressed; it reads the page's mode, so it is right from the first paint</td><td></td></tr>
-          <tr><td>reveal</td><td>The new theme spreads from the toggle as a soft circle</td><td>true</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Forms -->
@@ -426,15 +384,6 @@
           <textarea class="cz-input" id="notes-input" placeholder="Grows with what you write"></textarea>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>label, hint</td><td>Text above and under the field</td><td></td></tr>
-          <tr><td>error</td><td>Slides open under the field, tints it and shakes it once</td><td></td></tr>
-          <tr><td>multiline</td><td>A textarea that grows with its text</td><td>false</td></tr>
-          <tr><td>leading, trailing</td><td>An icon, a key hint or a clear button inside</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="select">
@@ -519,15 +468,6 @@
           <button class="cz-button" type="reset" data-variant="soft" data-tone="neutral">Reset</button>
         </div>
       </form>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>options</td><td>Value and label pairs, and groups of them under a heading</td><td></td></tr>
-          <tr><td>value, onValueChange</td><td>Controlled choice</td><td></td></tr>
-          <tr><td>search</td><td>A search field that filters the options and inks the match</td><td>false</td></tr>
-          <tr><td>name, required</td><td>Goes with a form, which waits for a choice</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="multi-select">
@@ -562,15 +502,6 @@
           <button class="cz-button" type="reset" data-variant="soft" data-tone="neutral">Reset</button>
         </div>
       </form>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>options</td><td>Value and label pairs, and groups of them</td><td></td></tr>
-          <tr><td>value, onValueChange</td><td>The chosen values, as a list</td><td></td></tr>
-          <tr><td>search, actions</td><td>A search field; Select all and Clear</td><td>false</td></tr>
-          <tr><td>name</td><td>Each value goes with the form under this name</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="native-select">
@@ -589,13 +520,6 @@
           </span>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>options</td><td>Value and label pairs</td><td></td></tr>
-          <tr><td>value, onValueChange</td><td>Controlled choice</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="combobox">
@@ -619,19 +543,11 @@
             <div class="cz-option" role="option" tabindex="-1" aria-selected="false" data-value="singapore"><span class="cz-option-label">Singapore</span><svg class="cz-icon cz-option-check" aria-hidden="true"><use href="#i-check"/></svg></div>
             <div class="cz-option" role="option" tabindex="-1" aria-selected="false" data-value="tokyo"><span class="cz-option-label">Tokyo</span><svg class="cz-icon cz-option-check" aria-hidden="true"><use href="#i-check"/></svg></div>
             <div class="cz-option" role="option" tabindex="-1" aria-selected="false" data-value="zurich"><span class="cz-option-label">Zurich</span><svg class="cz-icon cz-option-check" aria-hidden="true"><use href="#i-check"/></svg></div>
-            <div class="cz-option-empty" hidden>No matching city</div>
+            <div class="cz-option-empty" aria-hidden="true" hidden>No matching city</div>
           </div>
           <span class="cz-field-hint">Try typing san or pu.</span>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>options</td><td>Value and label pairs</td><td></td></tr>
-          <tr><td>value, onValueChange</td><td>The chosen option</td><td></td></tr>
-          <tr><td>filter</td><td>Case-insensitive match anywhere in the label</td><td>contains</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="chip-input">
@@ -649,15 +565,6 @@
         </div>
         <div class="doc-items"><button class="cz-button" type="submit">Send invites</button></div>
       </form>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>value, onValueChange</td><td>The chips' values, as a list</td><td></td></tr>
-          <tr><td>separators</td><td>Characters, and Enter</td><td>comma, semicolon, space, Enter</td></tr>
-          <tr><td>validate</td><td>email, or a function that is true for a good value</td><td></td></tr>
-          <tr><td>name</td><td>Each chip goes with the form under this name</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="checkbox">
@@ -668,14 +575,6 @@
         <label class="cz-check"><span class="cz-box"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cz-tick" d="M5 12.5l4.5 4.5L19 7.5"/><path class="cz-dash" d="M6 12h12"/></svg></span>Text me when an order ships</label>
         <label class="cz-check"><span class="cz-box"><input type="checkbox" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cz-tick" d="M5 12.5l4.5 4.5L19 7.5"/><path class="cz-dash" d="M6 12h12"/></svg></span>Weekly report (not on this plan)</label>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>checked, onCheckedChange</td><td>Controlled state</td><td></td></tr>
-          <tr><td>indeterminate</td><td>Some of a group is checked</td><td>false</td></tr>
-          <tr><td>description</td><td>A second line at the small size</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="radio-group">
@@ -686,13 +585,6 @@
         <label class="cz-check"><span class="cz-box"><input type="radio" name="delivery"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="cz-dot" cx="12" cy="12" r="5.5"/></svg></span><span class="cz-check-text">Express<small>1 to 2 days</small></span></label>
         <label class="cz-check"><span class="cz-box"><input type="radio" name="delivery"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="cz-dot" cx="12" cy="12" r="5.5"/></svg></span>Pick up in store</label>
       </fieldset>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>value, onValueChange</td><td>Controlled choice</td><td></td></tr>
-          <tr><td>orientation</td><td>vertical, horizontal</td><td>vertical</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="switch">
@@ -705,13 +597,6 @@
         <!-- biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox exposes its checked state; aria-checked is not allowed on it -->
         <label class="cz-switch"><input type="checkbox" role="switch" disabled>Beta features</label>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>checked, onCheckedChange</td><td>Controlled state</td><td></td></tr>
-          <tr><td>disabled</td><td>true, false</td><td>false</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="slider">
@@ -726,14 +611,6 @@
           <span class="cz-slider-wrap"><input class="cz-slider" id="guests-input" type="range" min="1" max="12" step="1" value="4"><output class="cz-slider-bubble">4</output></span>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>min, max, step</td><td>Numbers</td><td>0, 100, 1</td></tr>
-          <tr><td>value, onValueChange</td><td>Controlled value</td><td></td></tr>
-          <tr><td>bubble</td><td>Shows the value while dragging</td><td>true</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="number-field">
@@ -756,13 +633,6 @@
           </div>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>min, max, step</td><td>Numbers; decimals follow the step</td><td>-, -, 1</td></tr>
-          <tr><td>value, onValueChange</td><td>Controlled value</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="code-input">
@@ -778,14 +648,6 @@
           <span class="cz-code-cell" aria-hidden="true"></span>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>length</td><td>Number of cells</td><td>6</td></tr>
-          <tr><td>onComplete</td><td>Called with the full code</td><td></td></tr>
-          <tr><td>state</td><td>done, error</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="segmented">
@@ -803,13 +665,6 @@
           <label><input type="radio" name="layout">Calendar view</label>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>options</td><td>Value and label pairs</td><td></td></tr>
-          <tr><td>value, onValueChange</td><td>Controlled choice</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Navigation -->
@@ -880,28 +735,6 @@
           </nav>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>sidenav</td><td>open, rail; remembered, and tablets start in the rail</td><td>open</td></tr>
-          <tr><td>storageKey</td><td>Where the choice is remembered</td><td>cz-sidenav</td></tr>
-          <tr><td>collapseLabel, expandLabel</td><td>The collapse button's words in each state</td><td></td></tr>
-          <tr><td>peekDelay</td><td>How long the pointer rests on the rail before it peeks</td><td>100 ms</td></tr>
-          <tr><td>contained</td><td>Fills its own box instead of the window</td><td>false</td></tr>
-        </tbody>
-      </table>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Token</th><th>What it sets</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>--cz-sidenav-open, -rail</td><td>The side nav's width, open and folded</td><td>200px, 64px</td></tr>
-          <tr><td>--cz-nav-item</td><td>A nav item's height, and its square in the rail</td><td>36px</td></tr>
-          <tr><td>--cz-nav-icon, -icon-box</td><td>The icon, centred in its box</td><td>16px, 32px</td></tr>
-          <tr><td>--cz-nav-gap, -section-gap</td><td>Between items, and between sections</td><td>2px, 12px</td></tr>
-          <tr><td>--cz-bar</td><td>The side nav's head and the top bar, so they line up</td><td>56px</td></tr>
-          <tr><td>--cz-main-pad, -wide</td><td>The main area's padding, and the top bar's at its sides, wider from 1024px</td><td>16px, 24px</td></tr>
-          <tr><td>--cz-tabbar</td><td>The phone's tab bar, plus the safe area</td><td>56px</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="tabs">
@@ -918,13 +751,6 @@
         <div class="cz-tabs-panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden><p class="cz-card-text">Five members, two of them guests.</p></div>
         <div class="cz-tabs-panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden><p class="cz-card-text">Name, visibility and archive.</p></div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>value, onValueChange</td><td>The chosen tab</td><td></td></tr>
-          <tr><td>activation</td><td>automatic, manual</td><td>automatic</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="accordion">
@@ -943,13 +769,6 @@
           <div class="cz-accordion-panel"><div class="cz-accordion-body">Within 14 days of a payment, no questions asked.</div></div>
         </details>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>exclusive</td><td>One item open at a time</td><td>false</td></tr>
-          <tr><td>open</td><td>true, false</td><td>false</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="menu">
@@ -964,14 +783,6 @@
           <button type="button" class="cz-menu-item" role="menuitem" data-tone="danger"><svg class="cz-icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>items</td><td>Label, icon, shortcut, tone</td><td></td></tr>
-          <tr><td>onSelect</td><td>Called with the chosen item</td><td></td></tr>
-          <tr><td>side, align</td><td>Where it opens; it flips to stay on screen</td><td>below, start</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="breadcrumbs">
@@ -984,12 +795,6 @@
           <li><span aria-current="page">Invoice 2041</span></li>
         </ol>
       </nav>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>items</td><td>Label and link; the last one is the current page</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="pagination">
@@ -1005,13 +810,6 @@
         <button class="cz-page" type="button" data-page="12">12</button>
         <button class="cz-page" type="button" data-step="next" aria-label="Next page"><svg class="cz-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       </nav>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>page, onPageChange</td><td>The current page</td><td></td></tr>
-          <tr><td>count</td><td>How many pages; gaps fill the middle</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Overlays -->
@@ -1028,14 +826,6 @@
           </div>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>open, onOpenChange</td><td>Controlled state</td><td></td></tr>
-          <tr><td>side, align</td><td>Where it opens; it flips to stay on screen</td><td>below, start</td></tr>
-          <tr><td>container</td><td>Render inside an element, such as a scaled TV stage</td><td>top layer</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="tooltip">
@@ -1049,14 +839,6 @@
           <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-icon aria-label="More" data-tip="More actions"><svg class="cz-icon" aria-hidden="true"><use href="#i-more"/></svg></button>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>content</td><td>A few words</td><td></td></tr>
-          <tr><td>delay</td><td>Wait before the first one shows</td><td>450 ms</td></tr>
-          <tr><td>group</td><td>Neighbours share one tooltip that glides between them</td><td>toolbar</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="dialog">
@@ -1075,14 +857,6 @@
           </div>
         </form>
       </dialog>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>open, onOpenChange</td><td>Controlled state</td><td></td></tr>
-          <tr><td>title, description</td><td>Read out when it opens</td><td></td></tr>
-          <tr><td>dismissable</td><td>Escape and a click outside close it</td><td>true</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="sheet">
@@ -1116,14 +890,6 @@
           </div>
         </div>
       </dialog>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>side</td><td>bottom, end</td><td>bottom</td></tr>
-          <tr><td>open, onOpenChange</td><td>Controlled state</td><td></td></tr>
-          <tr><td>dismissable</td><td>Drag, Escape and a click outside close it</td><td>true</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="command-palette">
@@ -1159,7 +925,7 @@
             <div class="cz-command-item" data-value="mira" data-keywords="finance"><span class="cz-avatar" data-size="xs" data-tone="info" aria-hidden="true">M</span>Mira Kale</div>
             <div class="cz-command-item" data-value="jon" data-keywords="sales"><span class="cz-avatar" data-size="xs" data-tone="warning" aria-hidden="true">J</span>Jon Silva</div>
           </div>
-          <div class="cz-command-empty" hidden>Nothing matches. Try another word.</div>
+          <div class="cz-command-empty" aria-hidden="true" hidden>Nothing matches. Try another word.</div>
         </div>
         <div class="cz-command-foot">
           <span><kbd class="cz-kbd">↑</kbd><kbd class="cz-kbd">↓</kbd>to move</span>
@@ -1167,15 +933,6 @@
           <span><kbd class="cz-kbd">Esc</kbd>to close</span>
         </div>
       </dialog>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>items</td><td>Groups of items with text and keywords</td><td></td></tr>
-          <tr><td>shortcut</td><td>Opens it with ⌘ or Ctrl</td><td>k</td></tr>
-          <tr><td>onSelect</td><td>Called with the chosen item</td><td></td></tr>
-          <tr><td>open, onOpenChange</td><td>Controlled state</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="context-menu">
@@ -1189,13 +946,6 @@
         <div class="cz-menu-gap" role="none"></div>
         <button type="button" class="cz-menu-item" role="menuitem" data-tone="danger"><svg class="cz-icon" aria-hidden="true"><use href="#i-trash"/></svg>Clear board</button>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>items</td><td>As in menu</td><td></td></tr>
-          <tr><td>longPress</td><td>Opens on touch after a press</td><td>550 ms</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="hover-card">
@@ -1212,13 +962,6 @@
           <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-size="sm">Profile</button>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>delay</td><td>Wait before it shows</td><td>500 ms</td></tr>
-          <tr><td>grace</td><td>Wait before it leaves</td><td>250 ms</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="toast">
@@ -1228,14 +971,6 @@
         <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" data-toast="Message archived" data-toast-action="Undo">With an action</button>
         <button type="button" class="cz-button" data-variant="soft" data-tone="neutral" id="toast-three">Stack three</button>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>message</td><td>One line</td><td></td></tr>
-          <tr><td>action</td><td>A label and what it does</td><td></td></tr>
-          <tr><td>duration</td><td>Time on screen; it pauses while you hover the stack</td><td>4 s</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Display -->
@@ -1263,12 +998,6 @@
           </div>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>render</td><td>div, a link or a button; links and buttons respond to hover and press</td><td>div</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="stat">
@@ -1290,14 +1019,6 @@
           <svg class="cz-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path class="cz-spark-area" d="M0 14 L12 16 L25 13 L37 18 L50 17 L62 22 L75 20 L87 25 L100 27 L100 36 L0 36 Z"/><path class="cz-spark-line" pathLength="1" d="M0 14 L12 16 L25 13 L37 18 L50 17 L62 22 L75 20 L87 25 L100 27"/></svg>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>value</td><td>The number; it counts up from zero once in view</td><td></td></tr>
-          <tr><td>change</td><td>A badge whose tone says good or bad; its arrow points up, or down with <code>data-trend="down"</code></td><td></td></tr>
-          <tr><td>trend</td><td>Points for the line</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="badge">
@@ -1329,13 +1050,6 @@
           <button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-size="sm" id="inbox-read">Mark all read</button>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>variant</td><td>soft, solid</td><td>soft</td></tr>
-          <tr><td>tone</td><td>primary, neutral, success, warning, danger, info</td><td>primary</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="avatar">
@@ -1357,14 +1071,6 @@
           <span class="cz-avatar" data-tone="neutral" role="img" aria-label="4 more" data-tip="4 more" style="--cz-index: 4">+4</span>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>size</td><td>xs 20, sm 24, md 32, lg 40</td><td>md</td></tr>
-          <tr><td>src, name</td><td>A photo, or initials from the name</td><td></td></tr>
-          <tr><td>presence</td><td>A breathing dot while online</td><td>false</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="table">
@@ -1380,13 +1086,6 @@
           </tbody>
         </table>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>columns</td><td>Label, alignment, sort</td><td></td></tr>
-          <tr><td>striped</td><td>Alternate rows carry a tone</td><td>true</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="kbd">
@@ -1415,13 +1114,6 @@
           <div class="cz-empty-actions"><button type="button" class="cz-button" data-variant="soft" data-tone="neutral" data-size="sm" id="empty-again">Clear filters</button></div>
         </div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>icon, title, text</td><td>What is missing</td><td></td></tr>
-          <tr><td>actions</td><td>What to do next</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Feedback -->
@@ -1434,14 +1126,6 @@
         <div class="cz-alert" data-tone="danger" role="alert"><svg class="cz-icon" aria-hidden="true"><use href="#i-x-circle"/></svg><span class="cz-alert-title">Card declined</span><button type="button" class="cz-alert-close" aria-label="Dismiss"><svg class="cz-icon" aria-hidden="true"><use href="#i-close"/></svg></button><span class="cz-alert-text">Your bank declined the charge. Try another card.</span></div>
       </div>
       <div class="doc-items"><button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-size="sm" id="alerts-back">Bring them back</button></div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>tone</td><td>info, success, warning, danger</td><td>info</td></tr>
-          <tr><td>title</td><td>A few words</td><td></td></tr>
-          <tr><td>onDismiss</td><td>Shows a close button; the alert folds away</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="doc-section" id="progress">
@@ -1475,13 +1159,6 @@
         </div>
         <div class="doc-items"><button type="button" class="cz-button" data-variant="ghost" data-tone="neutral" data-size="sm" id="skeleton-load">Load again</button></div>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>value</td><td>0 to 100; leave it out while unknown</td><td></td></tr>
-          <tr><td>label</td><td>What is loading, read out to screen readers</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Chat -->
@@ -1498,13 +1175,6 @@
           <button class="cz-button" data-variant="solid" data-icon type="submit" aria-label="Send" disabled><svg class="cz-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
         </form>
       </div>
-      <table class="cz-table doc-props">
-        <thead><tr><th>Prop</th><th>Values</th><th>Default</th></tr></thead>
-        <tbody>
-          <tr><td>from</td><td>me, them; messages from one side group</td><td></td></tr>
-          <tr><td>onSend</td><td>Called with the text; Enter sends, Shift+Enter starts a line</td><td></td></tr>
-        </tbody>
-      </table>
     </section>
   </div>
   </main>

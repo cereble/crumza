@@ -12,7 +12,6 @@ import { holdsStill, motionEnds, nextFrame, openDocs, openPlayground } from './p
 
 // The kit on a phone: WebKit as an iPhone and Chromium as a Pixel, both with touch and a coarse pointer. Playwright
 // taps in both, but moves a finger only through Chromium's own protocol, so the drags are pinned there.
-const settles = { timeout: 3000 } as const;
 
 let context: BrowserContext | null = null;
 
@@ -86,7 +85,7 @@ test('a tap leaves no hover look behind', async ({ browser, browserName }) => {
     const rest = await look(target);
     await tap(page, target);
     // Sticky after a tap (iOS keeps :hover on what was touched), yet it looks as it did before.
-    await expect.poll(() => look(target), { ...settles, message: selector }).toBe(rest);
+    await expect.poll(() => look(target), { message: selector }).toBe(rest);
   }
 });
 
@@ -259,9 +258,9 @@ test('a tap puts a slider where it tapped', async ({ browser, browserName }) => 
   await openDocs(page);
   const slider = page.locator('#volume-input');
   await tap(page, slider, 0.25);
-  await expect.poll(() => slider.inputValue().then(Number), settles).toBeLessThan(35);
+  await expect.poll(() => slider.inputValue().then(Number)).toBeLessThan(35);
   await tap(page, slider, 0.75);
-  await expect.poll(() => slider.inputValue().then(Number), settles).toBeGreaterThan(65);
+  await expect.poll(() => slider.inputValue().then(Number)).toBeGreaterThan(65);
 });
 
 test('a slider hands a finger to its script only once the script has it, and a disabled one stays put', async ({
@@ -323,7 +322,7 @@ test('a slider drags with a finger, and a swipe up the page leaves it as it was'
   await hand.down(box.x + box.width * 0.1, y);
   for (let step = 1; step <= 8; step++) await hand.move(box.x + box.width * 0.1, y - step * 20);
   await hand.up();
-  await expect.poll(() => page.evaluate(() => scrollY), settles).toBeGreaterThan(scrolled + 40);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrolled + 40);
   expect(await value()).toBe(dragged);
 });
 
@@ -354,7 +353,7 @@ test('a sortable item drags after a long press, while a quick swipe scrolls', as
   for (let step = 1; step <= 8; step++) await hand.move(second.x + second.width / 2 - step * 20, y);
   await hand.up();
   const scrolled = () => rail.evaluate((element) => element.scrollLeft);
-  await expect.poll(scrolled, settles).toBeGreaterThan(60);
+  await expect.poll(scrolled).toBeGreaterThan(60);
   expect(await seen()).toEqual({ reorders: 0, selects: 0 });
 
   // A finger that rests on a slide lifts it; then the row holds still while the slide moves along it. A finger that
@@ -369,22 +368,61 @@ test('a sortable item drags after a long press, while a quick swipe scrolls', as
       }
       return true;
     });
-  await expect.poll(resting, settles).toBe(true);
+  await expect.poll(resting).toBe(true);
   await rail.evaluate((element) => {
     element.scrollLeft = 0;
   });
-  await expect.poll(resting, settles).toBe(true);
+  await expect.poll(resting).toBe(true);
   const first = await page.locator('[data-first]').boundingBox();
   if (!first) throw new Error('no slide');
   const x = first.x + first.width / 2;
   await hand.down(x, first.y + first.height / 2);
-  await expect(page.locator('[data-first]')).toHaveAttribute('data-lifted', '', settles);
+  await expect(page.locator('[data-first]')).toHaveAttribute('data-lifted', '');
   for (let step = 1; step <= 10; step++) await hand.move(x + step * 20, first.y + first.height / 2);
   expect(await rail.evaluate((element) => element.scrollLeft)).toBe(0);
   await hand.up();
-  await expect.poll(async () => (await seen()).reorders, settles).toBe(1);
+  await expect.poll(async () => (await seen()).reorders).toBe(1);
   const index = await page
     .locator('.cz-sortable > [role="option"]')
     .evaluateAll((slides) => slides.findIndex((slide) => slide.hasAttribute('data-first')));
   expect(index).toBeGreaterThan(0);
+});
+
+test('a finger that rests on an area opens its context menu; a second finger makes it a pinch, which opens none', async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright moves a finger only in Chromium');
+  const page = await phone(browser, browserName);
+  await openDocs(page);
+  const area = page.locator('[data-cz-contextmenu="context-actions"]');
+  await area.scrollIntoViewIfNeeded();
+  const box = await area.boundingBox();
+  if (!box) throw new Error('no area');
+  const cdp = await page.context().newCDPSession(page);
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const touch = (type: 'touchStart' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const isOpen = (): Promise<boolean> =>
+    page.evaluate(() => document.getElementById('context-actions')?.matches(':popover-open') ?? false);
+  await touch('touchStart', [{ x: x - 40, y, id: 0 }]);
+  await touch('touchStart', [
+    { x: x - 40, y, id: 0 },
+    { x: x + 40, y, id: 1 },
+  ]);
+  // Longer than a press must rest: a menu the first finger still asked for would be open by then.
+  const opened = await page.evaluate(async () => {
+    const menu = document.getElementById('context-actions');
+    for (const until = performance.now() + 900; performance.now() < until; ) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (menu?.matches(':popover-open')) return true;
+    }
+    return false;
+  });
+  expect(opened).toBe(false);
+  await touch('touchEnd', []);
+  await touch('touchStart', [{ x, y, id: 0 }]);
+  await expect.poll(isOpen).toBe(true);
+  await touch('touchEnd', []);
+  expect(await isOpen()).toBe(true);
 });

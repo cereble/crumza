@@ -944,6 +944,7 @@ html:has(.icon-stage[open]:modal) {
   .icon-tools .icon-styles {
     grid-column: 2;
     grid-row: 2;
+    height: 44px;
   }
   .icon-tools .icon-count {
     display: block;
@@ -963,9 +964,6 @@ html:has(.icon-stage[open]:modal) {
   }
   .icon-category select.cz-input {
     text-overflow: ellipsis;
-  }
-  .icon-tools .icon-styles {
-    height: 44px;
   }
   .icon-tools .icon-styles > label {
     height: 100%;

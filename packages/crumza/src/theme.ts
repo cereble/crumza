@@ -1,5 +1,5 @@
 /** Crumza's own primary, the sage green the whole default look comes from. */
-export const DEFAULT_PRIMARY = '#66736c';
+const DEFAULT_PRIMARY = '#66736c';
 
 /** Plain black and white: black fills on a white page, and white fills on a near-black page in dark mode. */
 export const PLAIN = {
@@ -12,7 +12,7 @@ export const PLAIN = {
 } as const;
 
 /** A clear red for the plain look's danger, beside the default green, amber and blue; it suits any brand. */
-export const PLAIN_DANGER = '#dc2626';
+const PLAIN_DANGER = '#dc2626';
 
 /** The variables a brand sets: the primary alone for a colour; for the plain look, six and a clear red. */
 const brandLines = (brand: string): string[] =>

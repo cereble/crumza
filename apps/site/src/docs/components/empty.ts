@@ -1,4 +1,5 @@
 import { jsx, svg } from '../icons.ts';
+import { styleValue } from '../reference.ts';
 import type { ComponentDoc } from '../types.ts';
 
 export const empty: ComponentDoc = {
@@ -118,7 +119,7 @@ export function Example() {
     'When the system asks for less motion, the parts fade in where they stand.',
   ],
   notes: [
-    'Up to four parts rise in turn, 60 ms apart, in the order they come. In React, a new <code>key</code> shows it afresh, so the entrance plays again, for example after the filters change.',
+    `Up to four parts rise in turn, ${styleValue('core/tokens.css', '--cz-beat')} apart, in the order they come. In React, a new <code>key</code> shows it afresh, so the entrance plays again, for example after the filters change.`,
     'Its text keeps to about 36 characters a line, however wide the empty state is.',
   ],
 };

@@ -130,7 +130,10 @@ export function Example() {
     ['Shift and an arrow', 'Extends the choice, with <code>aria-multiselectable</code>.'],
     ['Cmd or Ctrl and A', 'Chooses every item a reader can see, with <code>aria-multiselectable</code>.'],
     ['*', 'Opens every folder beside the focused item.'],
-    ['Typing', 'Moves to the next item whose name starts with what was typed.'],
+    [
+      'Typing',
+      'Moves to the next item whose name starts with what was typed, spaces and capitals included. A pause of 600 ms starts the word again.',
+    ],
     ['F2', 'Renames the focused item in place (<code>cz:rename</code>).'],
     [
       'Alt and Arrow Up or Arrow Down',

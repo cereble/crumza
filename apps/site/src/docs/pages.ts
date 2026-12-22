@@ -7,7 +7,7 @@ import { GUIDES } from './guides/index.ts';
 import { iconPages } from './icons/pages.ts';
 import { componentHref, docsPage, guideHref } from './layout.ts';
 import { componentMarkdown, guideMarkdown, inline } from './markdown.ts';
-import { code, example, keyboardTable, list, propsTable, slugify } from './render.ts';
+import { code, example, keyboardTable, list, plain, propsTable, slugify } from './render.ts';
 import type { ComponentDoc, Guide } from './types.ts';
 
 /** A docs page ready for the site's layout: where it goes, its head, and its body. */
@@ -25,12 +25,6 @@ export interface DocsPage {
   readonly markdown?: string;
 }
 
-const strip = (html: string): string =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
-
 function guidePage(guide: Guide): DocsPage {
   const path = guideHref(guide.slug);
   const toc = guide.sections.map((section) => [slugify(section.title), section.title] as const);
@@ -47,7 +41,7 @@ function guidePage(guide: Guide): DocsPage {
   return {
     path,
     title: guide.slug === 'introduction' ? 'Docs' : guide.title,
-    description: strip(guide.summary),
+    description: plain(guide.summary),
     crumbs,
     body: docsPage({ path, title: guide.title, summary: guide.summary, content, toc }),
     sources: [`apps/site/src/docs/guides/${guide.slug}.ts`],
@@ -143,7 +137,7 @@ function componentPage(doc: ComponentDoc): DocsPage {
   return {
     path,
     title: `${doc.name} component for React and HTML`,
-    description: strip(doc.summary),
+    description: plain(doc.summary),
     crumbs,
     body: docsPage({ path, title: doc.name, summary: doc.summary, content, toc }),
     sources: [`apps/site/src/docs/components/${doc.slug}.ts`],

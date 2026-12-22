@@ -5,6 +5,6 @@ export const helicopter: IconDoc = {
   name: 'Helicopter',
   group: 'Travel',
   summary: 'Marks a helicopter or a helipad.',
-  tags: ['helicopter', 'helipad'],
+  tags: ['helicopter', 'helipad', 'aircraft', 'flight', 'chopper'],
   motion: 'The blades pick up speed. The helicopter rises, tips forward and settles onto its skids.',
 };

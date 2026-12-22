@@ -1,16 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { expect, test } from '@playwright/test';
+import { openPage, said } from './page.ts';
 
 // The React combobox and chip input: ids for values in any script, a value that goes with the form and stays in step
 // with the words, the keys, disabled options, the option the keys are on, and what a chip input sends and says.
-
-/** What the page's one polite status region says now. */
-const announced = (page: Page): Promise<string> =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('.cz-sr[aria-live="polite"][aria-atomic="true"]')]
-      .map((region) => region.textContent ?? '')
-      .join(' '),
-  );
 
 test('combobox: options with values in any script each get their own id', async ({ page }) => {
   await openPage(page);
@@ -115,9 +107,9 @@ test('chip input: its values go with the form it names, not while it is disabled
     );
   expect(await sent()).toEqual(['tags=New York', 'tags=Pune', 'more=Zurich']);
   await page.locator('#chip-input-emails').fill('kai@example.com,');
-  await expect.poll(() => announced(page)).toContain('kai@example.com added');
+  await expect(said(page)).toContainText('kai@example.com added');
   await page.getByRole('button', { name: 'Remove ada@example.com' }).click();
-  await expect.poll(() => announced(page)).toContain('ada@example.com removed');
+  await expect(said(page)).toContainText('ada@example.com removed');
 });
 
 test('chip input: a read-only one keeps its chips, whatever Backspace, a remove button or a paste asks', async ({
@@ -140,4 +132,28 @@ test('chip input: a read-only one keeps its chips, whatever Backspace, a remove 
   });
   await remove.dispatchEvent('click');
   await expect(items).toHaveText(['Design', 'Research']);
+});
+
+test('combobox: it opens on every option with the chosen one in hand, and with its filter off shows what the page brings', async ({
+  page,
+}) => {
+  await openPage(page);
+  // The chosen option's own words are no search.
+  const fruit = page.locator('#combobox-fruit');
+  await expect(fruit).toHaveValue('Mango');
+  await fruit.focus();
+  await page.keyboard.press('ArrowDown');
+  const fruits = page.getByRole('listbox', { name: 'Fruit' });
+  await expect(fruits.getByRole('option')).toHaveCount(5);
+  await expect(fruits.locator('[data-active]')).toHaveText(['Mango']);
+  await page.keyboard.press('Escape');
+
+  const airport = page.locator('#airport');
+  const airports = page.getByRole('listbox', { name: 'Airport' }).getByRole('option');
+  await airport.fill('any words');
+  await expect(airports).toHaveCount(3);
+  await airport.fill('capital');
+  await expect(airports).toHaveText(['Lima']);
+  await page.keyboard.press('Enter');
+  await expect(airport).toHaveValue('Lima');
 });

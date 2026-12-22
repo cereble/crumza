@@ -1,7 +1,7 @@
 import { labelOf } from '../lib/dom.ts';
 import { calm } from '../lib/motion/env.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
-import { roveIndex } from '../lib/roving.ts';
+import { type RoveKey, roveIndex } from '../lib/roving.ts';
 
 /*
  * What the plain HTML toolbar and the React Toolbar share: the key map, the controls that take part in it, a toggle's
@@ -30,6 +30,14 @@ export const controlsOf = (root: HTMLElement): HTMLElement[] =>
       control.getClientRects().length > 0,
   );
 
+/** The toolbar's items that can move into the More menu: its children but plates, tips, popups, spacers and More. */
+export const itemsOf = (root: HTMLElement): HTMLElement[] =>
+  [...root.children].filter(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement &&
+      !child.matches('.cz-glide, .cz-tip, .cz-popover, .cz-toolbar-more, .cz-toolbar-spacer'),
+  );
+
 /** Where focus stands and what is around it when a key comes. */
 export interface ToolbarKeyContext {
   /** The focused control among the stops, or -1 when focus is on something else. */
@@ -44,7 +52,7 @@ export interface ToolbarKeyContext {
  * The toolbar's key map: Right and Left move to the next and previous control, wrapping round and mirrored on a
  * right-to-left page; Home and End go to the first and last. Returns the stop to move to, or null to leave the key.
  */
-export function toolbarKey(key: string, context: ToolbarKeyContext): number | null {
+export function toolbarKey(key: RoveKey | string, context: ToolbarKeyContext): number | null {
   if (context.typing || context.index < 0) return null;
   return roveIndex(key, context.index, context.count, { orientation: 'horizontal', rtl: context.rtl ?? false });
 }

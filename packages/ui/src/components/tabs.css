@@ -66,9 +66,6 @@
   .cz-tabs-panel {
     padding-block-start: 12px;
   }
-  .cz-tabs-panel[hidden] {
-    display: none;
-  }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      choices take the system highlight, and focus is a ring. */

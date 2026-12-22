@@ -9,7 +9,7 @@ import { dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The kit's source folder, laid out as it lands in a project. */
-export const UI_SRC: string = fileURLToPath(new URL('../../../../packages/ui/src/', import.meta.url));
+const UI_SRC: string = fileURLToPath(new URL('../../../../packages/ui/src/', import.meta.url));
 const MANIFEST = fileURLToPath(new URL('../../../../packages/ui/registry.json', import.meta.url));
 
 export type Framework = 'react' | 'html';

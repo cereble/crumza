@@ -1,5 +1,6 @@
-import { closest, combine, composing, emit, track } from '../lib/dom.ts';
+import { closest, combine, emit, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { rove } from '../lib/roving.ts';

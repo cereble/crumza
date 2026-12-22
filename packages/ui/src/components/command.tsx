@@ -12,13 +12,17 @@ import {
   useRef,
   useState,
 } from 'react';
-import { composing, reveal } from '../lib/dom.ts';
+import { announce } from '../lib/announce.ts';
+import { reveal } from '../lib/dom.ts';
+import { composing, isShortcut } from '../lib/keys.ts';
 import { animate } from '../lib/motion/animate.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { opened } from '../lib/overlays.ts';
 import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
+import { rove } from '../lib/roving.ts';
+import { holdsWords, searchWords } from './command-core.ts';
 import { useModal } from './dialog.tsx';
 
 export interface CommandItem {
@@ -50,7 +54,7 @@ export interface CommandLabels {
   readonly placeholder?: string;
   /** Names the list of results, such as "Results". */
   readonly results: string;
-  /** Shown when nothing matches, such as "Nothing matches. Try another word." */
+  /** Shown and read out when nothing matches, such as "Nothing matches. Try another word." */
   readonly empty: string;
   /** The Escape key's cap beside the field and in the foot, such as "Esc". Left out, no cap shows. */
   readonly escape?: string;
@@ -109,17 +113,26 @@ export function Command({
   const [picked, setPicked] = useState<string | null>(null);
   const base = useId();
 
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(query);
   const groups = items.map((group, g) => ({
     group,
     heading: `${base}-heading-${g}`,
-    entries: group.items.map((item, i) => {
-      const text = `${item.label} ${item.keywords ?? ''}`.toLowerCase();
-      return { item, id: `${base}-item-${g}-${i}`, hidden: !words.every((word) => text.includes(word)) };
-    }),
+    entries: group.items.map((item, i) => ({
+      item,
+      id: `${base}-item-${g}-${i}`,
+      hidden: !holdsWords(`${item.label} ${item.keywords ?? ''}`, words),
+    })),
   }));
   const matches = groups.flatMap(({ entries }) => entries.filter((entry) => !entry.hidden));
   const active = matches.find((entry) => entry.id === picked) ?? matches[0] ?? null;
+
+  // The words for no match are said in the page's status region, once each time the list runs out of matches: inside
+  // the listbox a screen reader hears only options.
+  const nothing = shown && active === null;
+  const { empty } = labels;
+  useEffect(() => {
+    if (nothing) announce(empty);
+  }, [nothing, empty]);
 
   const modal = useModal(own, {
     open: shown,
@@ -137,16 +150,15 @@ export function Command({
     modal.close(item.value ?? item.label);
   };
 
-  // The shortcut, from anywhere on the page. The key's place counts as well as its letter, so it works on every
-  // keyboard layout; a palette that took the press first marks it, so two palettes never open together.
+  // The shortcut, from anywhere on the page. A palette that took the press first marks it, so two palettes never open
+  // together.
   // The open state, not the element, says which way it goes: while the palette shrinks away the state is already
   // closed, so the shortcut asks for it again and the motion takes the close back.
   const key = useLatest({ letter: shortcut, shown });
   useEffect(() => {
     const press = (event: globalThis.KeyboardEvent): void => {
-      if (!(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
       const { letter, shown: showing } = key.current;
-      if (event.code !== `Key${letter.toUpperCase()}` && event.key.toLowerCase() !== letter) return;
+      if (event.defaultPrevented || !isShortcut(event, letter)) return;
       event.preventDefault();
       if (showing) modal.close();
       else modal.show(null);
@@ -204,13 +216,9 @@ export function Command({
   const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
     // Enter while an input method composes text commits the text; it does not choose.
     if (composing(event.nativeEvent)) return;
-    const index = active ? matches.indexOf(active) : -1;
-    const next =
-      event.key === 'ArrowDown'
-        ? matches[(index + 1) % matches.length]
-        : event.key === 'ArrowUp'
-          ? matches[index < 0 ? matches.length - 1 : (index - 1 + matches.length) % matches.length]
-          : undefined;
+    // Home and End stay with the text being typed.
+    const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
+    const next = arrow ? rove(event, matches, active, { orientation: 'vertical' }) : undefined;
     if (next) {
       event.preventDefault();
       scroll.current = next !== active;
@@ -302,8 +310,8 @@ export function Command({
             ))}
           </div>
         ))}
-        <div className="cz-command-empty" hidden={matches.length > 0}>
-          {labels.empty}
+        <div className="cz-command-empty" aria-hidden="true" hidden={active !== null}>
+          {empty}
         </div>
       </div>
       {labels.move === undefined && labels.open === undefined && labels.close === undefined ? null : (

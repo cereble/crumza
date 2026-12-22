@@ -1,11 +1,13 @@
-import { anchor, closest, combine, composing, emit, label, rtl, track } from '../lib/dom.ts';
+import { anchor, closest, combine, emit, label, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import { type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { type Glide, glide } from '../lib/motion/glide.ts';
 import { menuBehavior } from './menu-core.ts';
 import { popover } from './popover.ts';
 import {
   controlsOf,
+  itemsOf,
   nameOf,
   overflowStart,
   pop,
@@ -25,22 +27,29 @@ const MORE_ICON =
  * `.cz-toolbar-group[data-single]` exactly one stays pressed and the group's own plate slides to it. Either fires
  * `cz:change` with a `ToolbarChangeDetail` (`data-manual` leaves the state to the app). With `data-overflow`, what
  * no longer fits moves into a More menu at the end, as rows that do what the buttons do; `data-label-more` on the
- * toolbar names its button.
+ * toolbar names its button. Controls the page adds, hides, turns off or takes away later keep to all of this.
  */
 export function toolbar(root: HTMLElement): Disposer {
-  const undo: Disposer[] = [];
   const hover = glide(root, { items: '.cz-button' });
-  undo.push(hover.destroy);
   const plates = new Map<HTMLElement, Glide>();
-  for (const group of root.querySelectorAll<HTMLElement>('.cz-toolbar-group[data-single]')) {
-    const plate = glide(group, {
-      items: '.cz-button',
-      selected: () => group.querySelector('.cz-button[aria-pressed="true"]'),
-      hover: true,
-    });
-    plates.set(group, plate);
-    undo.push(plate.destroy);
-  }
+  // Each one-choice group has a plate of its own.
+  const dress = (): void => {
+    for (const [group, plate] of plates) {
+      if (root.contains(group)) continue;
+      plate.destroy();
+      plates.delete(group);
+    }
+    for (const group of root.querySelectorAll<HTMLElement>('.cz-toolbar-group[data-single]')) {
+      if (plates.has(group)) continue;
+      const plate = glide(group, {
+        items: '.cz-button',
+        selected: () => group.querySelector('.cz-button[aria-pressed="true"]'),
+        hover: true,
+      });
+      plates.set(group, plate);
+    }
+  };
+  dress();
   const controller = new AbortController();
   const { signal } = controller;
   const t = track(signal);
@@ -74,7 +83,7 @@ export function toolbar(root: HTMLElement): Disposer {
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (!target || composing(event) || target.closest('.cz-popover')) return;
       const list = controlsOf(root);
-      const to = toolbarKey(event.key, {
+      const to = toolbarKey(event, {
         index: list.indexOf(target),
         count: list.length,
         rtl: rtl(root),
@@ -112,15 +121,41 @@ export function toolbar(root: HTMLElement): Disposer {
     { signal },
   );
 
-  if (root.hasAttribute('data-overflow')) undo.push(overflow(root, restop));
-  return combine([() => controller.abort(), ...undo]);
+  const more = root.hasAttribute('data-overflow') ? overflow(root, restop) : null;
+  // The More button and the plates come and go with the toolbar's own work, which is no change of the page's.
+  const pages = (node: Node): boolean => node instanceof Element && !node.matches('.cz-glide, .cz-toolbar-more');
+  const changed = new MutationObserver((records) => {
+    const count = records.some((record) =>
+      record.type === 'attributes' ? pages(record.target) : [...record.addedNodes, ...record.removedNodes].some(pages),
+    );
+    if (!count) return;
+    dress();
+    if (more) more.refresh();
+    else restop();
+  });
+  changed.observe(root, { childList: true, subtree: true, attributeFilter: ['disabled', 'hidden'] });
+  return combine([
+    () => controller.abort(),
+    () => changed.disconnect(),
+    hover.destroy,
+    () => {
+      for (const plate of plates.values()) plate.destroy();
+    },
+    () => more?.destroy(),
+  ]);
+}
+
+interface Overflow {
+  /** Measures the row again, items added since included. */
+  refresh(): void;
+  readonly destroy: Disposer;
 }
 
 /**
  * Moves what does not fit into a More menu at the end of the toolbar, and back as the row grows; `laidOut` runs after
  * each pass, so the toolbar can keep its one Tab stop on a control that shows.
  */
-function overflow(root: HTMLElement, laidOut: () => void): Disposer {
+function overflow(root: HTMLElement, laidOut: () => void): Overflow {
   const controller = new AbortController();
   const { signal } = controller;
   const id = uniqueId('cz-toolbar-more');
@@ -149,11 +184,6 @@ function overflow(root: HTMLElement, laidOut: () => void): Disposer {
   const undoMenu = combine([menuBehavior(list), popover(list)]);
   const mirrors = new Map<HTMLElement, HTMLElement>();
 
-  const items = (): HTMLElement[] =>
-    [...root.children].filter(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement && !child.matches('.cz-glide, .cz-toolbar-more, .cz-toolbar-spacer'),
-    );
   const rowFor = (button: HTMLElement, group: HTMLElement | null): HTMLElement => {
     const row = document.createElement('button');
     row.type = 'button';
@@ -202,7 +232,7 @@ function overflow(root: HTMLElement, laidOut: () => void): Disposer {
   };
   const measure = (): void => {
     if (list.matches(':popover-open')) return;
-    const all = items();
+    const all = itemsOf(root);
     for (const item of all) delete item.dataset.overflowed;
     more.hidden = true;
     // Measured by the items' own boxes: the wider targets a touch screen gives them reach past them and do not count,
@@ -233,7 +263,21 @@ function overflow(root: HTMLElement, laidOut: () => void): Disposer {
   // The row is measured again when it or any item changes size, and once the page's fonts have loaded.
   const observer = new ResizeObserver(layout);
   observer.observe(root);
-  for (const item of items()) observer.observe(item);
+  const watched = new Set<HTMLElement>();
+  const watch = (): void => {
+    const now = new Set(itemsOf(root));
+    for (const item of watched) {
+      if (now.has(item)) continue;
+      watched.delete(item);
+      observer.unobserve(item);
+    }
+    for (const item of now) {
+      if (watched.has(item)) continue;
+      watched.add(item);
+      observer.observe(item);
+    }
+  };
+  watch();
   void document.fonts?.ready.then(layout);
   list.addEventListener(
     'cz:select',
@@ -262,14 +306,20 @@ function overflow(root: HTMLElement, laidOut: () => void): Disposer {
     },
     { signal },
   );
-  return () => {
-    controller.abort();
-    observer.disconnect();
-    undoMenu();
-    untie();
-    for (const item of items()) delete item.dataset.overflowed;
-    more.remove();
-    list.remove();
+  return {
+    refresh: () => {
+      watch();
+      layout();
+    },
+    destroy: () => {
+      controller.abort();
+      observer.disconnect();
+      undoMenu();
+      untie();
+      for (const item of itemsOf(root)) delete item.dataset.overflowed;
+      more.remove();
+      list.remove();
+    },
   };
 }
 

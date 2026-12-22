@@ -250,10 +250,24 @@
     }
   }
 
+  /* Forced colours (Windows High Contrast): the system replaces every fill, so what a fill says is said another way. */
   @media (forced-colors: active) {
+    /* The chevron is a mask: it takes the text colour. */
+    .cz-sidebar-heading::before {
+      background: CanvasText;
+    }
+    /*
+     * The current row takes the system's highlight in whichever fill it wears: its own, or the focus plate's. Its
+     * tokens change, not its colours, so the rule for each state carries it; and it answers for its own colours, or the
+     * browser would draw a plate of the page's colour behind its words.
+     */
     .cz-sidebar-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
-      background: Highlight;
-      color: HighlightText;
+      forced-color-adjust: none;
+      --cz-tone-soft: Highlight;
+      --cz-focus: Highlight;
+      --cz-ink-2: HighlightText;
+      --cz-tone-11: HighlightText;
+      --cz-on-focus: HighlightText;
     }
   }
 }

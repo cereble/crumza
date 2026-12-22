@@ -1,16 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
-import { addMarkup, openDocs, openPlayground } from './page.ts';
+import { addMarkup, openDocs, openPlayground, said } from './page.ts';
 
 // The plain HTML form parts outside the select family: what they say to a screen reader, what they leave behind when
 // undone, and the states they once got wrong.
-
-/** What the page's one polite announcer says now. */
-const heard = (page: Page): Promise<string> =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('[aria-live="polite"][aria-atomic="true"].cz-sr')]
-      .map((region) => region.textContent ?? '')
-      .join(' '),
-  );
 
 async function openDesign(page: Page): Promise<void> {
   await page.addInitScript(() => localStorage.clear());
@@ -34,7 +26,7 @@ test('a field error that opens later is said to a screen reader', async ({ page 
   await email.fill('asha@');
   await email.blur();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
-  await expect.poll(() => heard(page)).toContain('Enter a full email address.');
+  await expect(said(page)).toContainText('Enter a full email address.');
 });
 
 test('a wrong code marks its input invalid and says so in the words the page gives, until it clears', async ({
@@ -49,7 +41,7 @@ test('a wrong code marks its input invalid and says so in the words the page giv
   await page.keyboard.type('123456');
   await expect(code).toHaveAttribute('data-state', 'error');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
-  await expect.poll(() => heard(page)).toContain(words ?? '');
+  await expect(said(page)).toContainText(words ?? '');
   // Cleared for another try, it is no longer invalid.
   await expect(input).toHaveValue('');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
@@ -266,4 +258,49 @@ test('a colour picker undone mid-drag lets go: no more changes, no dragging mark
   });
   await page.mouse.up();
   expect(after).toEqual({ changes: 0, dragging: false });
+});
+
+test('limits and a step changed later count at once in a number field and a scrub field, and a wrong number is tinted', async ({
+  page,
+}) => {
+  await openDesign(page);
+  await addMarkup(
+    page,
+    `<div class="cz-number" id="late-limit" style="position: fixed; z-index: 9; inset: 0 auto auto 0"><button class="cz-number-step" type="button" data-step="down" tabindex="-1" aria-label="Fewer">-</button><input type="number" min="0" max="20" aria-label="Seats" value="4"><button class="cz-number-step" type="button" data-step="up" tabindex="-1" aria-label="More">+</button></div>`,
+  );
+  const seats = page.locator('#late-limit input');
+  const more = page.locator('#late-limit [data-step="up"]');
+  await seats.evaluate((input) => input.setAttribute('max', '5'));
+  await more.click();
+  await expect(seats).toHaveValue('5');
+  await expect(more).toBeDisabled();
+  await seats.evaluate((input) => {
+    input.setAttribute('max', '20');
+    input.setAttribute('step', '3');
+  });
+  await expect(more).toBeEnabled();
+  await more.click();
+  await expect(seats).toHaveValue('8');
+  const tint = (): Promise<string> =>
+    page.locator('#late-limit').evaluate((field) => getComputedStyle(field).backgroundColor);
+  const plain = await tint();
+  await seats.evaluate((input) => input.setAttribute('aria-invalid', 'true'));
+  await expect.poll(tint).not.toBe(plain);
+
+  const x = page.locator('#design-x');
+  await x.evaluate((input) => input.setAttribute('data-max', '10'));
+  await expect(x).toHaveAttribute('aria-valuemax', '10');
+  await x.fill('50');
+  await x.press('Enter');
+  await expect(x).toHaveValue('10');
+});
+
+test('a short hex with its opacity, such as #f008, keeps it', async ({ page }) => {
+  await openPicker(page);
+  const picker = page.locator('#design-fill .cz-color');
+  const hex = picker.locator('.cz-color-hex');
+  await hex.fill('#f008');
+  await hex.press('Enter');
+  await expect(picker.locator('.cz-color-percent')).toHaveValue('53');
+  await expect(picker.locator('.cz-color-bar[data-channel="alpha"]')).toHaveAttribute('aria-valuenow', '53');
 });

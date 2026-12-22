@@ -9,7 +9,6 @@ test.beforeEach(async ({ page }) => {
 
 // Motion in flight is recorded inside the page, frame by frame, right from the action that starts it; where things
 // land is waited for. A slow machine then only takes longer, it never misses the moment.
-const settles = { timeout: 3000 } as const;
 
 test('the plate stretches while travelling, then lands on the choice', async ({ page }) => {
   await scrollTo(page, 'segmented');
@@ -36,7 +35,7 @@ test('the plate stretches while travelling, then lands on the choice', async ({ 
       const year = [...s.querySelectorAll('label')].at(-1)?.getBoundingClientRect();
       return plate && year ? Math.abs(plate.left - year.left) + Math.abs(plate.width - year.width) : 99;
     });
-  await expect.poll(landed, settles).toBeLessThan(1);
+  await expect.poll(landed).toBeLessThan(1);
 });
 
 test('a table row lights up and presses only when it acts', async ({ page }) => {
@@ -70,9 +69,9 @@ test('tabs: the plate follows hover and returns; the panel slides in', async ({ 
       return plate && target ? Math.abs(plate.left - target.left) < 1 : false;
     }, id);
   await page.hover('#tab-3');
-  await expect.poll(() => at('tab-3'), settles).toBe(true);
+  await expect.poll(() => at('tab-3')).toBe(true);
   await page.mouse.move(5, 5);
-  await expect.poll(() => at('tab-1'), settles).toBe(true);
+  await expect.poll(() => at('tab-1')).toBe(true);
   const sliding = await page.evaluate(() => {
     (document.getElementById('tab-2') as HTMLElement).click();
     return document.getElementById('panel-2')?.getAnimations().length ?? 0;
@@ -98,7 +97,7 @@ test('a menu grows out of its button and one plate follows the rows', async ({ p
     page.evaluate(
       () => getComputedStyle(document.querySelector('[popovertarget="menu-actions"] .cz-chevron') as Element).rotate,
     );
-  await expect.poll(chevron, settles).toContain('180');
+  await expect.poll(chevron).toContain('180');
   await page.hover('#menu-actions .cz-menu-item >> nth=2');
   const under = () =>
     page.evaluate(() => {
@@ -109,7 +108,7 @@ test('a menu grows out of its button and one plate follows the rows', async ({ p
         Math.abs((plate?.getBoundingClientRect().top ?? 0) - (row?.getBoundingClientRect().top ?? 9)) < 1
       );
     });
-  await expect.poll(under, settles).toBe(true);
+  await expect.poll(under).toBe(true);
 });
 
 test('a dialog grows out of its button and shrinks back, then opens again', async ({ page }) => {
@@ -130,7 +129,7 @@ test('a dialog grows out of its button and shrinks back, then opens again', asyn
     return moved;
   });
   expect(grew).toBe(true);
-  await expect.poll(transform, settles).toBe('none');
+  await expect.poll(transform).toBe('none');
   // Escape starts the shrink back into its button; the dialog stays open until it lands.
   const stillOpen = await page.evaluate(() => {
     const dialog = document.getElementById('delete-dialog') as HTMLDialogElement;
@@ -138,11 +137,11 @@ test('a dialog grows out of its button and shrinks back, then opens again', asyn
     return dialog.open;
   });
   expect(stillOpen).toBe(true);
-  await expect.poll(open, settles).toBe(false);
+  await expect.poll(open).toBe(false);
   await page.click('[commandfor="delete-dialog"] >> nth=1');
   const opacity = () =>
     page.evaluate(() => getComputedStyle(document.getElementById('delete-dialog') as Element).opacity);
-  await expect.poll(opacity, settles).toBe('1');
+  await expect.poll(opacity).toBe('1');
 });
 
 test('a sheet slides in, follows a drag and is thrown away', async ({ page }) => {
@@ -163,7 +162,7 @@ test('a sheet slides in, follows a drag and is thrown away', async ({ page }) =>
     return most;
   });
   expect(furthest).toBeGreaterThan(20);
-  await expect.poll(drag, settles).toBeLessThan(1);
+  await expect.poll(drag).toBeLessThan(1);
   const grabber = await page.locator('#sheet-bottom .cz-sheet-grabber').boundingBox();
   if (!grabber) throw new Error('no grabber');
   await page.mouse.move(grabber.x + 18, grabber.y + 2);
@@ -172,13 +171,13 @@ test('a sheet slides in, follows a drag and is thrown away', async ({ page }) =>
   expect(await drag()).toBeGreaterThan(150);
   await page.mouse.up();
   const open = () => page.evaluate(() => (document.getElementById('sheet-bottom') as HTMLDialogElement).open);
-  await expect.poll(open, settles).toBe(false);
+  await expect.poll(open).toBe(false);
 });
 
 test('the command palette opens with the shortcut, filters and chooses', async ({ page }) => {
   const open = () => page.evaluate(() => (document.getElementById('command') as HTMLDialogElement).open);
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
-  await expect.poll(open, settles).toBe(true);
+  await expect.poll(open).toBe(true);
   await page.keyboard.type('inv');
   const shown = () =>
     page.evaluate(() =>
@@ -186,10 +185,10 @@ test('the command palette opens with the shortcut, filters and chooses', async (
         .filter((item) => !item.hidden)
         .map((item) => item.dataset.value),
     );
-  await expect.poll(shown, settles).toEqual(['invoices', 'invite']);
+  await expect.poll(shown).toEqual(['invoices', 'invite']);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect.poll(open, settles).toBe(false);
+  await expect.poll(open).toBe(false);
   await expect(page.locator('.cz-toast-text', { hasText: 'Invite a member chosen' })).toHaveCount(1);
 });
 
@@ -202,7 +201,7 @@ test('the combobox filters, inks the match and chooses', async ({ page }) => {
         .filter((option) => !option.hidden)
         .map((option) => option.textContent?.trim()),
     );
-  await expect.poll(visible, settles).toEqual(['Pune']);
+  await expect.poll(visible).toEqual(['Pune']);
   await expect(page.locator('#city-list mark').first()).toHaveText('Pu');
   await page.keyboard.press('Enter');
   await expect(page.locator('#city-input')).toHaveValue('Pune');
@@ -217,7 +216,7 @@ test('a context menu opens where the pointer is', async ({ page }) => {
     const menu = await page.locator('#context-actions').boundingBox();
     return !!menu && Math.abs(menu.x - (area.x + 60)) < 2 && Math.abs(menu.y - (area.y + 30)) < 2;
   };
-  await expect.poll(atPointer, settles).toBe(true);
+  await expect.poll(atPointer).toBe(true);
 });
 
 test('a number field rolls to the next value and shakes at its limit', async ({ page }) => {
@@ -260,12 +259,12 @@ test('pagination moves its plate to the chosen page', async ({ page }) => {
         Math.abs((plate?.left ?? 0) - (four?.getBoundingClientRect().left ?? 9)) < 1
       );
     });
-  await expect.poll(on, settles).toBe(true);
+  await expect.poll(on).toBe(true);
 });
 
 test('stats count up when they come into view', async ({ page }) => {
   await scrollTo(page, 'stat');
-  await expect(page.locator('.cz-stat-value').first()).toHaveText('$48,210', settles);
+  await expect(page.locator('.cz-stat-value').first()).toHaveText('$48,210');
   await expect(page.locator('.cz-stat').first()).toHaveAttribute('data-shown', '');
 });
 
@@ -284,7 +283,7 @@ test('the theme switches with every colour at once and the sun becomes a moon', 
   await page.click('.doc-top .cz-theme-toggle');
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
   // The colours flip in one step: once changed, they do not keep moving.
-  await expect.poll(card, settles).not.toBe(before);
+  await expect.poll(card).not.toBe(before);
   const flipped = await card();
   await settle(page);
   expect(await card()).toBe(flipped);
@@ -294,7 +293,7 @@ test('the theme switches with every colour at once and the sun becomes a moon', 
       const core = getComputedStyle(toggle?.querySelector('.cz-theme-core') as Element);
       return [toggle?.getAttribute('aria-pressed'), core.scale, core.getPropertyValue('--cz-cut-x').trim()];
     });
-  await expect.poll(moon, settles).toEqual(['true', '1', '78%']);
+  await expect.poll(moon).toEqual(['true', '1', '78%']);
 });
 
 test('a toast raised over a modal dialog can still be used', async ({ page }) => {
@@ -305,7 +304,7 @@ test('a toast raised over a modal dialog can still be used', async ({ page }) =>
   expect(await page.evaluate(() => !!document.querySelector('#delete-dialog .cz-toaster'))).toBe(true);
   await page.keyboard.press('Escape');
   const home = () => page.evaluate(() => !document.querySelector('.cz-toaster')?.closest('dialog'));
-  await expect.poll(home, settles).toBe(true);
+  await expect.poll(home).toBe(true);
 });
 
 test('reduced motion lands everything at once', async ({ browser }) => {

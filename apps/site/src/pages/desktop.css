@@ -50,7 +50,17 @@
   margin-inline-end: auto;
   padding: 8px 10px;
   border-radius: var(--cz-radius-md);
+  background: var(--surface);
   font-size: var(--cz-text);
+  transition: background-color var(--cz-hover) var(--cz-ease);
+}
+.desk-tools .cz-copy:focus-visible {
+  background: var(--cz-fill-2);
+}
+@media (hover: hover) {
+  .desk-tools .cz-copy:hover {
+    background: var(--cz-fill-2);
+  }
 }
 .desk-tools .cz-copy-icon {
   margin-inline-start: 10px;
@@ -113,7 +123,6 @@
   .desk-tools .cz-copy {
     order: 1;
     width: 100%;
-    background: var(--surface);
     text-align: start;
     overflow-wrap: anywhere;
   }
@@ -175,18 +184,6 @@
 .workspace-picker button:active svg {
   scale: var(--cz-press);
 }
-.desk-tools .cz-copy {
-  background: var(--surface);
-  transition: background-color var(--cz-hover) var(--cz-ease);
-}
-.desk-tools .cz-copy:focus-visible {
-  background: var(--cz-fill-2);
-}
-@media (hover: hover) {
-  .desk-tools .cz-copy:hover {
-    background: var(--cz-fill-2);
-  }
-}
 .desk-backdrop {
   padding: clamp(12px, 1.35vw, 24px);
   border-radius: var(--cz-radius-xl);
@@ -206,9 +203,6 @@
   }
   .desk-intro .workspace-picker button {
     padding-inline: 10px;
-  }
-  .desk-tools {
-    gap: 8px;
   }
   .desk-note {
     font-size: var(--cz-text);

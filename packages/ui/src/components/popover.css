@@ -26,13 +26,15 @@
        align do. Set on every popover, so one inside another never takes the outer one's place. */
     --_cz-side: block-end;
     --_cz-span: span-inline-end;
+    /* It comes from its trigger and goes back to it: from above when it opens below, and the other way round. */
+    --_cz-from: -1;
     position-area: var(--_cz-side) var(--_cz-span);
     position-try-fallbacks: flip-block, flip-inline;
     /* Until the behaviour says which corner faces the trigger, it grows from the top of its start side. */
     transform-origin: var(--cz-origin, calc(50% - 50% * var(--cz-dir)) 0%);
     opacity: 0;
     scale: calc(1 - 0.03 * var(--cz-travel));
-    translate: 0 calc(-3px * var(--cz-travel));
+    translate: 0 calc(3px * var(--_cz-from) * var(--cz-travel));
     filter: blur(2px);
     transition:
       opacity var(--cz-exit) var(--cz-ease-in),
@@ -44,6 +46,7 @@
   }
   .cz-popover[data-side="above"] {
     --_cz-side: block-start;
+    --_cz-from: 1;
   }
   .cz-popover[data-align="center"] {
     --_cz-span: center;
@@ -68,7 +71,7 @@
     .cz-popover:popover-open {
       opacity: 0;
       scale: calc(1 - 0.09 * var(--cz-travel));
-      translate: 0 calc(-6px * var(--cz-travel));
+      translate: 0 calc(6px * var(--_cz-from) * var(--cz-travel));
       filter: blur(4px);
     }
   }

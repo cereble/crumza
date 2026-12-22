@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { expect, type Page, type TestInfo, test } from '@playwright/test';
 import { build } from 'esbuild';
 import { esbuildTargets } from '../../../packages/ui/scripts/targets.ts';
-import { holdsStill, motionEnds, watchConsole } from './page.ts';
+import { holdsStill, motionEnds, said, watchConsole } from './page.ts';
 
 // The drag lists: document tabs, the sortable list and the tree, on a right-to-left page, where the first tab sits on
 // the right. Each part is wired by hand from the kit the docs build installs, so a test holds its disposer: a drag
@@ -105,8 +105,6 @@ const order = (page: Page, id: string): Promise<string[]> =>
   );
 const seen = (page: Page, type: string) =>
   page.evaluate((kind) => (window as unknown as { seen: Seen[] }).seen.filter((one) => one.type === kind), type);
-const said = (page: Page): Promise<string> =>
-  page.evaluate(() => document.querySelector('[aria-live="polite"]')?.textContent ?? '');
 
 /** Presses on the middle of `from` and drags it sideways by `dx` in small steps, then lets go unless told to hold. */
 async function drag(page: Page, selector: string, dx: number, dy = 0, { hold = false } = {}): Promise<void> {
@@ -156,14 +154,14 @@ test('right to left, the keys follow the reading direction and Alt moves an item
   await expect(page.locator('#row [data-name="b"]')).toBeFocused();
   await page.keyboard.press('Alt+ArrowLeft');
   await expect.poll(() => order(page, 'row')).toEqual(['a', 'c', 'b', 'd']);
-  await expect.poll(() => said(page)).toBe('b, moved to 3 of 4');
+  await expect(said(page)).toHaveText('b, moved to 3 of 4');
   await expect(page.locator('#row [data-name="b"]')).toBeFocused();
 
   // Document tabs: Alt and the left arrow move the tab on along the strip.
   await page.locator('#tabs [data-name="one"]').click();
   await page.keyboard.press('Alt+ArrowLeft');
   await expect.poll(() => order(page, 'tabs')).toEqual(['two', 'one', 'three', 'four']);
-  await expect.poll(() => said(page)).toBe('one, moved to 2 of 4');
+  await expect(said(page)).toHaveText('one, moved to 2 of 4');
   await expect(page.locator('#tabs [data-name="one"]')).toBeFocused();
   expect((await seen(page, 'cz:reorder')).map(({ name, index }) => [name, index])).toEqual([
     ['b', 2],
@@ -175,7 +173,7 @@ test('right to left, the keys follow the reading direction and Alt moves an item
   await page.keyboard.press('Alt+ArrowDown');
   await expect.poll(() => order(page, 'tree')).toEqual(['src', 'c.ts', 'b.ts']);
   expect(await seen(page, 'cz:move')).toEqual([{ type: 'cz:move', name: 'b.ts', position: 'after', target: 'c.ts' }]);
-  await expect.poll(() => said(page)).toBe('b.ts, moved to 3 of 3');
+  await expect(said(page)).toHaveText('b.ts, moved to 3 of 3');
   await expect(page.locator('#tree [data-name="b.ts"]')).toBeFocused();
   // F2 names its field from the page's words.
   await page.keyboard.press('F2');
@@ -419,4 +417,61 @@ test('a sortable item moved by the keys keeps its own inline translate once it l
   expect(await own()).toBe('0px 1px');
   await page.evaluate(() => (window as unknown as Lists).czUndo.row?.());
   expect(await own()).toBe('0px 1px');
+});
+
+test('a sortable list with nothing chosen has one Tab stop, also as items come and go', async ({ page }, info) => {
+  await open(page, info, { dir: 'ltr' });
+  const stops = (): Promise<string[]> =>
+    page.locator('#row [tabindex="0"]').evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.name ?? ''));
+  expect(await stops()).toEqual(['a']);
+  await page.evaluate(() =>
+    document
+      .getElementById('row')
+      ?.insertAdjacentHTML('afterbegin', '<div role="option" aria-label="new" data-name="new">new</div>'),
+  );
+  await expect(page.locator('#row [data-name="new"]')).toHaveAttribute('tabindex', '-1');
+  expect(await stops()).toEqual(['a']);
+  await page.locator('#row [data-name="a"]').evaluate((item) => item.remove());
+  await expect.poll(stops).toEqual(['new']);
+});
+
+test('tree: a name with a space or a capital can be typed, and a range whose start is gone begins where it is asked for', async ({
+  page,
+}, info) => {
+  await open(page, info, { dir: 'ltr' });
+  await page.evaluate(() => {
+    const { czLists } = window as unknown as Lists;
+    const leaf = (name: string): string =>
+      `<li class="cz-tree-item" role="treeitem" data-name="${name}"><span class="cz-tree-row"><span class="cz-tree-label">${name}</span></span></li>`;
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<ul class="cz-tree" id="many" role="tree" aria-label="Notes" aria-multiselectable="true" style="inline-size: 320px">
+        <li class="cz-tree-item" role="treeitem" aria-expanded="true" data-name="old"><span class="cz-tree-row"><span class="cz-tree-label">old</span></span><ul role="group">${leaf('first')}</ul></li>
+        ${leaf('my notes')}${leaf('my plan')}${leaf('zebra')}
+      </ul>`,
+    );
+    czLists.tree(document.getElementById('many') as HTMLElement);
+  });
+  const item = (name: string) => page.locator(`#many [data-name="${name}"]`);
+  const chosen = (): Promise<string[]> =>
+    page
+      .locator('#many [aria-selected="true"]')
+      .evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.name ?? ''));
+  await item('zebra').locator('.cz-tree-row').click();
+  // A capital is typed with Shift, which extends nothing here, and a space in a word chooses nothing.
+  await page.keyboard.press('Shift+M');
+  await expect(item('my notes')).toBeFocused();
+  expect(await chosen()).toEqual(['my notes']);
+  await page.keyboard.type('y p');
+  await expect(item('my plan')).toBeFocused();
+  expect(await chosen()).toEqual(['my plan']);
+  // The item a range would start from has left the page.
+  await item('first').locator('.cz-tree-row').click();
+  await item('first').evaluate((one) => one.remove());
+  for (const name of ['my plan', 'zebra']) {
+    await item(name)
+      .locator('.cz-tree-row')
+      .click({ modifiers: ['Shift'] });
+  }
+  expect(await chosen()).toEqual(['my plan', 'zebra']);
 });

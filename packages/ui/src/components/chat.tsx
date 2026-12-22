@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { composing } from '../lib/dom.ts';
+import { composing } from '../lib/keys.ts';
 import { cx, useMergedRef } from '../lib/react.ts';
 import { Button } from './button.tsx';
 import { followLog } from './chat-follow.ts';

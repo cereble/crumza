@@ -77,8 +77,6 @@
   .cz-code[data-state="done"] .cz-code-cell {
     background: light-dark(var(--cz-success-4), var(--cz-success-3));
     color: var(--cz-success-11);
-  }
-  .cz-code[data-state="done"] .cz-code-cell:nth-child(n) {
     animation: cz-bump var(--cz-lively) both;
     animation-delay: calc(min(var(--cz-index, 0), 7) * var(--cz-step) * 2 * var(--cz-travel));
   }
@@ -107,6 +105,10 @@
     :where(.cz-code-cell) {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
+    }
+    .cz-code[data-state="error"] .cz-code-cell {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
     }
     /* Focus is a ring here, on the cell that stands in for the field. */
     .cz-code[data-focus] .cz-code-cell[data-active] {

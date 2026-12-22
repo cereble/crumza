@@ -56,9 +56,6 @@
   .cz-spreadsheet td[data-type="number"] {
     text-align: end;
   }
-  .cz-spreadsheet td[data-formula] {
-    color: var(--cz-ink);
-  }
   .cz-spreadsheet th {
     --_cell: var(--cz-fill-1);
     color: var(--cz-ink-2);
@@ -74,6 +71,8 @@
     position: sticky;
     top: 0;
     z-index: calc(var(--cz-z-stuck) + 1);
+    /* The resize handle reaches past the header's edge. */
+    overflow: visible;
   }
   .cz-spreadsheet tbody th {
     position: sticky;
@@ -106,9 +105,6 @@
       inset-inline-end: -12px;
       width: 24px;
     }
-  }
-  .cz-spreadsheet thead th {
-    overflow: visible;
   }
   /* The letter, not the resize handle beside it, which is a span too and must stay absolutely placed. */
   .cz-spreadsheet thead th > span:not(.cz-spreadsheet-resize) {
@@ -231,7 +227,9 @@
       outline: 1px solid Highlight;
       outline-offset: -1px;
     }
+    /* It answers for its own colours, or the browser would draw a plate of the page's colour behind its letter. */
     .cz-spreadsheet th[data-lit] {
+      forced-color-adjust: none;
       --_cell: Highlight;
       color: HighlightText;
     }

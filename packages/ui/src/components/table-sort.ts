@@ -1,10 +1,18 @@
 import { readNumber } from '../lib/motion/effects.ts';
 
-/**
- * How a table sorts its rows, shared by the plain HTML behaviour and the React component so both put rows in the same
- * order: numbers read as the page writes them, words compared in the page's language, and blank cells last whichever
- * way the column turns. Pure, so its tests run without a browser.
+/*
+ * What the table's plain HTML behaviour and its React component share: which rows answer the pointer, and how rows are
+ * sorted, so both put them in the same order: numbers read as the page writes them, words compared in the page's
+ * language, and blank cells last whichever way the column turns. Pure, so its tests run without a browser.
  */
+
+/**
+ * The rows that react to the pointer: only those that act, holding a link, a button or a field, or marked
+ * `data-interactive`. A row of data stays still under the pointer and under a press, so it never reads as something to
+ * click.
+ */
+export const ACTING =
+  'tbody tr:is([data-interactive], :has(a[href], button, [role="button"], input, select, textarea))';
 
 export type SortDirection = 'ascending' | 'descending';
 

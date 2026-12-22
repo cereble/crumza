@@ -13,6 +13,12 @@ const { project, crumza, registry } = bench(new Map([['button', '# Button\n\nSta
 interface Reply {
   readonly id: number | string | null;
   readonly result?: {
+    readonly resultType?: string;
+    readonly supportedVersions?: readonly string[];
+    readonly instructions?: string;
+    readonly ttlMs?: number;
+    readonly cacheScope?: string;
+    readonly _meta?: Record<string, unknown>;
     readonly protocolVersion?: string;
     readonly capabilities?: unknown;
     readonly serverInfo?: unknown;
@@ -26,7 +32,7 @@ interface Reply {
     readonly structuredContent?: { readonly items: readonly { readonly name: string }[]; readonly total: number };
     readonly isError?: boolean;
   };
-  readonly error?: { readonly code: number; readonly message: string };
+  readonly error?: { readonly code: number; readonly message: string; readonly data?: unknown };
 }
 
 /** A server on in-memory streams: send it lines, read its replies one at a time. */
@@ -102,6 +108,8 @@ describe('the MCP server', () => {
     assert.ok(!found.reply.result?.structuredContent?.items.some((item) => item.name === 'dialog'));
     const viewed = await server.call('view', { name: 'button' });
     assert.ok(viewed.text.startsWith('# Button\n'), viewed.text);
+    // Some clients hand the model the structured part alone: with one here, the docs would never be read.
+    assert.equal(viewed.reply.result?.structuredContent, undefined);
     assert.match((await server.call('view', { name: 'nothing-here' })).text, /no Crumza item named "nothing-here"/);
     await server.close();
   });
@@ -269,12 +277,63 @@ describe('the MCP server', () => {
   test('answers an unknown method with -32601 and a line that is not JSON with -32700', async () => {
     const server = connect(project('mcp-errors', {}));
     await server.open();
-    assert.equal((await server.request('server/discover')).error?.code, -32601);
+    assert.equal((await server.request('no/such/method')).error?.code, -32601);
     server.send('{"jsonrpc": "2.0", "id": 9,');
     const broken = await server.next();
     assert.equal(broken.error?.code, -32700);
     assert.equal(broken.id, null);
     assert.deepEqual((await server.request('ping')).result, {}, 'still serving');
+    await server.close();
+  });
+
+  // From 2026-07-28 on there is no opening handshake: each request carries its version and the client's capabilities.
+  const NEW = '2026-07-28';
+  const meta = (version: unknown = NEW): Record<string, unknown> => ({
+    'io.modelcontextprotocol/protocolVersion': version,
+    'io.modelcontextprotocol/clientCapabilities': {},
+  });
+
+  test('serves a client of the newer protocol from its first request, with no handshake', async () => {
+    const server = connect(project('mcp-modern', {}));
+    const found = (await server.request('server/discover', { _meta: meta() })).result;
+    assert.equal(found?.resultType, 'complete');
+    assert.equal(found?.supportedVersions?.[0], NEW);
+    assert.ok(found?.supportedVersions?.includes('2025-11-25'), 'the versions with a handshake are listed too');
+    assert.deepEqual(found?.capabilities, { tools: {} });
+    assert.match(found?.instructions ?? '', /Crumza/);
+    assert.deepEqual(found?._meta?.['io.modelcontextprotocol/serverInfo'], {
+      name: 'crumza',
+      title: 'Crumza',
+      version: VERSION,
+    });
+    const listed = (await server.request('tools/list', { _meta: meta() })).result;
+    assert.equal(listed?.resultType, 'complete');
+    assert.ok((listed?.ttlMs ?? 0) > 0 && listed?.cacheScope === 'private');
+    const viewed = await server.request('tools/call', { _meta: meta(), name: 'view', arguments: { name: 'button' } });
+    assert.equal(viewed.result?.resultType, 'complete');
+    assert.match(viewed.result?.content?.[0]?.text ?? '', /^# Button/);
+    await server.close();
+  });
+
+  test('refuses a version it does not speak by naming those it does, and a request without its capabilities', async () => {
+    const server = connect(project('mcp-versions', {}));
+    const old = await server.request('tools/list', { _meta: meta('1900-01-01') });
+    assert.equal(old.error?.code, -32022);
+    const data = old.error?.data as { supported: string[]; requested: string };
+    assert.deepEqual([data.requested, data.supported[0]], ['1900-01-01', NEW]);
+    const bare = await server.request('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': NEW } });
+    assert.equal(bare.error?.code, -32602);
+    assert.equal((await server.request('server/discover')).error?.code, -32602, 'a request with no version at all');
+    await server.close();
+  });
+
+  test('serves both kinds of client side by side: the handshake still works, and answers in its own shape', async () => {
+    const server = connect(project('mcp-both', {}));
+    assert.equal((await server.request('tools/list', { _meta: meta() })).result?.resultType, 'complete');
+    const init = await server.open(NEW);
+    assert.equal(init.result?.protocolVersion, '2025-11-25', 'a handshake agrees on a version that has one');
+    const listed = (await server.request('tools/list')).result;
+    assert.deepEqual([listed?.resultType, listed?.tools?.length], [undefined, 4]);
     await server.close();
   });
 });

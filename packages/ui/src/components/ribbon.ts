@@ -1,19 +1,20 @@
-import { closest, combine, composing, emit, rtl, track } from '../lib/dom.ts';
+import { closest, combine, emit, openerOf, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
 import type { Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { transitionPanel } from '../lib/motion/transitions.ts';
 import { claimEscape } from '../lib/overlays.ts';
+import { rove } from '../lib/roving.ts';
 
 /**
  * A ribbon (`.cz-ribbon` with `.cz-ribbon-tabs` of `[role=tab]` buttons and `.cz-ribbon-panel` panels named by
  * `aria-controls`). Choosing a tab slides its panel in from that side and glides the plate to the tab; the arrows
  * move between tabs. Double-clicking a tab, or a button with `data-ribbon-fold`, folds the ribbon to its tabs; folded,
  * a tab opens its panel over the page until a command runs, Escape closes it (focus goes back to its tab), focus
- * moves out of the ribbon, or you click elsewhere. The fold button shows its state in `aria-pressed`, and folded, the
- * chosen tab tells whether its panel is open in `aria-expanded`. The arrows pass over hidden and disabled tabs, and
- * one tab is the Tab stop however the page adds, hides or takes away tabs. Fires `cz:change` with the tab. The
- * disposer puts back every attribute the ribbon wrote.
+ * moves out of the ribbon, or you click elsewhere; a button that opens a menu keeps it open under the menu. The fold
+ * button shows its state in `aria-pressed`, and folded, the chosen tab tells whether its panel is open in
+ * `aria-expanded`. The arrows pass over hidden and disabled tabs, and one tab is the Tab stop however the page adds,
+ * hides or takes away tabs. Fires `cz:change` with the tab. The disposer puts back every attribute the ribbon wrote.
  */
 export function ribbon(root: HTMLElement): Disposer {
   const strip = root.querySelector<HTMLElement>('.cz-ribbon-tabs');
@@ -29,7 +30,7 @@ export function ribbon(root: HTMLElement): Disposer {
       (tab) => !tab.hidden && !tab.matches(':disabled, [aria-disabled="true"]') && tab.getClientRects().length > 0,
     );
   /** One tab is the Tab stop: the chosen one when the arrows can reach it, else the first they can. */
-  const rove = (): void => {
+  const keepStop = (): void => {
     const all = tabs();
     const reach = ring();
     const chosen = current();
@@ -77,10 +78,10 @@ export function ribbon(root: HTMLElement): Disposer {
     const panel = panelOf(tab);
     if (panel) t.attr(panel, 'hidden', on ? null : '');
   }
-  rove();
+  keepStop();
   states();
   // Tabs the page adds, takes away, hides, shows, turns off or chooses keep one Tab stop between them.
-  const changed = new MutationObserver(rove);
+  const changed = new MutationObserver(keepStop);
   changed.observe(strip, {
     subtree: true,
     childList: true,
@@ -103,7 +104,7 @@ export function ribbon(root: HTMLElement): Disposer {
       const panel = panelOf(other);
       if (panel) t.attr(panel, 'hidden', on ? null : '');
     }
-    rove();
+    keepStop();
     const panel = panelOf(tab);
     if (panel) void transitionPanel(panel, to - from);
     if (folded()) peek(true);
@@ -136,22 +137,7 @@ export function ribbon(root: HTMLElement): Disposer {
     'keydown',
     (event) => {
       const tab = closest(event.target, '[role="tab"]');
-      if (!tab || composing(event)) return;
-      const list = ring();
-      if (list.length === 0) return;
-      const index = list.indexOf(tab);
-      const forward = rtl(root) ? 'ArrowLeft' : 'ArrowRight';
-      const back = rtl(root) ? 'ArrowRight' : 'ArrowLeft';
-      const next =
-        event.key === forward
-          ? list[(index + 1) % list.length]
-          : event.key === back
-            ? list.at(index < 0 ? -1 : index - 1)
-            : event.key === 'Home'
-              ? list[0]
-              : event.key === 'End'
-                ? list.at(-1)
-                : undefined;
+      const next = tab && rove(event, ring(), tab, { rtl: rtl(root) });
       if (!next) return;
       event.preventDefault();
       choose(next, true);
@@ -165,18 +151,20 @@ export function ribbon(root: HTMLElement): Disposer {
         fold();
         return;
       }
-      // Folded, a command closes the panel that opened over the page.
-      if (peeking() && closest(event.target, '.cz-ribbon-panel button')) peek(false);
+      // Folded, a command closes the panel that opened over the page. One that opens a menu keeps it: the menu hangs
+      // from it.
+      const command = closest(event.target, '.cz-ribbon-panel button');
+      if (peeking() && command && !command.matches('[popovertarget], [aria-haspopup]')) peek(false);
     },
     { signal },
   );
-  // Focus that moves on out of the ribbon closes it too; focus that leaves the window, or goes into a menu a command in
-  // the panel opened, does not.
+  /** In the ribbon, or in a menu a command in its panel opened. */
   const ours = (node: Node): boolean => {
     if (root.contains(node)) return true;
     const popover = node instanceof Element ? node.closest<HTMLElement>('[popover]') : null;
-    return Boolean(popover?.id && root.querySelector(`[popovertarget="${CSS.escape(popover.id)}"]`));
+    return popover !== null && openerOf(popover, root) !== null;
   };
+  // Focus that moves on out of the ribbon closes it too; focus that leaves the window does not.
   root.addEventListener(
     'focusout',
     (event) => {
@@ -199,7 +187,7 @@ export function ribbon(root: HTMLElement): Disposer {
   document.addEventListener(
     'pointerdown',
     (event) => {
-      if (peeking() && !(event.target instanceof Node && root.contains(event.target))) peek(false);
+      if (peeking() && !(event.target instanceof Node && ours(event.target))) peek(false);
     },
     { signal },
   );

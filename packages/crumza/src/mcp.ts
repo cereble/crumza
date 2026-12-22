@@ -3,14 +3,23 @@
 import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
 import { findRoot } from './project.ts';
-import { BUILTIN, localRegistry, Registries } from './registry.ts';
-import { type CatalogEntry, ITEM_TYPES, type Item, parseItem, quoted, SchemaError } from './schema.ts';
-import { gap, rank, terms } from './search.ts';
-import { CliError, clean, type Output } from './ui.ts';
-import { capDocs, framed as frame, localOrigin, outsideLine, plainText, randomNonce, viewText } from './view.ts';
+import { BUILTIN, localRegistry } from './registry.ts';
+import { parseItem, quoted, SchemaError } from './schema.ts';
+import { SEARCH_LIMIT } from './search.ts';
+import { CliError, clean, EXIT_CODES, type Output } from './ui.ts';
+import { capDocs, framed as frame, localOrigin, randomNonce, viewText } from './view.ts';
 
-/** The protocol versions this server speaks, newest first. */
-export const PROTOCOL_VERSIONS: readonly string[] = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+/**
+ * The versions with no opening handshake: each request carries its version and the client's capabilities in `_meta`,
+ * and `server/discover` says what the server speaks.
+ */
+const MODERN: readonly string[] = ['2026-07-28'];
+
+/** The versions that open with `initialize`, newest first. */
+const HANDSHAKE: readonly string[] = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+
+/** The protocol versions this server speaks, newest first. It serves clients of both kinds, side by side. */
+const PROTOCOL_VERSIONS: readonly string[] = [...MODERN, ...HANDSHAKE];
 
 /** The version that took batches out of the protocol. */
 const NO_BATCHES = '2025-06-18';
@@ -20,12 +29,15 @@ const INVALID_REQUEST = -32600;
 const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
 const INTERNAL_ERROR = -32603;
+const UNSUPPORTED_VERSION = -32022;
 
-/** At most this many items in one search. */
-const SEARCH_LIMIT = 50;
+// The names the protocol keeps in `_meta`.
+const VERSION_KEY = 'io.modelcontextprotocol/protocolVersion';
+const CAPABILITIES_KEY = 'io.modelcontextprotocol/clientCapabilities';
+const SERVER_KEY = 'io.modelcontextprotocol/serverInfo';
 
-/** The exit code of a run that kept files changed by hand: what `add --yes` is meant to do, so not an error here. */
-const KEPT = 5;
+/** What the server says of itself changes only with a new process: a client may keep it for an hour, for itself. */
+const CACHED = { ttlMs: 3_600_000, cacheScope: 'private' } as const;
 
 export interface ServeOptions {
   readonly input: Readable;
@@ -71,11 +83,33 @@ const isObject = (value: unknown): value is Json =>
 const idOf = (message: unknown): Id | null =>
   isObject(message) && (typeof message.id === 'string' || typeof message.id === 'number') ? message.id : null;
 
-const failure = (id: Id | null, code: number, message: string): Json => ({
+const failure = (id: Id | null, code: number, message: string, data?: Json): Json => ({
   jsonrpc: '2.0',
   id,
-  error: { code, message },
+  error: { code, message, ...(data === undefined ? {} : { data }) },
 });
+
+/** What a request says about itself in `_meta`, when it names its protocol version there; undefined for others. */
+function declared(params: unknown): Json | undefined {
+  const meta = isObject(params) && isObject(params._meta) ? params._meta : undefined;
+  return meta && Object.hasOwn(meta, VERSION_KEY) ? meta : undefined;
+}
+
+/** Why a request without a handshake cannot be served, or nothing: its version, then the capabilities it must carry. */
+function unfit(id: Id, meta: Json | undefined): Json | undefined {
+  const requested = meta?.[VERSION_KEY];
+  if (typeof requested !== 'string') {
+    return failure(id, INVALID_PARAMS, `Invalid params: _meta needs "${VERSION_KEY}", such as "${MODERN[0]}".`);
+  }
+  if (!MODERN.includes(requested)) {
+    return failure(id, UNSUPPORTED_VERSION, 'Unsupported protocol version', {
+      supported: PROTOCOL_VERSIONS,
+      requested,
+    });
+  }
+  if (isObject(meta?.[CAPABILITIES_KEY])) return undefined;
+  return failure(id, INVALID_PARAMS, `Invalid params: _meta needs "${CAPABILITIES_KEY}", an object.`);
+}
 
 const text = (body: string, isError = false): ToolResult => ({
   content: [{ type: 'text', text: body }],
@@ -157,8 +191,7 @@ const TOOLS = [
     description:
       'How to use a Crumza item, or read a guide: its docs, with each React prop beside its HTML attribute, the keys ' +
       "and examples for this project's framework, then the files it brings and the items it needs. The same as " +
-      '`npx crumza view <name>`, with the item as `view --json` gives it, where it comes from and whether that is ' +
-      'Crumza itself. Takes an item name, never a URL or a path.',
+      '`npx crumza view <name>`. Takes an item name, never a URL or a path.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -246,49 +279,34 @@ function framed(sources: readonly string[], result: ToolResult, nonce: () => str
   return text(frame(sources.join(' and '), body, nonce()), result.isError === true);
 }
 
-/** Crumza's own items matching the words, best first. */
-async function search(args: Json, options: ServeOptions): Promise<ToolResult> {
-  const { query: asked = '', kind: wanted } = args;
-  if (typeof asked !== 'string') return text('The query is text, such as "menu".', true);
-  // A kind in the singular or the plural: icon or icons, component or components.
-  const known: readonly string[] = [...new Set<string>([...KINDS, ...ITEM_TYPES])];
-  const kind =
-    typeof wanted === 'string'
-      ? known.find((type) => type === wanted || `${type}s` === wanted || type === `${wanted}s`)
-      : undefined;
-  if (wanted !== undefined && !kind) return text(`The kind is one of ${KINDS.join(', ')}.`, true);
-  const query = terms(asked);
-  // Crumza's own catalog: no variables, from the project or the shell. A local registry folder is marked as such.
-  const registries = new Registries({ root: options.cwd, bundled: options.registry });
-  const catalog = await registries.catalog();
-  const origin = registries.local === undefined ? undefined : localOrigin(registries.local);
-  const found = rank(
-    catalog.items.filter((entry) => kind === undefined || entry.type === kind),
-    query,
-  );
-  const items = found.slice(0, SEARCH_LIMIT).map(({ entry }: { entry: CatalogEntry }) => ({
-    name: entry.name,
-    type: entry.type,
-    // A local registry's catalog is outside text: each title and description reads like any other outside line.
-    ...(entry.title ? { title: origin ? outsideLine(entry.title) : clean(entry.title, false) } : {}),
-    ...(entry.description
-      ? { description: origin ? outsideLine(entry.description) : clean(entry.description, false) }
-      : {}),
-    source: origin?.source ?? BUILTIN,
-    thirdParty: origin !== undefined,
-  }));
-  const hint =
-    found.length === 0
-      ? asked.trim()
-        ? `Nothing matches "${clean(asked.trim(), false)}". Try another word, or leave the query out to see everything.`
-        : `There are no ${kind} items yet.`
-      : found.length > SEARCH_LIMIT
-        ? `${SEARCH_LIMIT} of ${found.length} shown. Add a word or a kind to narrow it down.`
-        : undefined;
-  // A part Crumza does not have is said plainly, beside whatever else matches.
-  const note = gap(query);
-  const structured: Json = { items, total: found.length, ...(hint ? { hint } : {}), ...(note ? { note } : {}) };
-  return { content: [{ type: 'text', text: JSON.stringify(structured) }], structuredContent: structured };
+/** Runs a crumza command with --json and reads the one document it prints. */
+async function answerOf(
+  options: ServeOptions,
+  argv: readonly string[],
+  signal: AbortSignal,
+): Promise<{ readonly code: number; readonly answer: Json }> {
+  const lines: string[] = [];
+  const io: Output = { log: (line = '') => lines.push(line), warn: (line) => lines.push(line) };
+  const code = await options.run(argv, io, signal, { nonce: options.nonce, registry: options.registry });
+  const answer: unknown = JSON.parse(lines.join('\n'));
+  return { code, answer: isObject(answer) ? answer : {} };
+}
+
+/** What a command that failed said: its message, then its hint. */
+const refusalOf = (answer: Json): ToolResult => {
+  const said = [answer.message, answer.hint].filter((part): part is string => typeof part === 'string');
+  return text(clean(said.join('\n'), false), true);
+};
+
+/** What `crumza search` finds, as text and as data: the same document, since some clients read only one of them. */
+async function search(args: Json, options: ServeOptions, signal: AbortSignal): Promise<ToolResult> {
+  const { query = '', kind } = args;
+  if (typeof query !== 'string') return text('The query is text, such as "menu".', true);
+  if (kind !== undefined && typeof kind !== 'string') return text(`The kind is one of ${KINDS.join(', ')}.`, true);
+  const argv = ['search', '--json', '--cwd', options.cwd, ...(kind === undefined ? [] : ['--kind', kind]), '--', query];
+  const { code, answer } = await answerOf(options, argv, signal);
+  if (code !== 0) return refusalOf(answer);
+  return { content: [{ type: 'text', text: JSON.stringify(answer) }], structuredContent: answer };
 }
 
 /** Runs a crumza command and answers with what it printed. */
@@ -296,56 +314,25 @@ async function cli(options: ServeOptions, argv: readonly string[], signal: Abort
   const lines: string[] = [];
   const io: Output = { log: (line = '') => lines.push(line), warn: (line) => lines.push(line) };
   const code = await options.run(argv, io, signal, { nonce: options.nonce, registry: options.registry });
-  return text(clean(lines.join('\n'), false), code !== 0 && code !== KEPT);
+  // Files kept as `add --yes` keeps them are what was asked for, so no error here.
+  return text(clean(lines.join('\n'), false), code !== 0 && code !== EXIT_CODES.kept);
 }
 
 /**
- * An outside item as structuredContent: no docs (the framed text carries them) and no file contents, only paths and
- * sizes, and every string made plain, so nothing an agent reads there arrives unframed.
- */
-function outsideItem(item: Item, source: string): Json {
-  const plain = (value: string): string => plainText(value);
-  return {
-    name: item.name,
-    type: item.type,
-    ...(item.title === undefined ? {} : { title: outsideLine(item.title) }),
-    ...(item.description === undefined ? {} : { description: outsideLine(item.description) }),
-    ...(item.categories ? { categories: item.categories.map(outsideLine) } : {}),
-    ...(item.registryDependencies ? { registryDependencies: item.registryDependencies } : {}),
-    ...(item.dependencies ? { dependencies: item.dependencies } : {}),
-    files: item.files.map((file) => ({
-      path: file.path,
-      ...(file.framework === undefined ? {} : { framework: file.framework }),
-      size: Buffer.byteLength(file.content),
-    })),
-    source: plain(source),
-    thirdParty: true,
-  };
-}
-
-/**
- * Runs `view --json` once, and answers with the text `crumza view` prints, made from that item by the same code, and
- * the item itself as structuredContent. An error is the CLI's message and hint.
+ * What `crumza view` prints, made from one run of `view --json` by the same code. Text alone, with no structured copy:
+ * some clients hand the model only the structured part, and then the docs would never be read, nor the frame around
+ * another registry's text. What the files hold is never sent, since add brings them.
  */
 async function viewTool(options: ServeOptions, name: string, all: boolean, signal: AbortSignal): Promise<ToolResult> {
-  const lines: string[] = [];
-  const io: Output = { log: (line = '') => lines.push(line), warn: (line) => lines.push(line) };
   const argv = ['view', '--json', '--cwd', options.cwd, ...(all ? ['--all-frameworks'] : []), '--', name];
-  const code = await options.run(argv, io, signal, { nonce: options.nonce, registry: options.registry });
-  const answer: unknown = JSON.parse(lines.join('\n'));
-  if (code !== 0 || !isObject(answer) || typeof answer.source !== 'string' || typeof answer.thirdParty !== 'boolean') {
-    const error = isObject(answer) ? answer : {};
-    const said = [error.message, error.hint].filter((part): part is string => typeof part === 'string');
-    return text(clean(said.join('\n'), false), true);
-  }
+  const { code, answer } = await answerOf(options, argv, signal);
   const { source, thirdParty } = answer;
+  if (code !== 0 || typeof source !== 'string' || typeof thirdParty !== 'boolean') return refusalOf(answer);
   const origin = { source, thirdParty, label: source.startsWith('local ') ? `the ${source}` : source };
   // At most 200 KB of docs over MCP, for any item: an agent gets the rest from the CLI if it needs it.
-  const docs = typeof answer.docs === 'string' ? capDocs(answer.docs, name) : undefined;
-  const item = parseItem({ ...answer, ...(docs === undefined ? {} : { docs }) }, name);
-  const shown = clean(viewText(item, origin, nonce(options)), false);
-  const structured = thirdParty ? outsideItem(item, source) : { ...answer, ...(docs === undefined ? {} : { docs }) };
-  return { content: [{ type: 'text', text: shown }], structuredContent: structured };
+  const docs = typeof answer.docs === 'string' ? { docs: capDocs(answer.docs, name) } : {};
+  const item = parseItem({ ...answer, ...docs }, name);
+  return text(clean(viewText(item, origin, nonce(options)), false));
 }
 
 const nonce = (options: ServeOptions): (() => string) => options.nonce ?? randomNonce;
@@ -369,7 +356,7 @@ async function callTool(
   turns: Turns,
 ): Promise<ToolResult> {
   const { cwd } = options;
-  if (name === 'search') return search(args, options);
+  if (name === 'search') return search(args, options, signal);
   if (name === 'info') return cli(options, ['info', '--json', '--cwd', cwd], signal);
   if (name === 'view') {
     if (typeof args.name !== 'string' || !args.name.trim()) {
@@ -404,13 +391,13 @@ async function callTool(
   return framed(outsiders(trimmed, localOf(options)), result, nonce(options));
 }
 
-/** One client's session: the version agreed at initialize, and the requests still running. */
+/** One client: the version agreed at initialize, when it opened with one, and the requests still running. */
 class Session {
   readonly #options: ServeOptions;
   readonly #running = new Map<Id, AbortController>();
   readonly #pending = new Set<Promise<void>>();
   readonly #turns = new Turns();
-  /** The protocol version agreed at initialize; undefined until then. */
+  /** The protocol version agreed at initialize; undefined until then, and for a client that needs no handshake. */
   #version: string | undefined;
 
   constructor(options: ServeOptions) {
@@ -487,15 +474,22 @@ class Session {
     if (typeof id !== 'string' && typeof id !== 'number') {
       return failure(null, INVALID_REQUEST, 'Invalid request: the id is a string or a number.');
     }
-    if (method !== 'initialize' && method !== 'ping' && this.#version === undefined) {
+    // A request that names its version stands on its own. Only the newer protocol has server/discover.
+    const meta = declared(message.params);
+    const modern = meta !== undefined || method === 'server/discover';
+    const wrong = modern ? unfit(id, meta) : undefined;
+    if (wrong) return wrong;
+    if (!modern && method !== 'initialize' && method !== 'ping' && this.#version === undefined) {
       return failure(id, INVALID_REQUEST, 'Invalid request: send initialize first.');
     }
     if (this.#running.has(id)) return failure(id, INVALID_REQUEST, `Invalid request: ${id} is already running.`);
     const controller = new AbortController();
     this.#running.set(id, controller);
     try {
-      const result = await this.#dispatch(method, message.params, controller.signal);
-      return controller.signal.aborted ? undefined : { jsonrpc: '2.0', id, result };
+      const result = await this.#dispatch(method, message.params, controller.signal, modern);
+      if (controller.signal.aborted) return undefined;
+      const said = modern ? { resultType: 'complete', ...result, _meta: { [SERVER_KEY]: this.#server() } } : result;
+      return { jsonrpc: '2.0', id, result: said };
     } catch (error) {
       if (controller.signal.aborted) return undefined;
       if (error instanceof RpcError) return failure(id, error.code, error.message);
@@ -514,26 +508,29 @@ class Session {
     this.#running.get(id)?.abort(typeof params.reason === 'string' ? params.reason : 'Cancelled by the client.');
   }
 
-  async #dispatch(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
+  #server(): Json {
+    return { name: 'crumza', title: 'Crumza', version: this.#options.version };
+  }
+
+  /** Answers one method. `modern` is a request with no handshake, whose protocol has its own opening and no ping. */
+  async #dispatch(method: string, params: unknown, signal: AbortSignal, modern: boolean): Promise<object> {
     if (params !== undefined && !isObject(params)) {
       throw new RpcError(INVALID_PARAMS, 'Invalid params: expected an object.');
     }
     const given = params ?? {};
-    switch (method) {
+    const about = { capabilities: { tools: {} }, instructions: instructions(localOf(this.#options)) };
+    switch (modern && (method === 'initialize' || method === 'ping') ? '' : method) {
+      case 'server/discover':
+        return { supportedVersions: PROTOCOL_VERSIONS, ...about, ...CACHED };
       case 'initialize': {
         const asked = given.protocolVersion;
-        this.#version = typeof asked === 'string' && PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0];
-        return {
-          protocolVersion: this.#version,
-          capabilities: { tools: {} },
-          serverInfo: { name: 'crumza', title: 'Crumza', version: this.#options.version },
-          instructions: instructions(localOf(this.#options)),
-        };
+        this.#version = typeof asked === 'string' && HANDSHAKE.includes(asked) ? asked : HANDSHAKE[0];
+        return { protocolVersion: this.#version, ...about, serverInfo: this.#server() };
       }
       case 'ping':
         return {};
       case 'tools/list':
-        return { tools: TOOLS };
+        return { tools: TOOLS, ...(modern ? CACHED : {}) };
       case 'tools/call': {
         const name = given.name;
         if (typeof name !== 'string' || !TOOLS.some((tool) => tool.name === name)) {

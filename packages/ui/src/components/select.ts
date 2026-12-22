@@ -1,5 +1,6 @@
-import { closest, combine, composing, emit, label, noop, reveal, type Tracker, track } from '../lib/dom.ts';
+import { closest, combine, emit, label, noop, reveal, type Tracker, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing, typesText } from '../lib/keys.ts';
 import { byKeyboard, type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import {
@@ -24,6 +25,7 @@ import {
   presenter,
   swapLabel,
   wantsSheet,
+  watchOptions,
 } from './select-popup.ts';
 
 /** What `cz:change` carries from a select: the chosen option's value, or an empty string for none. */
@@ -41,6 +43,8 @@ export interface ListboxSetup {
   readonly anchor: HTMLElement;
   /** Picks an option, by a click, Enter or Space; `keyboard` is true for a key. */
   readonly pick: (option: HTMLElement, keyboard: boolean) => void;
+  /** Called when the list gains or loses options, as after a fetch, to mark the chosen ones among them. */
+  readonly changed: () => void;
 }
 
 /** The popup a select and a multi select share, wired by `listbox()`. */
@@ -68,9 +72,6 @@ export interface Listbox {
 /** How far the keys move the option in hand. */
 const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 };
 
-const printable = (event: KeyboardEvent): boolean =>
-  event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-
 /**
  * The list a select and a multi select open: a `.cz-select-popup` popover inside `root` holding a `.cz-select-list`
  * listbox of `[role=option]` rows, in `.cz-select-group`s if you like, read live, so options added later count. It
@@ -81,7 +82,7 @@ const printable = (event: KeyboardEvent): boolean =>
  * the select and the multi select; its destroy gives back everything it changed.
  */
 export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null {
-  const { trigger, anchor, pick } = setup;
+  const { trigger, anchor, pick, changed } = setup;
   const popup = root.querySelector<HTMLElement>(':scope > .cz-select-popup');
   const list = popup?.querySelector<HTMLElement>('.cz-select-list');
   if (!popup || !list) return null;
@@ -196,6 +197,17 @@ export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null 
   };
   const at = (): number => (active ? options().indexOf(active) : -1);
 
+  // The option an open list starts on. A chosen one that a search hides or that cannot be chosen gives way to the first.
+  const startOn = (start: ListboxStart): HTMLElement | null => {
+    const all = options();
+    const data = read.model();
+    const chosen = all.findIndex(
+      (option, i) => option.getAttribute('aria-selected') === 'true' && !option.hidden && !data[i]?.disabled,
+    );
+    const end = start === 'last' ? last(data, shown) : first(data, shown);
+    return all[start === 'chosen' && chosen >= 0 ? chosen : end] ?? null;
+  };
+
   // Closed or on its way out, nothing in the popup takes focus.
   t.attr(popup, 'inert', '');
   const present = presenter(
@@ -212,11 +224,7 @@ export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null 
     t.attr(trigger, 'aria-expanded', 'true');
     t.attr(popup, 'inert', null);
     present.show();
-    const all = options();
-    const data = read.model();
-    const chosen = all.findIndex((option, i) => option.getAttribute('aria-selected') === 'true' && !data[i]?.disabled);
-    const index = start === 'first' ? first(data) : start === 'last' ? last(data) : chosen >= 0 ? chosen : first(data);
-    const option = all[index] ?? null;
+    const option = startOn(start);
     if (option) {
       centre(option, list);
       plate.moveTo(option, { instant: true });
@@ -257,7 +265,7 @@ export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null 
       } else if (event.key === 'Home' || event.key === 'End') {
         event.preventDefault();
         open(event.key === 'Home' ? 'first' : 'last');
-      } else if (printable(event)) {
+      } else if (typesText(event)) {
         event.preventDefault();
         open();
         // With a search, the letter starts it; without, it moves to an option.
@@ -291,7 +299,7 @@ export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null 
     } else if (event.key === 'Escape') {
       event.preventDefault();
       close(true);
-    } else if (!inSearch && printable(event)) {
+    } else if (!inSearch && typesText(event)) {
       event.preventDefault();
       typeTo(event);
     }
@@ -389,6 +397,12 @@ export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null 
   );
   window.addEventListener('blur', () => close(), { signal });
   filter();
+  // Options that come or go while the list is open are searched as the others are, and one that went is not in hand.
+  const unwatch = watchOptions(list, () => {
+    changed();
+    filter();
+    if (isOpen() && (!active || active.hidden || !list.contains(active))) activate(startOn('chosen'));
+  });
 
   return {
     popup,
@@ -408,6 +422,7 @@ export function listbox(root: HTMLElement, setup: ListboxSetup): Listbox | null 
         if (given) given.textContent = givenWords;
       },
       () => controller.abort(),
+      unwatch,
       focusFromLabels(trigger),
       present.destroy,
       plate.destroy,
@@ -476,7 +491,8 @@ const firsts = new WeakMap<HTMLElement, string | null>();
  * it. The chosen option carries `aria-selected="true"`; a hidden input in the select takes its value for a form, and a
  * form reset puts back the option chosen at first. A value the hidden input names before its option is in the list
  * waits for the option, as when options come after a fetch. With `data-placeholder`, nothing is chosen until someone
- * chooses; without it, the first option is. Every choice fires `cz:change` with the value.
+ * chooses; without it, the first option is. Every choice fires `cz:change` with the value; dispatch `cz:value-set`
+ * with a value as detail to set it from outside.
  */
 export function select(root: HTMLElement): Disposer {
   const trigger = root.querySelector<HTMLButtonElement>(':scope > .cz-select-trigger');
@@ -530,6 +546,7 @@ export function select(root: HTMLElement): Disposer {
       choose(option, keyboard);
       core?.close(true);
     },
+    changed: () => arrived(),
   });
   if (!core) {
     t();
@@ -539,10 +556,12 @@ export function select(root: HTMLElement): Disposer {
   const byValue = (named: string): HTMLElement | null =>
     core.options().find((option) => core.value(option) === named) ?? null;
   const firstOption = (): HTMLElement | null => core.options()[first(core.model())] ?? null;
+  const markedOption = (): HTMLElement | null =>
+    core.options().find((option) => option.getAttribute('aria-selected') === 'true') ?? null;
 
   // What is chosen now: the option marked chosen, else the one the hidden input names, else the first option unless a
   // placeholder waits for a choice. The first time, that is also what a reset goes back to.
-  const marked = core.options().find((option) => option.getAttribute('aria-selected') === 'true') ?? null;
+  const marked = markedOption();
   const named = input?.value ?? '';
   if (marked) show(marked, true);
   else if (named) show(byValue(named), true, named);
@@ -557,14 +576,13 @@ export function select(root: HTMLElement): Disposer {
     else show(null, true, kept);
   };
 
-  // Options that arrive later, or come again as new elements, take up the value in force; a select without a
-  // placeholder that had no options chooses the first one that comes.
-  const arrived = new MutationObserver(() => {
-    if (current && core.list.contains(current)) return;
-    const option = value ? byValue(value) : placeholder === undefined ? firstOption() : null;
+  // Options that arrive later, or come again as new elements, take up the value in force. With none in force, one
+  // marked chosen is taken, or without a placeholder the first.
+  function arrived(): void {
+    if (!core || (current && core.list.contains(current))) return;
+    const option = value ? byValue(value) : (markedOption() ?? (placeholder === undefined ? firstOption() : null));
     if (option) show(option, true);
-  });
-  arrived.observe(core.list, { childList: true, subtree: true });
+  }
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -575,6 +593,16 @@ export function select(root: HTMLElement): Disposer {
     () => {
       window.clearTimeout(resetting);
       resetting = window.setTimeout(reset);
+    },
+    { signal },
+  );
+  // The page set it, so it is told nothing, as a native select tells nothing. A value whose option has not come waits.
+  root.addEventListener(
+    'cz:value-set',
+    (event) => {
+      if (event.target !== root) return;
+      const set = String((event as CustomEvent<unknown>).detail ?? '');
+      show(set ? byValue(set) : null, true, set);
     },
     { signal },
   );
@@ -592,7 +620,6 @@ export function select(root: HTMLElement): Disposer {
     () => controller.abort(),
     () => window.clearTimeout(resetting),
     () => switched.disconnect(),
-    () => arrived.disconnect(),
     core.destroy,
   ]);
 }

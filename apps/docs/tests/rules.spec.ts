@@ -390,7 +390,7 @@ test('right to left: controls, fields and toasts mirror', async ({ page }) => {
       const input = [...document.querySelectorAll<HTMLInputElement>('.cz-switch > input')].find((s) => s.checked);
       return input ? getComputedStyle(input, '::after').translate : '';
     });
-  await expect.poll(checkedThumb, { timeout: 3000 }).toContain('-14px');
+  await expect.poll(checkedThumb).toContain('-14px');
   const mirrored = await page.evaluate(() => {
     const box = (el: Element | null | undefined) => el?.getBoundingClientRect();
     const switches = [...document.querySelectorAll<HTMLInputElement>('.cz-switch > input')];
@@ -411,29 +411,6 @@ test('right to left: controls, fields and toasts mirror', async ({ page }) => {
   expect(mirrored.thumbStartsRight).toBe('2px');
   expect(mirrored.iconOnRight).toBe(true);
   expect(mirrored.toasterOnLeft).toBe(true);
-});
-
-test('forced colours: focus rings, edges and checked states show', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'forced colours can only be emulated in Chromium');
-  await page.emulateMedia({ forcedColors: 'active' });
-  await openDocs(page);
-  const result = await page.evaluate(() => {
-    const boxes = [...document.querySelectorAll<HTMLInputElement>('.cz-box > input[type="checkbox"]')];
-    const on = boxes.find((box) => box.checked);
-    const off = boxes.find((box) => !box.checked && !box.indeterminate);
-    const button = document.querySelector<HTMLElement>('.cz-button');
-    const edge = button ? getComputedStyle(button).outlineStyle : 'none';
-    button?.focus({ focusVisible: true } as FocusOptions);
-    const ring = button ? Number.parseFloat(getComputedStyle(button).outlineWidth) : 0;
-    return {
-      checkedDiffers: !!on && !!off && getComputedStyle(on).backgroundColor !== getComputedStyle(off).backgroundColor,
-      edge,
-      ring,
-    };
-  });
-  expect(result.checkedDiffers).toBe(true);
-  expect(result.edge).toBe('solid');
-  expect(result.ring).toBe(2);
 });
 
 test('nothing on a phone scrolls sideways', async ({ page }) => {

@@ -30,7 +30,7 @@ export const command: ComponentDoc = {
       <div class="cz-command-item" data-value="invite" data-keywords="add member people">${svg('user')}Invite a member</div>
       <div class="cz-command-item" data-value="settings" data-keywords="preferences account">${svg('settings')}Open settings</div>
     </div>
-    <div class="cz-command-empty" hidden>Nothing matches. Try another word.</div>
+    <div class="cz-command-empty" aria-hidden="true" hidden>Nothing matches. Try another word.</div>
   </div>
   <div class="cz-command-foot">
     <span><kbd class="cz-kbd">↑</kbd><kbd class="cz-kbd">↓</kbd>to move</span>
@@ -144,7 +144,7 @@ export function Example() {
       <div class="cz-command-item" data-value="jon" data-keywords="sales"><span class="cz-avatar" data-size="xs" aria-hidden="true">J</span>Jon Silva</div>
       <div class="cz-command-item" data-value="dev" data-keywords="engineering"><span class="cz-avatar" data-size="xs" aria-hidden="true">D</span>Dev Iyer</div>
     </div>
-    <div class="cz-command-empty" hidden>Nothing matches. Try another word.</div>
+    <div class="cz-command-empty" aria-hidden="true" hidden>Nothing matches. Try another word.</div>
   </div>
   <div class="cz-command-foot">
     <span><kbd class="cz-kbd">↑</kbd><kbd class="cz-kbd">↓</kbd>to move</span>
@@ -221,7 +221,7 @@ export function Example() {
       html: 'data-shortcut',
       values: 'A letter',
       fallback: 'k',
-      description: 'Opens it with ⌘ or Ctrl, matched by its letter and by its place on the keyboard.',
+      description: 'Opens it with ⌘ or Ctrl, and no other key held.',
     },
     {
       name: 'onSelect',
@@ -295,18 +295,20 @@ export function Example() {
   keyboard: [
     [
       'Ctrl+K or ⌘+K',
-      'Opens the palette from anywhere on the page, or closes it when it is open. The key counts by its letter and by its place, so it works on every keyboard layout; <code>shortcut</code> (<code>data-shortcut</code> in HTML) sets another letter.',
+      'Opens the palette from anywhere on the page, or closes it when it is open. Ctrl+Shift+K and Ctrl+Alt+K are left to the page and the browser. A keyboard with no Latin letters, such as a Cyrillic one, opens it with the key in the place of K. <code>shortcut</code> (<code>data-shortcut</code> in HTML) sets another letter.',
     ],
     [
       'Arrow Down or Arrow Up',
       'Moves to the next or the previous item, wrapping round at the ends; the plate follows.',
     ],
+    ['Home or End', 'Stay with the words in the search box: they move the caret to the start or the end.'],
     ['Enter', 'Chooses the active item, unless an input method is still composing text.'],
     ['Escape', 'Closes the palette.'],
   ],
   accessibility: [
     'A native modal <code>&lt;dialog&gt;</code>, named by <code>aria-label</code>. React names it with <code>labels.title</code> unless you pass <code>aria-label</code> or <code>aria-labelledby</code>.',
     'Focus stays in the search box, a <code>combobox</code> whose <code>aria-activedescendant</code> points at the active option. The list is a <code>listbox</code> of options in labelled groups.',
+    'A list holds options only, so the words for no match are hidden from it with <code>aria-hidden="true"</code> and said in the page\'s one status region instead, once each time the list runs out of matches.',
     'In HTML the behaviour sets the roles of the search box, the list and the items, and gives the list and the items ids. Write <code>aria-label</code> on the search box, <code>role="group"</code> and <code>aria-labelledby</code> on each group, and <code>aria-hidden</code> on icons and avatars.',
   ],
   notes: [

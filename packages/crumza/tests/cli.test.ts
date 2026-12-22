@@ -299,6 +299,9 @@ describe('a plain HTML project in JavaScript', () => {
       read(dir, 'crumza/enhance.js'),
       /function enhance\(root, options\) \{\s+return enhanceWith\(\[button\], root, options\);/,
     );
+    // Without the library that wires them, no enhance is left behind to import a file that is gone.
+    assert.equal((await crumza('remove', 'button', 'core', '--force', '--cwd', dir)).code, 0);
+    assert.ok(!existsSync(join(dir, 'crumza/enhance.js')));
   });
 });
 

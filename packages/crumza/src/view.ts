@@ -109,13 +109,13 @@ const plainLine = (line: string): string =>
  * hide or reorder what is around them. Joiners, direction marks and variation selectors stay, since Persian, Hindi,
  * Hebrew and joined emoji need them.
  */
-export const plainText = (text: string): string => clean(text, false);
+const plainText = (text: string): string => clean(text, false);
 
 /**
  * The text with every line that reads like a frame marker quoted, so none can pass for one, and nothing in it that
  * hides or reorders text. Lines are split on every kind of break and joined with \n.
  */
-export const neutralised = (text: string): string =>
+const neutralised = (text: string): string =>
   text
     .split(BREAKS)
     .map((line) => {
@@ -128,7 +128,7 @@ export const neutralised = (text: string): string =>
 export const outsideLine = (text: string): string => neutralised(text).split('\n').join(' ');
 
 /** The most docs sent over MCP for one item, in bytes. */
-export const DOCS_LIMIT: number = 200 * 1024;
+const DOCS_LIMIT: number = 200 * 1024;
 
 /**
  * Docs of at most `limit` bytes, with a last line that says how to read the rest: cut at the last line end, or at the

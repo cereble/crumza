@@ -1,19 +1,12 @@
 'use client';
 
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
-import { rtl } from '../lib/dom.ts';
-import { calm, capture } from '../lib/motion/env.ts';
-import { SPRING, Spring, Throw } from '../lib/motion/spring.ts';
+import { calm } from '../lib/motion/env.ts';
+import { SPRING, Spring } from '../lib/motion/spring.ts';
 import { opened } from '../lib/overlays.ts';
 import { cx, ownEvent, useControllable, useLatest, useMergedRef } from '../lib/react.ts';
 import { useModal } from './dialog.tsx';
-
-// A touch slider receives its pointer events on the wrapper, since the range itself leaves vertical scrolling free.
-const interactive =
-  'a, button, input, select, textarea, label, [data-cz-slide], [contenteditable], [tabindex]:not([tabindex="-1"])';
-
-/** How far the sheet travels to leave: its height, or its width when it comes from the side. */
-const sizeOf = (root: HTMLElement, horizontal: boolean): number => (horizontal ? root.offsetWidth : root.offsetHeight);
+import { dragSheet, travelOf } from './sheet-drag.ts';
 
 export interface SheetProps extends Omit<ComponentProps<'dialog'>, 'open'> {
   /** The edge it slides in from: the bottom, or the inline end (the left on a right-to-left page). Default: bottom. */
@@ -83,7 +76,7 @@ export function Sheet({
     closes.current += 1;
     const mine = closes.current;
     closing.current = mine;
-    size.current = sizeOf(root, horizontal);
+    size.current = travelOf(root, horizontal);
     const motion = springOf();
     if (!calm(root)) await motion.to(size.current + 8, SPRING.snappy).settled();
     if (closing.current !== mine) return;
@@ -105,7 +98,7 @@ export function Sheet({
       }
       root.showModal();
       opened(root);
-      size.current = sizeOf(root, horizontal);
+      size.current = travelOf(root, horizontal);
       if (calm(root)) {
         motion.jump(0);
         return;
@@ -116,96 +109,26 @@ export function Sheet({
     hide: (root, value) => void slideOut(root, value),
   });
 
-  // Dragging: positive distance points toward dismissal (down, or toward the inline end).
   useEffect(() => {
     const root = own.current;
     if (!root) return;
-    let pointer = -1;
-    let origin = 0;
-    let last = 0;
-    let fromHandle = false;
-    let decided = false;
-    // How fast the hand moves as it lets go, so a flick carries the sheet on at that speed.
-    const flight = new Throw();
     const motion = drag.current();
-    const along = (event: PointerEvent): number => {
-      const position = horizontal ? event.clientX : event.clientY;
-      return horizontal && rtl(root) ? -position : position;
-    };
-    const controller = new AbortController();
-    const { signal } = controller;
-    root.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (!draggable.current) return;
-        const target = event.target as Element;
-        const handle = target.closest('.cz-sheet-grabber');
-        if (!handle && (target.closest(interactive) || (!horizontal && root.scrollTop > 0))) return;
-        pointer = event.pointerId;
-        fromHandle = handle !== null;
-        decided = false;
-        size.current = sizeOf(root, horizontal);
-        origin = along(event) - motion.value;
-        last = along(event);
-        flight.clear();
-        flight.add(last, event.timeStamp);
-        motion.stop();
-        capture(root, pointer);
-        setDragging(true);
+    return dragSheet(root, {
+      horizontal,
+      motion,
+      dismissable: () => draggable.current,
+      onHold: (held) => {
+        if (held) size.current = travelOf(root, horizontal);
+        setDragging(held);
       },
-      { signal },
-    );
-    root.addEventListener(
-      'pointermove',
-      (event) => {
-        if (event.pointerId !== pointer) return;
-        const position = along(event);
-        // A finger that first moves up a bottom sheet whose content can scroll means to scroll it, not to drag.
-        if (!decided) {
-          decided = true;
-          const scrolls = root.scrollHeight > root.clientHeight;
-          if (event.pointerType === 'touch' && !horizontal && !fromHandle && scrolls && position < last) {
-            root.releasePointerCapture(pointer);
-            pointer = -1;
-            setDragging(false);
-            motion.to(0, SPRING.smooth);
-            return;
-          }
-        }
-        last = position;
-        flight.add(position, event.timeStamp);
-        const distance = position - origin;
-        motion.jump(distance < 0 ? distance * 0.2 : distance);
-      },
-      { signal },
-    );
-    const release = (event: PointerEvent): void => {
-      if (event.pointerId !== pointer) return;
-      pointer = -1;
-      setDragging(false);
-      const velocity = flight.velocity(event.timeStamp);
-      motion.velocity = velocity;
-      if (motion.value > size.current * 0.35 || velocity > 700) {
+      onDismiss: () => {
         modal.close('drag');
         // A parent that keeps it open gets it back at rest.
         requestAnimationFrame(() => {
           if (!closing.current && root.open) motion.to(0, SPRING.smooth);
         });
-      } else {
-        motion.to(0, SPRING.smooth);
-      }
-    };
-    root.addEventListener('pointerup', release, { signal });
-    root.addEventListener('pointercancel', release, { signal });
-    // On a touch screen the browser would take a drag for a scroll and cancel it; while the sheet is in hand it may not.
-    root.addEventListener(
-      'touchmove',
-      (event) => {
-        if (pointer !== -1) event.preventDefault();
       },
-      { passive: false, signal },
-    );
-    return () => controller.abort();
+    });
   }, [horizontal, drag, draggable, modal]);
 
   return (

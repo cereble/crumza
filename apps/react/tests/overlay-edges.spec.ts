@@ -93,6 +93,17 @@ test('dialog: Cancel closes it though a required field is empty', async ({ page 
   await expect(page.locator('#nested-answers')).toHaveText('outer cancel');
 });
 
+test('dialog: a cancel that bubbles up from a file picker inside it leaves it open', async ({ page }) => {
+  await openPage(page);
+  await page.click('#nested-open');
+  const outer = page.locator('#nested-outer');
+  await expect(outer).toBeVisible();
+  // What a file input fires when its picker is closed with nothing chosen.
+  await page.locator('#nested-name').dispatchEvent('cancel', { bubbles: true });
+  await motionEnds(outer);
+  await expect(page.locator('#nested-state')).toHaveText('outer open, inner closed');
+});
+
 test('dialog: asked open again while it shrinks away, it stays open', async ({ page }) => {
   await openPage(page);
   await page.click('#reopen-open');

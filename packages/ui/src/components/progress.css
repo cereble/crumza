@@ -85,7 +85,6 @@
     .cz-progress[data-done] > i {
       forced-color-adjust: none;
       background: Highlight;
-      color: HighlightText;
     }
   }
 }

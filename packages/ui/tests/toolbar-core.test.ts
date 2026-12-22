@@ -21,6 +21,11 @@ describe('toolbar keys', () => {
     assert.equal(toolbarKey('Home', { index: 1, count: 3, typing: true }), null);
   });
 
+  test('an arrow with Alt or Command is left to the browser', () => {
+    assert.equal(toolbarKey({ key: 'ArrowLeft', altKey: true }, { index: 1, count: 3 }), null);
+    assert.equal(toolbarKey({ key: 'ArrowRight', metaKey: true }, { index: 1, count: 3 }), null);
+  });
+
   test('a control that is not one of the stops does not rove', () => {
     assert.equal(toolbarKey('ArrowRight', { index: -1, count: 3 }), null);
   });

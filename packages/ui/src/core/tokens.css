@@ -226,9 +226,9 @@
   }
 
   /*
-   * Corners follow height (UI rules, section 4). Desktop controls are a step shorter than comfortable ones (28 px where
-   * comfortable has 32), so at desktop density each step takes the corner of the step below. Written on every element
-   * that sets corners or density, so the two can be set on different elements in either order.
+   * Corners follow height. Desktop controls are a step shorter than comfortable ones (28 px where comfortable has 32),
+   * so at desktop density each step takes the corner of the step below. Written on every element that sets corners or
+   * density, so the two can be set on different elements in either order.
    */
   :root,
   [data-cz-corners],

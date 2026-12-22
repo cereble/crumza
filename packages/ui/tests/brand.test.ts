@@ -96,7 +96,7 @@ describe('every colour of every brand becomes a readable scale', () => {
       success: '#f59e0b',
       info: '#ffffff',
     },
-    // Papers the reviewers found breaking text and outline promises, and inks at the extremes.
+    // Papers that break the text and outline promises as they are given, and inks at the extremes.
     'a cream paper': { primary: '#245c46', paper: '#efe9dc' },
     'a grey paper': { primary: '#245c46', paper: '#dddddd' },
     'a light dark paper': { primary: '#245c46', dark: { paper: '#333333' } },

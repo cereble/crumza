@@ -125,6 +125,13 @@ describe('roving', () => {
     assert.equal(roveIndex('ArrowUp', 1, 4, { orientation: 'both', rtl: true }), 0);
   });
 
+  test("with Alt, Control or Command the arrows are the browser's or the page's, such as Alt+Left for Back", () => {
+    assert.equal(roveIndex({ key: 'ArrowLeft', altKey: true }, 1, 4), null);
+    assert.equal(roveIndex({ key: 'ArrowLeft', metaKey: true }, 1, 4), null);
+    assert.equal(roveIndex({ key: 'ArrowDown', ctrlKey: true }, 1, 4, { orientation: 'vertical' }), null);
+    assert.equal(roveIndex({ key: 'Home', altKey: true }, 1, 4), null, 'the browser opens its home page');
+  });
+
   test('from no item, forward goes to the first and back to the last', () => {
     assert.equal(roveIndex('ArrowRight', -1, 4), 0);
     assert.equal(roveIndex('ArrowLeft', -1, 4), 3);

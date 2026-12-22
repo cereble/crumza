@@ -22,6 +22,7 @@ const HTML_PAGE = `
 const TREE = `crumza.json          framework, TypeScript or JavaScript, the folder, other registries
 src/crumza/
   crumza.css         imports everything below; the CLI keeps it in step
+  crumza.lock.json   what the CLI wrote, so an update can tell its files from yours; commit it
   theme.css          your brand; written once by init, then yours
   tailwind.css       your brand as Tailwind tokens, with --tailwind
   core/              tokens, the live brand, colour roles, base styles, shared motion
@@ -75,7 +76,7 @@ ${frameworks(USE_BUTTON, HTML_PAGE)}
     {
       title: 'What lands in your project',
       body: `${code(TREE, 'sh')}
-<p>Without TypeScript (<code>--javascript</code>), every file comes as JavaScript. Leave <code>crumza.css</code> to the CLI; every other file is yours to change. <code>npx crumza diff</code> shows what you changed against the registry's copy.</p>`,
+<p>Without TypeScript (<code>--javascript</code>), every file comes as JavaScript. Leave <code>crumza.css</code> and <code>crumza.lock.json</code> to the CLI; every other file is yours to change. <code>npx crumza diff</code> shows what you changed against the registry's copy.</p>`,
     },
     {
       title: 'Fonts and icons',

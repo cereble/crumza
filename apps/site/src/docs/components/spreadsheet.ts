@@ -289,8 +289,8 @@ export function Example() {
       'Widens or narrows the columns of the range by 8 px: the arrow that points out of the column’s end side widens it, so the keys swap on a right-to-left page.',
     ],
     [
-      'Cmd or Ctrl C, then Cmd or Ctrl V',
-      'Copies the range as rows of tab-separated values, and pastes such rows from the active cell. A cell that holds a line break, a tab or a quote comes in quotes, as spreadsheets copy it, and stays one cell.',
+      'Cmd or Ctrl C or X, then Cmd or Ctrl V',
+      'Copies the range as rows of tab-separated values, or cuts it, which clears its cells, and pastes such rows from the active cell. A cell that holds a line break, a tab or a quote comes in quotes, as spreadsheets copy it, and stays one cell.',
     ],
   ],
   accessibility: [

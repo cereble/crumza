@@ -23,22 +23,25 @@
 .app-stage > .cz-canvas {
   position: absolute;
   inset: 0;
+  background-color: color-mix(in oklab, var(--cz-fill-2) 80%, var(--cz-primary-3));
 }
-/* The tool dock floats over the canvas on the overlay tone, never a shadow. */
+/* The tool dock floats over the canvas on a plate, never a shadow. */
 .app-dock {
   position: absolute;
   bottom: 16px;
   left: 50%;
   z-index: 4;
-  padding: 4px;
+  gap: 4px;
+  padding: 6px;
   border-radius: var(--cz-radius-lg);
   corner-shape: var(--cz-shape);
-  background: var(--cz-overlay);
+  background: var(--cz-plate);
   translate: -50% 0;
 }
 
 /* The design tool's document: a website, in its own light colours whatever the app's mode. */
 .dz-frame {
+  border-radius: 18px;
   background: #ffffff;
   color: #111111;
   font-family: var(--cz-font);
@@ -94,7 +97,7 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #111111;
+  background: #3149ff;
   color: #ffffff;
   font-size: 15px;
   font-weight: var(--cz-w-label);
@@ -172,6 +175,9 @@
 .app-docs {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
+.app-docs .cz-ribbon-panels {
+  padding-inline: 8px;
+}
 .dx-desk {
   position: relative;
   overflow: auto;
@@ -194,15 +200,29 @@
   outline: none;
   caret-color: var(--cz-tone-9);
 }
+.dx-letterhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #364cd1;
+  font: var(--cz-w-label) 18px / 24px var(--cz-font);
+  margin-bottom: 32px;
+}
+.dx-letterhead .cz-icon {
+  width: 25px;
+  height: 25px;
+}
 .dx-page .dx-title {
   margin: 0 0 4px;
+  color: #141d3c;
   font-family: var(--cz-font);
-  font-size: 30px;
+  font-size: 34px;
   font-weight: var(--cz-w-label);
   line-height: 1.2;
 }
 .dx-page h3 {
   margin: 28px 0 8px;
+  color: #243473;
   font-family: var(--cz-font);
   font-size: 19px;
   font-weight: var(--cz-w-label);
@@ -263,6 +283,9 @@
 .sx-grid {
   min-height: 0;
 }
+.sx-grid table {
+  min-width: 100%;
+}
 .sx-grid tbody tr:first-child td {
   color: var(--cz-ink-2);
   font-weight: var(--cz-w-label);
@@ -270,10 +293,43 @@
 .sx-grid tbody tr:nth-child(12) td {
   font-weight: var(--cz-w-label);
 }
+.sx-grid[aria-label="Invoices"] tbody tr:is(:first-child, :nth-child(12)) td,
+.sx-grid[aria-label="Summary"] tbody tr:is(:first-child, :nth-child(5)) td,
+.sx-grid[aria-label="Clients"] tbody tr:first-child td {
+  --_cell: var(--cz-tone-soft);
+  color: var(--cz-ink);
+  font-weight: var(--cz-w-label);
+}
+.sx-grid td {
+  transition: color var(--cz-hover) var(--cz-ease);
+}
+.sx-grid td:is([data-raw="Paid"], [data-raw="Part paid"], [data-raw="Open"]):last-child .cz-spreadsheet-value {
+  background: var(--cz-fill-2);
+  color: var(--cz-ink-2);
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--cz-h-sm) - 6px);
+  font-size: var(--cz-small);
+  line-height: var(--cz-leading-small);
+  padding-inline: 8px;
+  border-radius: var(--cz-radius-sm);
+}
+.sx-grid td[data-raw="Paid"]:last-child .cz-spreadsheet-value {
+  background: var(--cz-success-3);
+  color: var(--cz-success-11);
+}
+.sx-grid td[data-raw="Part paid"]:last-child .cz-spreadsheet-value {
+  background: var(--cz-warning-3);
+  color: var(--cz-warning-11);
+}
+.sx-grid td[data-formula] {
+  font-weight: var(--cz-w-label);
+}
 .sx-foot {
   display: flex;
   align-items: center;
   gap: 4px;
+  padding-block: 4px;
   padding-inline-end: 8px;
   background: var(--cz-fill-1);
 }
@@ -330,6 +386,7 @@
   container-type: size;
 }
 .sl-frame {
+  position: relative;
   width: min(100cqw - 40px, (100cqh - 40px) * 16 / 9);
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -347,9 +404,6 @@
   top: 0;
   left: 0;
   pointer-events: none;
-}
-.sl-frame {
-  position: relative;
 }
 .sl-slide {
   box-sizing: border-box;
@@ -550,7 +604,7 @@
   }
 }
 
-/* The code editor: its panes, a stand-in for the code view of a later wave, the terminal and the assistant. */
+/* The code editor: its panes, a sample of code, the terminal and the assistant. */
 .app-editor {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -613,7 +667,7 @@
   color: var(--cz-ink);
 }
 
-/* Code: a stand-in for the code view of a later wave, highlighted with the brand's status tones. */
+/* A sample of code, highlighted with the brand's status tones. */
 .win-code {
   flex: 1;
   min-height: 0;
@@ -629,6 +683,7 @@
 .win-code > div {
   position: relative;
   padding-inline-start: 64px;
+  line-height: calc(var(--cz-leading) + 3px);
   white-space: pre;
 }
 .win-code[data-wrap] > div {
@@ -644,7 +699,7 @@
   text-align: end;
 }
 .win-code > div[data-current] {
-  background: var(--cz-fill-1);
+  background: var(--cz-wash);
 }
 .win-code > div[data-current]::before {
   color: var(--cz-ink);
@@ -698,7 +753,7 @@
   color: var(--cz-warning-11);
 }
 
-/* The assistant: a stand-in for the chat panel of a later wave. */
+/* The assistant: a sample exchange and a place to write. */
 .win-ai {
   display: flex;
   flex-direction: column;
@@ -719,7 +774,7 @@
   display: grid;
   flex: 1;
   align-content: start;
-  gap: 12px;
+  gap: 16px;
   min-height: 0;
   overflow: auto;
   padding: 12px 16px;
@@ -729,8 +784,9 @@
   max-width: 85%;
   padding: 10px 12px;
   border-radius: var(--cz-radius-lg);
+  border-end-end-radius: var(--cz-radius-xs);
   corner-shape: var(--cz-shape);
-  background: var(--cz-fill-3);
+  background: var(--cz-tone-soft);
 }
 .win-ai-reply p {
   margin: 0 0 8px;
@@ -742,8 +798,8 @@
 .win-ai-change {
   display: grid;
   gap: 1px;
-  margin-bottom: 8px;
-  padding: 4px;
+  margin-block: 12px;
+  padding: 6px;
   border-radius: var(--cz-radius-lg);
   corner-shape: var(--cz-shape);
   background: var(--cz-page);
@@ -788,6 +844,9 @@
   font: inherit;
   resize: none;
   outline: none;
+}
+.win-ai-input:focus {
+  background: var(--cz-field-focus);
 }
 
 /* Harbor: the money app. Everything in its sidebar starts on one inset line. */
@@ -945,12 +1004,11 @@
   color: var(--cz-ink-2);
   font-size: var(--cz-small);
 }
-.app .cz-tree-item[aria-selected="true"] > .cz-tree-row {
+.app .cz-tree-item[aria-selected="true"]:not(:focus-visible) > .cz-tree-row {
   color: var(--cz-tone-11);
   background: var(--cz-tone-soft);
 }
-.app .cz-tree-item[aria-expanded="true"] > .cz-tree-row > .cz-icon,
-.app .cz-doctab[aria-selected="true"] > .cz-icon {
+.app .cz-tree-item[aria-expanded="true"] > .cz-tree-row > .cz-icon {
   color: var(--cz-tone-11);
 }
 .app .cz-sidebar-head,
@@ -962,100 +1020,6 @@
 }
 .app .cz-statusbar {
   background: color-mix(in oklab, var(--cz-fill-1) 52%, var(--cz-primary-3));
-}
-.win-code > div[data-current] {
-  background: var(--cz-wash);
-}
-.win-code > div {
-  line-height: calc(var(--cz-leading) + 3px);
-}
-.win-ai-log {
-  gap: 16px;
-}
-.win-ai-me {
-  background: var(--cz-tone-soft);
-  border-end-end-radius: var(--cz-radius-xs);
-}
-.win-ai-change {
-  margin-block: 12px;
-  padding: 6px;
-}
-.win-ai-input:focus {
-  background: var(--cz-field-focus);
-}
-.app-stage .cz-canvas {
-  background-color: color-mix(in oklab, var(--cz-fill-2) 80%, var(--cz-primary-3));
-}
-.app-dock {
-  padding: 6px;
-  gap: 4px;
-  background: var(--cz-plate);
-}
-.app .cz-canvas .dz-frame {
-  border-radius: 18px;
-}
-.dz-cta {
-  background: #3149ff;
-}
-.dx-letterhead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #364cd1;
-  font: var(--cz-w-label) 18px / 24px var(--cz-font);
-  margin-bottom: 32px;
-}
-.dx-letterhead .cz-icon {
-  width: 25px;
-  height: 25px;
-}
-.dx-page .dx-title {
-  color: #141d3c;
-  font-size: 34px;
-}
-.dx-page h3 {
-  color: #243473;
-}
-.app-docs .cz-ribbon-panels {
-  padding-inline: 8px;
-}
-.sx-grid table {
-  min-width: 100%;
-}
-.sx-grid[aria-label="Invoices"] tbody tr:is(:first-child, :nth-child(12)) td,
-.sx-grid[aria-label="Summary"] tbody tr:is(:first-child, :nth-child(5)) td,
-.sx-grid[aria-label="Clients"] tbody tr:first-child td {
-  --_cell: var(--cz-tone-soft);
-  color: var(--cz-ink);
-  font-weight: var(--cz-w-label);
-}
-.sx-grid td {
-  transition: color var(--cz-hover) var(--cz-ease);
-}
-.sx-grid td:is([data-raw="Paid"], [data-raw="Part paid"], [data-raw="Open"]):last-child .cz-spreadsheet-value {
-  background: var(--cz-fill-2);
-  color: var(--cz-ink-2);
-  display: inline-flex;
-  align-items: center;
-  height: calc(var(--cz-h-sm) - 6px);
-  font-size: var(--cz-small);
-  line-height: var(--cz-leading-small);
-  padding-inline: 8px;
-  border-radius: var(--cz-radius-sm);
-}
-.sx-grid td[data-raw="Paid"]:last-child .cz-spreadsheet-value {
-  background: var(--cz-success-3);
-  color: var(--cz-success-11);
-}
-.sx-grid td[data-raw="Part paid"]:last-child .cz-spreadsheet-value {
-  background: var(--cz-warning-3);
-  color: var(--cz-warning-11);
-}
-.sx-grid td[data-formula] {
-  font-weight: var(--cz-w-label);
-}
-.sx-foot {
-  padding-block: 4px;
 }
 /* Workspaces embedded in narrower surfaces keep a full-size work area. */
 .app:where(.app-slides, .app-docs, .app-design, .app-sheets) {

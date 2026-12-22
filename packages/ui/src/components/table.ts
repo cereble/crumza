@@ -1,13 +1,9 @@
-import { closest, combine, localeOf, track } from '../lib/dom.ts';
+import { closest, combine, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
-import { type Disposer, uniqueId } from '../lib/motion/env.ts';
+import { type Disposer, localeOf, uniqueId } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { reorder } from '../lib/motion/layout.ts';
-import { nextDirection, type SortCell, sortRows } from './table-sort.ts';
-
-// Only a row that acts reacts: one holding a link, a button or a field, or one marked data-interactive. A row of data
-// stays still under the pointer and under a press, so it never reads as something to click.
-const ACTING = 'tbody tr:is([data-interactive], :has(a[href], button, [role="button"], input, select, textarea))';
+import { ACTING, nextDirection, type SortCell, sortRows } from './table-sort.ts';
 
 /**
  * While a wide or tall table scrolls inside `root`, the scroll area takes keyboard focus, so the arrow keys can scroll

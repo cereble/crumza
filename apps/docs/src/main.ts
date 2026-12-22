@@ -1,4 +1,5 @@
 import { setButtonState } from './crumza/components/button';
+import { isEmail } from './crumza/components/chip-list';
 import { setCodeState } from './crumza/components/code-input';
 import { setInvalid } from './crumza/components/field';
 import { toaster } from './crumza/components/toaster';
@@ -151,7 +152,7 @@ for (const group of $$('[data-chips]')) {
 const emailField = $('#email-field');
 const email = emailField ? $<HTMLInputElement>('input', emailField) : null;
 if (emailField && email) {
-  const valid = (): boolean => email.value === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value);
+  const valid = (): boolean => email.value === '' || isEmail(email.value);
   email.addEventListener('blur', () => setInvalid(emailField, !valid()));
   email.addEventListener('keydown', (event) => event.key === 'Enter' && setInvalid(emailField, !valid()));
   email.addEventListener('input', () => {

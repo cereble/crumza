@@ -9,21 +9,9 @@ import { iconExamples } from './icons/examples.ts';
 import { ICON_ACCESSIBILITY, ICON_HTML, ICON_PROPERTIES, ICON_PROPS, iconNotes } from './icons/shared.ts';
 import { addItems, kit } from './kit.ts';
 import { exportsMarkdown, importPaths, modulesOf, stringConstant } from './reference.ts';
-import { dedent } from './render.ts';
+import { decode, dedent, plain } from './render.ts';
 import { coreMarkdown } from './tokens.ts';
 import type { ComponentDoc, Example, Guide, IconDoc, Prop } from './types.ts';
-
-const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-
-const decode = (text: string): string =>
-  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
-    if (!name.startsWith('#')) return ENTITIES[name.toLowerCase()] ?? whole;
-    const point = /^#x/i.test(name) ? Number.parseInt(name.slice(2), 16) : Number(name.slice(1));
-    return String.fromCodePoint(point);
-  });
-
-/** Text without its tags, entities decoded. */
-const plain = (html: string): string => decode(html.replace(/<[^>]+>/g, ''));
 
 /**
  * Decoded text made safe for Markdown: a `<` that was `&lt;` in the HTML must stay text, never become a tag or an
@@ -102,7 +90,7 @@ const exampleMarkdown = (example: Example, i: number): string[] => [
  * The command that adds what a page's examples use, so every example works after it: the page's own items, then any
  * other item an example's classes or imports need that those do not bring.
  */
-export function addLine(named: readonly string[], examples: readonly Example[]): string {
+function addLine(named: readonly string[], examples: readonly Example[]): string {
   return `npx crumza add ${addItems(named, examples).join(' ')}`;
 }
 
@@ -214,7 +202,7 @@ const LIBRARY_NOTES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** A library item's docs: what it is for, how to import it, and every export, read from its source. */
-export function libraryMarkdown(name: string): string {
+function libraryMarkdown(name: string): string {
   const item = kit().items.get(name);
   if (!item) return '';
   const modules = modulesOf(item);
@@ -356,7 +344,7 @@ function blocks(node: HtmlNode, nested = false): string[] {
 }
 
 /** HTML blocks, as the guides write them, in Markdown. */
-export const htmlMarkdown = (html: string): string => blocks(parse(html)).join('\n\n');
+const htmlMarkdown = (html: string): string => blocks(parse(html)).join('\n\n');
 
 /** A guide in Markdown: its title, its summary and each section under its own heading. */
 export function guideMarkdown(guide: Guide): string {

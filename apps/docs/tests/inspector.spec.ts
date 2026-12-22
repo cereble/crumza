@@ -56,3 +56,25 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.locator('#probe-fill')).not.toHaveAttribute('open', '');
   });
 }
+
+test('a press while a section folds takes it back, and a section added later folds like the first ones', async ({
+  page,
+}) => {
+  await open(page);
+  const heading = { position: { x: 12, y: 8 } };
+  const section = page.locator('#probe-fill');
+  await section.locator('summary').click(heading);
+  await section.locator('summary').click(heading);
+  await motionEnds(section);
+  await expect(section).toHaveAttribute('open', '');
+  await page.locator('#probe-form > .cz-inspector').evaluate((root) => {
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<details class="cz-inspector-section" id="probe-late" open><summary class="cz-inspector-heading">Stroke</summary><div class="cz-inspector-body"><div class="cz-inspector-row"><span>Ink</span></div></div></details>',
+    );
+  });
+  const late = page.locator('#probe-late');
+  await late.locator('summary').click(heading);
+  await expect(late).toHaveAttribute('data-closing', '');
+  await expect(late).not.toHaveAttribute('open', '');
+});

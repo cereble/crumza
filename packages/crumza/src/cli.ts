@@ -26,8 +26,19 @@ import {
   writeInside,
   writeProjectFile,
 } from './fs-safe.ts';
-import { COMMANDS, flagProblem, flagsOf, helpDocument, helpText, isCommand, OPTIONS, repeatedFlag } from './help.ts';
-import { applies, apply, installed, type Planned, plan, removeFiles, state } from './install.ts';
+import {
+  COMMANDS,
+  flagProblem,
+  flagsOf,
+  helpDocument,
+  helpText,
+  isCommand,
+  OPTIONS,
+  repeatedFlag,
+  strayWords,
+} from './help.ts';
+import { applies, apply, type Installed, inspect, installed, type Planned, plan, removeFiles } from './install.ts';
+import { emptyLock, fingerprint, type Lock, readLock, sameText, writeLock } from './lock.ts';
 import { enhanceFile, INDEX_CSS, writeManaged } from './managed.ts';
 import { serve } from './mcp.ts';
 import { logicalFolder, refuseCarriedLinks, refuseHomeFolders } from './place.ts';
@@ -37,6 +48,7 @@ import {
   depends,
   detect,
   findRoot,
+  importsTailwind,
   installCommand,
   type Project,
   posix,
@@ -54,6 +66,7 @@ import {
   parseAddress,
   projectEnv,
   Registries,
+  type Resolved,
   resolveTree,
 } from './registry.ts';
 import {
@@ -63,15 +76,17 @@ import {
   type Framework,
   ITEM_TYPES,
   type Item,
+  type ItemType,
   quoted,
   registryProblems,
   SchemaError,
 } from './schema.ts';
-import { gap, suggestions, terms } from './search.ts';
+import { gap, kindNamed, rank, SEARCH_LIMIT, suggestions, terms } from './search.ts';
 import { tailwindCss, themeCss } from './theme.ts';
 import {
   accent,
   CliError,
+  clean,
   cleaned,
   confirm,
   dim,
@@ -245,7 +260,7 @@ const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([\w-]*)/;
 const OTHER_FENCES: Readonly<Record<Framework, readonly string[]>> = { react: ['html'], html: ['tsx', 'jsx'] };
 
 /** The docs without the other framework's code fences; all of them when no framework is given. */
-export function forFramework(markdown: string, framework: Framework | undefined): string {
+function forFramework(markdown: string, framework: Framework | undefined): string {
   if (!framework) return markdown;
   const drop = OTHER_FENCES[framework];
   const lines = markdown.split('\n');
@@ -370,7 +385,9 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
   }
   const files = agents ? await agentFiles(root) : [];
   // Every project file init writes is checked before the first write: a link in place of any stops it here.
-  for (const file of [...files, ...(detected.cssEntry ? [detected.cssEntry] : [])]) await checkProjectFile(root, file);
+  for (const file of [CONFIG_FILE, ...files, ...(detected.cssEntry ? [detected.cssEntry] : [])]) {
+    await checkProjectFile(root, file);
+  }
   const facts = await projectFacts(root, config, detected);
   const setup = async (): Promise<Setup> => ({
     ...facts,
@@ -380,8 +397,7 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
   // Crumza is plain CSS and needs nothing else. A project that already has Tailwind 4 gets the layer order that keeps
   // the two apart; the bridge that gives the brand to Tailwind's theme comes only with --tailwind.
   const entryText = detected.cssEntry ? ((await readProjectFile(root, detected.cssEntry)) ?? '') : '';
-  const hasTailwind =
-    (detected.tailwind !== undefined && detected.tailwind >= 4) || /@import\s+["']tailwindcss["']/.test(entryText);
+  const hasTailwind = (detected.tailwind !== undefined && detected.tailwind >= 4) || importsTailwind(entryText);
   // The bridge stays off unless asked for; a project with Tailwind is told, once, what asking would add.
   const offer =
     hasTailwind && flags.tailwind === undefined && !(await has('tailwind.css'))
@@ -411,10 +427,11 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
   if (!flags.yes && !flags.json && !(await confirm(`Set it up in ${real}?`, true))) return 0;
   run.signal?.throwIfAborted();
 
-  await writeConfig(root, config);
   const registries = registriesFor(root, config, run);
   const resolved = await resolveTree([parseAddress('core')], registries);
-  await apply(await plan(resolved, config, folder), { overwrite: flags.force, ask: async () => false });
+  const lock = await readLock(folder);
+  const planned = await plan(resolved, config, folder, lock);
+  const { kept } = await apply(planned, { overwrite: flags.force, ask: async () => false }, lock);
   if (flags.force || !(await has('theme.css'))) {
     const brand = plain ? 'plain' : flags.brand ? `#${flags.brand.replace('#', '').toLowerCase()}` : undefined;
     await writeInside(folder, 'theme.css', themeCss(brand));
@@ -422,31 +439,34 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
   if (tailwind && (flags.force || !(await has('tailwind.css'))))
     await writeInside(folder, 'tailwind.css', tailwindCss());
   await writeManaged(folder, config);
+  await writeLock(folder, lock, VERSION);
+  const indexPath = join(folder, INDEX_CSS);
+  const wired = detected.cssEntry
+    ? wireCss(entryText, specifier(join(root, detected.cssEntry), indexPath), tailwind || hasTailwind ? 4 : undefined)
+    : undefined;
+  if (detected.cssEntry && wired !== undefined) await writeProjectFile(root, detected.cssEntry, wired);
+  const found = await setup();
+  if (agents) await writeAgents(root, agentsSection(config, found));
+  // Last, since a crumza.json says the project is set up: a run that stops before here can simply be run again.
+  await writeConfig(root, config);
+
   say.log(`${green('Done.')} ${CONFIG_FILE}, the core and your brand in ${config.dir}/theme.css.`);
+  const keptPaths = kept.map((file) => where(config, file.path));
+  if (kept.length > 0) {
+    say.warn(
+      `Kept ${keptPaths.join(', ')}: not the same as Crumza's copy. See the difference with "npx crumza diff core".`,
+    );
+  }
   if (tailwind) {
     say.log(
       `Your brand is in Tailwind too, from ${config.dir}/tailwind.css: ${dim('bg-primary, text-ink-2, bg-fill-1, rounded-lg')}.`,
     );
   }
   if (offer) say.log(offer);
-
-  const indexPath = join(folder, INDEX_CSS);
-  let importedIn: string | null = null;
-  if (detected.cssEntry) {
-    const wired = wireCss(
-      entryText,
-      specifier(join(root, detected.cssEntry), indexPath),
-      tailwind || hasTailwind ? 4 : undefined,
-    );
-    if (wired !== undefined) {
-      await writeProjectFile(root, detected.cssEntry, wired);
-      say.log(`Imported ${INDEX_CSS} in ${detected.cssEntry}.`);
-    }
-    importedIn = detected.cssEntry;
-  } else {
+  if (detected.cssEntry && wired !== undefined) say.log(`Imported ${INDEX_CSS} in ${detected.cssEntry}.`);
+  if (!detected.cssEntry) {
     say.log(`Import ${accent(posix(relative(root, indexPath)))} once, at the root of your app.`);
   }
-  const found = await setup();
   if (found.overrides) {
     say.warn(
       `${found.overrides.file} sets the page's colours or font outside any layer, which wins over Crumza: ` +
@@ -466,7 +486,6 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
     );
   }
   if (agents) {
-    await writeAgents(root, agentsSection(config, found));
     say.log(`${files.join(' and ')} ${files.length === 1 ? 'tells' : 'tell'} coding agents how to use Crumza here.`);
   }
   say.log(`Next: ${accent('npx crumza add button')}, or see everything with ${accent('npx crumza list')}.`);
@@ -477,7 +496,8 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
         created: true,
         root: real,
         config,
-        css: { file: posix(relative(root, indexPath)), importedIn },
+        css: { file: posix(relative(root, indexPath)), importedIn: detected.cssEntry ?? null },
+        kept: keptPaths,
         overrides: found.overrides ?? null,
         agents: files,
         tailwind: offer,
@@ -487,7 +507,74 @@ async function init({ flags, io, say, run }: Context): Promise<number> {
   return 0;
 }
 
-const STATUS: Record<Planned['status'], string> = { create: 'new', same: 'unchanged', changed: 'changed by you' };
+const STATUS: Record<Planned['status'], string> = {
+  create: 'new',
+  same: 'unchanged',
+  outdated: 'from an older Crumza',
+  changed: 'changed by you',
+};
+
+const BROKEN_LOCK =
+  'crumza.lock.json could not be read, so Crumza cannot tell its own older files from ones you changed: every file ' +
+  'that differs is kept. If a merge left its marks in it, put it back from Git.';
+
+/** The record of what Crumza wrote here, with a word when it cannot be read. */
+async function recordOf(dir: string, say: Output): Promise<Lock> {
+  const lock = await readLock(dir);
+  if (lock.broken) say.warn(BROKEN_LOCK);
+  return lock;
+}
+
+/** Writes the record, once every item from another registry is in it by name. */
+async function record(dir: string, lock: Lock, resolved: readonly Resolved[]): Promise<void> {
+  for (const { address } of resolved) {
+    if (address.kind === 'name' && address.namespace !== BUILTIN) lock.items.add(addressKey(address));
+  }
+  await writeLock(dir, lock, VERSION);
+}
+
+/** An item with files, none of them for this framework. */
+const nothingFor = (item: Item, config: Config): boolean =>
+  item.files.length > 0 && !item.files.some((file) => applies(file, config));
+
+/** What there is to write of a tree: a guide has no files, and an item may need one only the other framework uses. */
+const writable = (tree: readonly Resolved[], config: Config): Resolved[] =>
+  tree.filter(({ item }) => !nothingFor(item, config) && !isGuide(item));
+
+/** The items these files belong to, each once. */
+const itemsOf = (files: readonly Planned[]): string => [...new Set(files.map((file) => file.item))].join(', ');
+
+/** Everything already in the project, with what it needs, as this version has it. */
+async function installedTree(registries: Registries, config: Config, dir: string, lock: Lock): Promise<Resolved[]> {
+  const here = (await installedItems(registries, config, dir, lock)).filter(({ state }) => state !== 'absent');
+  const names = [...here.map(({ item }) => item.name), ...lock.items];
+  return writable(await resolveTree(names.map(parseAddress), registries), config);
+}
+
+/** The command that installs what these items import and the project does not list; null when there is nothing. */
+function missingPackages(
+  resolved: readonly Resolved[],
+  config: Config,
+  detected: Detected,
+  say: Output,
+): string | null {
+  const needed = [...new Set(resolved.flatMap(({ item }) => item.dependencies ?? []))];
+  // A registry's text never reaches a command line someone may paste: only real package names do.
+  const named = needed.filter((dep) => NPM_NAME.test(dep));
+  if (named.length < needed.length)
+    say.warn('An item lists an npm dependency that is not a package name; it was left out.');
+  const missing = named.filter((dep) => !depends(detected.dependencies, dep.replace(/(?<=.)@.*$/, '')));
+  if (config.framework === 'react' && !depends(detected.dependencies, 'react')) missing.unshift('react', 'react-dom');
+  const install = missing.length > 0 ? installCommand(detected.packageManager, missing) : null;
+  if (install) say.warn(`Install what these need: ${install}`);
+  return install;
+}
+
+/** Asks before a file with a person's changes is replaced; without a terminal to ask on, it is kept. */
+const askFirst =
+  (flags: Flags, question: (path: string) => string, config: Config) =>
+  (file: Planned): Promise<boolean> =>
+    flags.yes || flags.json ? Promise.resolve(false) : confirm(question(where(config, file.path)), false);
 
 async function add({ flags, io, say, run }: Context, names: readonly string[]): Promise<number> {
   const { config, dir, root } = await loadProject(flags.cwd);
@@ -513,28 +600,38 @@ async function add({ flags, io, say, run }: Context, names: readonly string[]): 
   const guides = tree
     .filter(({ address, item }) => asked.has(addressKey(address)) && isGuide(item))
     .map(({ address }) => addressLabel(address));
-  // An item with files, none of them for this framework. Asked for by name it is refused; needed by another item it
-  // is passed over, since only the other framework's files need it.
-  const empty = (item: Item): boolean => item.files.length > 0 && !item.files.some((f) => applies(f, config));
-  const unusable = tree.filter(({ address, item }) => asked.has(addressKey(address)) && empty(item));
+  // Asked for by name, an item with nothing for this framework is refused; needed by another it is passed over.
+  const unusable = tree.filter(({ address, item }) => asked.has(addressKey(address)) && nothingFor(item, config));
   if (unusable.length > 0) {
     throw new CliError(
       `${unusable.map(({ address }) => addressLabel(address)).join(', ')} ${unusable.length === 1 ? 'has' : 'have'} nothing for ${config.framework} projects.`,
     );
   }
-  const resolved = tree.filter(({ item }) => !empty(item) && !isGuide(item));
+  const resolved = writable(tree, config);
   const read =
     guides.length > 0
       ? `${either(guides)} ${guides.length === 1 ? 'is a guide' : 'are guides'}, with nothing to add: read ${guides.length === 1 ? 'it' : 'them'} with ${accent(`npx crumza view ${guides.join(' ')}`)}.`
       : undefined;
   if (resolved.length === 0) {
     if (read) say.log(read);
-    if (flags.json) io.log(json({ ok: true, added: [], written: [], kept: [], guides, install: null }));
+    if (flags.json) {
+      io.log(json({ ok: true, added: [], written: [], updated: [], kept: [], guides, install: null }));
+    }
     return 0;
   }
-  const planned = await plan(resolved, config, dir);
+  const lock = await recordOf(dir, say);
+  const own = await plan(resolved, config, dir, lock);
+  // Parts share code, so new ones beside old may not fit. Once anything these need is from an older Crumza, all that
+  // nobody changed comes up to date with it, and what somebody did change is named.
+  const others = own.some((file) => file.status === 'outdated')
+    ? (await plan([...resolved, ...(await installedTree(registries, config, dir, lock))], config, dir, lock)).filter(
+        (file) => !own.some((each) => each.path === file.path),
+      )
+    : [];
+  const planned = [...own, ...others.filter((file) => file.status === 'outdated' || file.status === 'create')];
+  const behind = others.filter((file) => file.status === 'changed' && file.news);
   if (flags.dryRun) {
-    for (const file of planned) say.log(`${STATUS[file.status].padEnd(15)} ${where(config, file.path)}`);
+    for (const file of planned) say.log(`${STATUS[file.status].padEnd(21)} ${where(config, file.path)}`);
     if (read) say.log(read);
     if (flags.json) {
       io.log(
@@ -551,14 +648,10 @@ async function add({ flags, io, say, run }: Context, names: readonly string[]): 
   // Read before anything is written: a package.json that is a link stops the run with nothing done.
   const detected = await detect(root);
   run.signal?.throwIfAborted();
-  const { written, kept } = await apply(planned, {
-    overwrite: flags.overwrite,
-    ask: (file) =>
-      flags.yes || flags.json
-        ? Promise.resolve(false)
-        : confirm(`${where(config, file.path)} has your changes. Replace it?`, false),
-  });
+  const ask = askFirst(flags, (path) => `${path} has your changes. Replace it?`, config);
+  const { written, kept } = await apply(planned, { overwrite: flags.overwrite, ask }, lock);
   await writeManaged(dir, config);
+  await record(dir, lock, resolved);
 
   // An item whose changed files were all kept, with nothing of it written, was not added: the hint says how to
   // replace them.
@@ -568,31 +661,28 @@ async function add({ flags, io, say, run }: Context, names: readonly string[]): 
     .filter(({ address }) => flags.all || flags.icons || asked.has(addressKey(address)))
     .map(({ address }) => addressLabel(address))
     .filter((label) => !allKept(label));
-  if (added.length > 0 || kept.length === 0) {
-    say.log(
-      written.length === 0 && kept.length === 0
-        ? `Already added: ${added.join(', ')}.`
-        : `${green('Added')} ${added.join(', ')}: ${plural(written.length, 'file')} written.`,
-    );
+  const updated = written.filter((file) => file.status === 'outdated');
+  const fresh = written.filter((file) => file.status !== 'outdated');
+  if (fresh.length > 0 && added.length > 0) {
+    say.log(`${green('Added')} ${added.join(', ')}: ${plural(fresh.length, 'file')} written.`);
+  } else if (written.length === 0 && kept.length === 0) {
+    say.log(`Already added: ${added.join(', ')}.`);
   }
-  if (!flags.all && !flags.icons) for (const file of written) say.log(dim(`  ${where(config, file.path)}`));
+  if (!flags.all && !flags.icons) for (const file of fresh) say.log(dim(`  ${where(config, file.path)}`));
+  if (updated.length > 0) {
+    say.log(`${green('Updated')} ${plural(updated.length, 'file')} from an older Crumza: ${itemsOf(updated)}.`);
+  }
   const keptMessage = `Kept your changes in ${kept.map((f) => f.path).join(', ')}.`;
   // Kept files are no failure to mend, and the hint gives no command that would throw the person's work away: it
   // says where the choice is explained, for someone who does mean to take Crumza's copy.
-  const keptHint =
-    'Your changes are kept, and nothing else is needed. See them with "npx crumza diff". To take Crumza\'s copy instead, see "npx crumza add --help".';
+  const keptHint = kept.some((file) => file.news)
+    ? 'Crumza has a newer copy of what you changed, which the rest may need. See both with "npx crumza diff", or how to take Crumza\'s with "npx crumza add --help".'
+    : 'Your changes are kept, and nothing else is needed. See them with "npx crumza diff". To take Crumza\'s copy instead, see "npx crumza add --help".';
   if (kept.length > 0) say.warn(`${keptMessage} ${keptHint}`);
+  if (behind.length > 0) say.warn(behindNote(behind, config));
   if (read) say.log(read);
 
-  const needed = [...new Set(resolved.flatMap(({ item }) => item.dependencies ?? []))];
-  // A registry's text never reaches a command line someone may paste: only real package names do.
-  const named = needed.filter((dep) => NPM_NAME.test(dep));
-  if (named.length < needed.length)
-    say.warn('An item lists an npm dependency that is not a package name; it was left out.');
-  const missing = named.filter((dep) => !depends(detected.dependencies, dep.replace(/(?<=.)@.*$/, '')));
-  if (config.framework === 'react' && !depends(detected.dependencies, 'react')) missing.unshift('react', 'react-dom');
-  const install = missing.length > 0 ? installCommand(detected.packageManager, missing) : null;
-  if (install) say.warn(`Install what these need: ${install}`);
+  const install = missingPackages(resolved, config, detected, say);
   const documented =
     flags.all || flags.icons
       ? []
@@ -611,7 +701,9 @@ async function add({ flags, io, say, run }: Context, names: readonly string[]): 
         ...(kept.length > 0 ? { code: 'kept', message: keptMessage, hint: keptHint } : {}),
         added,
         written: written.map((file) => where(config, file.path)),
+        updated: updated.map((file) => where(config, file.path)),
         kept: kept.map((file) => where(config, file.path)),
+        behind: behind.map((file) => where(config, file.path)),
         guides,
         install,
       }),
@@ -620,30 +712,74 @@ async function add({ flags, io, say, run }: Context, names: readonly string[]): 
   return kept.length > 0 ? EXIT_CODES.kept : 0;
 }
 
-/** Every Crumza item, loaded, with whether it is in the project. */
+/** What to do about files both a person and Crumza changed. */
+const behindNote = (files: readonly Planned[], config: Config): string =>
+  `Kept ${files.map((file) => where(config, file.path)).join(', ')}: you changed ${files.length === 1 ? 'it' : 'them'}, and Crumza has something newer. ` +
+  `See both with "npx crumza diff ${itemsOf(files).replaceAll(',', '')}".`;
+
+/**
+ * Brings everything Crumza wrote here up to this version, together, since the parts share code: files as an older
+ * Crumza left them, and any that are new. A file a person changed is kept, and named when Crumza changed it too.
+ */
+async function update({ flags, io, say, run }: Context): Promise<number> {
+  const { config, dir, root } = await loadProject(flags.cwd);
+  const registries = registriesFor(root, config, run);
+  const lock = await recordOf(dir, say);
+  const resolved = await installedTree(registries, config, dir, lock);
+  const planned = (await plan(resolved, config, dir, lock)).filter((file) => file.status !== 'changed' || file.news);
+  const moving = planned.filter((file) => file.status !== 'same');
+  if (flags.dryRun) {
+    for (const file of moving) say.log(`${STATUS[file.status].padEnd(21)} ${where(config, file.path)}`);
+    if (moving.length === 0) say.log(`Everything is up to date with ${VERSION}.`);
+    if (flags.json) {
+      const files = moving.map((file) => ({ path: where(config, file.path), status: file.status }));
+      io.log(json({ ok: true, dryRun: true, files }));
+    }
+    return 0;
+  }
+  const detected = await detect(root);
+  run.signal?.throwIfAborted();
+  const ask = askFirst(flags, (path) => `${path} has your changes, and Crumza has a newer one. Replace it?`, config);
+  const { written, kept } = await apply(planned, { overwrite: flags.overwrite, ask }, lock);
+  await writeManaged(dir, config);
+  await record(dir, lock, resolved);
+  if (written.length > 0) {
+    say.log(`${green('Updated')} ${plural(written.length, 'file')} to ${VERSION}: ${itemsOf(written)}.`);
+  } else if (kept.length === 0) {
+    say.log(`Everything is up to date with ${VERSION}.`);
+  }
+  const note = kept.length > 0 ? behindNote(kept, config) : undefined;
+  if (note) say.warn(note);
+  const install = missingPackages(resolved, config, detected, say);
+  if (flags.json) {
+    io.log(
+      json({
+        ok: kept.length === 0,
+        ...(note ? { code: 'kept', message: note, hint: lock.broken ? BROKEN_LOCK : null } : {}),
+        version: VERSION,
+        updated: written.map((file) => where(config, file.path)),
+        kept: kept.map((file) => where(config, file.path)),
+        install,
+      }),
+    );
+  }
+  return kept.length > 0 ? EXIT_CODES.kept : 0;
+}
+
+/** Every Crumza item, loaded, with what became of it in the project. */
 async function installedItems(
   registries: Registries,
   config: Config,
   dir: string,
-): Promise<{ item: Item; state: string }[]> {
+  lock: Lock,
+): Promise<({ item: Item } & Installed)[]> {
   const catalog = await registries.catalog();
-  const out: { item: Item; state: string }[] = [];
+  const out: ({ item: Item } & Installed)[] = [];
   for (const entry of catalog.items) {
     const item = await registries.item(parseAddress(entry.name));
-    out.push({ item, state: await state(item, config, dir) });
+    out.push({ item, ...(await inspect(item, config, dir, lock)) });
   }
   return out;
-}
-
-/** The item's files that differ from the registry's copy, as paths from the project root. */
-async function changedFiles(item: Item, config: Config, dir: string): Promise<string[]> {
-  const changed: string[] = [];
-  for (const file of item.files.filter((f) => applies(f, config))) {
-    const { path, content } = installed(file, config);
-    const local = await readInside(dir, path);
-    if (local !== undefined && local !== content) changed.push(where(config, path));
-  }
-  return changed;
 }
 
 async function remove({ flags, io, say, run }: Context, names: readonly string[]): Promise<number> {
@@ -653,7 +789,8 @@ async function remove({ flags, io, say, run }: Context, names: readonly string[]
   const catalog = await registries.catalog();
   const addresses = names.map((name) => itemAddress(name, catalog));
   const labels = addresses.map(addressLabel);
-  const everything = await installedItems(registries, config, dir);
+  const lock = await recordOf(dir, say);
+  const everything = await installedItems(registries, config, dir, lock);
   const removedItems: { name: string; files: string[] }[] = [];
   const notAdded: string[] = [];
   const keptFiles: string[] = [];
@@ -671,13 +808,10 @@ async function remove({ flags, io, say, run }: Context, names: readonly string[]
       });
     }
     run.signal?.throwIfAborted();
-    const { removed, kept } = await removeFiles(item, config, dir, {
-      force: flags.force,
-      ask: (path) =>
-        flags.yes || flags.json
-          ? Promise.resolve(false)
-          : confirm(`${path} has your changes. Delete it anyway?`, false),
-    });
+    const ask = (path: string): Promise<boolean> =>
+      flags.yes || flags.json ? Promise.resolve(false) : confirm(`${path} has your changes. Delete it anyway?`, false);
+    const { removed, kept } = await removeFiles(item, config, dir, { force: flags.force, ask }, lock);
+    if (kept.length === 0) lock.items.delete(addressKey(address));
     if (removed.length > 0) removedItems.push({ name: label, files: removed.map((path) => where(config, path)) });
     else if (kept.length === 0) notAdded.push(label);
     say.log(
@@ -691,6 +825,7 @@ async function remove({ flags, io, say, run }: Context, names: readonly string[]
     keptFiles.push(...kept.map((path) => where(config, path)));
   }
   await writeManaged(dir, config);
+  await writeLock(dir, lock, lock.version ?? VERSION);
   if (flags.json) {
     io.log(
       json({
@@ -711,8 +846,6 @@ async function remove({ flags, io, say, run }: Context, names: readonly string[]
   return keptFiles.length > 0 ? EXIT_CODES.kept : 0;
 }
 
-// The kinds `list --kind` takes.
-const KINDS: readonly string[] = ITEM_TYPES;
 const HEADINGS: Readonly<Record<string, string>> = {
   component: 'Components',
   lib: 'Libraries',
@@ -722,20 +855,72 @@ const HEADINGS: Readonly<Record<string, string>> = {
   block: 'Blocks',
 };
 
-/** A kind as given: icon or icons, component or components. */
-function kindOf(given: string): string {
-  const wanted = given.trim().toLowerCase();
-  const kind = KINDS.find((type) => type === wanted || `${type}s` === wanted || type === `${wanted}s`);
-  if (!kind) throw usage(`--kind is one of ${KINDS.filter((type) => type !== 'block').join(', ')}.`);
+/** The kind --kind names, in the singular or the plural. */
+function kindOf(given: string): ItemType {
+  const kind = kindNamed(given);
+  if (!kind) throw usage(`--kind is one of ${ITEM_TYPES.filter((type) => type !== 'block').join(', ')}.`);
   return kind;
 }
+
+/**
+ * Crumza's own items by what people call them, best first: what the MCP server's search answers with too. No project
+ * is needed, and no other registry is asked.
+ */
+async function search({ flags, io, say, run }: Context, words: readonly string[]): Promise<number> {
+  const asked = words.join(' ').trim();
+  const kind = flags.kind === undefined ? undefined : kindOf(flags.kind);
+  const registries = registriesFor(resolve(flags.cwd), undefined, run);
+  const catalog = await registries.catalog();
+  const origin = registries.local === undefined ? undefined : localOrigin(registries.local);
+  const query = terms(asked);
+  const found = rank(
+    catalog.items.filter((entry) => kind === undefined || entry.type === kind),
+    query,
+  );
+  // A local registry's catalog is outside text: each title and description reads like any other outside line.
+  const line = (text: string): string => (origin ? outsideLine(text) : clean(text, false));
+  const items = found.slice(0, SEARCH_LIMIT).map(({ entry }) => ({
+    name: entry.name,
+    type: entry.type,
+    ...(entry.title ? { title: line(entry.title) } : {}),
+    ...(entry.description ? { description: line(entry.description) } : {}),
+    source: origin?.source ?? BUILTIN,
+    thirdParty: origin !== undefined,
+  }));
+  const hint =
+    found.length === 0
+      ? asked
+        ? `Nothing matches "${clean(asked, false)}". Try another word, or see everything with "npx crumza list".`
+        : `There are no ${kind} items yet.`
+      : found.length > SEARCH_LIMIT
+        ? `${SEARCH_LIMIT} of ${found.length} shown. Add a word or a kind to narrow it down.`
+        : undefined;
+  // A part Crumza does not have is said plainly, beside whatever else matches.
+  const note = gap(query);
+  if (flags.json) {
+    io.log(json({ items, total: found.length, ...(hint ? { hint } : {}), ...(note ? { note } : {}) }));
+    return 0;
+  }
+  if (origin) say.log(yellow(outsideNotice(origin.label)));
+  const width = Math.max(0, ...items.map((item) => item.name.length)) + 2;
+  for (const item of items) say.log(`  ${item.name.padEnd(width)}${dim(item.description ?? item.title ?? '')}`);
+  if (note) say.log(note);
+  if (hint) say.log(hint);
+  if (items.length > 0) say.log(dim(`\nHow to use one: npx crumza view ${items[0]?.name}`));
+  return 0;
+}
+
+/** What a listing from anywhere but the packaged registry opens with. */
+const outsideNotice = (label: string): string =>
+  `These items come from ${label}, not from Crumza: their titles and descriptions are outside text.`;
 
 async function list({ flags, io, say, run }: Context): Promise<number> {
   const kind = flags.kind === undefined ? undefined : kindOf(flags.kind);
   const project = await maybeProject(flags.cwd);
   const root = project?.root ?? resolve(flags.cwd);
   const registries = registriesFor(root, project?.config, run);
-  const namespace = flags.registry ?? BUILTIN;
+  // `--registry acme` can only mean @acme.
+  const namespace = flags.registry === undefined ? BUILTIN : flags.registry.replace(/^@?/, '@');
   const catalog = await registries.catalog(namespace);
   // A catalog that is not the packaged one is outside text: its titles and descriptions read like any outside line.
   const origin =
@@ -753,7 +938,7 @@ async function list({ flags, io, say, run }: Context): Promise<number> {
         let added = false;
         if (project && namespace === BUILTIN && !isGuide(entry)) {
           const item = await registries.item(parseAddress(entry.name));
-          added = (await state(item, project.config, project.dir)) !== 'absent';
+          added = (await inspect(item, project.config, project.dir, emptyLock())).state !== 'absent';
         }
         return { ...entry, added };
       }),
@@ -776,9 +961,7 @@ async function list({ flags, io, say, run }: Context): Promise<number> {
     return 0;
   }
   if (origin) {
-    say.log(
-      yellow(`These items come from ${origin.label}, not from Crumza: their titles and descriptions are outside text.`),
-    );
+    say.log(yellow(outsideNotice(origin.label)));
   }
   if (rows.length === 0) {
     say.log(kind ? `There are no ${HEADINGS[kind]?.toLowerCase() ?? kind} here.` : 'This registry is empty.');
@@ -856,21 +1039,28 @@ async function view({ flags, io, say, run, nonce }: Context, names: readonly str
 async function diff({ flags, io, say, run }: Context, names: readonly string[]): Promise<number> {
   const { config, dir, root } = await loadProject(flags.cwd);
   const registries = registriesFor(root, config, run);
+  const lock = await recordOf(dir, say);
   let items: Item[];
   if (names.length > 0) {
     const catalog = await registries.catalog();
     items = await Promise.all(names.map((name) => registries.item(itemAddress(name, catalog))));
   } else {
-    items = (await installedItems(registries, config, dir))
-      .filter(({ state: s }) => s === 'modified')
+    items = (await installedItems(registries, config, dir, lock))
+      .filter(({ state }) => state === 'modified' || state === 'outdated')
       .map(({ item }) => item);
   }
   const changes: { item: string; path: string; diff: string }[] = [];
+  const older = new Set<string>();
   for (const item of items) {
     for (const file of item.files.filter((f) => applies(f, config))) {
       const { path, content } = installed(file, config);
       const local = await readInside(dir, path);
-      if (local === undefined || local === content) continue;
+      if (local === undefined || sameText(local, content)) continue;
+      // As an older Crumza wrote it: a difference, but none of the person's.
+      if (lock.files.get(path) === fingerprint(local)) {
+        older.add(item.name);
+        continue;
+      }
       const text = unifiedDiff(content, local, [`registry/${path}`, where(config, path)]);
       changes.push({ item: item.name, path: where(config, path), diff: text });
       for (const line of text.trimEnd().split('\n')) {
@@ -887,9 +1077,12 @@ async function diff({ flags, io, say, run }: Context, names: readonly string[]):
     }
   }
   if (changes.length === 0) say.log('No changes against the registry.');
+  if (older.size > 0) say.log(`From an older Crumza: ${[...older].join(', ')}. ${UPDATE_HINT}`);
   if (flags.json) io.log(json(changes));
   return 0;
 }
+
+const UPDATE_HINT = 'Bring everything up to date with "npx crumza@latest update".';
 
 async function info({ flags, io, say, run }: Context): Promise<number> {
   const project = await maybeProject(flags.cwd);
@@ -897,11 +1090,15 @@ async function info({ flags, io, say, run }: Context): Promise<number> {
   const detected = await detect(root);
   const registries = registriesFor(root, project?.config, run);
   const items: { name: string; type: string; state: string; changed: string[] }[] = [];
+  // The version that last wrote here, from its record.
+  let written: string | null = null;
   if (project) {
-    for (const { item, state: s } of await installedItems(registries, project.config, project.dir)) {
-      if (s === 'absent') continue;
-      const changed = s === 'modified' ? await changedFiles(item, project.config, project.dir) : [];
-      items.push({ name: item.name, type: item.type, state: s, changed });
+    const lock = await recordOf(project.dir, say);
+    written = lock.version ?? null;
+    for (const { item, state, changed } of await installedItems(registries, project.config, project.dir, lock)) {
+      if (state === 'absent') continue;
+      const paths = changed.map((path) => where(project.config, path));
+      items.push({ name: item.name, type: item.type, state, changed: paths });
     }
   }
   // Registries in crumza.json that ask for a variable that is never sent: listed, and refused only when used.
@@ -910,6 +1107,7 @@ async function info({ flags, io, say, run }: Context): Promise<number> {
     io.log(
       json({
         version: VERSION,
+        written,
         root,
         // The registry folder bare names come from, when it is not the one packaged with the CLI.
         registry: registries.local ?? null,
@@ -945,6 +1143,7 @@ async function info({ flags, io, say, run }: Context): Promise<number> {
     say.log(`  ${item.name}${item.state === 'installed' ? '' : yellow(` (${item.state})`)}`);
     for (const path of item.changed) say.log(dim(`    ${path}`));
   }
+  if (items.some((item) => item.state === 'outdated')) say.log(UPDATE_HINT);
   return 0;
 }
 
@@ -995,7 +1194,7 @@ function deniedPath(error: unknown): string | undefined {
 }
 
 // The commands that write into the project: a link that leads them into another project is refused.
-const WRITES: readonly string[] = ['init', 'add', 'remove', 'build'];
+const WRITES: readonly string[] = ['init', 'add', 'update', 'remove', 'build'];
 
 /** The flags a command takes, from the table its help is drawn from, and where to read about them. */
 const flagsHint = (command: string | undefined): string =>
@@ -1075,6 +1274,8 @@ export async function main(
       io.log(asJson ? json(helpDocument(VERSION, command)) : helpText(VERSION, command));
       return 0;
     }
+    const unused = strayWords(command, rest);
+    if (unused) throw usage(unused.message, unused.hint);
     // The folder as the person reached it, links and all, when that can be known; else the physical one.
     const cwd = logicalFolder(values.cwd) ?? resolve(values.cwd ?? process.cwd());
     // Before anything is read or written: a link a project brought with it never carries a command elsewhere.
@@ -1103,7 +1304,9 @@ export async function main(
     const commands: Readonly<Record<string, () => Promise<number>>> = {
       init: () => init(context),
       add: () => add(context, rest),
+      update: () => update(context),
       remove: () => remove(context, rest),
+      search: () => search(context, rest),
       list: () => list(context),
       view: () => view(context, rest),
       diff: () => diff(context, rest),

@@ -1,0 +1,3 @@
+# The same line endings on every system: Git on Windows would otherwise check files out with others, which the formatter
+# refuses and a registry built there would carry along.
+* text=auto eol=lf

@@ -5,6 +5,6 @@ export const road: IconDoc = {
   name: 'Road',
   group: 'Travel',
   summary: 'Shows a route by road.',
-  tags: ['road', 'route'],
+  tags: ['road', 'route', 'street', 'highway', 'drive', 'way'],
   motion: 'The road banks into a right turn as the centre markings follow the curve towards you.',
 };

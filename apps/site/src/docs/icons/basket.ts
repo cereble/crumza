@@ -5,6 +5,6 @@ export const basket: IconDoc = {
   name: 'Basket',
   group: 'Shopping',
   summary: 'Shows items in the basket.',
-  tags: ['basket', 'items'],
+  tags: ['basket', 'shopping', 'cart', 'bag', 'items', 'shop'],
   motion: 'The handles swing apart. The basket rocks as it catches a parcel and an apple.',
 };

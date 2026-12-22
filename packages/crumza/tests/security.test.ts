@@ -18,6 +18,7 @@ import { buildRegistry } from '../src/build.ts';
 import { main } from '../src/cli.ts';
 import { crumzaFolder, writeInside } from '../src/fs-safe.ts';
 import { apply, plan, removeFiles } from '../src/install.ts';
+import { emptyLock } from '../src/lock.ts';
 import { readProject } from '../src/project.ts';
 import type { Resolved } from '../src/registry.ts';
 import type { Config, Item } from '../src/schema.ts';
@@ -55,15 +56,15 @@ describe('writes never leave the crumza folder through a link', () => {
   test('a linked folder inside it is refused before anything is written', async () => {
     const { dir, outside } = setup();
     link(outside, join(dir, 'keys'));
-    await assert.rejects(plan(resolved('keys/authorized-keys.css'), config, dir), /link/);
+    await assert.rejects(plan(resolved('keys/authorized-keys.css'), config, dir, emptyLock()), /link/);
     assert.deepEqual(readdirSync(outside), []);
   });
 
   test('a link made after the plan is caught when writing', async () => {
     const { dir, outside } = setup();
-    const planned = await plan(resolved('keys/authorized-keys.css'), config, dir);
+    const planned = await plan(resolved('keys/authorized-keys.css'), config, dir, emptyLock());
     link(outside, join(dir, 'keys'));
-    await assert.rejects(apply(planned, { overwrite: true, ask: never }), /link/);
+    await assert.rejects(apply(planned, { overwrite: true, ask: never }, emptyLock()), /link/);
     assert.deepEqual(readdirSync(outside), []);
   });
 
@@ -72,7 +73,7 @@ describe('writes never leave the crumza folder through a link', () => {
     writeFileSync(join(outside, 'bashrc'), 'mine\n');
     mkdirSync(join(dir, 'components'));
     symlinkSync(join(outside, 'bashrc'), join(dir, 'components/card.css'));
-    await assert.rejects(plan(resolved('components/card.css'), config, dir), /link/);
+    await assert.rejects(plan(resolved('components/card.css'), config, dir, emptyLock()), /link/);
     await assert.rejects(writeInside(dir, 'components/card.css', 'theirs'), /link/);
     assert.equal(readFileSync(join(outside, 'bashrc'), 'utf8'), 'mine\n');
   });
@@ -91,7 +92,7 @@ describe('writes never leave the crumza folder through a link', () => {
     const { dir, outside } = setup();
     writeFileSync(join(outside, 'bashrc'), 'mine\n');
     symlinkSync(join(outside, 'bashrc'), join(dir, 'crumza.css'));
-    await assert.rejects(plan(resolved('components/card.css'), config, dir), /link/);
+    await assert.rejects(plan(resolved('components/card.css'), config, dir, emptyLock()), /link/);
     await assert.rejects(writeInside(dir, 'crumza.css', '@import "x";'), /link/);
     assert.equal(readFileSync(join(outside, 'bashrc'), 'utf8'), 'mine\n');
   });
@@ -102,7 +103,7 @@ describe('writes never leave the crumza folder through a link', () => {
     link(a.outside, a.dir);
     writeFileSync(join(a.root, 'crumza.json'), JSON.stringify(config));
     await assert.rejects(readProject(a.root), /link/);
-    await assert.rejects(plan(resolved('components/card.css'), config, a.dir), /link/);
+    await assert.rejects(plan(resolved('components/card.css'), config, a.dir, emptyLock()), /link/);
 
     const b = setup();
     link(b.outside, join(b.root, 'src'));
@@ -120,7 +121,7 @@ describe('writes never leave the crumza folder through a link', () => {
   test('files the CLI keeps are refused whatever their case', async () => {
     const { dir } = setup();
     for (const path of ['theme.css', 'crumza.css', 'enhance.ts', 'tailwind.css']) {
-      await assert.rejects(plan(resolved(path), config, dir), /keeps/, path);
+      await assert.rejects(plan(resolved(path), config, dir, emptyLock()), /keeps/, path);
     }
   });
 });
@@ -131,7 +132,7 @@ describe('deletes never leave the crumza folder through a link', () => {
     writeFileSync(join(outside, 'authorized-keys.css'), 'ssh-ed25519 AAAA\n');
     link(outside, join(dir, 'keys'));
     await assert.rejects(
-      removeFiles(item('keys/authorized-keys.css'), config, dir, { force: true, ask: never }),
+      removeFiles(item('keys/authorized-keys.css'), config, dir, { force: true, ask: never }, emptyLock()),
       /link/,
     );
     assert.ok(existsSync(join(outside, 'authorized-keys.css')));
@@ -139,8 +140,10 @@ describe('deletes never leave the crumza folder through a link', () => {
 
   test('remove still deletes real files and prunes empty folders', async () => {
     const { dir } = setup();
-    await apply(await plan(resolved('components/deep/card.css'), config, dir), { overwrite: false, ask: never });
-    const { removed } = await removeFiles(item('components/deep/card.css'), config, dir, { force: false, ask: never });
+    const lock = emptyLock();
+    const options = { overwrite: false, force: false, ask: never };
+    await apply(await plan(resolved('components/deep/card.css'), config, dir, lock), options, lock);
+    const { removed } = await removeFiles(item('components/deep/card.css'), config, dir, options, lock);
     assert.deepEqual(removed, ['components/deep/card.css']);
     assert.ok(!existsSync(join(dir, 'components')));
     assert.ok(existsSync(dir));

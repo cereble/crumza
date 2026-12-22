@@ -125,12 +125,26 @@ test('accordion: without exclusive, items open side by side; Enter closes one', 
   await items.nth(1).locator('summary').click();
   await expect(items.nth(0)).toHaveAttribute('open', '');
   await expect(items.nth(1)).toHaveAttribute('open', '');
-  // An item ignores presses while it moves, so the key waits for the opening to land.
+  // The opening lands first, so the key closes an open item rather than taking an opening back.
   await expect(items.nth(0)).not.toHaveAttribute('data-opening');
   await items.nth(0).locator('summary').focus();
   await page.keyboard.press('Enter');
   await expect(items.nth(0)).not.toHaveAttribute('open');
   await expect(items.nth(1)).toHaveAttribute('open', '');
+});
+
+test('accordion: an item the browser opened itself, as it does to show words found on the page, closes on the next press', async ({
+  page,
+}) => {
+  await openPage(page);
+  const item = page.locator('#accordion-many > details').first();
+  await item.evaluate((details) => {
+    (details as HTMLDetailsElement).open = true;
+  });
+  await motionEnds(item);
+  await expect(item).toHaveAttribute('open', '');
+  await item.locator('summary').click();
+  await expect(item).not.toHaveAttribute('open');
 });
 
 test('accordion: an item hears only its own toggles, not those of an item nested in it', async ({ page }) => {

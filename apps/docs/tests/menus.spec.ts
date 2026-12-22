@@ -354,3 +354,65 @@ test('a submenu stays beside its row as the page scrolls', async ({ page }) => {
   expect(Math.abs(after.x - before.x)).toBeLessThan(1);
   expect(await page.evaluate(() => document.getElementById('scroll-sub')?.matches(':popover-open'))).toBe(true);
 });
+
+test('a context menu keeps its corner on the pointer at the window’s far corner, and an area inside another opens its own menu only', async ({
+  page,
+}) => {
+  await openDocs(page);
+  const menu = (id: string, row: string): string =>
+    `<div class="cz-popover cz-menu" id="${id}" popover role="menu" aria-label="${row}"><button type="button" class="cz-menu-item" role="menuitem">${row}</button></div>`;
+  await add(
+    page,
+    `<section class="cz-context" id="outer-area" data-cz-contextmenu="outer-menu" tabindex="0" aria-label="Board" style="position: fixed; z-index: 9; inset-block-end: 0; inset-inline-end: 0; inline-size: 300px; block-size: 200px">
+  <div id="inner-area" data-cz-contextmenu="inner-menu" tabindex="0" style="inline-size: 120px; block-size: 80px">Card</div>
+</section>${menu('outer-menu', 'New card')}${menu('inner-menu', 'Archive')}`,
+  );
+  const view = page.viewportSize();
+  if (!view) throw new Error('no window');
+  const [x, y] = [view.width - 20, view.height - 20];
+  await page.mouse.click(x, y, { button: 'right' });
+  await expect.poll(() => openMenus(page)).toEqual(['outer-menu']);
+  await motionEnds(page.locator('#outer-menu'));
+  const box = await page.locator('#outer-menu').boundingBox();
+  if (!box) throw new Error('no menu');
+  // No room after the pointer or below it: the menu grows the other way, its far corner on the pointer.
+  expect(Math.abs(box.x + box.width - x)).toBeLessThan(1.5);
+  expect(Math.abs(box.y + box.height - y)).toBeLessThan(1.5);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => openMenus(page)).toEqual([]);
+  await page.locator('#inner-area').click({ button: 'right' });
+  await expect.poll(() => openMenus(page)).toEqual(['inner-menu']);
+});
+
+test('toolbar: a control added later goes to the More menu when it does not fit, and a disabled stop hands over', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await add(
+    page,
+    `<div class="cz-toolbar" id="grow-bar" aria-label="Format" data-overflow data-label-more="More" style="inline-size: 180px">${BUTTONS}</div>`,
+  );
+  const bar = page.locator('#grow-bar');
+  await expect(bar.locator('.cz-toolbar-more')).toBeVisible();
+  await bar.evaluate((root) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cz-button';
+    button.dataset.variant = 'ghost';
+    button.textContent = 'Seven';
+    root.querySelector('.cz-toolbar-more')?.before(button);
+  });
+  const seven = bar.getByRole('button', { name: 'Seven', includeHidden: true });
+  await expect(seven).toHaveAttribute('data-overflowed', '');
+  await bar.locator('.cz-toolbar-more').click();
+  await expect(page.getByRole('menuitem', { name: 'Seven' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  // The first control is the bar's Tab stop until it can no longer take focus.
+  const one = bar.getByRole('button', { name: 'One' });
+  await one.focus();
+  await one.evaluate((button) => {
+    (button as HTMLButtonElement).disabled = true;
+  });
+  await expect(bar.getByRole('button', { name: 'Two' })).toHaveAttribute('tabindex', '0');
+  await expect(one).toHaveAttribute('tabindex', '-1');
+});

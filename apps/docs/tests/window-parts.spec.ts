@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { nextFrame, openPlayground as open } from './page.ts';
+import { addMarkup, nextFrame, openPlayground as open, said } from './page.ts';
 
 // The canvas, the split view, the ribbon and the title bar: what a keyboard and a screen reader get from them, what
 // they leave behind once undone, and the events they hear from each other when they nest.
@@ -9,14 +9,6 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => localStorage.clear());
 });
-
-/** What the page's one polite announcer says now. */
-const heard = (page: Page): Promise<string> =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('[aria-live="polite"][aria-atomic="true"].cz-sr')]
-      .map((region) => region.textContent ?? '')
-      .join(' '),
-  );
 
 const object = (page: Page, id: string): Locator => page.locator(`#design-canvas [data-id="${id}"]`);
 const activeId = (canvas: Locator): Promise<string | null> =>
@@ -82,7 +74,7 @@ test.describe('canvas', () => {
     const [lede0, cta0] = [await left('lede'), await left('cta')];
     await page.keyboard.press('ArrowRight');
     expect([await left('lede'), await left('cta')]).toEqual([lede0 + 1, cta0 + 1]);
-    await expect.poll(() => heard(page)).toContain('Lede and Button moved');
+    await expect(said(page)).toContainText('Lede and Button moved');
 
     // Escape lets go of all of it, the marks too.
     await page.keyboard.press('Escape');
@@ -98,7 +90,7 @@ test.describe('canvas', () => {
     await page.keyboard.press('Alt+ArrowRight');
     await page.keyboard.press('Alt+Shift+ArrowDown');
     expect(await size()).toEqual([w + 1, h + 10]);
-    await expect.poll(() => heard(page)).toContain(`Button resized to ${w + 1} by ${h + 10}`);
+    await expect(said(page)).toContainText(`Button resized to ${w + 1} by ${h + 10}`);
 
     // Past the last object, Tab leaves the canvas.
     await page.keyboard.press('End');
@@ -173,7 +165,7 @@ test.describe('canvas', () => {
     await page.keyboard.press('Enter');
     expect(await selectedIds(canvas)).toEqual([]);
     await expect(phone).toHaveAttribute('aria-disabled', 'true');
-    await expect.poll(() => heard(page)).toContain('Home, phone is locked');
+    await expect(said(page)).toContainText('Home, phone is locked');
   });
 
   test('once undone it fires nothing and leaves no frame running', async ({ page }) => {
@@ -244,6 +236,33 @@ test.describe('canvas', () => {
 });
 
 test.describe('canvas, undone and in other languages', () => {
+  test('one that does not show as it is wired fits its objects once it does, and a choice is reported once', async ({
+    page,
+  }) => {
+    await open(page, 'design');
+    await addMarkup(
+      page,
+      `<div id="late-tab" hidden style="position: fixed; z-index: 9; inset: 0 auto auto 0"><div class="cz-canvas" id="late-canvas" aria-label="Late" data-label-selected="{name} selected" style="inline-size: 400px; block-size: 300px"><div class="cz-canvas-world"><div data-cz-select aria-label="Card" style="position: absolute; left: 1000px; top: 800px; width: 200px; height: 100px"></div></div></div></div>`,
+    );
+    const canvas = page.locator('#late-canvas');
+    await expect(canvas).toHaveRole('listbox');
+    await canvas.evaluate((root) => {
+      root.setAttribute('data-told', '0');
+      root.addEventListener('cz:select', () => root.setAttribute('data-told', String(Number(root.dataset.told) + 1)));
+      (root.parentElement as HTMLElement).hidden = false;
+    });
+    const card = canvas.locator('[data-cz-select]');
+    // Its middle is the canvas's middle: 200, 150.
+    const off = async (): Promise<number> => {
+      const box = await card.boundingBox();
+      return box ? Math.abs(box.x + box.width / 2 - 200) + Math.abs(box.y + box.height / 2 - 150) : 99;
+    };
+    await expect.poll(off).toBeLessThan(2);
+    await card.click();
+    await card.click();
+    await expect(canvas).toHaveAttribute('data-told', '1');
+  });
+
   test('undone mid-marquee, it leaves no marquee behind', async ({ page }) => {
     await open(page, 'design');
     const canvas = page.locator('#design-canvas');
@@ -362,7 +381,47 @@ test.describe('split', () => {
   });
 });
 
+test.describe('split, at its edges', () => {
+  test('a pane may close to nothing with data-min="0", and a memory that holds nothing useful is no memory', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('cz-split:zero', 'null'));
+    await open(page, 'design');
+    await addMarkup(
+      page,
+      '<div class="cz-split" id="zero-split" data-persist="zero" data-label-resize="Resize" style="inline-size: 600px; block-size: 80px"><section class="cz-pane" data-size="200" data-min="0"></section><hr class="cz-split-handle"><section class="cz-pane"></section></div>',
+    );
+    const handle = page.locator('#zero-split .cz-split-handle');
+    await expect(handle).toHaveAttribute('aria-valuemin', '0');
+    await expect(handle).toHaveAttribute('aria-valuenow', '200');
+    await handle.focus();
+    await page.keyboard.press('Home');
+    await expect(handle).toHaveAttribute('aria-valuenow', '0');
+  });
+});
+
 test.describe('ribbon', () => {
+  test('a menu opened from a folded ribbon keeps the panel it hangs from, and a plain command closes it', async ({
+    page,
+  }) => {
+    await open(page, 'docs-app');
+    const ribbon = page.locator('.cz-ribbon');
+    await ribbon.locator('[data-ribbon-fold]').click();
+    await ribbon.getByRole('tab').first().click();
+    await expect(ribbon).toHaveAttribute('data-peek', '');
+    const font = ribbon.locator('.cz-ribbon-panel:not([hidden]) [popovertarget]').first();
+    await font.click();
+    const menu = page.locator(`[id="${await font.getAttribute('popovertarget')}"]`);
+    await expect(menu).toBeVisible();
+    await expect(ribbon).toHaveAttribute('data-peek', '');
+    // Escape closes the menu alone.
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(ribbon).toHaveAttribute('data-peek', '');
+    await ribbon.locator('.cz-ribbon-panel:not([hidden]) .cz-button:not([popovertarget])').first().click();
+    await expect(ribbon).not.toHaveAttribute('data-peek', '');
+  });
+
   test("a folded ribbon's open panel closes on Escape and when focus leaves it", async ({ page }) => {
     await open(page, 'docs-app');
     const ribbon = page.locator('.cz-ribbon');

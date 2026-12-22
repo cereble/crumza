@@ -117,8 +117,8 @@ export function Tabs({ value, defaultValue, onValueChange, activation = 'automat
       select,
       fallBack,
       activation,
-      // Values become part of ids, so anything an id cannot hold is swapped out.
-      idOf: (tab, part) => `${base}-${part}-${tab.replace(/[^\w-]/g, '_')}`,
+      // Values become part of ids, which hold no spaces; two values never share one.
+      idOf: (tab, part) => `${base}-${part}-${encodeURIComponent(tab)}`,
       previous,
     }),
     [current, select, fallBack, activation, base, previous],

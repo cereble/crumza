@@ -51,12 +51,13 @@ describe('docs drift', () => {
       props: [
         { name: 'aria-label', values: 'Text' },
         { name: 'orientation', values: 'horizontal' },
+        { name: 'overflow', values: 'true, false', fallback: 'true' },
       ],
       keyboard: [['Tab', 'Moves from button to button.']],
     };
     const problems = drift([stale]).join('\n');
     // An option only React writes, an event, keys that come through the roving helper, a prop no component declares,
-    // words the part needs, and a prop the table leaves out.
+    // words the part needs, a prop the table leaves out, and a default the code writes otherwise.
     const expected = [
       'data-single',
       'cz:change',
@@ -65,6 +66,7 @@ describe('docs drift', () => {
       'orientation',
       'data-label-more',
       'onPressedChange',
+      'overflow is true by default, and the code false',
     ];
     for (const missing of expected) {
       assert.match(problems, new RegExp(missing), `the check should report ${missing}`);

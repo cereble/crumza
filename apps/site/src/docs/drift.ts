@@ -1,13 +1,14 @@
 /**
- * Checks that the docs pages say what the code does: each page's props against the React prop types, its `data-*`
- * attributes and events against the behaviours, its keyboard table against the key handlers, and its add line against
- * what its examples use. Each check returns its problems in words, none when the page is right. A unit test runs them
- * in CI, so a page cannot drift from its component unnoticed.
+ * Checks that the docs pages say what the code does: each page's props and their defaults against the React code, its
+ * `data-*` attributes and events against the behaviours, its keyboard table against the key handlers, and its add line
+ * against what its examples use. Each check returns its problems in words, none when the page is right. A unit test
+ * runs them in CI, so a page cannot drift from its component unnoticed.
  */
 
 import { addItems, kit, needs } from './kit.ts';
 import { componentMarkdown } from './markdown.ts';
 import { declared, type ExportDoc, exportsOf } from './reference.ts';
+import { decode } from './render.ts';
 import type { ComponentDoc } from './types.ts';
 
 /** Attributes the core reads on any element, and the motion parts' own markers. */
@@ -111,13 +112,6 @@ function closureText(names: readonly string[], scripts: RegExp = SCRIPTS): { cod
   };
 }
 
-const decode = (html: string): string =>
-  html
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&');
-
 /** Everything a page says in words, without its examples. */
 const prose = (doc: ComponentDoc): string =>
   decode(
@@ -188,7 +182,7 @@ function declaredProps(names: readonly string[], ownOnly = false): Map<string, S
  * Props the table lists that no prop type declares, and props of the component's own type the table leaves out: the
  * Props type named after the page, or after an item no other page has, such as InputProps on the text field's page.
  */
-export function checkProps(doc: ComponentDoc, pages: readonly string[] = [doc.slug]): string[] {
+function checkProps(doc: ComponentDoc, pages: readonly string[] = [doc.slug]): string[] {
   const problems: string[] = [];
   const listed = listedProps(doc);
   if (listed.length === 0) return problems;
@@ -218,6 +212,25 @@ export function checkProps(doc: ComponentDoc, pages: readonly string[] = [doc.sl
     }
   }
   return problems;
+}
+
+/**
+ * Defaults the props table gives that the code writes otherwise, where a component takes its props: `{ delay = 500 }`.
+ * Only plain values are compared; a default the code works out is the page's to say in words.
+ */
+function checkDefaults(doc: ComponentDoc): string[] {
+  const code = ownCode(named(doc), /\.tsx$/);
+  return (doc.props ?? []).flatMap(({ name, fallback }) => {
+    const prop = /^\w+(?=$| \()/.exec(name)?.[0];
+    if (!prop || fallback === undefined) return [];
+    const written = [
+      ...code.matchAll(new RegExp(`[{,]\\s*${prop}(?:: \\w+)? = ('[^']*'|[\\d.]+|true|false|null)`, 'g')),
+    ].map((match) => (match[1] ?? '').replaceAll("'", ''));
+    if (written.length === 0 || written.includes(decode(fallback))) return [];
+    return [
+      `${doc.slug}: the props table says ${prop} is ${fallback} by default, and the code ${written.join(' or ')}.`,
+    ];
+  });
 }
 
 const kebab = (name: string): string => `data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
@@ -263,7 +276,7 @@ function attributeInputs(names: readonly string[]): Set<string> {
 }
 
 /** Attributes a behaviour reads that the page never names, and attributes the page names that nothing reads. */
-export function checkAttributes(doc: ComponentDoc): string[] {
+function checkAttributes(doc: ComponentDoc): string[] {
   const problems: string[] = [];
   const said = everything(doc);
   const { code, css } = closureText(named(doc));
@@ -280,7 +293,7 @@ export function checkAttributes(doc: ComponentDoc): string[] {
 }
 
 /** Events a behaviour fires that the page never names, and events the page names that nothing fires or hears. */
-export function checkEvents(doc: ComponentDoc): string[] {
+function checkEvents(doc: ComponentDoc): string[] {
   const problems: string[] = [];
   const said = everything(doc);
   const fired = (code: string): Set<string> =>
@@ -338,7 +351,7 @@ function handledKeys(code: string): Set<string> {
  * Keys a page's handlers answer that its keyboard table leaves out, and keys the table names that no handler answers.
  * Only for pages with a keyboard table.
  */
-export function checkKeyboard(doc: ComponentDoc): string[] {
+function checkKeyboard(doc: ComponentDoc): string[] {
   const problems: string[] = [];
   if (!doc.keyboard?.length) return problems;
   const table = decode(doc.keyboard.map(([keys, action]) => `${keys} ${action}`).join('\n'));
@@ -374,7 +387,7 @@ export function checkKeyboard(doc: ComponentDoc): string[] {
 }
 
 /** Examples that use something the page's add line does not install, or that no item has. */
-export function checkAddLine(doc: ComponentDoc): string[] {
+function checkAddLine(doc: ComponentDoc): string[] {
   const problems: string[] = [];
   const { items, closure } = kit();
   for (const item of named(doc)) {
@@ -403,6 +416,7 @@ export function drift(docs: readonly ComponentDoc[]): string[] {
   const pages = docs.map((doc) => doc.slug);
   return docs.flatMap((doc) => [
     ...checkProps(doc, pages),
+    ...checkDefaults(doc),
     ...checkAttributes(doc),
     ...checkEvents(doc),
     ...checkKeyboard(doc),

@@ -108,7 +108,7 @@ test('copy: a refused clipboard is reported, with its words, a state, the text s
   await expect(page.locator('#copy-failed')).toHaveText('https://example.com/mcp');
   await expect(page.locator('#copy-value')).toHaveText('');
   expect(await page.evaluate(() => getSelection()?.toString())).toBe('https://example.com/mcp');
-  await expect(copy).not.toHaveAttribute('data-failed', { timeout: 3000 });
+  await expect(copy).not.toHaveAttribute('data-failed');
 });
 
 test('copy: a value is named as it is written, $& and all', async ({ page }) => {

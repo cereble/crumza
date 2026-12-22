@@ -155,6 +155,26 @@ function ComboboxDemo() {
   );
 }
 
+// Matching left to the page, as when a server searches: every option it has shows, whatever is typed.
+function ServerComboboxDemo() {
+  const [found, setFound] = useState<typeof CITIES>(CITIES.slice(0, 3));
+  return (
+    <div className="row">
+      <Field label="Airport" style={{ width: 240 }}>
+        <Combobox
+          id="airport"
+          options={found}
+          filter={false}
+          onInput={(event) =>
+            setFound(event.currentTarget.value === 'capital' ? [{ value: 'lima', label: 'Lima' }] : CITIES.slice(0, 3))
+          }
+          labels={{ toggle: 'Show airports' }}
+        />
+      </Field>
+    </div>
+  );
+}
+
 // A saved choice whose options come later, as from a fetch: the field shows the choice once they come.
 function LateComboboxDemo() {
   const [city, setCity] = useState('lisbon');
@@ -366,6 +386,7 @@ export const demos: readonly Demo[] = [
   { name: 'segmented', Demo: SegmentedDemo },
   { name: 'combobox', Demo: ComboboxDemo },
   { name: 'combobox-late', Demo: LateComboboxDemo },
+  { name: 'combobox-server', Demo: ServerComboboxDemo },
   { name: 'chip-input', Demo: ChipInputDemo },
   { name: 'number-field', Demo: NumberFieldDemo },
   { name: 'code-input', Demo: CodeInputDemo },

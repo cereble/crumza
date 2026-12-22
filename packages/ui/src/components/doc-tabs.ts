@@ -1,6 +1,7 @@
 import { announce } from '../lib/announce.ts';
-import { closest, composing, emit, label, labelOf, reveal, rtl, track } from '../lib/dom.ts';
+import { closest, emit, label, labelOf, reveal, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing } from '../lib/keys.ts';
 import { calm, capture, type Disposer, dragHold, swallowClick } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, Spring, springEasing } from '../lib/motion/spring.ts';
@@ -213,12 +214,13 @@ export function docTabs(root: HTMLElement): Disposer {
     },
     { signal },
   );
-  // A disabled tab takes no focus from a press either.
+  // A disabled tab takes no focus from a press, and a middle press, which closes a tab as it lifts, never starts the
+  // browser's own scrolling.
   root.addEventListener(
     'mousedown',
     (event) => {
       const tab = closest(event.target, TAB);
-      if (tab && root.contains(tab) && !usable(tab)) event.preventDefault();
+      if (tab && root.contains(tab) && (event.button === 1 || !usable(tab))) event.preventDefault();
     },
     { signal },
   );

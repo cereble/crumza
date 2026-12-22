@@ -118,13 +118,17 @@
       background-color var(--cz-hover) var(--cz-ease),
       scale var(--cz-lively);
   }
-  .cz-toast-action:not(:where(:disabled, [aria-disabled="true"])):active {
-    background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
-  }
   @media (hover: hover) {
     .cz-toast-action:not(:where(:disabled, [aria-disabled="true"])):hover {
       background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
     }
+  }
+  .cz-toast-action:not(:where(:disabled, [aria-disabled="true"])):active {
+    background: color-mix(in oklab, var(--cz-on-invert) 24%, transparent);
+    scale: var(--cz-press);
+    transition:
+      background-color var(--cz-hover) var(--cz-ease),
+      scale var(--cz-press-in) var(--cz-ease);
   }
   /* On an inverted toast, focus inverts back: the page's colours, 3:1 or more from the toast and its resting action. */
   .cz-toast-action:focus-visible {
@@ -134,12 +138,6 @@
   .cz-toast-action:is(:disabled, [aria-disabled="true"]) {
     opacity: var(--cz-disabled);
     cursor: not-allowed;
-  }
-  .cz-toast-action:active:not(:disabled, [aria-disabled="true"]) {
-    scale: var(--cz-press);
-    transition:
-      background-color var(--cz-hover) var(--cz-ease),
-      scale var(--cz-press-in) var(--cz-ease);
   }
 
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,

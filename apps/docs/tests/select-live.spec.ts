@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
-import { nextFrame, openDocs } from './page.ts';
+import { expect, type Locator, test } from '@playwright/test';
+import { nextFrame, openDocs, said } from './page.ts';
 
 // The select family, the combobox and the chip input in plain HTML: options read live, values that stay in step with
 // what the field shows, keys, announcements, placement without anchor positioning, and parts that leave the page and
@@ -8,15 +8,6 @@ import { nextFrame, openDocs } from './page.ts';
 /** What a form would send, as name=value pairs in order. */
 const sent = (form: Locator): Promise<string[]> =>
   form.evaluate((element) => [...new FormData(element as HTMLFormElement)].map(([name, value]) => `${name}=${value}`));
-
-/** What the page's one polite status region says now. */
-const announced = (page: Page): Promise<string> =>
-  page.evaluate(
-    () =>
-      [...document.querySelectorAll('.cz-sr[aria-live="polite"][aria-atomic="true"]')]
-        .map((region) => region.textContent ?? '')
-        .join(' ') ?? '',
-  );
 
 test('combobox: options added after it is wired are filtered, reached by the keys and chosen with their words', async ({
   page,
@@ -147,7 +138,7 @@ test('combobox: words for no match show in the list, out of its options, and are
   await page.locator('#city-input').fill('qq');
   await expect(empty).toBeVisible();
   await expect(empty).toHaveAttribute('aria-hidden', 'true');
-  await expect.poll(() => announced(page)).toContain('No matching city');
+  await expect(said(page)).toContainText('No matching city');
 });
 
 test('the option the keys are on carries data-active and the focus plate; one under the pointer does not', async ({
@@ -324,9 +315,9 @@ test('a chip input says what comes and goes, and its values follow the input whe
   const input = page.locator('#invite-input');
   const form = page.locator('#invite-form');
   await input.fill('kai@example.com,');
-  await expect.poll(() => announced(page)).toContain('kai@example.com added');
+  await expect(said(page)).toContainText('kai@example.com added');
   await page.getByRole('button', { name: 'Remove dev@example.com' }).click();
-  await expect.poll(() => announced(page)).toContain('dev@example.com removed');
+  await expect(said(page)).toContainText('dev@example.com removed');
   expect(await sent(form)).toEqual(['emails=asha@example.com', 'emails=kai@example.com']);
 
   // A chip made while the input names its form goes with that form too.
@@ -341,4 +332,114 @@ test('a chip input says what comes and goes, and its values follow the input whe
     (element as HTMLInputElement).disabled = true;
   });
   await expect.poll(() => sent(form)).toEqual([]);
+});
+
+/** Sets a field from the page, as its own script would. */
+const set = (field: Locator, value: unknown): Promise<void> =>
+  field.evaluate((element, detail) => {
+    element.dispatchEvent(new CustomEvent('cz:value-set', { detail }));
+  }, value);
+
+test('cz:value-set puts values in a select, a multi select, a combobox and a chip input at once, and none reports a change', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await page.evaluate(() => {
+    const changes: string[] = [];
+    Object.assign(window, { changes });
+    document.addEventListener('cz:change', (event) => changes.push((event.target as HTMLElement).className));
+  });
+  const plan = page.locator('#select-form .cz-select:has(#plan-trigger)');
+  const city = page.locator('#combobox .cz-combobox');
+  const cityValue = city.locator('input[type="hidden"]');
+  await set(page.locator('#select-form .cz-select:has(#country-trigger)'), 'jp');
+  await set(plan, 'team');
+  await set(page.locator('#multi-select .cz-multi-select'), ['testing', 'design', 'testing']);
+  await set(city, 'lisbon');
+  await set(page.locator('#invite-chips'), ['sam@example.com', 'SAM@example.com', 'asha@example.com']);
+  await expect(page.locator('#country-value')).toHaveText('Japan');
+  await expect(page.locator('#multi-select .cz-chip-input-item:not([data-leaving])')).toHaveText(['Testing', 'Design']);
+  await expect(page.locator('#city-input')).toHaveValue('Lisbon');
+  await expect(page.locator('#invite-chips .cz-chip-input-item:not([data-leaving])')).toHaveText([
+    'sam@example.com',
+    'asha@example.com',
+  ]);
+  expect(await sent(page.locator('#select-form'))).toEqual(['country=jp', 'zone=', 'plan=team']);
+  expect(await sent(page.locator('#multi-select-form'))).toEqual(['labels=testing', 'labels=design']);
+  expect(await sent(page.locator('#invite-form'))).toEqual(['emails=sam@example.com', 'emails=asha@example.com']);
+
+  // Nothing at all goes back to the placeholder, and a value whose option has not come yet shows once it does.
+  await set(plan, '');
+  await expect(page.locator('#plan-value')).toHaveText('Choose a plan');
+  await set(city, 'oslo');
+  await expect(page.locator('#city-input')).toHaveValue('');
+  await expect(cityValue).toHaveValue('oslo');
+  await page
+    .locator('#city-list')
+    .evaluate((list) =>
+      list.insertAdjacentHTML('beforeend', '<div class="cz-option" role="option" data-value="oslo">Oslo</div>'),
+    );
+  await expect(page.locator('#city-input')).toHaveValue('Oslo');
+  await expect(cityValue).toHaveValue('oslo');
+  expect(await page.evaluate(() => (window as unknown as { changes: string[] }).changes)).toEqual([]);
+});
+
+test('combobox: it opens on every option with the chosen one in hand, and with data-filter="none" shows what the page brings', async ({
+  page,
+}) => {
+  await openDocs(page);
+  await page.locator('#combobox').scrollIntoViewIfNeeded();
+  const input = page.locator('#city-input');
+  const list = page.locator('#city-list');
+  const shown = list.locator('[role="option"]:not([hidden])');
+  const value = page.locator('#combobox input[name="city"]');
+  await input.fill('pu');
+  await page.keyboard.press('Enter');
+  await expect(input).toHaveValue('Pune');
+  // The chosen option's own words are no search.
+  await page.keyboard.press('ArrowDown');
+  await expect(shown).toHaveCount(10);
+  await expect(list.locator('[data-active]')).toHaveText(['Pune']);
+  await page.keyboard.press('Escape');
+
+  // The matching left to the page, as when a server searches: whatever is typed, the options it brings all show.
+  await page.locator('#combobox .cz-combobox').evaluate((root) => root.setAttribute('data-filter', 'none'));
+  await input.fill('capital of peru');
+  await expect(shown).toHaveCount(10);
+  await list.evaluate((element) => {
+    for (const option of element.querySelectorAll('.cz-option')) option.remove();
+    element.insertAdjacentHTML('afterbegin', '<div class="cz-option" role="option" data-value="lima">Lima</div>');
+  });
+  await expect(shown).toHaveText(['Lima']);
+  // Pune left the list, and is still what the field holds until another is chosen.
+  await expect(value).toHaveValue('pune');
+  await expect(input).toHaveAttribute('aria-activedescendant', (await shown.getAttribute('id')) ?? '');
+  await page.keyboard.press('Enter');
+  await expect(input).toHaveValue('Lima');
+  await expect(value).toHaveValue('lima');
+});
+
+test('a multi select names the chips it made once their options come', async ({ page }) => {
+  await openDocs(page);
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="cz-multi-select" id="late-tags" data-label-count="{count} chosen" data-label-remove="Remove {label}"><div class="cz-multi-select-field"><button class="cz-multi-select-trigger" type="button" role="combobox" aria-label="Tags"><span class="cz-select-value"></span></button></div><div class="cz-select-popup" popover="manual"><div class="cz-select-list" role="listbox" aria-multiselectable="true"></div></div></div>',
+    );
+  });
+  const tags = page.locator('#late-tags');
+  await expect(tags.locator('.cz-multi-select-trigger')).toHaveAttribute('aria-haspopup', 'listbox');
+  await set(tags, ['ux']);
+  await expect(tags.locator('.cz-chip-input-value')).toHaveText(['ux']);
+  await tags
+    .locator('.cz-select-list')
+    .evaluate((list) =>
+      list.insertAdjacentHTML(
+        'beforeend',
+        '<div class="cz-select-option" role="option" data-value="ux">User research</div>',
+      ),
+    );
+  await expect(tags.locator('.cz-chip-input-value')).toHaveText(['User research']);
+  await expect(tags.getByRole('button', { name: 'Remove User research' })).toHaveCount(1);
+  await expect(tags.locator('[data-value="ux"][role="option"]')).toHaveAttribute('aria-selected', 'true');
 });

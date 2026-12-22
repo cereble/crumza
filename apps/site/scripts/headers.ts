@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 const DATA = /\btype\s*=\s*["']?application\/(?:ld\+)?json/i;
 
 /** The text of every inline script in a page that a browser would run: classic, module or speculation rules. */
-export function inlineScripts(html: string): string[] {
+function inlineScripts(html: string): string[] {
   const found: string[] = [];
   for (const [, attributes = '', text = ''] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
     if (/\bsrc\s*=/i.test(attributes) || DATA.test(attributes)) continue;
@@ -14,8 +14,7 @@ export function inlineScripts(html: string): string[] {
 }
 
 /** A script's source as a policy names it. */
-export const cspHash = (text: string): string =>
-  `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
+const cspHash = (text: string): string => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
 /** The hashes of every inline script across the pages, once each, in a stable order. */
 export const cspHashes = (pages: Iterable<string>): string[] =>
@@ -26,7 +25,7 @@ export const cspHashes = (pages: Iterable<string>): string[] =>
  * and the kit set custom properties in style attributes), images also as data: addresses (drawn in CSS), and framed
  * by its own pages alone (the desktop playground frames its demos).
  */
-export const contentSecurityPolicy = (hashes: readonly string[]): string =>
+const contentSecurityPolicy = (hashes: readonly string[]): string =>
   [
     "default-src 'self'",
     `script-src 'self' ${hashes.join(' ')}`.trim(),
@@ -45,7 +44,7 @@ export const contentSecurityPolicy = (hashes: readonly string[]): string =>
   ].join('; ');
 
 /** Bundles carry a hash of their content in their names, so the same address never serves other bytes. */
-export const IMMUTABLE = 'public, max-age=31536000, immutable';
+const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 /**
  * Cloudflare's _headers: security headers on every response, and the hashed bundles under /assets/ cached for good.

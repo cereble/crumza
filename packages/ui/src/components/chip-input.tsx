@@ -15,7 +15,7 @@ import {
   useState,
 } from 'react';
 import { announce } from '../lib/announce.ts';
-import { composing } from '../lib/dom.ts';
+import { composing } from '../lib/keys.ts';
 import { cx, useControllable, useFormReset, useMergedRef } from '../lib/react.ts';
 import { addValues, isEmail, measure, SEPARATORS, type Spot, settle, splitDraft, splitValues } from './chip-list.ts';
 

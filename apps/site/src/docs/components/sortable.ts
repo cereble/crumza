@@ -87,7 +87,7 @@ export function Example() {
   ],
   html: [
     '<code>enhance()</code> wires every <code>.cz-sortable</code>. <code>sortable(root)</code> wires one and returns a function that undoes it: a drag in progress ends where it is, items still springing into place land, and the attributes the behaviour set come back as they were. In React, <code>useBehavior(ref, sortable)</code> from <code>./crumza/lib/react</code> does both for you.',
-    'Every child element of the list is an item, whatever it is: a step, a slide preview, a row. Style the items yourself; the list lays them out with <code>--cz-sortable-gap</code> between them. The behaviour gives an item without them <code>tabindex</code> (0 on the chosen one) and <code>aria-selected="false"</code>, and one plate glides to the chosen item.',
+    'Every child element of the list is an item, whatever it is: a step, a slide preview, a row. Style the items yourself; the list lays them out with <code>--cz-sortable-gap</code> between them. The behaviour gives an item without them <code>tabindex</code> (0 on the chosen one, or on the first while none is chosen) and <code>aria-selected="false"</code>, also as items come and go later, and one plate glides to the chosen item.',
     'Choosing an item fires <code>cz:select</code> on it, bubbling, with <code>{ item, index }</code>: the item and its place in the list, from 0.',
     'A drag or Alt with an arrow key moves an item and fires <code>cz:reorder</code> on it, bubbling, with <code>{ item, index }</code> (the type <code>SortDetail</code>): the item and its new place, from 0. The item is already in its new place in the page when the event fires.',
     '<code>data-orientation="horizontal"</code> lays the items in a row and turns the drag and the keys sideways. It is read as each drag starts, so a list that turns into a row on a narrow screen drags the right way. While an item is held it carries <code>data-lifted</code>, and the list <code>data-dragging</code>.',
@@ -106,7 +106,7 @@ export function Example() {
   ],
   accessibility: [
     'Give the list a role that fits what it holds, such as <code>role="listbox"</code> with <code>role="option"</code> items, and an <code>aria-label</code>; the behaviour sets neither.',
-    'Only the chosen item is a Tab stop, and <code>aria-selected</code> follows the choice.',
+    'The list is one Tab stop: the chosen item, or the first while none is chosen. <code>aria-selected</code> follows the choice.',
     'A move by the keys is said aloud, politely, with the words of <code>data-label-moved</code> on the list. <code>{name}</code> is the item\'s <code>aria-label</code> or else its text, <code>{position}</code> its new place counted from 1, and <code>{total}</code> the number of items: <code>data-label-moved="{name}, moved to {position} of {total}"</code>.',
     'The plate is hidden from assistive technology.',
   ],

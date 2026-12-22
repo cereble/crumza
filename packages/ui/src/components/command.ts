@@ -1,30 +1,23 @@
-import {
-  closest,
-  combine,
-  composing,
-  emit,
-  labelOf,
-  noop,
-  onBackdrop,
-  onCommand,
-  reveal,
-  selectDetail,
-  track,
-} from '../lib/dom.ts';
+import { announce } from '../lib/announce.ts';
+import { closest, combine, emit, labelOf, noop, onModalRequest, reveal, selectDetail, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing, isShortcut } from '../lib/keys.ts';
 import { animate } from '../lib/motion/animate.ts';
 import { closeTo, openFrom } from '../lib/motion/dialog.ts';
 import { type Disposer, uniqueId } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
 import { SPRING, springEasing } from '../lib/motion/spring.ts';
 import { opened } from '../lib/overlays.ts';
+import { rove } from '../lib/roving.ts';
+import { holdsWords, searchWords } from './command-core.ts';
 
 const ITEM = '.cz-command-item';
 
 /**
  * A command palette (`dialog.cz-command`): ⌘K or Ctrl+K opens it from anywhere (another letter with `data-shortcut`
  * or the `shortcut` option). Typing filters the items by their text and `data-keywords`, the box resizes on a spring,
- * and one plate follows the pointer and the arrow keys. Items added to the list later are searched and reached too.
+ * and one plate follows the pointer and the arrow keys. Items added to the list later are searched and reached too, and
+ * the words of `.cz-command-empty` are read out when nothing matches.
  * Asked open again while it shrinks away, by the shortcut or its button, it takes the close back and stays. Choosing
  * fires `cz:select` with a `SelectDetail`.
  */
@@ -53,7 +46,8 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     return all;
   };
   items();
-  const words = (item: HTMLElement): string => `${labelOf(item)} ${item.dataset.keywords ?? ''}`.toLowerCase();
+  const textOf = (item: HTMLElement): string => `${labelOf(item)} ${item.dataset.keywords ?? ''}`;
+  const emptyOf = (): HTMLElement | null => list.querySelector<HTMLElement>('.cz-command-empty');
   const plate = glide(list, { items: `${ITEM}:not([hidden])` });
 
   let active: HTMLElement | null = null;
@@ -74,19 +68,33 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
   const hide = (element: HTMLElement, hidden: boolean): void => {
     if (element.hidden !== hidden) t.attr(element, 'hidden', hidden ? '' : null);
   };
+  // The words for no match are said in the page's status region, once each time the list runs out of matches: inside
+  // the listbox a screen reader hears only options.
+  let said = false;
+  const tell = (): void => {
+    if (active) said = false;
+    else if (root.open && !said) {
+      said = true;
+      announce(emptyOf()?.textContent?.trim() ?? '');
+    }
+  };
   const filter = (fresh = true): void => {
     const before = root.offsetHeight;
-    const query = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    for (const item of items()) hide(item, !query.every((word) => words(item).includes(word)));
+    const words = searchWords(input.value);
+    for (const item of items()) hide(item, !holdsWords(textOf(item), words));
     for (const group of list.querySelectorAll<HTMLElement>('.cz-command-group')) {
       hide(group, !group.querySelector(`${ITEM}:not([hidden])`));
     }
     const shown = visible();
-    const empty = list.querySelector<HTMLElement>('.cz-command-empty');
-    if (empty) hide(empty, shown.length > 0);
+    const empty = emptyOf();
+    if (empty) {
+      if (!empty.hasAttribute('aria-hidden')) t.attr(empty, 'aria-hidden', 'true');
+      hide(empty, shown.length > 0);
+    }
     // A new search starts at the top; items arriving keep the reader where they are.
     const keep = !fresh && active?.isConnected && !active.hidden ? active : null;
     activate(keep ?? shown[0] ?? null, false);
+    tell();
     if (fresh) list.scrollTop = 0;
     const after = root.offsetHeight;
     if (Math.abs(after - before) > 1 && root.open) {
@@ -111,12 +119,14 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     if (!root.open) {
       from = source;
       input.value = '';
+      said = false;
       filter();
     }
     leaving = false;
     void openFrom(root, from).catch(() => {});
     opened(root);
     input.focus();
+    tell();
   };
   const close = (value?: string): void => {
     if (!root.open) return;
@@ -129,22 +139,12 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     close(detail.value);
   };
 
-  onCommand(
-    root,
-    (command, source) => {
-      if (command !== 'show-modal') return false;
-      open(source);
-      return true;
-    },
-    signal,
-  );
+  onModalRequest(root, { open, close, dismissable: () => true }, signal);
   document.addEventListener(
     'keydown',
     (event) => {
-      if (!(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
-      // The key's place as well as its letter, so the shortcut works on every keyboard layout. A palette that took the
-      // press first marks it, so two palettes never open together.
-      if (event.code !== `Key${shortcut.toUpperCase()}` && event.key.toLowerCase() !== shortcut) return;
+      // A palette that took the press first marks it, so two palettes never open together.
+      if (event.defaultPrevented || !isShortcut(event, shortcut)) return;
       event.preventDefault();
       if (root.open && !leaving) close();
       else open(null);
@@ -156,14 +156,9 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     'keydown',
     (event) => {
       if (composing(event)) return;
-      const shown = visible();
-      const index = active ? shown.indexOf(active) : -1;
-      const next =
-        event.key === 'ArrowDown'
-          ? shown[(index + 1) % shown.length]
-          : event.key === 'ArrowUp'
-            ? shown[index < 0 ? shown.length - 1 : (index - 1 + shown.length) % shown.length]
-            : undefined;
+      // Home and End stay with the text being typed.
+      const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
+      const next = arrow ? rove(event, visible(), active, { orientation: 'vertical' }) : undefined;
       if (next) {
         event.preventDefault();
         activate(next);
@@ -192,16 +187,6 @@ export function commandPalette(root: HTMLDialogElement, options: { readonly shor
     },
     { signal },
   );
-  root.addEventListener(
-    'cancel',
-    (event) => {
-      if (event.target !== root) return;
-      event.preventDefault();
-      close('cancel');
-    },
-    { signal },
-  );
-  onBackdrop(root, () => close('cancel'), signal);
   root.addEventListener(
     'close',
     () => {

@@ -1,16 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
-import { openPage } from './page.ts';
+import { expect, test } from '@playwright/test';
+import { openPage, said } from './page.ts';
 
 // The React form parts outside the select family: the words they take from the page, the states they once got
 // wrong, and what they say to a screen reader.
-
-/** What the page's one polite announcer says now. */
-const heard = (page: Page): Promise<string> =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('[aria-live="polite"][aria-atomic="true"].cz-sr')]
-      .map((region) => region.textContent ?? '')
-      .join(' '),
-  );
 
 test('number field: the steppers are named in the words the page gives', async ({ page }) => {
   await openPage(page);
@@ -52,7 +44,7 @@ test('field: an error that opens later is said to a screen reader', async ({ pag
   await email.fill('asha@');
   await email.blur();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
-  await expect.poll(() => heard(page)).toContain('Enter a full email address.');
+  await expect(said(page)).toContainText('Enter a full email address.');
 });
 
 test('code input: a wrong code marks its input invalid and says so in the words given, until it clears', async ({
@@ -63,7 +55,7 @@ test('code input: a wrong code marks its input invalid and says so in the words 
   await input.click();
   await page.keyboard.type('123456');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
-  await expect.poll(() => heard(page)).toContain('That code is not right. Try again.');
+  await expect(said(page)).toContainText('That code is not right. Try again.');
   await expect(input).toHaveValue('');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
 });

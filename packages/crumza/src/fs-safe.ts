@@ -55,7 +55,7 @@ const code = (error: unknown): string | undefined =>
   error instanceof Error && 'code' in error ? String(error.code) : undefined;
 
 /** The most Crumza reads of one file unless told otherwise: far more than any source file or setting needs. */
-export const READ_LIMIT: number = 16 * 1024 * 1024;
+const READ_LIMIT: number = 16 * 1024 * 1024;
 
 // What the system answers when a folder on the way was swapped while it was used.
 const RACED = ['ENOENT', 'EEXIST', 'ENOTDIR', 'EINVAL', 'ELOOP'];
@@ -225,14 +225,23 @@ async function writeAt(base: Base, path: string, content: string): Promise<void>
   if (before) ownFile(base, path, before);
   const handle = await openToWrite(base, path, before !== undefined);
   try {
-    // Emptied only once it is known to be a plain file with one name, still the one at the path: a hard link shares
+    // Written only once it is known to be a plain file with one name, still the one at the path: a hard link shares
     // its text with a file elsewhere, and writing here would change that one too.
     const opened = await handle.stat();
     ownFile(base, path, opened);
     const now = await walk(base, path);
     if (!now || !same(now, opened)) throw raced(base, path);
-    await handle.truncate(0);
-    await handle.writeFile(content);
+    const bytes = Buffer.from(content);
+    try {
+      // Written over what is there, then cut to length: on a full disk the old text is still in place, where a file
+      // emptied first would be left empty.
+      await handle.writeFile(bytes);
+      await handle.truncate(bytes.length);
+    } catch (error) {
+      // A file this write made is not left half written, to be taken later for one a person changed.
+      if (before === undefined) await unlink(join(base.dir, path)).catch(() => undefined);
+      throw error;
+    }
   } finally {
     await handle.close();
   }

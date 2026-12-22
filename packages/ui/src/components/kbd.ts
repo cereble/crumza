@@ -3,14 +3,10 @@ import type { Disposer } from '../lib/motion/env.ts';
 
 /** Keys drawn with `.cz-kbd[data-key]` press down on the page while that key is held for real. */
 export function keys(root: Document | HTMLElement = document): Disposer {
-  // Letters match in either case. Autofill and some extensions send key events without a key, which match nothing.
-  const name = (event: KeyboardEvent): string => {
-    const key: string | undefined = event.key;
-    return key?.length === 1 ? key.toLowerCase() : (key ?? '');
-  };
-  const press = (key: string, down: boolean): void => {
+  // Keys match in either case. Autofill and some extensions send key events without a key, which match nothing.
+  const press = (key: string | undefined, down: boolean): void => {
     if (!key) return;
-    for (const element of root.querySelectorAll(`.cz-kbd[data-key="${CSS.escape(key)}"]`)) {
+    for (const element of root.querySelectorAll(`.cz-kbd[data-key="${CSS.escape(key)}" i]`)) {
       element.toggleAttribute('data-pressed', down);
     }
   };
@@ -19,11 +15,11 @@ export function keys(root: Document | HTMLElement = document): Disposer {
   };
   const controller = new AbortController();
   const { signal } = controller;
-  window.addEventListener('keydown', (event) => press(name(event), true), { signal });
+  window.addEventListener('keydown', (event) => press(event.key, true), { signal });
   window.addEventListener(
     'keyup',
     (event) => {
-      press(name(event), false);
+      press(event.key, false);
       // macOS sends no keyup for other keys while Meta is held.
       if (event.key === 'Meta') releaseAll();
     },

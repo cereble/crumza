@@ -30,7 +30,6 @@
   color: var(--cz-primary-9);
 }
 .intro p,
-.section-copy p,
 .chapter-lede p {
   color: var(--quiet);
   max-width: 435px;
@@ -163,7 +162,6 @@
 [data-play] svg:last-child {
   fill: currentColor;
 }
-.section-head,
 .demo-caption a,
 .more,
 .lab-controls {
@@ -171,15 +169,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-.section-head {
-  margin-block-end: 28px;
-}
-/* Every section title shares the headline's size, one size from the hero down. */
-.section-head h2,
-.section-copy h2 {
-  font-size: var(--site-headline);
-  line-height: 1.04;
 }
 .more {
   display: inline-flex;
@@ -220,21 +209,6 @@
     translate: calc(4px * var(--cz-travel) * var(--cz-dir)) 0;
   }
 }
-.band {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  align-items: center;
-  gap: 8%;
-  margin-block-start: var(--site-band);
-}
-.section-copy {
-  display: grid;
-  gap: 20px;
-  justify-items: start;
-}
-.section-copy .more {
-  color: var(--cz-primary-11);
-}
 /* Chapters below the hero: the title beside a short lede and a link, then a stage as wide as the page. */
 .chapter {
   margin-block-start: var(--site-band);
@@ -246,6 +220,7 @@
   gap: 20px 8%;
   margin-block-end: clamp(24px, 3.2vw, 44px);
 }
+/* Every section title shares the headline's size, one size from the hero down. */
 .chapter-head h2 {
   font-size: var(--site-headline);
   line-height: 1.04;
@@ -584,20 +559,14 @@
   .intro p {
     margin-block: 20px 22px;
   }
-  .band {
-    gap: 4%;
-  }
   .spring-lab,
   .chapter-stage {
     padding: 18px;
   }
 }
 @media (max-width: 769.98px) {
-  .hero,
-  .band {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .hero {
+    grid-template-columns: minmax(0, 1fr);
     padding-block: 16px 42px;
     gap: 12px;
   }
@@ -625,15 +594,6 @@
   }
   .more {
     gap: 4px;
-  }
-  .section-head {
-    margin-block-end: 18px;
-  }
-  .band {
-    gap: 26px;
-  }
-  .section-copy {
-    gap: 12px;
   }
   .brand-studio .site-swatch,
   .brand-studio .custom-swatch {

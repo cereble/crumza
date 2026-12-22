@@ -588,7 +588,7 @@ export function iconStage(dialog: HTMLDialogElement): IconStage {
     const key = input.dataset.iconLook;
     if (key !== 'size' && key !== 'speed') return;
     look = { ...look, [key]: value };
-    const words = key === 'size' ? `${value} px` : key === 'speed' ? `${value}×` : String(value);
+    const words = key === 'size' ? `${value} px` : `${value}×`;
     input.setAttribute('aria-valuetext', words);
     const output = dialog.querySelector(`[data-icon-value="${key}"]`);
     if (output) output.textContent = words;

@@ -5,6 +5,6 @@ export const window: IconDoc = {
   name: 'Window',
   group: 'Layout',
   summary: 'Opens a separate window.',
-  tags: ['window', 'separate'],
+  tags: ['window', 'separate', 'popup', 'app', 'browser', 'panel'],
   motion: 'The window peels away from the stack. A tab slides across its title bar as it tilts.',
 };

@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test';
-import { holdsStill, motionEnds, openDocs } from './page.ts';
+import { holdsStill, motionEnds, openDocs, said } from './page.ts';
 
 test.beforeEach(async ({ page }) => {
   await openDocs(page);
@@ -166,7 +166,7 @@ test('a multi select toggles values while its list stays open; chips come and go
   await expect(trigger).toBeFocused();
   // The count is said in the page's one status region, which says changes made close together at once: the last is
   // the count now.
-  await expect(page.locator('.cz-sr[aria-live="polite"][aria-atomic="true"]')).toHaveText(/(^| )4 chosen$/);
+  await expect(said(page)).toHaveText(/(^| )4 chosen$/);
   await page.keyboard.press('Backspace');
   await expect(chips).toHaveText(['Research', 'Bug', 'Security']);
   await page.getByRole('button', { name: 'Remove Bug' }).click();
@@ -319,7 +319,10 @@ test.describe('on a narrow touch screen', () => {
   });
 
   test("a tap on the dimmed page only closes the sheet, even over a chip's remove button", async ({ page }) => {
-    await page.locator('#multi-select').scrollIntoViewIfNeeded();
+    // Near the top of the window, so the chip is over the dimmed page and not under the sheet.
+    await page.locator('#labels-trigger').evaluate((trigger) => {
+      window.scrollBy(0, trigger.getBoundingClientRect().top - 120);
+    });
     const chips = page.locator('#multi-select .cz-chip-input-item:not([data-leaving])');
     const box = await page.getByRole('button', { name: 'Remove Design' }).boundingBox();
     if (!box) throw new Error('no chip');

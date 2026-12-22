@@ -129,7 +129,7 @@ function docComment(src: string, at: number): string {
 }
 
 /** The first sentence: up to a full stop that ends the text or comes before a capital or a backtick. */
-export function firstSentence(text: string): string {
+function firstSentence(text: string): string {
   const match = /^(.+?[.!?])(?=\s+[A-Z`(]|\s*$)/.exec(text);
   return (match?.[1] ?? text).trim();
 }
@@ -240,6 +240,18 @@ export function stringConstant(path: string, name: string): string | undefined {
     return value ?? '';
   });
   return ok && !text.includes('${') ? text : undefined;
+}
+
+/**
+ * What a stylesheet of the kit gives a property first, in words: `width: 288px` reads "288 px" and `--cz-loop: 1.4s`
+ * "1.4 seconds". Pages that state a size or a time take it from here, so they follow the stylesheet.
+ */
+export function styleValue(path: string, property: string): string {
+  const value = new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`).exec(kit().source(path))?.[1]?.trim();
+  if (!value) throw new Error(`${path} gives ${property} no value.`);
+  return value.replace(/^([\d.]+)(px|ms|s)$/, (_, number: string, unit: string) =>
+    unit === 's' ? `${number} seconds` : `${number} ${unit}`,
+  );
 }
 
 /** A name declared in a file, exported or not. */

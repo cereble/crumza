@@ -1,8 +1,9 @@
 import { announce } from '../lib/announce.ts';
-import { composing, emit, label, localeOf, reveal, rtl, track } from '../lib/dom.ts';
+import { emit, label, reveal, rtl, track } from '../lib/dom.ts';
 import type { Behavior } from '../lib/enhance.ts';
+import { composing, typesText } from '../lib/keys.ts';
 import { roll } from '../lib/motion/effects.ts';
-import { byKeyboard, calm, type Disposer, dragHold, uniqueId } from '../lib/motion/env.ts';
+import { byKeyboard, calm, type Disposer, dragHold, localeOf, uniqueId } from '../lib/motion/env.ts';
 import { type Edges, edgePlate } from '../lib/motion/plate.ts';
 import {
   type At,
@@ -18,6 +19,7 @@ import {
   selectDetail,
   span,
   toRaw,
+  writeCopy,
 } from './spreadsheet-model.ts';
 
 export {
@@ -51,7 +53,7 @@ const NARROWEST = 32;
  * with SUM, AVERAGE, MIN, MAX and COUNT over ranges, cell names and + − × ÷) and show it formatted by `data-format`
  * (money or percent) in the page's language. Arrows move (Shift extends, Cmd or Ctrl jumps to the edge), Tab and
  * Enter move on, typing or F2 or a double-click edits, Delete clears, Ctrl Space and Shift Space take the column or
- * the row, Alt Shift and the side arrows widen or narrow the column, and copying and pasting carry tab-separated rows.
+ * the row, Alt Shift and the side arrows widen or narrow the column, and cut, copy and paste carry tab-separated rows.
  * Clicking a column letter or a row number takes it whole; dragging a letter's edge widens the column. On a touch
  * screen a tap takes a cell, a letter or a number, a swipe scrolls, and a finger that rests on a cell drags out a
  * range. With `data-formula="id"`, that `.cz-formula` shows the active cell and edits it. A cell edited in the page's
@@ -297,6 +299,11 @@ export function spreadsheet(root: HTMLElement): Disposer {
     announce(words);
   };
   const writeOne = (at: At, raw: string): void => write([[at, raw.trim()]], 'changed');
+  const clear = (): void =>
+    write(
+      cellsOf(anchor, active).map((at) => [at, ''] as const),
+      'cleared',
+    );
 
   // Editing in place: a field over the cell.
   let editor: { readonly input: HTMLInputElement; cancel(): void } | null = null;
@@ -462,33 +469,29 @@ export function spreadsheet(root: HTMLElement): Disposer {
         edit();
       } else if (event.key === 'Delete' || event.key === 'Backspace') {
         event.preventDefault();
-        write(
-          cellsOf(anchor, active).map((at) => [at, ''] as const),
-          'cleared',
-        );
-      } else if (event.key.length === 1 && !meta && !event.altKey) {
+        clear();
+      } else if (typesText(event)) {
         event.preventDefault();
         edit(event.key);
       }
     },
     { signal },
   );
-  root.addEventListener(
-    'copy',
-    (event) => {
-      if (editor) return;
-      const { from, to } = span(anchor, active);
-      const lines: string[] = [];
-      for (let r = from.r; r <= to.r; r++) {
-        const values: string[] = [];
-        for (let c = from.c; c <= to.c; c++) values.push(cell({ r, c })?.dataset.value ?? '');
-        lines.push(values.join('\t'));
-      }
-      event.clipboardData?.setData('text/plain', lines.join('\n'));
-      event.preventDefault();
-    },
-    { signal },
-  );
+  const copy = (event: ClipboardEvent): void => {
+    if (editor) return;
+    const { from, to } = span(anchor, active);
+    const rows: string[][] = [];
+    for (let r = from.r; r <= to.r; r++) {
+      const values: string[] = [];
+      for (let c = from.c; c <= to.c; c++) values.push(cell({ r, c })?.dataset.value ?? '');
+      rows.push(values);
+    }
+    event.clipboardData?.setData('text/plain', writeCopy(rows));
+    event.preventDefault();
+    if (event.type === 'cut') clear();
+  };
+  root.addEventListener('copy', copy, { signal });
+  root.addEventListener('cut', copy, { signal });
   root.addEventListener(
     'paste',
     (event) => {

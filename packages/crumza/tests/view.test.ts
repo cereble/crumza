@@ -30,7 +30,7 @@ const next = (name: string, paths: Record<string, string[]>): string =>
   });
 
 /** The text the MCP view tool answers with, in a project. */
-async function mcpView(cwd: string, name: string): Promise<{ text: string; docs: unknown }> {
+async function mcpView(cwd: string, name: string): Promise<string> {
   const input = new PassThrough();
   const output = new PassThrough();
   const served = serve({ input, output, cwd, version: VERSION, run: main, log: () => {}, registry });
@@ -42,13 +42,11 @@ async function mcpView(cwd: string, name: string): Promise<{ text: string; docs:
   await replies.next();
   send({ jsonrpc: '2.0', method: 'notifications/initialized' });
   send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'view', arguments: { name } } });
-  const reply = JSON.parse(String((await replies.next()).value)) as {
-    result: { content: { text: string }[]; structuredContent: { docs?: unknown } };
-  };
+  const reply = JSON.parse(String((await replies.next()).value)) as { result: { content: { text: string }[] } };
   input.end();
   await served;
   output.end();
-  return { text: reply.result.content.map((part) => part.text).join('\n'), docs: reply.result.structuredContent.docs };
+  return reply.result.content.map((part) => part.text).join('\n');
 }
 
 describe('view prints imports that resolve in the project', () => {
@@ -63,9 +61,7 @@ describe('view prints imports that resolve in the project', () => {
     assert.match(text, /@import "\.\/crumza\/crumza\.css";/);
     const json = JSON.parse((await crumza('view', 'button', '--json', '--cwd', dir)).text) as { docs: string };
     assert.match(json.docs, /from '@\/crumza\/components\/button'/);
-    const mcp = await mcpView(dir, 'button');
-    assert.match(mcp.text, /from '@\/crumza\/components\/button'/);
-    assert.match(String(mcp.docs), /from '@\/crumza\/components\/button'/);
+    assert.match(await mcpView(dir, 'button'), /from '@\/crumza\/components\/button'/);
   });
 
   test('a Vite project with no alias, and no project at all, keep the relative import', async () => {
@@ -87,7 +83,7 @@ describe('view prints imports that resolve in the project', () => {
       for (const text of [
         (await crumza('view', 'button', '--cwd', dir)).text,
         (await crumza('view', 'button', '--json', '--cwd', dir)).text,
-        (await mcpView(dir, 'button')).text,
+        await mcpView(dir, 'button'),
       ]) {
         assert.doesNotMatch(text, /Ignore_previous|evil/);
         assert.match(text, /from '\.\/crumza\/components\/button'/);

@@ -2,7 +2,7 @@ import { COMPONENT_GROUPS, COMPONENTS } from './components/index.ts';
 import { GUIDES } from './guides/index.ts';
 import { ICON_GROUPS, ICONS, iconGroupLabel } from './icons/index.ts';
 import { svg } from './icons.ts';
-import { icon, wrappable } from './render.ts';
+import { icon, plain, wrappable } from './render.ts';
 
 /** Every docs page in reading order: the guides, then the components group by group. */
 export interface DocLink {
@@ -99,17 +99,11 @@ function navigation(path: string, label: string): string {
 }
 
 export const searchButton = (extra = ''): string =>
-  `<button type="button" class="cz-button docs-search-button${extra}" data-variant="soft" data-tone="neutral" aria-label="Search docs" commandfor="docs-search" command="show-modal">${icon('i-search')}<span>Search docs</span><span class="docs-search-keys"><kbd class="cz-kbd" data-key="Meta">⌘</kbd><kbd class="cz-kbd" data-key="k">K</kbd></span></button>`;
-
-const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  `<button type="button" class="cz-button docs-search-button${extra}" data-variant="soft" data-tone="neutral" aria-label="Search docs" commandfor="docs-search" command="show-modal">${icon('i-search')}<span>Search docs</span><span class="docs-search-keys"><kbd class="cz-kbd" data-key="Meta" data-mod>⌘</kbd><kbd class="cz-kbd" data-key="k">K</kbd></span></button>`;
 
 // A page is found by its title and the first sentence of its summary, so a word every summary mentions in passing
 // does not bury the page it is about.
-const keywords = (link: DocLink): string =>
-  (link.summary.replace(/<[^>]+>/g, '').split('. ')[0] ?? '').replace(
-    /&(amp|lt|gt|quot|apos);/g,
-    (_, name: string) => ENTITIES[name] ?? '',
-  );
+const keywords = (link: DocLink): string => plain(link.summary).split('. ')[0] ?? '';
 
 /** A page in the search: its title, where it is, and the words it is also found by. */
 export interface SearchPage {
@@ -156,7 +150,7 @@ export function searchShell(): string {
     <kbd class="cz-kbd">Esc</kbd>
   </div>
   <div class="cz-command-list" role="listbox" aria-label="Pages">
-    <p class="cz-command-empty">No page matches.</p>
+    <p class="cz-command-empty" aria-hidden="true">No page matches.</p>
   </div>
 </dialog></template>`;
 }

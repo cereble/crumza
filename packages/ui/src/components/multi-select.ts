@@ -28,7 +28,8 @@ const firsts = new WeakMap<HTMLElement, readonly string[]>();
  * a form reset puts back the first ones. `data-search` adds a search, and `data-actions` adds Select all and Clear
  * under the options. The words come from the page: `data-label-count` ("{count} chosen") on the trigger and said
  * after each change, `data-label-remove` ("Remove {label}") for a chip's button, and `data-label-search`,
- * `data-label-empty`, `data-label-select-all` and `data-label-clear`. Every change fires `cz:change` with the values.
+ * `data-label-empty`, `data-label-select-all` and `data-label-clear`. Every change fires `cz:change` with the values;
+ * dispatch `cz:value-set` with a list of values as detail to set them from outside.
  */
 export function multiSelect(root: HTMLElement): Disposer {
   const field = root.querySelector<HTMLElement>(':scope > .cz-multi-select-field');
@@ -58,6 +59,10 @@ export function multiSelect(root: HTMLElement): Disposer {
       core?.activate(option, false);
       set(toggle(values(), core?.value(option) ?? ''));
     },
+    changed: () => {
+      for (const chip of chips()) if (unnamed.has(chip)) name(chip);
+      sync();
+    },
   });
   if (!core) {
     t();
@@ -66,26 +71,33 @@ export function multiSelect(root: HTMLElement): Disposer {
   nameTrigger(trigger, text, core.list, t);
   const optionOf = (value: string): HTMLElement | undefined =>
     core.options().find((option) => core.value(option) === value);
-  const labelOf = (value: string): string => {
-    const option = optionOf(value);
-    return option ? core.label(option) : value;
-  };
 
+  // The chips made here whose option has not come: they show their value until it does.
+  const unnamed = new WeakSet<HTMLElement>();
+  // Writes a chip's words, from its option, on the chip and its remove button.
+  const name = (chip: HTMLElement): void => {
+    const value = chipValue(chip);
+    const option = optionOf(value);
+    const words = option ? core.label(option) : value;
+    const text = chip.querySelector('.cz-chip-input-value');
+    if (text) text.textContent = words;
+    chip.querySelector('.cz-chip-input-remove')?.setAttribute('aria-label', removeWords(words));
+    if (option) unnamed.delete(chip);
+    else unnamed.add(chip);
+  };
   const make = (value: string): HTMLElement => {
-    const name = labelOf(value);
     const chip = document.createElement('span');
     chip.className = 'cz-chip-input-item';
     chip.dataset.value = value;
     const words = document.createElement('span');
     words.className = 'cz-chip-input-value';
-    words.textContent = name;
     const remove = document.createElement('button');
     remove.className = 'cz-chip-input-remove';
     remove.type = 'button';
     remove.tabIndex = -1;
-    remove.setAttribute('aria-label', removeWords(name));
     remove.innerHTML = ICON;
     chip.append(words, remove);
+    name(chip);
     if (root.dataset.name) {
       const hidden = document.createElement('input');
       hidden.type = 'hidden';
@@ -124,8 +136,9 @@ export function multiSelect(root: HTMLElement): Disposer {
       }
     }
   };
-  // Lays the chips out as `next`, moving each from where it was, and tells the page; `speak` says how many are chosen.
-  const set = (next: readonly string[], speak = true): void => {
+  // Lays the chips out as `next`, moving each from where it was; `speak` says how many are chosen, and `tell` fires
+  // cz:change.
+  const set = (next: readonly string[], speak = true, tell = true): void => {
     const now = values();
     if (now.length === next.length && now.every((value, i) => value === next[i])) return;
     const before = measure(field);
@@ -141,7 +154,7 @@ export function multiSelect(root: HTMLElement): Disposer {
       const said = countWords(next.length);
       announce(said);
     }
-    emit<MultiSelectDetail>(root, 'cz:change', { value: [...next] });
+    if (tell) emit<MultiSelectDetail>(root, 'cz:change', { value: [...next] });
   };
 
   // What is chosen now: the chips in the markup, then any option marked chosen that has no chip yet. The first time,
@@ -222,6 +235,16 @@ export function multiSelect(root: HTMLElement): Disposer {
     () => {
       window.clearTimeout(resetting);
       resetting = window.setTimeout(() => set(firsts.get(root) ?? [], false));
+    },
+    { signal },
+  );
+  // The page set them, so it is told nothing, and nothing is said.
+  root.addEventListener(
+    'cz:value-set',
+    (event) => {
+      if (event.target !== root) return;
+      const { detail } = event as CustomEvent<readonly unknown[] | string | null>;
+      set([...new Set([detail ?? []].flat().map(String))], false, false);
     },
     { signal },
   );

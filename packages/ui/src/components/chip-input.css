@@ -163,12 +163,18 @@
     .cz-chip-input-item[data-invalid] > .cz-chip-input-remove:not(:disabled, :focus-visible):hover {
       color: inherit;
     }
+    .cz-chip-input-remove:not(:disabled):hover svg {
+      rotate: calc(90deg * var(--cz-travel));
+    }
   }
   /* Focus takes the focus plate; on a wrong chip, whose fill is the solid danger tone, it inverts that instead. */
   .cz-chip-input-remove:focus-visible {
     background: var(--cz-focus);
     color: var(--cz-on-focus);
     scale: var(--cz-lift);
+  }
+  .cz-chip-input-remove:focus-visible svg {
+    rotate: calc(90deg * var(--cz-travel));
   }
   .cz-chip-input-item[data-invalid] > .cz-chip-input-remove:focus-visible {
     background: var(--cz-on-danger);
@@ -197,21 +203,16 @@
     }
   }
 
-  .cz-chip-input-remove:focus-visible svg {
-    rotate: calc(90deg * var(--cz-travel));
-  }
-  @media (hover: hover) {
-    .cz-chip-input-remove:not(:disabled):hover svg {
-      rotate: calc(90deg * var(--cz-travel));
-    }
-  }
-
   /* Forced colours (Windows High Contrast): the system replaces every fill, so here the parts draw a hairline,
      and a wrong chip a dashed one. */
   @media (forced-colors: active) {
     :where(.cz-chip-input, .cz-chip-input-item) {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
+    }
+    .cz-chip-input:has(> input[aria-invalid="true"]) {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
     }
     .cz-chip-input-item[data-invalid] {
       outline-style: dashed;

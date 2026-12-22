@@ -1,19 +1,8 @@
-import {
-  anchor,
-  closest,
-  composing,
-  emit,
-  follow,
-  labelOf,
-  placeBeside,
-  rtl,
-  selectDetail,
-  track,
-  unplace,
-} from '../lib/dom.ts';
+import { anchor, closest, emit, follow, labelOf, placeBeside, rtl, selectDetail, track, unplace } from '../lib/dom.ts';
+import { composing, type KeyPress, typesText } from '../lib/keys.ts';
 import { byKeyboard, type Disposer } from '../lib/motion/env.ts';
 import { glide } from '../lib/motion/glide.ts';
-import { roveIndex } from '../lib/roving.ts';
+import { type RoveKey, roveIndex } from '../lib/roving.ts';
 
 /*
  * What every menu shares: the keys (one map, with tests, for the plain HTML menu, the React Menu and the menu bar), the
@@ -45,12 +34,8 @@ export interface Search {
 export const NO_SEARCH: Search = { word: '', at: Number.NEGATIVE_INFINITY };
 
 /** A key press as the menus read it. */
-export interface MenuKeyPress {
-  readonly key: string;
+export interface MenuKeyPress extends KeyPress {
   readonly timeStamp: number;
-  readonly metaKey?: boolean;
-  readonly ctrlKey?: boolean;
-  readonly altKey?: boolean;
 }
 
 /** Where focus is and what is around it when a key comes. */
@@ -95,14 +80,13 @@ export function menuKey(press: MenuKeyPress, context: MenuKeyContext): { step: M
   const { key, timeStamp } = press;
   const { index, labels, search } = context;
   const searching = search.word !== '' && timeStamp - search.at <= PAUSE;
-  const letter = key.length === 1 && !press.metaKey && !press.ctrlKey && !press.altKey;
-  if (letter && (key !== ' ' || searching)) {
+  if (typesText(press) && (key !== ' ' || searching)) {
     const next: Search = { word: (searching ? search.word : '') + key, at: timeStamp };
     const found = findRow(labels, index, next.word.toLowerCase());
     const step: MenuStep | null = found >= 0 ? { kind: 'move', index: found } : key === ' ' ? { kind: 'hold' } : null;
     return { step, search: next };
   }
-  const to = roveIndex(key, index, labels.length, { orientation: 'vertical' });
+  const to = roveIndex(press, index, labels.length, { orientation: 'vertical' });
   if (to !== null) return { step: { kind: 'move', index: to }, search: NO_SEARCH };
   const forward = context.rtl ? 'ArrowLeft' : 'ArrowRight';
   const back = context.rtl ? 'ArrowRight' : 'ArrowLeft';
@@ -119,9 +103,10 @@ export type MenubarStep =
   | { readonly kind: 'open'; readonly focus: 'first' | 'last' };
 
 /** The menu bar's key map on its names: the sideways arrows (mirrored right to left), Home, End, Down, Up, Enter, Space. */
-export function menubarKey(key: string, index: number, count: number, rtl: boolean): MenubarStep | null {
-  const to = roveIndex(key, index, count, { orientation: 'horizontal', rtl });
+export function menubarKey(press: RoveKey | string, index: number, count: number, rtl: boolean): MenubarStep | null {
+  const to = roveIndex(press, index, count, { orientation: 'horizontal', rtl });
   if (to !== null) return { kind: 'move', index: to };
+  const key = typeof press === 'string' ? press : press.key;
   if (key === 'ArrowDown' || key === 'Enter' || key === ' ') return { kind: 'open', focus: 'first' };
   if (key === 'ArrowUp') return { kind: 'open', focus: 'last' };
   return null;

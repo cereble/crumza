@@ -112,11 +112,18 @@
       outline: 1px solid ButtonText;
       outline-offset: -1px;
     }
-    /* Checked, it fills with the highlight and draws its mark in the highlight's text colour. */
+    /*
+     * Checked, it fills with the highlight and draws its mark in the highlight's text colour. Its tokens change, not its
+     * colours, so the rule for each state, under the pointer or in focus, carries it.
+     */
     .cz-chip[aria-pressed="true"] {
       forced-color-adjust: none;
-      background: Highlight;
-      color: HighlightText;
+      --cz-fill-2: Highlight;
+      --cz-fill-3: Highlight;
+      --cz-focus: Highlight;
+      --cz-on-tone: HighlightText;
+      --cz-tone-11: HighlightText;
+      --cz-on-focus: HighlightText;
     }
     .cz-chip::before {
       display: none;

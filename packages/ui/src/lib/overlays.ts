@@ -1,3 +1,4 @@
+import { composing } from './keys.ts';
 import { inBrowser } from './motion/env.ts';
 
 /**
@@ -168,7 +169,7 @@ function start(): void {
   window.addEventListener(
     'keydown',
     (event) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || composing(event)) return;
       // A modal nobody reported is on top of everything claimed before it: the browser closes it, not a claim.
       modals();
       const owner = stack.escape();

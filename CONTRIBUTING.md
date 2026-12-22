@@ -65,8 +65,9 @@ of them.
 1. Draw it in `packages/ui/src/icons/`: `<name>.css` for its motion, `<name>.tsx` for React and `<name>.ts` for plain
    HTML. Both must draw the same parts in the same order; `packages/ui/tests/icons.test.ts` checks it.
 2. Add an item named `icon-<name>` to `packages/ui/registry.json`: type `icons`, needing `core` and `icon`.
-3. Describe it in `apps/site/src/docs/icons/<name>.ts` as an `IconDoc`, with a line for how each design moves, and list
-   it in that folder's `index.ts`.
+3. Describe it in `apps/site/src/docs/icons/<name>.ts` as an `IconDoc`, with a line for how it moves and at
+   least three words people search for, and list it in that folder's `index.ts`. Every drawing is an icon of its own,
+   with its own name, files and page, however close it is to another.
 
 Draw every icon yourself: do not trace one or copy its path data from another icon set, whatever that set's licence.
 If a drawing does start from someone else's, say so in the pull request, keep their notice in the icon's files and add

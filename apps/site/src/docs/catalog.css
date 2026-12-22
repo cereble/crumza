@@ -184,9 +184,6 @@
     color: var(--cz-primary-11);
   }
 }
-.catalog-tile:focus-visible .docs-inline-demo {
-  background: color-mix(in oklab, var(--cz-primary-4) 60%, var(--surface));
-}
 @media (hover: hover) {
   .catalog-tile:hover .docs-inline-demo {
     background: color-mix(in oklab, var(--cz-primary-4) 60%, var(--surface));

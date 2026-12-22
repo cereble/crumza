@@ -33,7 +33,7 @@ ${code(TOGGLE, 'tsx')}
       body: `<p><code>lib/theme</code> has what the toggle uses. The toggle brings it; on its own, add it with <code>npx crumza add theme</code>.</p>
 <ul class="docs-list">
   <li><code>currentMode()</code> returns <code>'light'</code> or <code>'dark'</code>: the mode set on the page, or the system's.</li>
-  <li><code>setMode(mode, { x, y })</code> switches the page, revealed as a circle from a point, or at once with <code>{ instant: true }</code>, and remembers it.</li>
+  <li><code>setMode(mode, { x, y })</code> switches the page, revealed as a circle from a point, or at once with <code>{ instant: true }</code>, and remembers it. <code>setMode('system')</code> forgets the choice, so the page follows the system again.</li>
   <li><code>themeScript</code> is a one-line script for the head of your page. It sets the remembered mode and corners before the first paint, so the page never flashes the wrong theme.</li>
 </ul>
 ${code("import { currentMode, setMode } from './crumza/lib/theme';\n\nawait setMode(currentMode() === 'dark' ? 'light' : 'dark', { instant: true });", 'tsx')}

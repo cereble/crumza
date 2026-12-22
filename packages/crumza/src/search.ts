@@ -1,5 +1,14 @@
 // Finding items from the words people use: MCP search ranks with it, and an unknown name gets its suggestions here.
-import type { CatalogEntry } from './schema.ts';
+import { type CatalogEntry, ITEM_TYPES, type ItemType } from './schema.ts';
+
+/** At most this many items in one answer: enough to choose from, and never the whole catalog. */
+export const SEARCH_LIMIT = 50;
+
+/** A kind of item as people write it, in the singular or the plural: icon or icons, component or components. */
+export function kindNamed(given: string): ItemType | undefined {
+  const wanted = given.trim().toLowerCase();
+  return ITEM_TYPES.find((type) => type === wanted || `${type}s` === wanted || type === `${wanted}s`);
+}
 
 /** Words people use for a part, and the items Crumza calls it. */
 export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
@@ -31,7 +40,7 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
 const NO_DATE_PICKER = 'Crumza has no date picker.';
 
 /** Parts people ask for that Crumza does not have, and the line that says so. */
-export const GAPS: Readonly<Record<string, string>> = {
+const GAPS: Readonly<Record<string, string>> = {
   date: NO_DATE_PICKER,
   'date picker': NO_DATE_PICKER,
   datepicker: NO_DATE_PICKER,
@@ -92,7 +101,7 @@ const holds = (words: readonly string[], term: readonly string[]): boolean =>
  * when at least half the terms hit, so one word the catalog does not use cannot hide everything. Words match whole:
  * a name by its parts between dashes, a title or description by its words.
  */
-export function relevance(entry: CatalogEntry, query: readonly Term[]): number {
+function relevance(entry: CatalogEntry, query: readonly Term[]): number {
   if (query.length === 0) return 1;
   const slug = query.map((term) => term.text.replaceAll(' ', '-')).join('-');
   const name = entry.name.split('-');

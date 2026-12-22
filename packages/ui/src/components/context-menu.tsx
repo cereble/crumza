@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { cx, useMergedRef } from '../lib/react.ts';
+import { onDismiss, placeAt, takesPress } from './context-menu-core.ts';
 import { Menu, type MenuEntry, type MenuSelectDetail } from './menu.tsx';
 import { Popover } from './popover.tsx';
 
@@ -31,7 +32,8 @@ interface Point {
  * An area with a context menu. A right click, a long press, or the Menu key (or Shift+F10) opens the menu where the
  * pointer is, growing from that point and flipping to stay on screen. The menu is a manual popover with its own
  * dismissal (Escape, a press or a wheel outside, resizing or leaving the window), because the browser's own would
- * close it as the button or finger lifts. However it closes, focus that was in it comes back to the area.
+ * close it as the button or finger lifts. However it closes, focus that was in it comes back to the area. An area
+ * inside another opens its own menu only, and an `onContextMenu` that prevents the event keeps the menu shut.
  */
 export function ContextMenu({
   items,
@@ -64,45 +66,16 @@ export function ContextMenu({
   };
   const cancelPress = (): void => window.clearTimeout(press.current);
 
-  // Once it shows at the point and its size is known, it flips away from the edges it would cross.
   useLayoutEffect(() => {
     const panel = menu.current;
-    if (!open || !at || !panel) return;
-    const { x, y } = at;
-    panel.style.setProperty('--cz-at-x', `${x}px`);
-    panel.style.setProperty('--cz-at-y', `${y}px`);
-    const rect = panel.getBoundingClientRect();
-    const flipX = x + rect.width > innerWidth - 8;
-    const flipY = y + rect.height > innerHeight - 8;
-    if (flipX) panel.style.setProperty('--cz-at-x', `${Math.max(8, x - rect.width)}px`);
-    if (flipY) panel.style.setProperty('--cz-at-y', `${Math.max(8, y - rect.height)}px`);
-    panel.style.setProperty('--cz-origin', `${flipY ? 'bottom' : 'top'} ${flipX ? 'right' : 'left'}`);
+    if (open && at && panel) placeAt(panel, at.x, at.y, (property, value) => panel.style.setProperty(property, value));
   }, [open, at]);
 
-  // While it is open: Escape, a press or a wheel outside, resizing or leaving the window close it.
   useEffect(() => {
-    if (!open) return;
+    const panel = menu.current;
+    if (!open || !panel) return;
     const controller = new AbortController();
-    const { signal } = controller;
-    const close = (): void => setOpen(false);
-    const outside = (event: Event): void => {
-      if (!(event.target instanceof Node && menu.current?.contains(event.target))) close();
-    };
-    document.addEventListener('pointerdown', outside, { capture: true, signal });
-    // A wheel outside means the reader wants the page back; the page scrolling on its own does not.
-    document.addEventListener('wheel', outside, { capture: true, passive: true, signal });
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key !== 'Escape') return;
-        // With a submenu open, Escape closes that one alone, as the browser already does for it.
-        if (menu.current?.querySelector('.cz-menu:popover-open')) return;
-        event.preventDefault();
-        close();
-      },
-      { signal },
-    );
-    for (const type of ['blur', 'resize'] as const) window.addEventListener(type, close, { signal });
+    onDismiss(panel, () => setOpen(false), controller.signal);
     return () => controller.abort();
   }, [open]);
 
@@ -135,6 +108,7 @@ export function ContextMenu({
         data-open={open ? '' : undefined}
         onContextMenu={(event) => {
           onContextMenu?.(event);
+          if (event.defaultPrevented) return;
           event.preventDefault();
           cancelPress();
           openAt(event.clientX, event.clientY);
@@ -142,6 +116,9 @@ export function ContextMenu({
         onPointerDown={(event) => {
           onPointerDown?.(event);
           if (event.pointerType !== 'touch') return;
+          // A second finger makes it a pinch, not a long press.
+          cancelPress();
+          if (!event.isPrimary || !takesPress(event.nativeEvent)) return;
           const point = { x: event.clientX, y: event.clientY };
           start.current = point;
           press.current = window.setTimeout(() => openAt(point.x, point.y), longPress);

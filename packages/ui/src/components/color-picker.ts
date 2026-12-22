@@ -285,7 +285,9 @@ export function colorPicker(root: HTMLElement): Disposer {
       return;
     }
     const next = toHsva(parsed);
-    go({ ...next, a: hexInput.value.replace('#', '').length === 8 ? next.a : target.a }, 'glide');
+    // Four or eight digits say how opaque the colour is; without them the opacity stays.
+    const digits = hexInput.value.trim().replace('#', '').length;
+    go({ ...next, a: digits === 4 || digits === 8 ? next.a : target.a }, 'glide');
     tell('cz:change');
   };
   const typePercent = (): void => {

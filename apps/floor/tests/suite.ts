@@ -9,8 +9,10 @@ const DOCS = new URL('../../docs/index.html', import.meta.url).href;
 const DESKTOP = new URL('../../docs/dist/desktop.html', import.meta.url).href;
 const CORE = new URL('../../../packages/ui/src/core/', import.meta.url);
 const VIEWPORT = { width: 1360, height: 900 };
-// No check takes this long; one that hangs fails here and the next one runs.
-const LIMIT = { timeout: 30_000 };
+// How long a step may wait, and a whole check. A wait ends as soon as what it waits for has come, so only a stuck page
+// uses these up; a busy machine takes a few times longer than a laptop, which is not a failure.
+const PATIENCE = 20_000;
+const LIMIT = { timeout: 90_000 };
 
 interface View {
   readonly page: Page;
@@ -31,8 +33,8 @@ const HARMLESS: Readonly<Record<Engine, RegExp | null>> = {
 async function visit(browser: Browser, url: string, engine: Engine): Promise<View> {
   const context = await browser.newContext({ viewport: VIEWPORT });
   const page = await context.newPage();
-  // A step that cannot happen fails in seconds and names itself, instead of running into the test's own limit.
-  page.setDefaultTimeout(5000);
+  // A step that cannot happen names itself, instead of running into the check's own limit.
+  page.setDefaultTimeout(PATIENCE);
   const problems: string[] = [];
   page.on('pageerror', (error) => {
     if (!HARMLESS[engine]?.test(error.message)) problems.push(`threw: ${error.message}`);
@@ -375,20 +377,15 @@ export function floorSuite(engine: Engine): void {
                 return !!a && !!b && Math.abs(b.top - a.top - gap) <= 1;
               },
               { trigger: part.trigger, popup: part.popup, gap },
-              { timeout: 3000 },
             );
           }
           await part.close(page);
-          const left = await page.waitForFunction(
-            (selector) => {
-              const element = document.querySelector<HTMLElement>(selector);
-              if (!element || element.matches(':popover-open')) return false;
-              const { position, top, left } = element.style;
-              return position === '' && top === '' && left === '' ? 'clean' : false;
-            },
-            part.popup,
-            { timeout: 4000 },
-          );
+          const left = await page.waitForFunction((selector) => {
+            const element = document.querySelector<HTMLElement>(selector);
+            if (!element || element.matches(':popover-open')) return false;
+            const { position, top, left } = element.style;
+            return position === '' && top === '' && left === '' ? 'clean' : false;
+          }, part.popup);
           assert.equal(await left.jsonValue(), 'clean');
           await leave(view);
         },
@@ -534,27 +531,34 @@ export function floorSuite(engine: Engine): void {
       const item = '.cz-accordion[data-exclusive] > details:nth-of-type(2)';
       await page.$eval(item, (element) => element.scrollIntoView({ block: 'center' }));
       await rest(page);
-      // Heights read every frame from the press until the panel rests, so a jump without motion shows.
-      const watch = (): Promise<number[]> =>
-        page.$eval(item, async (details) => {
+      // Heights read on every frame from the press until the panel rests, so a jump without motion shows. The page waits
+      // for the press itself: told to start after it, a busy machine would miss most of the motion.
+      const press = async (): Promise<number[]> => {
+        await page.$eval(item, (details) => {
           const panel = details.querySelector('.cz-accordion-panel');
-          const heights: number[] = [];
-          const until = performance.now() + 3000;
-          // Done once the height has changed and then held for a few frames: a motion may start a frame late.
+          const recording = { heights: [] as number[], done: false };
+          Object.assign(window, { recording });
+          const { heights } = recording;
           let still = 0;
           let moved = false;
-          while (performance.now() < until && !(moved && still >= 4)) {
-            await new Promise((resolve) => requestAnimationFrame(resolve));
+          const read = (): void => {
             const height = panel?.getBoundingClientRect().height ?? -1;
             const last = heights.at(-1);
             if (last !== undefined && last !== height) moved = true;
             still = last === height ? still + 1 : 0;
             heights.push(height);
-          }
-          return heights;
+            // Done once the height has changed and then held for a few frames: a motion may start a frame late.
+            recording.done = moved && still >= 4;
+            if (!recording.done) requestAnimationFrame(read);
+          };
+          details.addEventListener('click', read, { once: true });
         });
-      await page.click(`${item} > summary`);
-      const opening = await watch();
+        await page.click(`${item} > summary`);
+        type Recorder = { readonly recording: { readonly heights: number[]; readonly done: boolean } };
+        await page.waitForFunction(() => (window as unknown as Recorder).recording.done);
+        return page.evaluate(() => (window as unknown as Recorder).recording.heights);
+      };
+      const opening = await press();
       const content = await page.$eval(`${item} .cz-accordion-body`, (body) => body.getBoundingClientRect().height);
       const full = opening.at(-1) ?? -1;
       assert.ok(content > 0 && Math.abs(full - content) <= 1, `opens to its content, ${full} for ${content}`);
@@ -562,8 +566,7 @@ export function floorSuite(engine: Engine): void {
         opening.some((height) => height > 1 && height < full - 1),
         'it grows rather than jumps',
       );
-      await page.click(`${item} > summary`);
-      const closing = await watch();
+      const closing = await press();
       // The motion ends at nothing; the closed item may then lay out its hidden panel again, as newer engines do.
       const end = closing.indexOf(0);
       assert.ok(
