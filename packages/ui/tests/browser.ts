@@ -125,9 +125,8 @@ export const watchPointer = (page: Page): Promise<void> =>
  */
 export const restingMove = (target: Locator): Promise<void> =>
   target.evaluate((element) => {
-    const { clientX, clientY, screenX, screenY } = (window as unknown as Pointed).pointed;
-    const where = { clientX, clientY, screenX, screenY };
-    element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', ...where }));
+    const { clientX, clientY } = (window as unknown as Pointed).pointed;
+    element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX, clientY }));
   });
 
 /**

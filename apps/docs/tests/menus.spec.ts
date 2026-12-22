@@ -101,8 +101,8 @@ test('a menu opened from the keys puts focus on its first row, though the page m
   // Between the key and the menu's opening, what Safari sends as a page scrolls under the mouse.
   await trigger.evaluate((element) => {
     element.addEventListener('keydown', () => {
-      const { screenX, screenY } = (window as unknown as { pointed: PointerEvent }).pointed;
-      element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, screenX, screenY }));
+      const { clientX, clientY } = (window as unknown as { pointed: PointerEvent }).pointed;
+      element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX, clientY }));
     });
   });
   await trigger.focus();

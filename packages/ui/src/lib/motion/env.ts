@@ -35,7 +35,8 @@ let keyboard = false;
 let finger = false;
 let touched = Number.NEGATIVE_INFINITY;
 let tracking = false;
-// Where the pointer was last seen on the screen, and the moves that came without it going anywhere.
+// Where in the window the pointer was last seen, and the moves that came without it going anywhere. Its place on the
+// screen would not do: some browsers on Linux do not tell it.
 let seen = '';
 const resting = new WeakSet<Event>();
 
@@ -51,7 +52,7 @@ export function trackInput(): void {
   tracking = true;
   const options: AddEventListenerOptions = { capture: true, passive: true };
   const pointer = (event: PointerEvent): void => {
-    const at = `${event.screenX} ${event.screenY}`;
+    const at = `${event.clientX} ${event.clientY}`;
     if (event.type === 'pointermove' && at === seen) {
       resting.add(event);
       return;
